@@ -592,20 +592,30 @@
     <string name="advanced_settings_summary" formatted="false">Stem Battery Monitor nauwkeurig af met extra bediening voor gespecialiseerde toepassingen</string>
     <string name="advanced_settings_help" formatted="false">Regel toegang met extra rechten, geschiedenisregistratie, bewaartermijn van logboeken en automatische exports. “Werking van de bewaking” opent controles en hulpmiddelen voor rechten, betrouwbaarheid van de bewaking en debuglogboeken. Open “Diagnose van OEM-laadlimiet” voor rapporten over laadlimieten.</string>
     <string name="pref_cat_privileged_access" formatted="false">Toegang met extra rechten</string>
-    <string name="pref_use_privileged_access" formatted="false">Toegang met extra rechten gebruiken</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Verleende root- of Shizuku-toegang gebruiken voor completere en nauwkeurigere apparaatgegevens?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Schakel aanvullende apparaatmetingen in via root- of Shizuku-toegang die je verleent. Als Android een ondersteunde waarde niet kan leveren, gebruikt Battery Monitor deze metingen ook onder “Huidige status” en in logboeken. Extra diagnostische gegevens worden automatisch verzameld; er is geen aparte schakelaar voor geavanceerde statistieken.</string>
+    <string name="pref_use_adb_permissions">Via ADB verleende rechten gebruiken</string>
+    <string name="pref_use_adb_permissions_summary">Lees batterijgegevens met rechten die je via ADB verleent. De opdrachten staan in de hulp.</string>
+    <string name="pref_use_shizuku">Shizuku gebruiken</string>
+    <string name="pref_use_shizuku_summary">Lees aanvullende batterijgegevens terwijl Shizuku actief is.</string>
+    <string name="pref_use_root">Roottoegang gebruiken</string>
+    <string name="pref_use_root_summary">Vraag superuserrechten aan om aanvullende batterijgegevens te lezen.</string>
+    <string name="pref_root_request_failed">Battery Monitor kon geen roottoegang krijgen.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Kies welke toegangsmethoden Battery Monitor mag gebruiken voor aanvullende metingen in Diagnostiek, Huidige status en Geschiedenis. Elke schakelaar werkt afzonderlijk.</string>
+    <string name="adb_help_battery_stats">Met BATTERY_STATS kan Battery Monitor de productiedatum, de datum van het eerste gebruik en op sommige Android-versies de conditie van de batterij uitlezen. Het apparaat moet deze gegevens wel doorgeven.</string>
+    <string name="adb_help_dump">Met DUMP kan Battery Monitor rapporten van Android-systeemdiensten lezen. Afhankelijk van het apparaat kunnen die de batterijtemperatuur, de laadlimieten en de voedingsbron tonen, en aangeven of de prestaties door warmte worden beperkt en of de batterij bijna leeg is.</string>
+    <string name="adb_help_grant">Schakel USB-foutopsporing in op je apparaat, sluit het aan op een computer met Android SDK Platform Tools en geef toestemming voor de verbinding. Voer voor elk recht dat je wilt verlenen de bijbehorende opdracht uit.</string>
+    <string name="adb_help_persistence">De rechten blijven geldig na een herstart en na het loskoppelen, ook zonder Shizuku. Zet “Via ADB verleende rechten gebruiken” aan onder “Instellingen” → “Geavanceerd”. Bij “Werking van de bewaking” zie je welke rechten zijn verleend.</string>
+    <string name="adb_help_revoke">Als je de ADB-schakelaar uitzet, blijven de rechten op het apparaat behouden. Sluit het apparaat opnieuw aan en voer de bijbehorende opdracht hieronder uit om een recht in te trekken.</string>
     <string name="shizuku_not_running" formatted="false">Start Shizuku om Battery Monitor bevoorrechte toegang te geven</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Geef Battery Monitor handmatig toestemming in Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Vernieuwen</string>
     <string name="diag_status_loading" formatted="false">Geavanceerde batterijstatistieken laden…</string>
-    <string name="diag_status_no_access" formatted="false">Root of Shizuku is nodig om geavanceerde batterijstatistieken te tonen.</string>
+    <string name="diag_status_no_access" formatted="false">Voor aanvullende batterijmetingen zijn via ADB verleende rechten, Shizuku of roottoegang nodig.</string>
     <string name="diag_status_waiting_permission" formatted="false">Wachten op Shizuku-toestemming…</string>
     <string name="diag_status_no_stats" formatted="false">Er zijn momenteel geen geavanceerde batterijstatistieken beschikbaar op dit apparaat.</string>
     <string name="diag_value_not_available" formatted="false">Niet beschikbaar</string>
     <string name="diag_help_overview" formatted="false">Combineert betrouwbaarheid van de bewaking, opgeslagen voorspellingsgegevens en batterijgegevens in de tabbladen “Appwerking”, “Batterij”, “Laden” en “Ruwe gegevens”. Android-gegevens zijn zonder root beschikbaar. Extra apparaatgegevens hangen af van het apparaat en de rechten die Battery Monitor heeft.\n
-    Beschikbare Android-metingen worden automatisch verzameld zolang “Diagnostiek” open is. Tik op een waarde om de meting, bron en tijd te bekijken en te kopiëren. Oorspronkelijke apparaatsleutels en -waarden staan onder “Ruwe gegevens”. Schakel toegang met extra rechten in om ook root of Shizuku te gebruiken.</string>
+    Beschikbare Android-metingen worden automatisch verzameld zolang “Diagnostiek” open is. Tik op een waarde om de meting, bron en tijd te bekijken en te kopiëren. Oorspronkelijke apparaatsleutels en -waarden staan onder “Ruwe gegevens”. Via ADB verleende rechten, Shizuku en roottoegang kunnen aanvullende metingen opleveren.</string>
     <string name="diag_section_counters" formatted="false">Tellers</string>
     <string name="diag_help_counters" formatted="false">Batterijmetingen worden gelabeld en opgemaakt als resterende lading in mAh, stroom in mA, energie in mWh, spanning in V, temperatuur in de gekozen eenheid en vermogen in W. De stroomfactor geldt ook voor berekend vermogen. Gemiddelde stroom en aantal cycli hangen af van apparaatondersteuning.</string>
     <string name="diag_field_charge_counter" formatted="false">Geschatte resterende lading</string>
@@ -678,8 +688,8 @@
     <string name="diag_raw_values">Ruwe waarden</string>
     <string name="diag_last_checked">Laatst gecontroleerd: %1$s</string>
     <string name="diag_privileged_stale">De vorige metingen met extra rechten worden getoond. Vernieuw om het opnieuw te proberen.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Android-gegevens worden automatisch verzameld in “Diagnostiek”. Schakel voor extra root- of Shizuku-gegevens “Toegang met extra rechten gebruiken” in onder “Instellingen” → “Geavanceerd”. Battery Monitor probeert eerst root, daarna Shizuku. Shizuku moet actief zijn en toestemming moet zijn verleend. Ontbrekende velden blijven niet beschikbaar; mislukte vernieuwingen behouden de vorige momentopname en markeren deze als verouderd.</string>
-    <string name="diag_help_raw_general" formatted="false">Toont oorspronkelijke sleutels en waarden uit beschikbare bronnen. Zoek op sleutel en tik op een rij om de volledige waarde te bekijken en te kopiëren. Gebruik “Vernieuwen” om nieuwe metingen te verzamelen. Battery Monitor probeert ook te lezen met normale Android-rechten, zonder root of Shizuku. De beschikbaarheid hangt af van welke bronnen kunnen worden gelezen.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Schakel voor aanvullende metingen de gewenste toegangsmethoden in onder “Instellingen” → “Geavanceerd”. Met root of Shizuku kunnen velden beschikbaar zijn die met alleen ADB-rechten niet toegankelijk zijn. Shizuku moet actief zijn en toestemming hebben. Als vernieuwen mislukt, controleer dan de bron en het tijdstip van de laatste meting.</string>
+    <string name="diag_help_raw_general" formatted="false">Doorzoek de oorspronkelijke sleutels uit de beschikbare bronnen. Tik op een rij om de volledige waarde te bekijken en te kopiëren of gebruik “Vernieuwen” om nieuwe metingen op te halen.</string>
     <string name="diag_help_raw_predictor" formatted="false">Toont oorspronkelijke sleutels en waarden van beschikbare voorspellingsgegevens.</string>
     <string name="diag_export_report_help" formatted="false">Maak een rapport van de beschikbare diagnostische metingen en voorspellingsgegevens. Bekijk het voorbeeld en kopieer het rapport vervolgens naar het klembord of sla het op als tekstbestand. Controleer het rapport zorgvuldig voordat je het deelt, vooral als het ruwe waarden en identificatiegegevens bevat.</string>
     <string name="diag_charging_source_disconnected">Losgekoppeld</string>
@@ -728,11 +738,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Open apparaatspecifieke uitleg op Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Open apparaatspecifieke uitleg op Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Root-toegang</string>
-    <string name="diagnostics_root_help" formatted="false">Tik om te controleren of Battery Monitor root-toegang kan krijgen. Een ingestelde rootbeheerder kan om toestemming vragen. Een mislukking kan wijzen op geweigerde toegang, ontbrekende hulpmiddelen of een andere fout; dit bewijst niet dat het apparaat niet is geroot. Deze controle root het apparaat niet en wijzigt de instelling “Toegang met extra rechten gebruiken” niet.</string>
+    <string name="diagnostics_adb">Via ADB verleende rechten</string>
+    <string name="diagnostics_adb_granted">%1$s: verleend</string>
+    <string name="diagnostics_adb_not_granted">%1$s: niet verleend</string>
+    <string name="diagnostics_root_help" formatted="false">Tik om te controleren of Battery Monitor roottoegang kan krijgen. Een geïnstalleerde rootbeheerder kan om toestemming vragen. De controle kan mislukken door geweigerde toegang, een ontbrekend hulpmiddel of een andere fout. De instelling “Roottoegang gebruiken” blijft ongewijzigd.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Niet beschikbaar. Tik om opnieuw te controleren</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku-toegang</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Als Shizuku niet actief is, opent tikken de beheerder of, als Shizuku niet is geïnstalleerd, de installatie-instructies. Als Shizuku actief is zonder toestemming, vraagt tikken toegang aan of opent het de beheerder na een eerdere weigering. Als toegang al is verleend, doet tikken niets. Deze actie wijzigt de instelling “Toegang met extra rechten gebruiken” niet.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Welke metingen beschikbaar zijn, hangt af van de apparaatondersteuning en de verleende toegang. Schakel “Toegang met extra rechten gebruiken” in onder “Instellingen” → “Geavanceerd” om extra metingen te gebruiken.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Als Shizuku niet actief is, opent tikken de beheerder of, als Shizuku niet is geïnstalleerd, de installatie-instructies. Als Shizuku actief is zonder toestemming, vraagt tikken toegang aan of opent het de beheerder na een eerdere weigering. Als toegang al is verleend, doet tikken niets. De instelling “Shizuku gebruiken” blijft ongewijzigd.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Hier zie je welke toegang beschikbaar is. Kies onder “Instellingen” → “Geavanceerd” welke methoden Battery Monitor gebruikt.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Machtiging ontbreekt. Tik om deze bij Shizuku aan te vragen</string>
     <string name="diagnostics_checking" formatted="false">Controleren…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Niet gecontroleerd. Tik om toegang aan te vragen of te controleren</string>
@@ -790,7 +803,7 @@
     <string name="charging_diagnostics_title" formatted="false">Diagnose van OEM-laadlimiet</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Open de opname- en vergelijkingshulpmiddelen om te onderzoeken hoe Battery Monitor de laadlimiet van het apparaat herkent. De voorbereidingsinstructies staan in de eigen hulp van het OEM-diagnosescherm.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Open voor een bruikbaar rapport “Hulp” en volg de voorbereidingsstappen voordat u momentopnamen maakt.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Met bevoorrechte toegang is mogelijk meer diagnostische informatie beschikbaar. Verleen toegang via Shizuku of root en schakel bevoorrechte toegang in via “Instellingen” → “Geavanceerd” → “Toegang met extra rechten gebruiken” voor een bruikbaarder rapport over OEM-laadlimieten.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Verleen voor een uitgebreider rapport over het laaddoel van de fabrikant toegang via Shizuku of root en zet de bijbehorende schakelaar aan onder “Instellingen” → “Geavanceerd”.</string>
     <string name="charging_diagnostics_capture" formatted="false">Momentopname maken</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Stel een laadmodus in bij de apparaatinstellingen en leg daarna de signalen vast</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Welke apparaatinstelling is actief?</string>

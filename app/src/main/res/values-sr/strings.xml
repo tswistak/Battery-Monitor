@@ -596,20 +596,30 @@
     <string name="advanced_settings_summary" formatted="false">Fino podesite Battery Monitor dodatnim kontrolama za specijalizovane namene</string>
     <string name="advanced_settings_help" formatted="false">Upravljajte privilegovanim pristupom, beleženjem istorije, čuvanjem evidencija i automatskim izvozom. „Rad praćenja” otvara provere i alatke za dozvole, pouzdanost praćenja i evidencije otklanjanja grešaka. Za izveštaje o ograničenju punjenja otvorite „Дијагностика OEM ограничења пуњења”.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegovani pristup</string>
-    <string name="pref_use_privileged_access" formatted="false">Koristi privilegovani pristup</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Koristiti odobren root ili Shizuku pristup za potpunije i preciznije podatke uređaja?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Omogućite dodatna očitavanja uređaja putem root ili Shizuku pristupa koji odobrite. Kada Android ne može dati podržanu vrednost, Battery Monitor koristi ova očitavanja i na ekranu „Trenutno stanje“ i evidencijama. Dodatna dijagnostika prikuplja se automatski; ne postoji poseban prekidač za napredne statistike.</string>
+    <string name="pref_use_adb_permissions">Koristi dozvole dodeljene preko ADB-a</string>
+    <string name="pref_use_adb_permissions_summary">Čitaj podatke o bateriji pomoću dozvola koje dodelite preko ADB-a. Komande su navedene u pomoći.</string>
+    <string name="pref_use_shizuku">Koristi Shizuku</string>
+    <string name="pref_use_shizuku_summary">Čitaj dodatne podatke o bateriji dok je Shizuku pokrenut.</string>
+    <string name="pref_use_root">Koristi root pristup</string>
+    <string name="pref_use_root_summary">Zatraži root pristup za čitanje dodatnih podataka o bateriji.</string>
+    <string name="pref_root_request_failed">Battery Monitor nije uspeo da dobije root pristup.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Izaberite koje načine pristupa Battery Monitor može da koristi za dodatna očitavanja u odeljcima „Dijagnostika“, „Trenutno stanje“ i „Istorija“. Svaki prekidač radi nezavisno.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS može da omogući čitanje datuma proizvodnje, datuma prve upotrebe i, na nekim verzijama Androida, zdravlja baterije. Uređaj mora da prijavljuje te vrednosti.</string>
+    <string name="adb_help_dump">DUMP omogućava aplikaciji Battery Monitor da čita izveštaje Android servisa. U zavisnosti od uređaja, oni mogu da prikažu temperaturu baterije, stanje termičkog ograničavanja performansi, ograničenja punjenja, izvor napajanja i da li je nivo baterije nizak.</string>
+    <string name="adb_help_grant">Na uređaju uključite USB otklanjanje grešaka, povežite ga sa računarom na kome je instaliran paket Android SDK Platform Tools i odobrite vezu. Pokrenite po jednu komandu za svaku dozvolu koju želite da dodelite.</string>
+    <string name="adb_help_persistence">Dozvole ostaju na snazi nakon ponovnog pokretanja i prekida veze sa računarom, čak i bez aplikacije Shizuku. U odeljku „Podešavanja“ → „Napredno“ uključite „Koristi dozvole dodeljene preko ADB-a“. Svaku dozvolu možete proveriti u odeljku „Rad praćenja“.</string>
+    <string name="adb_help_revoke">Isključivanjem prekidača za ADB dozvole ostaju dodeljene. Da biste opozvali dozvolu, ponovo povežite uređaj i pokrenite odgovarajuću komandu ispod.</string>
     <string name="shizuku_not_running" formatted="false">Pokrenite Shizuku da biste aplikaciji Battery Monitor odobrili privilegovani pristup</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Ručno odobrite dozvolu aplikaciji Battery Monitor u aplikaciji Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Osveži</string>
     <string name="diag_status_loading" formatted="false">Učitavanje napredne statistike baterije…</string>
-    <string name="diag_status_no_access" formatted="false">Za prikaz napredne statistike baterije potreban je root ili Shizuku.</string>
+    <string name="diag_status_no_access" formatted="false">Za dodatna očitavanja baterije potrebne su dozvole dodeljene preko ADB-a, Shizuku ili root pristup.</string>
     <string name="diag_status_waiting_permission" formatted="false">Čeka se dozvola za Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Na ovom uređaju trenutno nema dostupne napredne statistike baterije.</string>
     <string name="diag_value_not_available" formatted="false">Nije dostupno</string>
     <string name="diag_help_overview" formatted="false">Objedinjuje pouzdanost praćenja, sačuvane podatke predviđanja i podatke baterije u karticama „Rad aplikacije“, „Baterija“, „Punjenje“ i „Sirovi podaci“. Android podaci su dostupni bez root pristupa. Dodatni podaci zavise od uređaja i dozvola aplikacije Battery Monitor.\n
-    Dostupna Android očitavanja prikupljaju se automatski dok je „Dijagnostika“ otvorena. Dodirnite vrednost da pregledate i kopirate očitavanje, izvor i vreme. Izvorni ključevi i vrednosti uređaja dostupni su u odeljku „Sirovi podaci“. Omogućite privilegovani pristup da koristite i root ili Shizuku.</string>
+    Dostupna Android očitavanja prikupljaju se automatski dok je „Dijagnostika“ otvorena. Dodirnite vrednost da pregledate i kopirate očitavanje, izvor i vreme. Izvorni ključevi i vrednosti uređaja dostupni su u odeljku „Sirovi podaci“. Dozvole dodeljene preko ADB-a, Shizuku i root mogu da omoguće dodatna očitavanja.</string>
     <string name="diag_section_counters" formatted="false">Brojači</string>
     <string name="diag_help_counters" formatted="false">Očitavanja baterije su označena i oblikovana kao preostali naboj u mAh, struja u mA, energija u mWh, napon u V, temperatura u izabranoj jedinici i snaga u W. Množilac struje važi i za izračunatu snagu. Prosečna struja i broj ciklusa zavise od podrške uređaja.</string>
     <string name="diag_field_charge_counter" formatted="false">Procena preostalog naboja</string>
@@ -682,8 +692,8 @@
     <string name="diag_raw_values">Sirove vrednosti</string>
     <string name="diag_last_checked">Poslednja provera: %1$s</string>
     <string name="diag_privileged_stale">Prikazana su prethodna privilegovana očitavanja. Osvežite da pokušate ponovo.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Android podaci se u odeljku „Dijagnostika“ prikupljaju automatski. Za dodatne root ili Shizuku podatke omogućite „Koristi privilegovani pristup“ u „Podešavanja“ → „Napredno“. Battery Monitor prvo pokušava root, zatim Shizuku. Shizuku mora biti pokrenut uz dodeljenu dozvolu. Nedostajuća polja ostaju nedostupna; neuspešna osvežavanja čuvaju prethodni snimak i označavaju ga zastarelim.</string>
-    <string name="diag_help_raw_general" formatted="false">Prikazuje izvorne ključeve i vrednosti iz dostupnih izvora. Pretražite po ključu i dodirnite red da pregledate i kopirate celu vrednost. Koristite „Osveži“ za nova očitavanja. Battery Monitor pokušava čitanje i sa običnim Android dozvolama, bez root ili Shizuku pristupa. Dostupnost zavisi od toga koji izvori mogu da se čitaju.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Android podaci se automatski prikupljaju u odeljku „Dijagnostika“. Za dodatna očitavanja uključite željene načine pristupa u odeljku „Podešavanja“ → „Napredno“. Root i Shizuku mogu da čitaju i polja kojima dozvole dodeljene preko ADB-a ne daju pristup. Shizuku mora biti pokrenut i imati odobren pristup. Polja koja nedostaju ostaju nedostupna. Ako osvežavanje ne uspe, prethodni snimak se označava kao zastareo.</string>
+    <string name="diag_help_raw_general" formatted="false">Prikazuje izvorne ključeve i vrednosti iz dostupnih izvora, uključujući očitavanja dostupna sa uobičajenim Android dozvolama. Pretražite po ključu i dodirnite red da biste videli i kopirali celu vrednost. Za nova očitavanja dodirnite „Osveži“.</string>
     <string name="diag_help_raw_predictor" formatted="false">Prikazuje izvorne ključeve i vrednosti dostupnih podataka predviđanja.</string>
     <string name="diag_export_report_help" formatted="false">Napravite izveštaj o dostupnim dijagnostičkim očitavanjima i podacima predviđanja. Proverite pregled izveštaja, a zatim kopirajte izveštaj u ostavu ili ga sačuvajte kao tekstualni fajl. Pre deljenja pažljivo proverite izveštaj, naročito ako sadrži sirove vrednosti i identifikatore.</string>
     <string name="diag_charging_source_disconnected">Isključen</string>
@@ -732,11 +742,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Отворите упутства за уређај на Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Отворите упутства за уређај на Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Root приступ</string>
-    <string name="diagnostics_root_help" formatted="false">Додирните да проверите да ли Battery Monitor може да добије root приступ. Подешени менаџер root приступа може да затражи овлашћење. Неуспех може да значи одбијен приступ, недостајуће алате или другу грешку; не доказује да уређај није рутован. Ова провера не рутује уређај нити мења подешавање „Koristi privilegovani pristup“.</string>
+    <string name="diagnostics_adb">Dozvole dodeljene preko ADB-a</string>
+    <string name="diagnostics_adb_granted">%1$s: dodeljena</string>
+    <string name="diagnostics_adb_not_granted">%1$s: nije dodeljena</string>
+    <string name="diagnostics_root_help" formatted="false">Dodirnite da biste proverili da li Battery Monitor može da dobije root pristup. Podešeni menadžer root pristupa može da zatraži odobrenje. Čak i na rutovanom uređaju provera može da ne uspe ako je pristup odbijen, nedostaje alat ili je došlo do druge greške. Provera ne rutuje uređaj niti menja podešavanje „Koristi root pristup“.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Није доступно. Додирните да поново проверите</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku приступ</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Ако Shizuku није покренут, додир отвара његов менаџер или упутства за подешавање ако није инсталиран. Када је покренут без дозволе, додир тражи приступ или отвара менаџер након претходног одбијања. Ако је приступ већ одобрен, додир не ради ништа. Ова радња не мења подешавање „Koristi privilegovani pristup“.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Dostupna očitavanja zavise od podrške uređaja i odobrenog pristupa. Da biste koristili dodatna očitavanja, omogućite „Koristi privilegovani pristup“ u „Podešavanja“ → „Napredno“.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Ako Shizuku nije pokrenut, dodirom otvarate njegov menadžer, a ako nije instaliran, uputstvo za podešavanje. Ako je pokrenut bez dozvole, dodirom tražite pristup ili otvarate menadžer ako je zahtev ranije odbijen. Ako je pristup već odobren, dodir nema efekta. Podešavanje „Koristi Shizuku“ ostaje nepromenjeno.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Ove provere pokazuju koji su načini pristupa dostupni. U odeljku „Podešavanja“ → „Napredno“ izaberite koje od njih će Battery Monitor koristiti.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Дозвола недостаје. Додирните да је затражите од Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Провера…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Није проверено. Додирните да затражите или проверите приступ</string>
@@ -794,7 +807,7 @@
     <string name="charging_diagnostics_title" formatted="false">Дијагностика OEM ограничења пуњења</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Otvorite alate za snimke i poređenje da biste istražili kako Battery Monitor otkriva ograničenje punjenja uređaja. Uputstva za pripremu dostupna su u pomoći samog OEM dijagnostičkog ekrana.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Да би извештај био користан, отворите „Pomoć“ и пратите кораке за припрему пре снимања стања.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Уз привилеговани приступ може бити доступно више дијагностичких података. Одобрите приступ преко Shizuku-а или root-а и укључите привилеговани приступ у „Podešavanja” → „Napredno” → „Koristi privilegovani pristup” за кориснији извештај о OEM ограничењу пуњења.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Za detaljniji izveštaj o ciljnom nivou punjenja proizvođača odobrite pristup preko aplikacije Shizuku ili root pristup i uključite odgovarajući prekidač u odeljku „Podešavanja“ → „Napredno“.</string>
     <string name="charging_diagnostics_capture" formatted="false">Сними стање</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Подесите режим пуњења у подешавањима уређаја, па снимите његове сигнале</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Које подешавање уређаја је активно?</string>

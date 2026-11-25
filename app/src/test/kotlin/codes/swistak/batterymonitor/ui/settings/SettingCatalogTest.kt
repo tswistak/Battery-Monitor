@@ -35,7 +35,12 @@ class SettingCatalogTest {
     @Test
     fun `logging export and privileged access share Advanced while appearance belongs to General`() {
         for (key in listOf(
-            "enable_logging", "max_log_age", "auto_log_export", "use_privileged_access"
+            "enable_logging",
+            "max_log_age",
+            "auto_log_export",
+            "use_adb_permissions",
+            "use_shizuku",
+            "use_root"
         )) {
             assertEquals(key, SettingsCategory.Advanced, SettingCatalog.routes[key])
         }
@@ -147,6 +152,7 @@ class SettingCatalogTest {
             "diagnostics_notifications",
             "diagnostics_service",
             "diagnostics_database",
+            "diagnostics_adb",
             "diagnostics_root",
             "diagnostics_shizuku",
             "diagnostics_export",

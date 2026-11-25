@@ -281,6 +281,7 @@ export function capabilitiesFrom(strings, readme) {
     liveUpdates: strings.has('status_bar_chip_settings') || strings.has('pref_live_update_display'),
     backups: strings.has('general_backup_help') || strings.has('backup_restore_help_overview'),
     privileged: strings.has('pref_use_privileged_access_help'),
+    adbPermissions: strings.has('adb_help_battery_stats'),
     historyCharts: strings.has('history_charts'),
     modernWidgets: strings.has('history_charts') && /Status, Measurements and Trend/.test(readme),
     targets: strings.has('time_estimates_settings_help'),

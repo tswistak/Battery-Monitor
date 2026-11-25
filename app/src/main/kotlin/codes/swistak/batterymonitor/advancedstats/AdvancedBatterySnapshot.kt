@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.advancedstats
 
 import android.os.Bundle
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import kotlin.math.roundToInt
 
 internal data class DiagnosticCheck(
     val time: BatteryMeasurementTime, val failed: Boolean = false, val retained: Boolean = false
@@ -23,6 +24,8 @@ internal class AdvancedBatterySnapshot {
     companion object {
         const val ACCESS_ROOT: String = "root"
         const val ACCESS_SHIZUKU: String = "shizuku"
+        const val ACCESS_ADB: String = "adb"
+        const val THERMAL_SERVICE = "dumpsys thermalservice"
 
         private const val KEY_ACCESS_METHOD = "access_method"
         private const val KEY_REMOTE_UID = "remote_uid"
@@ -193,11 +196,15 @@ internal class AdvancedBatterySnapshot {
         ) {
             oldLabels.zip(oldValues).forEach { (key, value) ->
                 val canonical = when {
+                    key.startsWith("dumpsys power / ") -> key
+                    key.startsWith("$THERMAL_SERVICE / ") -> key
                     key.startsWith("cmd battery ") -> key.substringBefore(" 2>")
                     source == "/sys/class/power_supply" -> "$source/$key"
                     else -> "$source / $key"
                 }
-                val check = checks[canonical] ?: checks[source] ?: return@forEach
+                val check =
+                    checks[canonical] ?: checks[canonical.substringBefore(" / ")] ?: checks[source]
+                    ?: return@forEach
                 if (key in labels || !check.failed) return@forEach
                 labels.add(key)
                 values.add(value)
@@ -255,6 +262,21 @@ internal class AdvancedBatterySnapshot {
     var sysfsValues = ArrayList<String>()
     var metadataLabels = ArrayList<String>()
     var metadataValues = ArrayList<String>()
+
+    fun thermalBatteryTemperature(): Pair<Int, String>? {
+        val sensors = metadataLabels.mapIndexedNotNull { index, key ->
+            if (!key.startsWith("$THERMAL_SERVICE / ") || !key.endsWith(" / temperature")) return@mapIndexedNotNull null
+            val degrees =
+                metadataValues.getOrNull(index)?.toDoubleOrNull() ?: return@mapIndexedNotNull null
+            if (degrees !in -100.0..200.0) return@mapIndexedNotNull null
+            (degrees * 10).roundToInt() to key
+        }
+        return sensors.firstOrNull {
+            it.second.equals(
+                "$THERMAL_SERVICE / battery / temperature", ignoreCase = true
+            )
+        } ?: sensors.singleOrNull()
+    }
 
     fun hasStats(): Boolean {
         return chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.isNotEmpty()

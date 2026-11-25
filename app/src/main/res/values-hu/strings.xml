@@ -592,20 +592,30 @@
     <string name="advanced_settings_summary" formatted="false">Finomhangolja a Battery Monitort további vezérlőkkel a speciális felhasználási esetekhez</string>
     <string name="advanced_settings_help" formatted="false">Kezelje a privilegizált hozzáférést, az előzmények naplózását, a naplók megőrzését és az automatikus exportálást. A „Figyelés működése” az engedélyekhez, a figyelés megbízhatóságához és a hibakeresési naplókhoz nyit ellenőrzéseket és eszközöket. Töltési korlátokról szóló jelentésekhez nyissa meg a következőt: „OEM töltési korlát diagnosztikája”.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegizált hozzáférés</string>
-    <string name="pref_use_privileged_access" formatted="false">Privilegizált hozzáférés használata</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Használja a megadott root- vagy Shizuku-hozzáférést teljesebb és pontosabb eszközadatokhoz?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Engedélyezzen további eszközméréseket az Ön által megadott root- vagy Shizuku-hozzáféréssel. Ha az Android nem tud egy támogatott értéket megadni, a Battery Monitor a „Jelenlegi állapot” képernyőn és a naplókban is ezeket használja. A további diagnosztika automatikusan gyűlik; nincs külön kapcsoló a speciális statisztikákhoz.</string>
+    <string name="pref_use_adb_permissions">ADB-n keresztül megadott engedélyek használata</string>
+    <string name="pref_use_adb_permissions_summary">Akkumulátoradatok olvasása az ADB-n keresztül megadott engedélyekkel. A parancsokat a Súgóban találja.</string>
+    <string name="pref_use_shizuku">Shizuku használata</string>
+    <string name="pref_use_shizuku_summary">További akkumulátoradatok olvasása a Shizuku futása közben.</string>
+    <string name="pref_use_root">Root hozzáférés használata</string>
+    <string name="pref_use_root_summary">Rendszergazdai jogosultság kérése további akkumulátoradatok olvasásához.</string>
+    <string name="pref_root_request_failed">A Battery Monitor nem kapott root hozzáférést.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Válassza ki, milyen hozzáférést használhat a Battery Monitor a további mérésekhez a „Diagnosztika”, a „Jelenlegi állapot” és az „Előzmények” nézetben. A kapcsolók egymástól függetlenek.</string>
+    <string name="adb_help_battery_stats">A BATTERY_STATS engedély hozzáférést adhat a gyártás és az első használat dátumához, egyes Android-verziókon pedig az akkumulátor állapotához is. Ezek az adatok csak akkor érhetők el, ha az eszköz közli őket.</string>
+    <string name="adb_help_dump">A DUMP engedéllyel a Battery Monitor olvashatja az Android szolgáltatásainak jelentéseit. Eszköztől függően ezek jelezhetik az akkumulátor hőmérsékletét, a hőmérséklet miatti teljesítménykorlátozás állapotát, a töltési határértékeket, az áramforrást és az alacsony töltöttségi szintet.</string>
+    <string name="adb_help_grant">Kapcsolja be az USB-hibakeresést az eszközön, csatlakoztassa egy olyan számítógéphez, amelyre telepítve van az Android SDK Platform Tools, majd hagyja jóvá a kapcsolatot. Futtassa a megfelelő parancsot minden megadni kívánt engedélyhez.</string>
+    <string name="adb_help_persistence">Az engedélyek újraindítás és leválasztás után is érvényesek, Shizuku nélkül is. A „Beállítások” → „Speciális” menüben kapcsolja be az „ADB-n keresztül megadott engedélyek használata” lehetőséget. Az egyes engedélyek állapota a „Figyelés működése” alatt ellenőrizhető.</string>
+    <string name="adb_help_revoke">Az ADB kapcsoló kikapcsolása után az engedélyek az eszközön maradnak. Egy engedély visszavonásához csatlakoztassa újra az eszközt, és futtassa az alábbi megfelelő parancsot.</string>
     <string name="shizuku_not_running" formatted="false">Indítsa el a Shizukut, hogy privilegizált hozzáférést adhasson a Battery Monitornak</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Adja meg kézzel a Battery Monitor engedélyét a Shizukuban</string>
 
     <string name="diag_action_refresh" formatted="false">Frissítés</string>
     <string name="diag_status_loading" formatted="false">Speciális akkumulátor-statisztikák betöltése…</string>
-    <string name="diag_status_no_access" formatted="false">A speciális akkumulátor-statisztikák megjelenítéséhez root vagy Shizuku szükséges.</string>
+    <string name="diag_status_no_access" formatted="false">A további akkumulátoradatok olvasásához ADB-n keresztül megadott engedélyek, Shizuku vagy root hozzáférés szükséges.</string>
     <string name="diag_status_waiting_permission" formatted="false">Várakozás a Shizuku engedélyére…</string>
     <string name="diag_status_no_stats" formatted="false">Jelenleg nem érhetők el speciális akkumulátor-statisztikák ezen az eszközön.</string>
     <string name="diag_value_not_available" formatted="false">Nem érhető el</string>
     <string name="diag_help_overview" formatted="false">A figyelés megbízhatóságát, a mentett előrejelzési adatokat és az akkumulátoradatokat az „Alkalmazás működése”, „Akkumulátor”, „Töltés” és „Nyers adatok” füleken egyesíti. Az Android-adatok root nélkül is elérhetők. A további adatok az eszköztől és a Battery Monitor engedélyeitől függnek.\n
-    Az elérhető Android-mérések automatikusan gyűlnek, amíg a „Diagnosztika” nyitva van. Koppintson egy értékre a mérés, a forrás és az idő megtekintéséhez és másolásához. Az eredeti eszközkulcsok és értékek a „Nyers adatok” részben érhetők el. A Root vagy Shizuku használatához engedélyezze a privilegizált hozzáférést.</string>
+    Az elérhető Android-mérések automatikusan gyűlnek, amíg a „Diagnosztika” nyitva van. Koppintson egy értékre a mérés, a forrás és az idő megtekintéséhez és másolásához. Az eredeti eszközkulcsok és értékek a „Nyers adatok” részben érhetők el. Az ADB-n keresztül megadott engedélyekkel, Shizukuval vagy root hozzáféréssel további mérési adatok érhetők el.</string>
     <string name="diag_section_counters" formatted="false">Számlálók</string>
     <string name="diag_help_counters" formatted="false">Az akkumulátormérések feliratozva és formázva jelennek meg: hátralévő töltés mAh-ban, áram mA-ben, energia mWh-ban, feszültség V-ban, hőmérséklet a kiválasztott egységben és teljesítmény W-ban. Az áramszorzó a számított teljesítményre is érvényes. Az átlagos áram és a ciklusszám eszköztámogatástól függ.</string>
     <string name="diag_field_charge_counter" formatted="false">Becsült maradék töltés</string>
@@ -678,8 +688,8 @@
     <string name="diag_raw_values">Nyers értékek</string>
     <string name="diag_last_checked">Utolsó ellenőrzés: %1$s</string>
     <string name="diag_privileged_stale">A korábbi privilegizált hozzáférésű mérések láthatók. Új próbához frissítsen.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Az Android-adatok automatikusan gyűlnek a „Diagnosztika”. További root- vagy Shizuku-adatokhoz kapcsolja be a „Privilegizált hozzáférés használata” beállítást itt: „Beállítások” → „Speciális”. A Battery Monitor először a rootot, majd a Shizukut próbálja. A Shizukunak futnia kell, megadott engedéllyel. A hiányzó mezők nem érhetők el; sikertelen frissítésnél az előző pillanatkép megmarad, és elavult jelzést kap.</string>
-    <string name="diag_help_raw_general" formatted="false">Megjelenít eredeti kulcsokat és értékeket az elérhető forrásokból. Keressen kulcs szerint, és koppintson egy sorra a teljes érték megtekintéséhez és másolásához. A „Frissítés” új méréseket gyűjt. A Battery Monitor normál Android-engedélyekkel, root és Shizuku nélkül is megpróbálja az olvasást. Az elérhetőség attól függ, hogy mely források olvashatók.</string>
+    <string name="diag_help_troubleshooting" formatted="false">A „Diagnosztika” automatikusan gyűjti az Android adatait. További mérésekhez engedélyezze a kívánt hozzáférési módokat a „Beállítások” → „Speciális” menüben. A root vagy a Shizuku olyan mezőket is olvashat, amelyekhez az ADB-n megadott engedélyek önmagukban nem elegendők. A Shizukunak futnia kell és engedéllyel kell rendelkeznie. A hiányzó mezők továbbra sem érhetők el. Ha a frissítés sikertelen, az előző pillanatkép elavultként jelenik meg.</string>
+    <string name="diag_help_raw_general" formatted="false">Az elérhető források eredeti kulcsait és értékeit mutatja, beleértve a szokásos Android-engedélyekkel olvasható adatokat is. Keressen kulcs alapján, majd koppintson egy sorra a teljes érték megtekintéséhez és másolásához. Új méréseket a „Frissítés” lehetőséggel gyűjthet.</string>
     <string name="diag_help_raw_predictor" formatted="false">Megjeleníti a mentett előrejelzési adatok eredeti kulcsait és értékeit, ha elérhetők.</string>
     <string name="diag_export_report_help" formatted="false">Készítsen jelentést az elérhető diagnosztikai mérésekből és előrejelzési adatokból. Nézze át az előnézetet, majd másolja a jelentést a vágólapra vagy mentse szövegfájlként. Megosztás előtt gondosan ellenőrizze a jelentést, különösen, ha nyers értékeket és azonosítókat tartalmaz.</string>
     <string name="diag_charging_source_disconnected">Szétkapcsolva</string>
@@ -728,11 +738,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Eszközspecifikus útmutató megnyitása a Don’t Kill My App oldalon</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Eszközspecifikus útmutató megnyitása a Don’t Kill My App oldalon.</string>
     <string name="diagnostics_root" formatted="false">Root hozzáférés</string>
-    <string name="diagnostics_root_help" formatted="false">Érintse meg annak ellenőrzéséhez, hogy a Battery Monitor kaphat-e root-hozzáférést. A beállított rootkezelő engedélyezést kérhet. A sikertelenség megtagadott hozzáférést, hiányzó eszközöket vagy más hibát jelenthet; nem bizonyítja, hogy az eszköz nincs rootolva. Ez az ellenőrzés nem rootolja az eszközt, és nem módosítja a „Privilegizált hozzáférés használata” beállítást.</string>
+    <string name="diagnostics_adb">ADB-n keresztül megadott engedélyek</string>
+    <string name="diagnostics_adb_granted">%1$s: megadva</string>
+    <string name="diagnostics_adb_not_granted">%1$s: nincs megadva</string>
+    <string name="diagnostics_root_help" formatted="false">Érintse meg annak ellenőrzéséhez, hogy a Battery Monitor kaphat-e root-hozzáférést. A beállított rootkezelő engedélyezést kérhet. A sikertelenség megtagadott hozzáférést, hiányzó eszközöket vagy más hibát jelenthet; nem bizonyítja, hogy az eszköz nincs rootolva. Ez az ellenőrzés nem rootolja az eszközt, és nem módosítja a „Root hozzáférés használata” beállítást.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Nem érhető el. Koppintson az újbóli ellenőrzéshez</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku hozzáférés</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Ha a Shizuku nem fut, az érintés megnyitja a kezelőjét, vagy ha nincs telepítve, a beállítási útmutatót. Ha engedély nélkül fut, az érintés hozzáférést kér, vagy korábbi elutasítás után megnyitja a kezelőt. Ha a hozzáférés már engedélyezett, az érintés nem tesz semmit. Ez a művelet nem módosítja a „Privilegizált hozzáférés használata” beállítást.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Az elérhető mérések az eszköz támogatásától és a megadott hozzáféréstől függenek. A további mérések használatához kapcsolja be a „Privilegizált hozzáférés használata” beállítást itt: „Beállítások” → „Speciális”.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Ha a Shizuku nem fut, az érintés megnyitja a kezelőjét, vagy ha nincs telepítve, a beállítási útmutatót. Ha engedély nélkül fut, az érintés hozzáférést kér, vagy korábbi elutasítás után megnyitja a kezelőt. Ha a hozzáférés már engedélyezett, az érintés nem tesz semmit. Ez a művelet nem módosítja a „Shizuku használata” beállítást.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Az ellenőrzések megmutatják, mely hozzáférési módok érhetők el. A „Beállítások” → „Speciális” menüben választhatja ki, melyeket használja a Battery Monitor.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Hiányzó engedély. Koppintson a Shizukutól való kéréshez</string>
     <string name="diagnostics_checking" formatted="false">Ellenőrzés…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Nincs ellenőrizve. Koppintson a hozzáférés kéréséhez vagy ellenőrzéséhez</string>
@@ -790,7 +803,7 @@
     <string name="charging_diagnostics_title" formatted="false">OEM töltési korlát diagnosztikája</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Nyissa meg a pillanatkép- és összehasonlító eszközöket annak vizsgálatához, hogyan észleli a Battery Monitor az eszköz töltési korlátját. Az előkészítési útmutató az OEM diagnosztikai képernyő saját súgójában található.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Hasznos jelentéshez nyissa meg a „Súgó”, és a pillanatképek rögzítése előtt kövesse az előkészítési lépéseket.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Kiemelt hozzáféréssel további diagnosztikai adatok válhatnak elérhetővé. Engedélyezze a Shizuku- vagy root-hozzáférést, majd kapcsolja be a kiemelt hozzáférést itt: „Beállítások” → „Speciális” → „Privilegizált hozzáférés használata” a hasznosabb OEM töltéskorlát-jelentéshez.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">A gyártói töltési cél részletesebb jelentéséhez adjon Shizuku- vagy root hozzáférést, és kapcsolja be a megfelelő kapcsolót a „Beállítások” → „Speciális” menüben.</string>
     <string name="charging_diagnostics_capture" formatted="false">Pillanatkép rögzítése</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Állítson be egy töltési módot az eszköz beállításaiban, majd rögzítse annak jeleit</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Melyik eszközbeállítás aktív?</string>

@@ -10,7 +10,7 @@ Sprawdzaj informacje o baterii w mgnieniu oka, otrzymuj przydatne alarmy i śled
 - stałe powiadomienie i Aktualizacje na żywo na kompatybilnych urządzeniach z Androidem 16+
 - konfigurowalne widżety na ekranie głównym
 - ręczny lub automatyczny eksport historii do CSV/JSON oraz kopie zapasowe/przywracanie ustawień
-- opcjonalne zaawansowane informacje przez roota albo Shizuku
+- dodatkowe dane diagnostyczne dzięki uprawnieniom nadanym przez ADB, Shizuku lub dostępowi root
 - lokalne przetwarzanie informacji o baterii i urządzeniu
 
 <b>🔋 Bieżące informacje o baterii</b>
@@ -39,7 +39,7 @@ Twórz kopie zapasowe swoich ustawień, alarmów i historii baterii i przywracaj
 
 <b>🎨 Wygląd i kompatybilność</b>
 
-Wybierz motyw jasny, ciemny lub prawdziwą czerń, z dynamicznymi kolorami na obsługiwanych urządzeniach. Monitor baterii wymaga Androida 8.0 lub nowszego. Root lub Shizuku mogą dostarczać dodatkowych odczytów na obsługiwanych urządzeniach, ale nie są wymagane do codziennego monitorowania.
+Wybierz motyw jasny, ciemny lub prawdziwą czerń, z dynamicznymi kolorami na obsługiwanych urządzeniach. Monitor baterii wymaga Androida 8.0 lub nowszego. Na obsługiwanych urządzeniach uprawnienia nadane przez ADB, Shizuku lub dostęp root pozwalają uzyskać dodatkowe odczyty. Do codziennego monitorowania wystarczą standardowe uprawnienia Androida.
 
 <b>🔒 Prywatność</b>
 

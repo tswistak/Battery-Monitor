@@ -35,11 +35,13 @@ class SettingsMigrationManagerTest {
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
-        assertEquals(5, preferences.commitCount)
+        assertEquals(6, preferences.commitCount)
         assertFalse(preferences.values.containsKey("enable_battery_current"))
         assertEquals("1000", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER])
         assertEquals(true, preferences.values[SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT])
-        assertEquals(false, preferences.values[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(false, preferences.values[SettingsContract.KEY_USE_SHIZUKU])
+        assertEquals(false, preferences.values[SettingsContract.KEY_USE_ROOT])
+        assertFalse(preferences.values.containsKey(SettingsContract.KEY_USE_PRIVILEGED_ACCESS))
         assertFalse(
             preferences.values.containsKey(
                 SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
@@ -61,11 +63,11 @@ class SettingsMigrationManagerTest {
         val completedValues = preferences.values.toMap()
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(completedValues, preferences.values)
-        assertEquals(5, preferences.commitCount)
+        assertEquals(6, preferences.commitCount)
     }
 
     @Test
-    fun `privileged battery current choice migrates to global privileged access`() {
+    fun `privileged battery current choice migrates to the previous access methods`() {
         val preferences = FakeSharedPreferences(
             mapOf(
                 "_applied_settings_migration_version" to 4,
@@ -74,7 +76,13 @@ class SettingsMigrationManagerTest {
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
-        assertEquals(true, preferences.values[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(true, preferences.values[SettingsContract.KEY_USE_SHIZUKU])
+        assertEquals(true, preferences.values[SettingsContract.KEY_USE_ROOT])
+        assertFalse(
+            preferences.instance.getBoolean(
+                SettingsContract.KEY_USE_ADB_PERMISSIONS, false
+            )
+        )
         assertFalse(
             preferences.values.containsKey(
                 SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
@@ -243,16 +251,18 @@ class SettingsMigrationManagerTest {
         assertEquals(
             "17", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL]
         )
-        assertEquals(false, preferences.values[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(false, preferences.values[SettingsContract.KEY_USE_SHIZUKU])
+        assertEquals(false, preferences.values[SettingsContract.KEY_USE_ROOT])
+        assertFalse(preferences.values.containsKey(SettingsContract.KEY_USE_PRIVILEGED_ACCESS))
         assertEquals("celsius", preferences.values[SettingsContract.KEY_TEMPERATURE_UNIT])
         assertEquals("never", preferences.values[SettingsContract.KEY_AUTOSTART])
 
         preferences.values[SettingsContract.KEY_TEMPERATURE_UNIT] = "fahrenheit"
-        preferences.values[SettingsContract.KEY_USE_PRIVILEGED_ACCESS] = true
+        preferences.values[SettingsContract.KEY_USE_SHIZUKU] = true
         val userChanges = preferences.values.toMap()
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(userChanges, preferences.values)
-        assertEquals(5, preferences.commitCount)
+        assertEquals(6, preferences.commitCount)
     }
 
     private fun recordingMigration(

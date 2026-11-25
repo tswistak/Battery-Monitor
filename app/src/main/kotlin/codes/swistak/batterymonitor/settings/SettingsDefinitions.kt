@@ -334,9 +334,21 @@ internal object SettingsDefinitions {
             SettingsGroup(
                 title = R.string.pref_cat_privileged_access, preferences = listOf(
                     SettingsPreferenceDefinition(
-                        key = SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
-                        title = R.string.pref_use_privileged_access,
-                        summary = R.string.pref_use_privileged_access_summary,
+                        key = SettingsContract.KEY_USE_ADB_PERMISSIONS,
+                        title = R.string.pref_use_adb_permissions,
+                        summary = R.string.pref_use_adb_permissions_summary,
+                        control = SettingsControl.Toggle(false),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_USE_SHIZUKU,
+                        title = R.string.pref_use_shizuku,
+                        summary = R.string.pref_use_shizuku_summary,
+                        control = SettingsControl.Toggle(false),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_USE_ROOT,
+                        title = R.string.pref_use_root,
+                        summary = R.string.pref_use_root_summary,
                         control = SettingsControl.Toggle(false),
                     ),
                 )

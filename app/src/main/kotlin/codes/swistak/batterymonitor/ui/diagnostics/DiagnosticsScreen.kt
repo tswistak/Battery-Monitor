@@ -270,8 +270,8 @@ internal fun DiagnosticsScreen(
             locale
         )
     }
-    val snapshots = remember(state.basic, state.appRaw, state.advanced) {
-        listOfNotNull(state.basic, state.appRaw, state.advanced)
+    val snapshots = remember(state.basic, state.appRaw, state.adb, state.advanced) {
+        listOfNotNull(state.basic, state.appRaw, state.advanced, state.adb)
     }
     val projections = remember { List(4) { mutableStateOf<List<DiagnosticGroup>?>(null) } }
     val projectionCache = remember { DiagnosticsProjectionCache() }
@@ -685,7 +685,7 @@ internal fun DiagnosticsScreen(
                     DiagnosticsLink(
                         stringResource(R.string.pref_cat_privileged_access),
                         stringResource(state.privilegedAccessStatus),
-                        settingIcon(SettingsContract.KEY_USE_PRIVILEGED_ACCESS),
+                        R.drawable.ui_shield,
                         onPrivilegedAccessSettings
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

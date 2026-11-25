@@ -17,6 +17,7 @@ import codes.swistak.batterymonitor.settings.backup.Version1SettingsImporter
 import codes.swistak.batterymonitor.settings.backup.Version2SettingsImporter
 import codes.swistak.batterymonitor.settings.backup.Version3SettingsImporter
 import codes.swistak.batterymonitor.settings.backup.Version4SettingsImporter
+import codes.swistak.batterymonitor.settings.backup.Version5SettingsImporter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,7 +30,8 @@ class SettingsResetTest {
             Version1SettingsImporter.schema,
             Version2SettingsImporter.schema,
             Version3SettingsImporter.schema,
-            Version4SettingsImporter.schema
+            Version4SettingsImporter.schema,
+            Version5SettingsImporter.schema
         ).flatMap { it.keys }.toSet()
         val runtimeKeys = setOf(
             "vital_signs_content",

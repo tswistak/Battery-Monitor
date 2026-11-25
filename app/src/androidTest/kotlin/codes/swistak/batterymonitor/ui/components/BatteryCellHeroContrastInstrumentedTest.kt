@@ -56,6 +56,7 @@ class BatteryCellHeroContrastInstrumentedTest {
                                 status = "",
                                 detail = "",
                                 spokenSummary = if (showTarget.value) TARGET else CHARGING,
+                                onLevelClick = {},
                                 modifier = Modifier.width(320.dp),
                                 targetPercent = if (showTarget.value) 50 else null,
                                 charging = !showTarget.value

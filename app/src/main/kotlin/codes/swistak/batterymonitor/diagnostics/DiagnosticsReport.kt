@@ -18,6 +18,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.content.pm.PackageInfoCompat
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
 import codes.swistak.batterymonitor.monitoring.MonitoringHealthStore
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -98,6 +99,15 @@ internal object DiagnosticsReport {
             )
             appendLine(line("Root access", rootStatus))
             appendLine(line("Shizuku access", shizukuStatusText))
+            val adbGrants = AdbBatteryPermission.granted(context)
+            for (permission in AdbBatteryPermission.entries) {
+                appendLine(
+                    line(
+                        permission.permissionName,
+                        if (permission in adbGrants) "Granted" else "Not granted"
+                    )
+                )
+            }
             appendLine(line("Battery optimization", optimizationStatus))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 context.getSystemService(ActivityManager::class.java)?.let {

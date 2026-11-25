@@ -65,7 +65,7 @@ class SettingsPrivilegedAccessTest {
     @After
     fun tearDown() {
         call("cancelPrivilegedAccessRequest")
-        PrivilegedAccess.setEnabled(false)
+        PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
     }
 
     @Test
@@ -77,26 +77,26 @@ class SettingsPrivilegedAccessTest {
         val generation = field("privilegedAccessRequestGeneration").getLong(fragment)
 
         repeat(3) { retry ->
-            call("requestPrivilegedAccessEnable")
+            call("requestShizukuAccess")
             assertEquals(ShadowToast.shownToastCount(), retry + 2)
             assertEquals(
                 ShadowToast.getTextOfLatestToast(), context.getString(R.string.shizuku_not_running)
             )
             assertSame(listener, pendingListener())
             assertEquals(generation, field("privilegedAccessRequestGeneration").getLong(fragment))
-            assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+            assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
         }
     }
 
     @Test
-    fun `an active root or permission request is not started again by retries`() {
+    fun `an active Shizuku permission request is not started again by retries`() {
         field("privilegedAccessRequestInProgress").setBoolean(fragment, true)
         val generation = field("privilegedAccessRequestGeneration").getLong(fragment)
-        repeat(3) { call("requestPrivilegedAccessEnable") }
+        repeat(3) { call("requestShizukuAccess") }
         assertEquals(0, ShadowToast.shownToastCount())
         assertNull(pendingListener())
         assertEquals(generation, field("privilegedAccessRequestGeneration").getLong(fragment))
-        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
     }
 
     @Test
@@ -114,21 +114,23 @@ class SettingsPrivilegedAccessTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertSame(current, pendingListener())
         assertEquals(feedback, ShadowToast.shownToastCount())
-        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
 
         fragment.onPause()
         requireNotNull(current).onBinderReceived()
         shadowOf(Looper.getMainLooper()).idle()
         assertNull(pendingListener())
         assertFalse(field("privilegedAccessRequestInProgress").getBoolean(fragment))
-        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
     }
 
     @Test
     fun `a verified successful request persists access and clears its pending listener`() {
         beginWaitingForShizuku()
         call("completePrivilegedAccessEnable")
-        assertTrue(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertTrue(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_ROOT, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false))
         assertFalse(field("privilegedAccessRequestInProgress").getBoolean(fragment))
         assertNull(pendingListener())
     }
@@ -142,7 +144,7 @@ class SettingsPrivilegedAccessTest {
         permissionListener.onRequestPermissionResult(
             7001, android.content.pm.PackageManager.PERMISSION_GRANTED
         )
-        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
 
         call("cancelPrivilegedAccessRequest")
         beginWaitingForShizuku()
@@ -151,13 +153,11 @@ class SettingsPrivilegedAccessTest {
 
         assertTrue(field("privilegedAccessRequestInProgress").getBoolean(fragment))
         assertSame(current, pendingListener())
-        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false))
+        assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
     }
 
     private fun beginWaitingForShizuku() {
-        // Enter the existing fallback after root denial without running a real root command.
-        field("privilegedAccessRequestInProgress").setBoolean(fragment, true)
-        call("requestPrivilegedShizukuPermission")
+        call("requestShizukuAccess")
     }
 
     private fun pendingListener() =

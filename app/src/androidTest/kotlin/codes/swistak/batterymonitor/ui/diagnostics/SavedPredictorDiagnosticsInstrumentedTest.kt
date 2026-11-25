@@ -81,7 +81,9 @@ class SavedPredictorDiagnosticsInstrumentedTest {
                     .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
             )
             assertTrue(
-                settings.edit().putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+                settings.edit().putBoolean(SettingsContract.KEY_USE_ROOT, false)
+                    .putBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
+                    .putBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false)
                     .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
             )
             val key = Predictor.KEY_AVERAGE[0]
@@ -221,9 +223,9 @@ class SavedPredictorDiagnosticsInstrumentedTest {
     private fun selectTab(label: Int) {
         val text = context.getString(label)
         fun tab() = semanticsNodes().firstOrNull {
-            it.config.contains(SemanticsProperties.Selected) &&
-                    it.config.getOrNull(SemanticsProperties.Text)
-                        ?.any { value -> value.text == text } == true
+            it.config.contains(SemanticsProperties.Selected) && it.config.getOrNull(
+                SemanticsProperties.Text
+            )?.any { value -> value.text == text } == true
         }
         await("Diagnostics tab was not composed: $text") {
             main {

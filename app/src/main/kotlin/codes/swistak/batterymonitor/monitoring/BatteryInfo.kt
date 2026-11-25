@@ -25,7 +25,9 @@ import java.io.FileNotFoundException
 import java.io.FileReader
 import java.io.IOException
 
-internal class BatteryInfo {
+internal class BatteryInfo(
+    private val chargeCounterFile: File = File("/sys/class/power_supply/battery/charge_counter")
+) {
     companion object {
         const val LOG_TAG = "codes.swistak.batterymonitor - BatteryInfo"
         const val STATUS_UNPLUGGED: Int = 0
@@ -55,11 +57,13 @@ internal class BatteryInfo {
         private const val EXTRA_PLUGGED = "plugged"
         private const val EXTRA_TEMPERATURE = "temperature"
         internal const val EXTRA_VOLTAGE = "voltage"
-        private const val FIELD_PERCENT = "percent"
+        internal const val FIELD_PERCENT = "percent"
+
         private const val FIELD_STATUS = "status"
         private const val FIELD_HEALTH = "health"
         private const val FIELD_PLUGGED = "plugged"
-        private const val FIELD_TEMPERATURE = "temperature"
+        internal const val FIELD_TEMPERATURE = "temperature"
+
         internal const val FIELD_VOLTAGE = "voltage"
         private const val FIELD_LAST_STATUS = "last_status"
         private const val FIELD_LAST_PLUGGED = "last_plugged"
@@ -85,9 +89,8 @@ internal class BatteryInfo {
         private const val FIELD_REMAINING_CHARGE_UAH = "remaining_charge_uah"
         private const val FIELD_SOURCES = "battery_field_sources"
 
-        private fun attemptOnePercentHack(percent: Int): Int {
+        private fun attemptOnePercentHack(percent: Int, hackFile: File): Int {
             var percent = percent
-            val hackFile = File("/sys/class/power_supply/battery/charge_counter")
 
             if (hackFile.exists()) {
                 try {
@@ -225,14 +228,14 @@ internal class BatteryInfo {
         }
     }
 
-    fun load(intent: Intent?, sp: SharedPreferences) {
-        load(intent)
-        load(sp)
-    }
-
-    fun load(intent: Intent?) {
+    fun load(
+        intent: Intent?,
+        sources: Map<String, String> = emptyMap(),
+        measurementTimes: Map<String, BatteryMeasurementTime> = emptyMap()
+    ) {
         if (intent == null) return
-        fieldMeasurementTimes = emptyMap()
+        fieldSources = sources
+        fieldMeasurementTimes = measurementTimes
         val level = intent.getIntExtra(EXTRA_LEVEL, 50)
         val scale = intent.getIntExtra(EXTRA_SCALE, 100)
 
@@ -244,9 +247,16 @@ internal class BatteryInfo {
         voltage =
             if (BatteryVoltageValidator.isValidBroadcastMillivolts(rawVoltage)) rawVoltage else null
 
-        percent =
+        val reportedPercent =
             if (scale > 0) (level.toLong() * 100 / scale).coerceIn(0, 100).toInt() else percent
-        percent = attemptOnePercentHack(percent)
+        val hasReportedLevel =
+            intent.hasExtra(EXTRA_LEVEL) && intent.hasExtra(EXTRA_SCALE) && scale > 0 && level in 0..scale
+        percent = if (hasReportedLevel) attemptOnePercentHack(reportedPercent, chargeCounterFile)
+        else reportedPercent
+        if (percent != reportedPercent) {
+            fieldSources += EXTRA_LEVEL to chargeCounterFile.path
+            fieldMeasurementTimes += EXTRA_LEVEL to BatteryMeasurementTime.now()
+        }
 
         if (percent > 100) percent = 100
         if (percent < 0) percent = 0
@@ -270,14 +280,14 @@ internal class BatteryInfo {
         lastPercent = sp.getInt(KEY_LAST_PERCENT, percent)
     }
 
-    fun toBundle(): Bundle {
+    fun toBundle(missingFields: Set<String> = emptySet()): Bundle {
         val bundle = Bundle()
 
-        bundle.putInt(FIELD_PERCENT, percent)
+        if (EXTRA_LEVEL !in missingFields) bundle.putInt(FIELD_PERCENT, percent)
+        if (EXTRA_TEMPERATURE !in missingFields) bundle.putInt(FIELD_TEMPERATURE, temperature)
         bundle.putInt(FIELD_STATUS, status)
         bundle.putInt(FIELD_HEALTH, health)
         bundle.putInt(FIELD_PLUGGED, plugged)
-        bundle.putInt(FIELD_TEMPERATURE, temperature)
         writeVoltageField(bundle.asFieldAccessor(), voltage)
         bundle.putInt(FIELD_LAST_STATUS, lastStatus)
         bundle.putInt(FIELD_LAST_PLUGGED, lastPlugged)
@@ -305,10 +315,14 @@ internal class BatteryInfo {
 
         remainingChargeUah?.let { bundle.putLong(FIELD_REMAINING_CHARGE_UAH, it) }
         bundle.putBundle(FIELD_SOURCES, Bundle().apply {
-            fieldSources.forEach { (key, source) -> putString(key, source) }
+            fieldSources.forEach { (key, source) ->
+                if (key !in missingFields) putString(key, source)
+            }
         })
         bundle.putBundle("field_measurement_times", Bundle().apply {
-            fieldMeasurementTimes.forEach { (key, time) -> putBundle(key, time.toBundle()) }
+            fieldMeasurementTimes.forEach { (key, time) ->
+                if (key !in missingFields) putBundle(key, time.toBundle())
+            }
         })
 
         return bundle
@@ -448,11 +462,18 @@ internal fun mergeBatteryFieldSources(
     return buildMap {
         fun record(key: String, fallbackValue: Int?) {
             val source = if (key !in missing) {
-                if (key == "voltage") voltageSource
-                else "ACTION_BATTERY_CHANGED / $key"
+                when (key) {
+                    "voltage" -> voltageSource
+                    "level" -> "ACTION_BATTERY_CHANGED / level / scale"
+                    else -> "ACTION_BATTERY_CHANGED / $key"
+                }
             } else fallback?.fieldSources?.get(key)?.takeIf { fallbackValue != null }
             source?.let { put(key, it) }
         }
+        record("level", fallback?.percent)
+        // The dashboard labels the operating status and power source only for a fallback.
+        if ("status" in missing) record("status", fallback?.status)
+        if ("plugged" in missing) record("plugged", fallback?.plugged)
         record("temperature", fallback?.temperatureTenthsC)
         record("health", fallback?.health)
         record("voltage", fallback?.voltageMillivolts)
@@ -471,6 +492,7 @@ internal fun mergeBatteryFieldMeasurementTimes(
             else fallback?.fieldMeasurementTimes?.get(key)?.takeIf { fallbackValue != null }
             time?.let { put(key, it) }
         }
+        record("level", fallback?.percent)
         record("temperature", fallback?.temperatureTenthsC)
         record("health", fallback?.health)
         record("voltage", fallback?.voltageMillivolts)

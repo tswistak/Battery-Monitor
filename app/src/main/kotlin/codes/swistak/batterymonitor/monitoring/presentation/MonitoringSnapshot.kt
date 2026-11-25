@@ -24,11 +24,11 @@ internal data class PredictionSnapshot(
 )
 
 internal data class MonitoringSnapshot(
-    val levelPercent: Int,
+    val levelPercent: Int?,
     val status: Int,
     val health: Int,
     val plugged: Int,
-    val temperatureTenthsCelsius: Int,
+    val temperatureTenthsCelsius: Int?,
     val voltageMillivolts: Int?,
     val remainingChargeMicroampHours: Long?,
     val lastStatus: Int,
@@ -97,11 +97,11 @@ internal data class MonitoringSnapshot(
                     Predictor.readStoredState(data.keySet().associateWith { data[it] })
                 }
             return MonitoringSnapshot(
-                levelPercent = info.percent,
+                levelPercent = info.percent.takeIf { bundle.containsKey(BatteryInfo.FIELD_PERCENT) },
                 status = info.status,
                 health = info.health,
                 plugged = info.plugged,
-                temperatureTenthsCelsius = info.temperature,
+                temperatureTenthsCelsius = info.temperature.takeIf { bundle.containsKey(BatteryInfo.FIELD_TEMPERATURE) },
                 voltageMillivolts = info.voltage,
                 remainingChargeMicroampHours = info.remainingChargeUah,
                 lastStatus = info.lastStatus,

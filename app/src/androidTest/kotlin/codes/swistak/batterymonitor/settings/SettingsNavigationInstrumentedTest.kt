@@ -238,7 +238,7 @@ class SettingsNavigationInstrumentedTest {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val settings =
             context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-        val before = settings.all[SettingsContract.KEY_USE_PRIVILEGED_ACCESS]
+        val before = PrivilegedAccessSettings.read(settings)
         var navigationRequests = 0
         main {
             activity.setContent {
@@ -268,7 +268,7 @@ class SettingsNavigationInstrumentedTest {
         main { assertTrue(accessRow()!!.config[SemanticsActions.OnClick].action?.invoke() == true) }
         instrumentation.waitForIdleSync()
         assertEquals(1, navigationRequests)
-        assertEquals(before, settings.all[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(before, PrivilegedAccessSettings.read(settings))
         main {
             assertFalse(nodes(includeDialogs = true).any {
                 it.config.contains(SemanticsProperties.IsDialog)
@@ -314,7 +314,7 @@ class SettingsNavigationInstrumentedTest {
             )
             val settings =
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-            val before = settings.all[SettingsContract.KEY_USE_PRIVILEGED_ACCESS]
+            val before = PrivilegedAccessSettings.read(settings)
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val previousClip = clipboard.primaryClip
             var tab by mutableStateOf(1)
@@ -468,7 +468,7 @@ class SettingsNavigationInstrumentedTest {
                         "$key=$raw", clipboard.primaryClip!!.getItemAt(0).text.toString()
                     )
                 }
-                assertEquals(before, settings.all[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+                assertEquals(before, PrivilegedAccessSettings.read(settings))
             } finally {
                 main {
                     if (previousClip == null) clipboard.clearPrimaryClip() else clipboard.setPrimaryClip(

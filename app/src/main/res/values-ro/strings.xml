@@ -596,20 +596,30 @@
     <string name="advanced_settings_summary" formatted="false">Reglați Battery Monitor cu opțiuni suplimentare pentru utilizări specializate</string>
     <string name="advanced_settings_help" formatted="false">Controlează accesul privilegiat, înregistrarea istoricului, păstrarea jurnalelor și exporturile automate. „Funcționarea monitorului” deschide verificări și instrumente pentru permisiuni, fiabilitatea monitorului și jurnale de depanare. Deschide „Diagnosticarea limitei de încărcare OEM” pentru rapoarte privind limita de încărcare.</string>
     <string name="pref_cat_privileged_access" formatted="false">Acces privilegiat</string>
-    <string name="pref_use_privileged_access" formatted="false">Folosește acces privilegiat</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Folosești accesul root sau Shizuku acordat pentru date mai complete și mai precise despre dispozitiv?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Activează citiri suplimentare ale dispozitivului prin accesul root sau Shizuku pe care îl acorzi. Când Android nu poate furniza o valoare acceptată, Battery Monitor folosește aceste citiri și în „Stare actuală” și în jurnale. Datele suplimentare de diagnosticare sunt colectate automat; nu există un comutator separat pentru statistici avansate.</string>
+    <string name="pref_use_adb_permissions">Folosește permisiunile acordate prin ADB</string>
+    <string name="pref_use_adb_permissions_summary">Citește datele bateriei cu permisiunile pe care le acorzi prin ADB. Găsești comenzile în ajutor.</string>
+    <string name="pref_use_shizuku">Folosește Shizuku</string>
+    <string name="pref_use_shizuku_summary">Citește date suplimentare despre baterie cât timp rulează Shizuku.</string>
+    <string name="pref_use_root">Folosește accesul root</string>
+    <string name="pref_use_root_summary">Solicită drepturi de superutilizator pentru a citi date suplimentare despre baterie.</string>
+    <string name="pref_root_request_failed">Battery Monitor nu a putut obține acces root.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Alege metodele de acces pe care Battery Monitor le poate folosi pentru citiri suplimentare în Diagnosticare, Stare actuală și Istoric. Fiecare comutator funcționează independent.</string>
+    <string name="adb_help_battery_stats">Permisiunea BATTERY_STATS poate oferi acces la data fabricației bateriei, la data primei utilizări și, pe unele versiuni Android, la starea ei de sănătate. Dispozitivul trebuie să raporteze aceste valori.</string>
+    <string name="adb_help_dump">DUMP permite aplicației Battery Monitor să citească rapoartele serviciilor Android. În funcție de dispozitiv, acestea pot indica temperatura bateriei, limitele de încărcare și sursa de alimentare, precum și dacă performanța este limitată din cauza temperaturii și dacă nivelul bateriei este scăzut.</string>
+    <string name="adb_help_grant">Activează depanarea USB pe dispozitiv, conectează-l la un computer cu Android SDK Platform Tools și autorizează conexiunea. Rulează comanda corespunzătoare fiecărei permisiuni pe care vrei să o acorzi.</string>
+    <string name="adb_help_persistence">Permisiunile rămân valabile după repornire și după deconectare, chiar și fără Shizuku. Activează „Folosește permisiunile acordate prin ADB” în „Setări” → „Avansat”. Verifică fiecare permisiune în „Funcționarea monitorului”.</string>
+    <string name="adb_help_revoke">Dezactivarea comutatorului ADB păstrează permisiunile pe dispozitiv. Pentru a revoca o permisiune, reconectează dispozitivul și rulează comanda corespunzătoare de mai jos.</string>
     <string name="shizuku_not_running" formatted="false">Porniți Shizuku pentru a acorda aplicației Battery Monitor acces privilegiat</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Acordați manual permisiunea pentru Battery Monitor în Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Reîmprospătează</string>
     <string name="diag_status_loading" formatted="false">Se încarcă statisticile avansate ale bateriei…</string>
-    <string name="diag_status_no_access" formatted="false">Pentru a afișa statisticile avansate ale bateriei este necesar root sau Shizuku.</string>
+    <string name="diag_status_no_access" formatted="false">Citirile suplimentare ale bateriei necesită permisiuni acordate prin ADB, Shizuku sau acces root.</string>
     <string name="diag_status_waiting_permission" formatted="false">Se așteaptă permisiunea Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">În acest moment nu sunt disponibile statistici avansate ale bateriei pe acest dispozitiv.</string>
     <string name="diag_value_not_available" formatted="false">Indisponibil</string>
     <string name="diag_help_overview" formatted="false">Combină fiabilitatea monitorului, datele de predicție salvate și datele bateriei în filele „Funcționarea aplicației”, „Baterie”, „Încărcare” și „Date brute”. Datele Android sunt disponibile fără root. Datele suplimentare depind de dispozitiv și de permisiunile disponibile pentru Battery Monitor.\n
-    Citirile Android disponibile sunt colectate automat cât timp „Diagnosticare” este deschisă. Atinge o valoare pentru a examina și copia citirea, sursa și ora. Cheile și valorile originale ale dispozitivului sunt disponibile în „Date brute”. Activează accesul privilegiat pentru a folosi și Root sau Shizuku.</string>
+    Citirile Android disponibile sunt colectate automat cât timp „Diagnosticare” este deschisă. Atinge o valoare pentru a examina și copia citirea, sursa și ora. Cheile și valorile originale ale dispozitivului sunt disponibile în „Date brute”. Permisiunile acordate prin ADB, Shizuku și accesul root pot furniza citiri suplimentare.</string>
     <string name="diag_section_counters" formatted="false">Contoare</string>
     <string name="diag_help_counters" formatted="false">Citirile bateriei sunt etichetate și formatate ca încărcare rămasă în mAh, curent în mA, energie în mWh, tensiune în V, temperatură în unitatea selectată și putere în W. Multiplicatorul de curent se aplică și puterii calculate. Curentul mediu și numărul de cicluri depind de suportul dispozitivului.</string>
     <string name="diag_field_charge_counter" formatted="false">Estimarea încărcării rămase</string>
@@ -682,8 +692,8 @@
     <string name="diag_raw_values">Valori brute</string>
     <string name="diag_last_checked">Ultima verificare: %1$s</string>
     <string name="diag_privileged_stale">Sunt afișate citirile privilegiate anterioare. Reîmprospătează pentru a încerca din nou.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Datele Android sunt colectate automat în „Diagnosticare”. Pentru date suplimentare prin root sau Shizuku, activează „Folosește acces privilegiat” în „Setări” → „Avansat”. Battery Monitor încearcă mai întâi root, apoi Shizuku. Shizuku trebuie să ruleze, iar permisiunea să fie acordată. Câmpurile lipsă rămân indisponibile; reîmprospătările eșuate păstrează instantaneul anterior și îl marchează ca învechit.</string>
-    <string name="diag_help_raw_general" formatted="false">Afișează chei și valori originale din sursele disponibile. Caută după cheie și atinge un rând pentru a vedea și copia valoarea completă. Folosește „Reîmprospătează” pentru a colecta citiri noi. Battery Monitor încearcă și citiri cu permisiunile Android obișnuite, fără root sau Shizuku. Disponibilitatea depinde de sursele care pot fi citite.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Pentru citiri suplimentare, activează metodele de acces dorite în „Setări” → „Avansat”. Accesul root sau Shizuku poate permite citirea unor câmpuri inaccesibile doar cu permisiunile ADB. Shizuku trebuie să ruleze și să fie autorizat. Dacă reîmprospătarea eșuează, verifică sursa și ora ultimei citiri.</string>
+    <string name="diag_help_raw_general" formatted="false">Caută cheile originale din sursele disponibile. Atinge un rând pentru a vedea și copia valoarea completă sau folosește „Reîmprospătează” pentru a obține citiri noi.</string>
     <string name="diag_help_raw_predictor" formatted="false">Afișează cheile și valorile originale ale datelor de predicție disponibile.</string>
     <string name="diag_export_report_help" formatted="false">Creează un raport cu citirile de diagnosticare și datele de predicție disponibile. Examinează previzualizarea, apoi copiază raportul în clipboard sau salvează-l ca fișier text. Înainte de a-l distribui, verifică atent raportul, mai ales dacă include valori brute și identificatori.</string>
     <string name="diag_charging_source_disconnected">Deconectată</string>
@@ -732,11 +742,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Deschideți ghidul specific dispozitivului pe Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Deschideți ghidul specific dispozitivului pe Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Acces root</string>
-    <string name="diagnostics_root_help" formatted="false">Atinge pentru a verifica dacă Battery Monitor poate obține acces root. Un manager root configurat poate solicita autorizare. Un eșec poate însemna acces refuzat, instrumente lipsă sau altă eroare; nu dovedește că dispozitivul nu este rootat. Această verificare nu rootează dispozitivul și nu modifică setarea „Folosește acces privilegiat”.</string>
+    <string name="diagnostics_adb">Permisiuni acordate prin ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: acordată</string>
+    <string name="diagnostics_adb_not_granted">%1$s: neacordată</string>
+    <string name="diagnostics_root_help" formatted="false">Atinge pentru a verifica dacă Battery Monitor poate obține acces root. Un manager de acces root configurat poate solicita autorizarea. Verificarea poate eșua dacă accesul este refuzat, lipsește un instrument sau apare altă eroare. Setarea „Folosește accesul root” rămâne neschimbată.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Indisponibil. Atingeți pentru a verifica din nou</string>
     <string name="diagnostics_shizuku" formatted="false">Acces Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Dacă Shizuku nu rulează, atingerea deschide managerul său sau instrucțiunile de configurare dacă nu este instalat. Când rulează fără permisiune, atingerea solicită acces sau deschide managerul după un refuz anterior. Dacă accesul este deja acordat, atingerea nu face nimic. Această acțiune nu modifică setarea „Folosește acces privilegiat”.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Citirile disponibile depind de suportul dispozitivului și de accesul acordat. Pentru a folosi citiri suplimentare, activează „Folosește acces privilegiat” în „Setări” → „Avansat”.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Dacă Shizuku nu rulează, atingerea deschide managerul său sau instrucțiunile de configurare dacă nu este instalat. Când rulează fără permisiune, atingerea solicită acces sau deschide managerul după un refuz anterior. Dacă accesul este deja acordat, atingerea nu face nimic. Setarea „Folosește Shizuku” rămâne neschimbată.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Aceste verificări arată ce metode de acces sunt disponibile. Alege în „Setări” → „Avansat” metodele folosite de Battery Monitor.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Permisiune lipsă. Atingeți pentru a o solicita de la Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Se verifică…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Neverificat. Atingeți pentru a solicita sau verifica accesul</string>
@@ -794,7 +807,7 @@
     <string name="charging_diagnostics_title" formatted="false">Diagnosticarea limitei de încărcare OEM</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Deschide instrumentele pentru instantanee și comparație pentru a investiga cum detectează Battery Monitor limita de încărcare a dispozitivului. Instrucțiunile de pregătire se găsesc în ajutorul propriu al ecranului de diagnosticare OEM.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Pentru un raport util, deschide „Ajutor” și urmează pașii de pregătire înainte de a captura instantaneele.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Cu acces privilegiat pot fi disponibile mai multe informații de diagnosticare. Acordă acces prin Shizuku sau root și activează accesul privilegiat în „Setări” → „Avansat” → „Folosește acces privilegiat” pentru un raport mai util despre limita de încărcare OEM.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Pentru un raport mai detaliat despre ținta de încărcare a producătorului, acordă acces prin Shizuku sau root și activează comutatorul corespunzător în „Setări” → „Avansat”.</string>
     <string name="charging_diagnostics_capture" formatted="false">Capturează instantaneu</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Setează un mod de încărcare în setările dispozitivului, apoi capturează semnalele acestuia</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Ce setare a dispozitivului este activă?</string>

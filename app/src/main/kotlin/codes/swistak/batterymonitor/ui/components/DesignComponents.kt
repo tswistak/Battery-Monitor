@@ -55,9 +55,13 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -79,22 +83,28 @@ fun BatteryCellHero(
     status: String,
     detail: String,
     spokenSummary: String,
+    onLevelClick: () -> Unit,
     modifier: Modifier = Modifier,
     targetPercent: Int? = null,
     charging: Boolean = false,
     expanded: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
+    val levelActionLabel = stringResource(R.string.history_battery_level)
     Card(
-        modifier = modifier.clearAndSetSemantics { contentDescription = spokenSummary },
+        onClick = onLevelClick,
+        modifier = modifier.semantics {
+            role = Role.Button
+            onClick(label = levelActionLabel, action = null)
+        },
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
         shape = MaterialTheme.shapes.large
     ) {
         BoxWithConstraints(
             Modifier
+                .clearAndSetSemantics { contentDescription = spokenSummary }
                 .fillMaxWidth()
-                .heightIn(min = if (expanded) 263.dp else 208.dp)
-        ) {
+                .heightIn(min = if (expanded) 263.dp else 208.dp)) {
             val compact = maxWidth < 300.dp || LocalDensity.current.fontScale >= 1.6f
             val contentPadding = if (expanded) 31.dp else BatterySpacing.lg
             Column(

@@ -179,7 +179,7 @@ class AlarmChargingTargetStateTest {
         activate()
         assertEquals(100, targetState.target.value)
 
-        preferences.put(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, true)
+        preferences.put(SettingsContract.KEY_USE_ROOT, true)
         io.runAll()
         assertEquals(80, targetState.target.value)
 
@@ -193,7 +193,7 @@ class AlarmChargingTargetStateTest {
         io.runAll()
         assertEquals(80, targetState.target.value)
 
-        preferences.put(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+        preferences.put(SettingsContract.KEY_USE_ROOT, false)
         io.runAll()
         assertEquals(100, targetState.target.value)
     }
@@ -235,7 +235,7 @@ class AlarmChargingTargetStateTest {
 
     @Test
     fun `access loss during a blocking read discards the old result and serializes the next read`() {
-        preferences.put(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, true)
+        preferences.put(SettingsContract.KEY_USE_ROOT, true)
         requiresPrivilege = true
         onRead = {
             accessAvailable = false
@@ -308,7 +308,8 @@ class AlarmChargingTargetStateTest {
     private class TestPreferences {
         private val values = mutableMapOf<String, Any>()
         val listeners = mutableSetOf<SharedPreferences.OnSharedPreferenceChangeListener>()
-        val privileged: Boolean get() = values[SettingsContract.KEY_USE_PRIVILEGED_ACCESS] == true
+        val privileged: Boolean get() = values[SettingsContract.KEY_USE_ROOT] == true
+
         val instance = Proxy.newProxyInstance(
             SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java)
         ) { _, method, args ->

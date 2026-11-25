@@ -153,6 +153,8 @@ export const ARTICLE_MAPPINGS = [
         keys: [
           { helpKey: 'advanced_help_overview', titleKey: 'tab_advanced' },
           'pref_use_privileged_access_help',
+          { helpKey: 'adb_help_battery_stats', title: 'ADB permission for battery properties' },
+          { helpKey: 'adb_help_dump', title: 'ADB permission for the battery service report' },
           { helpKey: 'monitoring_privileged_access_help', title: 'Available additional readings' },
           {
             helpKey: 'diag_help_troubleshooting',

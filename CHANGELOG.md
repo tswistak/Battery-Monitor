@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### New
+
+- Privileged access using user-granted ADB permissions (#157).
+
 ## 2.1.1
 
 ### Improved

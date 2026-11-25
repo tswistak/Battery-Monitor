@@ -600,20 +600,30 @@
     <string name="advanced_settings_summary" formatted="false">Dolaďte Battery Monitor pomocou ďalších ovládacích prvkov na špecializované použitie</string>
     <string name="advanced_settings_help" formatted="false">Nastavte privilegovaný prístup, záznam histórie, uchovávanie záznamov a automatické exporty. „Prevádzka monitorovania“ otvorí kontroly a nástroje pre povolenia, spoľahlivosť monitorovania a ladiace záznamy. Pre hlásenia limitov nabíjania otvorte „Diagnostika limitu nabíjania OEM“.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegovaný prístup</string>
-    <string name="pref_use_privileged_access" formatted="false">Použiť privilegovaný prístup</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Použiť udelený prístup root alebo Shizuku na úplnejšie a presnejšie údaje zariadenia?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Povoľte ďalšie merania zariadenia pomocou vami udeleného prístupu root alebo Shizuku. Ak Android neposkytne podporovanú hodnotu, Battery Monitor tieto merania používa aj na obrazovke „Aktuálny stav“ a záznamoch. Ďalšia diagnostika sa zhromažďuje automaticky; pokročilé štatistiky nemajú samostatný prepínač.</string>
+    <string name="pref_use_adb_permissions">Použiť povolenia udelené cez ADB</string>
+    <string name="pref_use_adb_permissions_summary">Čítať údaje o batérii pomocou povolení, ktoré udelíte cez ADB. Príkazy nájdete v pomocníkovi.</string>
+    <string name="pref_use_shizuku">Použiť Shizuku</string>
+    <string name="pref_use_shizuku_summary">Čítať ďalšie údaje o batérii, keď je spustené Shizuku.</string>
+    <string name="pref_use_root">Použiť prístup root</string>
+    <string name="pref_use_root_summary">Vyžiadať oprávnenia superpoužívateľa na čítanie ďalších údajov o batérii.</string>
+    <string name="pref_root_request_failed">Aplikácii Battery Monitor sa nepodarilo získať prístup root.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Vyberte, ktoré spôsoby prístupu môže Battery Monitor použiť na získanie ďalších meraní pre diagnostiku, aktuálny stav a históriu. Každý prepínač funguje samostatne.</string>
+    <string name="adb_help_battery_stats">Povolenie BATTERY_STATS môže sprístupniť dátum výroby batérie, dátum prvého použitia a v niektorých verziách Androidu aj stav zdravia batérie. Tieto údaje musí poskytovať samotné zariadenie.</string>
+    <string name="adb_help_dump">Povolenie DUMP umožňuje aplikácii Battery Monitor čítať správy systémových služieb Androidu. V závislosti od zariadenia môžu uvádzať teplotu batérie, limity nabíjania a zdroj napájania, ako aj to, či je výkon obmedzený pre vysokú teplotu a či je úroveň nabitia batérie nízka.</string>
+    <string name="adb_help_grant">Na zariadení povoľte ladenie cez USB, pripojte ho k počítaču s nástrojmi Android SDK Platform Tools a potvrďte pripojenie. Pre každé povolenie, ktoré chcete udeliť, spustite príslušný príkaz.</string>
+    <string name="adb_help_persistence">Povolenia zostávajú v platnosti po reštarte aj po odpojení zariadenia, a to aj bez Shizuku. V časti „Nastavenia“ → „Rozšírené“ zapnite „Použiť povolenia udelené cez ADB“. Stav jednotlivých povolení skontrolujete v časti „Prevádzka monitorovania“.</string>
+    <string name="adb_help_revoke">Vypnutím prepínača ADB zostanú udelené povolenia v zariadení. Ak chcete povolenie odobrať, znova pripojte zariadenie a spustite príslušný príkaz uvedený nižšie.</string>
     <string name="shizuku_not_running" formatted="false">Spustite Shizuku, aby ste aplikácii Battery Monitor udelili privilegovaný prístup</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Udeľte aplikácii Battery Monitor povolenie manuálne v Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Obnoviť</string>
     <string name="diag_status_loading" formatted="false">Načítavajú sa pokročilé štatistiky batérie…</string>
-    <string name="diag_status_no_access" formatted="false">Na zobrazenie pokročilých štatistík batérie je potrebný root alebo Shizuku.</string>
+    <string name="diag_status_no_access" formatted="false">Ďalšie merania batérie vyžadujú povolenia udelené cez ADB, Shizuku alebo prístup root.</string>
     <string name="diag_status_waiting_permission" formatted="false">Čaká sa na povolenie Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Na tomto zariadení momentálne nie sú dostupné žiadne pokročilé štatistiky batérie.</string>
     <string name="diag_value_not_available" formatted="false">Nedostupné</string>
     <string name="diag_help_overview" formatted="false">Spája spoľahlivosť monitorovania, uložené údaje predpovede a údaje batérie v kartách „Prevádzka aplikácie“, „Batéria“, „Nabíjanie“ a „Nespracované údaje“. Údaje Androidu sú dostupné bez rootu. Ďalšie údaje závisia od zariadenia a povolení aplikácie Battery Monitor.\n
-    Dostupné merania Androidu sa zhromažďujú automaticky, keď je otvorená „Diagnostika“. Klepnutím na hodnotu zobrazíte a skopírujete meranie, zdroj a čas. Pôvodné kľúče a hodnoty zariadenia sú v časti „Nespracované údaje“. Na použitie rootu alebo Shizuku povoľte privilegovaný prístup.</string>
+    Dostupné merania Androidu sa zhromažďujú automaticky, keď je otvorená „Diagnostika“. Klepnutím na hodnotu zobrazíte a skopírujete meranie, zdroj a čas. Pôvodné kľúče a hodnoty zariadenia sú v časti „Nespracované údaje“. Povolenia udelené cez ADB, Shizuku a prístup root môžu sprístupniť ďalšie merania.</string>
     <string name="diag_section_counters" formatted="false">Počítadlá</string>
     <string name="diag_help_counters" formatted="false">Merania batérie sú označené a formátované ako zostávajúci náboj v mAh, prúd v mA, energia v mWh, napätie vo V, teplota vo zvolenej jednotke a výkon vo W. Násobiteľ prúdu platí aj pre vypočítaný výkon. Priemerný prúd a počet cyklov závisia od podpory zariadenia.</string>
     <string name="diag_field_charge_counter" formatted="false">Odhad zostávajúceho náboja</string>
@@ -686,8 +696,8 @@
     <string name="diag_raw_values">Nespracované hodnoty</string>
     <string name="diag_last_checked">Posledná kontrola: %1$s</string>
     <string name="diag_privileged_stale">Sú zobrazené predchádzajúce privilegované merania. Obnovte pre ďalší pokus.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Údaje Androidu sa v časti „Diagnostika“ zhromažďujú automaticky. Pre ďalšie údaje rootu alebo Shizuku zapnite „Použiť privilegovaný prístup“ v „Nastavenia“ → „Rozšírené“. Battery Monitor najprv skúsi root, potom Shizuku. Shizuku musí bežať a mať udelené povolenie. Chýbajúce polia zostanú nedostupné; neúspešné obnovenie zachová predchádzajúcu snímku a označí ju ako zastaranú.</string>
-    <string name="diag_help_raw_general" formatted="false">Zobrazuje pôvodné kľúče a hodnoty z dostupných zdrojov. Hľadajte podľa kľúča a klepnite na riadok na zobrazenie a kopírovanie celej hodnoty. Pomocou „Obnoviť“ načítajte nové merania. Battery Monitor skúša čítanie aj s bežnými povoleniami Androidu, bez rootu či Shizuku. Dostupnosť závisí od toho, ktoré zdroje sa dajú čítať.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Ak chcete získať ďalšie merania, zapnite požadované spôsoby prístupu v časti „Nastavenia“ → „Rozšírené“. Prístup root alebo Shizuku môže sprístupniť polia, na ktoré samotné povolenia ADB nestačia. Shizuku musí byť spustené a musí mať udelené povolenie. Ak sa obnovenie nepodarí, skontrolujte zdroj a čas posledného merania.</string>
+    <string name="diag_help_raw_general" formatted="false">Vyhľadajte pôvodné kľúče z dostupných zdrojov. Klepnutím na riadok zobrazíte a skopírujete celú hodnotu. Ak chcete získať nové merania, vyberte „Obnoviť“.</string>
     <string name="diag_help_raw_predictor" formatted="false">Zobrazuje pôvodné kľúče a hodnoty dostupných údajov predikcie.</string>
     <string name="diag_export_report_help" formatted="false">Vytvorte správu z dostupných diagnostických meraní a údajov predikcie. Prezrite si náhľad a potom správu skopírujte do schránky alebo uložte ako textový súbor. Pred zdieľaním správu dôkladne skontrolujte, najmä ak obsahuje nespracované hodnoty a identifikátory.</string>
     <string name="diag_charging_source_disconnected">Odpojený</string>
@@ -736,11 +746,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Otvorte pokyny pre zariadenie na Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Otvorte pokyny pre zariadenie na Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Prístup root</string>
-    <string name="diagnostics_root_help" formatted="false">Ťuknutím overíte, či môže Battery Monitor získať prístup root. Nakonfigurovaný správca root môže požiadať o autorizáciu. Neúspech môže znamenať odmietnutý prístup, chýbajúce nástroje alebo inú chybu; nedokazuje, že zariadenie nemá root. Táto kontrola nevykonáva root zariadenia ani nemení nastavenie „Použiť privilegovaný prístup“.</string>
+    <string name="diagnostics_adb">Povolenia udelené cez ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: udelené</string>
+    <string name="diagnostics_adb_not_granted">%1$s: neudelené</string>
+    <string name="diagnostics_root_help" formatted="false">Klepnutím skontrolujete, či Battery Monitor môže získať prístup root. Nastavený správca prístupu root môže požiadať o potvrdenie. Kontrola môže zlyhať pre zamietnutie prístupu, chýbajúci nástroj alebo inú chybu. Nastavenie „Použiť prístup root“ zostane nezmenené.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Nedostupné. Ťuknutím skontrolujte znova</string>
     <string name="diagnostics_shizuku" formatted="false">Prístup Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Ak Shizuku nebeží, ťuknutím otvoríte jeho správcu alebo pokyny na nastavenie, ak nie je nainštalovaný. Ak beží bez povolenia, ťuknutie požiada o prístup alebo po predchádzajúcom zamietnutí otvorí správcu. Ak už bol prístup udelený, ťuknutie nič neurobí. Táto akcia nemení nastavenie „Použiť privilegovaný prístup“.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Dostupnosť meraní závisí od podpory zariadenia a udeleného prístupu. Ak chcete používať ďalšie merania, zapnite „Použiť privilegovaný prístup“ v „Nastavenia“ → „Rozšírené“.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Ak Shizuku nebeží, ťuknutím otvoríte jeho správcu alebo pokyny na nastavenie, ak nie je nainštalovaný. Ak beží bez povolenia, ťuknutie požiada o prístup alebo po predchádzajúcom zamietnutí otvorí správcu. Ak už bol prístup udelený, ťuknutie nič neurobí. Nastavenie „Použiť Shizuku“ zostane nezmenené.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Tu môžete skontrolovať dostupné spôsoby prístupu. V časti „Nastavenia“ → „Rozšírené“ vyberte, ktoré z nich má Battery Monitor používať.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Chýba povolenie. Ťuknutím oň požiadajte Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Kontroluje sa…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Neskontrolované. Ťuknutím požiadajte alebo skontrolujte prístup</string>
@@ -798,7 +811,7 @@
     <string name="charging_diagnostics_title" formatted="false">Diagnostika limitu nabíjania OEM</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Otvorte nástroje na snímky a porovnávanie a preskúmajte, ako Battery Monitor zisťuje limit nabíjania zariadenia. Pokyny na prípravu nájdete v pomocníkovi samotnej diagnostickej obrazovky OEM.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Aby bola správa užitočná, pred zachytením snímok otvorte „Pomocník“ a postupujte podľa krokov prípravy.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">S privilegovaným prístupom môžu byť dostupné ďalšie diagnostické informácie. Udeľte prístup cez Shizuku alebo root a zapnite privilegovaný prístup v časti „Nastavenia“ → „Rozšírené“ → „Použiť privilegovaný prístup“, aby bola správa o limite nabíjania OEM užitočnejšia.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Ak chcete podrobnejšiu správu o cieľovej úrovni nabitia nastavenej výrobcom, udeľte prístup cez Shizuku alebo root a v časti „Nastavenia“ → „Rozšírené“ zapnite príslušný prepínač.</string>
     <string name="charging_diagnostics_capture" formatted="false">Zachytiť snímku</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Nastavte režim nabíjania v nastaveniach zariadenia a potom zachyťte jeho signály</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Ktoré nastavenie zariadenia je aktívne?</string>

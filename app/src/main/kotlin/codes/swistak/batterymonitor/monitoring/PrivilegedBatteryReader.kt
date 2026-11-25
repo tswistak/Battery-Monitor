@@ -113,21 +113,38 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
             ?.let { it to snapshot.fieldSources["charge_counter"] }
             ?: batteryField("charge_counter", ::charge)
 
-    return PrivilegedBatteryReading(percent = snapshot.reportedCapacityPercent?.takeIf { it in 0..100 }
-        ?: servicePercent ?: batteryField("capacity", ::percent)?.first,
-        status = serviceStatus?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN }
-            ?: sysfsStatus?.first?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN } ?: serviceStatus
-            ?: sysfsStatus?.first,
+    val accessName = when (snapshot.accessMethod) {
+        AdvancedBatterySnapshot.ACCESS_ADB -> "ADB"
+        AdvancedBatterySnapshot.ACCESS_ROOT -> "root"
+        AdvancedBatterySnapshot.ACCESS_SHIZUKU -> "Shizuku"
+        else -> null
+    }
+
+    val status = serviceStatus?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN }
+        ?: sysfsStatus?.first?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN } ?: serviceStatus
+        ?: sysfsStatus?.first
+    val plugType = plugged ?: snapshot.metadataValues.getOrNull(
+        snapshot.metadataLabels.indexOf("dumpsys power / mPlugType")
+    )?.toIntOrNull()?.takeIf { it in setOf(0, 1, 2, 4) }
+
+    return PrivilegedBatteryReading(
+        percent = selectedField(
+        "level",
+        snapshot.reportedCapacityPercent?.takeIf { it in 0..100 }
+            ?.let { it to snapshot.fieldSources["capacity"] }
+            ?: servicePercent?.let { it to "dumpsys battery / level / scale" }
+            ?: batteryField("capacity", ::percent)),
+        status = status,
         health = selectedField(
             "health",
             serviceHealth?.takeUnless { it.first == BatteryInfo.HEALTH_UNKNOWN }
                 ?: sysfsHealth?.takeUnless { it.first == BatteryInfo.HEALTH_UNKNOWN }
                 ?: serviceHealth ?: sysfsHealth),
-        plugged = plugged,
+        plugged = plugType,
         temperatureTenthsC = selectedField(
             "temperature",
             temperature(service["temperature"])?.let { it to "dumpsys battery / temperature" }
-                ?: batteryField("temp", ::temperature)),
+                ?: snapshot.thermalBatteryTemperature() ?: batteryField("temp", ::temperature)),
         voltageMillivolts = selectedField(
             "voltage",
             service["voltage"]?.trim()?.toIntOrNull()
@@ -147,15 +164,21 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
             snapshot.currentAverageUa?.takeIf(BatteryCurrent::isValidMicroAmps)
                 ?.let { it to snapshot.fieldSources["current_average"] }
                 ?: batteryField("current_avg", ::current)),
-        fieldSources = fieldSources,
+        fieldSources = if (accessName == null) fieldSources
+        else buildMap {
+            fieldSources.forEach { (key, source) -> put(key, "$accessName / $source") }
+            if (status != null) put("status", accessName)
+            if (plugType != null) put("plugged", accessName)
+        },
         fieldMeasurementTimes = fieldSources.mapNotNull { (field, source) ->
             snapshot.sourceReadTimes[source]?.let { field to it }
-        }.toMap())
+        }.toMap()
+    )
 }
 
 internal class PrivilegedBatteryReader(
     private val collector: () -> AdvancedBatterySnapshot? = PrivilegedAccess::readBatterySnapshot,
-    private val enabled: () -> Boolean = PrivilegedAccess::isEnabled,
+    private val enabled: () -> Boolean = PrivilegedAccess::isMonitoringEnabled,
     private val accessRevision: () -> Long = { PrivilegedAccess.accessRevision },
     private val backgroundExecutor: Executor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "PrivilegedBatteryReader").apply { isDaemon = true }

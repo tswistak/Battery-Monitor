@@ -58,11 +58,11 @@ class ChargingLimitOwnerInstrumentedTest {
     @Before
     fun setUp() {
         originalPreference =
-            if (preferences.contains(SettingsContract.KEY_USE_PRIVILEGED_ACCESS)) preferences.getBoolean(
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
+            if (preferences.contains(SettingsContract.KEY_USE_ROOT)) preferences.getBoolean(
+                SettingsContract.KEY_USE_ROOT, false
             ) else null
         instrumentation.runOnMainSync {
-            preferences.edit().putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, true).commit()
+            preferences.edit().putBoolean(SettingsContract.KEY_USE_ROOT, true).commit()
         }
         instrumentation.waitForIdleSync()
         context.contentResolver.acquireContentProviderClient(
@@ -86,9 +86,9 @@ class ChargingLimitOwnerInstrumentedTest {
             preferences.edit().apply {
                 originalPreference?.let {
                     putBoolean(
-                        SettingsContract.KEY_USE_PRIVILEGED_ACCESS, it
+                        SettingsContract.KEY_USE_ROOT, it
                     )
-                } ?: remove(SettingsContract.KEY_USE_PRIVILEGED_ACCESS)
+                } ?: remove(SettingsContract.KEY_USE_ROOT)
             }.commit()
         }
         instrumentation.waitForIdleSync()
@@ -116,19 +116,19 @@ class ChargingLimitOwnerInstrumentedTest {
         }
         val reader = DeviceChargingLimitProvider(
             context, privilegedAccessEnabled = {
-                preferences.getBoolean(
-                    SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-                ) && PrivilegedAccess.isEnabled()
-            }, privilegedCommand = {
-                check(Looper.myLooper() != Looper.getMainLooper())
-                commands.incrementAndGet()
-                entered.countDown()
-                if (block) {
-                    check(release.await(10, TimeUnit.SECONDS))
-                    elapsed.addAndGet(CHARGING_LIMIT_CACHE_MS * 2)
-                }
-                "80"
-            }, adapters = listOf(adapter), elapsedRealtime = elapsed::get
+            preferences.getBoolean(
+                SettingsContract.KEY_USE_ROOT, false
+            ) && PrivilegedAccess.isShellEnabled()
+        }, privilegedCommand = {
+            check(Looper.myLooper() != Looper.getMainLooper())
+            commands.incrementAndGet()
+            entered.countDown()
+            if (block) {
+                check(release.await(10, TimeUnit.SECONDS))
+                elapsed.addAndGet(CHARGING_LIMIT_CACHE_MS * 2)
+            }
+            "80"
+        }, adapters = listOf(adapter), elapsedRealtime = elapsed::get
         )
         readerField.set(owner, lazyOf(reader))
     }
@@ -177,8 +177,7 @@ class ChargingLimitOwnerInstrumentedTest {
         )
         try {
             instrumentation.runOnMainSync {
-                preferences.edit().putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
-                    .commit()
+                preferences.edit().putBoolean(SettingsContract.KEY_USE_ROOT, false).commit()
             }
             assertTrue(notified.await(5, TimeUnit.SECONDS))
             release.countDown()

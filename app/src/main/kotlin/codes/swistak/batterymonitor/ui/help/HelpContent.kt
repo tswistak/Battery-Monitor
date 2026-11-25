@@ -19,7 +19,8 @@ internal data class HelpParagraph(
     @param:StringRes val textResource: Int,
     val subheading: Boolean = false,
     val controlKey: String? = null,
-    val iconResources: List<Int> = emptyList()
+    val iconResources: List<Int> = emptyList(),
+    val adbPermissionCommand: String? = null
 )
 
 internal data class HelpSection(
@@ -31,6 +32,17 @@ internal data class HelpSection(
 
 internal const val MONITORING_HELP_TOPIC = "monitoring_help"
 internal const val CHARGING_TOOLS_HELP_TOPIC = "charging_tools_help"
+internal const val ADB_PERMISSIONS_HELP_TOPIC = "adb_permissions_help"
+
+private val adbPermissionsHelp = HelpSection(
+    R.string.diagnostics_adb, listOf(
+        HelpParagraph(R.string.adb_help_battery_stats),
+        HelpParagraph(R.string.adb_help_dump),
+        HelpParagraph(R.string.adb_help_grant, adbPermissionCommand = "grant"),
+        HelpParagraph(R.string.adb_help_persistence),
+        HelpParagraph(R.string.adb_help_revoke, adbPermissionCommand = "revoke"),
+    ), controlKey = "diagnostics_adb"
+)
 
 internal fun diagnosticDetailHelpTopic(detail: String?): String =
     when (detail?.substringBefore(':')) {
@@ -325,17 +337,33 @@ internal fun helpSections(
             ),
         )
 
+        ADB_PERMISSIONS_HELP_TOPIC -> listOf(adbPermissionsHelp)
+
         SettingsContract.KEY_ADVANCED_SETTINGS -> listOf(
             HelpSection(
                 R.string.pref_cat_privileged_access, listOf(
-                    HelpParagraph(
-                        R.string.pref_use_privileged_access,
-                        subheading = true,
-                        controlKey = SettingsContract.KEY_USE_PRIVILEGED_ACCESS
-                    ),
                     HelpParagraph(R.string.pref_use_privileged_access_help),
+                    HelpParagraph(
+                        R.string.pref_use_adb_permissions,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_USE_ADB_PERMISSIONS
+                    ),
+                    HelpParagraph(R.string.pref_use_adb_permissions_summary),
+                    HelpParagraph(
+                        R.string.pref_use_shizuku,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_USE_SHIZUKU
+                    ),
+                    HelpParagraph(R.string.pref_use_shizuku_summary),
+                    HelpParagraph(
+                        R.string.pref_use_root,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_USE_ROOT
+                    ),
+                    HelpParagraph(R.string.pref_use_root_summary),
                 )
             ),
+            adbPermissionsHelp,
             HelpSection(
                 R.string.pref_cat_logging, listOf(
                     HelpParagraph(
@@ -491,6 +519,7 @@ internal fun helpSections(
                     HelpParagraph(R.string.monitoring_privileged_access_help),
                 )
             ),
+            adbPermissionsHelp,
             HelpSection(
                 R.string.diagnostics_monitoring, listOf(
                     HelpParagraph(
@@ -648,7 +677,7 @@ internal fun helpSections(
                     HelpParagraph(
                         R.string.pref_cat_privileged_access,
                         subheading = true,
-                        controlKey = SettingsContract.KEY_USE_PRIVILEGED_ACCESS
+                        iconResources = listOf(R.drawable.ui_shield)
                     ),
                     HelpParagraph(R.string.pref_use_privileged_access_help),
                     HelpParagraph(
@@ -659,6 +688,7 @@ internal fun helpSections(
                     HelpParagraph(R.string.diagnostics_help_overview),
                 )
             ),
+            adbPermissionsHelp,
             HelpSection(
                 R.string.diagnostics_export, listOf(
                     HelpParagraph(R.string.diag_export_report_help),

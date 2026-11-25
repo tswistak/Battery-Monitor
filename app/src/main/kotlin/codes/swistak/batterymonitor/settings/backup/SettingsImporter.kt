@@ -30,7 +30,8 @@ internal fun settingsImporterForVersion(version: Int): SettingsImporter {
         Version1SettingsImporter.VERSION -> Version1SettingsImporter
         Version2SettingsImporter.VERSION -> Version2SettingsImporter
         Version3SettingsImporter.VERSION -> Version3SettingsImporter
-        else -> Version4SettingsImporter
+        Version4SettingsImporter.VERSION -> Version4SettingsImporter
+        else -> Version5SettingsImporter
     }
 }
 

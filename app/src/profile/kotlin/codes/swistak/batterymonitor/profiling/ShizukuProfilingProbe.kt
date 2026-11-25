@@ -25,6 +25,7 @@ import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReader
 import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReading
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.monitoring.projectPrivilegedBatteryReading
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.SettingsContract
 import org.json.JSONArray
@@ -170,12 +171,12 @@ internal object ShizukuProfilingProbe {
             )
             check(
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
-                    .getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+                    .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
             ) {
                 "The isolated fixture must already have privileged access enabled"
             }
             PrivilegedAccess.initialize(context)
-            if (enable) PrivilegedAccess.setEnabled(true)
+            if (enable) PrivilegedAccess.setEnabled(PrivilegedAccessSettings(shizuku = true))
             repeat(REPETITIONS + 1) { index ->
                 // Source timestamps have millisecond resolution; space real reads accordingly.
                 if (index > 0) Thread.sleep(OBSERVATION_SPACING_MILLIS)
@@ -195,7 +196,7 @@ internal object ShizukuProfilingProbe {
             }) { "At least one actual monitoring read lacked selected Shizuku measurements or valid advancing source timestamps" }
 
             if (runReaderChecks) {
-                val enabledBeforeReaderChecks = PrivilegedAccess.isEnabled()
+                val enabledBeforeReaderChecks = PrivilegedAccess.settings
                 try {
                     val reader = PrivilegedBatteryReader(collector = {
                         val snapshot = PrivilegedAccess.readBatterySnapshot()
@@ -245,14 +246,14 @@ internal object ShizukuProfilingProbe {
                     val beforeDisable = PrivilegedAccess.accessRevision
                     cache.put("enabledBeforeDisable", PrivilegedAccess.isEnabled())
                     cache.put("revisionBeforeDisable", beforeDisable)
-                    PrivilegedAccess.setEnabled(false)
+                    PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
                     check(reader.read() == null && PrivilegedAccess.accessRevision > beforeDisable) {
                         "Disabling privileged access must invalidate the actual reader cache"
                     }
                     await(reader.whenIdle())
                     cache.put("disabledReturnsNull", true)
                     cache.put("revisionAfterDisable", PrivilegedAccess.accessRevision)
-                    PrivilegedAccess.setEnabled(true)
+                    PrivilegedAccess.setEnabled(PrivilegedAccessSettings(shizuku = true))
                     val recovery = JSONArray()
                     cache.put("recoveryAttempts", recovery)
                     var recovered = false
@@ -341,7 +342,7 @@ internal object ShizukuProfilingProbe {
         put(
             "preferenceEnabled",
             context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
-                .getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+                .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
         )
         fun value(key: String, read: () -> Any) {
             runCatching(read).onSuccess { put(key, it) }

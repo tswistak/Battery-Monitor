@@ -339,7 +339,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                     onPrivilegedAccessSettings = {
                                         openSettingsCategory(
                                             SettingsCategory.Advanced.route,
-                                            SettingsContract.KEY_USE_PRIVILEGED_ACCESS
+                                            SettingsContract.KEY_USE_ADB_PERMISSIONS
                                         )
                                     },
                                     onRefreshAppOperation = { complete ->

@@ -10,7 +10,7 @@ See battery information at a glance, get useful alarms, and follow charging and 
 - persistent notification and Live Updates on compatible Android 16+ devices
 - configurable home screen widgets
 - manual or automatic history export to CSV/JSON, and settings backup/restore
-- optional advanced information through root or Shizuku
+- optional diagnostics through ADB-granted permissions, Shizuku or root
 - local processing of battery and device information
 
 <b>🔋 Current battery information</b>
@@ -39,7 +39,7 @@ Back up your settings, alarms and battery history, and restore them when needed.
 
 <b>🎨 Appearance and compatibility</b>
 
-Choose light, dark or true-black themes, with dynamic colors on supported devices. Battery Monitor requires Android 8.0 or newer. Root or Shizuku can provide additional readings on supported devices, but neither is required for everyday monitoring.
+Choose light, dark or true-black themes, with dynamic colors on supported devices. Battery Monitor requires Android 8.0 or newer. ADB-granted permissions, Shizuku or root can provide additional readings on supported devices. Everyday monitoring works with standard Android access.
 
 <b>🔒 Privacy</b>
 

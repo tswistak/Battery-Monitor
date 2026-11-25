@@ -592,20 +592,30 @@
     <string name="advanced_settings_summary" formatted="false">Προσαρμόστε με ακρίβεια το Battery Monitor με πρόσθετα στοιχεία ελέγχου για εξειδικευμένες χρήσεις</string>
     <string name="advanced_settings_help" formatted="false">Ελέγξτε την προνομιακή πρόσβαση, την καταγραφή ιστορικού, τη διατήρηση καταγραφών και τις αυτόματες εξαγωγές. Η «Λειτουργία παρακολούθησης» ανοίγει ελέγχους και εργαλεία για άδειες, αξιοπιστία παρακολούθησης και καταγραφές αποσφαλμάτωσης. Για αναφορές ορίου φόρτισης ανοίξτε «Διαγνωστικά ορίου φόρτισης OEM».</string>
     <string name="pref_cat_privileged_access" formatted="false">Προνομιακή πρόσβαση</string>
-    <string name="pref_use_privileged_access" formatted="false">Χρήση προνομιακής πρόσβασης</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Χρήση της παραχωρημένης πρόσβασης root ή Shizuku για πληρέστερα και ακριβέστερα δεδομένα συσκευής;</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Ενεργοποιήστε πρόσθετες μετρήσεις συσκευής μέσω της πρόσβασης root ή Shizuku που παραχωρείτε. Όταν το Android δεν παρέχει μια υποστηριζόμενη τιμή, το Battery Monitor χρησιμοποιεί αυτές τις μετρήσεις και στην «Τρέχουσα κατάσταση» και στις καταγραφές. Πρόσθετα διαγνωστικά συλλέγονται αυτόματα· δεν υπάρχει ξεχωριστός διακόπτης για προηγμένες στατιστικές.</string>
+    <string name="pref_use_adb_permissions">Χρήση δικαιωμάτων που εκχωρήθηκαν μέσω ADB</string>
+    <string name="pref_use_adb_permissions_summary">Ανάγνωση δεδομένων μπαταρίας με τα δικαιώματα που εκχωρείτε μέσω ADB. Θα βρείτε τις εντολές στη Βοήθεια.</string>
+    <string name="pref_use_shizuku">Χρήση Shizuku</string>
+    <string name="pref_use_shizuku_summary">Ανάγνωση πρόσθετων δεδομένων μπαταρίας όσο εκτελείται το Shizuku.</string>
+    <string name="pref_use_root">Χρήση πρόσβασης root</string>
+    <string name="pref_use_root_summary">Υποβολή αιτήματος για δικαιώματα υπερχρήστη για την ανάγνωση πρόσθετων δεδομένων μπαταρίας.</string>
+    <string name="pref_root_request_failed">Το Battery Monitor δεν μπόρεσε να αποκτήσει πρόσβαση root.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Επιλέξτε ποιες μεθόδους πρόσβασης μπορεί να χρησιμοποιεί το Battery Monitor για πρόσθετες μετρήσεις στα «Διαγνωστικά», την «Τρέχουσα κατάσταση» και το «Ιστορικό». Κάθε διακόπτης λειτουργεί ανεξάρτητα.</string>
+    <string name="adb_help_battery_stats">Το BATTERY_STATS μπορεί να δώσει πρόσβαση στην ημερομηνία κατασκευής, την ημερομηνία πρώτης χρήσης και, σε ορισμένες εκδόσεις του Android, την κατάσταση υγείας της μπαταρίας. Η συσκευή πρέπει να παρέχει αυτές τις τιμές.</string>
+    <string name="adb_help_dump">Το DUMP επιτρέπει στο Battery Monitor να διαβάζει αναφορές υπηρεσιών του Android. Ανάλογα με τη συσκευή, οι αναφορές μπορεί να δείχνουν τη θερμοκρασία της μπαταρίας, αν περιορίζεται η απόδοση λόγω θερμοκρασίας, τα όρια φόρτισης, την πηγή τροφοδοσίας και αν η στάθμη της μπαταρίας είναι χαμηλή.</string>
+    <string name="adb_help_grant">Ενεργοποιήστε τον εντοπισμό σφαλμάτων USB στη συσκευή σας, συνδέστε τη σε υπολογιστή με εγκατεστημένα τα Android SDK Platform Tools και εγκρίνετε τη σύνδεση. Εκτελέστε την αντίστοιχη εντολή για κάθε δικαίωμα που θέλετε να εκχωρήσετε.</string>
+    <string name="adb_help_persistence">Τα δικαιώματα διατηρούνται μετά την επανεκκίνηση και την αποσύνδεση και λειτουργούν ακόμη και χωρίς Shizuku. Στις «Ρυθμίσεις» → «Για προχωρημένους», ενεργοποιήστε τη «Χρήση δικαιωμάτων που εκχωρήθηκαν μέσω ADB». Ελέγξτε κάθε δικαίωμα στη «Λειτουργία παρακολούθησης».</string>
+    <string name="adb_help_revoke">Η απενεργοποίηση του διακόπτη ADB διατηρεί τα δικαιώματα στη συσκευή. Για να ανακαλέσετε ένα δικαίωμα, συνδέστε ξανά τη συσκευή και εκτελέστε την αντίστοιχη εντολή παρακάτω.</string>
     <string name="shizuku_not_running" formatted="false">Εκκινήστε το Shizuku για να παραχωρήσετε στο Battery Monitor προνομιακή πρόσβαση</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Παραχωρήστε στο Battery Monitor άδεια χειροκίνητα στο Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Ανανέωση</string>
     <string name="diag_status_loading" formatted="false">Φόρτωση προχωρημένων στατιστικών μπαταρίας…</string>
-    <string name="diag_status_no_access" formatted="false">Απαιτείται root ή Shizuku για την εμφάνιση προχωρημένων στατιστικών μπαταρίας.</string>
+    <string name="diag_status_no_access" formatted="false">Για πρόσθετες μετρήσεις μπαταρίας απαιτούνται δικαιώματα μέσω ADB, Shizuku ή πρόσβαση root.</string>
     <string name="diag_status_waiting_permission" formatted="false">Αναμονή για άδεια Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Δεν υπάρχουν διαθέσιμα προχωρημένα στατιστικά μπαταρίας σε αυτή τη συσκευή αυτή τη στιγμή.</string>
     <string name="diag_value_not_available" formatted="false">Μη διαθέσιμο</string>
     <string name="diag_help_overview" formatted="false">Συνδυάζουν την αξιοπιστία παρακολούθησης, τα αποθηκευμένα δεδομένα πρόβλεψης και τα δεδομένα μπαταρίας στις καρτέλες «Λειτουργία εφαρμογής», «Μπαταρία», «Φόρτιση» και «Ακατέργαστα». Τα δεδομένα Android είναι διαθέσιμα χωρίς root. Πρόσθετα δεδομένα εξαρτώνται από τη συσκευή και τις άδειες που διαθέτει το Battery Monitor.\n
-    Οι διαθέσιμες μετρήσεις Android συλλέγονται αυτόματα όσο είναι ανοικτά τα «Διαγνωστικά». Πατήστε μια τιμή για έλεγχο και αντιγραφή της μέτρησης, της πηγής και της ώρας της. Τα αρχικά κλειδιά και οι τιμές της συσκευής βρίσκονται στα «Ακατέργαστα». Ενεργοποιήστε την προνομιακή πρόσβαση για χρήση Root ή Shizuku.</string>
+    Οι διαθέσιμες μετρήσεις Android συλλέγονται αυτόματα όσο είναι ανοικτά τα «Διαγνωστικά». Πατήστε μια τιμή για έλεγχο και αντιγραφή της μέτρησης, της πηγής και της ώρας της. Τα αρχικά κλειδιά και οι τιμές της συσκευής βρίσκονται στα «Ακατέργαστα». Δικαιώματα μέσω ADB, Shizuku και πρόσβαση root μπορούν να παρέχουν πρόσθετες μετρήσεις.</string>
     <string name="diag_section_counters" formatted="false">Μετρητές</string>
     <string name="diag_help_counters" formatted="false">Οι μετρήσεις μπαταρίας επισημαίνονται και μορφοποιούνται ως υπολειπόμενο φορτίο σε mAh, ρεύμα σε mA, ενέργεια σε mWh, τάση σε V, θερμοκρασία στην επιλεγμένη μονάδα και ισχύς σε W. Ο πολλαπλασιαστής ρεύματος εφαρμόζεται και στην υπολογισμένη ισχύ. Το μέσο ρεύμα και ο αριθμός κύκλων εξαρτώνται από την υποστήριξη της συσκευής.</string>
     <string name="diag_field_charge_counter" formatted="false">Εκτιμώμενο εναπομένον φορτίο</string>
@@ -678,8 +688,8 @@
     <string name="diag_raw_values">Ακατέργαστες τιμές</string>
     <string name="diag_last_checked">Τελευταίος έλεγχος: %1$s</string>
     <string name="diag_privileged_stale">Εμφανίζονται οι προηγούμενες προνομιακές μετρήσεις. Ανανεώστε για νέα προσπάθεια.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Τα δεδομένα Android συλλέγονται αυτόματα στα «Διαγνωστικά». Για πρόσθετα δεδομένα root ή Shizuku, ενεργοποιήστε την επιλογή «Χρήση προνομιακής πρόσβασης» στις «Ρυθμίσεις» → «Για προχωρημένους». Το Battery Monitor δοκιμάζει πρώτα root και μετά Shizuku. Το Shizuku πρέπει να εκτελείται και να έχει δοθεί άδεια. Τα πεδία που λείπουν παραμένουν μη διαθέσιμα· οι αποτυχημένες ανανεώσεις διατηρούν το προηγούμενο στιγμιότυπο και το επισημαίνουν ως μη ενημερωμένο.</string>
-    <string name="diag_help_raw_general" formatted="false">Εμφανίζει αρχικά κλειδιά και τιμές από τις διαθέσιμες πηγές. Αναζητήστε με κλειδί και πατήστε μια γραμμή για προβολή και αντιγραφή ολόκληρης της τιμής. Χρησιμοποιήστε την «Ανανέωση» για νέες μετρήσεις. Το Battery Monitor δοκιμάζει ανάγνωση και με τις κανονικές άδειες Android, χωρίς root ή Shizuku. Η διαθεσιμότητα εξαρτάται από το ποιες πηγές μπορούν να διαβαστούν.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Τα δεδομένα του Android συλλέγονται αυτόματα στα «Διαγνωστικά». Για πρόσθετες μετρήσεις, ενεργοποιήστε τις μεθόδους πρόσβασης που θέλετε στις «Ρυθμίσεις» → «Για προχωρημένους». Η πρόσβαση root ή το Shizuku επιτρέπουν την ανάγνωση πεδίων για τα οποία δεν αρκούν τα δικαιώματα μέσω ADB. Το Shizuku πρέπει να εκτελείται και να έχει λάβει άδεια. Τα πεδία που λείπουν παραμένουν μη διαθέσιμα. Αν η ανανέωση αποτύχει, το προηγούμενο στιγμιότυπο επισημαίνεται ως παλιό.</string>
+    <string name="diag_help_raw_general" formatted="false">Εμφανίζει τα αρχικά κλειδιά και τις τιμές από τις διαθέσιμες πηγές, συμπεριλαμβανομένων των μετρήσεων που είναι διαθέσιμες με τα συνήθη δικαιώματα του Android. Αναζητήστε ένα κλειδί και πατήστε μια γραμμή για να δείτε και να αντιγράψετε ολόκληρη την τιμή. Πατήστε «Ανανέωση» για νέες μετρήσεις.</string>
     <string name="diag_help_raw_predictor" formatted="false">Εμφανίζει αρχικά κλειδιά και τιμές αποθηκευμένων δεδομένων πρόβλεψης, όταν είναι διαθέσιμα.</string>
     <string name="diag_export_report_help" formatted="false">Δημιουργήστε μια αναφορά με τις διαθέσιμες διαγνωστικές μετρήσεις και τα δεδομένα πρόβλεψης. Ελέγξτε την προεπισκόπηση και έπειτα αντιγράψτε την αναφορά στο πρόχειρο ή αποθηκεύστε την ως αρχείο κειμένου. Πριν την κοινοποιήσετε, ελέγξτε την προσεκτικά, ειδικά αν περιέχει ακατέργαστες τιμές και αναγνωριστικά.</string>
     <string name="diag_charging_source_disconnected">Αποσυνδεδεμένη</string>
@@ -728,11 +738,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Ανοίξτε οδηγίες για τη συσκευή στο Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Ανοίξτε οδηγίες για τη συσκευή στο Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Πρόσβαση root</string>
-    <string name="diagnostics_root_help" formatted="false">Πατήστε για να ελέγξετε αν το Battery Monitor μπορεί να αποκτήσει πρόσβαση root. Ένας ρυθμισμένος διαχειριστής root μπορεί να ζητήσει εξουσιοδότηση. Η αποτυχία μπορεί να σημαίνει άρνηση πρόσβασης, έλλειψη εργαλείων ή άλλο σφάλμα· δεν αποδεικνύει ότι η συσκευή δεν έχει root. Αυτός ο έλεγχος δεν κάνει root τη συσκευή ούτε αλλάζει τη ρύθμιση «Χρήση προνομιακής πρόσβασης».</string>
+    <string name="diagnostics_adb">Δικαιώματα μέσω ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: Εκχωρήθηκε</string>
+    <string name="diagnostics_adb_not_granted">%1$s: Δεν εκχωρήθηκε</string>
+    <string name="diagnostics_root_help" formatted="false">Πατήστε για να ελέγξετε αν το Battery Monitor μπορεί να αποκτήσει πρόσβαση root. Ένας ρυθμισμένος διαχειριστής root μπορεί να ζητήσει εξουσιοδότηση. Η αποτυχία μπορεί να σημαίνει άρνηση πρόσβασης, έλλειψη εργαλείων ή άλλο σφάλμα· δεν αποδεικνύει ότι η συσκευή δεν έχει root. Αυτός ο έλεγχος δεν κάνει root τη συσκευή ούτε αλλάζει τη ρύθμιση «Χρήση πρόσβασης root».</string>
     <string name="diagnostics_root_unavailable" formatted="false">Μη διαθέσιμο. Πατήστε για νέο έλεγχο</string>
     <string name="diagnostics_shizuku" formatted="false">Πρόσβαση Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Αν το Shizuku δεν εκτελείται, το πάτημα ανοίγει τον διαχειριστή του ή τις οδηγίες εγκατάστασης αν δεν είναι εγκατεστημένο. Όταν εκτελείται χωρίς άδεια, το πάτημα ζητά πρόσβαση ή ανοίγει τον διαχειριστή μετά από προηγούμενη άρνηση. Αν η πρόσβαση έχει ήδη παραχωρηθεί, το πάτημα δεν κάνει τίποτα. Αυτή η ενέργεια δεν αλλάζει τη ρύθμιση «Χρήση προνομιακής πρόσβασης».</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Οι διαθέσιμες μετρήσεις εξαρτώνται από την υποστήριξη της συσκευής και την πρόσβαση που έχει παραχωρηθεί. Για να χρησιμοποιήσετε πρόσθετες μετρήσεις, ενεργοποιήστε την επιλογή «Χρήση προνομιακής πρόσβασης» στις «Ρυθμίσεις» → «Για προχωρημένους».</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Αν το Shizuku δεν εκτελείται, το πάτημα ανοίγει τον διαχειριστή του ή τις οδηγίες εγκατάστασης αν δεν είναι εγκατεστημένο. Όταν εκτελείται χωρίς άδεια, το πάτημα ζητά πρόσβαση ή ανοίγει τον διαχειριστή μετά από προηγούμενη άρνηση. Αν η πρόσβαση έχει ήδη παραχωρηθεί, το πάτημα δεν κάνει τίποτα. Αυτή η ενέργεια δεν αλλάζει τη ρύθμιση «Χρήση Shizuku».</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Οι έλεγχοι δείχνουν ποιες μέθοδοι πρόσβασης είναι διαθέσιμες. Στις «Ρυθμίσεις» → «Για προχωρημένους» επιλέξτε ποιες θα χρησιμοποιεί το Battery Monitor.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Λείπει άδεια. Πατήστε για να τη ζητήσετε από το Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Έλεγχος…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Δεν ελέγχθηκε. Πατήστε για αίτημα ή έλεγχο πρόσβασης</string>
@@ -790,7 +803,7 @@
     <string name="charging_diagnostics_title" formatted="false">Διαγνωστικά ορίου φόρτισης OEM</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Ανοίξτε τα εργαλεία στιγμιοτύπων και σύγκρισης για να διερευνήσετε πώς το Battery Monitor εντοπίζει το όριο φόρτισης της συσκευής. Οδηγίες προετοιμασίας υπάρχουν στη βοήθεια της ίδιας της οθόνης διαγνωστικών OEM.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Για μια χρήσιμη αναφορά, ανοίξτε τη «Βοήθεια» και ακολουθήστε τα βήματα προετοιμασίας πριν από τη λήψη στιγμιότυπων.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Με προνομιακή πρόσβαση ενδέχεται να είναι διαθέσιμες περισσότερες διαγνωστικές πληροφορίες. Παραχωρήστε πρόσβαση μέσω Shizuku ή root και ενεργοποιήστε την προνομιακή πρόσβαση στο «Ρυθμίσεις» → «Για προχωρημένους» → «Χρήση προνομιακής πρόσβασης» για μια πιο χρήσιμη αναφορά ορίου φόρτισης OEM.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Για λεπτομερέστερη αναφορά σχετικά με τον στόχο φόρτισης του κατασκευαστή, παραχωρήστε πρόσβαση Shizuku ή root και ενεργοποιήστε τον αντίστοιχο διακόπτη στις «Ρυθμίσεις» → «Για προχωρημένους».</string>
     <string name="charging_diagnostics_capture" formatted="false">Λήψη στιγμιότυπου</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Ορίστε μια λειτουργία φόρτισης στις ρυθμίσεις της συσκευής και καταγράψτε τα σήματά της</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Ποια ρύθμιση συσκευής είναι ενεργή;</string>

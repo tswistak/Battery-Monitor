@@ -17,7 +17,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import codes.swistak.batterymonitor.settings.backup.SettingsBackup
-import codes.swistak.batterymonitor.settings.backup.Version4SettingsImporter
+import codes.swistak.batterymonitor.settings.backup.Version5SettingsImporter
 import codes.swistak.batterymonitor.settings.migration.BatteryCurrentPreferencesMigration
 import codes.swistak.batterymonitor.settings.migration.ChipContentMigration
 import codes.swistak.batterymonitor.settings.migration.GlobalPrivilegedAccessMigration
@@ -166,7 +166,9 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS to true,
             SettingsContract.KEY_CHIP_SWITCHING_INTERVAL to "10",
             SettingsContract.KEY_CHIP_INDICATE_CHARGING to false,
-            SettingsContract.KEY_USE_PRIVILEGED_ACCESS to true,
+            SettingsContract.KEY_USE_ADB_PERMISSIONS to true,
+            SettingsContract.KEY_USE_SHIZUKU to false,
+            SettingsContract.KEY_USE_ROOT to true,
             SettingsContract.KEY_ENABLE_LOGGING to false,
             SettingsContract.KEY_HISTORY_SAMPLING_MODE to SettingsContract.HISTORY_SAMPLING_MODE_KEEP_CPU_AWAKE,
             SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES to "17",
@@ -212,7 +214,7 @@ class SettingsCompatibilityInstrumentedTest {
             assertFalse(
                 "Technical, transient or SAF-bound setting must stay local: $key", json.has(key)
             )
-            assertFalse(Version4SettingsImporter.schema.containsKey(key))
+            assertFalse(Version5SettingsImporter.schema.containsKey(key))
         }
         assertEquals("fahrenheit", json.getString(SettingsContract.KEY_TEMPERATURE_UNIT))
         assertEquals(87, json.getInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET))

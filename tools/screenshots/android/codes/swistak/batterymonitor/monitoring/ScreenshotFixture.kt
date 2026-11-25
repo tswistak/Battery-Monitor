@@ -97,7 +97,6 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
         check(
             settings.edit().clear().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
-                .putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, "2")
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1").putBoolean(
                     SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, false
