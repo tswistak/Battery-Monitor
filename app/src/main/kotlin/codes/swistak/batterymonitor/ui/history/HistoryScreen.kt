@@ -607,7 +607,6 @@ internal fun HistoryRoute(
                         if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                     val secondary =
                         if (emphasized) foreground else MaterialTheme.colorScheme.onSurfaceVariant
-                    val selectionColor = MaterialTheme.colorScheme.primary
                     val first = index == 0
                     val last = index == entries.lastIndex
                     val shape = RoundedCornerShape(
@@ -688,7 +687,7 @@ internal fun HistoryRoute(
                                         val x =
                                             if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
                                         drawRect(
-                                            selectionColor,
+                                            foreground,
                                             topLeft = Offset(x, 0f),
                                             size = Size(width, size.height)
                                         )
@@ -706,10 +705,7 @@ internal fun HistoryRoute(
                                     Modifier.size(35.dp), contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painterResource(icon),
-                                        null,
-                                        Modifier.size(19.dp),
-                                        tint = if (emphasized) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                                        painterResource(icon), null, Modifier.size(19.dp)
                                     )
                                 }
                             }

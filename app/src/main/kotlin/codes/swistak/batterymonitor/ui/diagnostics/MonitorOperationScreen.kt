@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -118,6 +119,9 @@ internal fun MonitorOperationScreen(
                                 }
                             }
                             val checked = action.checked
+                            val colors = MaterialTheme.colorScheme
+                            val supporting =
+                                if (highlighted) colors.onPrimaryContainer else colors.onSurfaceVariant
                             Row(
                                 Modifier
                                     .fillMaxWidth()
@@ -145,27 +149,37 @@ internal fun MonitorOperationScreen(
                                     painterResource(settingIcon(key)),
                                     null,
                                     Modifier.size(22.dp),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    tint = if (highlighted) colors.onPrimaryContainer else colors.primary
                                 )
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         stringResource(action.title),
-                                        style = MaterialTheme.typography.bodyLarge
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = if (highlighted) colors.onPrimaryContainer else colors.onSurface
                                     )
                                     if (action.summary.isNotEmpty()) Text(
                                         action.summary,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = supporting
                                     )
                                     if (!action.isVisible) Text(
                                         stringResource(R.string.diag_value_not_available),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = supporting
                                     )
                                 }
                                 checked?.let {
                                     Switch(
-                                        checked = it, onCheckedChange = null, enabled = enabled
+                                        checked = it,
+                                        onCheckedChange = null,
+                                        enabled = enabled,
+                                        colors = if (highlighted) SwitchDefaults.colors(
+                                            checkedTrackColor = colors.onPrimaryContainer,
+                                            checkedThumbColor = colors.primaryContainer,
+                                            uncheckedTrackColor = colors.primaryContainer,
+                                            uncheckedThumbColor = colors.onPrimaryContainer,
+                                            uncheckedBorderColor = colors.onPrimaryContainer
+                                        ) else SwitchDefaults.colors()
                                     )
                                 }
                             }

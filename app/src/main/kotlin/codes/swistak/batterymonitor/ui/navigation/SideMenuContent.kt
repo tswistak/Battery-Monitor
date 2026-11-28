@@ -151,7 +151,7 @@ private fun MenuItem(
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val foreground = if (isSelected) colors.primary else colors.onSurfaceVariant
+    val foreground = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
     Row(
         modifier
             .fillMaxWidth()

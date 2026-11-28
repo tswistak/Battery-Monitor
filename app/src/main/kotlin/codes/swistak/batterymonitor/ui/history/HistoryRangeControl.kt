@@ -181,10 +181,7 @@ internal fun HistoryRangeControl(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Icon(
-                painterResource(R.drawable.ui_calendar),
-                null,
-                Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary
+                painterResource(R.drawable.ui_calendar), null, Modifier.size(20.dp)
             )
             Column(Modifier.weight(1f)) {
                 Text(
@@ -214,10 +211,7 @@ internal fun HistoryRangeControl(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Icon(
-                painterResource(R.drawable.ui_chev),
-                null,
-                Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary
+                painterResource(R.drawable.ui_chev), null, Modifier.size(20.dp)
             )
         }
     }
@@ -350,11 +344,11 @@ internal fun HistoryRangeControl(
         }
         if (dialogsAllowed) AlertDialog(
             onDismissRequest = {
-                if (!handled && mode == editorMode) {
-                    handled = true
-                    mode = null
-                }
-            },
+            if (!handled && mode == editorMode) {
+                handled = true
+                mode = null
+            }
+        },
             modifier = Modifier.imePadding(),
             title = { Text(stringResource(R.string.history_range)) },
             text = {
