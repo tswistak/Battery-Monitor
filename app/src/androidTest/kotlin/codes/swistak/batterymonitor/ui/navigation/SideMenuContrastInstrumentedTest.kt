@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -34,6 +33,8 @@ import androidx.test.core.app.ActivityScenario
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.composeNodes
+import codes.swistak.batterymonitor.testsupport.contrast
+import codes.swistak.batterymonitor.testsupport.monochromaticDarkColorScheme
 import codes.swistak.batterymonitor.testsupport.runOnMain
 import codes.swistak.batterymonitor.ui.theme.Brightness
 import codes.swistak.batterymonitor.ui.theme.ColorSource
@@ -57,12 +58,7 @@ class SideMenuContrastInstrumentedTest {
                     )
                 }
             val cases = listOf(
-                "Material You monochromatic dark" to darkColorScheme(
-                    primary = Color.White,
-                    onPrimary = Color(0xFF1B1B1B),
-                    primaryContainer = Color(0xFFD4D4D4),
-                    onPrimaryContainer = Color.Black
-                ),
+                "Material You monochromatic dark" to monochromaticDarkColorScheme,
                 "Material You monochromatic light" to lightColorScheme(
                     primary = Color.Black,
                     onPrimary = Color.White,
@@ -186,12 +182,6 @@ class SideMenuContrastInstrumentedTest {
             }
         }
         return foreground
-    }
-
-    private fun contrast(foreground: Color, background: Color): Float {
-        val fg = foreground.compositeOver(background).luminance()
-        val bg = background.luminance()
-        return (maxOf(fg, bg) + 0.05f) / (minOf(fg, bg) + 0.05f)
     }
 
     private fun assertColor(message: String, expected: Color, actual: Color) {
