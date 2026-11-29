@@ -7,7 +7,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -15,10 +17,14 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmProjection
 import codes.swistak.batterymonitor.alarms.AlarmSnapshot
+import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.alarms.projectAlarms
 import java.util.UUID
 
+
 internal object AlarmNotifications {
+    private const val LOG_TAG = "AlarmNotifications"
+
     private const val ID = 7
     private const val TAG_PREFIX = "alarm:"
     private const val ACTION_STOP = "codes.swistak.batterymonitor.action.STOP_ALARM"
@@ -36,6 +42,7 @@ internal object AlarmNotifications {
 
     private fun Notification.isRepeating(): Boolean = flags and Notification.FLAG_INSISTENT != 0
 
+    @Synchronized
     fun post(
         context: Context,
         snapshot: AlarmSnapshot,
@@ -43,21 +50,58 @@ internal object AlarmNotifications {
         title: String,
         contentIntent: PendingIntent?,
         thresholdId: Int? = null,
-        triggerValue: Int? = null
+        triggerValue: Int? = null,
+        projection: AlarmProjection? = null
     ) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val configuration = snapshot.effective(type, thresholdId)
         val channelId = NotificationChannels.alarmChannelId(type, configuration)
-        if (!manager.areNotificationsEnabled()) return
-        val channel = manager.getNotificationChannel(channelId) ?: return
-        if (channel.importance == NotificationManager.IMPORTANCE_NONE) return
+        val stream = configuration.sound.volumeCategory
+        val category = Notification.CATEGORY_ALARM.takeIf { stream == AlarmVolumeCategory.ALARMS }
+        val eventDetails =
+            "type=$type thresholdId=$thresholdId channel=$channelId " + "requestedStream=$stream category=$category playback=${configuration.sound.playback}"
+
+        val rows = (projection ?: projectAlarms(snapshot.rules)).types.firstOrNull {
+            it.definition.type == type
+        }
+        val rule = rows?.alarms?.firstOrNull { alarm ->
+            if (rows.definition.bounds == null) thresholdId == null else alarm.id == thresholdId
+        }
+        if (rule == null || !rule.enabled || (thresholdId != null && rule.threshold != triggerValue)) {
+            Log.i(LOG_TAG, "Skipped alarm: rule removed, disabled or edited; $eventDetails")
+            return
+        }
+
+        val channel = manager.getNotificationChannel(channelId)
+        val groupBlocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && channel?.group?.let {
+            manager.getNotificationChannelGroup(it)?.isBlocked
+        } == true
+        val details =
+            "$eventDetails ${NotificationChannels.registeredAlarmDetails(channel)} " + "groupBlocked=$groupBlocked ${
+                audioState(
+                    context,
+                    manager,
+                    stream
+                )
+            }"
+        val skipReason = when {
+            !manager.areNotificationsEnabled() -> "app notifications disabled"
+            channel == null -> "channel missing"
+            channel.importance == NotificationManager.IMPORTANCE_NONE -> "channel blocked"
+            groupBlocked -> "channel group blocked"
+            else -> null
+        }
+        if (skipReason != null) {
+            Log.i(LOG_TAG, "Skipped alarm: $skipReason; $details")
+            return
+        }
 
         val tag = tag(type, thresholdId)
         val repeat = configuration.sound.playback == AlarmPlayback.REPEAT
         val builder =
             Notification.Builder(context, channelId).setSmallIcon(R.drawable.stat_notify_alarm)
                 .setContentTitle(title).setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setAutoCancel(true).setContentIntent(contentIntent)
+                .setAutoCancel(true).setContentIntent(contentIntent).setCategory(category)
         val extras = Bundle().apply {
             if (triggerValue != null) putInt(EXTRA_TRIGGER_VALUE, triggerValue)
         }
@@ -66,8 +110,7 @@ internal object AlarmNotifications {
             extras.putString(EXTRA_EVENT, event)
             val stopIntent =
                 Intent(context, AlarmStopReceiver::class.java).setAction(ACTION_STOP).setData(
-                    Uri.Builder().scheme("battery-alarm").appendPath(tag).appendPath(event)
-                        .build()
+                    Uri.Builder().scheme("battery-alarm").appendPath(tag).appendPath(event).build()
                 )
             val stop = PendingIntent.getBroadcast(
                 context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
@@ -84,12 +127,29 @@ internal object AlarmNotifications {
         if (repeat) notification.flags = notification.flags or Notification.FLAG_INSISTENT
         try {
             manager.notify(tag, ID, notification)
-        } catch (error: SecurityException) {
-            Log.w(
-                "AlarmNotifications", "Alarm notification permission changed before delivery", error
-            )
+            Log.i(LOG_TAG, "Alarm submitted to NotificationManager: $details")
+        } catch (error: RuntimeException) {
+            Log.w(LOG_TAG, "Alarm submission failed (${error.javaClass.simpleName}): $details")
         }
     }
+
+    private fun audioState(
+        context: Context, manager: NotificationManager, category: AlarmVolumeCategory
+    ): String {
+        val stream = when (category) {
+            AlarmVolumeCategory.NOTIFICATIONS -> AudioManager.STREAM_NOTIFICATION
+            AlarmVolumeCategory.ALARMS -> AudioManager.STREAM_ALARM
+            AlarmVolumeCategory.MEDIA -> AudioManager.STREAM_MUSIC
+        }
+        val audio = context.getSystemService(AudioManager::class.java)
+        val volume = runCatching { audio.getStreamVolume(stream) }.getOrNull()
+        val ringer = runCatching { audio.ringerMode }.getOrNull()
+        val filter = runCatching { manager.currentInterruptionFilter }.getOrNull()
+        return "requestedStreamVolume=$volume ringerMode=$ringer interruptionFilter=$filter"
+    }
+
+    fun hasActiveAlarms(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.isAlarm() }
 
     fun reconcileConfiguration(
         context: Context,
@@ -115,26 +175,47 @@ internal object AlarmNotifications {
             val repeating = notification.isRepeating()
             val thresholdId = if (alarm?.thresholdKey != null) alarm.id else null
             val config = alarm?.let { snapshot.effective(it.type, thresholdId) }
-            if (alarm == null || config == null || (thresholdId != null && alarm.threshold != value) || NotificationChannels.alarmChannelId(
+            val reason = when {
+                alarm == null || config == null -> "rule disabled or removed"
+                thresholdId != null && alarm.threshold != value -> "threshold changed"
+                NotificationChannels.alarmChannelId(
                     alarm.type,
                     config
-                ) != notification.channelId || (config.sound.playback == AlarmPlayback.REPEAT) != repeating || recovered(
-                    alarm.type,
-                    value,
-                    repeating
-                )
-            ) manager.cancel(posted.tag, posted.id)
+                ) != notification.channelId -> "channel changed"
+
+                (config.sound.playback == AlarmPlayback.REPEAT) != repeating -> "playback mode changed"
+                recovered(alarm.type, value, repeating) -> "battery condition recovered"
+                else -> continue
+            }
+            manager.cancel(posted.tag, posted.id)
+            Log.i(
+                LOG_TAG,
+                "Cancelled alarm tag=${posted.tag} channel=${notification.channelId} reason=$reason"
+            )
         }
     }
 
+    @Synchronized
     fun stop(context: Context, intent: Intent) {
-        val paths = intent.data?.pathSegments ?: return
-        if (intent.action != ACTION_STOP || paths.size != 2 || !paths[0].startsWith(TAG_PREFIX)) return
+        val paths = intent.data?.pathSegments.orEmpty()
+        if (intent.action != ACTION_STOP || paths.size != 2 || !paths[0].startsWith(TAG_PREFIX)) {
+            Log.w(LOG_TAG, "Ignored malformed alarm stop action")
+            return
+        }
         val (tag, event) = paths
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (manager.activeNotifications.any {
-                it.id == ID && it.tag == tag && it.notification.extras.getString(EXTRA_EVENT) == event
-            }) manager.cancel(tag, ID)
+        val posted = manager.activeNotifications.firstOrNull {
+            it.id == ID && it.tag == tag && it.notification.extras.getString(EXTRA_EVENT) == event
+        }
+        if (posted == null) {
+            Log.i(LOG_TAG, "Ignored stop action for an alarm event that is no longer active")
+            return
+        }
+        manager.cancel(tag, ID)
+        Log.i(
+            LOG_TAG,
+            "Cancelled alarm tag=$tag channel=${posted.notification.channelId} reason=user stopped"
+        )
     }
 }
 

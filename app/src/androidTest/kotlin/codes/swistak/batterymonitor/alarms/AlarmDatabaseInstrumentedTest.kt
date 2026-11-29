@@ -13,9 +13,12 @@
 package codes.swistak.batterymonitor.alarms
 
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
@@ -23,6 +26,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.backup.AlarmBackup
 import codes.swistak.batterymonitor.alarms.backup.Version2AlarmImporter
+import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.runOnMain
 import codes.swistak.batterymonitor.ui.alarms.AlarmDraft
@@ -40,10 +44,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 class AlarmDatabaseInstrumentedTest {
@@ -90,6 +96,49 @@ class AlarmDatabaseInstrumentedTest {
         ).use { it.execSQL(statement) }
     }
 
+    @Test
+    fun switching_stream_on_a_blocked_silent_channel_preserves_both_settings_in_android() {
+        val type = "charge_drops"
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assumeFalse(
+            "The isolated alarm database requires a clean notification environment",
+            manager.notificationChannels.any { it.id.startsWith("alarm_settings_") } ||
+                    manager.activeNotifications.any {
+                        it.id == 7 && (it.tag == null || it.tag.startsWith(
+                            "alarm:"
+                        ))
+                    }
+        )
+        val source = NotificationChannel(
+            "test-blocked-${UUID.randomUUID()}",
+            "Blocked source",
+            NotificationManager.IMPORTANCE_NONE
+        ).apply { setSound(null, null) }
+        val original = AlarmConfiguration(channelId = source.id)
+        try {
+            manager.createNotificationChannel(source)
+            database.saveSharedSettings(type, null, original)
+            NotificationChannels.saveAlarmSettings(
+                context, database, type, null, original,
+                AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS),
+                replacementConfirmed = true
+            )
+            val channelId = requireNotNull(database.getSnapshot().shared.getValue(type).channelId)
+            assertFalse(source.id == channelId)
+            val registered = requireNotNull(manager.getNotificationChannel(channelId))
+            assertEquals(NotificationManager.IMPORTANCE_NONE, registered.importance)
+            assertNull(registered.sound)
+            assertEquals(AudioAttributes.USAGE_ALARM, registered.audioAttributes.usage)
+            assertEquals(
+                AudioAttributes.CONTENT_TYPE_SONIFICATION,
+                registered.audioAttributes.contentType
+            )
+        } finally {
+            database.getSnapshot().shared[type]?.channelId?.let(manager::deleteNotificationChannel)
+            manager.deleteNotificationChannel(source.id)
+        }
+    }
+    
     @Test
     fun reads_never_create_events_and_first_on_creates_only_one_persistent_record() {
         assertTrue(rows().isEmpty())
@@ -247,13 +296,13 @@ class AlarmDatabaseInstrumentedTest {
                 """CREATE TABLE alarms (_id INTEGER PRIMARY KEY, enabled INTEGER, type STRING,
                     threshold STRING, ringtone STRING, vibrate INTEGER, lights INTEGER)"""
             )
-            for (row in before) {
+            for ((id, enabled, type, threshold) in before) {
                 legacy.execSQL(
                     "INSERT INTO alarms VALUES (?,?,?,?,?,1,0)", arrayOf<Any>(
-                        row.id,
-                        if (row.enabled) 1 else 0,
-                        row.type,
-                        row.threshold,
+                        id,
+                        if (enabled) 1 else 0,
+                        type,
+                        threshold,
                         "content://saved/tone"
                     )
                 )

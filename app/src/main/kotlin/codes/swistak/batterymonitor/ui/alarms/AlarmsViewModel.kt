@@ -290,7 +290,7 @@ internal class AlarmsViewModel(
         sound: AlarmSoundSettings,
         replacementConfirmed: Boolean,
         onSaved: () -> Unit
-    ) = mutate(onSuccess = onSaved, syncChannels = false) { database ->
+    ) = mutateAndSync(onSaved) { database ->
         NotificationChannels.saveAlarmSettings(
             getApplication(), database, type, alarm, expected, sound, replacementConfirmed
         )
@@ -321,20 +321,20 @@ internal class AlarmsViewModel(
         }
     }
 
-    private fun mutate(
-        onSuccess: () -> Unit, syncChannels: Boolean = true, operation: (AlarmDatabase) -> Unit
+    private fun mutate(onSuccess: () -> Unit, operation: (AlarmDatabase) -> Unit) =
+        mutateAndSync(onSuccess) { database ->
+            NotificationChannels.mutateAlarmRules(getApplication(), database, operation)
+        }
+
+    private fun mutateAndSync(
+        onSuccess: () -> Unit, operation: (AlarmDatabase) -> Boolean
     ) {
         if (!state.value.canMutate) return
         refreshJob?.cancel()
         mutableState.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    withDatabase(operation)
-                    !syncChannels || runCatching {
-                        NotificationChannels.syncAlarmChannels(getApplication())
-                    }.isSuccess
-                }
+                runCatching { withDatabase(operation) }
             }
             result.fold(onSuccess = { channelsSynced ->
                 mutableState.update { it.copy(busy = false) }

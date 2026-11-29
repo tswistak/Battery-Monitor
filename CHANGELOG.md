@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Improved
+
+- Notification audio channel change reliability.
+
 ### Fixed
 
 - Support for monochrome system color palette (#199).

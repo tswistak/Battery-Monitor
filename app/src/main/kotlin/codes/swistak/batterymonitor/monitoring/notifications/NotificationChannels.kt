@@ -94,7 +94,9 @@ internal object NotificationChannels {
             else snapshot.custom[alarmId] ?: return@withAlarmChannelLock null
             val id = alarmChannelId(type, configuration)
             syncAlarmGroup(context, manager, createIfMissing = true)
-            if (id == type) ensureChannel(context, manager, alarmDefinitions.getValue(type))
+            if (id == type) ensureChannel(
+                context, manager, alarmDefinitions.getValue(type), sound = configuration.sound
+            )
             syncManagedAlarms(context, manager, snapshot, createMissing = true)
             id.takeIf { manager.getNotificationChannel(it) != null }
         }
@@ -117,27 +119,59 @@ internal object NotificationChannels {
         val manager = context.getSystemService(NotificationManager::class.java)
         val fallback = snapshot.effective(type)
         val currentId = alarmChannelId(type, current ?: fallback)
-        val source = manager.getNotificationChannel(currentId)
+        val registered = manager.getNotificationChannel(currentId)
+        val existing = if (registered == null && (current ?: fallback).channelId != null) {
+            val parent = manager.getNotificationChannel(alarmChannelId(type, fallback))
+                ?: manager.getNotificationChannel(type)
+            syncAlarmGroup(context, manager, createIfMissing = true)
+            createAlarmChannel(
+                context,
+                manager,
+                definition,
+                currentId,
+                if (current == null) null else alarm?.thresholdKey,
+                (current ?: fallback).sound,
+                parent,
+                recreating = true
+            )
+        } else registered
         val createCustom = alarm != null && current == null
-        val changeCategory = sound.volumeCategory != (current ?: fallback).sound.volumeCategory
-        check(!changeCategory || createCustom || source == null || replacementConfirmed)
-        val id = if (createCustom || changeCategory) newChannelId() else current?.channelId
-        val staged = if (createCustom || changeCategory) id else null
+        val changeChannel = shouldChangeAlarmChannel((current ?: fallback).sound, sound, existing)
+        check(!changeChannel || createCustom || registered == null || replacementConfirmed)
+        val staged = if (createCustom || changeChannel) newChannelId() else null
+        val id = staged ?: current?.channelId
         try {
             if (staged != null) {
                 syncAlarmGroup(context, manager, createIfMissing = true)
                 createAlarmChannel(
-                    context, manager, definition, staged, alarm?.thresholdKey, sound, source
+                    context, manager, definition, staged, alarm?.thresholdKey, sound, existing
                 )
             }
             val configuration = AlarmConfiguration(sound, id)
             if (alarm == null) database.saveSharedSettings(type, expected, configuration)
             else database.saveCustomSettings(alarm, expected, configuration)
         } catch (failure: Exception) {
-            staged?.let(manager::deleteNotificationChannel)
+            Log.w(
+                "NotificationChannels",
+                "Alarm settings save failed type=$type thresholdId=${alarm?.id} " + "stream=${sound.volumeCategory} previous=$currentId staged=$staged error=${failure.javaClass.simpleName}"
+            )
+            staged?.let { deleteStagedAlarmChannel(manager, it) }
             throw failure
         }
         reconcileSavedAlarms(context, manager, database)
+    }
+
+    private fun shouldChangeAlarmChannel(
+        previous: AlarmSoundSettings, requested: AlarmSoundSettings, channel: NotificationChannel?
+    ): Boolean =
+        previous.volumeCategory != requested.volumeCategory && channel?.audioAttributes != alarmAudioAttributes(
+            requested.volumeCategory
+        )
+
+    private fun deleteStagedAlarmChannel(manager: NotificationManager, id: String) {
+        runCatching { manager.deleteNotificationChannel(id) }.onFailure {
+            Log.w("NotificationChannels", "Could not remove unused staged alarm channel=$id", it)
+        }
     }
 
     fun alarmRestoreMayReplaceChannels(
@@ -163,16 +197,43 @@ internal object NotificationChannels {
         val current = database.getSnapshot()
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!allowChannelChanges && restoreMayReplaceChannels(manager, current, shared, custom)) {
+            Log.i(
+                "NotificationChannels",
+                "Alarm restore requires confirmation to change registered channels"
+            )
             return@withAlarmChannelLock false
         }
         val oldCustom = customByThreshold(current)
         val staged = mutableListOf<String>()
-        fun stage(
+        fun restoreChannel(
             definition: Definition,
             key: AlarmThresholdKey?,
+            previous: AlarmConfiguration?,
             sound: AlarmSoundSettings,
-            sourceId: String
-        ): String {
+            fallbackId: String
+        ): String? {
+            val previousId = previous?.channelId ?: definition.id.takeIf { key == null }
+            val registered =
+                previousId?.let(manager::getNotificationChannel) ?: previous?.channelId?.let { id ->
+                    staged += id
+                    syncAlarmGroup(context, manager, createIfMissing = true)
+                    createAlarmChannel(
+                        context,
+                        manager,
+                        definition,
+                        id,
+                        key,
+                        previous.sound,
+                        manager.getNotificationChannel(fallbackId),
+                        recreating = true
+                    )
+                }
+            if (previous != null && previousId != null && !shouldChangeAlarmChannel(
+                    previous.sound, sound, registered
+                )
+            ) {
+                return previous.channelId
+            }
             val id = newChannelId()
             staged += id
             syncAlarmGroup(context, manager, createIfMissing = true)
@@ -183,7 +244,7 @@ internal object NotificationChannels {
                 id,
                 key,
                 sound,
-                manager.getNotificationChannel(sourceId)
+                registered ?: manager.getNotificationChannel(fallbackId)
             )
             return id
         }
@@ -192,23 +253,24 @@ internal object NotificationChannels {
         try {
             val sharedIds = buildMap {
                 for ((type, definition) in alarmDefinitions) {
-                    val previous = current.effective(type)
-                    val sound = shared[type] ?: AlarmSoundSettings()
-                    if (sound.volumeCategory != previous.sound.volumeCategory) {
-                        put(type, stage(definition, null, sound, alarmChannelId(type, previous)))
-                    }
+                    restoreChannel(
+                        definition,
+                        null,
+                        current.effective(type),
+                        shared[type] ?: AlarmSoundSettings(),
+                        type
+                    )?.let { put(type, it) }
                 }
             }
             val customIds = buildMap {
                 for ((key, sound) in custom) {
-                    val previous = oldCustom[key]
-                    if (previous?.channelId == null || previous.sound.volumeCategory != sound.volumeCategory) {
-                        val sourceId = previous?.channelId ?: sharedIds[key.type] ?: alarmChannelId(
-                            key.type,
-                            current.effective(key.type)
-                        )
-                        put(key, stage(alarmDefinitions.getValue(key.type), key, sound, sourceId))
-                    }
+                    restoreChannel(
+                        alarmDefinitions.getValue(key.type),
+                        key,
+                        oldCustom[key],
+                        sound,
+                        sharedIds[key.type] ?: key.type
+                    )?.let { put(key, it) }
                 }
             }
             committed = database.replaceAllAlarms(
@@ -219,18 +281,53 @@ internal object NotificationChannels {
                 expected = current
             )
         } finally {
-            if (!committed) staged.forEach(manager::deleteNotificationChannel)
+            if (!committed) {
+                Log.w(
+                    "NotificationChannels",
+                    "Alarm restore did not commit; discarding ${staged.size} staged channels"
+                )
+                staged.forEach { deleteStagedAlarmChannel(manager, it) }
+            }
         }
         if (committed) reconcileSavedAlarms(context, manager, database)
         committed
     }
 
-    fun syncAlarmChannels(context: Context) = withAlarmChannelLock(context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        val snapshot = readAlarmSnapshot(context)
-        syncManagedAlarms(context, manager, snapshot, createMissing = true)
-        AlarmNotifications.reconcileConfiguration(context, snapshot)
+    fun withCurrentAlarmSnapshot(
+        context: Context, database: AlarmDatabase, operation: (AlarmSnapshot) -> Unit
+    ) = withAlarmChannelLock(context) { operation(database.getSnapshot()) }
+
+    fun mutateAlarmRules(
+        context: Context, database: AlarmDatabase, operation: (AlarmDatabase) -> Unit
+    ): Boolean = withAlarmChannelLock(context) {
+        operation(database)
+        reconcileSavedAlarms(
+            context, context.getSystemService(NotificationManager::class.java), database
+        )
     }
+
+    fun syncAlarmChannels(context: Context, ensureOriginals: Boolean = false) =
+        withAlarmChannelLock(context) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            val snapshot = readAlarmSnapshot(context)
+            if (ensureOriginals) {
+                syncAlarmGroup(context, manager, createIfMissing = true)
+                for ((type, definition) in alarmDefinitions) {
+                    val active = snapshot.effective(type)
+                    if (alarmChannelId(type, active) != type) continue
+                    try {
+                        ensureChannel(context, manager, definition, sound = active.sound)
+                    } catch (failure: RuntimeException) {
+                        Log.w(
+                            "NotificationChannels",
+                            "Could not initialize alarm channel=$type error=${failure.javaClass.simpleName}"
+                        )
+                    }
+                }
+            }
+            AlarmNotifications.reconcileConfiguration(context, snapshot)
+            syncManagedAlarms(context, manager, snapshot, createMissing = true)
+        }
 
     private fun readAlarmSnapshot(context: Context): AlarmSnapshot {
         val database = AlarmDatabase(context)
@@ -243,17 +340,16 @@ internal object NotificationChannels {
 
     private fun reconcileSavedAlarms(
         context: Context, manager: NotificationManager, database: AlarmDatabase
-    ) {
-        // A cleanup error must not report a failed save after the database commits.
-        runCatching {
+    ): Boolean {
+        return runCatching {
             val snapshot = database.getSnapshot()
-            syncManagedAlarms(context, manager, snapshot, createMissing = true)
             AlarmNotifications.reconcileConfiguration(context, snapshot)
+            syncManagedAlarms(context, manager, snapshot, createMissing = true)
         }.onFailure {
             Log.w(
                 "NotificationChannels", "Could not reconcile saved alarm channels", it
             )
-        }
+        }.isSuccess
     }
 
     private fun restoreMayReplaceChannels(
@@ -263,19 +359,14 @@ internal object NotificationChannels {
         custom: Map<AlarmThresholdKey, AlarmSoundSettings>
     ): Boolean = alarmDefinitions.keys.any { type ->
         val previous = current.effective(type)
-        previous.sound.volumeCategory != (shared[type]
-            ?: AlarmSoundSettings()).volumeCategory && manager.getNotificationChannel(
-            alarmChannelId(
-                type,
-                previous
-            )
-        ) != null
+        val channel = manager.getNotificationChannel(alarmChannelId(type, previous))
+        channel != null && shouldChangeAlarmChannel(
+            previous.sound, shared[type] ?: AlarmSoundSettings(), channel
+        )
     } || customByThreshold(current).any { (key, previous) ->
-        previous.sound.volumeCategory != custom[key]?.volumeCategory && previous.channelId?.let {
-            manager.getNotificationChannel(
-                it
-            )
-        } != null
+        val channel = previous.channelId?.let(manager::getNotificationChannel) ?: return@any false
+        val requested = custom[key]
+        requested == null || shouldChangeAlarmChannel(previous.sound, requested, channel)
     }
 
     private fun customByThreshold(snapshot: AlarmSnapshot): Map<AlarmThresholdKey, AlarmConfiguration> =
@@ -314,7 +405,10 @@ internal object NotificationChannels {
                     id,
                     key,
                     configuration.sound,
-                    manager.getNotificationChannel(sourceId)
+                    manager.getNotificationChannel(sourceId) ?: manager.getNotificationChannel(
+                        definition.id
+                    ),
+                    recreating = true
                 )
             }
         }
@@ -324,7 +418,7 @@ internal object NotificationChannels {
             val original = manager.getNotificationChannel(type) ?: continue
             val name = context.getString(definition.name)
             refreshName(
-                manager, original, if (shared.channelId == null) name
+                manager, original, if (alarmChannelId(type, shared) == type) name
                 else context.getString(R.string.alarm_inactive_channel_name, name)
             )
         }
@@ -339,13 +433,14 @@ internal object NotificationChannels {
         }
         for (channel in manager.notificationChannels) {
             if (channel.id.startsWith(MANAGED_ALARM_PREFIX) && channel.id !in retained) {
+                Log.i("NotificationChannels", "Removing obsolete alarm channel=${channel.id}")
                 manager.deleteNotificationChannel(channel.id)
             }
         }
     }
 
     private fun newChannelId(): String = MANAGED_ALARM_PREFIX + UUID.randomUUID().toString()
-    
+
     @Synchronized
     private fun <T> withAlarmChannelLock(context: Context, operation: () -> T): T =
         RandomAccessFile(
@@ -379,57 +474,88 @@ internal object NotificationChannels {
         id: String,
         key: AlarmThresholdKey?,
         settings: AlarmSoundSettings,
-        source: NotificationChannel?
-    ) {
-        val channel = NotificationChannel(
-            id,
-            alarmName(context, definition, key),
-            source?.importance ?: NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            group = CHAN_GROUP_ID_ALARMS
-            if (source == null) {
-                setDefaultAlarmOptions(this, settings.volumeCategory)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            } else {
-                description = source.description
-                val audio = source.audioAttributes?.let { AudioAttributes.Builder(it) }
-                    ?: AudioAttributes.Builder()
-                setSound(source.sound, audio.setUsage(settings.volumeCategory.usage).build())
-                enableLights(source.shouldShowLights())
-                lightColor = source.lightColor
-                if (Build.VERSION.SDK_INT >= 35 && source.vibrationEffect != null) {
-                    vibrationEffect = source.vibrationEffect
-                } else vibrationPattern = source.vibrationPattern
-                enableVibration(source.shouldVibrate())
-                setShowBadge(source.canShowBadge())
-                lockscreenVisibility = source.lockscreenVisibility
-                if (manager.isNotificationPolicyAccessGranted) setBypassDnd(source.canBypassDnd())
+        source: NotificationChannel?,
+        recreating: Boolean = false
+    ): NotificationChannel {
+        val importance = source?.importance ?: NotificationManager.IMPORTANCE_HIGH
+        val sound = if (source != null) source.sound
+        else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val attributes = alarmAudioAttributes(settings.volumeCategory)
+        val channel =
+            NotificationChannel(id, alarmName(context, definition, key), importance).apply {
+                group = CHAN_GROUP_ID_ALARMS
+                setSound(sound, attributes)
+                if (source == null) {
+                    enableLights(true)
+                    lightColor = -0xcc4a1b
+                    vibrationPattern = longArrayOf(0, 500, 500, 500, 500, 1000, 1000, 1000, 1000)
+                    enableVibration(true)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                } else {
+                    description = source.description
+                    enableLights(source.shouldShowLights())
+                    lightColor = source.lightColor
+                    if (Build.VERSION.SDK_INT >= 35 && source.vibrationEffect != null) {
+                        vibrationEffect = source.vibrationEffect
+                    } else vibrationPattern = source.vibrationPattern
+                    enableVibration(source.shouldVibrate())
+                    setShowBadge(source.canShowBadge())
+                    lockscreenVisibility = source.lockscreenVisibility
+                    if (manager.isNotificationPolicyAccessGranted) setBypassDnd(source.canBypassDnd())
+                }
             }
+        val request =
+            "type=${definition.id} threshold=${key?.threshold} channel=$id " + "source=${source?.id} stream=${settings.volumeCategory} playback=${settings.playback}"
+        val registered = try {
+            manager.createNotificationChannel(channel)
+            checkNotNull(manager.getNotificationChannel(id)) {
+                "Android did not register the alarm channel"
+            }
+        } catch (failure: RuntimeException) {
+            if (recreating) deleteStagedAlarmChannel(manager, id)
+            Log.w(
+                "NotificationChannels",
+                "Alarm channel registration failed $request error=${failure.javaClass.simpleName}"
+            )
+            throw failure
         }
-        manager.createNotificationChannel(channel)
-        checkNotNull(manager.getNotificationChannel(id)) { "Android did not register the alarm channel" }
+        val details = "$request ${registeredAlarmDetails(registered)}"
+        val soundMatches = registered.sound == sound
+        if (registered.audioAttributes?.usage != attributes.usage || registered.audioAttributes?.contentType != attributes.contentType || registered.importance != importance || !soundMatches || (source != null && registered.canBypassDnd() != source.canBypassDnd())) {
+            Log.w(
+                "NotificationChannels",
+                "Android adjusted alarm channel settings $details requestedImportance=$importance " + "soundMatches=$soundMatches bypassDnd=${registered.canBypassDnd()}"
+            )
+        } else {
+            Log.i("NotificationChannels", "Registered alarm channel $details")
+        }
+        val rejection = when {
+            importance == NotificationManager.IMPORTANCE_NONE && registered.importance != NotificationManager.IMPORTANCE_NONE -> "Android re-enabled a blocked alarm channel"
+
+            sound == null && registered.sound != null -> "Android enabled sound on a silent alarm channel"
+            !recreating && !soundMatches -> "Android changed the selected alarm sound"
+            else -> null
+        }
+        if (rejection != null) {
+            if (recreating) deleteStagedAlarmChannel(manager, id)
+            error(rejection)
+        }
+        return registered
     }
 
-    private val AlarmVolumeCategory.usage: Int
-        get() = when (this) {
+    private fun alarmAudioAttributes(category: AlarmVolumeCategory): AudioAttributes {
+        val usage = when (category) {
             AlarmVolumeCategory.NOTIFICATIONS -> AudioAttributes.USAGE_NOTIFICATION
             AlarmVolumeCategory.ALARMS -> AudioAttributes.USAGE_ALARM
             AlarmVolumeCategory.MEDIA -> AudioAttributes.USAGE_MEDIA
         }
-
-    private fun setDefaultAlarmOptions(
-        channel: NotificationChannel, category: AlarmVolumeCategory
-    ) {
-        channel.setSound(
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-            AudioAttributes.Builder().setUsage(category.usage).build()
-        )
-        channel.enableLights(true)
-        channel.lightColor = -0xcc4a1b
-        channel.enableVibration(true)
-        channel.vibrationPattern = longArrayOf(0, 500, 500, 500, 500, 1000, 1000, 1000, 1000)
-        channel.group = CHAN_GROUP_ID_ALARMS
+        return AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .setUsage(usage).build()
     }
+
+    fun registeredAlarmDetails(channel: NotificationChannel?): String =
+        if (channel == null) "registered=false"
+        else "usage=${channel.audioAttributes?.usage} contentType=${channel.audioAttributes?.contentType} " + "importance=${channel.importance} blocked=${channel.importance == NotificationManager.IMPORTANCE_NONE} " + "hasSound=${channel.sound != null}"
 
     fun ensureForegroundChannelCreated(context: Context) {
         ensureChannel(
@@ -441,9 +567,15 @@ internal object NotificationChannels {
     }
 
     fun ensureChannelsCreated(context: Context) {
+        ensureMonitoringChannelsCreated(context)
+        syncAlarmChannels(context, ensureOriginals = true)
+    }
+
+    fun ensureMonitoringChannelsCreated(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        syncAlarmGroup(context, manager, createIfMissing = true)
-        for (definition in definitions) ensureChannel(context, manager, definition)
+        for (definition in definitions) if (!definition.alarm) ensureChannel(
+            context, manager, definition
+        )
     }
 
     fun refreshExistingChannelNames(
@@ -473,7 +605,8 @@ internal object NotificationChannels {
         context: Context,
         manager: NotificationManager,
         definition: Definition,
-        minimal: Boolean = false
+        minimal: Boolean = false,
+        sound: AlarmSoundSettings = AlarmSoundSettings()
     ) {
         val existing = manager.getNotificationChannel(definition.id)
         if (existing != null) {
@@ -481,19 +614,19 @@ internal object NotificationChannels {
             if (!definition.alarm) refreshName(context, manager, definition, existing)
             return
         }
-        val channel = NotificationChannel(
-            definition.id,
-            context.getString(definition.name),
-            if (definition.alarm) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_LOW
-        )
         if (definition.alarm) {
-            setDefaultAlarmOptions(channel, AlarmVolumeCategory.NOTIFICATIONS)
-        } else {
-            channel.setSound(null, null)
-            channel.enableLights(false)
-            channel.enableVibration(false)
-            channel.setShowBadge(false)
+            createAlarmChannel(
+                context, manager, definition, definition.id, null, sound, null, recreating = true
+            )
+            return
         }
+        val channel = NotificationChannel(
+            definition.id, context.getString(definition.name), NotificationManager.IMPORTANCE_LOW
+        )
+        channel.setSound(null, null)
+        channel.enableLights(false)
+        channel.enableVibration(false)
+        channel.setShowBadge(false)
         // Preserve the original minimal channel before entering foreground mode.
         if (!minimal) channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         manager.createNotificationChannel(channel)

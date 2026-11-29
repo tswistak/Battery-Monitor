@@ -185,9 +185,11 @@ class GeneralBackupInstrumentedTest {
             )
             val restoredId = requireNotNull(snapshot.custom.getValue(custom.id).channelId)
             assertNotEquals(firstId, restoredId)
+            val attributes =
+                requireNotNull(manager.getNotificationChannel(restoredId)).audioAttributes
+            assertEquals(AudioAttributes.CONTENT_TYPE_SONIFICATION, attributes.contentType)
             assertEquals(
-                AudioAttributes.USAGE_MEDIA,
-                manager.getNotificationChannel(restoredId)?.audioAttributes?.usage
+                AudioAttributes.USAGE_MEDIA, attributes.usage
             )
             val inherited = thresholds.getValue(21)
             assertEquals(

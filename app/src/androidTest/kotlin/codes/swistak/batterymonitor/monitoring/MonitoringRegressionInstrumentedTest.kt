@@ -22,6 +22,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -32,8 +33,10 @@ import android.os.SystemClock
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
-import codes.swistak.batterymonitor.alarms.AlarmRule
+import codes.swistak.batterymonitor.alarms.AlarmDatabase
 import codes.swistak.batterymonitor.alarms.AlarmSnapshot
+import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
+import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.StartupDialogViewModel
 import codes.swistak.batterymonitor.common.DisplayStrings
@@ -296,6 +299,8 @@ class MonitoringRegressionInstrumentedTest {
         set("alarmsPendingIntent", alarms)
         val notificationManager = target.getSystemService(NotificationManager::class.java)
         val channel = "alarm-navigation-${directory.name}"
+        val alarmDatabase = AlarmDatabase(context)
+        set("alarms", alarmDatabase)
         var activity: BatteryInfoActivity? = null
         try {
             assertTrue(MonitoringDesiredState.write(target, desired = false))
@@ -308,7 +313,11 @@ class MonitoringRegressionInstrumentedTest {
             notificationManager.createNotificationChannel(
                 NotificationChannel(
                     channel, channel, NotificationManager.IMPORTANCE_DEFAULT
-                ).apply { setSound(null, null) })
+                ).apply {
+                    val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                    setSound(null, attributes)
+                })
             val version = PackageInfoCompat.getLongVersionCode(
                 target.packageManager.getPackageInfo(target.packageName, 0)
             )
@@ -328,9 +337,13 @@ class MonitoringRegressionInstrumentedTest {
                 assertEquals(SectionOwner.ALARMS, navigator(launched).selected)
             }
             val type = "fully_charged"
-            val snapshot = AlarmSnapshot(
-                rules = listOf(AlarmRule(1, true, type, "")),
-                shared = mapOf(type to AlarmConfiguration(channelId = channel))
+            alarmDatabase.setLogicalEnabled(type, emptyList(), true)
+            val snapshot = alarmDatabase.getSnapshot()
+            // The worker must use the channel saved after the battery reading was taken.
+            alarmDatabase.saveSharedSettings(
+                type, null, AlarmConfiguration(
+                    AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS), channel
+                )
             )
             val handleAlarms = BatteryInfoService::class.java.getDeclaredMethod(
                 "handleAlarms",
@@ -364,6 +377,7 @@ class MonitoringRegressionInstrumentedTest {
             val notification =
                 checkNotNull(posted) { "Fully charged alarm notification was not posted" }
             assertEquals(current, notification.contentIntent)
+            assertEquals(Notification.CATEGORY_ALARM, notification.category)
             notification.contentIntent.send()
             val deadline = SystemClock.elapsedRealtime() + 10_000L
             var selected = SectionOwner.ALARMS
@@ -378,6 +392,7 @@ class MonitoringRegressionInstrumentedTest {
             instrumentation.runOnMainSync { activity?.finish() }
             instrumentation.waitForIdleSync()
             notificationManager.deleteNotificationChannel(channel)
+            alarmDatabase.close()
             current.cancel()
             alarms.cancel()
             assertTrue(MonitoringDesiredState.write(target, desiredBefore))
@@ -561,8 +576,8 @@ class MonitoringRegressionInstrumentedTest {
             })
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration)
+                registration.javaClass.getDeclaredField("demand")
+                    .apply { isAccessible = true }.get(registration)
             )
             service.onUnbind(null)
         }
@@ -586,8 +601,8 @@ class MonitoringRegressionInstrumentedTest {
             sendCurrentDemand(client, 1, 1, CurrentDemand(1_000, false))
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration)
+                registration.javaClass.getDeclaredField("demand")
+                    .apply { isAccessible = true }.get(registration)
             )
             assertEquals(0, acquisitions)
             assertFalse(MonitoringDesiredState.read(context))
