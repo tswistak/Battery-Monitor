@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Fixed
+
+- Support for monochrome system color palette (#199).
+
 ## 2.1.0
 
 ### New

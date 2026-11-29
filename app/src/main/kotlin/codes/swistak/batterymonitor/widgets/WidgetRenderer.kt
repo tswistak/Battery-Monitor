@@ -131,8 +131,9 @@ internal object WidgetRenderer {
         views.setInt(
             R.id.widget_border, "setImageAlpha", config.backgroundOpacityPercent * 255 / 100
         )
-        views.setInt(R.id.widget_customize, "setColorFilter", primary)
-        views.setInt(R.id.widget_family_icon, "setColorFilter", primary)
+        val iconColor = if (family == WidgetFamily.STATUS) foreground else primary
+        views.setInt(R.id.widget_customize, "setColorFilter", iconColor)
+        views.setInt(R.id.widget_family_icon, "setColorFilter", iconColor)
         views.setTextColor(R.id.widget_title, foreground)
         views.setTextViewText(R.id.widget_title, titleWithTime ?: title)
         val titleLines = if (titleWithTime != null || family == WidgetFamily.TREND) 2 else 1
@@ -255,7 +256,7 @@ internal object WidgetRenderer {
                 )
                 if (showBattery) body.setImageViewBitmap(
                     R.id.widget_battery_cell,
-                    widgetBatteryBitmap(context, artHeightDp, primary, reading?.levelPercent)
+                    widgetBatteryBitmap(context, artHeightDp, foreground, reading?.levelPercent)
                 )
                 val readingWidthDp = if (showBattery) {
                     contentWidthDp - (artHeightDp * BATTERY_ASPECT).roundToInt() - 8

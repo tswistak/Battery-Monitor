@@ -1285,7 +1285,6 @@ private fun ChartSelector(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.primary,
         shape = MaterialTheme.shapes.small,
         modifier = Modifier
             .fillMaxWidth()

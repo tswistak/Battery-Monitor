@@ -43,9 +43,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -150,50 +157,67 @@ fun BatteryCellHero(
                         .width(if (expanded) 80.dp else 72.dp)
                         .height(if (expanded) 150.dp else 132.dp)
                         .border(2.dp, colors.onPrimaryContainer, RoundedCornerShape(20.dp))
-                        .padding(6.dp), contentAlignment = Alignment.BottomCenter
+                        .padding(6.dp)
                 ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight((level ?: 0).coerceIn(0, 100) / 100f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.primary)
-                    )
+                    val emptyColor = colors.primaryContainer
+                    val filledColor = colors.onPrimaryContainer
+                    val fillShape = RoundedCornerShape(12.dp)
+                    val fillFraction = (level ?: 0).coerceIn(0, 100) / 100f
+                    val bolt = if (charging) painterResource(R.drawable.ui_bolt) else null
                     Canvas(Modifier.matchParentSize()) {
-                        val tickColor = colors.onPrimaryContainer.copy(alpha = 0.35f)
-                        repeat(3) { tick ->
-                            val y = size.height * (1 - (tick + 1) / 4f)
-                            drawLine(
-                                tickColor,
-                                Offset(4.dp.toPx(), y),
-                                Offset(13.dp.toPx(), y),
-                                1.dp.toPx()
+                        val fillHeight = size.height * fillFraction
+                        val filledArea = Path().apply {
+                            addOutline(
+                                fillShape.createOutline(
+                                    Size(size.width, fillHeight), layoutDirection, this@Canvas
+                                )
+                            )
+                            translate(Offset(0f, size.height - fillHeight))
+                        }
+
+                        fun DrawScope.drawCellDetails(foreground: Color, background: Color) {
+                            repeat(3) { tick ->
+                                val y = size.height * (1 - (tick + 1) / 4f)
+                                drawLine(
+                                    foreground,
+                                    Offset(4.dp.toPx(), y),
+                                    Offset(13.dp.toPx(), y),
+                                    1.dp.toPx()
+                                )
+                            }
+                            targetPercent?.takeIf { it in 0..100 }?.let { target ->
+                                val radius = 3.dp.toPx()
+                                val y = (size.height * (1 - target / 100f)).coerceIn(
+                                    radius, size.height - radius
+                                )
+                                drawLine(
+                                    foreground, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx()
+                                )
+                                val center = Offset(size.width - 5.dp.toPx(), y)
+                                drawCircle(foreground, radius + 1.dp.toPx(), center)
+                                drawCircle(background, radius, center)
+                            }
+                            bolt?.let { painter ->
+                                val side = 28.dp.toPx()
+                                translate(center.x - side / 2f, center.y - side / 2f) {
+                                    with(painter) {
+                                        draw(
+                                            Size(side, side),
+                                            colorFilter = ColorFilter.tint(foreground)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        drawPath(filledArea, filledColor)
+                        clipPath(filledArea, ClipOp.Difference) {
+                            drawCellDetails(
+                                filledColor, emptyColor
                             )
                         }
-                        targetPercent?.takeIf { it in 0..100 }?.let { target ->
-                            val radius = 3.dp.toPx()
-                            val y = (size.height * (1 - target / 100f)).coerceIn(
-                                radius, size.height - radius
-                            )
-                            val markerColor = colors.onPrimaryContainer.copy(alpha = 0.8f)
-                            drawLine(
-                                markerColor, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx()
-                            )
-                            val center = Offset(size.width - 5.dp.toPx(), y)
-                            drawCircle(markerColor, radius + 1.dp.toPx(), center)
-                            drawCircle(colors.primaryContainer, radius, center)
-                        }
+                        clipPath(filledArea) { drawCellDetails(emptyColor, filledColor) }
                     }
-                    if (charging) Icon(
-                        painterResource(R.drawable.ui_bolt),
-                        null,
-                        Modifier
-                            .align(Alignment.Center)
-                            .size(28.dp),
-                        tint = if ((level
-                                ?: 0) >= 50
-                        ) colors.onPrimary else colors.onPrimaryContainer
-                    )
                 }
             }
         }

@@ -40,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -393,6 +394,8 @@ private fun SettingItem(
     highlighted: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
+    val highlightContentColor = colors.onPrimaryContainer.takeIf { highlighted }
     val checked =
         if (descriptor.control is SettingsControl.Toggle) descriptor.value == true else null
     val enabled = descriptor.unavailable == null
@@ -433,25 +436,35 @@ private fun SettingItem(
             painterResource(settingIcon(descriptor.key)),
             null,
             Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = highlightContentColor ?: colors.primary
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(descriptor.title, color = MaterialTheme.colorScheme.onSurface)
+            Text(descriptor.title, color = highlightContentColor ?: colors.onSurface)
             if (summary.isNotBlank() && summary != descriptor.title) Text(
                 summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = highlightContentColor ?: colors.onSurfaceVariant
             )
         }
         Spacer(Modifier.width(12.dp))
-        if (checked != null) Switch(checked, null, enabled = enabled)
-        else Icon(
-            painterResource(R.drawable.ui_chev),
-            null,
-            Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (checked != null) {
+            val switchColors = if (highlighted) SwitchDefaults.colors(
+                checkedThumbColor = colors.primaryContainer,
+                checkedTrackColor = colors.onPrimaryContainer,
+                uncheckedThumbColor = colors.onPrimaryContainer,
+                uncheckedTrackColor = colors.primaryContainer,
+                uncheckedBorderColor = colors.onPrimaryContainer
+            ) else SwitchDefaults.colors()
+            Switch(checked, null, enabled = enabled, colors = switchColors)
+        } else {
+            Icon(
+                painterResource(R.drawable.ui_chev),
+                null,
+                Modifier.size(20.dp),
+                tint = highlightContentColor ?: colors.onSurfaceVariant
+            )
+        }
     }
     if (!last) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
