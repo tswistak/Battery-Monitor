@@ -19,6 +19,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
@@ -29,6 +30,7 @@ import codes.swistak.batterymonitor.alarms.backup.Version2AlarmImporter
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.runOnMain
+import codes.swistak.batterymonitor.ui.alarms.AlarmChannelSaveAction
 import codes.swistak.batterymonitor.ui.alarms.AlarmDraft
 import codes.swistak.batterymonitor.ui.alarms.AlarmsState
 import codes.swistak.batterymonitor.ui.alarms.AlarmsViewModel
@@ -96,10 +98,7 @@ class AlarmDatabaseInstrumentedTest {
         ).use { it.execSQL(statement) }
     }
 
-    @Test
-    fun switching_stream_on_a_blocked_silent_channel_preserves_both_settings_in_android() {
-        val type = "charge_drops"
-        val manager = context.getSystemService(NotificationManager::class.java)
+    private fun assumeIsolatedChannels(manager: NotificationManager) {
         assumeFalse(
             "The isolated alarm database requires a clean notification environment",
             manager.notificationChannels.any { it.id.startsWith("alarm_settings_") } ||
@@ -109,6 +108,58 @@ class AlarmDatabaseInstrumentedTest {
                         ))
                     }
         )
+    }
+
+    @Test
+    fun recovering_a_dedicated_threshold_restores_its_own_tone_and_importance() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assumeIsolatedChannels(manager)
+        val type = "charge_drops"
+        val parentId = "test-silent-${UUID.randomUUID()}"
+        val customId = "alarm_settings_${UUID.randomUUID()}"
+        val customSettings = AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS)
+        val tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        try {
+            manager.createNotificationChannel(
+                NotificationChannel(parentId, "Silent parent", NotificationManager.IMPORTANCE_HIGH)
+                    .apply { setSound(null, null) }
+            )
+            val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    customId,
+                    "Audible threshold",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+                    .apply { setSound(tone, audio) }
+            )
+            database.saveSharedSettings(type, null, AlarmConfiguration(channelId = parentId))
+            val alarmId = database.saveThreshold(type, "17", emptyList())
+            database.saveCustomSettings(
+                group(type, 17),
+                null,
+                AlarmConfiguration(customSettings, customId)
+            )
+            manager.deleteNotificationChannel(customId)
+            assertNull(manager.getNotificationChannel(customId))
+
+            assertEquals(customId, NotificationChannels.ensureAlarmChannel(context, type, alarmId))
+            val recovered = requireNotNull(manager.getNotificationChannel(customId))
+            assertEquals(tone, recovered.sound)
+            assertEquals(NotificationManager.IMPORTANCE_DEFAULT, recovered.importance)
+            assertNull(manager.getNotificationChannel(parentId).sound)
+        } finally {
+            manager.deleteNotificationChannel(customId)
+            manager.deleteNotificationChannel(parentId)
+        }
+    }
+
+    @Test
+    fun switching_stream_on_a_blocked_silent_channel_preserves_both_settings_in_android() {
+        val type = "charge_drops"
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assumeIsolatedChannels(manager)
         val source = NotificationChannel(
             "test-blocked-${UUID.randomUUID()}",
             "Blocked source",
@@ -138,7 +189,7 @@ class AlarmDatabaseInstrumentedTest {
             manager.deleteNotificationChannel(source.id)
         }
     }
-    
+
     @Test
     fun reads_never_create_events_and_first_on_creates_only_one_persistent_record() {
         assertTrue(rows().isEmpty())
@@ -525,6 +576,70 @@ class AlarmDatabaseInstrumentedTest {
         model: AlarmsViewModel, condition: (AlarmsState) -> Boolean = { !it.loading && !it.busy }
     ) = awaitCondition({ "Timed out waiting for alarm state: ${model.state.value}" }) {
         runOnMain { condition(model.state.value) }
+    }
+
+    @Test
+    fun threshold_settings_report_the_registered_stream_until_the_user_repairs_it() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        assumeIsolatedChannels(manager)
+        val type = "charge_drops"
+        val oldId = "alarm_settings_${UUID.randomUUID()}"
+        val request = AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS)
+        val configuration = AlarmConfiguration(request, oldId)
+        val thresholdId = database.saveThreshold(type, "17", emptyList())
+        val threshold = group(type, 17)
+        val tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        try {
+            val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    oldId,
+                    "Existing threshold",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+                    .apply { setSound(tone, attributes) }
+            )
+            database.saveCustomSettings(threshold, null, configuration)
+            val viewModel = model()
+            main { viewModel.refresh() }
+            idle(viewModel)
+            val mismatch =
+                requireNotNull(viewModel.state.value.channelFor(type, thresholdId)?.usageMismatch)
+            assertEquals(AlarmVolumeCategory.ALARMS, mismatch.requested)
+            assertEquals(AudioAttributes.USAGE_NOTIFICATION, mismatch.registeredUsage)
+
+            fun save(action: AlarmChannelSaveAction) {
+                main {
+                    viewModel.saveAlarmSettings(
+                        type,
+                        threshold,
+                        configuration,
+                        request,
+                        action
+                    ) {}
+                }
+                idle(viewModel)
+            }
+            save(AlarmChannelSaveAction.SAVE)
+            assertEquals(mismatch, viewModel.state.value.savedUsageMismatch)
+            assertEquals(R.string.alarms_volume_mismatch, viewModel.state.value.notice)
+            assertEquals(configuration, database.getSnapshot().custom.getValue(thresholdId))
+
+            save(AlarmChannelSaveAction.REPAIR)
+            val repaired = database.getSnapshot().custom.getValue(thresholdId)
+            assertFalse(oldId == repaired.channelId)
+            assertEquals(request, repaired.sound)
+            val newChannel =
+                requireNotNull(manager.getNotificationChannel(requireNotNull(repaired.channelId)))
+            assertEquals(tone, newChannel.sound)
+            assertEquals(AudioAttributes.USAGE_ALARM, newChannel.audioAttributes.usage)
+            assertNull(viewModel.state.value.channelFor(type, thresholdId)?.usageMismatch)
+            assertNull(viewModel.state.value.savedUsageMismatch)
+        } finally {
+            database.getSnapshot().custom[thresholdId]?.channelId?.let(manager::deleteNotificationChannel)
+            manager.deleteNotificationChannel(oldId)
+        }
     }
 
     @Test

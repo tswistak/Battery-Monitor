@@ -14,9 +14,11 @@ package codes.swistak.batterymonitor.ui.alarms
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -38,6 +40,9 @@ import codes.swistak.batterymonitor.alarms.validStoredAlarm
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitProvider
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmAudioUsageMismatch
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmChannelRegistrationException
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmSettingsSaveResult
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -52,7 +57,11 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 internal data class AlarmChannelInfo(
-    val available: Boolean, val blocked: Boolean, val sound: Boolean, val vibration: Boolean
+    val available: Boolean,
+    val blocked: Boolean,
+    val sound: Boolean,
+    val vibration: Boolean,
+    val usageMismatch: AlarmAudioUsageMismatch? = null
 )
 
 internal data class AlarmsState(
@@ -68,6 +77,7 @@ internal data class AlarmsState(
     val readError: String? = null,
     val error: String? = null,
     val notice: Int? = null,
+    val savedUsageMismatch: AlarmAudioUsageMismatch? = null,
     val draft: AlarmDraft? = null,
     val draftConflict: Boolean = false,
     val collisionId: Int? = null,
@@ -77,6 +87,8 @@ internal data class AlarmsState(
 ) {
     val canMutate: Boolean get() = hasSnapshot && !loading && readError == null && !busy
     val enabledCount: Int? get() = if (hasSnapshot) projection.enabledCount else null
+    fun channelFor(type: String, alarmId: Int? = null): AlarmChannelInfo? =
+        channels[NotificationChannels.alarmChannelId(type, alarmSnapshot.effective(type, alarmId))]
 }
 
 internal class AlarmsViewModel(
@@ -120,6 +132,7 @@ internal class AlarmsViewModel(
                         draft = old.draft,
                         error = old.error,
                         notice = old.notice,
+                        savedUsageMismatch = old.savedUsageMismatch,
                         collisionId = old.collisionId,
                         revealType = old.revealType,
                         revealId = old.revealId,
@@ -128,11 +141,9 @@ internal class AlarmsViewModel(
                         } == true)
                 }
                 savedState.remove<Int>("alarm_pending_id")?.let(::openLegacyAlarm)
-            }, onFailure = {
+            }, onFailure = { failure ->
                 mutableState.update {
-                    it.copy(
-                        loading = false, readError = text(R.string.alarms_database_error)
-                    )
+                    it.copy(loading = false, readError = text(alarmAccessError(failure)))
                 }
             })
         }
@@ -265,7 +276,8 @@ internal class AlarmsViewModel(
         mutate(onSuccess = onChanged) { it.deleteLogicalAlarm(listOf(rule)) }
 
     fun clearReveal() = mutableState.update { it.copy(revealType = null, revealId = null) }
-    fun clearNotice() = mutableState.update { it.copy(notice = null) }
+    fun clearNotice() = mutableState.update { it.copy(notice = null, savedUsageMismatch = null) }
+
     fun reportSettingsFailure() =
         mutableState.update { it.copy(notice = R.string.alarms_settings_unavailable) }
 
@@ -274,12 +286,16 @@ internal class AlarmsViewModel(
     fun openAlarmChannel(type: String, alarmId: Int?, open: (String) -> Boolean) {
         if (channelSettingsJob?.isActive == true) return
         channelSettingsJob = viewModelScope.launch {
-            val channelId = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 runCatching {
                     NotificationChannels.ensureAlarmChannel(getApplication(), type, alarmId)
-                }.getOrNull()
+                }
             }
-            if (channelId == null || !open(channelId)) reportSettingsFailure()
+            result.fold(onSuccess = { channelId ->
+                if (channelId == null || !open(channelId)) reportSettingsFailure()
+            }, onFailure = { failure ->
+                mutableState.update { it.copy(notice = alarmAccessError(failure)) }
+            })
         }
     }
 
@@ -288,11 +304,18 @@ internal class AlarmsViewModel(
         alarm: LogicalAlarm?,
         expected: AlarmConfiguration?,
         sound: AlarmSoundSettings,
-        replacementConfirmed: Boolean,
+        action: AlarmChannelSaveAction,
         onSaved: () -> Unit
     ) = mutateAndSync(onSaved) { database ->
         NotificationChannels.saveAlarmSettings(
-            getApplication(), database, type, alarm, expected, sound, replacementConfirmed
+            getApplication(),
+            database,
+            type,
+            alarm,
+            expected,
+            sound,
+            replacementConfirmed = action != AlarmChannelSaveAction.SAVE,
+            repairChannel = action == AlarmChannelSaveAction.REPAIR
         )
     }
 
@@ -323,11 +346,15 @@ internal class AlarmsViewModel(
 
     private fun mutate(onSuccess: () -> Unit, operation: (AlarmDatabase) -> Unit) =
         mutateAndSync(onSuccess) { database ->
-            NotificationChannels.mutateAlarmRules(getApplication(), database, operation)
+            AlarmSettingsSaveResult(
+                NotificationChannels.mutateAlarmRules(
+                    getApplication(), database, operation
+                ), null
+            )
         }
 
     private fun mutateAndSync(
-        onSuccess: () -> Unit, operation: (AlarmDatabase) -> Boolean
+        onSuccess: () -> Unit, operation: (AlarmDatabase) -> AlarmSettingsSaveResult
     ) {
         if (!state.value.canMutate) return
         refreshJob?.cancel()
@@ -336,12 +363,20 @@ internal class AlarmsViewModel(
             val result = withContext(Dispatchers.IO) {
                 runCatching { withDatabase(operation) }
             }
-            result.fold(onSuccess = { channelsSynced ->
+            result.fold(onSuccess = { saved ->
                 mutableState.update { it.copy(busy = false) }
                 val notice = runCatching(onSuccess).fold(onSuccess = {
-                    if (channelsSynced) R.string.alarms_saved else R.string.alarms_saved_channels_failed
+                    when {
+                        saved.usageMismatch != null -> R.string.alarms_volume_mismatch
+                        saved.channelsSynced -> R.string.alarms_saved
+                        else -> R.string.alarms_saved_channels_failed
+                    }
                 }, onFailure = { R.string.alarms_saved_reload_failed })
-                mutableState.update { it.copy(notice = notice) }
+                mutableState.update {
+                    it.copy(
+                        notice = notice, savedUsageMismatch = saved.usageMismatch
+                    )
+                }
                 refresh()
             }, onFailure = { failure ->
                 mutableState.update { old ->
@@ -350,7 +385,7 @@ internal class AlarmsViewModel(
                         error = when (failure) {
                             is AlarmCollisionException -> null
                             is AlarmConflictException -> if (old.draft == null) text(R.string.alarms_conflict) else null
-                            else -> text(R.string.alarms_database_error)
+                            else -> text(alarmAccessError(failure))
                         },
                         draftConflict = old.draftConflict || failure is AlarmConflictException,
                         collisionId = (failure as? AlarmCollisionException)?.existing?.id
@@ -367,27 +402,50 @@ internal class AlarmsViewModel(
             getApplication<Application>().getSystemService(NotificationManager::class.java)
         val snapshot = withDatabase { it.getSnapshot() }
         val rules = snapshot.rules
+        val requestedByChannel = buildMap {
+            for (type in AlarmDatabase.SUPPORTED_TYPES) {
+                val shared = snapshot.effective(type)
+                put(NotificationChannels.alarmChannelId(type, shared), shared.sound.volumeCategory)
+            }
+            for ((sound, channelId) in snapshot.custom.values) {
+                channelId?.let { put(it, sound.volumeCategory) }
+            }
+        }
+        val registered: Map<String, NotificationChannel>
+        val notificationsBlocked: Boolean
+        val groupBlocked: Boolean
+        try {
+            registered = manager.notificationChannels.associateBy { it.id }
+            notificationsBlocked = !manager.areNotificationsEnabled()
+            groupBlocked = Build.VERSION.SDK_INT >= 28 && manager.getNotificationChannelGroup(
+                NotificationChannels.CHAN_GROUP_ID_ALARMS
+            )?.isBlocked == true
+        } catch (failure: RuntimeException) {
+            Log.w(
+                "AlarmsViewModel", "Could not read alarm channels: ${failure.javaClass.simpleName}"
+            )
+            throw AlarmChannelRegistrationException(
+                "Could not read alarm notification channels", failure
+            )
+        }
         return AlarmsState(
             rules = rules,
             projection = projectAlarms(rules),
             alarmSnapshot = snapshot,
             hasSnapshot = true,
             monitoringDesired = BackgroundServiceWatchdog.isServiceDesired(getApplication()),
-            channels = AlarmDatabase.SUPPORTED_TYPES.associateWith { type ->
-                val channel = manager.getNotificationChannel(
-                    NotificationChannels.alarmChannelId(type, snapshot.effective(type))
-                )
+            channels = requestedByChannel.mapValues { (id, requested) ->
+                val channel = registered[id]
                 AlarmChannelInfo(
                     available = channel != null,
                     blocked = channel?.importance == NotificationManager.IMPORTANCE_NONE,
                     sound = channel?.sound != null && channel.importance >= NotificationManager.IMPORTANCE_DEFAULT,
-                    vibration = channel?.shouldVibrate() == true
+                    vibration = channel?.shouldVibrate() == true,
+                    usageMismatch = NotificationChannels.audioUsageMismatch(requested, channel)
                 )
             },
-            notificationsBlocked = !manager.areNotificationsEnabled(),
-            groupBlocked = Build.VERSION.SDK_INT >= 28 && manager.getNotificationChannelGroup(
-                NotificationChannels.CHAN_GROUP_ID_ALARMS
-            )?.isBlocked == true,
+            notificationsBlocked = notificationsBlocked,
+            groupBlocked = groupBlocked,
             loading = false
         )
     }
@@ -402,6 +460,8 @@ internal class AlarmsViewModel(
     }
 
     private fun text(resource: Int): String = getApplication<Application>().getString(resource)
+    private fun alarmAccessError(failure: Throwable): Int =
+        if (failure is AlarmChannelRegistrationException) R.string.alarms_channel_registration_error else R.string.alarms_database_error
 }
 
 internal fun AlarmDraft.toBundle() = Bundle().apply {

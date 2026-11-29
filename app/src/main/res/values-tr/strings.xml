@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmlar</string>
     <string name="alarms_volume_media">Medya</string>
     <string name="alarms_volume_help">Cihazınız destekliyorsa Android seçilen ses düzeyi kategorisini kullanır.</string>
+    <string name="alarms_volume_media_help">Medya seçili olsa bile Android bu alarm için bildirim ses düzeyini kullanabilir.</string>
+    <string name="alarms_volume_mismatch">“%1$s” seçtiniz. Android bu kanalı “%2$s” ses kategorisiyle kaydetti.</string>
+    <string name="alarms_retry_volume">Yeniden dene</string>
     <string name="alarms_replace_channel_title">Ses düzeyi kategorisi değiştirilsin mi?</string>
     <string name="alarms_replace_channel_message">Android yeni bir bildirim kanalı gerektirir. Uygulama, Android’in izin verdiği ölçüde ses, titreşim ve önem ayarlarını kopyalar. Diğer bildirim seçenekleri sıfırlanabilir.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">Bu alarm eksik veya geçersiz. Alarm kataloğunu gözden geçirin.</string>
     <string name="alarms_invalid_records">Kaydedilen bazı alarmlar geçersiz. Bu kayıtları gözden geçirin; kaldırılmadılar.</string>
     <string name="alarms_database_error">Alarm veritabanına erişilemedi. Yeniden deneyin.</string>
+    <string name="alarms_channel_registration_error">Android alarm bildirim kanalını ayarlayamadı. Tekrar deneyin.</string>
     <string name="alarms_saved">Alarm ayarları kaydedildi</string>
     <string name="alarms_saved_reload_failed">Kaydedildi ancak izleme hizmetine bildirilemedi. İzleme durumunu gözden geçirin.</string>
     <string name="alarms_saved_channels_failed">Ayarlar kaydedildi ancak bildirim kanalları güncellenemedi. Android bildirim ayarlarını kontrol edin.</string>

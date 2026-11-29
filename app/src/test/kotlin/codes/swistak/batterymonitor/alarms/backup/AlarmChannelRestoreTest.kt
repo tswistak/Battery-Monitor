@@ -9,6 +9,7 @@ import codes.swistak.batterymonitor.alarms.AlarmDatabase
 import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
 import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.alarms.projectAlarms
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmChannelRegistrationException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +89,13 @@ class AlarmChannelRestoreTest {
             database.saveCustomSettings(
                 alarm, null, AlarmConfiguration(settings, missingId)
             )
+            val recoveredId = "alarm_settings_existing_shared"
+            database.saveSharedSettings(
+                "fully_charged", null, AlarmConfiguration(channelId = recoveredId)
+            )
+            shadow.rememberedChannel = NotificationChannel(
+                recoveredId, "Independent shared alarm", NotificationManager.IMPORTANCE_LOW
+            )
             manager.createNotificationChannel(
                 NotificationChannel(
                     type, type, NotificationManager.IMPORTANCE_NONE
@@ -100,11 +108,17 @@ class AlarmChannelRestoreTest {
             }"""
 
             shadow.rejectId = missingId
-            assertThrows(IllegalStateException::class.java) {
+            assertThrows(AlarmChannelRegistrationException::class.java) {
                 AlarmBackup.importFromJson(context, database, backup, allowChannelChanges = true)
             }
             assertEquals(before, database.getSnapshot())
-            assertEquals(listOf(type), manager.notificationChannels.map { it.id })
+            assertEquals(
+                setOf(type, recoveredId), manager.notificationChannels.map { it.id }.toSet()
+            )
+            assertEquals(
+                NotificationManager.IMPORTANCE_LOW,
+                manager.getNotificationChannel(recoveredId).importance
+            )
 
             shadow.rejectId = null
             AlarmBackup.importFromJson(

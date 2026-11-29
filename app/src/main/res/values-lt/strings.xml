@@ -338,6 +338,9 @@
     <string name="alarms_volume_alarms" formatted="false">Aliarmai</string>
     <string name="alarms_volume_media">Medija</string>
     <string name="alarms_volume_help">Jei įrenginys palaiko pasirinktą garsumo kategoriją, „Android“ ją naudoja.</string>
+    <string name="alarms_volume_media_help">Net pasirinkus medijos garsumą, „Android“ šiam aliarmui gali naudoti pranešimų garsumą.</string>
+    <string name="alarms_volume_mismatch">Pasirinkote „%1$s“. „Android“ šiam kanalui užregistravo garso kategoriją „%2$s“.</string>
+    <string name="alarms_retry_volume">Bandyti dar kartą</string>
     <string name="alarms_replace_channel_title">Keisti garsumo kategoriją?</string>
     <string name="alarms_replace_channel_message">„Android“ reikia naujo pranešimų kanalo. Programa nukopijuos garso, vibracijos ir svarbos nustatymus, kiek tai leidžia sistema. Kitos pranešimų parinktys gali būti nustatytos iš naujo.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -357,6 +360,7 @@
     <string name="alarms_missing_rule">Šio aliarmo nėra arba jis netinkamas. Peržiūrėkite aliarmų katalogą.</string>
     <string name="alarms_invalid_records">Kai kurie išsaugoti aliarmai netinkami. Peržiūrėkite šiuos įrašus; jie nebuvo pašalinti.</string>
     <string name="alarms_database_error">Nepavyko pasiekti aliarmų duomenų bazės. Bandykite dar kartą.</string>
+    <string name="alarms_channel_registration_error">„Android“ nepavyko nustatyti aliarmo pranešimų kanalo. Bandykite dar kartą.</string>
     <string name="alarms_saved">Aliarmų nustatymai išsaugoti</string>
     <string name="alarms_saved_reload_failed">Išsaugota, bet nepavyko pranešti stebėjimo tarnybai. Patikrinkite stebėjimo būseną.</string>
     <string name="alarms_saved_channels_failed">Nustatymai išsaugoti, tačiau pranešimų kanalų atnaujinti nepavyko. Patikrinkite „Android“ pranešimų nustatymus.</string>

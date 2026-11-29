@@ -338,6 +338,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmi</string>
     <string name="alarms_volume_media">Predstavnost</string>
     <string name="alarms_volume_help">Android uporabi izbrano kategorijo glasnosti, če jo naprava podpira.</string>
+    <string name="alarms_volume_media_help">Tudi če izberete predstavnost, lahko Android ta alarm predvaja z glasnostjo obvestil.</string>
+    <string name="alarms_volume_mismatch">Izbrali ste »%1$s«. Android je ta kanal registriral z zvočno kategorijo »%2$s«.</string>
+    <string name="alarms_retry_volume">Poskusi znova</string>
     <string name="alarms_replace_channel_title">Želite spremeniti kategorijo glasnosti?</string>
     <string name="alarms_replace_channel_message">Android zahteva nov kanal obvestil. Aplikacija kopira nastavitve zvoka, vibriranja in pomembnosti, kolikor to dovoljuje Android. Druge možnosti obvestil se lahko ponastavijo.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -357,6 +360,7 @@
     <string name="alarms_missing_rule">Ta alarm manjka ali je neveljaven. Preglejte katalog alarmov.</string>
     <string name="alarms_invalid_records">Nekateri shranjeni alarmi so neveljavni. Preglejte te zapise; niso bili odstranjeni.</string>
     <string name="alarms_database_error">Do zbirke alarmov ni bilo mogoče dostopati. Poskusite znova.</string>
+    <string name="alarms_channel_registration_error">Android ni mogel nastaviti kanala obvestil za alarm. Poskusite znova.</string>
     <string name="alarms_saved">Nastavitve alarmov shranjene</string>
     <string name="alarms_saved_reload_failed">Shranjeno, vendar spremljanja ni bilo mogoče obvestiti. Preverite stanje spremljanja.</string>
     <string name="alarms_saved_channels_failed">Nastavitve so shranjene, vendar kanalov obvestil ni bilo mogoče posodobiti. Preverite nastavitve obvestil za Android.</string>

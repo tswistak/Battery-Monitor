@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarms</string>
     <string name="alarms_volume_media">Media</string>
     <string name="alarms_volume_help">Android uses the requested volume category when supported by your device.</string>
+    <string name="alarms_volume_media_help">Android may use notification volume even when Media is selected.</string>
+    <string name="alarms_volume_mismatch">You selected %1$s. Android registered this channel with %2$s audio usage.</string>
+    <string name="alarms_retry_volume">Retry</string>
     <string name="alarms_replace_channel_title">Change audio volume category?</string>
     <string name="alarms_replace_channel_message">Android requires a new notification channel. The app copies your sound, vibration, and importance settings where Android allows. Other notification options may reset.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">This alarm is missing or invalid. Review the alarm catalog.</string>
     <string name="alarms_invalid_records">Some saved alarms are invalid. Review these records; they have not been removed.</string>
     <string name="alarms_database_error">Could not access the alarm database. Try again.</string>
+    <string name="alarms_channel_registration_error">Android could not set up the alarm notification channel. Try again.</string>
     <string name="alarms_saved">Alarm settings saved</string>
     <string name="alarms_saved_reload_failed">Saved, but the monitor could not be notified. Review monitoring status.</string>
     <string name="alarms_saved_channels_failed">Saved, but notification channels could not be updated. Review Android notification settings.</string>

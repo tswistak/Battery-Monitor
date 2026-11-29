@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Riasztások</string>
     <string name="alarms_volume_media">Média</string>
     <string name="alarms_volume_help">Az Android a kiválasztott hangerőkategóriát használja, ha az eszköz támogatja.</string>
+    <string name="alarms_volume_media_help">A Média kiválasztásakor is előfordulhat, hogy az Android az értesítések hangerejét használja ehhez a riasztáshoz.</string>
+    <string name="alarms_volume_mismatch">A kiválasztott hangerőkategória: „%1$s”. Az Android „%2$s” hangkategóriával regisztrálta ezt a csatornát.</string>
+    <string name="alarms_retry_volume">Újrapróbálkozás</string>
     <string name="alarms_replace_channel_title">Módosítja a hangerőkategóriát?</string>
     <string name="alarms_replace_channel_message">Az Android új értesítési csatornát igényel. Az alkalmazás átmásolja a hang, a rezgés és a fontosság beállításait, amennyiben ezt az Android engedi. A többi értesítési beállítás visszaállhat az alapértékére.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">Ez a riasztás hiányzik vagy érvénytelen. Ellenőrizze a riasztáskatalógust.</string>
     <string name="alarms_invalid_records">Néhány mentett riasztás érvénytelen. Ellenőrizze ezeket a bejegyzéseket; nem lettek eltávolítva.</string>
     <string name="alarms_database_error">A riasztási adatbázis nem érhető el. Próbálja újra.</string>
+    <string name="alarms_channel_registration_error">Az Android nem tudta beállítani a riasztás értesítési csatornáját. Próbálja újra.</string>
     <string name="alarms_saved">Riasztási beállítások mentve</string>
     <string name="alarms_saved_reload_failed">Mentve, de a figyelés nem értesíthető. Ellenőrizze a figyelés állapotát.</string>
     <string name="alarms_saved_channels_failed">A beállítások mentve, de nem sikerült frissíteni az értesítési csatornákat. Ellenőrizze az Android értesítési beállításait.</string>

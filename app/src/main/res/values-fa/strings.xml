@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">آلارم‌ها</string>
     <string name="alarms_volume_media">رسانه</string>
     <string name="alarms_volume_help">اگر دستگاهتان پشتیبانی کند، Android از دستهٔ انتخاب‌شده برای میزان صدا استفاده می‌کند.</string>
+    <string name="alarms_volume_media_help">حتی اگر «رسانه» را انتخاب کنید، Android ممکن است این آلارم را با میزان صدای اعلان‌ها پخش کند.</string>
+    <string name="alarms_volume_mismatch">«%1$s» را انتخاب کردید. Android این کانال را با دستهٔ صدای «%2$s» ثبت کرد.</string>
+    <string name="alarms_retry_volume">تلاش دوباره</string>
     <string name="alarms_replace_channel_title">دستهٔ میزان صدا تغییر کند؟</string>
     <string name="alarms_replace_channel_message">Android به کانال اعلان جدیدی نیاز دارد. برنامه تنظیمات صدا، لرزش و اهمیت را تا جایی که Android اجازه دهد کپی می‌کند. ممکن است سایر گزینه‌های اعلان بازنشانی شوند.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">این آلارم موجود نیست یا نامعتبر است. فهرست آلارمها را بررسی کنید.</string>
     <string name="alarms_invalid_records">برخی آلارمهای ذخیره‌شده نامعتبرند. این رکوردها را بررسی کنید؛ حذف نشده‌اند.</string>
     <string name="alarms_database_error">دسترسی به پایگاه داده آلارمها ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="alarms_channel_registration_error">Android نتوانست کانال اعلان آلارم را تنظیم کند. دوباره تلاش کنید.</string>
     <string name="alarms_saved">تنظیمات آلارم ذخیره شدند</string>
     <string name="alarms_saved_reload_failed">ذخیره شد، اما آگاه کردن پایشگر ممکن نشد. وضعیت پایش را بررسی کنید.</string>
     <string name="alarms_saved_channels_failed">تنظیمات ذخیره شد، اما کانال‌های اعلان به‌روز نشدند. تنظیمات اعلان‌های Android را بررسی کنید.</string>

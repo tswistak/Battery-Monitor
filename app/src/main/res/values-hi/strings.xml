@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">एलार्म</string>
     <string name="alarms_volume_media">मीडिया</string>
     <string name="alarms_volume_help">अगर आपका डिवाइस चुनी गई वॉल्यूम श्रेणी का समर्थन करता है, तो Android उसका इस्तेमाल करता है।</string>
+    <string name="alarms_volume_media_help">मीडिया चुनने पर भी Android इस अलार्म के लिए सूचनाओं का वॉल्यूम इस्तेमाल कर सकता है।</string>
+    <string name="alarms_volume_mismatch">आपने “%1$s” चुना है। Android ने इस चैनल के लिए “%2$s” ऑडियो श्रेणी दर्ज की है।</string>
+    <string name="alarms_retry_volume">फिर कोशिश करें</string>
     <string name="alarms_replace_channel_title">वॉल्यूम की श्रेणी बदलें?</string>
     <string name="alarms_replace_channel_message">Android को एक नया सूचना चैनल चाहिए। Android की अनुमति होने पर ऐप आपकी ध्वनि, कंपन और महत्व की सेटिंग की कॉपी बनाता है। सूचना के अन्य विकल्प रीसेट हो सकते हैं।</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">यह अलार्म गायब या अमान्य है। अलार्म सूची जाँचें।</string>
     <string name="alarms_invalid_records">कुछ सहेजे गए अलार्म अमान्य हैं। इन रिकॉर्ड की जाँच करें; इन्हें हटाया नहीं गया है।</string>
     <string name="alarms_database_error">अलार्म डेटाबेस तक पहुँच नहीं मिली। फिर कोशिश करें।</string>
+    <string name="alarms_channel_registration_error">Android अलार्म का सूचना चैनल सेट नहीं कर सका। फिर से कोशिश करें।</string>
     <string name="alarms_saved">अलार्म सेटिंग सहेजी गई</string>
     <string name="alarms_saved_reload_failed">सहेजा गया, लेकिन निगरानी को सूचित नहीं किया जा सका। निगरानी की स्थिति जाँचें।</string>
     <string name="alarms_saved_channels_failed">सेटिंग सेव हो गई, लेकिन सूचना चैनल अपडेट नहीं हो सके। Android की सूचना सेटिंग देखें।</string>

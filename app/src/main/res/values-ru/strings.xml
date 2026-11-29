@@ -338,6 +338,9 @@
     <string name="alarms_volume_alarms" formatted="false">Сигналы</string>
     <string name="alarms_volume_media">Мультимедиа</string>
     <string name="alarms_volume_help">Android использует выбранную категорию громкости, если устройство её поддерживает.</string>
+    <string name="alarms_volume_media_help">Даже если выбрать «Мультимедиа», Android может воспроизвести этот сигнал с громкостью уведомлений.</string>
+    <string name="alarms_volume_mismatch">Вы выбрали «%1$s». Android зарегистрировал этот канал с категорией звука «%2$s».</string>
+    <string name="alarms_retry_volume">Повторить</string>
     <string name="alarms_replace_channel_title">Изменить категорию громкости?</string>
     <string name="alarms_replace_channel_message">Android требуется новый канал уведомлений. Приложение перенесёт настройки звука, вибрации и важности, если это разрешает Android. Другие настройки уведомлений могут быть сброшены.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -357,6 +360,7 @@
     <string name="alarms_missing_rule">Этот сигнал отсутствует или недопустим. Проверьте каталог сигналов.</string>
     <string name="alarms_invalid_records">Некоторые сохранённые сигналы недопустимы. Проверьте эти записи; они не были удалены.</string>
     <string name="alarms_database_error">Не удалось открыть базу сигналов. Повторите попытку.</string>
+    <string name="alarms_channel_registration_error">Android не удалось настроить канал уведомлений для сигнала. Попробуйте ещё раз.</string>
     <string name="alarms_saved">Настройки сигналов сохранены</string>
     <string name="alarms_saved_reload_failed">Сохранено, но не удалось уведомить мониторинг. Проверьте состояние мониторинга.</string>
     <string name="alarms_saved_channels_failed">Настройки сохранены, но обновить каналы уведомлений не удалось. Проверьте настройки уведомлений Android.</string>

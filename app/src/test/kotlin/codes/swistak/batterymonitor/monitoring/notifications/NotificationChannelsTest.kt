@@ -22,6 +22,7 @@ import android.app.NotificationChannelGroup
 import android.app.NotificationManager
 import android.content.Context
 import android.content.res.Configuration
+import android.database.sqlite.SQLiteException
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
@@ -660,7 +661,7 @@ class NotificationChannelsTest {
                     }
                 })) {
                 shadow.interceptRegistration = register
-                assertThrows(IllegalStateException::class.java) {
+                assertThrows(AlarmChannelRegistrationException::class.java) {
                     NotificationChannels.saveAlarmSettings(
                         context, database, type, null, null, requested, true
                     )
@@ -673,6 +674,200 @@ class NotificationChannelsTest {
                 )
                 assertEquals(selectedTone, manager.getNotificationChannel(type).sound)
             }
+        }
+
+    @Test
+    fun `an existing notification event channel satisfies a request for notification volume`() =
+        withDatabase { database ->
+            val type = NotificationChannels.CHAN_ID_A_CHARGED
+            val tone = Uri.parse("content://test/notification-tone")
+            val prior =
+                AlarmConfiguration(AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.MEDIA))
+            database.saveSharedSettings(type, null, prior)
+            val eventUsage =
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            manager.createNotificationChannel(
+                NotificationChannel(type, type, NotificationManager.IMPORTANCE_HIGH).apply {
+                    setSound(tone, eventUsage)
+                })
+            val preference = AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.NOTIFICATIONS)
+            val saved = NotificationChannels.saveAlarmSettings(
+                context, database, type, null, prior, preference, replacementConfirmed = false
+            )
+            assertNull(saved.usageMismatch)
+            assertEquals(preference, database.getSnapshot().effective(type).sound)
+            assertEquals(listOf(type), manager.notificationChannels.map { it.id })
+            assertEquals(eventUsage, manager.getNotificationChannel(type).audioAttributes)
+        }
+
+    @Test
+    fun `silent and low importance channels do not need an audio stream repair`() {
+        val category = AlarmVolumeCategory.ALARMS
+        val silent = NotificationChannel(
+            "silent", "Silent", NotificationManager.IMPORTANCE_HIGH
+        ).apply { setSound(null, Notification.AUDIO_ATTRIBUTES_DEFAULT) }
+        val quiet =
+            NotificationChannel("quiet", "Quiet", NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(
+                    Uri.parse("content://test/tone"), Notification.AUDIO_ATTRIBUTES_DEFAULT
+                )
+            }
+        assertNull(NotificationChannels.audioUsageMismatch(category, silent))
+        assertNull(NotificationChannels.audioUsageMismatch(category, quiet))
+    }
+
+    @Test
+    fun `failed settings write reports the database error and removes the newly registered channel`() =
+        withDatabase { database ->
+            val type = NotificationChannels.CHAN_ID_A_CHARGED
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    type, type, NotificationManager.IMPORTANCE_HIGH
+                )
+            )
+            context.openOrCreateDatabase("alarms.db", Context.MODE_PRIVATE, null).use {
+                it.execSQL(
+                    "CREATE TRIGGER reject_settings BEFORE INSERT ON alarm_sound_settings " + "BEGIN SELECT RAISE(ABORT, 'injected write failure'); END"
+                )
+            }
+            assertThrows(SQLiteException::class.java) {
+                NotificationChannels.saveAlarmSettings(
+                    context,
+                    database,
+                    type,
+                    null,
+                    null,
+                    AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS),
+                    replacementConfirmed = true
+                )
+            }
+            assertEquals(AlarmConfiguration(), database.getSnapshot().effective(type))
+            assertEquals(listOf(type), manager.notificationChannels.map { it.id })
+        }
+
+    @Test
+    fun `coerced audio usage preserves the preference and only a successful explicit retry switches channels`() =
+        withDatabase { database ->
+            val type = NotificationChannels.CHAN_ID_A_CHARGED
+            val tone = Uri.parse("content://test/selected-tone")
+            manager.createNotificationChannel(
+                NotificationChannel(type, type, NotificationManager.IMPORTANCE_HIGH).apply {
+                    setSound(tone, Notification.AUDIO_ATTRIBUTES_DEFAULT)
+                    setShowBadge(false)
+                })
+            val attempts = mutableListOf<String>()
+            shadow.interceptRegistration = { channel ->
+                if (channel.id.startsWith("alarm_settings_")) {
+                    attempts += channel.id
+                    channel.setSound(channel.sound, Notification.AUDIO_ATTRIBUTES_DEFAULT)
+                }
+                channel
+            }
+            val preference = AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS)
+            val saved = NotificationChannels.saveAlarmSettings(
+                context, database, type, null, null, preference, replacementConfirmed = true
+            )
+            val mismatch = requireNotNull(saved.usageMismatch)
+            assertEquals(AlarmVolumeCategory.ALARMS, mismatch.requested)
+            assertEquals(AudioAttributes.USAGE_NOTIFICATION, mismatch.registeredUsage)
+            val current = database.getSnapshot().shared.getValue(type)
+            val originalId = requireNotNull(current.channelId)
+            assertEquals(preference, current.sound)
+
+            NotificationChannels.syncAlarmChannels(context)
+            fun save(repair: Boolean) = NotificationChannels.saveAlarmSettings(
+                context,
+                database,
+                type,
+                null,
+                database.getSnapshot().shared.getValue(type),
+                preference,
+                replacementConfirmed = repair,
+                repairChannel = repair
+            )
+            assertEquals(mismatch, save(repair = false).usageMismatch)
+            assertEquals(listOf(originalId), attempts)
+            assertEquals(mismatch, save(repair = true).usageMismatch)
+            assertEquals(current, database.getSnapshot().shared[type])
+            assertEquals(2, attempts.size)
+            assertNull(manager.getNotificationChannel(attempts.last()))
+
+            shadow.interceptRegistration = { it }
+            assertNull(save(repair = true).usageMismatch)
+            val repaired = database.getSnapshot().shared.getValue(type)
+            val repairedId = requireNotNull(repaired.channelId)
+            assertNotEquals(originalId, repairedId)
+            assertNull(manager.getNotificationChannel(originalId))
+            val registered = requireNotNull(manager.getNotificationChannel(repairedId))
+            assertEquals(AudioAttributes.USAGE_ALARM, registered.audioAttributes.usage)
+            assertEquals(tone, registered.sound)
+            assertFalse(registered.canShowBadge())
+
+            // The channel may already match by the time a second retry acquires the lock.
+            val updates = shadow.channelUpdates
+            assertNull(save(repair = true).usageMismatch)
+            assertEquals(updates, shadow.channelUpdates)
+            assertEquals(repaired, database.getSnapshot().shared[type])
+        }
+
+    @Test
+    fun `a failed recovery allows an independently audible threshold to recover under a blocked silent parent`() =
+        withDatabase { database ->
+            val type = NotificationChannels.CHAN_ID_A_CDROP
+            val missing = "alarm_settings_unavailable"
+            database.saveSharedSettings(
+                NotificationChannels.CHAN_ID_A_CHARGED,
+                null,
+                AlarmConfiguration(channelId = missing)
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    type, type, NotificationManager.IMPORTANCE_NONE
+                ).apply { setSound(null, null) })
+            database.saveThreshold(type, "23", emptyList())
+            val alarm =
+                projectAlarms(database.getAlarmRules()).types.single { it.definition.type == type }.alarms.single()
+            val rememberedId = "alarm_settings_dedicated"
+            val saved = AlarmConfiguration(channelId = rememberedId)
+            database.saveCustomSettings(alarm, null, saved)
+            val tone = Uri.parse("content://test/independent-threshold-tone")
+            val remembered = NotificationChannel(
+                rememberedId, "Custom", NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                setSound(tone, Notification.AUDIO_ATTRIBUTES_DEFAULT)
+            }
+            shadow.interceptRegistration = { channel ->
+                when (channel.id) {
+                    missing -> null
+                    rememberedId -> remembered
+                    else -> channel
+                }
+            }
+
+            assertFalse(NotificationChannels.syncAlarmChannels(context))
+            val recovered = requireNotNull(manager.getNotificationChannel(rememberedId))
+            assertEquals(tone, recovered.sound)
+            assertEquals(NotificationManager.IMPORTANCE_HIGH, recovered.importance)
+            assertEquals(saved, database.getSnapshot().custom[alarm.id])
+            assertNull(manager.getNotificationChannel(missing))
+            assertEquals(
+                NotificationManager.IMPORTANCE_NONE, manager.getNotificationChannel(type).importance
+            )
+            assertNull(manager.getNotificationChannel(type).sound)
+            assertEquals(
+                rememberedId, NotificationChannels.ensureAlarmChannel(context, type, alarm.id)
+            )
+            assertThrows(AlarmChannelRegistrationException::class.java) {
+                NotificationChannels.ensureAlarmChannel(
+                    context, NotificationChannels.CHAN_ID_A_CHARGED
+                )
+            }
+
+            shadow.interceptRegistration = { it }
+            assertTrue(NotificationChannels.syncAlarmChannels(context))
+            assertEquals(missing, manager.getNotificationChannel(missing).id)
+            assertEquals(tone, manager.getNotificationChannel(rememberedId).sound)
         }
 
     private fun withDatabase(test: (AlarmDatabase) -> Unit) {

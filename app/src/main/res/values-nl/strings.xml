@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmen</string>
     <string name="alarms_volume_media">Media</string>
     <string name="alarms_volume_help">Android gebruikt de gekozen volumecategorie als je apparaat deze ondersteunt.</string>
+    <string name="alarms_volume_media_help">Ook als je Media kiest, kan Android voor dit alarm het meldingsvolume gebruiken.</string>
+    <string name="alarms_volume_mismatch">Je hebt ‘%1$s’ gekozen. Android heeft dit kanaal geregistreerd met de audiocategorie ‘%2$s’.</string>
+    <string name="alarms_retry_volume">Opnieuw proberen</string>
     <string name="alarms_replace_channel_title">Volumecategorie wijzigen?</string>
     <string name="alarms_replace_channel_message">Android heeft een nieuw meldingskanaal nodig. De app neemt je instellingen voor geluid, trillen en prioriteit over voor zover Android dit toestaat. Andere meldingsopties kunnen worden teruggezet.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">Dit alarm ontbreekt of is ongeldig. Controleer het alarmoverzicht.</string>
     <string name="alarms_invalid_records">Sommige opgeslagen alarmen zijn ongeldig. Controleer deze vermeldingen; ze zijn niet verwijderd.</string>
     <string name="alarms_database_error">De alarmdatabase kon niet worden geopend. Probeer het opnieuw.</string>
+    <string name="alarms_channel_registration_error">Android kon het meldingskanaal voor het alarm niet instellen. Probeer het opnieuw.</string>
     <string name="alarms_saved">Alarminstellingen opgeslagen</string>
     <string name="alarms_saved_reload_failed">Opgeslagen, maar de bewaking kon niet worden geïnformeerd. Controleer de bewakingsstatus.</string>
     <string name="alarms_saved_channels_failed">Instellingen opgeslagen, maar de meldingskanalen konden niet worden bijgewerkt. Controleer de Android-meldingsinstellingen.</string>

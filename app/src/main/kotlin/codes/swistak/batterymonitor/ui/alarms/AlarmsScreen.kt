@@ -111,7 +111,7 @@ internal fun AlarmsScreen(
     onAdd: (String) -> Unit,
     onEnabled: (String, LogicalAlarm?, Boolean) -> Unit,
     onChannelSettings: (String, Int?) -> Unit,
-    onSaveSettings: (String, LogicalAlarm?, AlarmConfiguration?, AlarmSoundSettings, Boolean, () -> Unit) -> Unit,
+    onSaveSettings: (String, LogicalAlarm?, AlarmConfiguration?, AlarmSoundSettings, AlarmChannelSaveAction, () -> Unit) -> Unit,
     onRemoveCustomSettings: (LogicalAlarm, AlarmConfiguration) -> Unit,
     onNotificationSettings: () -> Unit,
     onTargetSettings: (String) -> Unit,
@@ -163,13 +163,17 @@ internal fun AlarmsScreen(
             onRevealHandled()
         }
     }
-    LaunchedEffect(state.notice) {
+    LaunchedEffect(state.notice, state.savedUsageMismatch) {
         state.notice?.let { notice ->
             if (notice == R.string.alarms_saved) {
                 onNoticeHandled()
                 context.showToast(notice, Toast.LENGTH_SHORT)
             } else {
-                snackbar.showSnackbar(resources.getString(notice))
+                val message =
+                    if (notice == R.string.alarms_volume_mismatch && state.savedUsageMismatch != null) {
+                        resources.describeAlarmUsageMismatch(state.savedUsageMismatch)
+                    } else resources.getString(notice)
+                snackbar.showSnackbar(message)
                 onNoticeHandled()
             }
         }
@@ -431,14 +435,19 @@ internal fun AlarmsScreen(
                 enabled = state.canMutate,
                 busy = state.busy,
                 readError = state.readError,
-                error = if (state.notice == R.string.alarms_settings_unavailable) {
-                    stringResource(R.string.alarms_settings_unavailable)
-                } else state.error,
+                error = when (state.notice) {
+                    R.string.alarms_settings_unavailable, R.string.alarms_channel_registration_error, R.string.alarms_database_error -> stringResource(
+                        state.notice
+                    )
+
+                    else -> state.error
+                },
                 onRetry = onRetry,
                 onDismiss = { settingsType = null },
                 onChannelSettings = { onChannelSettings(type, alarmId) },
-                onSave = { expected, sound, replacementConfirmed ->
-                    onSaveSettings(type, alarm, expected, sound, replacementConfirmed) {
+                usageMismatch = state.channelFor(type, alarmId)?.usageMismatch,
+                onSave = { expected, sound, action ->
+                    onSaveSettings(type, alarm, expected, sound, action) {
                         settingsType = null
                     }
                 })
@@ -503,7 +512,7 @@ private fun AlarmTypeHeader(
     onTargets: () -> Unit
 ) {
     val label = stringResource(alarmTypeLabel(definition.type))
-    val channel = state.channels[definition.type]
+    val channel = state.channelFor(definition.type)
     var options by rememberSaveable { mutableStateOf(false) }
     AlarmSurface(first, last) {
         if (!first) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

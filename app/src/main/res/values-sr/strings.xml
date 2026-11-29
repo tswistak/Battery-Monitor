@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmi</string>
     <string name="alarms_volume_media">Mediji</string>
     <string name="alarms_volume_help">Android koristi izabranu kategoriju jačine zvuka ako je uređaj podržava.</string>
+    <string name="alarms_volume_media_help">Čak i ako izaberete Mediji, Android može da koristi jačinu zvuka obaveštenja za ovaj alarm.</string>
+    <string name="alarms_volume_mismatch">Izabrali ste „%1$s“. Android je registrovao ovaj kanal sa kategorijom zvuka „%2$s“.</string>
+    <string name="alarms_retry_volume">Pokušaj ponovo</string>
     <string name="alarms_replace_channel_title">Promeniti kategoriju jačine zvuka?</string>
     <string name="alarms_replace_channel_message">Android zahteva novi kanal za obaveštenja. Aplikacija kopira podešavanja zvuka, vibracije i važnosti u meri u kojoj Android to dozvoljava. Ostale opcije obaveštenja mogu se vratiti na podrazumevane vrednosti.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Ovaj alarm nedostaje ili nije važeći. Pregledajte katalog alarma.</string>
     <string name="alarms_invalid_records">Neki sačuvani alarmi nisu važeći. Pregledajte ove zapise; nisu uklonjeni.</string>
     <string name="alarms_database_error">Pristup bazi alarma nije moguć. Pokušajte ponovo.</string>
+    <string name="alarms_channel_registration_error">Android nije uspeo da podesi kanal za obaveštenja alarma. Pokušajte ponovo.</string>
     <string name="alarms_saved">Podešavanja alarma sačuvana</string>
     <string name="alarms_saved_reload_failed">Sačuvano, ali praćenje nije moglo biti obavešteno. Proverite stanje praćenja.</string>
     <string name="alarms_saved_channels_failed">Podešavanja su sačuvana, ali nije bilo moguće ažurirati kanale za obaveštenja. Proverite Android podešavanja obaveštenja.</string>

@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarme</string>
     <string name="alarms_volume_media">Conținut media</string>
     <string name="alarms_volume_help">Android folosește categoria de volum aleasă dacă dispozitivul o acceptă.</string>
+    <string name="alarms_volume_media_help">Chiar dacă selectezi Conținut media, Android poate folosi volumul notificărilor pentru această alarmă.</string>
+    <string name="alarms_volume_mismatch">Ai selectat „%1$s”. Android a înregistrat acest canal cu categoria audio „%2$s”.</string>
+    <string name="alarms_retry_volume">Reîncearcă</string>
     <string name="alarms_replace_channel_title">Schimbi categoria de volum?</string>
     <string name="alarms_replace_channel_message">Android necesită un canal de notificări nou. Aplicația copiază setările de sunet, vibrații și importanță în măsura în care permite Android. Celelalte opțiuni de notificare pot fi resetate.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Această alarmă lipsește sau este nevalidă. Verifică lista alarmelor.</string>
     <string name="alarms_invalid_records">Unele alarme salvate sunt nevalide. Verifică aceste înregistrări; nu au fost eliminate.</string>
     <string name="alarms_database_error">Baza de date a alarmelor nu a putut fi accesată. Încearcă din nou.</string>
+    <string name="alarms_channel_registration_error">Android nu a putut configura canalul de notificări al alarmei. Încearcă din nou.</string>
     <string name="alarms_saved">Setările alarmei au fost salvate</string>
     <string name="alarms_saved_reload_failed">Salvat, dar monitorul nu a putut fi notificat. Verifică starea monitorizării.</string>
     <string name="alarms_saved_channels_failed">Setările au fost salvate, dar canalele de notificări nu au putut fi actualizate. Verifică setările de notificare Android.</string>

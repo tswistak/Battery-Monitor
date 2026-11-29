@@ -79,9 +79,7 @@ internal object AlarmNotifications {
         val details =
             "$eventDetails ${NotificationChannels.registeredAlarmDetails(channel)} " + "groupBlocked=$groupBlocked ${
                 audioState(
-                    context,
-                    manager,
-                    stream
+                    context, manager, stream
                 )
             }"
         val skipReason = when {
@@ -179,8 +177,7 @@ internal object AlarmNotifications {
                 alarm == null || config == null -> "rule disabled or removed"
                 thresholdId != null && alarm.threshold != value -> "threshold changed"
                 NotificationChannels.alarmChannelId(
-                    alarm.type,
-                    config
+                    alarm.type, config
                 ) != notification.channelId -> "channel changed"
 
                 (config.sound.playback == AlarmPlayback.REPEAT) != repeating -> "playback mode changed"

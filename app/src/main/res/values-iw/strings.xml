@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">התרעות</string>
     <string name="alarms_volume_media">מדיה</string>
     <string name="alarms_volume_help">Android משתמש בקטגוריית עוצמת הקול שנבחרה אם המכשיר תומך בה.</string>
+    <string name="alarms_volume_media_help">גם בבחירה במדיה, Android עשוי להשמיע את ההתרעה בעוצמת הקול של ההתראות.</string>
+    <string name="alarms_volume_mismatch">בחרת ב־%1$s. מערכת Android רשמה את הערוץ הזה בקטגוריית השמע %2$s.</string>
+    <string name="alarms_retry_volume">ניסיון חוזר</string>
     <string name="alarms_replace_channel_title">לשנות את קטגוריית עוצמת הקול?</string>
     <string name="alarms_replace_channel_message">נדרש ערוץ התראות חדש ב-Android. האפליקציה תעתיק את הגדרות הצליל, הרטט והחשיבות במידה שהמערכת מאפשרת זאת. ייתכן שאפשרויות אחרות של התראות יאופסו.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">התרעה זו חסרה או אינה תקינה. יש לבדוק את קטלוג ההתרעות.</string>
     <string name="alarms_invalid_records">חלק מההתרעות השמורות אינן תקינות. יש לבדוק את הרשומות האלו; הן לא הוסרו.</string>
     <string name="alarms_database_error">לא ניתן לגשת למסד נתוני ההתרעות. יש לנסות שוב.</string>
+    <string name="alarms_channel_registration_error">לא ניתן היה להגדיר ב-Android את ערוץ ההתראות של ההתרעה. נסו שוב.</string>
     <string name="alarms_saved">הגדרות ההתרעות נשמרו</string>
     <string name="alarms_saved_reload_failed">נשמר, אך לא ניתן להודיע לרכיב הניטור. יש לבדוק את מצב הניטור.</string>
     <string name="alarms_saved_channels_failed">ההגדרות נשמרו, אך לא ניתן היה לעדכן את ערוצי ההתראות. בדקו את הגדרות ההתראות ב-Android.</string>
