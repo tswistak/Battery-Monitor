@@ -50,6 +50,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -238,6 +239,7 @@ internal fun SideNavigationShell(
                     },
                     modifier = Modifier
                         .fillMaxSize()
+                        .clipToBounds()
                         .onPreviewKeyEvent {
                             if (it.key == Key.Escape && drawerState.isOpen) {
                                 inputModeManager.requestInputMode(InputMode.Keyboard)
@@ -324,8 +326,7 @@ internal fun SideNavigationShell(
                                 },
                                 actions = {
                                     if (onSettings != null) TooltipIconButton(
-                                        label = settingsLabel,
-                                        onClick = onSettings
+                                        label = settingsLabel, onClick = onSettings
                                     ) {
                                         Icon(
                                             painterResource(R.drawable.ui_settings),
