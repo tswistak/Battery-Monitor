@@ -89,6 +89,7 @@ import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitConten
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
 import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmChannelRegistrationException
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.backup.SettingsBackup
@@ -418,16 +419,16 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         options = choice.labels(resources).map(CharSequence::toString),
                         selected = setOf(
                             when (key) {
-                                SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> chipSwitchingIntervalChoiceIndex(
-                                    row.value as? String, values
-                                )
+                            SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> chipSwitchingIntervalChoiceIndex(
+                                row.value as? String, values
+                            )
 
-                                SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> values.indexOf(
-                                    row.value as? String
-                                ).takeIf { it >= 0 } ?: values.indexOf("custom")
+                            SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> values.indexOf(
+                                row.value as? String
+                            ).takeIf { it >= 0 } ?: values.indexOf("custom")
 
-                                else -> values.indexOf(row.value as? String)
-                            }),
+                            else -> values.indexOf(row.value as? String)
+                        }),
                         multiple = false,
                         onConfirm = { selected -> changeSetting(key, values[selected.single()]) })
                 rememberPreferenceDialog(key)
@@ -1307,7 +1308,16 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
     }
 
+    private fun alarmBackupError(failure: Throwable?): Int? = when (failure) {
+        is AlarmChannelRegistrationException -> R.string.alarms_channel_registration_error
+        is android.database.sqlite.SQLiteException -> R.string.alarms_database_error
+        else -> null
+    }
+
     private fun backupFailureMessage(error: Int, failure: Throwable): String {
+        if (error == R.string.invalid_alarms_file || failure is AlarmChannelRegistrationException) {
+            alarmBackupError(failure)?.let { return getString(it) }
+        }
         if (failure is LogExportRecoveryException) return failure.message ?: getString(error)
         if (failure !is GeneralBackupRestoreException) {
             val storageFailure =
@@ -1321,11 +1331,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val failed = failure.failedData.joinToString(", ") {
             generalBackupItemLabel(it)
         }
-        return getString(
+        val summary = getString(
             R.string.settings_restore_partial,
             completed.ifEmpty { getString(R.string.settings_restore_none) },
             failed
         )
+        if (GeneralBackupDataType.ALARMS in failure.failedData) {
+            alarmBackupError(failure.cause)?.let { return "$summary\n\n${getString(it)}" }
+        }
+        return summary
     }
 
     private fun predictorExportRequest(): CompletableFuture<PredictorStoredState>? {

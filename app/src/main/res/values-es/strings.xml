@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmas</string>
     <string name="alarms_volume_media">Contenido multimedia</string>
     <string name="alarms_volume_help">Android usa la categoría de volumen elegida si tu dispositivo la admite.</string>
+    <string name="alarms_volume_media_help">Aunque selecciones Contenido multimedia, Android puede reproducir esta alarma con el volumen de las notificaciones.</string>
+    <string name="alarms_volume_mismatch">Has seleccionado «%1$s». Android ha registrado este canal con la categoría de audio «%2$s».</string>
+    <string name="alarms_retry_volume">Reintentar</string>
     <string name="alarms_replace_channel_title">¿Cambiar la categoría de volumen?</string>
     <string name="alarms_replace_channel_message">Android requiere un canal de notificaciones nuevo. La aplicación copia los ajustes de sonido, vibración e importancia en la medida en que Android lo permita. Es posible que se restablezcan otras opciones de notificaciones.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Esta alarma falta o no es válida. Revisa el catálogo de alarmas.</string>
     <string name="alarms_invalid_records">Algunas alarmas guardadas no son válidas. Revisa estos registros; no se han eliminado.</string>
     <string name="alarms_database_error">No se ha podido acceder a la base de datos de alarmas. Inténtalo de nuevo.</string>
+    <string name="alarms_channel_registration_error">Android no ha podido configurar el canal de notificaciones de la alarma. Inténtalo de nuevo.</string>
     <string name="alarms_saved">Ajustes de alarma guardados</string>
     <string name="alarms_saved_reload_failed">Guardado, pero no se ha podido avisar al monitor. Revisa el estado de monitorización.</string>
     <string name="alarms_saved_channels_failed">Se guardaron los ajustes, pero no se pudieron actualizar los canales de notificaciones. Revisa los ajustes de notificaciones de Android.</string>

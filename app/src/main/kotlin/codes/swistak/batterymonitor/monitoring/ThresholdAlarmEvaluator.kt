@@ -49,25 +49,27 @@ internal class ThresholdAlarmEvaluator {
     }
 }
 
-internal fun shouldDismissAlarmAfterBatteryUpdate(
-    type: String,
-    value: Int?,
-    repeating: Boolean,
+internal class AlarmRecoveryState(
     battery: BatteryInfo,
-    chargingTarget: Int,
-    dischargingTarget: Int,
-    dismissLowBatteryOnRecovery: Boolean
-): Boolean {
-    val plugged = battery.plugged != BatteryInfo.PLUGGED_UNPLUGGED
-    return when (type) {
-        "fully_charged" -> !plugged || (repeating && battery.status != BatteryInfo.STATUS_FULLY_CHARGED)
-        "charge_rises" -> !plugged || (repeating && value != null && battery.percent < value)
-        "charge_drops" -> dismissLowBatteryOnRecovery && value != null && value in 0..100 && battery.percent > value
-        "charging_limit_met" -> !plugged || value != chargingTarget || (repeating && battery.percent < chargingTarget)
-        "discharging_limit_met" -> plugged || value != dischargingTarget || ((repeating || dismissLowBatteryOnRecovery) && battery.percent > dischargingTarget)
-        "temp_rises" -> repeating && value != null && battery.temperature < value
-        "temp_drops" -> repeating && value != null && battery.temperature > value
-        "health_failure" -> repeating && battery.health == BatteryInfo.HEALTH_GOOD
+    private val chargingTarget: Int,
+    private val dischargingTarget: Int,
+    private val dismissLowBatteryOnRecovery: Boolean
+) {
+    private val plugged = battery.plugged != BatteryInfo.PLUGGED_UNPLUGGED
+    private val status = battery.status
+    private val percent = battery.percent
+    private val temperature = battery.temperature
+    private val health = battery.health
+
+    fun shouldDismiss(type: String, value: Int?, repeating: Boolean): Boolean = when (type) {
+        "fully_charged" -> !plugged || (repeating && status != BatteryInfo.STATUS_FULLY_CHARGED)
+        "charge_rises" -> !plugged || (repeating && value != null && percent < value)
+        "charge_drops" -> dismissLowBatteryOnRecovery && value != null && value in 0..100 && percent > value
+        "charging_limit_met" -> !plugged || value != chargingTarget || (repeating && percent < chargingTarget)
+        "discharging_limit_met" -> plugged || value != dischargingTarget || ((repeating || dismissLowBatteryOnRecovery) && percent > dischargingTarget)
+        "temp_rises" -> repeating && value != null && temperature < value
+        "temp_drops" -> repeating && value != null && temperature > value
+        "health_failure" -> repeating && health == BatteryInfo.HEALTH_GOOD
         else -> false
     }
 }

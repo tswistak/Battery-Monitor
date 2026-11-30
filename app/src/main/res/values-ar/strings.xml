@@ -346,6 +346,9 @@
     <string name="alarms_volume_alarms" formatted="false">المنبهات</string>
     <string name="alarms_volume_media">الوسائط</string>
     <string name="alarms_volume_help">يستخدم Android فئة مستوى الصوت المطلوبة إذا كان جهازك يدعمها.</string>
+    <string name="alarms_volume_media_help">قد يستخدم Android مستوى صوت الإشعارات لهذا المنبّه حتى عند اختيار الوسائط.</string>
+    <string name="alarms_volume_mismatch">اخترت «%1$s». سجّل Android نوع استخدام الصوت لهذه القناة على أنه «%2$s».</string>
+    <string name="alarms_retry_volume">إعادة المحاولة</string>
     <string name="alarms_replace_channel_title">هل تريد تغيير فئة مستوى الصوت؟</string>
     <string name="alarms_replace_channel_message">يتطلب Android قناة إشعارات جديدة. ينسخ التطبيق إعدادات الصوت والاهتزاز والأهمية حيثما يسمح النظام بذلك. قد تعود خيارات الإشعارات الأخرى إلى إعداداتها الافتراضية.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -365,6 +368,7 @@
     <string name="alarms_missing_rule">هذا المنبه مفقود أو غير صالح. راجع قائمة المنبهات.</string>
     <string name="alarms_invalid_records">بعض المنبهات المحفوظة غير صالحة. راجع هذه السجلات؛ لم تتم إزالتها.</string>
     <string name="alarms_database_error">تعذر الوصول إلى قاعدة بيانات المنبهات. أعد المحاولة.</string>
+    <string name="alarms_channel_registration_error">تعذّر على Android إعداد قناة إشعارات المنبّه. يُرجى إعادة المحاولة.</string>
     <string name="alarms_saved">تم حفظ إعدادات المنبهات</string>
     <string name="alarms_saved_reload_failed">تم الحفظ، لكن تعذر إخطار المراقبة. راجع حالة المراقبة.</string>
     <string name="alarms_saved_channels_failed">تم الحفظ، لكن تعذر تحديث قنوات الإشعارات. راجع إعدادات إشعارات Android.</string>

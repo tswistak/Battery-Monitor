@@ -326,6 +326,9 @@
     <string name="alarms_volume_alarms" formatted="false">アラーム</string>
     <string name="alarms_volume_media">メディア</string>
     <string name="alarms_volume_help">端末が対応している場合、Android は選択した種類の音量を使用します。</string>
+    <string name="alarms_volume_media_help">メディアを選んでも、Android がこのアラームに通知の音量を使用する場合があります。</string>
+    <string name="alarms_volume_mismatch">「%1$s」を選択しましたが、Android に登録されているこのチャンネルの音声用途は「%2$s」です。</string>
+    <string name="alarms_retry_volume">再試行</string>
     <string name="alarms_replace_channel_title">音量の種類を変更しますか？</string>
     <string name="alarms_replace_channel_message">Android では新しい通知チャンネルが必要です。音、バイブレーション、重要度の設定は、Android が許可する範囲で引き継がれます。その他の通知設定はリセットされる場合があります。</string>
     <string name="alarm_custom_channel_name">%1$s%2$s</string>
@@ -345,6 +348,7 @@
     <string name="alarms_missing_rule">このアラームは存在しないか無効です。アラーム一覧を確認してください。</string>
     <string name="alarms_invalid_records">一部の保存済みアラームが無効です。記録を確認してください。削除はされていません。</string>
     <string name="alarms_database_error">アラームのデータベースにアクセスできませんでした。再試行してください。</string>
+    <string name="alarms_channel_registration_error">Android でアラームの通知チャンネルを設定できませんでした。もう一度お試しください。</string>
     <string name="alarms_saved">アラーム設定を保存しました</string>
     <string name="alarms_saved_reload_failed">保存しましたが、監視サービスに通知できませんでした。監視の状態を確認してください。</string>
     <string name="alarms_saved_channels_failed">設定を保存しましたが、通知チャンネルを更新できませんでした。Android の通知設定を確認してください。</string>

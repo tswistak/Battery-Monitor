@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmes</string>
     <string name="alarms_volume_media">Multimédia</string>
     <string name="alarms_volume_help">Android utilise la catégorie de volume choisie si votre appareil la prend en charge.</string>
+    <string name="alarms_volume_media_help">Même si vous sélectionnez Multimédia, Android peut utiliser le volume des notifications pour cette alarme.</string>
+    <string name="alarms_volume_mismatch">Vous avez sélectionné « %1$s ». Android a enregistré ce canal avec la catégorie audio « %2$s ».</string>
+    <string name="alarms_retry_volume">Réessayer</string>
     <string name="alarms_replace_channel_title">Changer la catégorie de volume ?</string>
     <string name="alarms_replace_channel_message">Android exige un nouveau canal de notification. L’application copie vos paramètres de son, de vibration et d’importance dans la mesure autorisée par Android. Les autres options de notification peuvent être réinitialisées.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Cette alarme est absente ou non valide. Vérifiez le catalogue d’alarmes.</string>
     <string name="alarms_invalid_records">Certaines alarmes enregistrées ne sont pas valides. Vérifiez ces entrées ; elles n’ont pas été supprimées.</string>
     <string name="alarms_database_error">Impossible d’accéder à la base de données des alarmes. Réessayez.</string>
+    <string name="alarms_channel_registration_error">Android n’a pas pu configurer le canal de notification de l’alarme. Réessayez.</string>
     <string name="alarms_saved">Paramètres d’alarme enregistrés</string>
     <string name="alarms_saved_reload_failed">Enregistré, mais impossible d’en informer la surveillance. Vérifiez son état.</string>
     <string name="alarms_saved_channels_failed">Les paramètres ont été enregistrés, mais les canaux de notification n’ont pas pu être mis à jour. Vérifiez les paramètres de notification Android.</string>

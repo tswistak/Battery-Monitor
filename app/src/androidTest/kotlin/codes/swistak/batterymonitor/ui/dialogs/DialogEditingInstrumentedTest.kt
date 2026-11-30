@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.ui.dialogs
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.media.AudioAttributes
 import android.os.Build
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -34,12 +35,14 @@ import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
 import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
+import codes.swistak.batterymonitor.monitoring.notifications.AlarmAudioUsageMismatch
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.clickSemantics
 import codes.swistak.batterymonitor.testsupport.composeWindowNodes
 import codes.swistak.batterymonitor.testsupport.dispatchComposeDialogBack
+import codes.swistak.batterymonitor.ui.alarms.AlarmChannelSaveAction
 import codes.swistak.batterymonitor.ui.alarms.AlarmDraft
 import codes.swistak.batterymonitor.ui.alarms.AlarmSettingsDialog
 import codes.swistak.batterymonitor.ui.alarms.AlarmsState
@@ -275,9 +278,10 @@ class DialogEditingInstrumentedTest {
                     onRetry = {},
                     onDismiss = { visible.value = false },
                     onChannelSettings = { error("A new override has no channel") },
-                    onSave = { expected, sound, confirmed ->
+                    usageMismatch = null,
+                    onSave = { expected, sound, action ->
                         assertNull(expected)
-                        assertFalse(confirmed)
+                        assertEquals(AlarmChannelSaveAction.SAVE, action)
                         saved += sound
                         visible.value = false
                     })
@@ -301,7 +305,7 @@ class DialogEditingInstrumentedTest {
     fun replacing_a_channel_requires_confirmation_and_keeps_playback_draft() = withHost {
         val visible = mutableStateOf(true)
         val original = AlarmConfiguration(channelId = "synthetic-channel")
-        val saved = mutableListOf<Pair<AlarmSoundSettings, Boolean>>()
+        val saved = mutableListOf<Pair<AlarmSoundSettings, AlarmChannelSaveAction>>()
         show {
             if (visible.value) AlarmSettingsDialog(
                 subject = "Synthetic alarm type",
@@ -315,9 +319,10 @@ class DialogEditingInstrumentedTest {
                 onRetry = {},
                 onDismiss = { visible.value = false },
                 onChannelSettings = {},
-                onSave = { expected, sound, confirmed ->
+                usageMismatch = null,
+                onSave = { expected, sound, action ->
                     assertEquals(expected, original)
-                    saved += sound to confirmed
+                    saved += sound to action
                     visible.value = false
                 })
         }
@@ -344,9 +349,72 @@ class DialogEditingInstrumentedTest {
             listOf(
                 AlarmSoundSettings(
                     AlarmPlayback.REPEAT, AlarmVolumeCategory.MEDIA
-                ) to true
+                ) to AlarmChannelSaveAction.REPLACE
             ), saved
         )
+    }
+
+    @Test
+    fun registered_usage_is_visible_and_repair_requires_explicit_confirmation() = withHost {
+        val stored = AlarmConfiguration(
+            sound = AlarmSoundSettings(AlarmPlayback.ONCE, AlarmVolumeCategory.MEDIA),
+            channelId = "dedicated-threshold"
+        )
+        val visible = mutableStateOf(true)
+        val saved = mutableListOf<AlarmChannelSaveAction>()
+        show {
+            if (visible.value) AlarmSettingsDialog(
+                subject = "Threshold",
+                initialSound = stored.sound,
+                stored = stored,
+                creating = false,
+                enabled = true,
+                busy = false,
+                readError = null,
+                error = null,
+                onRetry = {},
+                onDismiss = { visible.value = false },
+                onChannelSettings = {},
+                usageMismatch = AlarmAudioUsageMismatch(
+                    AlarmVolumeCategory.MEDIA, AudioAttributes.USAGE_NOTIFICATION
+                ),
+                onSave = { expected, sound, action ->
+                    assertEquals(expected, stored)
+                    assertEquals(stored.sound, sound)
+                    saved += action
+                    visible.value = false
+                })
+        }
+        val media = target.getString(R.string.alarms_volume_media)
+        val notifications = target.getString(R.string.alarms_volume_notifications)
+        val mismatch = target.getString(R.string.alarms_volume_mismatch, media, notifications)
+        val retry = target.getString(R.string.alarms_retry_volume)
+        val confirmation = target.getString(R.string.alarms_replace_channel_message)
+        val mediaHelp = target.getString(R.string.alarms_volume_media_help)
+
+        awaitSelected(media)
+        await { displays(mismatch) }
+        assertEquals(Build.VERSION.SDK_INT >= 35, displays(mediaHelp))
+        click(retry)
+        await { displays(confirmation) }
+        assertTrue(saved.isEmpty())
+        click(target.getString(R.string.cancel))
+        await { displays(mismatch) }
+        click(target.getString(R.string.charging_diagnostics_save))
+        await { dialogs() == 0 }
+        assertEquals(listOf(AlarmChannelSaveAction.SAVE), saved)
+
+        main { visible.value = true }
+        await { displays(mismatch) }
+        click(retry)
+        await { displays(confirmation) }
+        click(retry)
+        await { dialogs() == 0 }
+        assertEquals(listOf(AlarmChannelSaveAction.SAVE, AlarmChannelSaveAction.REPAIR), saved)
+    }
+
+    private fun displays(text: String) = nodes().any { node ->
+        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == text } == true
     }
 
     private fun awaitSelected(label: String) = await("The selected alarm setting did not update") {

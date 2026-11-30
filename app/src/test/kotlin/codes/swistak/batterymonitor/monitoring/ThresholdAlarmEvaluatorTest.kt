@@ -124,8 +124,8 @@ class ThresholdAlarmEvaluatorTest {
     fun `low battery dismissal requires opt in and recovery past each threshold`() {
         val battery = BatteryInfo().apply { percent = 16 }
         fun dismiss(threshold: Int, optIn: Boolean, repeating: Boolean = true) =
-            shouldDismissAlarmAfterBatteryUpdate(
-                "charge_drops", threshold, repeating, battery, 80, 10, optIn
+            AlarmRecoveryState(battery, 80, 10, optIn).shouldDismiss(
+                "charge_drops", threshold, repeating
             )
         assertTrue(dismiss(15, true))
         assertTrue(dismiss(15, true, repeating = false))
@@ -138,14 +138,8 @@ class ThresholdAlarmEvaluatorTest {
     fun `discharging target recovery dismisses repeating alarms and opted-in one-shot alarms`() {
         val battery = BatteryInfo().apply { plugged = BatteryInfo.PLUGGED_UNPLUGGED }
         fun dismiss(optIn: Boolean, repeating: Boolean = false) =
-            shouldDismissAlarmAfterBatteryUpdate(
-                type = "discharging_limit_met",
-                value = 20,
-                repeating = repeating,
-                battery = battery,
-                chargingTarget = 80,
-                dischargingTarget = 20,
-                dismissLowBatteryOnRecovery = optIn
+            AlarmRecoveryState(battery, 80, 20, optIn).shouldDismiss(
+                "discharging_limit_met", 20, repeating
             )
 
         battery.percent = 19
@@ -168,9 +162,7 @@ class ThresholdAlarmEvaluatorTest {
         }
 
         fun dismiss(type: String, triggerValue: Int? = null, repeating: Boolean = true) =
-            shouldDismissAlarmAfterBatteryUpdate(
-                type, triggerValue, repeating, battery, 80, 10, false
-            )
+            AlarmRecoveryState(battery, 80, 10, false).shouldDismiss(type, triggerValue, repeating)
 
         assertTrue(dismiss("fully_charged"))
         assertTrue(dismiss("charge_rises", 80))

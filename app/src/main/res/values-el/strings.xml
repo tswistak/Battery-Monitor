@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Συναγερμοί</string>
     <string name="alarms_volume_media">Πολυμέσα</string>
     <string name="alarms_volume_help">Το Android χρησιμοποιεί την επιλεγμένη κατηγορία έντασης ήχου εφόσον την υποστηρίζει η συσκευή σας.</string>
+    <string name="alarms_volume_media_help">Ακόμη κι αν επιλέξετε «Πολυμέσα», το Android μπορεί να χρησιμοποιήσει την ένταση των ειδοποιήσεων για αυτόν τον συναγερμό.</string>
+    <string name="alarms_volume_mismatch">Επιλέξατε «%1$s». Το Android καταχώρισε αυτό το κανάλι με κατηγορία ήχου «%2$s».</string>
+    <string name="alarms_retry_volume">Νέα προσπάθεια</string>
     <string name="alarms_replace_channel_title">Αλλαγή κατηγορίας έντασης ήχου;</string>
     <string name="alarms_replace_channel_message">Το Android απαιτεί νέο κανάλι ειδοποιήσεων. Η εφαρμογή αντιγράφει τις ρυθμίσεις ήχου, δόνησης και σημασίας όπου το επιτρέπει το Android. Οι άλλες επιλογές ειδοποιήσεων ενδέχεται να επανέλθουν στις προεπιλογές.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">Αυτός ο συναγερμός λείπει ή δεν είναι έγκυρος. Ελέγξτε τον κατάλογο συναγερμών.</string>
     <string name="alarms_invalid_records">Ορισμένοι αποθηκευμένοι συναγερμοί δεν είναι έγκυροι. Ελέγξτε αυτές τις εγγραφές· δεν έχουν αφαιρεθεί.</string>
     <string name="alarms_database_error">Δεν ήταν δυνατή η πρόσβαση στη βάση δεδομένων συναγερμών. Δοκιμάστε ξανά.</string>
+    <string name="alarms_channel_registration_error">Το Android δεν μπόρεσε να ρυθμίσει το κανάλι ειδοποιήσεων του συναγερμού. Δοκιμάστε ξανά.</string>
     <string name="alarms_saved">Οι ρυθμίσεις συναγερμών αποθηκεύτηκαν</string>
     <string name="alarms_saved_reload_failed">Αποθηκεύτηκε, αλλά δεν ήταν δυνατή η ενημέρωση της παρακολούθησης. Ελέγξτε την κατάσταση παρακολούθησης.</string>
     <string name="alarms_saved_channels_failed">Οι ρυθμίσεις αποθηκεύτηκαν, αλλά δεν ήταν δυνατή η ενημέρωση των καναλιών ειδοποιήσεων. Ελέγξτε τις ρυθμίσεις ειδοποιήσεων Android.</string>

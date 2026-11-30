@@ -406,9 +406,9 @@ class BatteryInfoActivity : AppCompatActivity() {
                                             )
                                         }
                                     },
-                                    onSaveSettings = { type, alarm, expected, sound, confirmed, onSaved ->
+                                    onSaveSettings = { type, alarm, expected, sound, action, onSaved ->
                                         alarms.saveAlarmSettings(
-                                            type, alarm, expected, sound, confirmed
+                                            type, alarm, expected, sound, action
                                         ) {
                                             onSaved()
                                             persistent.reloadSettings()

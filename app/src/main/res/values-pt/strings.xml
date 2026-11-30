@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmes</string>
     <string name="alarms_volume_media">Multimédia</string>
     <string name="alarms_volume_help">O Android utiliza a categoria de volume selecionada se o dispositivo a suportar.</string>
+    <string name="alarms_volume_media_help">Mesmo que selecione Multimédia, o Android pode utilizar o volume das notificações para este alarme.</string>
+    <string name="alarms_volume_mismatch">Selecionou «%1$s». O Android registou este canal com a categoria de áudio «%2$s».</string>
+    <string name="alarms_retry_volume">Tentar novamente</string>
     <string name="alarms_replace_channel_title">Alterar a categoria de volume?</string>
     <string name="alarms_replace_channel_message">O Android requer um novo canal de notificações. A aplicação copia as definições de som, vibração e importância na medida em que o Android o permite. Outras opções de notificação poderão voltar aos valores predefinidos.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Este alarme está em falta ou é inválido. Reveja o catálogo de alarmes.</string>
     <string name="alarms_invalid_records">Alguns alarmes guardados são inválidos. Reveja estes registos; não foram removidos.</string>
     <string name="alarms_database_error">Não foi possível aceder à base de dados de alarmes. Tente novamente.</string>
+    <string name="alarms_channel_registration_error">O Android não conseguiu configurar o canal de notificações do alarme. Tente novamente.</string>
     <string name="alarms_saved">Definições de alarme guardadas</string>
     <string name="alarms_saved_reload_failed">Guardado, mas não foi possível notificar o monitor. Reveja o estado da monitorização.</string>
     <string name="alarms_saved_channels_failed">As definições foram guardadas, mas não foi possível atualizar os canais de notificações. Verifique as definições de notificações do Android.</string>

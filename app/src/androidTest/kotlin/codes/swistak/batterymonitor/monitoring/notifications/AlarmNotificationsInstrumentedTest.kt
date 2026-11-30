@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +20,7 @@ import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmRule
 import codes.swistak.batterymonitor.alarms.AlarmSnapshot
 import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
+import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.MonitoringDesiredState
 import org.junit.After
@@ -46,7 +48,7 @@ class AlarmNotificationsInstrumentedTest {
             AlarmRule(inheritedId, true, type, "20"), AlarmRule(customId, true, type, "15")
         ), shared = mapOf(type to AlarmConfiguration(channelId = shared)), custom = mapOf(
             customId to AlarmConfiguration(
-                AlarmSoundSettings(AlarmPlayback.REPEAT), dedicated
+                AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.ALARMS), dedicated
             )
         )
     )
@@ -71,7 +73,15 @@ class AlarmNotificationsInstrumentedTest {
             manager.createNotificationChannel(
                 NotificationChannel(
                     channel, channel, NotificationManager.IMPORTANCE_DEFAULT
-                ).apply { setSound(null, null) })
+                ).apply {
+                    val usage = if (channel == dedicated) AudioAttributes.USAGE_ALARM
+                    else AudioAttributes.USAGE_NOTIFICATION
+                    setSound(
+                        null,
+                        AudioAttributes.Builder().setUsage(usage)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                    )
+                })
         }
     }
 
@@ -86,6 +96,8 @@ class AlarmNotificationsInstrumentedTest {
         postBoth()
         val once = requireNotNull(active(shared))
         val first = requireNotNull(active(dedicated))
+        assertEquals(Notification.CATEGORY_ALARM, first.notification.category)
+        assertTrue(once.notification.category != Notification.CATEGORY_ALARM)
         assertFalse(once.notification.flags and Notification.FLAG_INSISTENT != 0)
         assertTrue(once.notification.actions.isNullOrEmpty())
         assertTrue(first.notification.flags and Notification.FLAG_INSISTENT != 0)

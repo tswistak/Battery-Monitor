@@ -339,6 +339,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarmy</string>
     <string name="alarms_volume_media">Média</string>
     <string name="alarms_volume_help">Android použije vybranou kategorii hlasitosti, pokud ji zařízení podporuje.</string>
+    <string name="alarms_volume_media_help">I při výběru médií může Android pro tento alarm použít hlasitost oznámení.</string>
+    <string name="alarms_volume_mismatch">Vybraná kategorie hlasitosti je „%1$s“. Android pro tento kanál zaregistroval kategorii „%2$s“.</string>
+    <string name="alarms_retry_volume">Zkusit znovu</string>
     <string name="alarms_replace_channel_title">Změnit kategorii hlasitosti?</string>
     <string name="alarms_replace_channel_message">Android vyžaduje nový kanál oznámení. Aplikace zkopíruje nastavení zvuku, vibrací a důležitosti v rozsahu, který systém umožňuje. Ostatní nastavení oznámení se mohou obnovit na výchozí hodnoty.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -358,6 +361,7 @@
     <string name="alarms_missing_rule">Tento alarm chybí nebo je neplatný. Zkontrolujte katalog alarmů.</string>
     <string name="alarms_invalid_records">Některé uložené alarmy jsou neplatné. Zkontrolujte tyto záznamy; nebyly odstraněny.</string>
     <string name="alarms_database_error">Nelze přistoupit k databázi alarmů. Zkuste to znovu.</string>
+    <string name="alarms_channel_registration_error">Androidu se nepodařilo nastavit kanál oznámení pro alarm. Zkuste to znovu.</string>
     <string name="alarms_saved">Nastavení alarmů uloženo</string>
     <string name="alarms_saved_reload_failed">Uloženo, ale sledování se nepodařilo upozornit. Zkontrolujte stav sledování.</string>
     <string name="alarms_saved_channels_failed">Uloženo, ale kanály oznámení se nepodařilo aktualizovat. Zkontrolujte nastavení oznámení Androidu.</string>

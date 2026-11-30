@@ -493,7 +493,7 @@ class BatteryInfoService : Service() {
         if (mNotificationManager == null) mNotificationManager = getSystemService(
             NOTIFICATION_SERVICE
         ) as NotificationManager?
-        NotificationChannels.ensureChannelsCreated(this)
+        NotificationChannels.ensureMonitoringChannelsCreated(this)
     }
 
     override fun onCreate() {
@@ -529,7 +529,7 @@ class BatteryInfoService : Service() {
         setUpChannels()
         currentWorker.execute {
             if (!destroyed) runCatching {
-                NotificationChannels.syncAlarmChannels(applicationContext)
+                NotificationChannels.ensureChannelsCreated(applicationContext)
             }.onFailure { Log.w(LOG_TAG, "Could not synchronize alarm channels", it) }
         }
 
@@ -668,7 +668,7 @@ class BatteryInfoService : Service() {
     }
 
     private fun stopAcquisition() {
-        destroyed = true
+        synchronized(this) { destroyed = true }
         PrivilegedAccess.setEnabled(false)
         mHandler.removeCallbacks(currentTick)
         currentAcquisition.close()
@@ -1184,7 +1184,16 @@ class BatteryInfoService : Service() {
                     )
                     else completeBatteryUpdate(
                         pending, fields, voltageSource, times, remainingCharge
-                    ) { alarmSnapshot.takeIf { settingsGeneration == alarmSettingsGeneration } }
+                    ) {
+                        if (settingsGeneration == alarmSettingsGeneration) alarmSnapshot
+                        else {
+                            Log.i(
+                                LOG_TAG,
+                                "Skipping alarm evaluation because settings changed during acquisition"
+                            )
+                            null
+                        }
+                    }
                 }
             } catch (error: Exception) {
                 Log.e(LOG_TAG, "Could not acquire battery readings", error)
@@ -2024,6 +2033,13 @@ class BatteryInfoService : Service() {
         }
     }
 
+    private data class TriggeredAlarm(
+        val type: String,
+        val title: String,
+        val thresholdId: Int? = null,
+        val triggerValue: Int? = null
+    )
+
     private fun handleAlarms(
         targetAlarmResult: TargetAlarmResult,
         resolvedTargets: ResolvedPredictionTargets,
@@ -2039,19 +2055,9 @@ class BatteryInfoService : Service() {
         val dismissLowBatteryOnRecovery = settings.getBoolean(
             SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY, false
         )
-        AlarmNotifications.reconcileConfiguration(
-            this, snapshot, projection
-        ) { type, value, repeating ->
-            shouldDismissAlarmAfterBatteryUpdate(
-                type,
-                value,
-                repeating,
-                battery,
-                chargingTarget,
-                dischargingTarget,
-                dismissLowBatteryOnRecovery
-            )
-        }
+        val recovery = AlarmRecoveryState(
+            battery, chargingTarget, dischargingTarget, dismissLowBatteryOnRecovery
+        )
 
         val thresholds =
             projection.types.filter { it.definition.bounds != null }.flatMap { it.alarms }
@@ -2071,35 +2077,32 @@ class BatteryInfoService : Service() {
             if (!spsEditor!!.commit()) Log.w(LOG_TAG, "Could not persist the alarm transition")
         }
 
-        if (fullyCharged) AlarmNotifications.post(
-            this,
-            snapshot,
-            CHAN_ID_A_CHARGED,
-            DisplayStrings.alarmFullyCharged,
-            currentInfoPendingIntent
+        val events = mutableListOf<TriggeredAlarm>()
+        if (fullyCharged) events += TriggeredAlarm(
+            CHAN_ID_A_CHARGED, DisplayStrings.alarmFullyCharged
         )
         if (targetAlarmResult.chargingLimitReached && enabled(CHAN_ID_A_CHARGING_LIMIT)) {
-            AlarmNotifications.post(
-                this,
-                snapshot,
+            events += TriggeredAlarm(
                 CHAN_ID_A_CHARGING_LIMIT,
                 getString(R.string.alarm_charging_target_reached, chargingTarget),
-                currentInfoPendingIntent,
                 triggerValue = chargingTarget
             )
         }
         if (targetAlarmResult.dischargingLimitReached && enabled(CHAN_ID_A_DISCHARGING_LIMIT)) {
-            AlarmNotifications.post(
-                this,
-                snapshot,
+            events += TriggeredAlarm(
                 CHAN_ID_A_DISCHARGING_LIMIT,
                 getString(R.string.alarm_discharging_target_reached, dischargingTarget),
-                currentInfoPendingIntent,
                 triggerValue = dischargingTarget
             )
         }
         for (alarm in crossed) {
-            if (alarm.type == CHAN_ID_A_CRISE && battery.plugged == BatteryInfo.PLUGGED_UNPLUGGED) continue
+            if (alarm.type == CHAN_ID_A_CRISE && battery.plugged == BatteryInfo.PLUGGED_UNPLUGGED) {
+                Log.i(
+                    LOG_TAG,
+                    "Skipping type=${alarm.type} thresholdId=${alarm.id} because power is disconnected"
+                )
+                continue
+            }
             val threshold = checkNotNull(alarm.threshold)
             val title = when (alarm.type) {
                 CHAN_ID_A_CDROP -> DisplayStrings.alarmChargeDrops + threshold + DisplayStrings.percentSymbol
@@ -2114,16 +2117,52 @@ class BatteryInfoService : Service() {
                     )
                 }
             }
-            AlarmNotifications.post(
-                this, snapshot, alarm.type, title, currentInfoPendingIntent, alarm.id, threshold
-            )
+            events += TriggeredAlarm(alarm.type, title, alarm.id, threshold)
         }
-        if (healthFailed) AlarmNotifications.post(
-            this,
-            snapshot,
+        if (healthFailed) events += TriggeredAlarm(
             CHAN_ID_A_HFAIL,
-            DisplayStrings.alarmHealthFailure + DisplayStrings.healths[battery.health],
-            currentInfoPendingIntent
+            DisplayStrings.alarmHealthFailure + DisplayStrings.healths[battery.health]
         )
+        val contentIntent = currentInfoPendingIntent
+        currentWorker.execute {
+            try {
+                if (events.isEmpty() && !AlarmNotifications.hasActiveAlarms(this)) return@execute
+                NotificationChannels.withCurrentAlarmSnapshot(
+                    this, checkNotNull(alarms)
+                ) { current ->
+                    if (destroyed) {
+                        Log.i(LOG_TAG, "Skipping alarm processing because monitoring stopped")
+                        return@withCurrentAlarmSnapshot
+                    }
+                    val currentProjection = projectAlarms(current.rules)
+                    AlarmNotifications.reconcileConfiguration(
+                        this, current, currentProjection, recovery::shouldDismiss
+                    )
+                    for ((type, title, thresholdId, triggerValue) in events) {
+                        synchronized(this) {
+                            if (destroyed) {
+                                Log.i(
+                                    LOG_TAG,
+                                    "Skipping type=$type thresholdId=$thresholdId because monitoring stopped"
+                                )
+                                return@withCurrentAlarmSnapshot
+                            }
+                            AlarmNotifications.post(
+                                this,
+                                current,
+                                type,
+                                title,
+                                contentIntent,
+                                thresholdId,
+                                triggerValue,
+                                currentProjection
+                            )
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                Log.e(LOG_TAG, "Could not process alarm notifications", error)
+            }
+        }
     }
 }

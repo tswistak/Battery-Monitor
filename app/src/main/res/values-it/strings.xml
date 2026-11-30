@@ -334,6 +334,9 @@
     <string name="alarms_volume_alarms" formatted="false">Allarmi</string>
     <string name="alarms_volume_media">Contenuti multimediali</string>
     <string name="alarms_volume_help">Android usa la categoria del volume scelta se il dispositivo la supporta.</string>
+    <string name="alarms_volume_media_help">Anche se scegli Contenuti multimediali, Android potrebbe usare il volume delle notifiche per questo allarme.</string>
+    <string name="alarms_volume_mismatch">Hai selezionato «%1$s». Android ha registrato questo canale con la categoria audio «%2$s».</string>
+    <string name="alarms_retry_volume">Riprova</string>
     <string name="alarms_replace_channel_title">Modificare la categoria del volume?</string>
     <string name="alarms_replace_channel_message">Android richiede un nuovo canale di notifica. L’app copia le impostazioni di suono, vibrazione e importanza dove consentito da Android. Le altre opzioni delle notifiche potrebbero essere ripristinate.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -353,6 +356,7 @@
     <string name="alarms_missing_rule">Questo allarme è mancante o non valido. Controlla il catalogo degli allarmi.</string>
     <string name="alarms_invalid_records">Alcuni allarmi salvati non sono validi. Controlla queste voci; non sono state rimosse.</string>
     <string name="alarms_database_error">Impossibile accedere al database degli allarmi. Riprova.</string>
+    <string name="alarms_channel_registration_error">Android non è riuscito a configurare il canale di notifica dell’allarme. Riprova.</string>
     <string name="alarms_saved">Impostazioni allarmi salvate</string>
     <string name="alarms_saved_reload_failed">Salvato, ma non è stato possibile avvisare il monitoraggio. Controllane lo stato.</string>
     <string name="alarms_saved_channels_failed">Impostazioni salvate, ma non è stato possibile aggiornare i canali di notifica. Controlla le impostazioni delle notifiche di Android.</string>

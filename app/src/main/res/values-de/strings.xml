@@ -330,6 +330,9 @@
     <string name="alarms_volume_alarms" formatted="false">Alarme</string>
     <string name="alarms_volume_media">Medien</string>
     <string name="alarms_volume_help">Android verwendet die gewählte Lautstärkekategorie, sofern Ihr Gerät sie unterstützt.</string>
+    <string name="alarms_volume_media_help">Auch bei ausgewählter Medienlautstärke kann Android für diesen Alarm die Benachrichtigungslautstärke verwenden.</string>
+    <string name="alarms_volume_mismatch">Sie haben „%1$s“ gewählt. Android hat diesen Kanal mit der Audiokategorie „%2$s“ registriert.</string>
+    <string name="alarms_retry_volume">Erneut versuchen</string>
     <string name="alarms_replace_channel_title">Lautstärkekategorie ändern?</string>
     <string name="alarms_replace_channel_message">Android benötigt einen neuen Benachrichtigungskanal. Die App kopiert Ihre Einstellungen für Ton, Vibration und Wichtigkeit, soweit Android dies zulässt. Andere Benachrichtigungseinstellungen können zurückgesetzt werden.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
@@ -349,6 +352,7 @@
     <string name="alarms_missing_rule">Dieser Alarm fehlt oder ist ungültig. Prüfen Sie den Alarmkatalog.</string>
     <string name="alarms_invalid_records">Einige gespeicherte Alarme sind ungültig. Prüfen Sie diese Einträge; sie wurden nicht entfernt.</string>
     <string name="alarms_database_error">Zugriff auf die Alarmdatenbank fehlgeschlagen. Versuchen Sie es erneut.</string>
+    <string name="alarms_channel_registration_error">Android konnte den Benachrichtigungskanal für den Alarm nicht einrichten. Versuchen Sie es erneut.</string>
     <string name="alarms_saved">Alarmeinstellungen gespeichert</string>
     <string name="alarms_saved_reload_failed">Gespeichert, aber die Überwachung konnte nicht benachrichtigt werden. Prüfen Sie den Überwachungsstatus.</string>
     <string name="alarms_saved_channels_failed">Gespeichert, aber die Benachrichtigungskanäle konnten nicht aktualisiert werden. Prüfen Sie die Android-Benachrichtigungseinstellungen.</string>

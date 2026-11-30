@@ -326,6 +326,9 @@
     <string name="alarms_volume_alarms" formatted="false">警报</string>
     <string name="alarms_volume_media">媒体</string>
     <string name="alarms_volume_help">如果设备支持，Android 会使用所选的音量类别。</string>
+    <string name="alarms_volume_media_help">即使选择“媒体”，Android 仍可能使用通知音量播放此警报。</string>
+    <string name="alarms_volume_mismatch">你选择了“%1$s”。Android 为此渠道注册的音频用途为“%2$s”。</string>
+    <string name="alarms_retry_volume">重试</string>
     <string name="alarms_replace_channel_title">要更改音量类别吗？</string>
     <string name="alarms_replace_channel_message">Android 需要新的通知渠道。应用会在 Android 允许的范围内复制声音、振动和重要程度设置。其他通知选项可能会重置。</string>
     <string name="alarm_custom_channel_name">%1$s%2$s</string>
@@ -345,6 +348,7 @@
     <string name="alarms_missing_rule">此警报遗失或无效。请检查警报列表。</string>
     <string name="alarms_invalid_records">部分保存的警报无效。请检查这些记录；它们尚未被移除。</string>
     <string name="alarms_database_error">无法访问警报数据库。请再试一次。</string>
+    <string name="alarms_channel_registration_error">Android 无法设置警报的通知渠道。请重试。</string>
     <string name="alarms_saved">警报设置已保存</string>
     <string name="alarms_saved_reload_failed">已保存，但无法通知监测服务。请检查监测状态。</string>
     <string name="alarms_saved_channels_failed">设置已保存，但无法更新通知渠道。请检查 Android 通知设置。</string>
