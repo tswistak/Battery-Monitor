@@ -8,8 +8,9 @@
 
 ### Fixed
 
-- Support for monochrome system color palette (#199).
+- Support for monochrome system color palette and color contrast fix (#199).
 - Multiplier support in full-screen charts (#195).
+- Navigation sidebar partially visible in horizontal mode (#209).
 
 ## 2.1.0
 
