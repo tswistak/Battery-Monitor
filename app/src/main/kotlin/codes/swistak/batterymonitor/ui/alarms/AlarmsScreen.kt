@@ -630,14 +630,14 @@ private fun ThresholdRow(
         ) {
             Text(
                 buildAnnotatedString {
-                append(value)
-                withStyle(
-                    SpanStyle(
-                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                        fontWeight = FontWeight.Medium
-                    )
-                ) { append(" $unit") }
-            },
+                    append(value)
+                    withStyle(
+                        SpanStyle(
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            fontWeight = FontWeight.Medium
+                        )
+                    ) { append(" $unit") }
+                },
                 Modifier
                     .weight(1f)
                     .padding(end = 8.dp)
@@ -698,7 +698,7 @@ private fun ThresholdRow(
 @Composable
 private fun alarmThresholdLabel(alarm: LogicalAlarm, fahrenheit: Boolean): String {
     val (value, unit) = alarmThresholdParts(alarm, fahrenheit)
-    return "$value $unit"
+    return "$value$unit"
 }
 
 @Composable

@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
@@ -130,7 +131,11 @@ internal fun AlarmSettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(subject, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    subject,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontStyle = FontStyle.Italic
+                )
                 AlarmSettingsChoices(
                     label = R.string.alarms_playback, options = listOf(
                         AlarmPlayback.ONCE to R.string.alarms_playback_once,
@@ -204,7 +209,7 @@ private fun <T> AlarmSettingsChoices(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 40.dp)
                     .selectable(
                         selected = checked,
                         enabled = enabled,
