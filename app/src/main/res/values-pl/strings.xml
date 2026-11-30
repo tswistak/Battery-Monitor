@@ -360,7 +360,7 @@
     <string name="alarms_missing_rule">Tego alarmu brakuje lub jest nieprawidłowy. Przejrzyj katalog alarmów.</string>
     <string name="alarms_invalid_records">Niektóre zapisane alarmy są nieprawidłowe. Przejrzyj te wpisy; nie zostały usunięte.</string>
     <string name="alarms_database_error">Nie udało się uzyskać dostępu do bazy danych alarmów. Spróbuj ponownie.</string>
-    <string name="alarms_channel_registration_error">Android nie mógł skonfigurować kanału powiadomień alarmu. Spróbuj ponownie.</string>
+    <string name="alarms_channel_registration_error">Android nie mógł ustawić kanału powiadomień alarmów. Spróbuj ponownie.</string>
     <string name="alarms_saved">Zapisano ustawienia alarmów</string>
     <string name="alarms_saved_reload_failed">Zapisano, ale nie udało się powiadomić monitora. Przejrzyj stan monitorowania.</string>
     <string name="alarms_saved_channels_failed">Zapisano, ale kanałów powiadomień nie udało się zaktualizować. Przejrzyj ustawienia powiadomień Androida.</string>
