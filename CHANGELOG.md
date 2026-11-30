@@ -5,6 +5,7 @@
 ### Improved
 
 - Notification audio channel change reliability.
+- Small UI improvements for alarm settings dialog.
 
 ### Fixed
 
