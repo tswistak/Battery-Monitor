@@ -340,7 +340,7 @@
     <string name="alarms_volume_help">Android użyje wybranej kategorii głośności, jeśli urządzenie ją obsługuje.</string>
     <string name="alarms_volume_media_help">Android może użyć głośności powiadomień nawet wtedy, gdy wybrane jest „Multimedia”.</string>
     <string name="alarms_volume_mismatch">Wybrałeś(-aś) „%1$s”. Android zarejestrował ten kanał z użyciem dźwięku „%2$s”.</string>
-    <string name="alarms_retry_volume">Spróbuj ponownie</string>
+    <string name="alarms_retry_volume">Ponów</string>
     <string name="alarms_replace_channel_title">Zmienić kategorię głośności?</string>
     <string name="alarms_replace_channel_message">Android wymaga nowego kanału powiadomień. Aplikacja kopiuje Twoje ustawienia dźwięku, wibracji i ważności tam, gdzie zezwala na to Android. Inne opcje powiadomień mogą zostać zresetowane.</string>
     <string name="alarm_custom_channel_name">%1$s %2$s</string>
