@@ -181,7 +181,7 @@ internal fun FullscreenChartScreen(
     }
     val currentMultiplier = remember(settingsVersion) {
         settings.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")?.toIntOrNull()
-            ?.takeIf { it == -1 || it == 1 } ?: 1
+            ?.takeIf { it != 0 } ?: 1
     }
     val formatter = remember(locale, zone) {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale).withZone(zone)
