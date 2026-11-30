@@ -9,6 +9,7 @@
 ### Fixed
 
 - Support for monochrome system color palette (#199).
+- Multiplier support in full-screen charts (#195).
 
 ## 2.1.0
 

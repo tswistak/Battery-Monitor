@@ -1418,13 +1418,10 @@ class FullscreenChartStateInstrumentedTest {
         }
     }
 
-    @Test
-    fun native_taps_select_the_touched_dataset_in_comparison_and_single_chart_modes() {
-        val highVoltage = observation.copy(time = 2_500, charge = 20, voltage = 4200)
-        val highLevel = observation.copy(time = 7_500, charge = 80, voltage = 3800)
-        database.addLogs(listOf(highVoltage, highLevel))
-        val model = model(HistoryMetric.LEVEL)
-        main { model.comparison(HistoryMetric.VOLTAGE) }
+    private fun withFullscreenChart(
+        model: FullscreenChartViewModel,
+        check: (ComposeTestActivity) -> Unit
+    ) {
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
             lateinit var activity: ComposeTestActivity
             scenario.onActivity { host ->
@@ -1453,6 +1450,39 @@ class FullscreenChartStateInstrumentedTest {
                     }
                 }
             }
+            check(activity)
+        }
+    }
+
+    @Test
+    fun fullscreen_chart_plots_current_and_power_with_the_configured_multiplier() {
+        context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE).edit()
+            .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "-10").apply()
+        database.addLogs(listOf(observation))
+        val model = model(HistoryMetric.CURRENT)
+        main { model.comparison(HistoryMetric.POWER) }
+        withFullscreenChart(model) { activity ->
+            awaitFixtureChart(activity, model, "Loading current and power") { _, chart ->
+                chart.data?.dataSets?.size == 2
+            }
+            val plotted = main {
+                val chart = requireNotNull(nativeChart(activity.window.decorView))
+                chart.data!!.dataSets.filterIsInstance<LineDataSet<*>>().associate {
+                    HistoryMetric.valueOf(it.label) to it.entries.single().y
+                }
+            }
+            assertEquals(mapOf(HistoryMetric.CURRENT to 1000f, HistoryMetric.POWER to 4f), plotted)
+        }
+    }
+
+    @Test
+    fun native_taps_select_the_touched_dataset_in_comparison_and_single_chart_modes() {
+        val highVoltage = observation.copy(time = 2_500, charge = 20, voltage = 4200)
+        val highLevel = observation.copy(time = 7_500, charge = 80, voltage = 3800)
+        database.addLogs(listOf(highVoltage, highLevel))
+        val model = model(HistoryMetric.LEVEL)
+        main { model.comparison(HistoryMetric.VOLTAGE) }
+        withFullscreenChart(model) { activity ->
 
             fun tapAndVerify(metric: HistoryMetric, sample: LogRecord) {
                 assertFixtureRendered(activity, model)
