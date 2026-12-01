@@ -7,6 +7,7 @@
 - Notification audio channel change reliability.
 - Small UI improvements for alarm settings dialog.
 - Added battery power to notification's vital signs and Live Update (#202).
+- Enforce showing notification icon on Android 17+.
 
 ### Fixed
 
