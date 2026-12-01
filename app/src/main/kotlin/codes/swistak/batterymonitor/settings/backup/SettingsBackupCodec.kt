@@ -60,9 +60,6 @@ internal object SettingsBackupCodec {
         KEY_CHIP_CONTENT_CHARGE_ORDER to SettingsContract.CHIP_CONTENT_CHARGE
     )
 
-    private val chipContentBackupKeys =
-        chipContentByBackupKey.keys + chipContentOrderByBackupKey.keys
-
     val vitalSignsContentByBackupKey: Map<String, String> = linkedMapOf(
         KEY_VITAL_SIGN_HEALTH to SettingsContract.VITAL_SIGN_HEALTH,
         KEY_VITAL_SIGN_TEMPERATURE to SettingsContract.VITAL_SIGN_TEMPERATURE,
@@ -81,8 +78,20 @@ internal object SettingsBackupCodec {
         KEY_VITAL_SIGN_STATUS_DURATION_ORDER to SettingsContract.VITAL_SIGN_STATUS_DURATION
     )
 
+    const val KEY_VITAL_SIGN_POWER = "vital_signs_power"
+    const val KEY_VITAL_SIGN_POWER_ORDER = "vital_signs_power_order"
+    const val KEY_CHIP_CONTENT_POWER = "chip_content_power"
+    const val KEY_CHIP_CONTENT_POWER_ORDER = "chip_content_power_order"
+
+    val vitalSignsContentWithPower =
+        vitalSignsContentByBackupKey + (KEY_VITAL_SIGN_POWER to SettingsContract.VITAL_SIGN_POWER)
+    val chipContentWithPower =
+        chipContentByBackupKey + (KEY_CHIP_CONTENT_POWER to SettingsContract.CHIP_CONTENT_POWER)
+
     private val vitalSignsBackupKeys =
-        vitalSignsContentByBackupKey.keys + vitalSignsOrderByBackupKey.keys
+        vitalSignsContentWithPower.keys + vitalSignsOrderByBackupKey.keys + KEY_VITAL_SIGN_POWER_ORDER
+    private val chipContentBackupKeys =
+        chipContentWithPower.keys + chipContentOrderByBackupKey.keys + KEY_CHIP_CONTENT_POWER_ORDER
 
     fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         for ((key, value) in settings) {
@@ -122,46 +131,48 @@ internal object SettingsBackupCodec {
     }
 
     internal fun vitalSignsContentFromBackup(settings: Map<String, Any>): Set<String> =
-        vitalSignsContentByBackupKey.mapNotNullTo(linkedSetOf()) { (backupKey, contentValue) ->
+        vitalSignsContentWithPower.mapNotNullTo(linkedSetOf()) { (backupKey, contentValue) ->
             val defaultValue = contentValue in SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT
             if (settings[backupKey] as? Boolean ?: defaultValue) contentValue else null
         }
 
-    internal fun vitalSignsOrderFromBackup(settings: Map<String, Any>): List<String> {
-        val defaultPositions = SettingsContract.ALL_VITAL_SIGNS_CONTENT.withIndex()
-            .associate { (index, value) -> value to index }
-        val positionedValues = vitalSignsOrderByBackupKey.map { (backupKey, contentValue) ->
-            val position = settings[backupKey] as? Int ?: defaultPositions.getValue(contentValue)
-            require(position in SettingsContract.ALL_VITAL_SIGNS_CONTENT.indices) {
-                "Invalid Vital Signs position for '$backupKey'"
-            }
-            contentValue to position
-        }
-        require(positionedValues.map { it.second }.distinct().size == positionedValues.size) {
-            "Duplicate Vital Signs positions"
-        }
-        return VitalSignsOrder.normalize(positionedValues.sortedBy { it.second }.map { it.first })
-    }
-
     internal fun chipContentFromBackup(settings: Map<String, Any>): Set<String> =
-        chipContentByBackupKey.mapNotNullTo(linkedSetOf()) { (backupKey, contentValue) ->
+        chipContentWithPower.mapNotNullTo(linkedSetOf()) { (backupKey, contentValue) ->
             val defaultValue = contentValue in SettingsContract.DEFAULT_CHIP_CONTENT
             if (settings[backupKey] as? Boolean ?: defaultValue) contentValue else null
         }.ifEmpty { SettingsContract.DEFAULT_CHIP_CONTENT }
 
-    internal fun chipContentOrderFromBackup(settings: Map<String, Any>): List<String> {
-        val defaultPositions = SettingsContract.ALL_CHIP_CONTENT.withIndex()
-            .associate { (index, value) -> value to index }
-        val positionedValues = chipContentOrderByBackupKey.map { (backupKey, contentValue) ->
-            val position = settings[backupKey] as? Int ?: defaultPositions.getValue(contentValue)
-            require(position in SettingsContract.ALL_CHIP_CONTENT.indices) {
-                "Invalid Chip Content position for '$backupKey'"
+    internal fun vitalSignsOrderFromBackup(settings: Map<String, Any>) = orderFromBackup(
+        settings,
+        vitalSignsOrderByBackupKey,
+        KEY_VITAL_SIGN_POWER_ORDER,
+        SettingsContract.VITAL_SIGN_POWER
+    )
+
+    internal fun chipContentOrderFromBackup(settings: Map<String, Any>) = orderFromBackup(
+        settings,
+        chipContentOrderByBackupKey,
+        KEY_CHIP_CONTENT_POWER_ORDER,
+        SettingsContract.CHIP_CONTENT_POWER
+    )
+
+    private fun orderFromBackup(
+        settings: Map<String, Any>,
+        legacyKeys: Map<String, String>,
+        powerOrderKey: String,
+        power: String
+    ): List<String> {
+        val ordered = MutableList(legacyKeys.size) { "" }
+        legacyKeys.entries.forEachIndexed { defaultIndex, (key, value) ->
+            val index = settings[key] as? Int ?: defaultIndex
+            require(index in ordered.indices && ordered[index].isEmpty()) {
+                "Invalid or duplicate position for '$key'"
             }
-            contentValue to position
+            ordered[index] = value
         }
-        require(positionedValues.map { it.second }.distinct().size == positionedValues.size) {
-            "Duplicate Chip Content positions"
-        }
-        return ChipContentOrder.normalize(positionedValues.sortedBy { it.second }.map { it.first })
+        val powerIndex = settings[powerOrderKey] as? Int ?: ordered.size
+        require(powerIndex in 0..ordered.size) { "Invalid position for '$powerOrderKey'" }
+        ordered.add(powerIndex, power)
+        return ordered
     }
 }

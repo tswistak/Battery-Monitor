@@ -174,11 +174,11 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_COLOR_SOURCE to "BatteryBlue",
             SettingsContract.KEY_BRIGHTNESS to "TrueBlack",
             SettingsContract.KEY_VITAL_SIGNS_CONTENT to setOf(
-                "charge", "current", "status_duration"
+                "charge", "current", "status_duration", "power"
             ),
             SettingsContract.KEY_VITAL_SIGNS_ORDER to SettingsContract.ALL_VITAL_SIGNS_CONTENT.reversed()
                 .joinToString(","),
-            SettingsContract.KEY_CHIP_CONTENT to setOf("charge", "current"),
+            SettingsContract.KEY_CHIP_CONTENT to setOf("charge", "current", "power"),
             SettingsContract.KEY_CHIP_CONTENT_ORDER to SettingsContract.ALL_CHIP_CONTENT.reversed()
                 .joinToString(",")
         )

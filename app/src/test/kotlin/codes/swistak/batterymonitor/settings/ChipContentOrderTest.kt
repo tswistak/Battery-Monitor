@@ -19,6 +19,7 @@ class ChipContentOrderTest {
     @Test
     fun `serialized order round trips`() {
         val order = listOf(
+            SettingsContract.CHIP_CONTENT_POWER,
             SettingsContract.CHIP_CONTENT_CHARGE,
             SettingsContract.CHIP_CONTENT_CURRENT,
             SettingsContract.CHIP_CONTENT_PERCENTAGE,
@@ -37,7 +38,8 @@ class ChipContentOrderTest {
                 SettingsContract.CHIP_CONTENT_PERCENTAGE,
                 SettingsContract.CHIP_CONTENT_TEMPERATURE,
                 SettingsContract.CHIP_CONTENT_VOLTAGE,
-                SettingsContract.CHIP_CONTENT_CURRENT
+                SettingsContract.CHIP_CONTENT_CURRENT,
+                SettingsContract.CHIP_CONTENT_POWER
             ), ChipContentOrder.parse("unknown,charge,charge,percentage")
         )
     }

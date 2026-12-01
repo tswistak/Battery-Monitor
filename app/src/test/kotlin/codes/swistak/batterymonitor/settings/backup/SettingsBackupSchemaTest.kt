@@ -132,7 +132,10 @@ class SettingsBackupSchemaTest {
                 SettingsContract.CHIP_CONTENT_CURRENT, SettingsContract.CHIP_CONTENT_CHARGE
             ), SettingsBackupCodec.chipContentFromBackup(settings)
         )
-        assertEquals(expectedOrder, SettingsBackupCodec.chipContentOrderFromBackup(settings))
+        assertEquals(
+            expectedOrder + SettingsContract.CHIP_CONTENT_POWER,
+            SettingsBackupCodec.chipContentOrderFromBackup(settings)
+        )
     }
 
     @Test
@@ -211,7 +214,10 @@ class SettingsBackupSchemaTest {
                 expected.indexOf(contentValue)
             }
 
-        assertEquals(expected, SettingsBackupCodec.vitalSignsOrderFromBackup(settings))
+        assertEquals(
+            expected + SettingsContract.VITAL_SIGN_POWER,
+            SettingsBackupCodec.vitalSignsOrderFromBackup(settings)
+        )
     }
 
     @Test
@@ -220,6 +226,18 @@ class SettingsBackupSchemaTest {
 
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackupCodec.vitalSignsOrderFromBackup(settings)
+        }
+    }
+
+    @Test
+    fun `out of range power positions are rejected before restore`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SettingsBackupCodec.vitalSignsOrderFromBackup(mapOf(SettingsBackupCodec.KEY_VITAL_SIGN_POWER_ORDER to -1))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SettingsBackupCodec.chipContentOrderFromBackup(
+                mapOf(SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER to SettingsContract.ALL_CHIP_CONTENT.size)
+            )
         }
     }
 

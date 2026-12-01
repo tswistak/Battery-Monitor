@@ -32,6 +32,7 @@ import android.os.Messenger
 import android.os.SystemClock
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmDatabase
 import codes.swistak.batterymonitor.alarms.AlarmSnapshot
@@ -269,6 +270,51 @@ class MonitoringRegressionInstrumentedTest {
                 service, false
             ) as Notification).extras.containsKey(Notification.EXTRA_BIG_TEXT)
         )
+    }
+
+    @Test
+    fun selected_power_uses_the_battery_reading_in_notifications_and_the_live_update_chip() {
+        set("vitalSignsContent", setOf(SettingsContract.VITAL_SIGN_POWER))
+        assertTrue(
+            settings.edit().putStringSet(
+                SettingsContract.KEY_CHIP_CONTENT, setOf(SettingsContract.CHIP_CONTENT_POWER)
+            ).putBoolean(SettingsContract.KEY_CHIP_INDICATE_CHARGING, false)
+                .putBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, true).commit()
+        )
+        call("configureChipContent")
+        val prepare = BatteryInfoService::class.java.getDeclaredMethod(
+            "prepareNotification", Boolean::class.javaPrimitiveType
+        ).apply { isAccessible = true }
+        val locale = context.resources.configuration.locales[0]
+        val watts = 3.92 * BatteryCurrent.scaleMicroAmps(-123_000L) / 1000
+        val reading = BatteryCurrent.formatWatts(watts, locale)
+        val labeled = context.getString(
+            R.string.pref_expanded_notification_format,
+            context.getString(R.string.battery_power),
+            reading
+        )
+        for (live in listOf(false, true)) {
+            if (live && Build.VERSION.SDK_INT < 36) continue
+            val notification = prepare.invoke(service, live) as Notification
+            assertEquals(
+                reading, notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+            )
+            assertTrue(
+                labeled in notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+                    .toString().lines()
+            )
+            @Suppress("KotlinConstantConditions")
+            if (live && Build.VERSION.SDK_INT >= 36) {
+                assertEquals(
+                    BatteryCurrent.formatWatts(watts, locale, compact = true),
+                    notification.shortCriticalText
+                )
+            }
+        }
+
+        (field("info") as BatteryInfo).voltage = null
+        assertEquals("", call("vitalStatsLine"))
+        assertEquals("—", call("chipContentText"))
     }
 
     @Test

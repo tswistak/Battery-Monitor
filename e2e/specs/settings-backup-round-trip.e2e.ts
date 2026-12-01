@@ -64,10 +64,10 @@ describe('Standalone settings backup round trip', () => {
             max_log_age: '-1',
             ui_color_source: 'BatteryBlue',
             ui_brightness: 'TrueBlack',
-            vital_signs_content: ['charge', 'current', 'status_duration'],
-            vital_signs_order: 'status_duration,charge,current,voltage,temperature,health',
-            chip_content: ['charge', 'current'],
-            chip_content_order: 'charge,current,voltage,temperature,percentage',
+            vital_signs_content: ['charge', 'current', 'status_duration', 'power'],
+            vital_signs_order: 'status_duration,charge,power,current,voltage,temperature,health',
+            chip_content: ['charge', 'current', 'power'],
+            chip_content_order: 'power,charge,current,voltage,temperature,percentage',
         };
         assert.deepEqual(Object.keys(expected).sort(), Object.keys(defaults).sort(),
             'The fixture must include every portable setting from the app');

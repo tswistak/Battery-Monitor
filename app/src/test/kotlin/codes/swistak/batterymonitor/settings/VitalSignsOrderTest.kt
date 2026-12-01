@@ -19,6 +19,7 @@ class VitalSignsOrderTest {
     @Test
     fun `serialized order round trips`() {
         val order = listOf(
+            SettingsContract.VITAL_SIGN_POWER,
             SettingsContract.VITAL_SIGN_CHARGE,
             SettingsContract.VITAL_SIGN_HEALTH,
             SettingsContract.VITAL_SIGN_CURRENT,
@@ -39,7 +40,8 @@ class VitalSignsOrderTest {
                 SettingsContract.VITAL_SIGN_TEMPERATURE,
                 SettingsContract.VITAL_SIGN_VOLTAGE,
                 SettingsContract.VITAL_SIGN_CURRENT,
-                SettingsContract.VITAL_SIGN_STATUS_DURATION
+                SettingsContract.VITAL_SIGN_STATUS_DURATION,
+                SettingsContract.VITAL_SIGN_POWER
             ), VitalSignsOrder.parse("unknown,charge,charge,health")
         )
     }
