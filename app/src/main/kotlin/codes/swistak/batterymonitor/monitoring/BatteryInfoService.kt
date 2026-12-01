@@ -1543,8 +1543,12 @@ class BatteryInfoService : Service() {
         val channelId: String = if (requestLiveUpdateChip) CHAN_ID_LIVE_UPDATE else CHAN_ID_MAIN
         val nb = NotificationCompat.Builder(this, channelId)
 
-        val icon =
-            if (requestLiveUpdateChip) R.drawable.ic_notification_brand else iconForLegacyMainNotification()
+        val icon = if (requestLiveUpdateChip) {
+            R.drawable.ic_notification_brand
+        } else {
+            nb.extras.putBoolean(NotificationCompat.EXTRA_PREFER_SMALL_ICON, true)
+            iconForLegacyMainNotification()
+        }
         nb.setSmallIcon(icon).setOngoing(true).setWhen(0).setShowWhen(false)
             .setContentIntent(currentInfoPendingIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
