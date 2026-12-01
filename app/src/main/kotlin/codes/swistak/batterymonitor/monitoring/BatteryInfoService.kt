@@ -1646,6 +1646,13 @@ class BatteryInfoService : Service() {
             listOf(SettingsContract.CHIP_CONTENT_PERCENTAGE)
         }
 
+    private fun batteryPowerText(compact: Boolean = false): String? {
+        val milliAmps = currentMicroAmps?.let { BatteryCurrent.scaleMicroAmps(it) }
+        return BatteryCurrent.powerWatts(info?.voltage, milliAmps)?.let {
+            BatteryCurrent.formatWatts(it, res.configuration.locales[0], compact)
+        }
+    }
+
     private fun chipContentText(): String {
         val selectedContent = selectedChipContent()
         val content = selectedContent[chipContentIndex % selectedContent.size]
@@ -1666,6 +1673,8 @@ class BatteryInfoService : Service() {
                     BatteryCurrent.formatMilliAmps(it, res.configuration.locales[0]) + "\u00A0mA"
                 } ?: "—"
             }
+
+            SettingsContract.CHIP_CONTENT_POWER -> batteryPowerText(compact = true) ?: "—"
 
             SettingsContract.CHIP_CONTENT_CHARGE -> {
                 info!!.remainingChargeUah?.let { remainingChargeUah ->
@@ -1802,6 +1811,8 @@ class BatteryInfoService : Service() {
                     BatteryCurrent.formatMilliAmps(it, res.configuration.locales[0]) + "\u00A0mA"
                 }
 
+                SettingsContract.VITAL_SIGN_POWER -> batteryPowerText()
+
                 SettingsContract.VITAL_SIGN_CHARGE -> {
                     info!!.remainingChargeUah?.let { remainingChargeUah ->
                         getString(
@@ -1911,7 +1922,7 @@ class BatteryInfoService : Service() {
     }
 
     private fun handleUpdateWithChangedStatus() {
-        if (SettingsContract.VITAL_SIGN_CURRENT in vitalSignsContent) {
+        if (SettingsContract.VITAL_SIGN_CURRENT in vitalSignsContent || SettingsContract.VITAL_SIGN_POWER in vitalSignsContent || (SettingsContract.CHIP_CONTENT_POWER in chipContent && shouldRequestLiveUpdateChip())) {
             mHandler.postDelayed(runRenotify, 1000)
             mHandler.postDelayed(runRenotify, 3000)
             mHandler.postDelayed(runRenotify, 9000)

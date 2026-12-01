@@ -102,13 +102,16 @@ internal object SettingsContract {
     const val CHIP_CONTENT_VOLTAGE: String = "voltage"
     const val CHIP_CONTENT_CURRENT: String = "current"
     const val CHIP_CONTENT_CHARGE: String = "charge"
+    const val CHIP_CONTENT_POWER: String = "power"
     val ALL_CHIP_CONTENT: List<String> = listOf(
         CHIP_CONTENT_PERCENTAGE,
         CHIP_CONTENT_TEMPERATURE,
         CHIP_CONTENT_VOLTAGE,
         CHIP_CONTENT_CURRENT,
-        CHIP_CONTENT_CHARGE
+        CHIP_CONTENT_CHARGE,
+        CHIP_CONTENT_POWER
     )
+
     val DEFAULT_CHIP_CONTENT: Set<String> = setOf(CHIP_CONTENT_PERCENTAGE)
 
     const val KEY_CHIP_SWITCHING_INTERVAL: String = "chip_switching_interval"
@@ -130,14 +133,17 @@ internal object SettingsContract {
     const val VITAL_SIGN_CURRENT: String = "current"
     const val VITAL_SIGN_CHARGE: String = "charge"
     const val VITAL_SIGN_STATUS_DURATION: String = "status_duration"
+    const val VITAL_SIGN_POWER: String = "power"
     val ALL_VITAL_SIGNS_CONTENT: List<String> = listOf(
         VITAL_SIGN_HEALTH,
         VITAL_SIGN_TEMPERATURE,
         VITAL_SIGN_VOLTAGE,
         VITAL_SIGN_CURRENT,
         VITAL_SIGN_CHARGE,
-        VITAL_SIGN_STATUS_DURATION
+        VITAL_SIGN_STATUS_DURATION,
+        VITAL_SIGN_POWER
     )
+
     val DEFAULT_VITAL_SIGNS_CONTENT: Set<String> = ALL_VITAL_SIGNS_CONTENT.take(3).toSet()
     const val KEY_USE_PRIVILEGED_ACCESS: String = "use_privileged_access"
 

@@ -89,9 +89,7 @@ internal fun historyValue(
             value * currentMultiplier, locale
         ) + "\u00A0mA"
 
-        HistoryMetric.POWER -> (if (value * currentMultiplier > 0) "+" else "") + String.format(
-            locale, "%.2f\u00A0W", if (value == 0.0) 0.0 else value * currentMultiplier
-        )
+        HistoryMetric.POWER -> BatteryCurrent.formatWatts(value * currentMultiplier, locale)
 
         HistoryMetric.REMAINING_CHARGE -> NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = 3

@@ -229,6 +229,12 @@ internal object BatteryCurrent {
         return (millivolts.toDouble() * milliAmps / 1_000_000.0).takeIf { it.isFinite() }
     }
 
+    internal fun formatWatts(watts: Double, locale: Locale, compact: Boolean = false): String {
+        val sign = if (watts > 0) "+" else ""
+        val format = if (compact) "%.1fW" else "%.2f\u00A0W"
+        return sign + String.format(locale, format, if (watts == 0.0) 0.0 else watts)
+    }
+
     internal fun formatMilliAmps(
         milliAmps: Double, locale: Locale = Locale.getDefault()
     ): String {

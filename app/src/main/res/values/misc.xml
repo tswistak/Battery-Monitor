@@ -210,6 +210,7 @@
         <item>@string/vital_sign_voltage</item>
         <item>@string/pref_cat_battery_current_main</item>
         <item>@string/remaining_charge</item>
+        <item>@string/battery_power</item>
     </string-array>
 
     <string-array name="chip_content_values" translatable="false">
@@ -218,6 +219,7 @@
         <item>voltage</item>
         <item>current</item>
         <item>charge</item>
+        <item>power</item>
     </string-array>
 
     <string-array name="live_update_display_entries">
@@ -254,6 +256,7 @@
         <item>@string/pref_cat_battery_current_main</item>
         <item>@string/remaining_charge</item>
         <item>@string/time_since_status_change</item>
+        <item>@string/battery_power</item>
     </string-array>
 
     <string-array name="vital_signs_content_chooser_entries">
@@ -263,6 +266,7 @@
         <item>@string/vital_sign_current_label</item>
         <item>@string/remaining_charge</item>
         <item>@string/time_since_status_change</item>
+        <item>@string/battery_power</item>
     </string-array>
 
     <string-array name="vital_signs_content_values" translatable="false">
@@ -272,6 +276,7 @@
         <item>current</item>
         <item>charge</item>
         <item>status_duration</item>
+        <item>power</item>
     </string-array>
 
     <string name="default_top_line_content" translatable="false">remaining</string>
