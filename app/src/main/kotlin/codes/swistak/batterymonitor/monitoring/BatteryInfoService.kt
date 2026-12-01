@@ -2050,7 +2050,7 @@ class BatteryInfoService : Service() {
 
     private data class TriggeredAlarm(
         val type: String,
-        val title: String,
+        val message: String,
         val thresholdId: Int? = null,
         val triggerValue: Int? = null
     )
@@ -2119,7 +2119,7 @@ class BatteryInfoService : Service() {
                 continue
             }
             val threshold = checkNotNull(alarm.threshold)
-            val title = when (alarm.type) {
+            val message = when (alarm.type) {
                 CHAN_ID_A_CDROP -> DisplayStrings.alarmChargeDrops + threshold + DisplayStrings.percentSymbol
                 CHAN_ID_A_CRISE -> DisplayStrings.alarmChargeRises + threshold + DisplayStrings.percentSymbol
                 else -> {
@@ -2132,7 +2132,7 @@ class BatteryInfoService : Service() {
                     )
                 }
             }
-            events += TriggeredAlarm(alarm.type, title, alarm.id, threshold)
+            events += TriggeredAlarm(alarm.type, message, alarm.id, threshold)
         }
         if (healthFailed) events += TriggeredAlarm(
             CHAN_ID_A_HFAIL,
@@ -2153,7 +2153,7 @@ class BatteryInfoService : Service() {
                     AlarmNotifications.reconcileConfiguration(
                         this, current, currentProjection, recovery::shouldDismiss
                     )
-                    for ((type, title, thresholdId, triggerValue) in events) {
+                    for ((type, message, thresholdId, triggerValue) in events) {
                         synchronized(this) {
                             if (destroyed) {
                                 Log.i(
@@ -2166,7 +2166,7 @@ class BatteryInfoService : Service() {
                                 this,
                                 current,
                                 type,
-                                title,
+                                message,
                                 contentIntent,
                                 thresholdId,
                                 triggerValue,

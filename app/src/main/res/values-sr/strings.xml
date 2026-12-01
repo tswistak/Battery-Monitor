@@ -277,6 +277,7 @@
         <item quantity="other">%1$d alarma uključeno</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">Alarmi</string>
+    <string name="alarm_notification_title">Alarm baterije</string>
     <string name="alarm_type_fully_charged" formatted="false">100% puno</string>
     <string name="alarm_fully_charged" formatted="false">Baterija je sada 100% napunjena</string>
     <string name="alarms_targets_group">Ciljevi punjenja i pražnjenja</string>

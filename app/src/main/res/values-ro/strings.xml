@@ -277,6 +277,7 @@
         <item quantity="other">%1$d de alarme activate</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">Alarme</string>
+    <string name="alarm_notification_title">Alarmă pentru baterie</string>
     <string name="alarm_type_fully_charged" formatted="false">Incarcat complet</string>
     <string name="alarm_fully_charged" formatted="false">Bateria este acum incarcata complet</string>
     <string name="alarms_targets_group">Ținte de încărcare și descărcare</string>

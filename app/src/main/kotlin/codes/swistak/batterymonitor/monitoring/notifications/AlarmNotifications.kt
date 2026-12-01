@@ -47,7 +47,7 @@ internal object AlarmNotifications {
         context: Context,
         snapshot: AlarmSnapshot,
         type: String,
-        title: String,
+        message: String,
         contentIntent: PendingIntent?,
         thresholdId: Int? = null,
         triggerValue: Int? = null,
@@ -98,8 +98,10 @@ internal object AlarmNotifications {
         val repeat = configuration.sound.playback == AlarmPlayback.REPEAT
         val builder =
             Notification.Builder(context, channelId).setSmallIcon(R.drawable.stat_notify_alarm)
-                .setContentTitle(title).setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setAutoCancel(true).setContentIntent(contentIntent).setCategory(category)
+                .setContentTitle(context.getString(R.string.alarm_notification_title))
+                .setContentText(message).setStyle(Notification.BigTextStyle().bigText(message))
+                .setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true)
+                .setContentIntent(contentIntent).setCategory(category)
         val extras = Bundle().apply {
             if (triggerValue != null) putInt(EXTRA_TRIGGER_VALUE, triggerValue)
         }

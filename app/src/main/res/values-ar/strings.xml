@@ -289,6 +289,7 @@
         <item quantity="other">%1$d منبه مفعّل</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">المنبهات</string>
+    <string name="alarm_notification_title">منبه البطارية</string>
     <string name="alarm_type_fully_charged" formatted="false">تم الشحن بالكامل</string>
     <string name="alarm_fully_charged" formatted="false">تم الشحن بالكالم</string>
     <string name="alarms_targets_group">أهداف الشحن والتفريغ</string>

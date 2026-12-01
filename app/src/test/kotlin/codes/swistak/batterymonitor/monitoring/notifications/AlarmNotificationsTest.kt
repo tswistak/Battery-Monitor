@@ -4,12 +4,14 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmRule
 import codes.swistak.batterymonitor.alarms.AlarmSnapshot
 import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,6 +26,39 @@ import org.robolectric.shadows.ShadowPendingIntent
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 35], application = Application::class)
 class AlarmNotificationsTest {
+    @Test
+    @Config(qualifiers = "pl")
+    fun `both playback modes post the localized title and complete alarm message`() {
+        val context = RuntimeEnvironment.getApplication()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val type = "charge_drops"
+        val rule = AlarmRule(1, true, type, "20")
+        val channel = "alarm"
+        val message = context.getString(R.string.alarm_charge_drops) + "20%"
+        manager.createNotificationChannel(
+            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+
+        for (playback in listOf(AlarmPlayback.ONCE, AlarmPlayback.REPEAT)) {
+            val snapshot = AlarmSnapshot(
+                rules = listOf(rule),
+                custom = mapOf(rule.id to AlarmConfiguration(AlarmSoundSettings(playback), channel))
+            )
+            AlarmNotifications.post(context, snapshot, type, message, null, rule.id, 20)
+
+            val notification = manager.activeNotifications.single().notification
+            val title = notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+            val text = notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+            assertEquals(context.getString(R.string.alarm_notification_title), title)
+            assertEquals(message, text)
+            assertNotEquals(title, text)
+            assertEquals(
+                playback == AlarmPlayback.REPEAT,
+                notification.flags and Notification.FLAG_INSISTENT != 0
+            )
+        }
+    }
+
     @Test
     fun `repeating alarms respect application notification permission and disabled channels`() {
         val context = RuntimeEnvironment.getApplication()
