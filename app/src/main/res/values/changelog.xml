@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">New:\n\n- Possibility to configure separate alarm settings for each threshold (#181).\n\nImproved:\n\n- Alarms can now have a repeated sound, if specified (#96).\n- Configurable audio channel for alarms.\n\nFixed:\n\n- Dismissing low battery alarm now also works with discharging target alarm.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Notification audio channel change reliability.\n- Small UI improvements for alarm settings dialog.\n- Added battery power to notification\'s vital signs and Live Update.\n- Enforce showing notification icon on Android 17+.\n- Added body to notifications to ensure proper behavior on Xiaomi wearables.\n\nFixed:\n\n- Support for monochrome system color palette and color contrast fix.\n- Multiplier support in full-screen charts.\n- Navigation sidebar partially visible in horizontal mode.</string>
 </resources>
