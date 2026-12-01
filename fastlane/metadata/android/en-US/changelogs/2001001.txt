@@ -1,0 +1,13 @@
+Improved:
+
+- Notification audio channel change reliability.
+- Small UI improvements for alarm settings dialog.
+- Added battery power to notification's vital signs and Live Update.
+- Enforce showing notification icon on Android 17+.
+- Added body to notifications to ensure proper behavior on Xiaomi wearables.
+
+Fixed:
+
+- Support for monochrome system color palette and color contrast fix.
+- Multiplier support in full-screen charts.
+- Navigation sidebar partially visible in horizontal mode.
