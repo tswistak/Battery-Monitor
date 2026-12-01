@@ -42,13 +42,13 @@ type NotificationSnapshot = {
         key: string;
         packageName: string;
         isRemoved: boolean;
-        notification: { title: string | null };
+        notification: { title: string | null; text: string | null };
     }>;
 };
 
-const alarmTitle = 'Battery charge reached or rose above 83%';
+const risingAlarmMessage = 'Battery charge reached or rose above 83%';
 
-async function activeRisingAlarms(title = alarmTitle) {
+async function activeAlarmNotifications(message = risingAlarmMessage) {
     const notifications = await browser.execute('mobile: getNotifications') as NotificationSnapshot;
     expect(Array.isArray(notifications.statusBarNotifications)).toBe(true);
     const latestByKey = new Map<string, NotificationSnapshot['statusBarNotifications'][number]>();
@@ -59,7 +59,7 @@ async function activeRisingAlarms(title = alarmTitle) {
     }
     return [...latestByKey.values()].filter((notification) =>
         notification.packageName === appId && !notification.isRemoved &&
-        notification.notification.title === title,
+        notification.notification.text === message,
     );
 }
 
@@ -86,7 +86,7 @@ describe('Imported alarm threshold crossing', () => {
         await chooseImportFile('Import alarms', 'historical-1.7.3-alarms.json');
 
         await acknowledgeMessage('Alarms imported successfully.');
-        expect(await activeRisingAlarms()).toHaveLength(0);
+        expect(await activeAlarmNotifications()).toHaveLength(0);
 
         await setBattery({ level: 82, ac: 1, status: 2 });
         await browser.waitUntil(async () =>
@@ -94,16 +94,16 @@ describe('Imported alarm threshold crossing', () => {
             timeout: 20_000,
             timeoutMsg: 'The controlled 82% baseline was not persisted',
         });
-        expect(await activeRisingAlarms()).toHaveLength(0);
+        expect(await activeAlarmNotifications()).toHaveLength(0);
 
         await setBattery({ level: 84, ac: 1, status: 2 });
-        await browser.waitUntil(async () => (await activeRisingAlarms()).length > 0, {
+        await browser.waitUntil(async () => (await activeAlarmNotifications()).length > 0, {
             timeout: 20_000,
             timeoutMsg: 'The imported 83% alarm did not fire after the real 82% to 84% crossing',
         });
-        expect(await activeRisingAlarms()).toHaveLength(1);
+        expect(await activeAlarmNotifications()).toHaveLength(1);
         await browser.execute('mobile: openNotifications');
-        await (await requireText(alarmTitle)).click();
+        await (await requireText(risingAlarmMessage)).click();
         await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
             timeout: 20_000,
             timeoutMsg: 'Tapping the real alarm notification did not open Battery Monitor',
@@ -159,11 +159,11 @@ describe('Imported alarm threshold crossing', () => {
         await browser.waitUntil(async () => (await readLogRows()).some(row => row.charge === 18),
             { timeout: 20_000, timeoutMsg: 'The low-battery baseline was not observed' });
         await setBattery({ level: 16 });
-        const lowTitle = 'Battery charge reached or fell below 17%';
-        await browser.waitUntil(async () => (await activeRisingAlarms(lowTitle)).length === 1,
+        const lowAlarmMessage = 'Battery charge reached or fell below 17%';
+        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 1,
             { timeout: 20_000, timeoutMsg: 'The enabled 17% alarm did not fire after charge fell to 16%' });
         await setBattery({ level: 18 });
-        await browser.waitUntil(async () => (await activeRisingAlarms(lowTitle)).length === 0,
+        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 0,
             { timeout: 20_000, timeoutMsg: 'The running monitor did not dismiss the recovered low-battery notification' });
         expect((await shell('pidof', [`${appId}.BIS`])).trim()).toBe(monitorProcess);
         // The instrumentation snapshot closes the Activity, exercising saved state on the next opening.

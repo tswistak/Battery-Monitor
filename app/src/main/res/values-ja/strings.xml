@@ -269,6 +269,7 @@
         <item quantity="other">%1$d 件のアラームが有効</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">アラーム</string>
+    <string name="alarm_notification_title">バッテリーアラーム</string>
     <string name="alarm_type_fully_charged" formatted="false">フル充電されました</string>
     <string name="alarm_fully_charged" formatted="false">バッテリーがフル充電されました</string>
     <string name="alarms_targets_group">充電と放電の目標</string>

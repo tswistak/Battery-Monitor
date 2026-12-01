@@ -282,6 +282,7 @@
         <item quantity="other">%1$d alarmů zapnuto</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">Alarmy</string>
+    <string name="alarm_notification_title">Alarm baterie</string>
     <string name="alarm_type_fully_charged" formatted="false">Plně nabito</string>
     <string name="alarm_fully_charged" formatted="false">Baterie je plně nabitá</string>
     <string name="alarms_targets_group">Cíle nabíjení a vybíjení</string>

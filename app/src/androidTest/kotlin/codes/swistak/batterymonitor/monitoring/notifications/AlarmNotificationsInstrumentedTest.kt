@@ -15,6 +15,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.service.notification.StatusBarNotification
 import androidx.test.platform.app.InstrumentationRegistry
+import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmRule
@@ -26,6 +27,7 @@ import codes.swistak.batterymonitor.monitoring.MonitoringDesiredState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -43,6 +45,9 @@ class AlarmNotificationsInstrumentedTest {
     private val desiredBefore = MonitoringDesiredState.read(context)
     private val inheritedId = Int.MAX_VALUE - 1
     private val customId = Int.MAX_VALUE
+    private val sharedMessage = context.getString(R.string.alarm_charge_drops) + "20%"
+    private val customMessage = context.getString(R.string.alarm_charge_drops) + "15%"
+
     private val snapshot = AlarmSnapshot(
         rules = listOf(
             AlarmRule(inheritedId, true, type, "20"), AlarmRule(customId, true, type, "15")
@@ -96,6 +101,14 @@ class AlarmNotificationsInstrumentedTest {
         postBoth()
         val once = requireNotNull(active(shared))
         val first = requireNotNull(active(dedicated))
+        for ((posted, message) in listOf(once to sharedMessage, first to customMessage)) {
+            val extras = posted.notification.extras
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+            assertEquals(context.getString(R.string.alarm_notification_title), title)
+            assertEquals(message, text)
+            assertNotEquals(title, text)
+        }
         assertEquals(Notification.CATEGORY_ALARM, first.notification.category)
         assertTrue(once.notification.category != Notification.CATEGORY_ALARM)
         assertFalse(once.notification.flags and Notification.FLAG_INSISTENT != 0)
@@ -148,8 +161,8 @@ class AlarmNotificationsInstrumentedTest {
     }
 
     private fun postBoth() {
-        AlarmNotifications.post(context, snapshot, type, "Shared threshold", null, inheritedId, 20)
-        AlarmNotifications.post(context, snapshot, type, "Custom threshold", null, customId, 15)
+        AlarmNotifications.post(context, snapshot, type, sharedMessage, null, inheritedId, 20)
+        AlarmNotifications.post(context, snapshot, type, customMessage, null, customId, 15)
         await("Both configured channels should have active notifications") {
             active(shared) != null && active(dedicated) != null
         }

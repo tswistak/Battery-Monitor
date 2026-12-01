@@ -277,6 +277,7 @@
         <item quantity="other">%1$d alarmas activadas</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">Alarmas</string>
+    <string name="alarm_notification_title">Alarma de batería</string>
     <string name="alarm_type_fully_charged" formatted="false">Carga completada</string>
     <string name="alarm_fully_charged" formatted="false">La bateria esta completamente cargada</string>
     <string name="alarms_targets_group">Objetivos de carga y descarga</string>

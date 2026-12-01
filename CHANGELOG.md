@@ -8,6 +8,7 @@
 - Small UI improvements for alarm settings dialog.
 - Added battery power to notification's vital signs and Live Update (#202).
 - Enforce showing notification icon on Android 17+.
+- Added body to notifications to ensure proper behavior on Xiaomi wearables (#207).
 
 ### Fixed
 

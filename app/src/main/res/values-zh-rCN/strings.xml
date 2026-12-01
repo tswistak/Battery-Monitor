@@ -269,6 +269,7 @@
         <item quantity="other">已启用 %1$d 个警报</item>
     </plurals>
     <string name="channel_group_name_alarms" formatted="false">警报</string>
+    <string name="alarm_notification_title">电池警报</string>
     <string name="alarm_type_fully_charged" formatted="false">充满电</string>
     <string name="alarm_fully_charged" formatted="false">电池已充满！</string>
     <string name="alarms_targets_group">充电与放电目标</string>
