@@ -15,6 +15,7 @@ package codes.swistak.batterymonitor.monitoring
 import android.content.Context
 import android.os.BatteryManager
 import android.util.Log
+import codes.swistak.batterymonitor.common.getIntPropertyCompat
 
 internal class RemainingChargeReader(
     private val getIntProperty: (Int) -> Int,
@@ -26,7 +27,7 @@ internal class RemainingChargeReader(
 
     constructor(context: Context) : this(getIntProperty = { property ->
         context.applicationContext.getSystemService(BatteryManager::class.java)
-            ?.getIntProperty(property) ?: Int.MIN_VALUE
+            ?.getIntPropertyCompat(property) ?: Int.MIN_VALUE
     }, onReadFailure = { exception ->
         Log.w(LOG_TAG, "Unable to read the remaining battery charge", exception)
     })

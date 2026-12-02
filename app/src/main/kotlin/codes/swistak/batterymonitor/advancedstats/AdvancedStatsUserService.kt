@@ -21,6 +21,7 @@ import android.os.Process
 import android.os.RemoteException
 import androidx.annotation.Keep
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
+import codes.swistak.batterymonitor.privileged.collectBatteryManagerWithoutContext
 import kotlin.system.exitProcess
 
 class AdvancedStatsUserService : Binder {
@@ -61,7 +62,8 @@ class AdvancedStatsUserService : Binder {
     @Keep
     @Suppress("unused")
     constructor(context: Context?) {
-        this.context = context?.applicationContext
+        // Shizuku supplies a package context without an Application instance.
+        this.context = context
     }
 
     private val snapshot: Bundle
@@ -70,8 +72,10 @@ class AdvancedStatsUserService : Binder {
             AdvancedBatterySnapshot.ACCESS_SHIZUKU,
             Process.myUid(),
             context,
-            true
-        ).toBundle()
+            allowPrivilegedBatteryApi = true,
+            readBatteryManager = if (context == null) {
+                { collectBatteryManagerWithoutContext(it) }
+            } else null).toBundle()
 
     private fun destroy() {
         exitProcess(0)

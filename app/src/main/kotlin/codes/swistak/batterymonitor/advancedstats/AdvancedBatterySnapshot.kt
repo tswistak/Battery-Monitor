@@ -17,7 +17,10 @@ import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import kotlin.math.roundToInt
 
 internal data class DiagnosticCheck(
-    val time: BatteryMeasurementTime, val failed: Boolean = false, val retained: Boolean = false
+    val time: BatteryMeasurementTime,
+    val failed: Boolean = false,
+    val retained: Boolean = false,
+    val unsupported: Boolean = false
 )
 
 internal class AdvancedBatterySnapshot {
@@ -62,7 +65,10 @@ internal class AdvancedBatterySnapshot {
                     checks.getBundle(key)?.let { check ->
                         BatteryMeasurementTime.fromBundle(check)?.let { time ->
                             snapshot.checks[key] = DiagnosticCheck(
-                                time, check.getBoolean("failed"), check.getBoolean("retained")
+                                time,
+                                check.getBoolean("failed"),
+                                check.getBoolean("retained"),
+                                check.getBoolean("unsupported")
                             )
                         }
                     }
@@ -129,26 +135,27 @@ internal class AdvancedBatterySnapshot {
     val checks = linkedMapOf<String, DiagnosticCheck>()
 
     fun recordCheck(
-        source: String, fields: Collection<String>, time: BatteryMeasurementTime, failed: Boolean
+        source: String,
+        fields: Collection<String>,
+        time: BatteryMeasurementTime,
+        failed: Boolean,
+        unsupported: Boolean = false
     ) {
         if (Thread.currentThread().isInterrupted) return
-        val check = DiagnosticCheck(time, failed)
+        val check = DiagnosticCheck(time, failed, unsupported = unsupported)
         checks[source] = check
         fields.forEach { checks[it] = check }
     }
 
-    fun retainingWithChecksFrom(attempt: AdvancedBatterySnapshot): AdvancedBatterySnapshot =
-        fromBundle(toBundle()).apply {
-            checks.putAll(attempt.checks.mapValues { (_, check) -> check.copy(retained = true) })
-        }
-
     fun retainFailedReadingsFrom(previous: AdvancedBatterySnapshot?): AdvancedBatterySnapshot {
         if (previous == null) return this
         fun <T> keep(key: String, current: T?, old: T?, assign: (T) -> Unit) {
-            val check = checks[key] ?: return
+            val previousSource = previous.fieldSources[key]
+            val check =
+                (if (previousSource != null) checks[previousSource] else checks[key]) ?: return
             if (current != null || old == null || !check.failed) return
             assign(old)
-            previous.fieldSources[key]?.let { source ->
+            previousSource?.let { source ->
                 fieldSources[key] = source
                 previous.sourceReadTimes[source]?.let { sourceReadTimes[source] = it }
             }
@@ -206,6 +213,7 @@ internal class AdvancedBatterySnapshot {
                     checks[canonical] ?: checks[canonical.substringBefore(" / ")] ?: checks[source]
                     ?: return@forEach
                 if (key in labels || !check.failed) return@forEach
+                if (previous.checks[canonical]?.unsupported == true) return@forEach
                 labels.add(key)
                 values.add(value)
                 previous.sourceReadTimes[canonical]?.let { sourceReadTimes[canonical] = it }
@@ -278,9 +286,10 @@ internal class AdvancedBatterySnapshot {
         } ?: sensors.singleOrNull()
     }
 
-    fun hasStats(): Boolean {
-        return chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.isNotEmpty()
-    }
+    fun hasStats(): Boolean =
+        chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.any { label ->
+            checks["BatteryManager / $label"]?.unsupported != true
+        }
 
 
     fun toBundle(): Bundle {
@@ -294,6 +303,7 @@ internal class AdvancedBatterySnapshot {
                 putBundle(source, check.time.toBundle().apply {
                     putBoolean("failed", check.failed)
                     putBoolean("retained", check.retained)
+                    putBoolean("unsupported", check.unsupported)
                 })
             }
         })

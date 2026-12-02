@@ -118,6 +118,42 @@ class AdvancedBatteryStatsCollectorTest {
     }
 
     @Test
+    fun `monitoring queries only the BatteryManager properties it can use`() {
+        val readings = linkedMapOf(
+            BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER to 2651000,
+            BatteryManager.BATTERY_PROPERTY_CURRENT_NOW to -493000,
+            BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE to -500000,
+            BatteryManager.BATTERY_PROPERTY_CAPACITY to 73
+        )
+        val calls = mutableListOf<Int>()
+        var chargeTimeCalls = 0
+        val snapshot = AdvancedBatterySnapshot()
+        AdvancedBatteryStatsCollector.collectBatteryManagerReadings(
+            snapshot,
+            getIntProperty = { id ->
+                calls += id
+                readings.getValue(id)
+            },
+            getLongProperty = { id ->
+                calls += id
+                1L
+            },
+            getChargeTimeRemaining = {
+                chargeTimeCalls++
+                1L
+            },
+            collectChargingPolicy = true,
+            forMonitoring = true
+        )
+        assertEquals(readings.keys.toList(), calls)
+        assertEquals(0, chargeTimeCalls)
+        assertEquals(2651000L, snapshot.chargeCounterUah)
+        assertEquals(-493000L, snapshot.currentNowUa)
+        assertEquals(-500000L, snapshot.currentAverageUa)
+        assertEquals(73, snapshot.reportedCapacityPercent)
+    }
+
+    @Test
     fun `monitoring collection rejects unavailable commands and uses valid command or dumpsys charge with truthful provenance`() {
         var chargeCommand: String? = "-1"
         val executor = object : CommandExecutor {
@@ -318,6 +354,7 @@ class AdvancedBatteryStatsCollectorTest {
             BatteryManager.BATTERY_PROPERTY_CURRENT_NOW to -493000,
             BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE to -500000,
             BatteryManager.BATTERY_PROPERTY_CAPACITY to 73,
+            BatteryManager.BATTERY_PROPERTY_STATUS to BatteryManager.BATTERY_STATUS_DISCHARGING,
             10 to 88
         )
         val snapshot = AdvancedBatterySnapshot()
@@ -335,6 +372,7 @@ class AdvancedBatteryStatsCollectorTest {
                 BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
                 BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER,
                 BatteryManager.BATTERY_PROPERTY_CAPACITY,
+                BatteryManager.BATTERY_PROPERTY_STATUS,
                 10
             ), calls
         )
@@ -353,6 +391,7 @@ class AdvancedBatteryStatsCollectorTest {
                 "BATTERY_PROPERTY_CURRENT_AVERAGE" to "-500000",
                 "BATTERY_PROPERTY_ENERGY_COUNTER" to "123456789",
                 "BATTERY_PROPERTY_CAPACITY" to "73",
+                "BATTERY_PROPERTY_STATUS" to BatteryManager.BATTERY_STATUS_DISCHARGING.toString(),
                 "BATTERY_PROPERTY_STATE_OF_HEALTH" to "88"
             ), snapshot.metadataLabels.zip(snapshot.metadataValues).toMap()
         )
@@ -408,6 +447,7 @@ class AdvancedBatteryStatsCollectorTest {
                 Int.MIN_VALUE.toString(),
                 Long.MIN_VALUE.toString(),
                 Int.MIN_VALUE.toString(),
+                Int.MIN_VALUE.toString(),
                 Int.MIN_VALUE.toString()
             ), unsupported.metadataValues
         )
@@ -435,6 +475,7 @@ class AdvancedBatteryStatsCollectorTest {
                 BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE,
                 BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER,
                 BatteryManager.BATTERY_PROPERTY_CAPACITY,
+                BatteryManager.BATTERY_PROPERTY_STATUS,
                 10,
                 9
             ), calls

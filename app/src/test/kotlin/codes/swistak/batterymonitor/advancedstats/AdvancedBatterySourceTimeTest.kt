@@ -142,7 +142,7 @@ class AdvancedBatterySourceTimeTest {
                 when (property) {
                     BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER -> 2000000
                     BatteryManager.BATTERY_PROPERTY_CURRENT_NOW -> -300000
-                    BatteryManager.BATTERY_PROPERTY_CAPACITY -> error("Unavailable property")
+                    BatteryManager.BATTERY_PROPERTY_CAPACITY -> throw SecurityException("Battery property access denied")
                     else -> Int.MIN_VALUE
                 }
             },
@@ -180,6 +180,10 @@ class AdvancedBatterySourceTimeTest {
             starts[BatteryManager.BATTERY_PROPERTY_CAPACITY], snapshot.checks["capacity"]?.time
         )
         assertEquals(true, snapshot.checks["capacity"]?.failed)
+        assertEquals(true, snapshot.checks["current_average"]?.unsupported)
+        assertEquals(false, snapshot.checks["capacity"]?.unsupported)
+        assertEquals(false, snapshot.checks["current_now"]?.unsupported)
+        assertEquals(true, snapshot.checks["charge_time_remaining"]?.unsupported)
         assertNull(snapshot.checks["charging_policy"])
     }
 
