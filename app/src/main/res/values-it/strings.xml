@@ -243,10 +243,10 @@
     <string name="pref_live_update_display_help" formatted="false">Scegli quando mostrare nella barra di stato il chip di Aggiornamento live di Android 16+.</string>
     <string name="pref_live_update_display_charging" formatted="false">Solo durante la ricarica</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Mantieni la notifica principale con l Aggiornamento live</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Mostrare la notifica principale completa mentre è attivo «Aggiornamento live»?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Mostrare la notifica principale completa mentre l Aggiornamento live e attivo?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Se abilitato, la normale notifica principale resta visibile insieme al chip nella barra di stato.</string>
     <string name="pref_expanded_live_update" formatted="false">Espandi i dettagli dell’Aggiornamento live</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Mostrare i dettagli con etichette nella notifica «Aggiornamento live»?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Mostrare i dettagli con etichette nella notifica dell’Aggiornamento live?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Le notifiche dell’Aggiornamento live vengono sempre mostrate espanse. Se attivata, questa opzione mostra nell’Aggiornamento live il «Tempo rimanente», il «Tempo dal cambio stato» e ogni valore dei «Segni vitali» su una riga separata con la propria etichetta.</string>
     <string name="pref_chip_content" formatted="false">Contenuto chip</string>
     <string name="pref_chip_content_summary" formatted="false">Quali valori devono essere mostrati nel chip e in quale ordine?</string>
@@ -319,7 +319,7 @@
     <string name="menu_delete_alarm" formatted="false">Elimina allarme</string>
     <string name="alarms_delete_threshold_confirmation">Eliminare %1$s — %2$s? Saranno rimosse tutte le copie di questa soglia.</string>
     <string name="alarms_notifications_disabled">Le notifiche sono disattivate. Attivale nelle impostazioni di Android per ricevere le notifiche degli allarmi.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Hai disabilitato il gruppo notifiche degli allarmi per questa app. Attivalo nelle impostazioni di Android per ricevere le notifiche degli allarmi</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Hai disabilitato il gruppo notifiche degli allarmi per questa app. Attivalo nelle impostazioni di Android per ricevere le notifiche degli allarmi.</string>
     <string name="alarms_open_notification_settings">Apri le impostazioni delle notifiche di Android</string>
     <string name="alarm_chan_disabled" formatted="false">Le notifiche del canale condiviso di questo tipo di allarme sono disattivate.</string>
     <string name="alarms_android_channel_settings">Impostazioni delle notifiche di Android</string>

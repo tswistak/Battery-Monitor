@@ -246,10 +246,10 @@
     <string name="pref_live_update_display_help" formatted="false">Pasirinkite, kada Android 16+ Tiesioginio atnaujinimo žetonas turi būti rodomas būsenos juostoje.</string>
     <string name="pref_live_update_display_charging" formatted="false">Tik kraunant</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Palikti pagrindinį pranešimą su Tiesioginiu atnaujinimu</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Ar rodyti pilną pagrindinį pranešimą, kai „Tiesioginis atnaujinimas“ aktyvus?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Ar rodyti pilną pagrindinį pranešimą, kai Tiesioginis atnaujinimas aktyvus?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Jei įjungta, įprastas pagrindinis pranešimas liks matomas kartu su būsenos juostos žetonu.</string>
     <string name="pref_expanded_live_update" formatted="false">Išskleisti Tiesioginio atnaujinimo informaciją</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Rodyti informaciją su žymomis „Tiesioginis atnaujinimas“ pranešime?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Rodyti informaciją su žymomis Tiesioginio atnaujinimo pranešime?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Tiesioginio atnaujinimo pranešimai visada rodomi išskleisti. Įjungus šią parinktį, Tiesioginis atnaujinimas rodo „Likęs laikas“, „Laikas nuo būsenos pasikeitimo“ ir kiekvieną „Gyvybiniai požymiai“ reikšmę atskiroje eilutėje su žyma.</string>
     <string name="pref_chip_content" formatted="false">Lusto turinys</string>
     <string name="pref_chip_content_summary" formatted="false">Kokios reikšmės ir kokia tvarka turi būti rodomos luste?</string>
@@ -323,7 +323,7 @@
     <string name="menu_delete_alarm" formatted="false">Ištrinti Aliarmą</string>
     <string name="alarms_delete_threshold_confirmation">Ištrinti %1$s — %2$s? Visos šios ribos kopijos bus pašalintos.</string>
     <string name="alarms_notifications_disabled">Pranešimai išjungti. Įjunkite juos „Android“ nustatymuose, kad gautumėte aliarmo pranešimus.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Išjungėte šios programos aliarmo pranešimų grupę.  Įjunkite ją „Android“ nustatymuose, kad gautumėte aliarmo pranešimus</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Išjungėte šios programos aliarmo pranešimų grupę.  Įjunkite ją „Android“ nustatymuose, kad gautumėte aliarmo pranešimus.</string>
     <string name="alarms_open_notification_settings">Atidaryti „Android“ pranešimų nustatymus</string>
     <string name="alarm_chan_disabled" formatted="false">Šio tipo aliarmo bendro kanalo pranešimai išjungti.</string>
     <string name="alarms_android_channel_settings">„Android“ pranešimų nustatymai</string>

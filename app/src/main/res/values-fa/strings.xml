@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">انتخاب کنید تراشهٔ به‌روزرسانی زندهٔ Android 16+ چه زمانی در نوار وضعیت نمایش داده شود.</string>
     <string name="pref_live_update_display_charging" formatted="false">فقط هنگام شارژ</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">نگه داشتن اعلان اصلی همراه با به‌روزرسانی زنده</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">وقتی «به‌روزرسانی زنده» فعال است، اعلان اصلی کامل نمایش داده شود؟</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">وقتی به‌روزرسانی زنده فعال است، اعلان اصلی کامل نمایش داده شود؟</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">اگر فعال باشد، اعلان اصلی معمولی علاوه بر تراشهٔ نوار وضعیت قابل مشاهده می‌ماند.</string>
     <string name="pref_expanded_live_update" formatted="false">گسترش جزئیات به‌روزرسانی زنده</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">جزئیات همراه با برچسب در اعلان «به‌روزرسانی زنده» نمایش داده شود؟</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">جزئیات همراه با برچسب در اعلان به‌روزرسانی زنده نمایش داده شود؟</string>
     <string name="pref_expanded_live_update_help" formatted="false">اعلان‌های به‌روزرسانی زنده همیشه به‌صورت بازشده نمایش داده می‌شوند. با فعال کردن این گزینه، به‌روزرسانی زنده «زمان باقی مانده»، «زمان از تغییر وضعیت» و هر مقدار از «علائم حیاتی» را در خطی جداگانه همراه با برچسب نشان می‌دهد.</string>
     <string name="pref_chip_content" formatted="false">محتوای تراشه</string>
     <string name="pref_chip_content_summary" formatted="false">کدام مقادیر و با چه ترتیبی در تراشه نشان داده شوند؟</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">حذف آلارم</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s حذف شود؟ همه نسخه‌های این آستانه حذف می‌شوند.</string>
     <string name="alarms_notifications_disabled">اعلان‌ها غیرفعال هستند. برای دریافت اعلان‌های آلارم، آن‌ها را در تنظیمات اندروید فعال کنید.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">شما گروه اعلان آلارم را برای این برنامه غیرفعال کرده اید.  برای دریافت اعلان‌های آلارم، آن را در تنظیمات اندروید فعال کنید</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">شما گروه اعلان آلارم را برای این برنامه غیرفعال کرده اید.  برای دریافت اعلان‌های آلارم، آن را در تنظیمات اندروید فعال کنید.</string>
     <string name="alarms_open_notification_settings">باز کردن تنظیمات اعلان‌های اندروید</string>
     <string name="alarm_chan_disabled" formatted="false">اعلان‌ها در کانال مشترک این نوع آلارم خاموش‌اند.</string>
     <string name="alarms_android_channel_settings">تنظیمات اعلان‌های Android</string>

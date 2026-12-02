@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">Kies wanneer de Live-updatechip van Android 16+ in de statusbalk moet worden getoond.</string>
     <string name="pref_live_update_display_charging" formatted="false">Alleen tijdens opladen</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Hoofdmelding behouden bij Live-update</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Volledige hoofdmelding tonen terwijl “Live-update” actief is?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Volledige hoofdmelding tonen terwijl Live-update actief is?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Als dit is ingeschakeld, blijft de normale hoofdmelding zichtbaar naast de statusbalkchip.</string>
     <string name="pref_expanded_live_update" formatted="false">Details van Live-update uitvouwen</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Details met labels tonen in de melding van de “Live-update”?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Details met labels tonen in de melding van de Live-update?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Meldingen van Live-updates worden altijd uitgevouwen weergegeven. Als dit is ingeschakeld, toont de Live-update “Tijd resterend”, “Tijd sinds wijziging in status” en elke waarde van “Gezondheid” op een eigen regel met een label.</string>
     <string name="pref_chip_content" formatted="false">Chipinhoud</string>
     <string name="pref_chip_content_summary" formatted="false">Welke waarden moeten in de chip worden getoond en in welke volgorde?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">Alarm verwijderen</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s verwijderen? Alle kopieën van deze drempel worden verwijderd.</string>
     <string name="alarms_notifications_disabled">Meldingen zijn uitgeschakeld. Schakel ze in bij de Android-instellingen om alarmmeldingen te ontvangen.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Je hebt de meldingsgroep voor alarmen van deze app uitgeschakeld. Schakel die in bij de Android-instellingen om alarmmeldingen te ontvangen</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Je hebt de meldingsgroep voor alarmen van deze app uitgeschakeld. Schakel die in bij de Android-instellingen om alarmmeldingen te ontvangen.</string>
     <string name="alarms_open_notification_settings">Android-meldingsinstellingen openen</string>
     <string name="alarm_chan_disabled" formatted="false">Meldingen voor het gedeelde kanaal van dit alarmtype staan uit.</string>
     <string name="alarms_android_channel_settings">Android-meldingsinstellingen</string>

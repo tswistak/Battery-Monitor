@@ -252,10 +252,10 @@
     <string name="pref_live_update_display_help" formatted="false">اختر متى يجب عرض شريحة التحديث المباشر في Android 16+ في شريط الحالة.</string>
     <string name="pref_live_update_display_charging" formatted="false">فقط أثناء الشحن</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">الاحتفاظ بالإشعار الرئيسي مع التحديث المباشر</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">إظهار الإشعار الرئيسي الكامل أثناء تفعيل «التحديث المباشر»؟</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">إظهار الإشعار الرئيسي الكامل أثناء تفعيل التحديث المباشر؟</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">إذا كان مفعلاً، سيظل الإشعار الرئيسي العادي مرئيًا بالإضافة إلى شريحة شريط الحالة.</string>
     <string name="pref_expanded_live_update" formatted="false">توسيع تفاصيل التحديث المباشر</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">عرض التفاصيل مع تسميات في إشعار «التحديث المباشر»؟</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">عرض التفاصيل مع تسميات في إشعار التحديث المباشر؟</string>
     <string name="pref_expanded_live_update_help" formatted="false">تُعرض إشعارات التحديث المباشر دائمًا في وضع موسّع. عند تفعيل هذا الخيار، يعرض التحديث المباشر «الوقت المتبقي» و«منذ وقت تغيير الحالة» وكل قيمة من «علامات حيوية» في سطر منفصل مع تسمية.</string>
     <string name="pref_chip_content" formatted="false">محتوى الشريحة</string>
     <string name="pref_chip_content_summary" formatted="false">ما القيم التي يجب عرضها في الشريحة، وبأي ترتيب؟</string>
@@ -331,7 +331,7 @@
     <string name="menu_delete_alarm" formatted="false">حذف المنبه</string>
     <string name="alarms_delete_threshold_confirmation">هل تريد حذف %1$s — %2$s؟ ستُزال كل نسخ هذه العتبة.</string>
     <string name="alarms_notifications_disabled">الإشعارات معطّلة. فعّلها في إعدادات Android لتلقي إشعارات المنبهات.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">لقد عطلت مجموعة إشعارات المنبهات لهذا التطبيق. فعّلها في إعدادات Android لتلقي إشعارات المنبهات</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">لقد عطلت مجموعة إشعارات المنبهات لهذا التطبيق. فعّلها في إعدادات Android لتلقي إشعارات المنبهات.</string>
     <string name="alarms_open_notification_settings">فتح إعدادات إشعارات Android</string>
     <string name="alarm_chan_disabled" formatted="false">الإشعارات معطلة في القناة المشتركة لهذا النوع من المنبهات.</string>
     <string name="alarms_android_channel_settings">إعدادات إشعارات Android</string>

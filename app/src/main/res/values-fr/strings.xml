@@ -243,10 +243,10 @@
     <string name="pref_live_update_display_help" formatted="false">Choisissez quand la puce de Mise a jour en direct d Android 16+ doit s afficher dans la barre d etat.</string>
     <string name="pref_live_update_display_charging" formatted="false">Uniquement pendant la charge</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Conserver la notification principale avec la Mise a jour en direct</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Afficher la notification principale complete lorsque la «\u00A0Mise à jour en direct\u00A0» est active ?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Afficher la notification principale complete lorsque la Mise a jour en direct est active ?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Si active, la notification principale classique reste visible en plus de la puce de la barre d etat.</string>
     <string name="pref_expanded_live_update" formatted="false">Développer les détails de la Mise à jour en direct</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Afficher les détails avec leurs libellés dans la notification de «\u00A0Mise à jour en direct\u00A0» ?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Afficher les détails avec leurs libellés dans la notification de Mise à jour en direct ?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Les notifications de Mise à jour en direct sont toujours affichées développées. Si cette option est activée, la Mise à jour en direct affiche le «\u00A0Temps restant\u00A0», le «\u00A0Temps depuis changement d’état\u00A0» et chaque valeur des «\u00A0Signes vitaux\u00A0» sur une ligne distincte avec son libellé.</string>
     <string name="pref_chip_content" formatted="false">Contenu de la puce</string>
     <string name="pref_chip_content_summary" formatted="false">Quelles valeurs doivent être affichées dans la puce et dans quel ordre\u00A0?</string>
@@ -319,7 +319,7 @@
     <string name="menu_delete_alarm" formatted="false">Supprimer l\'alarme</string>
     <string name="alarms_delete_threshold_confirmation">Supprimer %1$s — %2$s ? Toutes les copies de ce seuil seront supprimées.</string>
     <string name="alarms_notifications_disabled">Les notifications sont désactivées. Activez-les dans les paramètres Android pour recevoir les notifications d’alarme.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Le groupe de notifications des alarmes est désactivé. Activez-le dans les paramètres Android pour recevoir les notifications d’alarme</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Le groupe de notifications des alarmes est désactivé. Activez-le dans les paramètres Android pour recevoir les notifications d’alarme.</string>
     <string name="alarms_open_notification_settings">Ouvrir les paramètres de notification Android</string>
     <string name="alarm_chan_disabled" formatted="false">Les notifications sont désactivées pour le canal commun à ce type d’alarme.</string>
     <string name="alarms_android_channel_settings">Paramètres de notification Android</string>

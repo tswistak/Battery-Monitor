@@ -246,10 +246,10 @@
     <string name="pref_live_update_display_help" formatted="false">Выберите, когда в строке состояния должен показываться чип Live Update в Android 16+.</string>
     <string name="pref_live_update_display_charging" formatted="false">Только во время зарядки</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Сохранять основное уведомление при Live Update</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Показывать полное основное уведомление, пока «Live Update» активен?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Показывать полное основное уведомление, пока Live Update активен?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Если включено, обычное основное уведомление остается видимым вместе с чипом в строке состояния.</string>
     <string name="pref_expanded_live_update" formatted="false">Разворачивать подробности Live Update</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Показывать подробности с подписями в уведомлении «Live Update»?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Показывать подробности с подписями в уведомлении Live Update?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Уведомления Live Update всегда отображаются развёрнутыми. Если эта настройка включена, Live Update показывает «Оставшееся время», «Время, прошедшее с момента изменения состояния» и каждое значение из группы «Критически важные параметры» на отдельной строке с подписью.</string>
     <string name="pref_chip_content" formatted="false">Содержимое чипа</string>
     <string name="pref_chip_content_summary" formatted="false">Какие значения и в каком порядке должны отображаться в чипе?</string>
@@ -323,7 +323,7 @@
     <string name="menu_delete_alarm" formatted="false">Удалить сигнал</string>
     <string name="alarms_delete_threshold_confirmation">Удалить %1$s — %2$s? Все копии этого порога будут удалены.</string>
     <string name="alarms_notifications_disabled">Уведомления отключены. Включите их в настройках Android, чтобы получать уведомления о сигналах.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Вы отключили группу уведомлений сигналов для этого приложения. Включите её в настройках Android, чтобы получать уведомления о сигналах</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Вы отключили группу уведомлений сигналов для этого приложения. Включите её в настройках Android, чтобы получать уведомления о сигналах.</string>
     <string name="alarms_open_notification_settings">Открыть настройки уведомлений Android</string>
     <string name="alarm_chan_disabled" formatted="false">Уведомления для общего канала этого типа сигналов отключены.</string>
     <string name="alarms_android_channel_settings">Настройки уведомлений Android</string>

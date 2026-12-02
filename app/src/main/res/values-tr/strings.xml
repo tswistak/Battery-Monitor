@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">Android 16+ Canli Guncelleme rozetinin durum cubugunda ne zaman gosterilecegini secin.</string>
     <string name="pref_live_update_display_charging" formatted="false">Yalnizca sarj sirasinda</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Canli Guncelleme ile ana bildirimi koru</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">“Canlı Güncelleme” etkinken tam ana bildirim de gosterilsin mi?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Canli Guncelleme etkinken tam ana bildirim de gosterilsin mi?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Etkinse, normal ana bildirim durum cubugu rozetine ek olarak gorunur kalir.</string>
     <string name="pref_expanded_live_update" formatted="false">Canlı Güncelleme ayrıntılarını genişlet</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">“Canlı Güncelleme” bildiriminde etiketli ayrıntılar gösterilsin mi?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Canlı Güncelleme bildiriminde etiketli ayrıntılar gösterilsin mi?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Canlı Güncelleme bildirimleri her zaman genişletilmiş olarak gösterilir. Etkinleştirildiğinde, Canlı Güncelleme “Kalan Süre”yi, “Durum değişiminden beri geçen süre”yi ve “Hayati göstergeler”in her bir değerini kendi etiketli satırında gösterir.</string>
     <string name="pref_chip_content" formatted="false">Çip İçeriği</string>
     <string name="pref_chip_content_summary" formatted="false">Çipte hangi değerler ve hangi sırayla gösterilsin?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">Alarm Sil</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s silinsin mi? Bu eşiğin tüm kopyaları kaldırılacak.</string>
     <string name="alarms_notifications_disabled">Bildirimler kapalı. Alarm bildirimlerini almak için Android ayarlarından bildirimleri açın.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Bu uygulama için alarm bildirim grubunu kapattınız. Alarm bildirimlerini almak için bu grubu Android ayarlarından açın</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Bu uygulama için alarm bildirim grubunu kapattınız. Alarm bildirimlerini almak için bu grubu Android ayarlarından açın.</string>
     <string name="alarms_open_notification_settings">Android bildirim ayarlarını aç</string>
     <string name="alarm_chan_disabled" formatted="false">Bu alarm türünün ortak kanalı için bildirimler kapalı.</string>
     <string name="alarms_android_channel_settings">Android bildirim ayarları</string>

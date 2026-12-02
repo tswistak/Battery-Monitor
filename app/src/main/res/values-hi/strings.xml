@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">चुनें कि Android 16+ का लाइव अपडेट चिप स्टेटस बार में कब दिखे।</string>
     <string name="pref_live_update_display_charging" formatted="false">सिर्फ चार्जिंग के दौरान</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">लाइव अपडेट के साथ मुख्य सूचना बनाए रखें</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">क्या “लाइव अपडेट” सक्रिय होने पर पूरी मुख्य सूचना भी दिखाई जाए?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">क्या लाइव अपडेट सक्रिय होने पर पूरी मुख्य सूचना भी दिखाई जाए?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">यदि यह चालू है, तो स्टेटस बार चिप के साथ सामान्य मुख्य सूचना भी दिखाई देगी।</string>
     <string name="pref_expanded_live_update" formatted="false">लाइव अपडेट के विवरण को विस्तृत करें</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">“लाइव अपडेट” सूचना में लेबल सहित विवरण दिखाएँ?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">लाइव अपडेट सूचना में लेबल सहित विवरण दिखाएँ?</string>
     <string name="pref_expanded_live_update_help" formatted="false">लाइव अपडेट सूचनाएँ हमेशा विस्तृत रूप में दिखाई जाती हैं। यह विकल्प सक्षम होने पर, लाइव अपडेट “शेष समय”, “स्थिति परिवर्तन के बाद से समय” और “जीवन के संकेत” का प्रत्येक मान अपने लेबल के साथ अलग पंक्ति में दिखाता है।</string>
     <string name="pref_chip_content" formatted="false">चिप सामग्री</string>
     <string name="pref_chip_content_summary" formatted="false">चिप में कौन से मान और किस क्रम में दिखाए जाएँ?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">अलार्म हटाएँ</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s हटाएँ? इस सीमा की सभी प्रतियाँ हट जाएँगी।</string>
     <string name="alarms_notifications_disabled">सूचनाएँ बंद हैं। अलार्म की सूचनाएँ पाने के लिए उन्हें Android की सेटिंग में चालू करें।</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">आपने इस ऐप के लिए अलार्म अधिसूचना समूह को अक्षम कर दिया है।  अलार्म की सूचनाएँ पाने के लिए इसे Android की सेटिंग में चालू करें</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">आपने इस ऐप के लिए अलार्म अधिसूचना समूह को अक्षम कर दिया है।  अलार्म की सूचनाएँ पाने के लिए इसे Android की सेटिंग में चालू करें।</string>
     <string name="alarms_open_notification_settings">Android की सूचना सेटिंग खोलें</string>
     <string name="alarm_chan_disabled" formatted="false">इस प्रकार के अलार्म के साझा चैनल की सूचनाएं बंद हैं।</string>
     <string name="alarms_android_channel_settings">Android की सूचना सेटिंग</string>

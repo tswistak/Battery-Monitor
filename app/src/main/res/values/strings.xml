@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">Choose when the Live Update chip should be shown in the status bar.</string>
     <string name="pref_live_update_display_charging" formatted="false">Only during charging</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Keep main notification</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Show the main notification while “Live Update” is active?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Show the main notification while Live Update is active?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">If enabled, the main notification remains visible in addition to the status bar chip.</string>
     <string name="pref_expanded_live_update" formatted="false">Expand Live Update details</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Show labeled details in the “Live Update” notification?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Show labeled details in the Live Update notification?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Live Update notifications are always shown expanded. If enabled, the Live Update shows “Time remaining”, “Time since status change”, and each “Vital signs” value on its own labeled line.</string>
     <string name="pref_chip_content" formatted="false">Chip content</string>
     <string name="pref_chip_content_summary" formatted="false">Which values should be shown in the chip, and in what order?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">Delete alarm</string>
     <string name="alarms_delete_threshold_confirmation">Delete %1$s — %2$s? All copies of this threshold will be removed.</string>
     <string name="alarms_notifications_disabled">Notifications are disabled. Enable them in Android settings to receive alarm notifications.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">You have disabled the alarm notification group for this app. Enable it in Android settings to receive alarm notifications</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">You have disabled the alarm notification group for this app. Enable it in Android settings to receive alarm notifications.</string>
     <string name="alarms_open_notification_settings">Open Android notification settings</string>
     <string name="alarm_chan_disabled" formatted="false">Notifications are off for this alarm type’s shared channel.</string>
     <string name="alarms_android_channel_settings">Android notification settings</string>

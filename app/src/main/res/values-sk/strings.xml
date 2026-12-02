@@ -246,10 +246,10 @@
     <string name="pref_live_update_display_help" formatted="false">Vyberte, kedy sa ma v stavovom riadku zobrazovat cip Live Update v Androide 16+.</string>
     <string name="pref_live_update_display_charging" formatted="false">Iba pocas nabijania</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Ponechat hlavne upozornenie pri Live Update</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Zobrazovat cele hlavne upozornenie, ked je „Live Update“ aktivny?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Zobrazovat cele hlavne upozornenie, ked je Live Update aktivny?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Ak je zapnute, bezne hlavne upozornenie zostane viditelne spolu s cipom v stavovom riadku.</string>
     <string name="pref_expanded_live_update" formatted="false">Rozbaliť podrobnosti Live Update</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Zobrazovať podrobnosti s popismi v oznámení „Live Update“?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Zobrazovať podrobnosti s popismi v oznámení Live Update?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Oznámenia Live Update sa vždy zobrazujú rozbalené. Ak je táto možnosť zapnutá, Live Update zobrazuje „Zostávajúci čas“, „Čas od zmeny stavu“ a každú hodnotu zo skupiny „Vitálne znaky“ na samostatnom riadku s popisom.</string>
     <string name="pref_chip_content" formatted="false">Obsah čipu</string>
     <string name="pref_chip_content_summary" formatted="false">Ktoré hodnoty sa majú zobrazovať v čipe a v akom poradí?</string>
@@ -323,7 +323,7 @@
     <string name="menu_delete_alarm" formatted="false">Vymazať alarm</string>
     <string name="alarms_delete_threshold_confirmation">Odstrániť %1$s — %2$s? Budú odstránené všetky kópie tohto prahu.</string>
     <string name="alarms_notifications_disabled">Upozornenia sú vypnuté. Povoľte ich v nastaveniach Androidu, aby ste dostávali upozornenia na alarmy.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Deaktivovali ste skupinu upozornení na alarm pre túto aplikáciu.  Povoľte ju v nastaveniach Androidu, aby ste dostávali upozornenia na alarmy</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Deaktivovali ste skupinu upozornení na alarm pre túto aplikáciu.  Povoľte ju v nastaveniach Androidu, aby ste dostávali upozornenia na alarmy.</string>
     <string name="alarms_open_notification_settings">Otvoriť nastavenia upozornení Androidu</string>
     <string name="alarm_chan_disabled" formatted="false">Upozornenia pre zdieľaný kanál tohto typu alarmu sú vypnuté.</string>
     <string name="alarms_android_channel_settings">Nastavenia upozornení Androidu</string>
