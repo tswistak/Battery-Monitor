@@ -596,6 +596,9 @@
     <string name="pref_use_root_summary">要求超級使用者權限以讀取額外的電池資料。</string>
     <string name="pref_root_request_failed">Battery Monitor 無法取得 root 權限。</string>
     <string name="pref_use_privileged_access_help" formatted="false">選擇 Battery Monitor 可使用哪些存取方式，在「診斷」、「目前狀態」和「歷史記錄」中提供額外讀數。各選項可分別開啟或關閉。</string>
+    <string name="adb_help_commands_below">ADB 指令如下方所示。</string>
+    <string name="pref_use_shizuku_help">安裝 Shizuku，並依照應用程式內的說明啟動服務。接著開啟這個開關，並在提示時授權這個應用程式存取。</string>
+    <string name="pref_use_root_help">在已取得 root 權限的裝置上開啟這個開關，然後在 Magisk 或其他 root 管理工具中核准這個應用程式的超級使用者權限要求。</string>
     <string name="adb_help_battery_stats">BATTERY_STATS 可讓應用程式讀取製造日期和首次使用日期，在部分 Android 版本上還能讀取電池健康度。這些數值必須由裝置提供。</string>
     <string name="adb_help_dump">DUMP 可讓 Battery Monitor 讀取 Android 服務報告。視裝置而定，報告可能顯示電池溫度、是否因溫度過高而限制效能、充電上限、電源來源及低電量狀態。</string>
     <string name="adb_help_grant">在裝置上啟用 USB 偵錯，將其連接到已安裝 Android SDK Platform Tools 的電腦，然後在裝置上允許連線。針對您要授予的每項權限，執行對應的指令。</string>

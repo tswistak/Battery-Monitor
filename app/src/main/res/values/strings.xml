@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">Request superuser access to read additional battery data.</string>
     <string name="pref_root_request_failed">Battery Monitor could not obtain root access.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Choose which access methods Battery Monitor may use for additional readings in Diagnostics, Current state and history. Each switch works independently.</string>
+    <string name="adb_help_commands_below">See the ADB commands below.</string>
+    <string name="pref_use_shizuku_help">Install Shizuku and follow its in-app instructions to start the service. Then turn on this switch and grant Battery Monitor access when prompted.</string>
+    <string name="pref_use_root_help">On a rooted device, turn on this switch and approve Battery Monitor’s superuser request in Magisk or your root manager.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS can unlock the manufacture date, first-use date and, on some Android versions, battery state of health. The device must report these values.</string>
     <string name="adb_help_dump">DUMP lets Battery Monitor read Android service reports. Depending on the device, they can show battery temperature, thermal throttling status, charging limits, power source and low-battery status.</string>
     <string name="adb_help_grant">On a computer with Android SDK Platform Tools, connect your device with USB debugging enabled and approve the connection. Run one command for each permission you want to grant.</string>

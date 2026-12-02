@@ -348,19 +348,19 @@ internal fun helpSections(
                         subheading = true,
                         controlKey = SettingsContract.KEY_USE_ADB_PERMISSIONS
                     ),
-                    HelpParagraph(R.string.pref_use_adb_permissions_summary),
+                    HelpParagraph(R.string.adb_help_commands_below),
                     HelpParagraph(
                         R.string.pref_use_shizuku,
                         subheading = true,
                         controlKey = SettingsContract.KEY_USE_SHIZUKU
                     ),
-                    HelpParagraph(R.string.pref_use_shizuku_summary),
+                    HelpParagraph(R.string.pref_use_shizuku_help),
                     HelpParagraph(
                         R.string.pref_use_root,
                         subheading = true,
                         controlKey = SettingsContract.KEY_USE_ROOT
                     ),
-                    HelpParagraph(R.string.pref_use_root_summary),
+                    HelpParagraph(R.string.pref_use_root_help),
                 )
             ),
             adbPermissionsHelp,

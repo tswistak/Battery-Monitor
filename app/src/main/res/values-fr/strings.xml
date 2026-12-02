@@ -604,6 +604,9 @@
     <string name="pref_use_root_summary">Demander les droits de superutilisateur pour lire des données supplémentaires sur la batterie.</string>
     <string name="pref_root_request_failed">Battery Monitor n’a pas pu obtenir l’accès root.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Choisissez les modes d’accès que Battery Monitor peut utiliser pour obtenir des mesures supplémentaires dans « Diagnostic », « Infos actuelles » et « Historique ». Chaque option est indépendante.</string>
+    <string name="adb_help_commands_below">Les commandes ADB figurent ci-dessous.</string>
+    <string name="pref_use_shizuku_help">Installez Shizuku et suivez les instructions de l’application pour démarrer le service. Activez ensuite cette option et autorisez l’accès à cette application lorsque Shizuku vous le demande.</string>
+    <string name="pref_use_root_help">Sur un appareil rooté, activez cette option, puis approuvez la demande d’accès superutilisateur de cette application dans Magisk ou votre gestionnaire root.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS peut donner accès à la date de fabrication, à la date de première utilisation et, sur certaines versions d’Android, à l’état de santé de la batterie. L’appareil doit fournir ces données.</string>
     <string name="adb_help_dump">DUMP permet à Battery Monitor de lire les rapports des services d’Android. Selon l’appareil, ils peuvent indiquer la température de la batterie, l’état du bridage thermique, les limites de charge, la source d’alimentation et si le niveau de la batterie est faible.</string>
     <string name="adb_help_grant">Activez le débogage USB sur l’appareil, connectez-le à un ordinateur équipé des Android SDK Platform Tools et autorisez la connexion. Exécutez la commande correspondant à chaque autorisation que vous souhaitez accorder.</string>

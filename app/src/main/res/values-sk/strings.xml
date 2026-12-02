@@ -608,6 +608,9 @@
     <string name="pref_use_root_summary">Vyžiadať oprávnenia superpoužívateľa na čítanie ďalších údajov o batérii.</string>
     <string name="pref_root_request_failed">Aplikácii Battery Monitor sa nepodarilo získať prístup root.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Vyberte, ktoré spôsoby prístupu môže Battery Monitor použiť na získanie ďalších meraní pre diagnostiku, aktuálny stav a históriu. Každý prepínač funguje samostatne.</string>
+    <string name="adb_help_commands_below">Príkazy ADB nájdete nižšie.</string>
+    <string name="pref_use_shizuku_help">Nainštalujte Shizuku a podľa pokynov v aplikácii spustite službu. Potom zapnite tento prepínač a po zobrazení výzvy povoľte tejto aplikácii prístup.</string>
+    <string name="pref_use_root_help">Na zariadení s rootom zapnite tento prepínač a v Magisku alebo inom správcovi rootu schváľte žiadosť tejto aplikácie o oprávnenia superpoužívateľa.</string>
     <string name="adb_help_battery_stats">Povolenie BATTERY_STATS môže sprístupniť dátum výroby batérie, dátum prvého použitia a v niektorých verziách Androidu aj stav zdravia batérie. Tieto údaje musí poskytovať samotné zariadenie.</string>
     <string name="adb_help_dump">Povolenie DUMP umožňuje aplikácii Battery Monitor čítať správy systémových služieb Androidu. V závislosti od zariadenia môžu uvádzať teplotu batérie, limity nabíjania a zdroj napájania, ako aj to, či je výkon obmedzený pre vysokú teplotu a či je úroveň nabitia batérie nízka.</string>
     <string name="adb_help_grant">Na zariadení povoľte ladenie cez USB, pripojte ho k počítaču s nástrojmi Android SDK Platform Tools a potvrďte pripojenie. Pre každé povolenie, ktoré chcete udeliť, spustite príslušný príkaz.</string>

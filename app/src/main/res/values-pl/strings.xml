@@ -608,6 +608,9 @@
     <string name="pref_use_root_summary">Poproś o uprawnienia administratora, aby odczytywać dodatkowe dane baterii.</string>
     <string name="pref_root_request_failed">Monitor baterii nie uzyskał dostępu do roota.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Wybierz, jak Monitor baterii może uzyskiwać dodatkowe odczyty na ekranach „Diagnostyka” i „Aktualny stan” oraz w historii. Każdy przełącznik działa niezależnie.</string>
+    <string name="adb_help_commands_below">Polecenia ADB znajdziesz poniżej.</string>
+    <string name="pref_use_shizuku_help">Zainstaluj Shizuku i postępuj zgodnie z instrukcjami w aplikacji, aby uruchomić usługę. Następnie włącz ten przełącznik i zezwól Monitorowi baterii na dostęp, gdy Shizuku o to poprosi.</string>
+    <string name="pref_use_root_help">Na zrootowanym urządzeniu włącz ten przełącznik, a następnie zatwierdź prośbę Monitora baterii o uprawnienia administratora w Magisk lub innym menedżerze roota.</string>
     <string name="adb_help_battery_stats">Uprawnienie BATTERY_STATS może udostępnić datę produkcji baterii, datę jej pierwszego użycia, a w niektórych wersjach Androida także jej kondycję. Odczyty są dostępne, jeśli urządzenie je podaje.</string>
     <string name="adb_help_dump">Uprawnienie DUMP pozwala Monitorowi baterii odczytywać raporty usług systemowych Androida. Zależnie od urządzenia raporty mogą podawać temperaturę baterii, limity ładowania i źródło zasilania oraz informować, czy system ogranicza wydajność z powodu temperatury i czy poziom baterii jest niski.</string>
     <string name="adb_help_grant">Na urządzeniu włącz debugowanie USB, podłącz je do komputera z pakietem Android SDK Platform Tools i zatwierdź połączenie. Dla każdego uprawnienia, które chcesz nadać, wykonaj odpowiednie polecenie.</string>

@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">बैटरी का अतिरिक्त डेटा पढ़ने के लिए सुपरयूज़र ऐक्सेस माँगें।</string>
     <string name="pref_root_request_failed">Battery Monitor को रूट ऐक्सेस नहीं मिल सका।</string>
     <string name="pref_use_privileged_access_help" formatted="false">चुनें कि “निदान”, “वर्तमान स्थिति” और “इतिहास” में अतिरिक्त रीडिंग पाने के लिए Battery Monitor किन तरीकों का उपयोग कर सकता है। हर स्विच अलग से काम करता है।</string>
+    <string name="adb_help_commands_below">ADB कमांड नीचे दिए गए हैं।</string>
+    <string name="pref_use_shizuku_help">Shizuku इंस्टॉल करें और सेवा शुरू करने के लिए ऐप में दिए निर्देशों का पालन करें। फिर यह स्विच चालू करें और पूछे जाने पर इस ऐप को अनुमति दें।</string>
+    <string name="pref_use_root_help">रूट किए गए डिवाइस पर यह स्विच चालू करें और Magisk या अपने रूट मैनेजर में इस ऐप के सुपरयूज़र अनुरोध को मंज़ूरी दें।</string>
     <string name="adb_help_battery_stats">BATTERY_STATS से बैटरी के निर्माण और पहली बार इस्तेमाल की तारीख मिल सकती है। Android के कुछ वर्शन में इससे बैटरी का स्वास्थ्य भी पता चल सकता है। ये जानकारियाँ तभी मिलती हैं जब डिवाइस इन्हें उपलब्ध कराता है।</string>
     <string name="adb_help_dump">DUMP की मदद से Battery Monitor, Android की सेवाओं की रिपोर्ट पढ़ सकता है। डिवाइस के अनुसार, इन रिपोर्ट में बैटरी का तापमान, गर्मी के कारण प्रदर्शन पर लगी पाबंदी की स्थिति, चार्जिंग की सीमाएँ, बिजली का स्रोत और बैटरी कम होने की जानकारी मिल सकती है।</string>
     <string name="adb_help_grant">डिवाइस पर USB डीबगिंग चालू करें, उसे Android SDK Platform Tools वाले कंप्यूटर से कनेक्ट करें और कनेक्शन की मंज़ूरी दें। हर उस अनुमति के लिए संबंधित कमांड चलाएँ जिसे आप देना चाहते हैं।</string>

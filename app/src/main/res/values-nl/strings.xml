@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">Vraag superuserrechten aan om aanvullende batterijgegevens te lezen.</string>
     <string name="pref_root_request_failed">Battery Monitor kon geen roottoegang krijgen.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Kies welke toegangsmethoden Battery Monitor mag gebruiken voor aanvullende metingen in Diagnostiek, Huidige status en Geschiedenis. Elke schakelaar werkt afzonderlijk.</string>
+    <string name="adb_help_commands_below">De ADB-opdrachten staan hieronder.</string>
+    <string name="pref_use_shizuku_help">Installeer Shizuku en volg de instructies in de app om de service te starten. Zet dan deze schakelaar aan en geef deze app toegang wanneer Shizuku daarom vraagt.</string>
+    <string name="pref_use_root_help">Zet deze schakelaar aan op een apparaat met roottoegang en keur het verzoek van deze app om superuserrechten goed in Magisk of je rootbeheerder.</string>
     <string name="adb_help_battery_stats">Met BATTERY_STATS kan Battery Monitor de productiedatum, de datum van het eerste gebruik en op sommige Android-versies de conditie van de batterij uitlezen. Het apparaat moet deze gegevens wel doorgeven.</string>
     <string name="adb_help_dump">Met DUMP kan Battery Monitor rapporten van Android-systeemdiensten lezen. Afhankelijk van het apparaat kunnen die de batterijtemperatuur, de laadlimieten en de voedingsbron tonen, en aangeven of de prestaties door warmte worden beperkt en of de batterij bijna leeg is.</string>
     <string name="adb_help_grant">Schakel USB-foutopsporing in op je apparaat, sluit het aan op een computer met Android SDK Platform Tools en geef toestemming voor de verbinding. Voer voor elk recht dat je wilt verlenen de bijbehorende opdracht uit.</string>

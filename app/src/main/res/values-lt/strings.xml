@@ -608,6 +608,9 @@
     <string name="pref_use_root_summary">Prašyti supernaudotojo teisių papildomiems akumuliatoriaus duomenims skaityti.</string>
     <string name="pref_root_request_failed">„Battery Monitor“ nepavyko gauti root prieigos.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Pasirinkite, kokiais būdais „Battery Monitor“ gali gauti papildomų rodmenų diagnostikai, dabartinei būsenai ir istorijai. Kiekvienas jungiklis veikia atskirai.</string>
+    <string name="adb_help_commands_below">ADB komandos pateikiamos toliau.</string>
+    <string name="pref_use_shizuku_help">Įdiekite „Shizuku“ ir vadovaukitės programėlėje pateiktais nurodymais, kad paleistumėte paslaugą. Tada įjunkite šį jungiklį ir, kai būsite paraginti, suteikite šiai programėlei prieigą.</string>
+    <string name="pref_use_root_help">Įrenginyje su „root“ teisėmis įjunkite šį jungiklį ir patvirtinkite programėlės prašymą suteikti supernaudotojo teises „Magisk“ arba kitoje „root“ teisių tvarkyklėje.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS gali suteikti prieigą prie akumuliatoriaus pagaminimo ir pirmojo naudojimo datų, o kai kuriose „Android“ versijose – ir jo būklės. Šiuos duomenis turi pateikti pats įrenginys.</string>
     <string name="adb_help_dump">DUMP leidžia programai „Battery Monitor“ skaityti „Android“ tarnybų ataskaitas. Priklausomai nuo įrenginio, jose gali būti nurodyta akumuliatoriaus temperatūra, ar dėl kaitimo ribojamas našumas, įkrovimo ribos, maitinimo šaltinis ir ar akumuliatoriaus įkrova maža.</string>
     <string name="adb_help_grant">Įrenginyje įjunkite USB derinimą, prijunkite jį prie kompiuterio su „Android SDK Platform Tools“ ir patvirtinkite ryšį. Kiekvienam norimam leidimui suteikti paleiskite atitinkamą komandą.</string>

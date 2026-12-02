@@ -604,6 +604,9 @@
     <string name="pref_use_root_summary">בקשת הרשאות משתמש־על לקריאת נתוני סוללה נוספים.</string>
     <string name="pref_root_request_failed">לא התאפשר ל־Battery Monitor לקבל גישת root.</string>
     <string name="pref_use_privileged_access_help" formatted="false">בחרו באילו שיטות גישה תוכל Battery Monitor להשתמש כדי לקבל קריאות נוספות ב״אבחון״, ב״מצב נוכחי״ ובהיסטוריה. כל מתג פועל בנפרד.</string>
+    <string name="adb_help_commands_below">פקודות ADB מופיעות בהמשך.</string>
+    <string name="pref_use_shizuku_help">התקינו את Shizuku ופעלו לפי ההוראות באפליקציה כדי להפעיל את השירות. לאחר מכן הפעילו את המתג הזה והעניקו לאפליקציה הזו גישה כשתתבקשו.</string>
+    <string name="pref_use_root_help">במכשיר עם גישת רוט, הפעילו את המתג הזה ואשרו את בקשת הרשאות המשתמש המיוחס של האפליקציה ב־Magisk או במנהל הרוט שלכם.</string>
     <string name="adb_help_battery_stats">ההרשאה BATTERY_STATS עשויה לאפשר גישה לתאריך הייצור, לתאריך השימוש הראשון, ובגרסאות מסוימות של Android גם למצב בריאות הסוללה. נתונים אלה זמינים רק אם המכשיר מדווח עליהם.</string>
     <string name="adb_help_dump">ההרשאה DUMP מאפשרת ל־Battery Monitor לקרוא דוחות של שירותי Android. בהתאם למכשיר, הדוחות עשויים להציג את טמפרטורת הסוללה, את מצב הגבלת הביצועים עקב חום, את מגבלות הטעינה, את מקור המתח ואם רמת הסוללה נמוכה.</string>
     <string name="adb_help_grant">הפעילו ניפוי באגים ב־USB במכשיר, חברו אותו למחשב שמותקנת בו חבילת Android SDK Platform Tools ואשרו את החיבור. הריצו את הפקודה המתאימה לכל הרשאה שברצונכם לתת.</string>

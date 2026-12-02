@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">Rendszergazdai jogosultság kérése további akkumulátoradatok olvasásához.</string>
     <string name="pref_root_request_failed">A Battery Monitor nem kapott root hozzáférést.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Válassza ki, milyen hozzáférést használhat a Battery Monitor a további mérésekhez a „Diagnosztika”, a „Jelenlegi állapot” és az „Előzmények” nézetben. A kapcsolók egymástól függetlenek.</string>
+    <string name="adb_help_commands_below">Az ADB-parancsok alább találhatók.</string>
+    <string name="pref_use_shizuku_help">Telepítsd a Shizukut, majd az alkalmazás útmutatását követve indítsd el a szolgáltatást. Ezután kapcsold be ezt a kapcsolót, és kérésre engedélyezd a hozzáférést ennek az alkalmazásnak.</string>
+    <string name="pref_use_root_help">Rootolt készüléken kapcsold be ezt a kapcsolót, majd a Magiskban vagy a saját rootkezelődben hagyd jóvá az alkalmazás rendszergazdai hozzáférési kérelmét.</string>
     <string name="adb_help_battery_stats">A BATTERY_STATS engedély hozzáférést adhat a gyártás és az első használat dátumához, egyes Android-verziókon pedig az akkumulátor állapotához is. Ezek az adatok csak akkor érhetők el, ha az eszköz közli őket.</string>
     <string name="adb_help_dump">A DUMP engedéllyel a Battery Monitor olvashatja az Android szolgáltatásainak jelentéseit. Eszköztől függően ezek jelezhetik az akkumulátor hőmérsékletét, a hőmérséklet miatti teljesítménykorlátozás állapotát, a töltési határértékeket, az áramforrást és az alacsony töltöttségi szintet.</string>
     <string name="adb_help_grant">Kapcsolja be az USB-hibakeresést az eszközön, csatlakoztassa egy olyan számítógéphez, amelyre telepítve van az Android SDK Platform Tools, majd hagyja jóvá a kapcsolatot. Futtassa a megfelelő parancsot minden megadni kívánt engedélyhez.</string>

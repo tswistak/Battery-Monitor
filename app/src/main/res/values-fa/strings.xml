@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">درخواست دسترسی ابرکاربر برای خواندن داده‌های بیشتر باتری.</string>
     <string name="pref_root_request_failed">Battery Monitor نتوانست دسترسی روت بگیرد.</string>
     <string name="pref_use_privileged_access_help" formatted="false">روش‌هایی را انتخاب کنید که Battery Monitor می‌تواند برای دریافت خوانش‌های بیشتر در «عیب‌یابی»، «وضعیت فعلی» و «تاریخچه» استفاده کند. هر کلید مستقل از بقیه کار می‌کند.</string>
+    <string name="adb_help_commands_below">دستورهای ADB در ادامه آمده‌اند.</string>
+    <string name="pref_use_shizuku_help">Shizuku را نصب کنید و برای راه‌اندازی سرویس، دستورالعمل‌های داخل برنامه را دنبال کنید. سپس این گزینه را روشن کنید و در صورت درخواست، به این برنامه اجازهٔ دسترسی بدهید.</string>
+    <string name="pref_use_root_help">در دستگاه روت‌شده، این گزینه را روشن کنید و درخواست دسترسی کاربر ارشد برای این برنامه را در Magisk یا مدیر روت خود تأیید کنید.</string>
     <string name="adb_help_battery_stats">مجوز BATTERY_STATS می‌تواند دسترسی به تاریخ ساخت، تاریخ نخستین استفاده و در برخی نسخه‌های Android، میزان سلامت باتری را فراهم کند. دستگاه باید این مقادیر را گزارش کند.</string>
     <string name="adb_help_dump">مجوز DUMP به Battery Monitor اجازه می‌دهد گزارش‌های سرویس‌های Android را بخواند. بسته به دستگاه، این گزارش‌ها می‌توانند دمای باتری، وضعیت محدودسازی عملکرد به‌دلیل گرما، محدودیت‌های شارژ، منبع تغذیه و پایین بودن شارژ باتری را نشان دهند.</string>
     <string name="adb_help_grant">اشکال‌زدایی USB را روی دستگاه فعال کنید. دستگاه را به رایانه‌ای که Android SDK Platform Tools روی آن نصب است وصل کنید و اتصال را تأیید کنید. برای هر مجوزی که می‌خواهید بدهید، فرمان مربوط را اجرا کنید.</string>

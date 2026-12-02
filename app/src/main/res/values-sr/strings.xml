@@ -604,6 +604,9 @@
     <string name="pref_use_root_summary">Zatraži root pristup za čitanje dodatnih podataka o bateriji.</string>
     <string name="pref_root_request_failed">Battery Monitor nije uspeo da dobije root pristup.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Izaberite koje načine pristupa Battery Monitor može da koristi za dodatna očitavanja u odeljcima „Dijagnostika“, „Trenutno stanje“ i „Istorija“. Svaki prekidač radi nezavisno.</string>
+    <string name="adb_help_commands_below">Komande za ADB navedene su ispod.</string>
+    <string name="pref_use_shizuku_help">Instalirajte Shizuku i pratite uputstva u aplikaciji da pokrenete uslugu. Zatim uključite ovaj prekidač i dozvolite pristup ovoj aplikaciji kada se pojavi zahtev.</string>
+    <string name="pref_use_root_help">Na uređaju sa root pristupom uključite ovaj prekidač i odobrite zahtev ove aplikacije za ovlašćenja superkorisnika u Magisku ili svom upravljaču root pristupom.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS može da omogući čitanje datuma proizvodnje, datuma prve upotrebe i, na nekim verzijama Androida, zdravlja baterije. Uređaj mora da prijavljuje te vrednosti.</string>
     <string name="adb_help_dump">DUMP omogućava aplikaciji Battery Monitor da čita izveštaje Android servisa. U zavisnosti od uređaja, oni mogu da prikažu temperaturu baterije, stanje termičkog ograničavanja performansi, ograničenja punjenja, izvor napajanja i da li je nivo baterije nizak.</string>
     <string name="adb_help_grant">Na uređaju uključite USB otklanjanje grešaka, povežite ga sa računarom na kome je instaliran paket Android SDK Platform Tools i odobrite vezu. Pokrenite po jednu komandu za svaku dozvolu koju želite da dodelite.</string>

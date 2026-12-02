@@ -608,6 +608,9 @@
     <string name="pref_use_root_summary">Zahtevaj pravice skrbnika za branje dodatnih podatkov o bateriji.</string>
     <string name="pref_root_request_failed">Aplikaciji Battery Monitor ni uspelo pridobiti korenskega dostopa.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Izberite načine dostopa, s katerimi lahko Battery Monitor pridobi dodatne meritve za diagnostiko, trenutno stanje in zgodovino. Vsako stikalo deluje neodvisno.</string>
+    <string name="adb_help_commands_below">Ukazi ADB so navedeni spodaj.</string>
+    <string name="pref_use_shizuku_help">Namestite Shizuku in po navodilih v aplikaciji zaženite storitev. Nato vklopite to stikalo in ob pozivu tej aplikaciji dovolite dostop.</string>
+    <string name="pref_use_root_help">V napravi s korenskim dostopom vklopite to stikalo in v aplikaciji Magisk ali drugem upravitelju korenskega dostopa odobrite zahtevo te aplikacije za pravice naduporabnika.</string>
     <string name="adb_help_battery_stats">Dovoljenje BATTERY_STATS lahko omogoči dostop do datuma izdelave baterije, datuma prve uporabe in v nekaterih različicah Androida tudi do stanja zdravja baterije. Naprava mora te podatke sporočati.</string>
     <string name="adb_help_dump">Dovoljenje DUMP aplikaciji Battery Monitor omogoča branje poročil sistemskih storitev Androida. Odvisno od naprave lahko navajajo temperaturo baterije, omejitve polnjenja in vir napajanja ter podatek o tem, ali je zmogljivost omejena zaradi segrevanja in ali je baterija skoraj prazna.</string>
     <string name="adb_help_grant">V napravi omogočite razhroščevanje prek USB, jo povežite z računalnikom, na katerem so nameščena orodja Android SDK Platform Tools, in potrdite povezavo. Za vsako dovoljenje, ki ga želite dodeliti, izvedite ustrezen ukaz.</string>

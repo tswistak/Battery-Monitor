@@ -616,6 +616,9 @@
     <string name="pref_use_root_summary">طلب صلاحيات المستخدم الجذر لقراءة بيانات إضافية عن البطارية.</string>
     <string name="pref_root_request_failed">تعذّر على Battery Monitor الحصول على صلاحيات الروت.</string>
     <string name="pref_use_privileged_access_help" formatted="false">اختر طرق الوصول التي يمكن لتطبيق Battery Monitor استخدامها للحصول على قراءات إضافية في «التشخيص» و«الحالة الحالية» و«السجل». يعمل كل مفتاح بشكل مستقل.</string>
+    <string name="adb_help_commands_below">ستجد أوامر ADB أدناه.</string>
+    <string name="pref_use_shizuku_help">ثبّت Shizuku واتبع التعليمات داخل التطبيق لبدء تشغيل الخدمة. ثم فعّل هذا الخيار وامنح تطبيق مراقبة البطارية الإذن عند الطلب.</string>
+    <string name="pref_use_root_help">على جهاز بصلاحيات الجذر، فعّل هذا الخيار ووافق على طلب صلاحيات المستخدم الفائق لهذا التطبيق في Magisk أو مدير صلاحيات الجذر الذي تستخدمه.</string>
     <string name="adb_help_battery_stats">قد يتيح إذن BATTERY_STATS الاطّلاع على تاريخ التصنيع وتاريخ أول استخدام، وعلى حالة سلامة البطارية في بعض إصدارات Android. يجب أن يوفّر الجهاز هذه القيم.</string>
     <string name="adb_help_dump">يتيح إذن DUMP لتطبيق Battery Monitor قراءة تقارير خدمات Android. بحسب الجهاز، قد تعرض هذه التقارير درجة حرارة البطارية، وحالة خفض الأداء بسبب الحرارة، وحدود الشحن، ومصدر الطاقة، وما إذا كان شحن البطارية منخفضًا.</string>
     <string name="adb_help_grant">استخدم جهاز كمبيوتر مزودًا بحزمة Android SDK Platform Tools. فعّل تصحيح أخطاء USB على جهازك ثم وصّله بالكمبيوتر ووافق على الاتصال. نفّذ أمرًا لكل إذن تريد منحه.</string>

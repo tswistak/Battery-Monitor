@@ -600,6 +600,9 @@
     <string name="pref_use_root_summary">Ek pil verilerini okumak için süper kullanıcı erişimi iste.</string>
     <string name="pref_root_request_failed">Battery Monitor root erişimi alamadı.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Battery Monitor uygulamasının “Tanılama”, “Geçerli durum” ve “Geçmiş” bölümlerindeki ek ölçümler için kullanabileceği erişim yöntemlerini seçin. Her seçenek bağımsız çalışır.</string>
+    <string name="adb_help_commands_below">ADB komutları aşağıda yer alıyor.</string>
+    <string name="pref_use_shizuku_help">Shizuku’yu yükleyin ve hizmeti başlatmak için uygulamadaki yönergeleri izleyin. Ardından bu anahtarı açın ve istendiğinde bu uygulamaya erişim izni verin.</string>
+    <string name="pref_use_root_help">Root erişimi olan bir cihazda bu anahtarı açın ve uygulamanın süper kullanıcı yetkisi isteğini Magisk’te veya kullandığınız root yöneticisinde onaylayın.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS izni, üretim tarihini, ilk kullanım tarihini ve bazı Android sürümlerinde pil sağlığını okumayı sağlayabilir. Cihazın bu değerleri bildirmesi gerekir.</string>
     <string name="adb_help_dump">DUMP izni, Battery Monitor uygulamasının Android hizmet raporlarını okumasını sağlar. Cihaza bağlı olarak bu raporlarda pil sıcaklığı, ısınma nedeniyle performansın kısıtlanıp kısıtlanmadığı, şarj sınırları, güç kaynağı ve pil seviyesinin düşük olup olmadığı görülebilir.</string>
     <string name="adb_help_grant">Cihazınızda USB hata ayıklamayı açın, cihazı Android SDK Platform Tools yüklü bir bilgisayara bağlayın ve bağlantıyı onaylayın. Vermek istediğiniz her izin için ilgili komutu çalıştırın.</string>

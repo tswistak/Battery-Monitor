@@ -596,6 +596,9 @@
     <string name="pref_use_root_summary">追加のバッテリーデータを読み取るため、スーパーユーザー権限を要求します。</string>
     <string name="pref_root_request_failed">Battery Monitor は root アクセスを取得できませんでした。</string>
     <string name="pref_use_privileged_access_help" formatted="false">「診断」「現在の状態」「履歴」で追加の測定値を取得する際に Battery Monitor が使用できるアクセス方法を選びます。各スイッチは個別に設定できます。</string>
+    <string name="adb_help_commands_below">ADB コマンドは以下を参照してください。</string>
+    <string name="pref_use_shizuku_help">Shizuku をインストールし、アプリ内の手順に従ってサービスを起動してください。その後、このスイッチをオンにし、求められたらこのアプリにアクセスを許可してください。</string>
+    <string name="pref_use_root_help">root 化済みの端末でこのスイッチをオンにし、Magisk などの root 管理アプリでこのアプリのスーパーユーザー権限の要求を承認してください。</string>
     <string name="adb_help_battery_stats">BATTERY_STATS を付与すると、製造日、初回使用日、および一部の Android バージョンではバッテリーの健全度を取得できる場合があります。端末がこれらの値を提供している必要があります。</string>
     <string name="adb_help_dump">DUMP を付与すると、Battery Monitor は Android のシステムサービスのレポートを読み取れます。端末によっては、バッテリー温度、発熱による性能制限の状態、充電の上限、電源の種類、バッテリー残量低下の有無などを確認できます。</string>
     <string name="adb_help_grant">端末の USB デバッグを有効にし、Android SDK Platform Tools が入ったパソコンに接続して、端末で接続を許可します。付与したい権限ごとに該当するコマンドを実行してください。</string>
