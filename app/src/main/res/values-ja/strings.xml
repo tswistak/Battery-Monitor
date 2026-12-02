@@ -237,10 +237,10 @@
     <string name="pref_live_update_display_help" formatted="false">Android 16+ のライブアップデート チップをステータスバーに表示するタイミングを選択します。</string>
     <string name="pref_live_update_display_charging" formatted="false">充電中のみ</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">ライブアップデート中もメイン通知を表示</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">ライブアップデートが有効な間も、メイン通知を完全表示しますか？</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">「ライブアップデート」が有効な間も、メイン通知を完全表示しますか？</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">有効にすると、ステータスバーのチップに加えて通常のメイン通知も表示されます。</string>
     <string name="pref_expanded_live_update" formatted="false">ライブアップデートの詳細を展開</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">ライブアップデート通知にラベル付きの詳細を表示しますか？</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">「ライブアップデート」通知にラベル付きの詳細を表示しますか？</string>
     <string name="pref_expanded_live_update_help" formatted="false">ライブアップデート通知は常に展開された状態で表示されます。有効にすると、ライブアップデートに「残時間」、「ステータス変更からの時間」、および「バイタルサイン」の各値を、それぞれラベル付きの個別の行に表示します。</string>
     <string name="pref_chip_content" formatted="false">チップ内容</string>
     <string name="pref_chip_content_summary" formatted="false">チップに表示する値とその順序を設定します</string>
@@ -311,7 +311,7 @@
     <string name="menu_delete_alarm" formatted="false">アラームを削除</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s を削除しますか？このしきい値のすべてのコピーが削除されます。</string>
     <string name="alarms_notifications_disabled">通知が無効になっています。アラーム通知を受け取るには、Android の設定で通知を有効にしてください。</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">このアプリのアラーム通知グループが無効になっています。アラーム通知を受け取るには、Android の設定でこのグループを有効にしてください。</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">このアプリのアラーム通知グループが無効になっています。アラーム通知を受け取るには、Android の設定でこのグループを有効にしてください</string>
     <string name="alarms_open_notification_settings">Android の通知設定を開く</string>
     <string name="alarm_chan_disabled" formatted="false">この種類のアラームの共通チャンネルでは、通知がオフになっています。</string>
     <string name="alarms_android_channel_settings">Android の通知設定</string>
@@ -589,11 +589,11 @@
     <string name="advanced_settings_help" formatted="false">特権アクセス、履歴の記録、ログの保存期間、自動エクスポートを設定します。「監視の動作」では、権限、監視の信頼性、デバッグログの確認や操作ができます。充電上限レポートを作成するには、「OEM充電上限の診断」を開いてください。</string>
     <string name="pref_cat_privileged_access" formatted="false">特権アクセス</string>
     <string name="pref_use_adb_permissions">ADB で付与した権限を使用</string>
-    <string name="pref_use_adb_permissions_summary">ADB で付与した権限を使ってバッテリーデータを読み取ります。コマンドはヘルプに記載されています。</string>
+    <string name="pref_use_adb_permissions_summary">ADB で付与した権限を使ってバッテリーデータを読み取ります。コマンドは「ヘルプ」を参照してください</string>
     <string name="pref_use_shizuku">Shizuku を使用</string>
-    <string name="pref_use_shizuku_summary">Shizuku の実行中に追加のバッテリーデータを読み取ります。</string>
+    <string name="pref_use_shizuku_summary">Shizuku の実行中に追加のバッテリーデータを読み取ります</string>
     <string name="pref_use_root">root アクセスを使用</string>
-    <string name="pref_use_root_summary">追加のバッテリーデータを読み取るため、スーパーユーザー権限を要求します。</string>
+    <string name="pref_use_root_summary">root 権限で追加のバッテリーデータを読み取る</string>
     <string name="pref_root_request_failed">Battery Monitor は root アクセスを取得できませんでした。</string>
     <string name="pref_use_privileged_access_help" formatted="false">「診断」「現在の状態」「履歴」で追加の測定値を取得する際に Battery Monitor が使用できるアクセス方法を選びます。各スイッチは個別に設定できます。</string>
     <string name="adb_help_commands_below">ADB コマンドは以下を参照してください。</string>

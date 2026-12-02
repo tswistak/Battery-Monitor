@@ -205,7 +205,7 @@
     <string name="normal" formatted="false">Normalny</string>
     <string name="verbose" formatted="false">Rozwlekły</string>
     <string name="pref_vital_signs_content" formatted="false">Zawartość parametrów</string>
-    <string name="pref_vital_signs_content_summary" formatted="false">Które wartości mają być uwzglęniane w parametrach i w której kolejności?</string>
+    <string name="pref_vital_signs_content_summary" formatted="false">Które wartości mają być uwzględniane w sekcji „Parametry” i w której kolejności?</string>
     <string name="pref_vital_signs_content_help" formatted="false">Wybierz wartości i użyj przycisków przesuwania, aby ustawić ich kolejność. Każdą z nich można odznaczyć.</string>
     <string name="pref_expanded_notification" formatted="false">Rozwijaj szczegóły powiadomienia</string>
     <string name="pref_expanded_notification_summary" formatted="false">Czy wyświetlać szczegóły, gdy powiadomienie zostanie rozwinięte?</string>
@@ -246,10 +246,10 @@
     <string name="pref_live_update_display_help" formatted="false">Wybierz, kiedy kapsułka Aktualizacji na żywo ma być wyświetlana na pasku stanu.</string>
     <string name="pref_live_update_display_charging" formatted="false">Tylko podczas ładowania</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Pozostawiaj główne powiadomienie</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Czy wyświetlać główne powiadomienie, gdy Aktualizacja na żywo jest aktywna?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Czy wyświetlać główne powiadomienie, gdy „Aktualizacja na żywo” jest aktywna?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Jeśli włączone, główne powiadomienie pozostaje widoczne razem z kapsułką na pasku stanu.</string>
     <string name="pref_expanded_live_update" formatted="false">Rozwijaj szczegóły Aktualizacji na żywo</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Czy wyświetlać szczegóły w powiadomieniu Aktualizacji na żywo?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Czy wyświetlać szczegóły w powiadomieniu „Aktualizacja na żywo”?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Powiadomienia Aktualizacji na żywo są zawsze wyświetlane rozwinięte. Jeśli włączone, Aktualizacja na żywo wyświetla „Pozostały czas”, „Czas od zmiany stanu” i wartość każdego z parametrów w oddzielnym wierszu.</string>
     <string name="pref_chip_content" formatted="false">Zawartość kapsułki</string>
     <string name="pref_chip_content_summary" formatted="false">Które wartości mają być wyświetlane w kapsułce i w której kolejności?</string>
@@ -601,11 +601,11 @@
     <string name="advanced_settings_help" formatted="false">Kontroluj dostęp uprzywilejowany, zapisywanie historii, przechowywanie logów i ich automatyczny eksport. „Działanie monitora” otwiera sprawdzenia i narzędzia dotyczące uprawnień, niezawodności monitora i logów debugowania. Otwórz „Diagnostyka celu ładowania OEM”, aby uzyskać raporty dotyczące celu ładowania.</string>
     <string name="pref_cat_privileged_access" formatted="false">Dostęp uprzywilejowany</string>
     <string name="pref_use_adb_permissions">Używaj uprawnień nadanych przez ADB</string>
-    <string name="pref_use_adb_permissions_summary">Odczytuj dane baterii z uprawnieniami nadanymi przez ADB. Polecenia znajdziesz w pomocy.</string>
+    <string name="pref_use_adb_permissions_summary">Odczytuj dane baterii z uprawnieniami nadanymi przez ADB. Polecenia znajdziesz na ekranie „Pomoc”</string>
     <string name="pref_use_shizuku">Używaj Shizuku</string>
-    <string name="pref_use_shizuku_summary">Odczytuj dodatkowe dane baterii, gdy Shizuku jest uruchomione.</string>
+    <string name="pref_use_shizuku_summary">Odczytuj dodatkowe dane baterii, gdy Shizuku jest uruchomione</string>
     <string name="pref_use_root">Używaj dostępu do roota</string>
-    <string name="pref_use_root_summary">Poproś o uprawnienia administratora, aby odczytywać dodatkowe dane baterii.</string>
+    <string name="pref_use_root_summary">Odczytuj dodatkowe dane baterii z uprawnieniami roota</string>
     <string name="pref_root_request_failed">Monitor baterii nie uzyskał dostępu do roota.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Wybierz, jak Monitor baterii może uzyskiwać dodatkowe odczyty na ekranach „Diagnostyka” i „Aktualny stan” oraz w historii. Każdy przełącznik działa niezależnie.</string>
     <string name="adb_help_commands_below">Polecenia ADB znajdziesz poniżej.</string>

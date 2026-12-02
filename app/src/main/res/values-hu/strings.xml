@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">Válaszd ki, hogy az Android 16+ Élő frissítési chipje mikor jelenjen meg az állapotsávban.</string>
     <string name="pref_live_update_display_charging" formatted="false">Csak töltés közben</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Fő értesítés megtartása Élő frissítés mellett</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">A teljes fő értesítés is megjelenjen, amikor az Élő frissítés aktív?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">A teljes fő értesítés is megjelenjen, amikor az „Élő frissítés” aktív?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Ha be van kapcsolva, a normál fő értesítés az állapotsáv chip mellett is látható marad.</string>
     <string name="pref_expanded_live_update" formatted="false">Élő frissítés részleteinek kibontása</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Megjelenjenek a feliratozott részletek az Élő frissítés értesítésében?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Megjelenjenek a feliratozott részletek az „Élő frissítés” értesítésében?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Az Élő frissítés értesítései mindig kibontva jelennek meg. Ha engedélyezed, az Élő frissítés a „Hátralévő idő”t, „Idő az állapotváltozás óta”t és a „Létfontosságú adatok” minden értékét külön, feliratozott sorban jeleníti meg.</string>
     <string name="pref_chip_content" formatted="false">Chip tartalma</string>
     <string name="pref_chip_content_summary" formatted="false">Mely értékek jelenjenek meg a chipen, és milyen sorrendben?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">Risztás törlése</string>
     <string name="alarms_delete_threshold_confirmation">Törli ezt: %1$s — %2$s? A küszöb összes példánya törlődik.</string>
     <string name="alarms_notifications_disabled">Az értesítések ki vannak kapcsolva. Engedélyezd őket az Android beállításaiban, hogy megkapd a riasztási értesítéseket.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Letiltottad az alkalmazás riasztási értesítési csoportját. Engedélyezd az Android beállításaiban, hogy megkapd a riasztási értesítéseket.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Letiltottad az alkalmazás riasztási értesítési csoportját. Engedélyezd az Android beállításaiban, hogy megkapd a riasztási értesítéseket</string>
     <string name="alarms_open_notification_settings">Az Android értesítési beállításainak megnyitása</string>
     <string name="alarm_chan_disabled" formatted="false">A riasztástípus közös csatornájának értesítései ki vannak kapcsolva.</string>
     <string name="alarms_android_channel_settings">Android-értesítési beállítások</string>
@@ -593,11 +593,11 @@
     <string name="advanced_settings_help" formatted="false">Kezelje a privilegizált hozzáférést, az előzmények naplózását, a naplók megőrzését és az automatikus exportálást. A „Figyelés működése” az engedélyekhez, a figyelés megbízhatóságához és a hibakeresési naplókhoz nyit ellenőrzéseket és eszközöket. Töltési korlátokról szóló jelentésekhez nyissa meg a következőt: „OEM töltési korlát diagnosztikája”.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegizált hozzáférés</string>
     <string name="pref_use_adb_permissions">ADB-n keresztül megadott engedélyek használata</string>
-    <string name="pref_use_adb_permissions_summary">Akkumulátoradatok olvasása az ADB-n keresztül megadott engedélyekkel. A parancsokat a Súgóban találja.</string>
+    <string name="pref_use_adb_permissions_summary">Akkumulátoradatok olvasása az ADB-n keresztül megadott engedélyekkel. A parancsokat a „Súgó” részben találja</string>
     <string name="pref_use_shizuku">Shizuku használata</string>
-    <string name="pref_use_shizuku_summary">További akkumulátoradatok olvasása a Shizuku futása közben.</string>
+    <string name="pref_use_shizuku_summary">További akkumulátoradatok olvasása a Shizuku futása közben</string>
     <string name="pref_use_root">Root hozzáférés használata</string>
-    <string name="pref_use_root_summary">Rendszergazdai jogosultság kérése további akkumulátoradatok olvasásához.</string>
+    <string name="pref_use_root_summary">További akkumulátoradatok olvasása roothozzáféréssel</string>
     <string name="pref_root_request_failed">A Battery Monitor nem kapott root hozzáférést.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Válassza ki, milyen hozzáférést használhat a Battery Monitor a további mérésekhez a „Diagnosztika”, a „Jelenlegi állapot” és az „Előzmények” nézetben. A kapcsolók egymástól függetlenek.</string>
     <string name="adb_help_commands_below">Az ADB-parancsok alább találhatók.</string>

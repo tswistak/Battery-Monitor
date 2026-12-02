@@ -243,10 +243,10 @@
     <string name="pref_live_update_display_help" formatted="false">Odaberite kada čip za Live Update na Androidu 16+ treba da se prikazuje u statusnoj traci.</string>
     <string name="pref_live_update_display_charging" formatted="false">Samo tokom punjenja</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Zadrži glavno obaveštenje uz Live Update</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Prikazivati celo glavno obaveštenje dok je Live Update aktivan?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Prikazivati celo glavno obaveštenje dok je „Live Update“ aktivan?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Ako je uključeno, normalno glavno obaveštenje ostaje vidljivo pored čipa u statusnoj traci.</string>
     <string name="pref_expanded_live_update" formatted="false">Proširi detalje za Live Update</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Prikazivati detalje sa oznakama u obaveštenju za Live Update?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Prikazivati detalje sa oznakama u obaveštenju za „Live Update“?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Obaveštenja za Live Update se uvek prikazuju proširena. Ako je ova opcija uključena, Live Update prikazuje „Preostalo vreme“, „Vreme od promene statusa“ i svaku vrednost iz grupe „Vitalni znaci“ u zasebnom redu sa oznakom.</string>
     <string name="pref_chip_content" formatted="false">Sadržaj čipa</string>
     <string name="pref_chip_content_summary" formatted="false">Koje vrednosti treba prikazati u čipu i kojim redosledom?</string>
@@ -319,7 +319,7 @@
     <string name="menu_delete_alarm" formatted="false">Izbriši alarm</string>
     <string name="alarms_delete_threshold_confirmation">Obrisati %1$s — %2$s? Sve kopije ovog praga će biti uklonjene.</string>
     <string name="alarms_notifications_disabled">Obaveštenja su isključena. Uključite ih u podešavanjima Androida da biste primali obaveštenja o alarmima.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Isključili ste grupu obaveštenja za alarme ove aplikacije. Uključite je u podešavanjima Androida da biste primali obaveštenja o alarmima.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Isključili ste grupu obaveštenja za alarme ove aplikacije. Uključite je u podešavanjima Androida da biste primali obaveštenja o alarmima</string>
     <string name="alarms_open_notification_settings">Otvori podešavanja obaveštenja za Android</string>
     <string name="alarm_chan_disabled" formatted="false">Obaveštenja za zajednički kanal ovog tipa alarma su isključena.</string>
     <string name="alarms_android_channel_settings">Android podešavanja obaveštenja</string>
@@ -597,11 +597,11 @@
     <string name="advanced_settings_help" formatted="false">Upravljajte privilegovanim pristupom, beleženjem istorije, čuvanjem evidencija i automatskim izvozom. „Rad praćenja” otvara provere i alatke za dozvole, pouzdanost praćenja i evidencije otklanjanja grešaka. Za izveštaje o ograničenju punjenja otvorite „Дијагностика OEM ограничења пуњења”.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegovani pristup</string>
     <string name="pref_use_adb_permissions">Koristi dozvole dodeljene preko ADB-a</string>
-    <string name="pref_use_adb_permissions_summary">Čitaj podatke o bateriji pomoću dozvola koje dodelite preko ADB-a. Komande su navedene u pomoći.</string>
+    <string name="pref_use_adb_permissions_summary">Čitaj podatke o bateriji pomoću dozvola koje dodelite preko ADB-a. Komande su navedene u odeljku „Pomoć“</string>
     <string name="pref_use_shizuku">Koristi Shizuku</string>
-    <string name="pref_use_shizuku_summary">Čitaj dodatne podatke o bateriji dok je Shizuku pokrenut.</string>
+    <string name="pref_use_shizuku_summary">Čitaj dodatne podatke o bateriji dok je Shizuku pokrenut</string>
     <string name="pref_use_root">Koristi root pristup</string>
-    <string name="pref_use_root_summary">Zatraži root pristup za čitanje dodatnih podataka o bateriji.</string>
+    <string name="pref_use_root_summary">Čitaj dodatne podatke o bateriji uz root pristup</string>
     <string name="pref_root_request_failed">Battery Monitor nije uspeo da dobije root pristup.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Izaberite koje načine pristupa Battery Monitor može da koristi za dodatna očitavanja u odeljcima „Dijagnostika“, „Trenutno stanje“ i „Istorija“. Svaki prekidač radi nezavisno.</string>
     <string name="adb_help_commands_below">Komande za ADB navedene su ispod.</string>

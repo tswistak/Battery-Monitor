@@ -252,10 +252,10 @@
     <string name="pref_live_update_display_help" formatted="false">اختر متى يجب عرض شريحة التحديث المباشر في Android 16+ في شريط الحالة.</string>
     <string name="pref_live_update_display_charging" formatted="false">فقط أثناء الشحن</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">الاحتفاظ بالإشعار الرئيسي مع التحديث المباشر</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">إظهار الإشعار الرئيسي الكامل أثناء تفعيل التحديث المباشر؟</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">إظهار الإشعار الرئيسي الكامل أثناء تفعيل «التحديث المباشر»؟</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">إذا كان مفعلاً، سيظل الإشعار الرئيسي العادي مرئيًا بالإضافة إلى شريحة شريط الحالة.</string>
     <string name="pref_expanded_live_update" formatted="false">توسيع تفاصيل التحديث المباشر</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">عرض التفاصيل مع تسميات في إشعار التحديث المباشر؟</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">عرض التفاصيل مع تسميات في إشعار «التحديث المباشر»؟</string>
     <string name="pref_expanded_live_update_help" formatted="false">تُعرض إشعارات التحديث المباشر دائمًا في وضع موسّع. عند تفعيل هذا الخيار، يعرض التحديث المباشر «الوقت المتبقي» و«منذ وقت تغيير الحالة» وكل قيمة من «علامات حيوية» في سطر منفصل مع تسمية.</string>
     <string name="pref_chip_content" formatted="false">محتوى الشريحة</string>
     <string name="pref_chip_content_summary" formatted="false">ما القيم التي يجب عرضها في الشريحة، وبأي ترتيب؟</string>
@@ -331,7 +331,7 @@
     <string name="menu_delete_alarm" formatted="false">حذف المنبه</string>
     <string name="alarms_delete_threshold_confirmation">هل تريد حذف %1$s — %2$s؟ ستُزال كل نسخ هذه العتبة.</string>
     <string name="alarms_notifications_disabled">الإشعارات معطّلة. فعّلها في إعدادات Android لتلقي إشعارات المنبهات.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">لقد عطلت مجموعة إشعارات المنبهات لهذا التطبيق. فعّلها في إعدادات Android لتلقي إشعارات المنبهات.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">لقد عطلت مجموعة إشعارات المنبهات لهذا التطبيق. فعّلها في إعدادات Android لتلقي إشعارات المنبهات</string>
     <string name="alarms_open_notification_settings">فتح إعدادات إشعارات Android</string>
     <string name="alarm_chan_disabled" formatted="false">الإشعارات معطلة في القناة المشتركة لهذا النوع من المنبهات.</string>
     <string name="alarms_android_channel_settings">إعدادات إشعارات Android</string>
@@ -609,11 +609,11 @@
     <string name="advanced_settings_help" formatted="false">تحكم في الوصول المميز وتسجيل السجل والاحتفاظ بالسجلات والتصدير التلقائي. يفتح «تشغيل المراقبة» فحوصًا وأدوات للأذونات وموثوقية المراقبة وسجلات التصحيح. افتح «تشخيص حد الشحن من الشركة المصنّعة» لإنشاء تقارير حدود الشحن.</string>
     <string name="pref_cat_privileged_access" formatted="false">الوصول المميّز</string>
     <string name="pref_use_adb_permissions">استخدام الأذونات الممنوحة عبر ADB</string>
-    <string name="pref_use_adb_permissions_summary">قراءة بيانات البطارية بالأذونات التي تمنحها عبر ADB. تجد الأوامر في قسم المساعدة.</string>
+    <string name="pref_use_adb_permissions_summary">قراءة بيانات البطارية بالأذونات التي تمنحها عبر ADB. تجد الأوامر في قسم «مساعدة»</string>
     <string name="pref_use_shizuku">استخدام Shizuku</string>
-    <string name="pref_use_shizuku_summary">قراءة بيانات إضافية عن البطارية أثناء تشغيل Shizuku.</string>
+    <string name="pref_use_shizuku_summary">قراءة بيانات إضافية عن البطارية أثناء تشغيل Shizuku</string>
     <string name="pref_use_root">استخدام صلاحيات الروت</string>
-    <string name="pref_use_root_summary">طلب صلاحيات المستخدم الجذر لقراءة بيانات إضافية عن البطارية.</string>
+    <string name="pref_use_root_summary">قراءة بيانات إضافية عن البطارية بصلاحيات الجذر</string>
     <string name="pref_root_request_failed">تعذّر على Battery Monitor الحصول على صلاحيات الروت.</string>
     <string name="pref_use_privileged_access_help" formatted="false">اختر طرق الوصول التي يمكن لتطبيق Battery Monitor استخدامها للحصول على قراءات إضافية في «التشخيص» و«الحالة الحالية» و«السجل». يعمل كل مفتاح بشكل مستقل.</string>
     <string name="adb_help_commands_below">ستجد أوامر ADB أدناه.</string>

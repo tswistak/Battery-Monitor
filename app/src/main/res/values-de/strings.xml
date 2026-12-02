@@ -240,10 +240,10 @@
     <string name="pref_live_update_display_help" formatted="false">Wählen Sie, wann der Live-Update-Chip unter Android 16+ in der Statusleiste angezeigt werden soll.</string>
     <string name="pref_live_update_display_charging" formatted="false">Nur während des Ladens</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Hauptbenachrichtigung bei Live-Update beibehalten</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Vollständige Hauptbenachrichtigung anzeigen, während Live-Update aktiv ist?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Vollständige Hauptbenachrichtigung anzeigen, während „Live-Update“ aktiv ist?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Wenn aktiviert, bleibt die normale Hauptbenachrichtigung zusätzlich zum Statusleisten-Chip sichtbar.</string>
     <string name="pref_expanded_live_update" formatted="false">Live-Update-Details aufklappen</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Beschriftete Details in der Live-Update-Benachrichtigung anzeigen?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Beschriftete Details in der „Live-Update“-Benachrichtigung anzeigen?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Live-Update-Benachrichtigungen werden immer aufgeklappt angezeigt. Wenn aktiviert, zeigt das Live-Update die „Verbleibende Restlaufzeit“, die „Vergangene Zeit seit Statusänderung“ und jeden Wert unter „Vitalzeichen“ in einer eigenen beschrifteten Zeile an.</string>
     <string name="pref_chip_content" formatted="false">Chip-Inhalt</string>
     <string name="pref_chip_content_summary" formatted="false">Welche Werte sollen im Chip angezeigt werden und in welcher Reihenfolge?</string>
@@ -315,7 +315,7 @@
     <string name="menu_delete_alarm" formatted="false">Alarm löschen</string>
     <string name="alarms_delete_threshold_confirmation">%1$s — %2$s löschen? Alle Kopien dieses Schwellenwerts werden entfernt.</string>
     <string name="alarms_notifications_disabled">Benachrichtigungen sind deaktiviert. Aktivieren Sie sie in den Android-Einstellungen, um Alarmbenachrichtigungen zu erhalten.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Sie haben die Alarm-Benachrichtigungsgruppe für diese App deaktiviert. Aktivieren Sie sie in den Android-Einstellungen, um Alarmbenachrichtigungen zu erhalten.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Sie haben die Alarm-Benachrichtigungsgruppe für diese App deaktiviert. Aktivieren Sie sie in den Android-Einstellungen, um Alarmbenachrichtigungen zu erhalten</string>
     <string name="alarms_open_notification_settings">Android-Benachrichtigungseinstellungen öffnen</string>
     <string name="alarm_chan_disabled" formatted="false">Benachrichtigungen für den gemeinsamen Kanal dieses Alarmtyps sind deaktiviert.</string>
     <string name="alarms_android_channel_settings">Android-Benachrichtigungseinstellungen</string>
@@ -593,11 +593,11 @@
     <string name="advanced_settings_help" formatted="false">Steuern Sie privilegierten Zugriff, Verlaufsprotokollierung, Aufbewahrungsdauer und automatische Exporte. „Überwachungsbetrieb“ öffnet Prüfungen und Werkzeuge für Berechtigungen, Zuverlässigkeit der Überwachung und Debug-Protokolle. Öffnen Sie „OEM-Ladelimit-Diagnose“ für Berichte zu Ladegrenzen.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegierter Zugriff</string>
     <string name="pref_use_adb_permissions">Per ADB erteilte Berechtigungen verwenden</string>
-    <string name="pref_use_adb_permissions_summary">Batteriedaten mit den Berechtigungen lesen, die Sie per ADB erteilen. Die Befehle finden Sie in der Hilfe.</string>
+    <string name="pref_use_adb_permissions_summary">Batteriedaten mit den Berechtigungen lesen, die Sie per ADB erteilen. Die Befehle finden Sie unter „Hilfe“</string>
     <string name="pref_use_shizuku">Shizuku verwenden</string>
-    <string name="pref_use_shizuku_summary">Zusätzliche Batteriedaten lesen, solange Shizuku läuft.</string>
+    <string name="pref_use_shizuku_summary">Zusätzliche Batteriedaten lesen, solange Shizuku läuft</string>
     <string name="pref_use_root">Root-Zugriff verwenden</string>
-    <string name="pref_use_root_summary">Superuser-Rechte anfordern, um zusätzliche Batteriedaten zu lesen.</string>
+    <string name="pref_use_root_summary">Zusätzliche Batteriedaten mit Root-Zugriff lesen</string>
     <string name="pref_root_request_failed">Battery Monitor konnte keinen Root-Zugriff erhalten.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Wählen Sie, welche Zugriffsarten Battery Monitor für zusätzliche Messwerte in der Diagnose, im aktuellen Zustand und im Verlauf verwenden darf. Die Schalter sind voneinander unabhängig.</string>
     <string name="adb_help_commands_below">Die ADB-Befehle stehen weiter unten.</string>

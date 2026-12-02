@@ -243,10 +243,10 @@
     <string name="pref_live_update_display_help" formatted="false">Scegli quando mostrare nella barra di stato il chip di Aggiornamento live di Android 16+.</string>
     <string name="pref_live_update_display_charging" formatted="false">Solo durante la ricarica</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">Mantieni la notifica principale con l Aggiornamento live</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Mostrare la notifica principale completa mentre l Aggiornamento live e attivo?</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Mostrare la notifica principale completa mentre è attivo «Aggiornamento live»?</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">Se abilitato, la normale notifica principale resta visibile insieme al chip nella barra di stato.</string>
     <string name="pref_expanded_live_update" formatted="false">Espandi i dettagli dell’Aggiornamento live</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">Mostrare i dettagli con etichette nella notifica dell’Aggiornamento live?</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Mostrare i dettagli con etichette nella notifica «Aggiornamento live»?</string>
     <string name="pref_expanded_live_update_help" formatted="false">Le notifiche dell’Aggiornamento live vengono sempre mostrate espanse. Se attivata, questa opzione mostra nell’Aggiornamento live il «Tempo rimanente», il «Tempo dal cambio stato» e ogni valore dei «Segni vitali» su una riga separata con la propria etichetta.</string>
     <string name="pref_chip_content" formatted="false">Contenuto chip</string>
     <string name="pref_chip_content_summary" formatted="false">Quali valori devono essere mostrati nel chip e in quale ordine?</string>
@@ -319,7 +319,7 @@
     <string name="menu_delete_alarm" formatted="false">Elimina allarme</string>
     <string name="alarms_delete_threshold_confirmation">Eliminare %1$s — %2$s? Saranno rimosse tutte le copie di questa soglia.</string>
     <string name="alarms_notifications_disabled">Le notifiche sono disattivate. Attivale nelle impostazioni di Android per ricevere le notifiche degli allarmi.</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">Hai disabilitato il gruppo notifiche degli allarmi per questa app. Attivalo nelle impostazioni di Android per ricevere le notifiche degli allarmi.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Hai disabilitato il gruppo notifiche degli allarmi per questa app. Attivalo nelle impostazioni di Android per ricevere le notifiche degli allarmi</string>
     <string name="alarms_open_notification_settings">Apri le impostazioni delle notifiche di Android</string>
     <string name="alarm_chan_disabled" formatted="false">Le notifiche del canale condiviso di questo tipo di allarme sono disattivate.</string>
     <string name="alarms_android_channel_settings">Impostazioni delle notifiche di Android</string>
@@ -597,11 +597,11 @@
     <string name="advanced_settings_help" formatted="false">Controlla accesso privilegiato, registrazione della cronologia, conservazione dei registri ed esportazioni automatiche. «Funzionamento del monitoraggio» apre controlli e strumenti per autorizzazioni, affidabilità del monitoraggio e registri di debug. Apri «Diagnostica del limite di carica OEM» per creare rapporti sui limiti di ricarica.</string>
     <string name="pref_cat_privileged_access" formatted="false">Accesso privilegiato</string>
     <string name="pref_use_adb_permissions">Usa le autorizzazioni concesse tramite ADB</string>
-    <string name="pref_use_adb_permissions_summary">Leggi i dati della batteria con le autorizzazioni che concedi tramite ADB. Trovi i comandi nella guida.</string>
+    <string name="pref_use_adb_permissions_summary">Leggi i dati della batteria con le autorizzazioni che concedi tramite ADB. Trovi i comandi nella sezione «Aiuto»</string>
     <string name="pref_use_shizuku">Usa Shizuku</string>
-    <string name="pref_use_shizuku_summary">Leggi dati aggiuntivi sulla batteria mentre Shizuku è in esecuzione.</string>
+    <string name="pref_use_shizuku_summary">Leggi dati aggiuntivi sulla batteria mentre Shizuku è in esecuzione</string>
     <string name="pref_use_root">Usa l’accesso root</string>
-    <string name="pref_use_root_summary">Richiedi i privilegi di superutente per leggere dati aggiuntivi sulla batteria.</string>
+    <string name="pref_use_root_summary">Leggi dati aggiuntivi sulla batteria con l’accesso root</string>
     <string name="pref_root_request_failed">Battery Monitor non ha potuto ottenere l’accesso root.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Scegli i metodi di accesso che Battery Monitor può usare per ottenere letture aggiuntive in «Diagnostica», «Info correnti» e «Cronologia». Ogni interruttore è indipendente.</string>
     <string name="adb_help_commands_below">Trovi i comandi ADB qui sotto.</string>

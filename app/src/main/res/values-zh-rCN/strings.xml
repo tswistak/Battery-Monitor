@@ -237,10 +237,10 @@
     <string name="pref_live_update_display_help" formatted="false">选择在 Android 16+ 中何时在状态栏显示实时更新胶囊。</string>
     <string name="pref_live_update_display_charging" formatted="false">仅在充电时</string>
     <string name="pref_live_update_keep_main_notification" formatted="false">实时更新时保留主通知</string>
-    <string name="pref_live_update_keep_main_notification_summary" formatted="false">实时更新激活时是否仍显示完整主通知？</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">“实时更新”激活时是否仍显示完整主通知？</string>
     <string name="pref_live_update_keep_main_notification_help" formatted="false">启用后，除状态栏胶囊外，常规主通知也会保持可见。</string>
     <string name="pref_expanded_live_update" formatted="false">展开实时更新详情</string>
-    <string name="pref_expanded_live_update_summary" formatted="false">在实时更新通知中显示带标签的详细信息？</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">在“实时更新”通知中显示带标签的详细信息？</string>
     <string name="pref_expanded_live_update_help" formatted="false">实时更新通知始终以展开状态显示。启用后，实时更新会将“剩余时间”、“自状态更改以来的时间”及每项“生命体征”的数值，分别显示在带标签的独立行中。</string>
     <string name="pref_chip_content" formatted="false">芯片内容</string>
     <string name="pref_chip_content_summary" formatted="false">芯片中应显示哪些值，以及按什么顺序显示？</string>
@@ -311,7 +311,7 @@
     <string name="menu_delete_alarm" formatted="false">删除警报</string>
     <string name="alarms_delete_threshold_confirmation">要删除 %1$s — %2$s 吗？此临界值的所有副本都会移除。</string>
     <string name="alarms_notifications_disabled">通知已停用。请在 Android 设置中启用通知，以接收警报通知。</string>
-    <string name="alarm_notifs_disabled_summary" formatted="false">您已禁用此应用程序的警报通知组。  请在 Android 设置中启用此通知组，以接收警报通知。</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">您已禁用此应用程序的警报通知组。  请在 Android 设置中启用此通知组，以接收警报通知</string>
     <string name="alarms_open_notification_settings">打开 Android 通知设置</string>
     <string name="alarm_chan_disabled" formatted="false">此警报类型的共用渠道已关闭通知。</string>
     <string name="alarms_android_channel_settings">Android 通知设置</string>
@@ -589,11 +589,11 @@
     <string name="advanced_settings_help" formatted="false">控制特殊权限访问、历史记录、记录保留时间及自动导出。“监测运行”提供权限、监测可靠性与调试记录的检查及工具。请打开“OEM 充电上限诊断”以生成充电上限报告。</string>
     <string name="pref_cat_privileged_access" formatted="false">特权访问</string>
     <string name="pref_use_adb_permissions">使用通过 ADB 授予的权限</string>
-    <string name="pref_use_adb_permissions_summary">使用您通过 ADB 授予的权限读取电池数据。相关命令请参阅帮助。</string>
+    <string name="pref_use_adb_permissions_summary">使用您通过 ADB 授予的权限读取电池数据。相关命令请参阅“帮助”</string>
     <string name="pref_use_shizuku">使用 Shizuku</string>
-    <string name="pref_use_shizuku_summary">在 Shizuku 运行时读取额外的电池数据。</string>
+    <string name="pref_use_shizuku_summary">在 Shizuku 运行时读取额外的电池数据</string>
     <string name="pref_use_root">使用 root 权限</string>
-    <string name="pref_use_root_summary">请求超级用户权限以读取额外的电池数据。</string>
+    <string name="pref_use_root_summary">使用 root 权限读取额外的电池数据</string>
     <string name="pref_root_request_failed">Battery Monitor 无法获得 root 权限。</string>
     <string name="pref_use_privileged_access_help" formatted="false">选择 Battery Monitor 可以使用哪些访问方式，在“诊断”、“当前状态”和“历史记录”中提供额外读数。各选项可单独开启或关闭。</string>
     <string name="adb_help_commands_below">ADB 命令见下方。</string>
