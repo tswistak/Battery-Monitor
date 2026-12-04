@@ -12,6 +12,7 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsDurationFormatter
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.monitoring.oldestMeasurementTime
@@ -32,7 +33,8 @@ internal data class DiagnosticRow(
     val checkedAtMillis: Long = 0,
     val checkedElapsedMillis: Long? = null,
     val checkFailed: Boolean = false,
-    val retained: Boolean = false
+    val retained: Boolean = false,
+    val checkUnsupported: Boolean = false
 )
 
 internal data class DiagnosticGroup(val title: Int, val rows: List<DiagnosticRow>)
@@ -57,8 +59,7 @@ internal fun normalizedDiagnosticGroups(
         ?: if (android) "BatteryManager / $key" else "dumpsys battery / $key"
         val time =
             snapshot.sourceReadTimes[selectedSource]?.takeIf { raw != null && it.wallMillis > 0 }
-        val check = snapshot.checks[key]?.takeIf { it.retained } ?: snapshot.checks[selectedSource]
-        ?: snapshot.checks[key]
+        val check = if (raw == null) snapshot.checks[key] else snapshot.checks[selectedSource]
         return DiagnosticRow(
             label,
             key,
@@ -72,6 +73,7 @@ internal fun normalizedDiagnosticGroups(
             checkedAtMillis = check?.time?.wallMillis ?: time?.wallMillis ?: 0,
             checkedElapsedMillis = check?.time?.elapsedMillis ?: time?.elapsedMillis,
             checkFailed = check?.failed == true,
+            checkUnsupported = check?.unsupported == true,
             retained = raw != null && (check?.failed == true || check?.retained == true)
         )
     }
@@ -92,7 +94,8 @@ internal fun normalizedDiagnosticGroups(
         service["temperature"]?.trim()?.toIntOrNull()?.let { it to "$serviceSource / temperature" }
             ?: snapshot.thermalBatteryTemperature()
     val temperature = temperatureReading?.first
-    val plugged = projectPrivilegedBatteryReading(snapshot).plugged
+    val batteryReading = projectPrivilegedBatteryReading(snapshot)
+    val plugged = batteryReading.plugged
     val pluggedField = if (service["plugged"]?.trim()?.toIntOrNull() == plugged) "plugged"
     else when (plugged) {
         1 -> "AC powered"
@@ -184,6 +187,21 @@ internal fun normalizedDiagnosticGroups(
         snapshot.fieldSources["charge_full"]?.let(snapshot.sourceReadTimes::get),
         snapshot.fieldSources["charge_full_design"]?.let(snapshot.sourceReadTimes::get)
     )
+    val chargeTime = row(
+        R.string.diag_field_charge_time_remaining,
+        "charge_time_remaining",
+        snapshot.chargeTimeRemainingMs,
+        "ms",
+        snapshot.chargeTimeRemainingMs?.takeIf { it >= 0 }?.toString()
+    ).let { reading ->
+        if (snapshot.chargeTimeRemainingMs != 0L) return@let reading
+        val status = batteryReading.status?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN }
+            ?: snapshot.batteryManagerStatus()
+        if (batteryReading.percent == 100 && status == BatteryInfo.STATUS_FULLY_CHARGED) {
+            return@let reading
+        }
+        reading.withoutUsableChargeEstimate()
+    }
     val groups = listOf(
         DiagnosticGroup(
             R.string.diag_section_counters, listOf(
@@ -307,13 +325,10 @@ internal fun normalizedDiagnosticGroups(
                         4 -> R.string.diag_wireless_supply
                         else -> 0
                     }
-                ), fastCharging ?: row(R.string.diag_fast_charging, "fast_charging", null), row(
-                    R.string.diag_field_charge_time_remaining,
-                    "charge_time_remaining",
-                    snapshot.chargeTimeRemainingMs,
-                    "ms",
-                    snapshot.chargeTimeRemainingMs?.takeIf { it >= 0 }?.toString()
-                ), row(
+                ),
+                fastCharging ?: row(R.string.diag_fast_charging, "fast_charging", null),
+                chargeTime,
+                row(
                     R.string.diag_field_max_charging_current,
                     "max_charging_current",
                     snapshot.maxChargingCurrentUa,
@@ -322,7 +337,8 @@ internal fun normalizedDiagnosticGroups(
                         BatteryCurrent.formatMilliAmps(
                             BatteryCurrent.scaleMicroAmps(it, 1), locale
                         ) + "\u00A0mA"
-                    }), row(
+                    }),
+                row(
                     R.string.diag_field_max_charging_voltage,
                     "max_charging_voltage",
                     snapshot.maxChargingVoltageUv,
@@ -331,17 +347,20 @@ internal fun normalizedDiagnosticGroups(
                         String.format(
                             locale, "%.2f\u00A0V", it / 1_000_000.0
                         )
-                    }), row(
+                    }),
+                row(
                     R.string.diag_field_charging_policy,
                     "charging_policy",
                     snapshot.chargingPolicy,
                     value = null
-                ).copy(valueLabel = chargingPolicyLabel(snapshot)), row(
+                ).copy(valueLabel = chargingPolicyLabel(snapshot)),
+                row(
                     R.string.diag_field_charging_state,
                     "charging_state",
                     snapshot.chargingState,
                     value = null
-                ).copy(valueLabel = chargingStateLabel(snapshot)), row(
+                ).copy(valueLabel = chargingStateLabel(snapshot)),
+                row(
                     R.string.diag_field_capacity_level,
                     "capacity_level",
                     snapshot.capacityLevel,
@@ -357,7 +376,7 @@ internal fun normalizedDiagnosticGroups(
                 "estimated_health" -> setOf("charge_full", "charge_full_design")
                 else -> return@map reading
             }
-            reading.withLatestCheck(group.rows.filter { it.rawKey in inputs })
+            reading.withInputChecks(group.rows.filter { it.rawKey in inputs })
         })
     }
 }
@@ -365,6 +384,11 @@ internal fun normalizedDiagnosticGroups(
 
 internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<DiagnosticGroup> {
     val access = diagnosticAccessName(snapshot)
+    val batteryManagerPrefix = "BatteryManager / "
+    val missingProperties = snapshot.checks.mapNotNull { (source, check) ->
+        source.takeIf { it.startsWith(batteryManagerPrefix) && (check.failed || check.unsupported) }
+            ?.removePrefix(batteryManagerPrefix)?.takeUnless { it in snapshot.metadataLabels }
+    }
     return listOf(
         DiagnosticGroup(
             R.string.diag_section_service, rawRows(
@@ -384,7 +408,12 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
             )
         ), DiagnosticGroup(
             R.string.diag_section_metadata, rawRows(
-                snapshot.metadataLabels, snapshot.metadataValues, "BatteryManager", snapshot, access
+                snapshot.metadataLabels,
+                snapshot.metadataValues,
+                "BatteryManager",
+                snapshot,
+                access,
+                missingProperties
             )
         )
     )
@@ -395,7 +424,13 @@ internal fun mergedRawDiagnosticGroups(snapshots: List<AdvancedBatterySnapshot>)
         DiagnosticGroup(
             title,
             groups.flatMap { it.rows }.groupBy { it.rawKey }.values.map { readings ->
-                checkNotNull(latestDiagnosticReading(readings))
+                if (readings.first().source.startsWith("BatteryManager / ")) {
+                    mergeBatteryManagerReadings(readings)
+                } else {
+                    (latestDiagnosticReading(readings) ?: readings.first()).withLatestSourceCheck(
+                        snapshots
+                    )
+                }
             })
     }
 
@@ -425,30 +460,166 @@ private fun diagnosticVoltageMillivolts(row: DiagnosticRow): Int? {
 private fun DiagnosticRow.measurementTime(): BatteryMeasurementTime? =
     observedAtMillis.takeIf { it > 0 }?.let { BatteryMeasurementTime(it, observedElapsedMillis) }
 
-internal fun latestDiagnosticReading(rows: List<DiagnosticRow>): DiagnosticRow? {
-    val monotonic =
-        rows.filter { it.observedAtMillis > 0 && it.observedElapsedMillis?.let { elapsed -> elapsed >= 0 } == true }
-    val reading = if (monotonic.isNotEmpty()) monotonic.maxByOrNull { it.observedElapsedMillis!! }
-    else rows.maxByOrNull { it.observedAtMillis }
-    return reading?.withLatestCheck(rows)
+private fun AdvancedBatterySnapshot.batteryManagerStatus(): Int? =
+    metadataValues.getOrNull(metadataLabels.indexOf("BATTERY_PROPERTY_STATUS"))?.trim()
+        ?.toIntOrNull()
+
+private fun BatteryMeasurementTime.isAfter(earlier: BatteryMeasurementTime): Boolean {
+    val elapsed = elapsedMillis?.takeIf { it >= 0 }
+    val earlierElapsed = earlier.elapsedMillis?.takeIf { it >= 0 }
+    return if (elapsed != null && earlierElapsed != null) elapsed > earlierElapsed
+    else wallMillis > earlier.wallMillis
 }
 
-private fun DiagnosticRow.withLatestCheck(rows: List<DiagnosticRow>): DiagnosticRow {
-    val attempted = rows.filter { it.checkedAtMillis > 0 }
-    val monotonic = attempted.filter { it.checkedElapsedMillis?.let { time -> time >= 0 } == true }
-    val checked = if (monotonic.isNotEmpty()) monotonic.maxByOrNull { it.checkedElapsedMillis!! }
-    else attempted.maxByOrNull { it.checkedAtMillis }
-    if (checked == null) return this
-    return copy(
-        checkedAtMillis = checked.checkedAtMillis,
-        checkedElapsedMillis = checked.checkedElapsedMillis,
-        checkFailed = checked.checkFailed,
-        retained = retained || (value != null || valueLabel != 0) && (checked.checkFailed || checked.rawValue == null && checked.valueLabel == 0)
+private fun AdvancedBatterySnapshot.batteryStatusObservations(): List<Pair<Int, BatteryMeasurementTime>> {
+    fun observed(status: Int?, source: String): Pair<Int, BatteryMeasurementTime>? =
+        status?.takeIf { it in BatteryInfo.STATUS_CHARGING..BatteryInfo.STATUS_FULLY_CHARGED }
+            ?.let { value ->
+                sourceReadTimes[source]?.takeIf { it.wallMillis > 0 }?.let { value to it }
+            }
+
+    val service = if (accessMethod == "Android") "ACTION_BATTERY_CHANGED" else "dumpsys battery"
+    val serviceStatus =
+        serviceValues.getOrNull(serviceLabels.indexOf("status"))?.trim()?.toIntOrNull()
+    val sysfsStatus = fieldSources["charging_state"]?.takeIf {
+        it.startsWith("/sys/class/power_supply/") && it.endsWith("/status")
+    }?.let { source ->
+        val status = when (chargingStateLabel(this)) {
+            R.string.status_charging -> BatteryInfo.STATUS_CHARGING
+            R.string.status_discharging -> BatteryInfo.STATUS_DISCHARGING
+            R.string.status_not_charging -> BatteryInfo.STATUS_NOT_CHARGING
+            R.string.status_fully_charged -> BatteryInfo.STATUS_FULLY_CHARGED
+            else -> null
+        }
+        observed(status, source)
+    }
+    return listOfNotNull(
+        observed(serviceStatus, "$service / status"),
+        observed(batteryManagerStatus(), "BatteryManager / BATTERY_PROPERTY_STATUS"),
+        sysfsStatus
     )
 }
 
+private fun DiagnosticRow.withoutUsableChargeEstimate(): DiagnosticRow =
+    withoutReading().copy(source = source, checkUnsupported = !checkFailed)
+
+private fun DiagnosticRow.withCurrentChargeState(
+    level: DiagnosticRow?, snapshots: List<AdvancedBatterySnapshot>
+): DiagnosticRow {
+    val estimateTime = measurementTime() ?: return this
+    val percent = level?.rawValue?.toIntOrNull()
+    val levelTime = level?.measurementTime()
+    if (percent != null && percent in 0..99 && levelTime?.isAfter(estimateTime) == true) {
+        return withoutUsableChargeEstimate()
+    }
+    val statuses = snapshots.flatMap { it.batteryStatusObservations() }
+    val latestStatus = statuses.filter { (_, time) -> time.elapsedMillis?.let { it >= 0 } == true }
+        .maxByOrNull { (_, time) -> checkNotNull(time.elapsedMillis) }
+        ?: statuses.maxByOrNull { (_, time) -> time.wallMillis }
+    return if (latestStatus != null && latestStatus.first != BatteryInfo.STATUS_FULLY_CHARGED && latestStatus.second.isAfter(
+            estimateTime
+        )
+    ) withoutUsableChargeEstimate()
+    else this
+}
+
+private fun latestObservation(rows: List<DiagnosticRow>): DiagnosticRow? {
+    val monotonic =
+        rows.filter { it.observedAtMillis > 0 && it.observedElapsedMillis?.let { elapsed -> elapsed >= 0 } == true }
+    return if (monotonic.isNotEmpty()) monotonic.maxByOrNull { it.observedElapsedMillis!! }
+    else rows.maxByOrNull { it.observedAtMillis }
+}
+
+internal fun latestDiagnosticReading(rows: List<DiagnosticRow>): DiagnosticRow? =
+    latestObservation(rows)?.withLatestCheck(rows)
+
+private fun mergeBatteryManagerReadings(rows: List<DiagnosticRow>): DiagnosticRow {
+    val available =
+        rows.groupBy { diagnosticSourceName(it.accessMethod) }.values.mapNotNull { source ->
+            if (latestDiagnosticCheck(source)?.checkUnsupported == true) return@mapNotNull null
+            latestObservation(source.filter { it.rawValue != null && !it.checkUnsupported })?.withLatestCheck(
+                source
+            )
+        }
+    return latestObservation(available) ?: latestDiagnosticCheck(rows) ?: rows.first()
+}
+
+private fun latestDiagnosticCheck(rows: List<DiagnosticRow>): DiagnosticRow? {
+    val attempted = rows.filter { it.checkedAtMillis > 0 }
+    val monotonic = attempted.filter { it.checkedElapsedMillis?.let { time -> time >= 0 } == true }
+    return if (monotonic.isNotEmpty()) monotonic.maxByOrNull { it.checkedElapsedMillis!! }
+    else attempted.maxByOrNull { it.checkedAtMillis }
+}
+
+private fun DiagnosticRow.hasReading(): Boolean = rawValue != null || valueLabel != 0
+
+private fun DiagnosticRow.sameAccess(other: String): Boolean =
+    diagnosticSourceName(accessMethod) == diagnosticSourceName(other)
+
+private fun DiagnosticRow.withCheck(checked: DiagnosticRow, retained: Boolean): DiagnosticRow =
+    copy(
+        checkedAtMillis = checked.checkedAtMillis,
+        checkedElapsedMillis = checked.checkedElapsedMillis,
+        checkFailed = checked.checkFailed,
+        checkUnsupported = checked.checkUnsupported,
+        retained = retained
+    )
+
+private fun DiagnosticRow.withLatestCheck(rows: List<DiagnosticRow>): DiagnosticRow {
+    val relevant = if (hasReading()) {
+        rows.filter { it.source == source && sameAccess(it.accessMethod) }
+    } else rows
+    val checked = latestDiagnosticCheck(relevant) ?: return this
+    return withCheck(
+        checked,
+        hasReading() && !checked.checkUnsupported && (checked.checkFailed || checked.retained)
+    )
+}
+
+private fun DiagnosticRow.withLatestSourceCheck(
+    snapshots: List<AdvancedBatterySnapshot>
+): DiagnosticRow {
+    if (!hasReading() || source.isEmpty()) return this
+    val canonicalSource = source.replace("/sys/class/power_supply / ", "/sys/class/power_supply/")
+        .substringBefore(" 2>")
+    val checks = snapshots.mapNotNull { snapshot ->
+        if (!sameAccess(diagnosticAccessName(snapshot))) return@mapNotNull null
+        val check = snapshot.checks[canonicalSource]
+            ?: snapshot.checks[canonicalSource.substringBefore(" / ")]?.takeIf { it.failed }
+            ?: return@mapNotNull null
+        copy(
+            checkedAtMillis = check.time.wallMillis,
+            checkedElapsedMillis = check.time.elapsedMillis,
+            checkFailed = check.failed,
+            checkUnsupported = check.unsupported,
+            retained = check.retained
+        )
+    }
+    return withLatestCheck(listOf(this) + checks)
+}
+
+private fun DiagnosticRow.withInputChecks(inputs: List<DiagnosticRow>): DiagnosticRow {
+    val problems = inputs.filter { it.checkFailed || it.checkUnsupported }
+    val checked = latestDiagnosticCheck(problems.ifEmpty { inputs }) ?: return this
+    return withCheck(checked, hasReading() && inputs.any { it.retained })
+}
+
+private fun DiagnosticRow.withoutReading(): DiagnosticRow = copy(
+    value = null,
+    rawValue = null,
+    valueLabel = 0,
+    source = "",
+    observedAtMillis = 0,
+    observedElapsedMillis = null,
+    retained = false
+)
+
 private fun DiagnosticRow.withoutCheck(): DiagnosticRow = copy(
-    checkedAtMillis = 0, checkedElapsedMillis = null, checkFailed = false, retained = false
+    checkedAtMillis = 0,
+    checkedElapsedMillis = null,
+    checkFailed = false,
+    checkUnsupported = false,
+    retained = false
 )
 
 internal fun mergedDiagnosticGroups(
@@ -477,13 +648,17 @@ internal fun mergedDiagnosticGroups(
         group.copy(rows = group.rows.map { row ->
             val readings =
                 groups.mapNotNull { it[index].rows.firstOrNull { candidate -> candidate.rawKey == row.rawKey } }
-            (latestDiagnosticReading(readings.filter {
-                (it.value != null || it.valueLabel != 0) && !unavailableChargeDefault(
-                    it
-                )
-            }) ?: if (unavailableChargeDefault(row)) row.copy(
-                value = null, rawValue = null, source = ""
-            ) else row).withLatestCheck(readings)
+
+            val checked = readings.map candidate@{ candidate ->
+                if (!candidate.hasReading()) return@candidate candidate
+                val sourceCheck = candidate.withLatestSourceCheck(snapshots)
+                val reading = sourceCheck.withLatestCheck(readings + sourceCheck)
+                if (reading.checkUnsupported || unavailableChargeDefault(reading)) {
+                    reading.withoutReading()
+                } else reading
+            }
+            latestObservation(checked.filter { it.hasReading() }) ?: latestDiagnosticCheck(checked)
+            ?: checked.firstOrNull() ?: row
         })
     }.orEmpty()
     return merged.mapIndexed { index, group ->
@@ -505,20 +680,24 @@ internal fun mergedDiagnosticGroups(
                         .joinToString(" · "),
                     observedAtMillis = time?.wallMillis ?: 0,
                     observedElapsedMillis = time?.elapsedMillis
-                ).withLatestCheck(listOf(voltage, current))
+                ).withInputChecks(listOf(voltage, current))
+            }
+            if (row.rawKey == "charge_time_remaining" && row.rawValue == "0") {
+                val level = merged.asSequence().flatMap { it.rows.asSequence() }
+                    .firstOrNull { it.rawKey == "capacity" }
+                return@map row.withCurrentChargeState(level, snapshots)
             }
             if (row.rawKey != "estimated_health") return@map row
             val inputs = listOf("charge_full", "charge_full_design")
             // A derived reading must describe the measurements actually displayed together.
-            groups.map { it[index] }.firstOrNull { candidate ->
+            val health = groups.map { it[index] }.firstOrNull { candidate ->
                 inputs.all { key ->
                     candidate.rows.first { it.rawKey == key }
                         .withoutCheck() == group.rows.first { it.rawKey == key }.withoutCheck()
                 }
-            }?.rows?.first { it.rawKey == row.rawKey }?.withLatestCheck(
-                group.rows.filter { it.rawKey in inputs }) ?: row.copy(
-                value = null, rawValue = null, source = ""
-            )
+            }?.rows?.first { it.rawKey == row.rawKey }
+            (health ?: row.withoutReading()
+                .withoutCheck()).withInputChecks(group.rows.filter { it.rawKey in inputs })
         })
     }
 }
@@ -644,7 +823,7 @@ internal fun deviceDiagnosticGroups(
         DiagnosticGroup(
             title,
             readings.flatMap { it.rows }.groupBy { it.rawKey }.values.map { candidates ->
-                checkNotNull(latestDiagnosticReading(candidates))
+                checkNotNull(latestDiagnosticReading(candidates)).withLatestSourceCheck(snapshots)
             })
     }
 }
@@ -799,8 +978,9 @@ private fun rawRows(
     values: List<String>,
     source: String,
     snapshot: AdvancedBatterySnapshot,
-    access: String
-) = keys.zip(values).map { (key, value) ->
+    access: String,
+    missingKeys: List<String> = emptyList()
+) = (keys.zip(values) + missingKeys.map { it to null }).map { (key, value) ->
     val commandSource =
         key.startsWith("cmd battery ") || key.startsWith("dumpsys power / ") || key.startsWith("${AdvancedBatterySnapshot.THERMAL_SERVICE} / ")
     val canonicalSource = when {
@@ -808,8 +988,10 @@ private fun rawRows(
         source == "/sys/class/power_supply" -> "$source/$key"
         else -> "$source / $key"
     }
-    val time = snapshot.sourceReadTimes[canonicalSource]?.takeIf { it.wallMillis > 0 }
     val check = snapshot.checks[canonicalSource]
+    val time = snapshot.sourceReadTimes[canonicalSource]?.takeIf {
+        value != null && check?.unsupported != true && it.wallMillis > 0
+    }
     DiagnosticRow(
         0,
         key,
@@ -823,7 +1005,8 @@ private fun rawRows(
         checkedAtMillis = check?.time?.wallMillis ?: time?.wallMillis ?: 0,
         checkedElapsedMillis = check?.time?.elapsedMillis ?: time?.elapsedMillis,
         checkFailed = check?.failed == true,
-        retained = check?.failed == true || check?.retained == true
+        checkUnsupported = check?.unsupported == true,
+        retained = value != null && check?.unsupported != true && (check?.failed == true || check?.retained == true)
     )
 }
 
@@ -840,14 +1023,22 @@ internal fun diagnosticReport(
             val predictor = row.label != 0 && group.title == R.string.device_data_predictor
             val knownFastCharging = row.rawKey == "fast_charging" && row.valueLabel != 0
             if (includeRaw || predictor || (index < 3 && row.label != 0 && (row.rawValue?.toDoubleOrNull() != null && row.label != R.string.diag_battery_technology || knownFastCharging))) {
-                appendLine(
-                    "${row.rawKey}: ${
-                        formattedDiagnosticValue(
-                            row, label, locale
-                        ) ?: "<unsupported>"
-                    }"
-                )
-                appendLine("  source=${row.source}; access=${diagnosticSourceName(row.accessMethod)}; observed_at=${row.observedAtMillis}; raw=${row.rawValue}; unit=${row.unit}")
+                val checkStatus = when {
+                    row.checkFailed -> "failed"
+                    row.checkUnsupported -> "unavailable"
+                    else -> null
+                }
+                val value = formattedDiagnosticValue(row, label, locale) ?: when (checkStatus) {
+                    "failed" -> "<read failed>"
+                    "unavailable" -> "<unavailable>"
+                    else -> "<unsupported>"
+                }
+                appendLine("${row.rawKey}: $value")
+                append("  source=${row.source}; access=${diagnosticSourceName(row.accessMethod)}; observed_at=${row.observedAtMillis}; raw=${row.rawValue}; unit=${row.unit}")
+                if (row.checkedAtMillis > 0) append("; checked_at=${row.checkedAtMillis}")
+                checkStatus?.let { append("; check=$it") }
+                if (row.retained) append("; retained=true")
+                appendLine()
             }
         }
     }

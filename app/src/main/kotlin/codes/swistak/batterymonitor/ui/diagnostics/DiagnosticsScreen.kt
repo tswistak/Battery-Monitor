@@ -121,6 +121,7 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
             putLong("checkedAtMillis", it.checkedAtMillis)
             it.checkedElapsedMillis?.let { elapsed -> putLong("checkedElapsedMillis", elapsed) }
             putBoolean("checkFailed", it.checkFailed)
+            putBoolean("checkUnsupported", it.checkUnsupported)
             putBoolean("retained", it.retained)
             putString("accessMethod", it.accessMethod)
             putInt("valueLabel", it.valueLabel)
@@ -143,6 +144,7 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
         checkedElapsedMillis = saved.getLong("checkedElapsedMillis")
             .takeIf { saved.containsKey("checkedElapsedMillis") },
         checkFailed = saved.getBoolean("checkFailed"),
+        checkUnsupported = saved.getBoolean("checkUnsupported"),
         retained = saved.getBoolean("retained")
     )
 })
@@ -586,10 +588,13 @@ internal fun DiagnosticsScreen(
                                 )
                         ) {
                             DiagnosticValue(
-                                row.rawKey,
-                                row.rawValue.orEmpty(),
-                                onClick = { selectRow(row) },
-                                raw = true
+                                row.rawKey, when {
+                                    !row.retained && row.checkFailed -> stringResource(R.string.diag_check_failed)
+
+                                    !row.retained && row.checkUnsupported -> stringResource(R.string.diag_value_not_available)
+
+                                    else -> row.rawValue.orEmpty()
+                                }, onClick = { selectRow(row) }, raw = true
                             )
                             if (!last) HorizontalDivider(
                                 Modifier.padding(horizontal = 16.dp),
@@ -722,11 +727,10 @@ internal fun DiagnosticsScreen(
         val title = if (row.label == 0) row.rawKey else stringResource(row.label)
         val reading =
             if (isRaw) row.rawValue else formattedDiagnosticValue(row, resources::getString, locale)
-        val missing = !isRaw && reading == null
+        val missing = reading == null
         val value = reading ?: stringResource(R.string.diag_value_not_available)
         val explanation = missingDiagnosticExplanation(row, reading)
-        val source = if (isRaw) "${row.source} (${diagnosticSourceName(row.accessMethod)})"
-        else diagnosticSourceName(row.accessMethod)
+        val source = "${row.source} (${diagnosticSourceName(row.accessMethod)})"
         AlertDialog(onDismissRequest = ::dismissReading, title = { Text(title) }, text = {
             SelectionContainer {
                 Column(
@@ -736,7 +740,9 @@ internal fun DiagnosticsScreen(
                     Text(
                         value, fontFamily = if (isRaw) FontFamily.Monospace else FontFamily.Default
                     )
-                    if (missing) Text(stringResource(R.string.diag_missing_reading))
+                    if ((missing && !isRaw) || row.checkUnsupported) {
+                        Text(stringResource(R.string.diag_missing_reading))
+                    }
                     if (explanation != 0) Text(stringResource(explanation))
                     if (row.source.isNotEmpty()) Text(
                         stringResource(

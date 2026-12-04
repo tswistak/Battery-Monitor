@@ -13,6 +13,8 @@
 package codes.swistak.batterymonitor.common
 
 import androidx.test.platform.app.InstrumentationRegistry
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.privileged.RootBatteryManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -60,6 +62,26 @@ class RootShellSessionInstrumentedTest {
             assertNull(root().runRaw("head -c 262145 /dev/zero"))
             assertEquals("still alive", root().runRaw("printf 'still alive'"))
             assertEquals(opens + 1, RootShellSession.openCount.get())
+        } finally {
+            owner.setEnabled(false)
+        }
+    }
+
+    @Test
+    fun rootBatteryManagerReadsTheInstalledApkThroughTheRootSession() {
+        requireExplicitRootTest()
+        val owner = RootSessionOwner(factory = { RootShellSession() })
+        owner.setEnabled(true)
+        try {
+            val executor = RootExecutor(owner = owner)
+            assertEquals("0", executor.run("id -u"))
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val snapshot = AdvancedBatterySnapshot()
+            RootBatteryManager.collect(snapshot, executor, context.applicationInfo.sourceDir)
+            val source = "BatteryManager / BATTERY_PROPERTY_CAPACITY"
+            assertEquals(false, snapshot.checks[source]?.failed)
+            assertEquals(source, snapshot.fieldSources["capacity"])
+            assertTrue(snapshot.reportedCapacityPercent?.let { it in 0..100 } == true)
         } finally {
             owner.setEnabled(false)
         }

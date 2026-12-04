@@ -154,4 +154,35 @@ class AdbBatteryCollectorTest {
         assertNull(snapshot.checks["dumpsys battery / voltage"])
         assertNull(snapshot.checks["voltage"])
     }
+
+    @Test
+    @Config(sdk = [26])
+    fun `Oreo keeps real zero current distinct from unavailable capacity`() {
+        val app = RuntimeEnvironment.getApplication()
+        val manager = shadowOf(app.getSystemService(BatteryManager::class.java))
+        // Oreo's getIntProperty casts an unavailable property to zero.
+        manager.setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, 0)
+        manager.setIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW, 0)
+        manager.setLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW, 0)
+        val snapshot = AdvancedBatteryStatsCollector.collect(
+            executor = object : CommandExecutor {
+                override fun run(command: String): String? = null
+            },
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU,
+            remoteUid = 2_000,
+            context = app,
+            allowPrivilegedBatteryApi = true,
+            readServiceDump = false
+        )
+
+        assertNull(snapshot.reportedCapacityPercent)
+        assertTrue(snapshot.checks.getValue("BatteryManager / BATTERY_PROPERTY_CAPACITY").unsupported)
+        assertEquals(0L, snapshot.currentNowUa)
+        assertFalse(snapshot.checks.getValue("BatteryManager / BATTERY_PROPERTY_CURRENT_NOW").unsupported)
+        assertNull(snapshot.checks["BatteryManager / computeChargeTimeRemaining"])
+        val serialCheck =
+            snapshot.checks.getValue("BatteryManager / BATTERY_PROPERTY_SERIAL_NUMBER")
+        assertTrue(serialCheck.unsupported)
+        assertFalse(serialCheck.failed)
+    }
 }

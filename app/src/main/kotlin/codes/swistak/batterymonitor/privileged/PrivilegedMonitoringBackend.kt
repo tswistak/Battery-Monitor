@@ -45,7 +45,8 @@ internal class PrivilegedMonitoringBackend(
         accessRevision: Long,
         allowed: () -> Boolean,
         context: Context? = null,
-        callingPid: Int = 0
+        callingPid: Int = 0,
+        readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null
     ): AdvancedBatterySnapshot? {
         val canRead = { allowed() && executor.isValid }
         if (!canRead()) {
@@ -71,7 +72,7 @@ internal class PrivilegedMonitoringBackend(
                 }
             }
             val snapshot = AdvancedBatteryStatsCollector.collectMonitoring(
-                monitoringExecutor, context, measurementTime, capabilities
+                monitoringExecutor, context, measurementTime, capabilities, readBatteryManager
             )
             if (backendFailed) invalidate()
             return snapshot.takeIf {

@@ -15,6 +15,7 @@ package codes.swistak.batterymonitor.ui.diagnostics
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import org.junit.Assert.assertEquals
@@ -143,6 +144,133 @@ class DiagnosticsModelTest {
         val report = diagnosticReport(groups, units, includeRaw = false, locale = Locale.ENGLISH)
         assertTrue(report.contains("charge_time_remaining: 1h 2m 3s\n"))
         assertTrue(report.contains("raw=3723999; unit=ms"))
+    }
+
+    @Test
+    fun `zero system estimate is usable only with a full status and a full level`() {
+        val api = "computeChargeTimeRemaining"
+        val source = "BatteryManager / $api"
+        fun snapshot(level: Int?, status: Int?) = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 100
+            reportedCapacityPercent = level
+            chargeTimeRemainingMs = 0
+            fieldSources["charge_time_remaining"] = source
+            metadataLabels.add(api)
+            metadataValues.add("0")
+            recordCheck(
+                source, listOf("charge_time_remaining"), BatteryMeasurementTime(100, 100), false
+            )
+            if (status != null) {
+                serviceLabels.add("status")
+                serviceValues.add(status.toString())
+            }
+        }
+
+        fun chargeTime(snapshot: AdvancedBatterySnapshot): DiagnosticRow =
+            mergedDiagnosticGroups(listOf(snapshot), 1).flatMap { it.rows }
+                .single { it.rawKey == "charge_time_remaining" }
+
+        for ((level, status) in listOf(
+            80 to BatteryInfo.STATUS_NOT_CHARGING,
+            80 to BatteryInfo.STATUS_FULLY_CHARGED,
+            100 to BatteryInfo.STATUS_CHARGING,
+            100 to null,
+            null to BatteryInfo.STATUS_FULLY_CHARGED
+        )) {
+            val sample = snapshot(level, status)
+            val normalized = chargeTime(sample)
+            val rawGroups = mergedRawDiagnosticGroups(listOf(sample))
+            val raw = rawGroups.flatMap { it.rows }.single { it.rawKey == api }
+            assertNull(formattedDiagnosticValue(normalized, Int::toString, Locale.US))
+            assertEquals(0L, normalized.observedAtMillis)
+            assertEquals(100L, normalized.checkedAtMillis)
+            assertTrue(normalized.checkUnsupported)
+            assertFalse(normalized.checkFailed || normalized.retained)
+            assertEquals("0", raw.rawValue)
+            assertEquals(100L, raw.observedAtMillis)
+            assertFalse(raw.checkUnsupported || raw.checkFailed)
+
+            val report = diagnosticReport(
+                mergedDiagnosticGroups(listOf(sample), 1) + rawGroups,
+                Int::toString,
+                includeRaw = true,
+                locale = Locale.US
+            )
+            assertTrue(report.contains("$api: 0\n"))
+            assertFalse(report.contains("charge_time_remaining: 0"))
+        }
+
+        val fullyCharged = snapshot(null, BatteryInfo.STATUS_FULLY_CHARGED).apply {
+            serviceLabels.addAll(listOf("level", "scale"))
+            serviceValues.addAll(listOf("100", "100"))
+        }
+        assertEquals("0", chargeTime(fullyCharged).rawValue)
+        val managerOnly = snapshot(100, null).apply {
+            metadataLabels.add("BATTERY_PROPERTY_STATUS")
+            metadataValues.add(BatteryInfo.STATUS_FULLY_CHARGED.toString())
+        }
+        assertEquals("0", chargeTime(managerOnly).rawValue)
+    }
+
+    @Test
+    fun `newer battery state from another source can disqualify an earlier zero estimate`() {
+        val api = "computeChargeTimeRemaining"
+        val source = "BatteryManager / $api"
+        fun estimate(timeMs: Long) = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 100
+            reportedCapacityPercent = 100
+            chargeTimeRemainingMs = timeMs
+            fieldSources["charge_time_remaining"] = source
+            metadataLabels.add(api)
+            metadataValues.add(timeMs.toString())
+            serviceLabels.add("status")
+            serviceValues.add(BatteryInfo.STATUS_FULLY_CHARGED.toString())
+        }
+
+        fun chargeTime(vararg samples: AdvancedBatterySnapshot): DiagnosticRow =
+            mergedDiagnosticGroups(samples.toList(), 1).flatMap { it.rows }
+                .single { it.rawKey == "charge_time_remaining" }
+
+        val newerLevel = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            capturedAtMillis = 200
+            reportedCapacityPercent = 80
+            fieldSources["capacity"] = "dumpsys power / mBatteryLevel"
+        }
+        val newerStatus = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            capturedAtMillis = 200
+            metadataLabels.add("BATTERY_PROPERTY_STATUS")
+            metadataValues.add(BatteryInfo.STATUS_DISCHARGING.toString())
+        }
+        val zero = estimate(0)
+        for (batteryState in listOf(newerLevel, newerStatus)) {
+            val normalized = chargeTime(zero, batteryState)
+            assertNull(normalized.rawValue)
+            assertTrue(normalized.checkUnsupported)
+            assertEquals(0L, normalized.observedAtMillis)
+            assertEquals(100L, normalized.checkedAtMillis)
+            assertEquals("5000", chargeTime(estimate(5000), batteryState).rawValue)
+            val raw = mergedRawDiagnosticGroups(listOf(zero, batteryState)).flatMap { it.rows }
+                .single { it.rawKey == api }
+            assertEquals("0", raw.rawValue)
+            assertEquals(100L, raw.observedAtMillis)
+        }
+        newerStatus.sourceReadTimes["BatteryManager / BATTERY_PROPERTY_STATUS"] =
+            BatteryMeasurementTime(50, 50)
+        assertEquals("0", chargeTime(zero, newerStatus).rawValue)
+
+        val laterZero = estimate(0).apply {
+            reportedCapacityPercent = 80
+            serviceValues[0] = BatteryInfo.STATUS_NOT_CHARGING.toString()
+            sourceReadTimes[source] = BatteryMeasurementTime(200, 200)
+        }
+        val unavailable = chargeTime(estimate(5000), laterZero)
+        assertNull(unavailable.rawValue)
+        assertEquals(200L, unavailable.checkedAtMillis)
+        assertTrue(unavailable.checkUnsupported)
     }
 
     @Test
@@ -480,6 +608,206 @@ class DiagnosticsModelTest {
                 groups, { it.toString() }, true
             ).contains("  private serial\nsecond line\n")
         )
+    }
+
+    @Test
+    fun `BatteryManager attempts distinguish unavailable and failed values from missing checks`() {
+        val current = "BATTERY_PROPERTY_CURRENT_AVERAGE"
+        val model = "BATTERY_PROPERTY_MODEL_NAME"
+        val serial = "BATTERY_PROPERTY_SERIAL_NUMBER"
+        val previous = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 100
+            metadataLabels.addAll(listOf(model, current))
+            metadataValues.addAll(listOf("original-model", "-540000"))
+            currentAverageUa = -540000
+            fieldSources["current_average"] = "BatteryManager / $current"
+        }
+        val snapshot = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            val attempt = BatteryMeasurementTime(200, 200)
+            val sentinel = Int.MIN_VALUE.toString()
+            metadataLabels.add(current)
+            metadataValues.add(sentinel)
+            sourceReadTimes["BatteryManager / $current"] = attempt
+            recordCheck(
+                "BatteryManager / $current",
+                listOf("current_average"),
+                attempt,
+                failed = false,
+                unsupported = true
+            )
+            recordCheck("BatteryManager / $model", emptyList(), attempt, failed = true)
+            recordCheck(
+                "BatteryManager / $serial", emptyList(), attempt, failed = false, unsupported = true
+            )
+        }
+
+        assertFalse(snapshot.hasStats())
+        val raw = rawDiagnosticGroups(snapshot).flatMap { it.rows }.associateBy { it.rawKey }
+        assertEquals(setOf(current, model, serial), raw.keys)
+        assertEquals(Int.MIN_VALUE.toString(), raw.getValue(current).rawValue)
+        assertTrue(raw.getValue(current).checkUnsupported)
+        assertTrue(raw.getValue(model).checkFailed)
+        assertTrue(raw.getValue(serial).checkUnsupported)
+        for (key in listOf(model, serial)) {
+            val row = raw.getValue(key)
+            assertNull(row.rawValue)
+            assertEquals(0L, row.observedAtMillis)
+            assertEquals(200L, row.checkedAtMillis)
+            assertFalse(row.retained)
+        }
+        val skipped = normalizedDiagnosticGroups(snapshot, 1).flatMap { it.rows }
+            .single { it.rawKey == "charging_policy" }
+        assertEquals(0L, skipped.checkedAtMillis)
+        assertFalse(skipped.checkFailed || skipped.checkUnsupported)
+
+        val merged = mergedRawDiagnosticGroups(listOf(previous, snapshot)).flatMap { it.rows }
+            .associateBy { it.rawKey }
+        assertEquals("original-model", merged.getValue(model).rawValue)
+        assertEquals("-540000", merged.getValue(current).rawValue)
+        for (key in listOf(model, current)) {
+            val fallback = merged.getValue(key)
+            assertEquals("Android", fallback.accessMethod)
+            assertEquals(100L, fallback.observedAtMillis)
+            assertEquals(100L, fallback.checkedAtMillis)
+            assertFalse(fallback.checkFailed || fallback.checkUnsupported || fallback.retained)
+        }
+
+        val normalizedFallback =
+            mergedDiagnosticGroups(listOf(previous, snapshot), 1).flatMap { it.rows }
+                .single { it.rawKey == "current_average" }
+        assertEquals("-540000", normalizedFallback.rawValue)
+        assertEquals(100L, normalizedFallback.observedAtMillis)
+        assertFalse(normalizedFallback.checkUnsupported || normalizedFallback.retained)
+
+        val earlierShizuku = previous.apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+        }
+        val sameSource =
+            mergedRawDiagnosticGroups(listOf(earlierShizuku, snapshot)).flatMap { it.rows }
+                .associateBy { it.rawKey }
+        val sentinel = sameSource.getValue(current)
+        assertEquals(Int.MIN_VALUE.toString(), sentinel.rawValue)
+        assertEquals(0L, sentinel.observedAtMillis)
+        assertEquals(200L, sentinel.checkedAtMillis)
+        assertTrue(sentinel.checkUnsupported)
+        assertFalse(sentinel.retained)
+        val failed = sameSource.getValue(model)
+        assertEquals("original-model", failed.rawValue)
+        assertEquals(100L, failed.observedAtMillis)
+        assertEquals(200L, failed.checkedAtMillis)
+        assertTrue(failed.checkFailed && failed.retained)
+
+        previous.accessMethod = "Android"
+        snapshot.accessMethod = "App UID"
+        val sameApp = listOf(previous, snapshot)
+        val rawApp =
+            mergedRawDiagnosticGroups(sameApp).flatMap { it.rows }.single { it.rawKey == current }
+        assertEquals(Int.MIN_VALUE.toString(), rawApp.rawValue)
+        val normalizedApp = mergedDiagnosticGroups(sameApp, 1).flatMap { it.rows }
+            .single { it.rawKey == "current_average" }
+        assertNull(normalizedApp.rawValue)
+        assertEquals(0L, normalizedApp.observedAtMillis)
+        assertEquals(200L, normalizedApp.checkedAtMillis)
+        assertTrue(normalizedApp.checkUnsupported)
+        assertFalse(normalizedApp.retained)
+
+        val failedAfterUnavailable = AdvancedBatterySnapshot().apply {
+            accessMethod = "App UID"
+            recordCheck(
+                "BatteryManager / $current", emptyList(), BatteryMeasurementTime(300, 300), true
+            )
+        }.retainFailedReadingsFrom(snapshot)
+        val failedRaw = rawDiagnosticGroups(failedAfterUnavailable).flatMap { it.rows }
+            .single { it.rawKey == current }
+        assertNull(failedRaw.rawValue)
+        assertTrue(failedRaw.checkFailed)
+        assertFalse(failedRaw.retained)
+    }
+
+    @Test
+    fun `readings use checks from their own source and access in normalized and exported diagnostics`() {
+        val source = "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE"
+        val time = BatteryMeasurementTime(100, 10)
+        val valid = AdvancedBatterySnapshot().apply {
+            accessMethod = "Android"
+            currentAverageUa = -540000
+            fieldSources["current_average"] = source
+            metadataLabels.add("BATTERY_PROPERTY_CURRENT_AVERAGE")
+            metadataValues.add("-540000")
+            sourceReadTimes[source] = time
+            recordCheck(
+                "/sys/class/power_supply/battery/current_avg",
+                listOf("current_average"),
+                BatteryMeasurementTime(200, 20),
+                failed = true
+            )
+        }
+        val sameAccessDifferentSource = AdvancedBatterySnapshot().apply {
+            accessMethod = "App UID"
+            recordCheck(
+                "/sys/class/power_supply/battery/current_avg",
+                listOf("current_average"),
+                BatteryMeasurementTime(300, 30),
+                failed = false,
+                unsupported = true
+            )
+        }
+        val sameSourceDifferentAccess = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            recordCheck(source, listOf("current_average"), BatteryMeasurementTime(400, 40), true)
+        }
+        val snapshots = listOf(valid, sameAccessDifferentSource, sameSourceDifferentAccess)
+        val normalized = mergedDiagnosticGroups(snapshots, 1)
+        val raw = mergedRawDiagnosticGroups(snapshots)
+        val reading = normalized.flatMap { it.rows }.single { it.rawKey == "current_average" }
+        val rawReading =
+            raw.flatMap { it.rows }.single { it.rawKey == "BATTERY_PROPERTY_CURRENT_AVERAGE" }
+        for ((_, _, _, rawValue, _, source1, observedAtMillis, accessMethod, _, _, checkedAtMillis, checkedElapsedMillis, checkFailed, retained, checkUnsupported) in listOf(
+            reading, rawReading
+        )) {
+            assertEquals("-540000", rawValue)
+            assertEquals(source, source1)
+            assertEquals("Android", accessMethod)
+            assertEquals(time.wallMillis, observedAtMillis)
+            assertEquals(time.wallMillis, checkedAtMillis)
+            assertEquals(time.elapsedMillis, checkedElapsedMillis)
+            assertFalse(checkFailed || checkUnsupported || retained)
+        }
+        val report = diagnosticReport(normalized + raw, { it.toString() }, includeRaw = true)
+        val metadata = report.lineSequence().filter { it.contains("raw=-540000;") }.toList()
+        assertEquals(2, metadata.size)
+        assertTrue(metadata.all { "observed_at=100;" in it && "checked_at=100" in it && "check=" !in it })
+    }
+
+    @Test
+    fun `raw service fallback does not inherit a later failure from another access method`() {
+        val android = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 100
+            serviceLabels.add("voltage")
+            serviceValues.add("4000")
+        }
+        val previousRoot = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
+            capturedAtMillis = 50
+            serviceLabels.add("voltage")
+            serviceValues.add("3900")
+        }
+        val failedRoot = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
+            recordCheck(
+                "dumpsys battery / voltage", emptyList(), BatteryMeasurementTime(200, 20), true
+            )
+        }.retainFailedReadingsFrom(previousRoot)
+        val raw =
+            mergedRawDiagnosticGroups(listOf(android, failedRoot)).flatMap { it.rows }.single()
+        assertEquals("4000", raw.rawValue)
+        assertEquals("ACTION_BATTERY_CHANGED / voltage", raw.source)
+        assertEquals(100L, raw.observedAtMillis)
+        assertEquals(100L, raw.checkedAtMillis)
+        assertFalse(raw.checkFailed || raw.retained)
     }
 
     @Test
@@ -1288,8 +1616,11 @@ class DiagnosticsModelTest {
                 true
             )
         }
-        val merged = mergedDiagnosticGroups(listOf(previous, failed), 1).flatMap { it.rows }
-            .single { it.rawKey == "current_average" }
+        val groups = mergedDiagnosticGroups(listOf(previous, failed), 1)
+        val merged = groups.flatMap { it.rows }.single { it.rawKey == "current_average" }
+        val report = diagnosticReport(groups, { it.toString() }, includeRaw = false)
+        assertTrue("observed_at=500;" in report)
+        assertTrue("checked_at=100; check=failed; retained=true" in report)
         assertEquals("-300000", merged.rawValue)
         assertEquals(500L, merged.observedAtMillis)
         assertEquals(10L, merged.observedElapsedMillis)
@@ -1306,7 +1637,14 @@ class DiagnosticsModelTest {
                 "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
                 listOf("current_average"),
                 BatteryMeasurementTime(600, 30),
-                false
+                failed = false,
+                unsupported = true
+            )
+            recordCheck(
+                "/sys/class/power_supply/battery/current_avg",
+                listOf("current_average"),
+                BatteryMeasurementTime(601, 31),
+                failed = true
             )
         }.retainFailedReadingsFrom(previous)
         assertNull(unsupported.currentAverageUa)
@@ -1364,6 +1702,41 @@ class DiagnosticsModelTest {
             assertTrue(checkFailed)
             assertTrue(retained)
         }
+    }
+
+    @Test
+    fun `mixed-source power reports a retained input check rather than a different input or source`() {
+        val voltage = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 300
+            serviceLabels.add("voltage")
+            serviceValues.add("4000")
+        }
+        val source = "BatteryManager / BATTERY_PROPERTY_CURRENT_NOW"
+        val earlierCurrent = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
+            capturedAtMillis = 100
+            currentNowUa = -500000
+            fieldSources["current_now"] = source
+        }
+        val current = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
+            recordCheck(source, listOf("current_now"), BatteryMeasurementTime(200, 200), true)
+        }.retainFailedReadingsFrom(earlierCurrent)
+        val unrelated = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            recordCheck(source, listOf("current_now"), BatteryMeasurementTime(400, 400), true)
+        }
+        val rows =
+            mergedDiagnosticGroups(listOf(voltage, current, unrelated), 1).flatMap { it.rows }
+                .associateBy { it.rawKey }
+        val power = rows.getValue("battery_power")
+        assertEquals("-2.0", power.rawValue)
+        assertEquals("Android · Root", power.accessMethod)
+        assertEquals(100L, power.observedAtMillis)
+        assertEquals(200L, power.checkedAtMillis)
+        assertTrue(power.checkFailed && power.retained)
+        assertFalse(rows.getValue("voltage").checkFailed)
     }
 
     private fun fieldSource(snapshot: AdvancedBatterySnapshot) =

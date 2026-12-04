@@ -27,6 +27,7 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.AdvancedStatsUserService
 import codes.swistak.batterymonitor.common.RootExecutor
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.privileged.RootBatteryManager
 import codes.swistak.batterymonitor.privileged.ShizukuUserServiceConnection
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -338,8 +339,15 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             val snapshot = runCatching {
                 if (!allowed() || executor.run("id")?.contains("uid=0") != true) null
                 else AdvancedBatteryStatsCollector.collect(
-                    executor, AdvancedBatterySnapshot.ACCESS_ROOT, 0, null, false
-                ).takeIf { allowed() && executor.isValid }
+                    executor,
+                    AdvancedBatterySnapshot.ACCESS_ROOT,
+                    0,
+                    null,
+                    true,
+                    readBatteryManager = { snapshot ->
+                        val installedApk = getApplication<Application>().applicationInfo.sourceDir
+                        RootBatteryManager.collect(snapshot, executor, installedApk)
+                    }).takeIf { allowed() && executor.isValid }
             }.getOrNull()
             mainHandler.post {
                 if (!canLoadPrivileged(generation)) return@post
@@ -446,22 +454,16 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             loadState = LoadState.IDLE
             if (!active) return@post
 
-            if (!snapshot.hasStats()) {
-                publish {
-                    copy(advanced = advanced?.takeIf { it.accessMethod == snapshot.accessMethod }
-                        ?.retainingWithChecksFrom(snapshot) ?: snapshot,
-                        status = if (adb?.hasStats() == true) 0 else R.string.diag_status_no_stats,
-                        stale = advanced != null,
-                        loading = false)
-                }
-                return@post
-            }
-
+            val hasReadings = snapshot.hasStats()
             publish {
+                val readings = snapshot.retainFailedReadingsFrom(
+                    advanced?.takeIf {
+                        it.accessMethod == snapshot.accessMethod && it.remoteUid == snapshot.remoteUid
+                    })
                 copy(
-                    advanced = snapshot.retainFailedReadingsFrom(advanced?.takeIf { it.accessMethod == snapshot.accessMethod }),
-                    status = 0,
-                    stale = false,
+                    advanced = readings,
+                    status = if (hasReadings || adb?.hasStats() == true) 0 else R.string.diag_status_no_stats,
+                    stale = !hasReadings && readings.hasStats(),
                     loading = false
                 )
             }

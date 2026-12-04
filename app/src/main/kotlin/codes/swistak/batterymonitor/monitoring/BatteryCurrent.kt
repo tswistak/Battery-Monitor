@@ -15,6 +15,7 @@ package codes.swistak.batterymonitor.monitoring
 import android.content.Context
 import android.os.BatteryManager
 import android.util.Log
+import codes.swistak.batterymonitor.common.getIntPropertyCompat
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import kotlinx.coroutines.currentCoroutineContext
@@ -119,7 +120,7 @@ internal object BatteryCurrent {
             BatteryManager.BATTERY_PROPERTY_CURRENT_NOW
         }
         return try {
-            manager.getIntProperty(property).takeUnless { it == Int.MIN_VALUE }?.toLong()
+            manager.getIntPropertyCompat(property).takeUnless { it == Int.MIN_VALUE }?.toLong()
         } catch (error: RuntimeException) {
             Log.w(LOG_TAG, "Unable to read Android battery current", error)
             null

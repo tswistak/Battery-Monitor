@@ -82,7 +82,8 @@ class PrivilegedCommandUserService : Binder {
     @Keep
     @Suppress("unused")
     constructor(context: Context?) {
-        this.context = context?.applicationContext
+        // Shizuku supplies a package context without an Application instance.
+        this.context = context
     }
 
     private fun runCommand(command: String): String? = PrivilegedShellExecutor().run(command)
@@ -117,8 +118,14 @@ class PrivilegedCommandUserService : Binder {
                 if (data.dataAvail() >= java.lang.Long.BYTES) data.readLong() else 0L
             val snapshot = runCatching {
                 monitoringBackend.read(
-                    PrivilegedShellExecutor(), accessRevision, { true }, context, getCallingPid()
-                )?.apply {
+                    PrivilegedShellExecutor(),
+                    accessRevision,
+                    { true },
+                    context,
+                    getCallingPid(),
+                    readBatteryManager = if (context == null) {
+                        { collectBatteryManagerWithoutContext(it, forMonitoring = true) }
+                    } else null)?.apply {
                     accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
                     remoteUid = Process.myUid()
                 }?.toBundle()

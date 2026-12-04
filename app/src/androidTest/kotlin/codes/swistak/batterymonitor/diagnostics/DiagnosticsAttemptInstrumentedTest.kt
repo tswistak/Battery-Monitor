@@ -27,7 +27,7 @@ class DiagnosticsAttemptInstrumentedTest {
                 true
             )
         }
-        val retained = old.retainingWithChecksFrom(failed)
+        val retained = failed.retainFailedReadingsFrom(old)
         val parcel = Parcel.obtain()
         val restored = try {
             parcel.writeBundle(retained.toBundle())
