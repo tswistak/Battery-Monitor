@@ -129,29 +129,33 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Robolectric SDKs
+      - name: Prepare Robolectric SDKs and run unit tests
         shell: bash
         run: |
-          prepare_sdks() {
-            ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:prepareRobolectricSdks
-          }
-
+          gradle=(./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' "-Dorg.gradle.java.home=$JAVA_HOME")
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
-          if prepare_sdks 2>&1 | tee "$log"; then
-            exit 0
+          if ! "${gradle[@]}" :app:prepareRobolectricSdks 2>&1 | tee "$log"; then
+            grep -Fq 'Received status code 429 from server:' "$log" || exit 1
+            echo 'Maven Central rate-limited the Robolectric SDK download. Trying the Google Cloud mirror.'
+            mirror="$RUNNER_TEMP/robolectric-mirror.init.gradle"
+            cat > "$mirror" <<'GRADLE'
+          gradle.beforeProject { project ->
+              if (project.path == ':app') {
+                  project.repositories.exclusiveContent {
+                      forRepository {
+                          project.repositories.maven {
+                              url = project.uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                          }
+                      }
+                      filter { includeModule('org.robolectric', 'android-all-instrumented') }
+                  }
+              }
+          }
+          GRADLE
+            gradle+=(--init-script "$mirror")
           fi
-          if ! grep -Fq 'Received status code 429 from server:' "$log"; then
-            exit 1
-          fi
-
-          echo 'Maven Central rate-limited the Robolectric SDK download. Trying the Google Cloud mirror.'
-          export ORG_GRADLE_PROJECT_robolectricSdkMirror=true
-          prepare_sdks
-          echo 'ORG_GRADLE_PROJECT_robolectricSdkMirror=true' >> "$GITHUB_ENV"
-
-      - name: Run unit tests
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:testDebugUnitTest
+          "${gradle[@]}" :app:testDebugUnitTest
 
       - name: Summarize JVM tests
         if: always()
