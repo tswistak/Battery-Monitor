@@ -6,6 +6,10 @@
 
 - Privileged access using user-granted ADB permissions (#157).
 
+## 2.1.2
+
+This release focuses only on fixing failing F-Droid build. It doesn't add any new features, nor fixes anything. If you're installing from GitHub, there's no need to update from 2.1.1.
+
 ## 2.1.1
 
 ### Improved
