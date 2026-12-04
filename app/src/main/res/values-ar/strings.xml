@@ -608,20 +608,33 @@
     <string name="advanced_settings_summary" formatted="false">خصّص Battery Monitor بدقة باستخدام عناصر تحكم إضافية لحالات الاستخدام المتخصصة</string>
     <string name="advanced_settings_help" formatted="false">تحكم في الوصول المميز وتسجيل السجل والاحتفاظ بالسجلات والتصدير التلقائي. يفتح «تشغيل المراقبة» فحوصًا وأدوات للأذونات وموثوقية المراقبة وسجلات التصحيح. افتح «تشخيص حد الشحن من الشركة المصنّعة» لإنشاء تقارير حدود الشحن.</string>
     <string name="pref_cat_privileged_access" formatted="false">الوصول المميّز</string>
-    <string name="pref_use_privileged_access" formatted="false">استخدام الوصول المميّز</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">استخدام صلاحية root أو Shizuku الممنوحة للحصول على بيانات جهاز أكثر اكتمالًا ودقة؟</string>
-    <string name="pref_use_privileged_access_help" formatted="false">فعّل قراءات إضافية للجهاز عبر صلاحية root أو Shizuku التي تمنحها. عندما يعجز Android عن توفير قيمة مدعومة، يستخدم Battery Monitor هذه القراءات أيضًا في «الحالة الحالية» والسجلات. تُجمع بيانات التشخيص الإضافية تلقائيًا؛ لا يوجد مفتاح منفصل للإحصاءات المتقدمة.</string>
+    <string name="pref_use_adb_permissions">استخدام الأذونات الممنوحة عبر ADB</string>
+    <string name="pref_use_adb_permissions_summary">قراءة بيانات البطارية بالأذونات التي تمنحها عبر ADB. تجد الأوامر في قسم «مساعدة»</string>
+    <string name="pref_use_shizuku">استخدام Shizuku</string>
+    <string name="pref_use_shizuku_summary">قراءة بيانات إضافية عن البطارية أثناء تشغيل Shizuku</string>
+    <string name="pref_use_root">استخدام صلاحيات الروت</string>
+    <string name="pref_use_root_summary">قراءة بيانات إضافية عن البطارية بصلاحيات الجذر</string>
+    <string name="pref_root_request_failed">تعذّر على Battery Monitor الحصول على صلاحيات الروت.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">اختر طرق الوصول التي يمكن لتطبيق Battery Monitor استخدامها للحصول على قراءات إضافية في «التشخيص» و«الحالة الحالية» و«السجل». يعمل كل مفتاح بشكل مستقل.</string>
+    <string name="adb_help_commands_below">ستجد أوامر ADB أدناه.</string>
+    <string name="pref_use_shizuku_help">ثبّت Shizuku واتبع التعليمات داخل التطبيق لبدء تشغيل الخدمة. ثم فعّل هذا الخيار وامنح تطبيق مراقبة البطارية الإذن عند الطلب.</string>
+    <string name="pref_use_root_help">على جهاز بصلاحيات الجذر، فعّل هذا الخيار ووافق على طلب صلاحيات المستخدم الفائق لهذا التطبيق في Magisk أو مدير صلاحيات الجذر الذي تستخدمه.</string>
+    <string name="adb_help_battery_stats">قد يتيح إذن BATTERY_STATS الاطّلاع على تاريخ التصنيع وتاريخ أول استخدام، وعلى حالة سلامة البطارية في بعض إصدارات Android. يجب أن يوفّر الجهاز هذه القيم.</string>
+    <string name="adb_help_dump">يتيح إذن DUMP لتطبيق Battery Monitor قراءة تقارير خدمات Android. بحسب الجهاز، قد تعرض هذه التقارير درجة حرارة البطارية، وحالة خفض الأداء بسبب الحرارة، وحدود الشحن، ومصدر الطاقة، وما إذا كان شحن البطارية منخفضًا.</string>
+    <string name="adb_help_grant">استخدم جهاز كمبيوتر مزودًا بحزمة Android SDK Platform Tools. فعّل تصحيح أخطاء USB على جهازك ثم وصّله بالكمبيوتر ووافق على الاتصال. نفّذ أمرًا لكل إذن تريد منحه.</string>
+    <string name="adb_help_persistence">تبقى الأذونات بعد إعادة التشغيل وتعمل بعد فصل الجهاز حتى من دون Shizuku. فعّل «استخدام الأذونات الممنوحة عبر ADB» ضمن «الإعدادات» ← «متقدم». يمكنك التحقق من كل إذن في «تشغيل المراقبة».</string>
+    <string name="adb_help_revoke">عند إيقاف مفتاح ADB تبقى الأذونات على جهازك. لسحب أحدها، أعد توصيل الجهاز ونفّذ الأمر المقابل أدناه.</string>
     <string name="shizuku_not_running" formatted="false">شغّل Shizuku لمنح Battery Monitor وصولاً ذا امتيازات</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">امنح Battery Monitor الإذن يدويًا في Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">تحديث</string>
     <string name="diag_status_loading" formatted="false">جارٍ تحميل إحصاءات البطارية المتقدمة…</string>
-    <string name="diag_status_no_access" formatted="false">يلزم root أو Shizuku لعرض إحصاءات البطارية المتقدمة.</string>
+    <string name="diag_status_no_access" formatted="false">تتطلب قراءات البطارية الإضافية أذونات ممنوحة عبر ADB أو الوصول عبر Shizuku أو صلاحيات الروت.</string>
     <string name="diag_status_waiting_permission" formatted="false">بانتظار إذن Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">لا تتوفر أي إحصاءات بطارية متقدمة على هذا الجهاز حاليًا.</string>
     <string name="diag_value_not_available" formatted="false">غير متاح</string>
     <string name="diag_help_overview" formatted="false">يجمع موثوقية المراقبة وبيانات التنبؤ المحفوظة وبيانات البطارية في علامات «تشغيل التطبيق» و«البطارية» و«الشحن» و«البيانات الخام». تتوفر بيانات Android دون root. تعتمد بيانات الجهاز الإضافية على الجهاز والأذونات المتاحة لـ Battery Monitor.\n
-    تُجمع قراءات Android المتاحة تلقائيًا ما دام «التشخيص» مفتوحًا. اضغط على قيمة لفحص ونسخ قراءتها ومصدرها ووقتها. تتوفر مفاتيح الجهاز وقيمه الأصلية في «البيانات الخام». فعّل الوصول المميز لاستخدام Root أو Shizuku أيضًا.</string>
+    تُجمع قراءات Android المتاحة تلقائيًا ما دام «التشخيص» مفتوحًا. اضغط على قيمة لفحص ونسخ قراءتها ومصدرها ووقتها. تتوفر مفاتيح الجهاز وقيمه الأصلية في «البيانات الخام». يمكن أن توفّر الأذونات الممنوحة عبر ADB وShizuku وصلاحيات الروت قراءات إضافية.</string>
     <string name="diag_section_counters" formatted="false">العدادات</string>
     <string name="diag_help_counters" formatted="false">تُسمى قراءات البطارية وتُنسق كشحنة متبقية بوحدة mAh وتيار بوحدة mA وطاقة بوحدة mWh وجهد بوحدة V وحرارة بالوحدة المختارة وقدرة بوحدة W. ينطبق مضاعف التيار أيضًا على القدرة المحسوبة. يعتمد متوسط التيار وعدد الدورات على دعم الجهاز.</string>
     <string name="diag_field_charge_counter" formatted="false">تقدير الشحنة المتبقية</string>
@@ -694,8 +707,8 @@
     <string name="diag_raw_values">القيم الخام</string>
     <string name="diag_last_checked">آخر تحقق: %1$s</string>
     <string name="diag_privileged_stale">تُعرض القراءات المميزة السابقة. حدّث للمحاولة مجددًا.</string>
-    <string name="diag_help_troubleshooting" formatted="false">تُجمع بيانات Android تلقائيًا في «التشخيص». للحصول على بيانات root أو Shizuku إضافية، فعّل «استخدام الوصول المميّز» في «الإعدادات» ← «متقدم». يحاول Battery Monitor استخدام root أولًا ثم Shizuku. يجب أن يكون Shizuku قيد التشغيل وأن يُمنح الإذن. تبقى الحقول المفقودة غير متاحة؛ ويحافظ فشل التحديث على اللقطة السابقة ويضع علامة بأنها قديمة.</string>
-    <string name="diag_help_raw_general" formatted="false">يعرض المفاتيح والقيم الأصلية من المصادر المتاحة. ابحث بالمفتاح واضغط على صف لعرض قيمته كاملة ونسخها. استخدم «تحديث» لجمع قراءات جديدة. يحاول Battery Monitor أيضًا القراءة بأذونات Android العادية، دون root أو Shizuku. يعتمد التوفر على المصادر التي يمكن قراءتها.</string>
+    <string name="diag_help_troubleshooting" formatted="false">يجمع «التشخيص» بيانات Android تلقائيًا. للحصول على قراءات إضافية، فعّل طرق الوصول المطلوبة في «الإعدادات» ← «متقدم». تتيح صلاحيات الروت أو Shizuku قراءة حقول لا تكفي أذونات ADB وحدها للوصول إليها. يجب أن يكون Shizuku قيد التشغيل وأن يُمنح الإذن. تظل الحقول المفقودة غير متاحة. إذا تعذّر التحديث، تُعرض اللقطة السابقة مع إشارة إلى أنها قديمة.</string>
+    <string name="diag_help_raw_general" formatted="false">يعرض المفاتيح والقيم الأصلية من المصادر المتاحة، بما في ذلك القراءات التي يمكن الحصول عليها بأذونات Android العادية. ابحث حسب المفتاح واضغط على صف لعرض قيمته كاملة ونسخها. استخدم «تحديث» لجمع قراءات جديدة.</string>
     <string name="diag_help_raw_predictor" formatted="false">يعرض المفاتيح والقيم الأصلية لبيانات التنبؤ المحفوظة، عند توفرها.</string>
     <string name="diag_export_report_help" formatted="false">أنشئ تقريرًا بالقراءات التشخيصية وبيانات التنبؤ المتاحة. راجع المعاينة، ثم انسخ التقرير إلى الحافظة أو احفظه كملف نصي. قبل المشاركة، تحقق من التقرير بعناية، خاصة إذا كان يتضمن قيمًا خامًا ومعرّفات.</string>
     <string name="diag_charging_source_disconnected">غير موصل</string>
@@ -744,11 +757,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">افتح إرشادات خاصة بالجهاز على Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">افتح إرشادات خاصة بالجهاز على Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">وصول الجذر</string>
-    <string name="diagnostics_root_help" formatted="false">اضغط للتحقق مما إذا كان Battery Monitor يستطيع الحصول على وصول الجذر. قد يطلب مدير الجذر المُعدّ تفويضًا. قد يعني الفشل رفض الوصول أو غياب الأدوات أو حدوث خطأ آخر؛ ولا يثبت أن الجهاز غير مروّت. لا يؤدي هذا الفحص إلى ترويت الجهاز أو تغيير إعداد «استخدام الوصول المميّز».</string>
+    <string name="diagnostics_adb">الأذونات الممنوحة عبر ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: ممنوح</string>
+    <string name="diagnostics_adb_not_granted">%1$s: غير ممنوح</string>
+    <string name="diagnostics_root_help" formatted="false">اضغط للتحقق مما إذا كان Battery Monitor يستطيع الحصول على وصول الجذر. قد يطلب مدير الجذر المُعدّ تفويضًا. قد يعني الفشل رفض الوصول أو غياب الأدوات أو حدوث خطأ آخر؛ ولا يثبت أن الجهاز غير مروّت. لا يؤدي هذا الفحص إلى ترويت الجهاز أو تغيير إعداد «استخدام صلاحيات الروت».</string>
     <string name="diagnostics_root_unavailable" formatted="false">غير متاح. اضغط للتحقق مرة أخرى</string>
     <string name="diagnostics_shizuku" formatted="false">وصول Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">إذا لم يكن Shizuku قيد التشغيل، فإن الضغط يفتح مديره، أو إرشادات الإعداد إذا لم يكن مثبتًا. إذا كان قيد التشغيل دون إذن، فإن الضغط يطلب الوصول أو يفتح المدير بعد رفض سابق. إذا كان الوصول ممنوحًا بالفعل، فلن يحدث شيء عند الضغط. لا يغيّر هذا الإجراء إعداد «استخدام الوصول المميّز».</string>
-    <string name="monitoring_privileged_access_help" formatted="false">يعتمد توفر القراءات على دعم الجهاز والوصول الممنوح. لاستخدام القراءات الإضافية، فعّل «استخدام الوصول المميّز» في «الإعدادات» ← «متقدم».</string>
+    <string name="diagnostics_shizuku_help" formatted="false">إذا لم يكن Shizuku قيد التشغيل، فإن الضغط يفتح مديره، أو إرشادات الإعداد إذا لم يكن مثبتًا. إذا كان قيد التشغيل دون إذن، فإن الضغط يطلب الوصول أو يفتح المدير بعد رفض سابق. إذا كان الوصول ممنوحًا بالفعل، فلن يحدث شيء عند الضغط. لا يغيّر هذا الإجراء إعداد «استخدام Shizuku».</string>
+    <string name="monitoring_privileged_access_help" formatted="false">تبيّن هذه الفحوص طرق الوصول المتاحة. اختر الطرق التي يستخدمها Battery Monitor في «الإعدادات» ← «متقدم».</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">الإذن مفقود. اضغط لطلبه من Shizuku</string>
     <string name="diagnostics_checking" formatted="false">جارٍ التحقق…</string>
     <string name="diagnostics_tap_to_check" formatted="false">لم يتم التحقق. اضغط لطلب الوصول أو التحقق منه</string>
@@ -806,7 +822,7 @@
     <string name="charging_diagnostics_title" formatted="false">تشخيص حد الشحن من الشركة المصنّعة</string>
     <string name="charging_diagnostics_help_overview" formatted="false">افتح أدوات اللقطات والمقارنة للتحقق من كيفية اكتشاف Battery Monitor لحد الشحن في الجهاز. تتوفر تعليمات التحضير في المساعدة الخاصة بشاشة تشخيص الشركة المصنّعة.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">للحصول على تقرير مفيد، افتح «مساعدة» واتبع خطوات التحضير قبل التقاط اللقطات.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">قد تتوفر معلومات تشخيصية إضافية باستخدام الوصول المميز. امنح الوصول عبر Shizuku أو root وفعّل الوصول المميز في «الإعدادات» → «متقدم» → «استخدام الوصول المميّز» للحصول على تقرير أكثر فائدة حول حد الشحن الخاص بالشركة المصنّعة.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">للحصول على تقرير أكثر تفصيلًا عن حد الشحن الذي تضبطه الشركة المصنّعة، امنح حق الوصول عبر Shizuku أو الروت وفعّل المفتاح المقابل في «الإعدادات» ← «متقدم».</string>
     <string name="charging_diagnostics_capture" formatted="false">التقاط لقطة</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">اضبط وضع الشحن في إعدادات الجهاز ثم التقط إشاراته</string>
     <string name="charging_diagnostics_choose_state" formatted="false">أي إعداد للجهاز نشط؟</string>

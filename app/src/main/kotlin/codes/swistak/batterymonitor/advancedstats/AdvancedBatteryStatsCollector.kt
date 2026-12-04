@@ -19,6 +19,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import codes.swistak.batterymonitor.common.CommandExecutor
+import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import java.io.File
@@ -281,25 +282,155 @@ internal object AdvancedBatteryStatsCollector {
         remoteUid: Int,
         context: Context?,
         allowPrivilegedBatteryApi: Boolean,
-        now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
+        now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
+        readServiceDump: Boolean = true
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot()
         snapshot.accessMethod = accessMethod
         snapshot.remoteUid = remoteUid
         val dumpTime = now()
-        val rawDump = executor.runRaw("dumpsys battery")
-        recordServiceCheck(snapshot, "dumpsys battery", dumpTime, rawDump == null)
-        val batteryDump = parseDump(rawDump)
+        val batteryDump = if (readServiceDump) {
+            val rawDump = executor.runRaw("dumpsys battery")
+            recordServiceCheck(snapshot, "dumpsys battery", dumpTime, rawDump == null)
+            parseDump(rawDump)
+        } else mutableMapOf()
+
         fun property(key: String, valid: (Long) -> Boolean = { true }): Long? =
             commandProperty(snapshot, executor, key, now, valid)
 
         snapshot.chargeCounterUah = property("charge_counter") { it >= 0 }
-            ?: parseLong(batteryDump["Charge counter"])?.takeIf { it >= 0 }?.also {
-                snapshot.fieldSources["charge_counter"] = "dumpsys battery / Charge counter"
-            }
         snapshot.currentNowUa = property("current_now", BatteryCurrent::isValidMicroAmps)
         snapshot.currentAverageUa = property("current_average", BatteryCurrent::isValidMicroAmps)
         snapshot.energyCounterNwh = property("energy_counter") { it >= 0 }
+        projectServiceFields(snapshot, batteryDump)
+        collectBatteryManagerFields(snapshot, context, allowPrivilegedBatteryApi, now)
+        collectServiceFields(snapshot, batteryDump, dumpTime)
+        collectSysfsFields(snapshot, executor, now)
+        projectCollectedFields(snapshot, batteryDump)
+
+        snapshot.capturedAtMillis = System.currentTimeMillis()
+        return snapshot
+    }
+
+    fun collectAdb(
+        context: Context,
+        grants: Set<AdbBatteryPermission>,
+        executor: CommandExecutor = PrivilegedShellExecutor(),
+        now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
+        forMonitoring: Boolean = false
+    ): AdvancedBatterySnapshot {
+        val snapshot = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+        }
+        if (AdbBatteryPermission.DUMP in grants) {
+            val readTime = now()
+            val fields = parseDump(executor.runRaw("dumpsys battery"))
+            if (fields.isEmpty()) {
+                snapshot.recordCheck("dumpsys battery", emptyList(), readTime, true)
+                collectPowerServiceFields(snapshot, executor, now)
+            } else {
+                recordServiceCheck(snapshot, "dumpsys battery", readTime, false)
+                collectServiceFields(snapshot, fields, readTime)
+                projectServiceFields(snapshot, fields)
+                projectCollectedFields(snapshot, fields)
+            }
+            val hasServiceTemperature =
+                fields["temperature"]?.toIntOrNull()?.let { it in -1000..2000 } == true
+            if (Build.VERSION.SDK_INT >= 29 && (!forMonitoring || !hasServiceTemperature)) {
+                collectThermalServiceFields(snapshot, executor, now)
+            }
+        }
+        if (AdbBatteryPermission.BATTERY_STATS in grants) {
+            collectBatteryManagerFields(snapshot, context, true, now, protectedOnly = true)
+        }
+        snapshot.capturedAtMillis = System.currentTimeMillis()
+        return snapshot
+    }
+
+    private val thermalBatterySensor = Regex(
+        """Temperature\{mValue=([^,]+), mType=2, mName=([^,}]+), mStatus=(\d+)\}"""
+    )
+
+    private fun collectThermalServiceFields(
+        snapshot: AdvancedBatterySnapshot,
+        executor: CommandExecutor,
+        now: () -> BatteryMeasurementTime
+    ) {
+        val service = AdvancedBatterySnapshot.THERMAL_SERVICE
+        val time = now()
+        val dump = executor.runRaw(service).orEmpty()
+        val header = "Current temperatures from HAL:"
+        val failed = !dump.lineSequence().any { it.trim() == header }
+        snapshot.recordCheck(service, emptyList(), time, failed)
+        if (failed) return
+
+        dump.lineSequence().map(String::trim).dropWhile { it != header }.drop(1)
+            .takeWhile { it.startsWith("Temperature{") }.forEach { line ->
+                val sensor = thermalBatterySensor.matchEntire(line) ?: return@forEach
+                val (degrees, name, status) = sensor.destructured
+                fun record(field: String, value: String) {
+                    val source = "$service / $name / $field"
+                    addLabeledValue(snapshot.metadataLabels, snapshot.metadataValues, source, value)
+                    snapshot.sourceReadTimes[source] = time
+                    snapshot.recordCheck(source, emptyList(), time, false)
+                }
+                if (degrees.toDoubleOrNull()
+                        ?.let { it in -100.0..200.0 } == true
+                ) record("temperature", degrees)
+                if (status.toIntOrNull()?.let { it in 0..6 } == true) record(
+                    "throttling status", status
+                )
+            }
+    }
+
+    private fun collectPowerServiceFields(
+        snapshot: AdvancedBatterySnapshot,
+        executor: CommandExecutor,
+        now: () -> BatteryMeasurementTime
+    ) {
+        // Stock SELinux policies can hide the battery service from the app UID even with DUMP.
+        val time = now()
+        val dump = executor.runRaw("dumpsys power").orEmpty()
+        val failed = dump.lineSequence().none { it.trim() == "Power Manager State:" }
+        val batteryFields = setOf(
+            "mIsPowered",
+            "mPlugType",
+            "mBatteryLevel",
+            "mBatteryLevelLow",
+            "mSettingBatterySaverTriggerThreshold"
+        )
+        snapshot.recordCheck("dumpsys power", listOf("capacity"), time, failed)
+        batteryFields.forEach {
+            snapshot.recordCheck(
+                "dumpsys power / $it", emptyList(), time, failed
+            )
+        }
+        if (failed) return
+        dump.lineSequence().forEach { line ->
+            val key = line.substringBefore('=').trim()
+            if (key !in batteryFields) return@forEach
+            val source = "dumpsys power / $key"
+            val value = line.substringAfter('=').trim()
+            if (source in snapshot.sourceReadTimes) return@forEach
+            if (value.toIntOrNull() == null && value.toBooleanStrictOrNull() == null) return@forEach
+            addLabeledValue(snapshot.metadataLabels, snapshot.metadataValues, source, value)
+            snapshot.sourceReadTimes[source] = time
+            if (key == "mBatteryLevel") value.toIntOrNull()?.takeIf { it in 0..100 }?.let {
+                snapshot.reportedCapacityPercent = it
+                snapshot.fieldSources["capacity"] = source
+            }
+        }
+    }
+
+    private fun projectServiceFields(
+        snapshot: AdvancedBatterySnapshot, batteryDump: Map<String, String>
+    ) {
+        if (snapshot.chargeCounterUah == null) {
+            snapshot.chargeCounterUah =
+                parseLong(batteryDump["Charge counter"])?.takeIf { it >= 0 }?.also {
+                    snapshot.fieldSources["charge_counter"] = "dumpsys battery / Charge counter"
+                }
+        }
         snapshot.maxChargingCurrentUa =
             parseLong(batteryDump["Max charging current"])?.takeIf { it >= 0 }
         snapshot.maxChargingVoltageUv =
@@ -319,13 +450,6 @@ internal object AdvancedBatteryStatsCollector {
         ).forEach { (field, key, value) ->
             if (value != null) snapshot.fieldSources[field] = "dumpsys battery / $key"
         }
-        collectBatteryManagerFields(snapshot, context, allowPrivilegedBatteryApi, now)
-        collectServiceFields(snapshot, batteryDump, dumpTime)
-        collectSysfsFields(snapshot, executor, now)
-        projectCollectedFields(snapshot, batteryDump)
-
-        snapshot.capturedAtMillis = System.currentTimeMillis()
-        return snapshot
     }
 
     internal fun batterySupplyNames(fields: Map<String, String>): List<String> =
@@ -533,15 +657,23 @@ internal object AdvancedBatteryStatsCollector {
     }
 
     fun collectAppRaw(context: Context, cancelled: () -> Boolean): AdvancedBatterySnapshot {
-        val shell = codes.swistak.batterymonitor.common.PrivilegedShellExecutor()
+        val shell = PrivilegedShellExecutor()
+        val grants = AdbBatteryPermission.granted(context)
         fun active() = !cancelled() && !Thread.currentThread().isInterrupted
-        return collect(object : CommandExecutor {
-            override fun run(command: String): String? =
-                if (!active()) null else shell.run(command)?.takeIf { active() }
+        return collect(
+            object : CommandExecutor {
+                override fun run(command: String): String? =
+                    if (!active()) null else shell.run(command)?.takeIf { active() }
 
-            override fun runRaw(command: String): String? =
-                if (!active()) null else shell.runRaw(command)?.takeIf { active() }
-        }, "App UID", android.os.Process.myUid(), context, true)
+                override fun runRaw(command: String): String? =
+                    if (!active()) null else shell.runRaw(command)?.takeIf { active() }
+            },
+            "App UID",
+            android.os.Process.myUid(),
+            context,
+            AdbBatteryPermission.BATTERY_STATS !in grants,
+            readServiceDump = AdbBatteryPermission.DUMP !in grants
+        )
     }
 
     private fun parseDump(dump: String?): MutableMap<String, String> {
@@ -569,17 +701,29 @@ internal object AdvancedBatteryStatsCollector {
         snapshot: AdvancedBatterySnapshot,
         context: Context?,
         allowPrivilegedBatteryApi: Boolean,
-        now: () -> BatteryMeasurementTime
+        now: () -> BatteryMeasurementTime,
+        protectedOnly: Boolean = false
     ) {
         if (context == null) return
 
         val batteryManager =
             context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager? ?: return
 
+        // Some releases expose state of health to ordinary apps; earlier ones require BATTERY_STATS.
+        val readStateOfHealth = if (protectedOnly) !publicStateOfHealth
+        else allowPrivilegedBatteryApi || !AdbBatteryPermission.BATTERY_STATS.isGranted(context) || publicStateOfHealth
         collectBatteryManagerReadings(
-            snapshot, batteryManager::getIntProperty, batteryManager::getLongProperty, {
+            snapshot,
+            batteryManager::getIntProperty,
+            batteryManager::getLongProperty,
+            {
                 if (Build.VERSION.SDK_INT >= 28) batteryManager.computeChargeTimeRemaining() else null
-            }, allowPrivilegedBatteryApi, now, chargeTimeAvailable = Build.VERSION.SDK_INT >= 28
+            },
+            allowPrivilegedBatteryApi,
+            now,
+            chargeTimeAvailable = Build.VERSION.SDK_INT >= 28,
+            protectedOnly = protectedOnly,
+            readStateOfHealth = readStateOfHealth
         )
 
         if (!allowPrivilegedBatteryApi) return
@@ -590,17 +734,21 @@ internal object AdvancedBatteryStatsCollector {
             addLabeledValue(snapshot.metadataLabels, snapshot.metadataValues, name, value)
             snapshot.sourceReadTimes["BatteryManager / $name"] = readTime
         }
+
+        fun positiveProperty(id: Int): String? =
+            readLongProperty(batteryManager, id)?.takeIf { !protectedOnly || it > 0 }?.toString()
+
         property("BATTERY_PROPERTY_MANUFACTURING_DATE") {
-            readLongProperty(batteryManager, BATTERY_PROPERTY_MANUFACTURING_DATE)?.toString()
+            positiveProperty(BATTERY_PROPERTY_MANUFACTURING_DATE)
         }
         property("BATTERY_PROPERTY_FIRST_USAGE_DATE") {
-            readLongProperty(batteryManager, BATTERY_PROPERTY_FIRST_USAGE_DATE)?.toString()
+            positiveProperty(BATTERY_PROPERTY_FIRST_USAGE_DATE)
         }
         property("BATTERY_PROPERTY_SERIAL_NUMBER") {
             readStringProperty(batteryManager, BATTERY_PROPERTY_SERIAL_NUMBER)
         }
         property("BATTERY_PROPERTY_PART_STATUS") {
-            readPartStatus(batteryManager)?.toString()
+            readPartStatus(batteryManager)?.takeIf { !protectedOnly || it > 0 }?.toString()
         }
         property("BATTERY_PROPERTY_MANUFACTURER") {
             readStringProperty(batteryManager, BATTERY_PROPERTY_MANUFACTURER)
@@ -609,8 +757,15 @@ internal object AdvancedBatteryStatsCollector {
             readStringProperty(batteryManager, BATTERY_PROPERTY_MODEL_NAME)
         }
         property("BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN") {
-            readLongProperty(batteryManager, BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN)?.toString()
+            positiveProperty(BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN)
         }
+    }
+
+    private val publicStateOfHealth by lazy {
+        Build.VERSION.SDK_INT >= 36 && runCatching {
+            android.os.flagging.AconfigPackage.load("android.os")
+                .getBooleanFlagValue("state_of_health_public", false)
+        }.getOrDefault(false)
     }
 
     internal fun collectBatteryManagerReadings(
@@ -620,7 +775,9 @@ internal object AdvancedBatteryStatsCollector {
         getChargeTimeRemaining: () -> Long? = { null },
         collectChargingPolicy: Boolean = false,
         now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
-        chargeTimeAvailable: Boolean = true
+        chargeTimeAvailable: Boolean = true,
+        protectedOnly: Boolean = false,
+        readStateOfHealth: Boolean = true
     ) {
         val properties = linkedMapOf<String, Long?>()
         fun property(name: String, read: () -> Long?) {
@@ -631,27 +788,33 @@ internal object AdvancedBatteryStatsCollector {
                 snapshot.sourceReadTimes["BatteryManager / $name"] = readTime
             }
         }
-        property("BATTERY_PROPERTY_CHARGE_COUNTER") {
-            getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER).toLong()
+        if (!protectedOnly) {
+            property("BATTERY_PROPERTY_CHARGE_COUNTER") {
+                getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER).toLong()
+            }
+            property("BATTERY_PROPERTY_CURRENT_NOW") {
+                getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW).toLong()
+            }
+            property("BATTERY_PROPERTY_CURRENT_AVERAGE") {
+                getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong()
+            }
+            property("BATTERY_PROPERTY_ENERGY_COUNTER") {
+                getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
+            }
+            property("BATTERY_PROPERTY_CAPACITY") {
+                getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).toLong()
+            }
         }
-        property("BATTERY_PROPERTY_CURRENT_NOW") {
-            getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW).toLong()
-        }
-        property("BATTERY_PROPERTY_CURRENT_AVERAGE") {
-            getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE).toLong()
-        }
-        property("BATTERY_PROPERTY_ENERGY_COUNTER") {
-            getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER)
-        }
-        property("BATTERY_PROPERTY_CAPACITY") {
-            getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).toLong()
-        }
-        property("BATTERY_PROPERTY_STATE_OF_HEALTH") {
+        if (readStateOfHealth) property("BATTERY_PROPERTY_STATE_OF_HEALTH") {
             getIntProperty(BATTERY_PROPERTY_STATE_OF_HEALTH).toLong()
+                .takeIf { !protectedOnly || it in 0..100 }
         }
-        if (chargeTimeAvailable) property("computeChargeTimeRemaining", getChargeTimeRemaining)
+        if (!protectedOnly && chargeTimeAvailable) property(
+            "computeChargeTimeRemaining", getChargeTimeRemaining
+        )
         if (collectChargingPolicy) property("BATTERY_PROPERTY_CHARGING_POLICY") {
             getIntProperty(BATTERY_PROPERTY_CHARGING_POLICY).toLong()
+                .takeIf { !protectedOnly || it > 0 }
         }
         properties.forEach { (key, value) ->
             addLabeledValue(

@@ -13,8 +13,10 @@
 package codes.swistak.batterymonitor.ui.diagnostics
 
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -317,11 +319,12 @@ class DiagnosticsModelTest {
     @Test
     fun `overview Android refresh does not report a privileged attempt after access was enabled elsewhere`() {
         val disabled = DiagnosticsState(status = R.string.currently_disabled)
-        val overview = disabled.startingRefresh(enabled = true, statsVisible = false)
+        val access = PrivilegedAccessSettings(root = true)
+        val overview = disabled.startingRefresh(access, emptySet(), statsVisible = false)
         assertTrue(overview.loading)
         assertTrue(overview.privilegedEnabled)
         assertEquals(R.string.diag_status_no_access, overview.privilegedAccessStatus)
-        val statistics = overview.startingRefresh(enabled = true, statsVisible = true)
+        val statistics = overview.startingRefresh(access, emptySet(), statsVisible = true)
         assertEquals(R.string.diag_status_loading, statistics.privilegedAccessStatus)
     }
 
@@ -363,13 +366,93 @@ class DiagnosticsModelTest {
             status = R.string.diag_timeout,
             stale = true
         )
-        val overview = failed.startingRefresh(enabled = true, statsVisible = false)
+        val overview = failed.startingRefresh(
+            PrivilegedAccessSettings(root = true), emptySet(), statsVisible = false
+        )
         assertEquals(R.string.diag_timeout, overview.privilegedAccessStatus)
         assertEquals(R.string.diag_timeout, overview.withoutPendingLoad().privilegedAccessStatus)
-        val disabled = overview.startingRefresh(enabled = false, statsVisible = true)
+        val disabled =
+            overview.startingRefresh(PrivilegedAccessSettings(), emptySet(), statsVisible = true)
         assertEquals(R.string.currently_disabled, disabled.privilegedAccessStatus)
         assertNull(disabled.advanced)
         assertFalse(disabled.stale)
+    }
+
+    @Test
+    fun `revoking a single ADB grant or disabling a shell source discards its cached readings`() {
+        val grants = AdbBatteryPermission.entries.toSet()
+        val adb = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            stateOfHealthPercent = 89
+        }
+        val shizuku = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            fullChargeUah = 4100000
+        }
+        val state = DiagnosticsState(advanced = shizuku, adb = adb, adbGrants = grants)
+        val adbOnly = state.startingRefresh(
+            PrivilegedAccessSettings(adb = true), grants, statsVisible = false
+        )
+        assertNull(adbOnly.advanced)
+        assertEquals(adb, adbOnly.adb)
+        assertEquals(0, adbOnly.statusWithoutShellAccess())
+        assertEquals(R.string.yes, adbOnly.privilegedAccessStatus)
+        val reduced = adbOnly.startingRefresh(
+            PrivilegedAccessSettings(adb = true),
+            setOf(AdbBatteryPermission.DUMP),
+            statsVisible = false
+        )
+        assertNull(reduced.adb)
+        assertEquals(R.string.diagnostics_adb, reduced.privilegedAccessStatus)
+        assertEquals(R.string.diag_status_no_stats, reduced.statusWithoutShellAccess())
+        val shellOnly = state.startingRefresh(
+            PrivilegedAccessSettings(shizuku = true), emptySet(), statsVisible = true
+        )
+        assertEquals(shizuku, shellOnly.advanced)
+        assertNull(shellOnly.adb)
+    }
+
+    @Test
+    fun `ADB and Shizuku keep independent reading sources in diagnostics and reports`() {
+        val thermalSource = "dumpsys thermalservice / battery / temperature"
+        val shizuku = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            fullChargeUah = 4100000
+        }
+        val adb = acquiredSnapshot {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            stateOfHealthPercent = 89
+            metadataLabels.add("dumpsys power / mBatteryLevel")
+            metadataValues.add("58")
+            sourceReadTimes[metadataLabels.single()] = BatteryMeasurementTime(1234, 789)
+            metadataLabels.add("dumpsys power / mPlugType")
+            metadataValues.add("2")
+            sourceReadTimes["dumpsys power / mPlugType"] = BatteryMeasurementTime(1234, 789)
+            metadataLabels.add(thermalSource)
+            metadataValues.add("37.2")
+            sourceReadTimes[thermalSource] = BatteryMeasurementTime(1250, 805)
+        }
+        val groups = mergedDiagnosticGroups(listOf(shizuku, adb), 1)
+        val rows = groups.flatMap { it.rows }
+        assertEquals("ADB", rows.single { it.rawKey == "state_of_health" }.accessMethod)
+        assertEquals("Shizuku", rows.single { it.rawKey == "charge_full" }.accessMethod)
+        assertEquals("dumpsys power / mPlugType", rows.single { it.rawKey == "plugged" }.source)
+        val temperature = rows.single { it.rawKey == "temperature" }
+        assertEquals("372", temperature.rawValue)
+        assertEquals(thermalSource, temperature.source)
+        assertEquals("ADB", temperature.accessMethod)
+        assertEquals(1250L, temperature.observedAtMillis)
+        assertEquals(805L, temperature.observedElapsedMillis)
+        assertTrue(diagnosticReport(groups, { it.toString() }, false).contains("access=ADB"))
+        val powerLevel = rawDiagnosticGroups(adb).flatMap { it.rows }
+            .single { it.rawKey.endsWith("mBatteryLevel") }
+        assertEquals("dumpsys power / mBatteryLevel", powerLevel.source)
+        assertEquals(1234L, powerLevel.observedAtMillis)
+        val rawTemperature =
+            rawDiagnosticGroups(adb).flatMap { it.rows }.single { it.rawKey == thermalSource }
+        assertEquals("37.2", rawTemperature.rawValue)
+        assertEquals(thermalSource, rawTemperature.source)
+        assertEquals(1250L, rawTemperature.observedAtMillis)
     }
 
     @Test

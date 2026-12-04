@@ -600,20 +600,33 @@
     <string name="advanced_settings_summary" formatted="false">Tiksliau pritaikykite „Battery Monitor“ papildomais valdikliais specializuotoms reikmėms</string>
     <string name="advanced_settings_help" formatted="false">Valdykite privilegijuotą prieigą, istorijos registravimą, žurnalų saugojimą ir automatinį eksportą. „Stebėjimo veikimas“ atveria leidimų, stebėjimo patikimumo ir derinimo žurnalų patikras bei įrankius. Įkrovimo ribos ataskaitoms atverkite „OEM įkrovimo ribos diagnostika“.</string>
     <string name="pref_cat_privileged_access" formatted="false">Privilegijuota prieiga</string>
-    <string name="pref_use_privileged_access" formatted="false">Naudoti privilegijuotą prieigą</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">Naudoti suteiktą root arba Shizuku prieigą išsamesniems ir tikslesniems įrenginio duomenims?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Įjunkite papildomus įrenginio rodmenis per suteiktą root arba Shizuku prieigą. Kai „Android“ negali pateikti palaikomos vertės, Battery Monitor naudoja šiuos rodmenis ir skiltyje „Dabartinė būsena“ bei žurnaluose. Papildoma diagnostika renkama automatiškai; atskiro išplėstinės statistikos jungiklio nėra.</string>
+    <string name="pref_use_adb_permissions">Naudoti per ADB suteiktus leidimus</string>
+    <string name="pref_use_adb_permissions_summary">Skaityti akumuliatoriaus duomenis naudojant per ADB suteiktus leidimus. Komandos pateiktos skiltyje „Pagalba“</string>
+    <string name="pref_use_shizuku">Naudoti Shizuku</string>
+    <string name="pref_use_shizuku_summary">Skaityti papildomus akumuliatoriaus duomenis, kol veikia Shizuku</string>
+    <string name="pref_use_root">Naudoti root prieigą</string>
+    <string name="pref_use_root_summary">Skaityti papildomus akumuliatoriaus duomenis naudojant „root“ teises</string>
+    <string name="pref_root_request_failed">„Battery Monitor“ nepavyko gauti root prieigos.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Pasirinkite, kokiais būdais „Battery Monitor“ gali gauti papildomų rodmenų diagnostikai, dabartinei būsenai ir istorijai. Kiekvienas jungiklis veikia atskirai.</string>
+    <string name="adb_help_commands_below">ADB komandos pateikiamos toliau.</string>
+    <string name="pref_use_shizuku_help">Įdiekite „Shizuku“ ir vadovaukitės programėlėje pateiktais nurodymais, kad paleistumėte paslaugą. Tada įjunkite šį jungiklį ir, kai būsite paraginti, suteikite šiai programėlei prieigą.</string>
+    <string name="pref_use_root_help">Įrenginyje su „root“ teisėmis įjunkite šį jungiklį ir patvirtinkite programėlės prašymą suteikti supernaudotojo teises „Magisk“ arba kitoje „root“ teisių tvarkyklėje.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS gali suteikti prieigą prie akumuliatoriaus pagaminimo ir pirmojo naudojimo datų, o kai kuriose „Android“ versijose – ir jo būklės. Šiuos duomenis turi pateikti pats įrenginys.</string>
+    <string name="adb_help_dump">DUMP leidžia programai „Battery Monitor“ skaityti „Android“ tarnybų ataskaitas. Priklausomai nuo įrenginio, jose gali būti nurodyta akumuliatoriaus temperatūra, ar dėl kaitimo ribojamas našumas, įkrovimo ribos, maitinimo šaltinis ir ar akumuliatoriaus įkrova maža.</string>
+    <string name="adb_help_grant">Įrenginyje įjunkite USB derinimą, prijunkite jį prie kompiuterio su „Android SDK Platform Tools“ ir patvirtinkite ryšį. Kiekvienam norimam leidimui suteikti paleiskite atitinkamą komandą.</string>
+    <string name="adb_help_persistence">Leidimai išlieka paleidus įrenginį iš naujo ir veikia jį atjungus, net be Shizuku. Skiltyje „Nustatymai“ → „Išplėstiniai“ įjunkite „Naudoti per ADB suteiktus leidimus“. Kiekvieno leidimo būseną rasite skiltyje „Stebėjimo veikimas“.</string>
+    <string name="adb_help_revoke">Išjungus ADB jungiklį suteikti leidimai lieka galioti. Norėdami atšaukti leidimą, prijunkite įrenginį dar kartą ir paleiskite toliau pateiktą atitinkamą komandą.</string>
     <string name="shizuku_not_running" formatted="false">Paleiskite „Shizuku“, kad suteiktumėte „Battery Monitor“ privilegijuotą prieigą</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Rankiniu būdu suteikite „Battery Monitor“ leidimą programoje „Shizuku“</string>
 
     <string name="diag_action_refresh" formatted="false">Atnaujinti</string>
     <string name="diag_status_loading" formatted="false">Įkeliama išplėstinė baterijos statistika…</string>
-    <string name="diag_status_no_access" formatted="false">Norint rodyti išplėstinę baterijos statistiką, reikia root arba Shizuku.</string>
+    <string name="diag_status_no_access" formatted="false">Papildomiems akumuliatoriaus rodmenims reikia per ADB suteiktų leidimų, Shizuku arba root prieigos.</string>
     <string name="diag_status_waiting_permission" formatted="false">Laukiama Shizuku leidimo…</string>
     <string name="diag_status_no_stats" formatted="false">Šiuo metu šiame įrenginyje nėra jokios išplėstinės baterijos statistikos.</string>
     <string name="diag_value_not_available" formatted="false">Nėra</string>
     <string name="diag_help_overview" formatted="false">Sujungia stebėjimo patikimumą, išsaugotus prognozavimo duomenis ir akumuliatoriaus duomenis kortelėse „Programos veikimas“, „Akumuliatorius“, „Įkrovimas“ ir „Neapdoroti duomenys“. „Android“ duomenys pasiekiami be root. Papildomi duomenys priklauso nuo įrenginio ir Battery Monitor leidimų.\n
-    Pasiekiami „Android“ rodmenys renkami automatiškai, kol atverta „Diagnostika“. Palieskite vertę, kad peržiūrėtumėte ir nukopijuotumėte rodmenį, šaltinį ir laiką. Pradiniai įrenginio raktai ir vertės pateikiami skiltyje „Neapdoroti duomenys“. Įjunkite privilegijuotą prieigą, kad būtų naudojamas ir Root arba Shizuku.</string>
+    Pasiekiami „Android“ rodmenys renkami automatiškai, kol atverta „Diagnostika“. Palieskite vertę, kad peržiūrėtumėte ir nukopijuotumėte rodmenį, šaltinį ir laiką. Pradiniai įrenginio raktai ir vertės pateikiami skiltyje „Neapdoroti duomenys“. Per ADB suteikti leidimai, Shizuku ir root prieiga gali suteikti papildomų rodmenų.</string>
     <string name="diag_section_counters" formatted="false">Skaitikliai</string>
     <string name="diag_help_counters" formatted="false">Akumuliatoriaus rodmenys pažymėti ir formatuojami kaip likęs krūvis mAh, srovė mA, energija mWh, įtampa V, temperatūra pasirinktais vienetais ir galia W. Srovės daugiklis taikomas ir apskaičiuotai galiai. Vidutinė srovė ir ciklų skaičius priklauso nuo įrenginio palaikymo.</string>
     <string name="diag_field_charge_counter" formatted="false">Numatomas likęs įkrovimas</string>
@@ -686,8 +699,8 @@
     <string name="diag_raw_values">Neapdorotos vertės</string>
     <string name="diag_last_checked">Paskutinį kartą tikrinta: %1$s</string>
     <string name="diag_privileged_stale">Rodomi ankstesni privilegijuoti rodmenys. Atnaujinkite, kad bandytumėte dar kartą.</string>
-    <string name="diag_help_troubleshooting" formatted="false">„Android“ duomenys skiltyje „Diagnostika“ renkami automatiškai. Papildomiems root ar Shizuku duomenims įjunkite „Naudoti privilegijuotą prieigą“ skiltyje „Nustatymai“ → „Išplėstiniai“. Battery Monitor pirmiausia bando root, tada Shizuku. Shizuku turi veikti ir turėti suteiktą leidimą. Trūkstami laukai lieka nepasiekiami; nepavykus atnaujinti išsaugoma ankstesnė momentinė kopija ir pažymima pasenusia.</string>
-    <string name="diag_help_raw_general" formatted="false">Rodo pradinius raktus ir vertes iš pasiekiamų šaltinių. Ieškokite pagal raktą ir palieskite eilutę visai vertei peržiūrėti bei kopijuoti. Naujiems rodmenims rinkitės „Atnaujinti“. Battery Monitor taip pat bando skaityti su įprastais „Android“ leidimais, be root ar Shizuku. Pasiekiamumas priklauso nuo to, kuriuos šaltinius galima nuskaityti.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Norėdami gauti papildomų rodmenų, skiltyje „Nustatymai“ → „Išplėstiniai“ įjunkite norimus prieigos būdus. Naudojant root arba Shizuku gali būti pasiekiami laukai, kuriems vien ADB leidimų nepakanka. Shizuku turi veikti ir turėti leidimą. Jei nepavyksta atnaujinti, patikrinkite paskutinio rodmens šaltinį ir laiką.</string>
+    <string name="diag_help_raw_general" formatted="false">Ieškokite pradinių raktų iš pasiekiamų šaltinių. Palieskite eilutę, kad peržiūrėtumėte ir nukopijuotumėte visą vertę, arba pasirinkite „Atnaujinti“ naujiems rodmenims gauti.</string>
     <string name="diag_help_raw_predictor" formatted="false">Rodo pradinius išsaugotų prognozavimo duomenų raktus ir vertes, kai jie pasiekiami.</string>
     <string name="diag_export_report_help" formatted="false">Sukurkite ataskaitą iš pasiekiamų diagnostikos rodmenų ir prognozavimo duomenų. Patikrinkite peržiūrą, tada nukopijuokite ataskaitą į iškarpinę arba išsaugokite kaip tekstinį failą. Prieš bendrindami atidžiai patikrinkite ataskaitą, ypač jei joje yra neapdorotų verčių ir identifikatorių.</string>
     <string name="diag_charging_source_disconnected">Atjungtas</string>
@@ -736,11 +749,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Atverkite įrenginio vadovą svetainėje Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Atverkite įrenginio vadovą svetainėje Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Root prieiga</string>
-    <string name="diagnostics_root_help" formatted="false">Bakstelėkite, kad patikrintumėte, ar Battery Monitor gali gauti root prieigą. Sukonfigūruota root valdymo programa gali paprašyti leidimo. Nesėkmė gali reikšti nesuteiktą prieigą, trūkstamus įrankius ar kitą klaidą; ji neįrodo, kad įrenginyje nėra root prieigos. Ši patikra neatlieka įrenginio rootinimo ir nekeičia nuostatos „Naudoti privilegijuotą prieigą“.</string>
+    <string name="diagnostics_adb">Per ADB suteikti leidimai</string>
+    <string name="diagnostics_adb_granted">%1$s: suteiktas</string>
+    <string name="diagnostics_adb_not_granted">%1$s: nesuteiktas</string>
+    <string name="diagnostics_root_help" formatted="false">Palieskite, kad patikrintumėte, ar „Battery Monitor“ gali gauti root prieigą. Root teisių tvarkytuvė gali paprašyti patvirtinimo. Patikra gali nepavykti dėl atmestos prieigos užklausos, trūkstamo įrankio ar kitos klaidos. Patikra nekeičia nuostatos „Naudoti root prieigą“.</string>
     <string name="diagnostics_root_unavailable" formatted="false">Nepasiekiama. Palieskite tikrinti dar kartą</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku prieiga</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Jei Shizuku neveikia, bakstelėjus atveriama jos valdymo programa arba, jei ji neįdiegta, sąrankos instrukcijos. Kai ji veikia be leidimo, bakstelėjus prašoma prieigos arba po ankstesnio atsisakymo atveriama valdymo programa. Jei prieiga jau suteikta, bakstelėjimas nieko nedaro. Šis veiksmas nekeičia nuostatos „Naudoti privilegijuotą prieigą“.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Pasiekiami rodmenys priklauso nuo įrenginio palaikymo ir suteiktos prieigos. Norėdami naudoti papildomus rodmenis, įjunkite „Naudoti privilegijuotą prieigą“ skiltyje „Nustatymai“ → „Išplėstiniai“.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Jei Shizuku neveikia, bakstelėjus atveriama jos valdymo programa arba, jei ji neįdiegta, sąrankos instrukcijos. Kai ji veikia be leidimo, bakstelėjus prašoma prieigos arba po ankstesnio atsisakymo atveriama valdymo programa. Jei prieiga jau suteikta, bakstelėjimas nieko nedaro. Nuostata „Naudoti Shizuku“ nekeičiama.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Čia galite patikrinti, kokia prieiga galima. Skiltyje „Nustatymai“ → „Išplėstiniai“ pasirinkite, kokius būdus naudos „Battery Monitor“.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Trūksta leidimo. Palieskite jo paprašyti iš Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Tikrinama…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Netikrinta. Palieskite prašyti arba tikrinti prieigą</string>
@@ -798,7 +814,7 @@
     <string name="charging_diagnostics_title" formatted="false">OEM įkrovimo ribos diagnostika</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Atverkite momentinių kopijų ir palyginimo įrankius, kad ištirtumėte, kaip Battery Monitor aptinka įrenginio įkrovimo ribą. Pasiruošimo instrukcijos pateiktos paties OEM diagnostikos ekrano žinyne.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Kad ataskaita būtų naudinga, prieš fiksuodami kopijas atverkite skiltį „Pagalba“ ir atlikite paruošimo veiksmus.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Suteikus privilegijuotą prieigą gali būti pasiekiama daugiau diagnostikos informacijos. Suteikite prieigą per „Shizuku“ arba „root“ ir skiltyje „Nustatymai“ → „Išplėstiniai“ → „Naudoti privilegijuotą prieigą“ įjunkite privilegijuotą prieigą, kad OEM įkrovimo ribos ataskaita būtų naudingesnė.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Jei norite išsamesnės gamintojo įkrovimo tikslo ataskaitos, suteikite Shizuku arba root prieigą ir skiltyje „Nustatymai“ → „Išplėstiniai“ įjunkite atitinkamą jungiklį.</string>
     <string name="charging_diagnostics_capture" formatted="false">Užfiksuoti momentinę kopiją</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Nustatykite įkrovimo režimą įrenginio nustatymuose ir užfiksuokite jo signalus</string>
     <string name="charging_diagnostics_choose_state" formatted="false">Kuris įrenginio nustatymas aktyvus?</string>

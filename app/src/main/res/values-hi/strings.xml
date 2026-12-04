@@ -592,20 +592,33 @@
     <string name="advanced_settings_summary" formatted="false">विशेष उपयोगों के लिए अतिरिक्त नियंत्रणों से Battery Monitor को बेहतर ढंग से समायोजित करें</string>
     <string name="advanced_settings_help" formatted="false">विशेषाधिकार प्राप्त पहुँच, इतिहास लॉगिंग, लॉग रखने की अवधि और स्वचालित निर्यात नियंत्रित करें। “निगरानी संचालन” में अनुमतियों, निगरानी की विश्वसनीयता और डीबग लॉग की जाँच व टूल मिलते हैं। चार्जिंग सीमा रिपोर्ट के लिए “OEM चार्जिंग सीमा निदान” खोलें।</string>
     <string name="pref_cat_privileged_access" formatted="false">विशेषाधिकार प्राप्त पहुँच</string>
-    <string name="pref_use_privileged_access" formatted="false">विशेषाधिकार प्राप्त पहुँच का उपयोग करें</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">अधिक पूर्ण और सटीक डिवाइस डेटा के लिए दी गई root या Shizuku पहुँच का उपयोग करें?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">अपनी दी हुई root या Shizuku पहुँच से अतिरिक्त डिवाइस रीडिंग सक्षम करें। Android कोई समर्थित मान न दे पाए तो Battery Monitor ये रीडिंग “वर्तमान स्थिति” और लॉग में भी उपयोग करता है। अतिरिक्त निदान अपने आप एकत्र होता है; उन्नत आँकड़ों के लिए अलग स्विच नहीं है।</string>
+    <string name="pref_use_adb_permissions">ADB से दी गई अनुमतियों का उपयोग करें</string>
+    <string name="pref_use_adb_permissions_summary">ADB से दी गई अनुमतियों की मदद से बैटरी का डेटा पढ़ें। कमांड के लिए “मदद” देखें</string>
+    <string name="pref_use_shizuku">Shizuku का उपयोग करें</string>
+    <string name="pref_use_shizuku_summary">Shizuku चलने के दौरान बैटरी का अतिरिक्त डेटा पढ़ें</string>
+    <string name="pref_use_root">रूट ऐक्सेस का उपयोग करें</string>
+    <string name="pref_use_root_summary">रूट ऐक्सेस से बैटरी का अतिरिक्त डेटा पढ़ें</string>
+    <string name="pref_root_request_failed">Battery Monitor को रूट ऐक्सेस नहीं मिल सका।</string>
+    <string name="pref_use_privileged_access_help" formatted="false">चुनें कि “निदान”, “वर्तमान स्थिति” और “इतिहास” में अतिरिक्त रीडिंग पाने के लिए Battery Monitor किन तरीकों का उपयोग कर सकता है। हर स्विच अलग से काम करता है।</string>
+    <string name="adb_help_commands_below">ADB कमांड नीचे दिए गए हैं।</string>
+    <string name="pref_use_shizuku_help">Shizuku इंस्टॉल करें और सेवा शुरू करने के लिए ऐप में दिए निर्देशों का पालन करें। फिर यह स्विच चालू करें और पूछे जाने पर इस ऐप को अनुमति दें।</string>
+    <string name="pref_use_root_help">रूट किए गए डिवाइस पर यह स्विच चालू करें और Magisk या अपने रूट मैनेजर में इस ऐप के सुपरयूज़र अनुरोध को मंज़ूरी दें।</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS से बैटरी के निर्माण और पहली बार इस्तेमाल की तारीख मिल सकती है। Android के कुछ वर्शन में इससे बैटरी का स्वास्थ्य भी पता चल सकता है। ये जानकारियाँ तभी मिलती हैं जब डिवाइस इन्हें उपलब्ध कराता है।</string>
+    <string name="adb_help_dump">DUMP की मदद से Battery Monitor, Android की सेवाओं की रिपोर्ट पढ़ सकता है। डिवाइस के अनुसार, इन रिपोर्ट में बैटरी का तापमान, गर्मी के कारण प्रदर्शन पर लगी पाबंदी की स्थिति, चार्जिंग की सीमाएँ, बिजली का स्रोत और बैटरी कम होने की जानकारी मिल सकती है।</string>
+    <string name="adb_help_grant">डिवाइस पर USB डीबगिंग चालू करें, उसे Android SDK Platform Tools वाले कंप्यूटर से कनेक्ट करें और कनेक्शन की मंज़ूरी दें। हर उस अनुमति के लिए संबंधित कमांड चलाएँ जिसे आप देना चाहते हैं।</string>
+    <string name="adb_help_persistence">डिवाइस रीस्टार्ट करने और कंप्यूटर से डिस्कनेक्ट करने के बाद भी अनुमतियाँ बनी रहती हैं और Shizuku के बिना भी काम करती हैं। “सेटिंग” → “उन्नत” में “ADB से दी गई अनुमतियों का उपयोग करें” चालू करें। हर अनुमति की स्थिति “निगरानी संचालन” में देखें।</string>
+    <string name="adb_help_revoke">ADB का स्विच बंद करने पर डिवाइस पर दी गई अनुमतियाँ बनी रहती हैं। किसी अनुमति को वापस लेने के लिए डिवाइस फिर से कनेक्ट करें और नीचे दिया गया उसका कमांड चलाएँ।</string>
     <string name="shizuku_not_running" formatted="false">Battery Monitor को विशेषाधिकार प्राप्त एक्सेस देने के लिए Shizuku शुरू करें</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Shizuku में Battery Monitor को मैन्युअल रूप से अनुमति दें</string>
 
     <string name="diag_action_refresh" formatted="false">रीफ़्रेश</string>
     <string name="diag_status_loading" formatted="false">उन्नत बैटरी आँकड़े लोड हो रहे हैं…</string>
-    <string name="diag_status_no_access" formatted="false">उन्नत बैटरी आँकड़े दिखाने के लिए root या Shizuku चाहिए।</string>
+    <string name="diag_status_no_access" formatted="false">बैटरी की अतिरिक्त रीडिंग के लिए ADB से दी गई अनुमतियाँ, Shizuku या रूट ऐक्सेस चाहिए।</string>
     <string name="diag_status_waiting_permission" formatted="false">Shizuku अनुमति की प्रतीक्षा हो रही है…</string>
     <string name="diag_status_no_stats" formatted="false">इस डिवाइस पर अभी कोई उन्नत बैटरी आँकड़े उपलब्ध नहीं हैं।</string>
     <string name="diag_value_not_available" formatted="false">उपलब्ध नहीं</string>
     <string name="diag_help_overview" formatted="false">“ऐप संचालन”, “बैटरी”, “चार्जिंग” और “मूल डेटा” टैब पर निगरानी की विश्वसनीयता, सहेजा हुआ अनुमानक डेटा और बैटरी डेटा मिलता है। Android डेटा root के बिना उपलब्ध है। अतिरिक्त डिवाइस डेटा, डिवाइस और Battery Monitor को उपलब्ध अनुमतियों पर निर्भर है।\n
-    “निदान” खुला होने पर उपलब्ध Android रीडिंग अपने आप एकत्र होती हैं। रीडिंग, स्रोत और समय देखने और कॉपी करने के लिए किसी मान पर टैप करें। डिवाइस की मूल कुंजियाँ और मान “मूल डेटा” में उपलब्ध हैं। Root या Shizuku भी उपयोग करने के लिए विशेषाधिकार प्राप्त पहुँच सक्षम करें।</string>
+    “निदान” खुला होने पर उपलब्ध Android रीडिंग अपने आप एकत्र होती हैं। रीडिंग, स्रोत और समय देखने और कॉपी करने के लिए किसी मान पर टैप करें। डिवाइस की मूल कुंजियाँ और मान “मूल डेटा” में उपलब्ध हैं। ADB से दी गई अनुमतियों, Shizuku और रूट ऐक्सेस की मदद से अतिरिक्त रीडिंग मिल सकती हैं।</string>
     <string name="diag_section_counters" formatted="false">काउंटर</string>
     <string name="diag_help_counters" formatted="false">बैटरी रीडिंग लेबल और फ़ॉर्मेट के साथ दिखाई जाती हैं: शेष चार्ज mAh में, करंट mA में, ऊर्जा mWh में, वोल्टेज V में, तापमान चुनी हुई इकाई में और पावर W में। करंट गुणक गणना की गई पावर पर भी लागू होता है। औसत करंट और साइकिल गिनती डिवाइस समर्थन पर निर्भर हैं।</string>
     <string name="diag_field_charge_counter" formatted="false">अनुमानित शेष चार्ज</string>
@@ -678,8 +691,8 @@
     <string name="diag_raw_values">मूल मान</string>
     <string name="diag_last_checked">पिछली जाँच: %1$s</string>
     <string name="diag_privileged_stale">पिछली विशेषाधिकार प्राप्त रीडिंग दिखाई जा रही हैं। फिर कोशिश करने के लिए रीफ़्रेश करें।</string>
-    <string name="diag_help_troubleshooting" formatted="false">“निदान” में Android डेटा अपने आप एकत्र होता है। अतिरिक्त root या Shizuku डेटा के लिए “सेटिंग” → “उन्नत” में “विशेषाधिकार प्राप्त पहुँच का उपयोग करें” चालू करें। Battery Monitor पहले root, फिर Shizuku की कोशिश करता है। Shizuku चालू होना और अनुमति मिलना ज़रूरी है। गायब फ़ील्ड अनुपलब्ध रहते हैं; रीफ़्रेश विफल होने पर पिछला स्नैपशॉट बना रहता है और पुराना चिह्नित होता है।</string>
-    <string name="diag_help_raw_general" formatted="false">उपलब्ध स्रोतों की मूल कुंजियाँ और मान दिखाता है। कुंजी से खोजें और पूरा मान देखने व कॉपी करने के लिए पंक्ति पर टैप करें। नई रीडिंग के लिए “रीफ़्रेश” करें। Battery Monitor root या Shizuku के बिना अपनी सामान्य Android अनुमतियों से भी पढ़ने की कोशिश करता है। उपलब्धता इस बात पर निर्भर करती है कि किन स्रोतों को पढ़ा जा सकता है।</string>
+    <string name="diag_help_troubleshooting" formatted="false">“निदान” में Android का डेटा अपने आप एकत्र होता है। अतिरिक्त रीडिंग के लिए “सेटिंग” → “उन्नत” में अपनी पसंद के ऐक्सेस के तरीके चालू करें। रूट या Shizuku से ऐसे फ़ील्ड भी पढ़े जा सकते हैं जिनके लिए अकेले ADB की अनुमतियाँ काफ़ी नहीं हैं। Shizuku चालू होना चाहिए और उसे अनुमति मिली होनी चाहिए। गायब फ़ील्ड उपलब्ध नहीं होते। रीफ़्रेश विफल होने पर पिछले स्नैपशॉट को पुराना दिखाया जाता है।</string>
+    <string name="diag_help_raw_general" formatted="false">उपलब्ध स्रोतों की मूल कुंजियाँ और मान दिखाता है। इनमें Android की सामान्य अनुमतियों से मिलने वाली रीडिंग भी शामिल हैं। कुंजी से खोजें और पूरा मान देखने या कॉपी करने के लिए पंक्ति पर टैप करें। नई रीडिंग लेने के लिए “रीफ़्रेश” का उपयोग करें।</string>
     <string name="diag_help_raw_predictor" formatted="false">उपलब्ध होने पर सहेजे गए पूर्वानुमान डेटा की मूल कुंजियाँ और मान दिखाता है।</string>
     <string name="diag_export_report_help" formatted="false">उपलब्ध निदान रीडिंग और पूर्वानुमान डेटा की रिपोर्ट बनाएँ। पूर्वावलोकन जाँचें, फिर रिपोर्ट को क्लिपबोर्ड पर कॉपी करें या टेक्स्ट फ़ाइल के रूप में सहेजें। साझा करने से पहले रिपोर्ट को ध्यान से जाँचें, खासकर यदि उसमें मूल मान और पहचानकर्ता शामिल हों।</string>
     <string name="diag_charging_source_disconnected">अनप्लग</string>
@@ -728,11 +741,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Don’t Kill My App पर डिवाइस-विशिष्ट मार्गदर्शन खोलें</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Don’t Kill My App पर डिवाइस-विशिष्ट मार्गदर्शन खोलें।</string>
     <string name="diagnostics_root" formatted="false">रूट पहुँच</string>
-    <string name="diagnostics_root_help" formatted="false">यह जाँचने के लिए टैप करें कि Battery Monitor को रूट पहुँच मिल सकती है या नहीं। कॉन्फ़िगर किया गया रूट प्रबंधक अनुमति माँग सकता है। विफलता का कारण पहुँच अस्वीकार होना, ज़रूरी टूल का न होना या कोई अन्य त्रुटि हो सकती है; इससे यह साबित नहीं होता कि डिवाइस रूट नहीं किया गया है। यह जाँच डिवाइस को रूट नहीं करती और “विशेषाधिकार प्राप्त पहुँच का उपयोग करें” सेटिंग नहीं बदलती।</string>
+    <string name="diagnostics_adb">ADB से दी गई अनुमतियाँ</string>
+    <string name="diagnostics_adb_granted">%1$s: अनुमति दी गई है</string>
+    <string name="diagnostics_adb_not_granted">%1$s: अनुमति नहीं दी गई है</string>
+    <string name="diagnostics_root_help" formatted="false">यह जाँचने के लिए टैप करें कि Battery Monitor को रूट पहुँच मिल सकती है या नहीं। कॉन्फ़िगर किया गया रूट प्रबंधक अनुमति माँग सकता है। विफलता का कारण पहुँच अस्वीकार होना, ज़रूरी टूल का न होना या कोई अन्य त्रुटि हो सकती है; इससे यह साबित नहीं होता कि डिवाइस रूट नहीं किया गया है। यह जाँच डिवाइस को रूट नहीं करती और “रूट ऐक्सेस का उपयोग करें” सेटिंग नहीं बदलती।</string>
     <string name="diagnostics_root_unavailable" formatted="false">उपलब्ध नहीं। फिर से जाँचने के लिए टैप करें</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku पहुँच</string>
-    <string name="diagnostics_shizuku_help" formatted="false">अगर Shizuku नहीं चल रहा है, तो टैप करने पर उसका प्रबंधक खुलता है, या इंस्टॉल न होने पर सेटअप निर्देश खुलते हैं। अनुमति के बिना चलने पर, टैप करने से पहुँच माँगी जाती है या पहले मना किए जाने पर प्रबंधक खुलता है। अगर पहुँच पहले से मिली है, तो टैप करने पर कुछ नहीं होता। यह कार्रवाई “विशेषाधिकार प्राप्त पहुँच का उपयोग करें” सेटिंग नहीं बदलती।</string>
-    <string name="monitoring_privileged_access_help" formatted="false">उपलब्ध रीडिंग डिवाइस के समर्थन और दी गई पहुँच पर निर्भर करती हैं। अतिरिक्त रीडिंग का उपयोग करने के लिए “सेटिंग” → “उन्नत” में “विशेषाधिकार प्राप्त पहुँच का उपयोग करें” चालू करें।</string>
+    <string name="diagnostics_shizuku_help" formatted="false">अगर Shizuku नहीं चल रहा है, तो टैप करने पर उसका प्रबंधक खुलता है, या इंस्टॉल न होने पर सेटअप निर्देश खुलते हैं। अनुमति के बिना चलने पर, टैप करने से पहुँच माँगी जाती है या पहले मना किए जाने पर प्रबंधक खुलता है। अगर पहुँच पहले से मिली है, तो टैप करने पर कुछ नहीं होता। यह कार्रवाई “Shizuku का उपयोग करें” सेटिंग नहीं बदलती।</string>
+    <string name="monitoring_privileged_access_help" formatted="false">ये जाँच बताती हैं कि ऐक्सेस के कौन-से तरीके उपलब्ध हैं। Battery Monitor किन तरीकों का उपयोग करे, यह चुनने के लिए “सेटिंग” → “उन्नत” खोलें।</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">अनुमति नहीं है। Shizuku से माँगने के लिए टैप करें</string>
     <string name="diagnostics_checking" formatted="false">जाँच जारी…</string>
     <string name="diagnostics_tap_to_check" formatted="false">जाँचा नहीं गया। पहुँच माँगने या जाँचने के लिए टैप करें</string>
@@ -790,7 +806,7 @@
     <string name="charging_diagnostics_title" formatted="false">OEM चार्जिंग सीमा निदान</string>
     <string name="charging_diagnostics_help_overview" formatted="false">स्नैपशॉट और तुलना टूल खोलकर जाँचें कि Battery Monitor डिवाइस की चार्जिंग सीमा कैसे पहचानता है। तैयारी के निर्देश OEM निदान स्क्रीन की अपनी सहायता में उपलब्ध हैं।</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">उपयोगी रिपोर्ट के लिए, “मदद” खोलें और स्नैपशॉट लेने से पहले तैयारी के चरणों का पालन करें।</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">विशेषाधिकार प्राप्त पहुँच से अधिक निदान जानकारी उपलब्ध हो सकती है। अधिक उपयोगी OEM चार्जिंग सीमा रिपोर्ट के लिए Shizuku या root पहुँच दें और “सेटिंग” → “उन्नत” → “विशेषाधिकार प्राप्त पहुँच का उपयोग करें” में विशेषाधिकार प्राप्त पहुँच चालू करें।</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">निर्माता के चार्जिंग लक्ष्य की विस्तृत रिपोर्ट के लिए Shizuku या रूट ऐक्सेस दें और “सेटिंग” → “उन्नत” में संबंधित स्विच चालू करें।</string>
     <string name="charging_diagnostics_capture" formatted="false">स्नैपशॉट लें</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">डिवाइस सेटिंग में चार्जिंग मोड चुनें, फिर उसके संकेत लें</string>
     <string name="charging_diagnostics_choose_state" formatted="false">कौन-सी डिवाइस सेटिंग सक्रिय है?</string>

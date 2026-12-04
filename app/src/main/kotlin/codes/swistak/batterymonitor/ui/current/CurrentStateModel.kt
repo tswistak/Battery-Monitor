@@ -17,8 +17,7 @@ internal enum class CurrentMeasurement(val route: String) {
     TEMPERATURE("temperature"), VOLTAGE("voltage"), CURRENT("current"), POWER("power"), ANDROID_HEALTH(
         "android-health"
     ),
-    LEVEL("level"),
-    REMAINING_CHARGE("remaining-charge");
+    LEVEL("level"), REMAINING_CHARGE("remaining-charge");
 
     companion object {
         fun fromRoute(route: String?): CurrentMeasurement? =
@@ -56,6 +55,7 @@ internal data class CurrentStateModel(
 )
 
 internal fun MonitoringSnapshot.predictionSelectionContext(): Pair<Boolean, Int>? {
+    if (levelPercent == null) return null
     val charging = when (status) {
         BatteryInfo.STATUS_DISCHARGING, BatteryInfo.STATUS_UNPLUGGED -> false
         BatteryInfo.STATUS_CHARGING -> true
@@ -75,8 +75,9 @@ internal fun currentStateModel(
     notificationsEnabled: Boolean = true
 ): CurrentStateModel {
     val snapshot = state.snapshot
-    val configured = snapshot?.configuredPrediction
-    val fullRange = snapshot?.fullRangePrediction
+    val measured = snapshot?.takeIf { it.levelPercent != null }
+    val configured = measured?.configuredPrediction
+    val fullRange = measured?.fullRangePrediction
     val context = snapshot?.predictionSelectionContext()
     val configuredTarget = context?.second
     val fullTarget = context?.let { if (it.first) 100 else 0 }
@@ -94,9 +95,10 @@ internal fun currentStateModel(
         snapshot == null -> CurrentCondition.WAITING
         snapshot.status == BatteryInfo.STATUS_FULLY_CHARGED -> CurrentCondition.FULL
         snapshot.status == BatteryInfo.STATUS_NOT_CHARGING -> CurrentCondition.PAUSED
-        configured?.targetReached == true && configured.direction == BatteryInfo.Prediction.UNTIL_DRAINED && snapshot.levelPercent < configured.targetPercent -> CurrentCondition.BELOW_TARGET
+        configured?.targetReached == true && configured.direction == BatteryInfo.Prediction.UNTIL_DRAINED && snapshot.levelPercent in 0 until configured.targetPercent -> CurrentCondition.BELOW_TARGET
+
         configured?.targetReached == true -> CurrentCondition.TARGET_REACHED
-        snapshot.levelPercent <= 10 -> CurrentCondition.LOW
+        snapshot.levelPercent in 0..10 -> CurrentCondition.LOW
         configured?.direction == BatteryInfo.Prediction.NONE -> CurrentCondition.INSUFFICIENT
         snapshot.status == BatteryInfo.STATUS_CHARGING -> CurrentCondition.CHARGING
         snapshot.status == BatteryInfo.STATUS_DISCHARGING || snapshot.status == BatteryInfo.STATUS_UNPLUGGED -> CurrentCondition.DISCHARGING

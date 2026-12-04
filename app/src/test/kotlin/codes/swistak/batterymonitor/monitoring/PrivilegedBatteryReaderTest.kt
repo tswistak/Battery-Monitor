@@ -24,6 +24,71 @@ import java.util.concurrent.RejectedExecutionException
 
 class PrivilegedBatteryReaderTest {
     @Test
+    fun `ADB fallback preserves the source and time of only the selected measurements`() {
+        val acquired = BatteryMeasurementTime(1_000, 100)
+        val snapshot = snapshot(
+            service = mapOf(
+                "level" to "30",
+                "scale" to "100",
+                "voltage" to "3890",
+                "temperature" to "240",
+                "status" to "2",
+                "plugged" to "2"
+            )
+        ).apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            sourceReadTimes["dumpsys battery / voltage"] = acquired
+            sourceReadTimes["dumpsys battery / level / scale"] = acquired
+        }
+        val reading = projectPrivilegedBatteryReading(snapshot)
+        val broadcast = mapOf("temperature" to 230, "status" to 3)
+        val sources = mergeBatteryFieldSources(broadcast, reading, null)
+        val times = mergeBatteryFieldMeasurementTimes(broadcast, reading, emptyMap())
+
+        assertEquals(30, reading.percent)
+        assertEquals("ADB / dumpsys battery / level / scale", sources["level"])
+        assertEquals("ADB / dumpsys battery / voltage", sources["voltage"])
+        assertEquals("ACTION_BATTERY_CHANGED / temperature", sources["temperature"])
+        assertNull(sources["status"])
+        assertEquals("ADB", sources["plugged"])
+        assertEquals(mapOf("level" to acquired, "voltage" to acquired), times)
+    }
+
+    @Test
+    fun `power service fallback contributes a known plug type when the battery service is hidden`() {
+        val snapshot = AdvancedBatterySnapshot().apply {
+            metadataLabels += "dumpsys power / mPlugType"
+            metadataValues += "2"
+        }
+        assertEquals(2, projectPrivilegedBatteryReading(snapshot).plugged)
+        snapshot.metadataValues[0] = "-1"
+        assertNull(projectPrivilegedBatteryReading(snapshot).plugged)
+    }
+
+    @Test
+    fun `thermal fallback keeps its own acquisition time when battery service temperature is missing`() {
+        val thermalSource = "dumpsys thermalservice / battery / temperature"
+        val acquired = BatteryMeasurementTime(8_000, 500)
+        val snapshot = AdvancedBatterySnapshot().apply {
+            accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            metadataLabels += thermalSource
+            metadataValues += "29.4"
+            sourceReadTimes[thermalSource] = acquired
+        }
+        val fallback = projectPrivilegedBatteryReading(snapshot)
+        assertEquals(294, fallback.temperatureTenthsC)
+        assertEquals("ADB / $thermalSource", fallback.fieldSources["temperature"])
+        assertEquals(acquired, fallback.fieldMeasurementTimes["temperature"])
+
+        snapshot.serviceLabels += "temperature"
+        snapshot.serviceValues += "280"
+        val preferred = projectPrivilegedBatteryReading(snapshot)
+        assertEquals(280, preferred.temperatureTenthsC)
+        assertEquals("ADB / dumpsys battery / temperature", preferred.fieldSources["temperature"])
+        assertNull(preferred.fieldMeasurementTimes["temperature"])
+    }
+
+    @Test
     fun `cache-only diagnostic reads never collect and preserve acquisition time until expiry or revocation`() {
         val harness = Harness()
         val acquiredAt = BatteryMeasurementTime(5_000, 100)
@@ -291,6 +356,7 @@ class PrivilegedBatteryReaderTest {
         assertEquals(
             PrivilegedBatteryReading(
                 57, 3, 2, null, 258, 3845, 0, 0, -600, fieldSources = mapOf(
+                    "level" to "/sys/class/power_supply/battery/capacity",
                     "health" to "/sys/class/power_supply/battery/health",
                     "temperature" to "/sys/class/power_supply/battery/temp",
                     "voltage" to "/sys/class/power_supply/battery/voltage_now",
@@ -346,6 +412,7 @@ class PrivilegedBatteryReaderTest {
         assertEquals(
             PrivilegedBatteryReading(
                 50, 4, 5, 2, -50, 3900, fieldSources = mapOf(
+                    "level" to "dumpsys battery / level / scale",
                     "health" to "/sys/class/power_supply/vendor-pack/health",
                     "temperature" to "/sys/class/power_supply/vendor-pack/temp",
                     "voltage" to "/sys/class/power_supply/vendor-pack/voltage_now"

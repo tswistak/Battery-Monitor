@@ -30,7 +30,7 @@ See current readings and time estimates, review charging and discharging over ti
 - Persistent notification and Live Updates on supported Android 16+ devices
 - Configurable home screen widgets
 - CSV/JSON history export and backup/restore
-- Optional advanced information through root or Shizuku
+- Optional battery diagnostics through ADB-granted permissions, Shizuku or root 
 - Local processing of monitoring data
 
 ## Features
@@ -83,9 +83,9 @@ Targets support estimates and alarms; Battery Monitor does not set a hardware ch
 ### Appearance and Advanced Information
 
 - Light, dark and true-black appearance, with dynamic colors on supported devices
-- Optional additional readings through root or Shizuku, plus diagnostic information
+- Additional readings through ADB-granted permissions, Shizuku or root. Diagnostics shows which source provided each reading. 
 
-Requires Android 8.0/API 26 or newer. Optional readings, manufacturer-specific charging-limit detection and Live Updates depend on the device and Android version. Root and Shizuku are not required for ordinary monitoring.
+Requires Android 8.0/API 26 or newer. Optional readings, manufacturer-specific charging-limit detection and Live Updates depend on the device and Android version. Ordinary monitoring works with standard Android permissions.
 
 ## Privacy
 

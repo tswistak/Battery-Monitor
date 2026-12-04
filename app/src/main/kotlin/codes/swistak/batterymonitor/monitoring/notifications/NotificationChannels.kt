@@ -25,6 +25,7 @@ import android.media.RingtoneManager
 import android.os.Build
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmConflictException
@@ -153,8 +154,7 @@ internal object NotificationChannels {
         val existing = if (registered == null && (previous.channelId != null || repairChannel)) {
             val parent =
                 registeredChannel(manager, alarmChannelId(type, fallback)) ?: registeredChannel(
-                    manager,
-                    type
+                    manager, type
                 )
             syncAlarmGroup(context, manager, createIfMissing = true)
             createAlarmChannel(
@@ -548,8 +548,9 @@ internal object NotificationChannels {
 
     private fun newChannelId(): String = MANAGED_ALARM_PREFIX + UUID.randomUUID().toString()
 
+    @VisibleForTesting
     @Synchronized
-    private fun <T> withAlarmChannelLock(context: Context, operation: () -> T): T =
+    internal fun <T> withAlarmChannelLock(context: Context, operation: () -> T): T =
         RandomAccessFile(
             context.noBackupFilesDir.resolve("alarm-channels.lock"), "rw"
         ).use { file ->

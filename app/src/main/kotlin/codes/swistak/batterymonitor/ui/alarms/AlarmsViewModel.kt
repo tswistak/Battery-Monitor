@@ -44,6 +44,7 @@ import codes.swistak.batterymonitor.monitoring.notifications.AlarmAudioUsageMism
 import codes.swistak.batterymonitor.monitoring.notifications.AlarmChannelRegistrationException
 import codes.swistak.batterymonitor.monitoring.notifications.AlarmSettingsSaveResult
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
@@ -107,9 +108,7 @@ internal class AlarmsViewModel(
             ChargingLimitProvider { ChargingLimitContentProvider.read(application) }
         }, accessChanges = PrivilegedAccess.accessChanges, prepareAccess = {
             PrivilegedAccess.initialize(application)
-            PrivilegedAccess.setEnabled(
-                settings.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
-            )
+            PrivilegedAccess.setEnabled(PrivilegedAccessSettings.read(settings))
         })
     val chargingTarget = chargingTargetState.target
 

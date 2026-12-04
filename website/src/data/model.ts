@@ -51,6 +51,7 @@ export interface SiteContent {
     liveUpdates: boolean;
     backups: boolean;
     privileged: boolean;
+    adbPermissions: boolean;
     historyCharts: boolean;
     modernWidgets: boolean;
     targets: boolean;

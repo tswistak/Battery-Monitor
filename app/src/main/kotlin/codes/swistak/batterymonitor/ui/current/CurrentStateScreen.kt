@@ -90,6 +90,7 @@ import codes.swistak.batterymonitor.monitoring.presentation.MonitoringCurrentSta
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.LongDurationFormat
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.ui.components.ActionLabel
@@ -132,7 +133,7 @@ internal data class CurrentPreferences(
     val longDurationFormat: LongDurationFormat,
     val predictionMethod: String,
     val loggingEnabled: Boolean,
-    val usePrivilegedAccess: Boolean = false
+    val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings()
 )
 
 private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) =
@@ -147,7 +148,7 @@ private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String)
         currentMultiplier = getString(
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1"
         )?.toIntOrNull() ?: 1,
-        usePrivilegedAccess = getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false),
+        privilegedAccess = PrivilegedAccessSettings.read(this),
         fahrenheit = temperatureUnit(defaultTemperatureUnit).convertToFahrenheit,
         longDurationFormat = LongDurationFormat.fromPreference(
             getString(SettingsContract.KEY_LONG_DURATION_FORMAT, null)
@@ -246,16 +247,17 @@ internal fun CurrentStateRoute(
                     val current = latestPreferences
                     Triple(
                         CurrentDemand(current.currentRefreshMillis, current.preferAverageCurrent),
-                        current.usePrivilegedAccess,
+                        current.privilegedAccess,
                         latestRefreshCurrent
                     )
                 }.onEach { settings ->
-                    if (!settings.second) PrivilegedAccess.setEnabled(false)
+                    PrivilegedAccess.initialize(context)
+                    PrivilegedAccess.setEnabled(settings.second)
                 }.combine(serviceCurrent.map { it.connected }
                     .distinctUntilChanged()) { settings, connected ->
                     settings to connected
                 }.collectLatest { (settings, connected) ->
-                    val (demand, usePrivileged, _) = settings
+                    val demand = settings.first
                     var usedPrivileged = false
                     try {
                         if (connected) {
@@ -265,8 +267,6 @@ internal fun CurrentStateRoute(
                                     .also { viewModel.reading = it }
                             }
                         } else {
-                            PrivilegedAccess.initialize(context)
-                            PrivilegedAccess.setEnabled(usePrivileged)
                             BatteryCurrent.setContext(context)
                             while (true) {
                                 value = withContext(Dispatchers.IO) {
@@ -427,6 +427,12 @@ internal fun CurrentStateScreen(
     }
     val plug = snapshot?.takeIf { it.plugged != BatteryInfo.PLUGGED_UNPLUGGED }
         ?.let { DisplayStrings.pluggeds.getOrNull(it.plugged) }?.trim(' ', '(', ')')
+    val plugSource = snapshot?.fieldSources?.get("plugged")
+    val operatingSource = if (snapshot?.status == BatteryInfo.STATUS_UNPLUGGED) plugSource
+    else snapshot?.fieldSources?.get("status")
+    val heroStatus =
+        if (operatingSource != null && !stale && model.condition != CurrentCondition.TARGET_REACHED && model.condition != CurrentCondition.BELOW_TARGET) "$status ($operatingSource)" else status
+    val heroPlug = if (plug != null && plugSource != null) "$plug ($plugSource)" else plug
     val remainingCharge =
         if (preferences.showRemainingCharge && snapshot?.remainingChargeMicroampHours != null) {
             stringResource(
@@ -435,11 +441,11 @@ internal fun CurrentStateScreen(
             )
         } else ""
     val fullyCharged =
-        snapshot?.status == BatteryInfo.STATUS_FULLY_CHARGED && snapshot.levelPercent >= 100
+        snapshot?.status == BatteryInfo.STATUS_FULLY_CHARGED && snapshot.levelPercent == 100
     val estimate = when {
         snapshot == null || stale -> "—"
         fullyCharged -> stringResource(R.string.status_fully_charged)
-        prediction?.targetReached == true && prediction.direction == BatteryInfo.Prediction.UNTIL_DRAINED && snapshot.levelPercent < prediction.targetPercent -> stringResource(
+        prediction?.targetReached == true && prediction.direction == BatteryInfo.Prediction.UNTIL_DRAINED && snapshot.levelPercent != null && snapshot.levelPercent < prediction.targetPercent -> stringResource(
             R.string.current_below_target, prediction.targetPercent
         )
 
@@ -491,12 +497,14 @@ internal fun CurrentStateScreen(
     val dashboardDetails = listOf(
         MetricDetail(
             CurrentMeasurement.TEMPERATURE,
-            MetricDisplay(stringResource(R.string.current_temperature), snapshot?.let {
-                DisplayStrings.formatTemp(it.temperatureTenthsCelsius, preferences.fahrenheit)
+        MetricDisplay(
+            stringResource(R.string.current_temperature),
+            snapshot?.temperatureTenthsCelsius?.let {
+                DisplayStrings.formatTemp(it, preferences.fahrenheit)
             } ?: unavailable),
-            if (preferences.fahrenheit) "°F" else "°C",
-            source(CurrentMeasurement.TEMPERATURE),
-            measurementTime("temperature")),
+        if (preferences.fahrenheit) "°F" else "°C",
+        source(CurrentMeasurement.TEMPERATURE),
+        measurementTime("temperature")),
         MetricDetail(
             CurrentMeasurement.VOLTAGE,
             MetricDisplay(
@@ -579,14 +587,14 @@ internal fun CurrentStateScreen(
             BatteryCellHero(
                 title = stringResource(R.string.nav_battery_group),
                 level = snapshot?.levelPercent,
-                status = status,
+                onLevelClick = { detailSheet = CurrentMeasurement.LEVEL.route },
+                status = heroStatus,
                 detail = listOfNotNull(
-                    plug, remainingCharge.takeIf(String::isNotBlank)
+                    heroPlug, remainingCharge.takeIf(String::isNotBlank)
                 ).joinToString(" · "),
-                spokenSummary = listOfNotNull(
-                    snapshot?.levelPercent?.let { "$it%" },
-                    status,
-                    plug,
+                spokenSummary = listOfNotNull(snapshot?.levelPercent?.let { "$it%" } ?: unavailable,
+                    heroStatus,
+                    heroPlug,
                     remainingCharge,
                     snapshot?.predictionSelectionContext()?.second?.let {
                         stringResource(
@@ -672,7 +680,7 @@ internal fun CurrentStateScreen(
             }
         }
         val sinceChange: @Composable () -> Unit = {
-            if (snapshot != null && snapshot.lastStatusTimeMillis > 0 && snapshot.lastPercent >= 0) {
+            if (snapshot?.levelPercent != null && snapshot.lastStatusTimeMillis > 0 && snapshot.lastPercent >= 0) {
                 val duration =
                     ((System.currentTimeMillis() - snapshot.lastStatusTimeMillis) / 60000).coerceIn(
                         0, Int.MAX_VALUE.toLong()
@@ -698,16 +706,16 @@ internal fun CurrentStateScreen(
         val measurementGrid: @Composable () -> Unit = {
             MetricGrid(
                 metrics.mapIndexed { index, metric ->
-                    metric.display.copy(
-                        icon = listOfNotNull(
-                            R.drawable.ui_temp,
-                            R.drawable.ui_voltage,
-                            R.drawable.ui_current,
-                            R.drawable.ui_bolt.takeIf { power != null },
-                            R.drawable.ui_heart
-                        )[index]
-                    )
-                },
+                metric.display.copy(
+                    icon = listOfNotNull(
+                        R.drawable.ui_temp,
+                        R.drawable.ui_voltage,
+                        R.drawable.ui_current,
+                        R.drawable.ui_bolt.takeIf { power != null },
+                        R.drawable.ui_heart
+                    )[index]
+                )
+            },
                 columns = if (singleColumn) 1 else 2,
                 onMetricClick = { detailSheet = metrics[it].measurement.route },
                 modifier = Modifier.fillMaxWidth(),
@@ -952,6 +960,15 @@ internal fun CurrentStateScreen(
                 )
                 metric.missingReason?.let { Text(it) }
                 if (stale) Text(stringResource(R.string.current_stale))
+                if (metric.measurement == CurrentMeasurement.LEVEL && remainingCharge.isNotBlank()) {
+                    TextButton(onClick = {
+                        detailSheet = CurrentMeasurement.REMAINING_CHARGE.route
+                    }) {
+                        ActionLabel(
+                            stringResource(R.string.remaining_charge), R.drawable.ui_battery
+                        )
+                    }
+                }
                 if (metric.measurement == CurrentMeasurement.CURRENT) TextButton(onClick = onRefreshCurrent) {
                     ActionLabel(
                         stringResource(R.string.diag_action_refresh), R.drawable.ui_refresh

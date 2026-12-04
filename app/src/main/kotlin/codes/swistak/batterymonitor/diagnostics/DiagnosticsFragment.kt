@@ -57,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.currentStateAsState
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.PersistentFragment
 import codes.swistak.batterymonitor.common.NotificationSettingsNavigator
@@ -73,12 +74,14 @@ import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingDiagnosticR
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingDiagnosticStore
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitDiagnostics
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.components.NumericValueDialog
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticReportDialog
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorAction
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorOperationScreen
+import codes.swistak.batterymonitor.ui.help.ADB_PERMISSIONS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.help.CHARGING_TOOLS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 import rikka.shizuku.Shizuku
@@ -89,12 +92,15 @@ import java.util.concurrent.atomic.AtomicLong
 
 class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
+        private const val KEY_ADB = "diagnostics_adb"
+
         internal val OVERVIEW_KEYS = listOf(
             "diagnostics_service",
             "diagnostics_heartbeat",
             "diagnostics_database",
             "diagnostics_notifications",
             "diagnostics_live_updates",
+            KEY_ADB,
             "diagnostics_battery_optimization"
         )
 
@@ -194,6 +200,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         actions = linkedMapOf(
             "diagnostics_notifications" to MonitorAction(R.string.diagnostics_notifications),
             "diagnostics_live_updates" to MonitorAction(R.string.live_updates_notif_chan_name),
+            KEY_ADB to MonitorAction(R.string.diagnostics_adb),
             "diagnostics_root" to MonitorAction(R.string.diagnostics_root),
             "diagnostics_shizuku" to MonitorAction(R.string.diagnostics_shizuku),
             "diagnostics_service" to MonitorAction(R.string.diagnostics_service),
@@ -265,6 +272,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                         R.string.diagnostics_permissions to listOf(
                             "diagnostics_notifications",
                             "diagnostics_live_updates",
+                            KEY_ADB,
                             "diagnostics_root",
                             "diagnostics_shizuku"
                         ), R.string.diagnostics_monitoring to listOf(
@@ -494,6 +502,9 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         action(KEY_ROOT)?.onClick = {
             checkRootAccess()
         }
+        action(KEY_ADB)?.onClick = {
+            (activity as? BatteryInfoActivity)?.openHelp(ADB_PERMISSIONS_HELP_TOPIC)
+        }
         action(KEY_SHIZUKU)?.onClick = {
             requestOrOpenShizuku()
         }
@@ -555,6 +566,15 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val checkedAtMillis = System.currentTimeMillis()
+        val adbGrants = AdbBatteryPermission.granted(context)
+        action(KEY_ADB)?.summary = checkedSummary(
+            AdbBatteryPermission.entries.joinToString("\n") { permission ->
+                getString(
+                    if (permission in adbGrants) R.string.diagnostics_adb_granted
+                    else R.string.diagnostics_adb_not_granted, permission.name
+                )
+            }, checkedAtMillis
+        )
         val notificationsAllowed = notificationManager.areNotificationsEnabled()
         val mainChannelAllowed = notificationManager.getNotificationChannel(
             NotificationChannels.CHAN_ID_MAIN
@@ -649,13 +669,11 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         preference?.isEnabled = false
         preference?.summary = getString(R.string.charging_diagnostics_capturing)
         val context = requireContext().applicationContext
-        val privilegedEnabled = settingsPreferences.getBoolean(
-            SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-        )
+        val shellEnabled = PrivilegedAccessSettings.read(settingsPreferences).shellEnabled
         Thread {
             val snapshot = runCatching {
                 val snapshot =
-                    ChargingLimitDiagnostics(context, { privilegedEnabled }).capture(condition)
+                    ChargingLimitDiagnostics(context, { shellEnabled }).capture(condition)
                 ChargingDiagnosticStore.append(context, snapshot)
                 snapshot
             }.getOrNull()

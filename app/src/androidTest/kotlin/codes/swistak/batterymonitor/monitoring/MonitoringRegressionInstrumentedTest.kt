@@ -51,6 +51,7 @@ import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.monitoring.presentation.CurrentDemand
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
 import codes.swistak.batterymonitor.ui.navigation.SectionNavigator
@@ -303,8 +304,7 @@ class MonitoringRegressionInstrumentedTest {
                 labeled in notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
                     .toString().lines()
             )
-            @Suppress("KotlinConstantConditions")
-            if (live && Build.VERSION.SDK_INT >= 36) {
+            @Suppress("KotlinConstantConditions") if (live && Build.VERSION.SDK_INT >= 36) {
                 assertEquals(
                     BatteryCurrent.formatWatts(watts, locale, compact = true),
                     notification.shortCriticalText
@@ -455,11 +455,11 @@ class MonitoringRegressionInstrumentedTest {
         set(
             "currentAcquisition", CurrentAcquisition(
                 readNow = {
-                    reads++
-                    BatteryCurrentReading(
-                        -400_000, "fake/current_now", BatteryMeasurementTime(2_000L, 2_000L)
-                    )
-                },
+                reads++
+                BatteryCurrentReading(
+                    -400_000, "fake/current_now", BatteryMeasurementTime(2_000L, 2_000L)
+                )
+            },
                 readAverage = { error("Average current was not requested") },
                 executor = { pending.addLast(it) },
                 deliver = { it() })
@@ -623,8 +623,7 @@ class MonitoringRegressionInstrumentedTest {
             val registration = currentClients().getValue(client)
             assertNull(
                 registration.javaClass.getDeclaredField("demand")
-                    .apply { isAccessible = true }.get(registration)
-            )
+                .apply { isAccessible = true }.get(registration))
             service.onUnbind(null)
         }
     }
@@ -648,8 +647,7 @@ class MonitoringRegressionInstrumentedTest {
             val registration = currentClients().getValue(client)
             assertNull(
                 registration.javaClass.getDeclaredField("demand")
-                    .apply { isAccessible = true }.get(registration)
-            )
+                .apply { isAccessible = true }.get(registration))
             assertEquals(0, acquisitions)
             assertFalse(MonitoringDesiredState.read(context))
             service.onUnbind(null)
@@ -658,11 +656,11 @@ class MonitoringRegressionInstrumentedTest {
 
     @Test
     fun service_destruction_stops_acquisition_and_revokes_process_privileged_access() {
-        val wasEnabled = PrivilegedAccess.isEnabled()
+        val previousAccess = PrivilegedAccess.settings
         try {
             set("clientMessengers", hashMapOf<Messenger, Any>())
             instrumentation.runOnMainSync {
-                PrivilegedAccess.setEnabled(true)
+                PrivilegedAccess.setEnabled(PrivilegedAccessSettings(root = true))
                 call("stopAcquisition")
                 assertFalse(PrivilegedAccess.isEnabled())
                 assertEquals(true, field("destroyed"))
@@ -672,7 +670,7 @@ class MonitoringRegressionInstrumentedTest {
                 }
             }
         } finally {
-            instrumentation.runOnMainSync { PrivilegedAccess.setEnabled(wasEnabled) }
+            instrumentation.runOnMainSync { PrivilegedAccess.setEnabled(previousAccess) }
         }
     }
 

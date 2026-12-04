@@ -94,6 +94,7 @@ import codes.swistak.batterymonitor.monitoring.presentation.toBundle
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.ChipContentOrder
 import codes.swistak.batterymonitor.settings.LongDurationFormat
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
 import codes.swistak.batterymonitor.settings.VitalSignsOrder
@@ -324,9 +325,9 @@ class BatteryInfoService : Service() {
     }
     private val currentAcquisition = CurrentAcquisition(
         readNow = {
-            BatteryCurrent.readWithSource(
-                false, readPrivileged = { null })
-        },
+        BatteryCurrent.readWithSource(
+            false, readPrivileged = { null })
+    },
         readAverage = { BatteryCurrent.readWithSource(true, readPrivileged = { null }) },
         executor = currentWorker,
         deliver = { callback -> mHandler.post { callback() } })
@@ -348,7 +349,9 @@ class BatteryInfoService : Service() {
     private val monitoringProcessId = UUID.randomUUID().toString()
     private var monitoringSequence = 0L
 
-    private fun monitoringBundle() = info!!.toBundle().apply {
+    private var missingMonitorFields = BATTERY_READING_FIELDS.toSet()
+
+    private fun monitoringBundle() = info!!.toBundle(missingMonitorFields).apply {
         putString(MonitoringConnection.FIELD_PROCESS_ID, monitoringProcessId)
         putLong(MonitoringConnection.FIELD_SEQUENCE, monitoringSequence)
         putLong(MonitoringConnection.FIELD_OBSERVED_AT, now)
@@ -410,9 +413,7 @@ class BatteryInfoService : Service() {
                     SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
                 ) == SettingsContract.CHARGING_TARGET_MODE_CUSTOM
             ) null else ChargingLimitAccess(
-                privileged = settings.getBoolean(
-                    SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-                ) && PrivilegedAccess.isEnabled(),
+                privileged = PrivilegedAccessSettings.read(settings).shellEnabled && PrivilegedAccess.isShellEnabled(),
                 revision = PrivilegedAccess.accessRevision,
                 changes = PrivilegedAccess.accessChanges.value,
                 providerEpoch = chargingProviderEpoch
@@ -500,8 +501,6 @@ class BatteryInfoService : Service() {
         super.onCreate()
 
         BackgroundServiceWatchdog.schedule(this)
-
-        PrivilegedAccess.enableShizukuMultiProcessSupport(this)
 
         mNotificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager?
         setUpMinimalForegroundChannel()
@@ -669,7 +668,7 @@ class BatteryInfoService : Service() {
 
     private fun stopAcquisition() {
         synchronized(this) { destroyed = true }
-        PrivilegedAccess.setEnabled(false)
+        PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
         mHandler.removeCallbacks(currentTick)
         currentAcquisition.close()
         currentWorker.execute { alarms?.close() }
@@ -804,12 +803,12 @@ class BatteryInfoService : Service() {
                 direct.now == null || wantsAverageCurrent() && direct.average == null
             val revision = PrivilegedAccess.accessRevision
             val cached =
-                if (needsFallback && PrivilegedAccess.isEnabled()) PrivilegedBatteryReader.shared.read() else null
+                if (needsFallback && PrivilegedAccess.isShellEnabled()) PrivilegedBatteryReader.shared.read() else null
             val allowed =
-                PrivilegedAccess.isEnabled() && revision == PrivilegedAccess.accessRevision
+                PrivilegedAccess.isShellEnabled() && revision == PrivilegedAccess.accessRevision
             publishCurrent(resolveCurrent(direct, cached.takeIf { allowed }))
             scheduleCurrentTick()
-            if (needsFallback && PrivilegedAccess.isEnabled() && (!currentPrivilegedInFlight || currentPrivilegedRevision != revision)) {
+            if (needsFallback && PrivilegedAccess.isShellEnabled() && (!currentPrivilegedInFlight || currentPrivilegedRevision != revision)) {
                 currentPrivilegedInFlight = true
                 currentPrivilegedRevision = revision
                 val requestId = ++currentPrivilegedRequestId
@@ -818,7 +817,7 @@ class BatteryInfoService : Service() {
                         if (requestId != currentPrivilegedRequestId) return@post
                         currentPrivilegedInFlight = false
                         val allowed =
-                            PrivilegedAccess.isEnabled() && revision == PrivilegedAccess.accessRevision
+                            PrivilegedAccess.isShellEnabled() && revision == PrivilegedAccess.accessRevision
                         if (!destroyed && allowed && clientMessengers?.values?.any { it.demand != null } == true) {
                             val fallback = reading ?: PrivilegedBatteryReader.shared.read()
                             publishCurrent(resolveCurrent(latestDirectCurrent, fallback))
@@ -1017,11 +1016,9 @@ class BatteryInfoService : Service() {
         vitalSignsOrder = VitalSignsOrder.parse(
             settings.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null)
         )
-        PrivilegedAccess.setEnabled(
-            settings.getBoolean(
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-            )
-        )
+        val access = PrivilegedAccessSettings.read(settings)
+        if (access.shizuku) PrivilegedAccess.enableShizukuMultiProcessSupport(this)
+        PrivilegedAccess.setEnabled(access)
         if (currentAccessRevision != PrivilegedAccess.accessRevision) {
             currentAccessRevision = PrivilegedAccess.accessRevision
             publishCurrent(CurrentSample(null, null))
@@ -1113,15 +1110,19 @@ class BatteryInfoService : Service() {
         times: Map<String, BatteryMeasurementTime>
     ): Map<String, Int> {
         val merged = mergeBatteryFields(fields, fallback)
+        missingMonitorFields = missingBatteryFields(merged)
         val resolved = Intent(Intent.ACTION_BATTERY_CHANGED)
         merged.forEach { (key, value) ->
             resolved.putExtra(
                 key, value
             )
         }
-        info!!.load(resolved, spService)
-        info!!.fieldSources = mergeBatteryFieldSources(fields, fallback, voltageSource)
-        info!!.fieldMeasurementTimes = mergeBatteryFieldMeasurementTimes(fields, fallback, times)
+        info!!.load(
+            resolved,
+            mergeBatteryFieldSources(fields, fallback, voltageSource),
+            mergeBatteryFieldMeasurementTimes(fields, fallback, times)
+        )
+        info!!.load(spService)
         return merged
     }
 
@@ -1228,7 +1229,7 @@ class BatteryInfoService : Service() {
                 scheduleCurrentTick()
             }
             val needsFallback =
-                missingBatteryFields(fields).isNotEmpty() || remainingCharge == null || direct.now == null
+                missingBatteryFields(fields).isNotEmpty() || remainingCharge == null || direct.now == null && PrivilegedAccess.isShellEnabled()
             val revision = PrivilegedAccess.accessRevision
             val complete: (PrivilegedBatteryReading?) -> Unit = { reading ->
                 mHandler.post {
@@ -1240,7 +1241,7 @@ class BatteryInfoService : Service() {
                             return@post
                         }
                         val allowed =
-                            PrivilegedAccess.isEnabled() && revision == PrivilegedAccess.accessRevision
+                            PrivilegedAccess.isMonitoringEnabled() && revision == PrivilegedAccess.accessRevision
                         val fallback = reading.takeIf { allowed }
                         val current = resolveCurrent(direct, fallback)
                         if (current.now != null || current.average != null) {
@@ -1280,7 +1281,7 @@ class BatteryInfoService : Service() {
             }
             if (pending.diagnosticsReceiver != null) {
                 complete(PrivilegedBatteryReader.shared.cached())
-            } else if (needsFallback && PrivilegedAccess.isEnabled()) {
+            } else if (needsFallback && PrivilegedAccess.isMonitoringEnabled()) {
                 PrivilegedBatteryReader.shared.readWhenReady(
                     allowCached = false, onResult = complete
                 )

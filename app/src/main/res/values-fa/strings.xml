@@ -592,20 +592,33 @@
     <string name="advanced_settings_summary" formatted="false">Battery Monitor را با کنترل‌های بیشتر برای کاربردهای تخصصی دقیق‌تر تنظیم کنید</string>
     <string name="advanced_settings_help" formatted="false">دسترسی ویژه، ثبت تاریخچه، نگهداری گزارش‌ها و برون‌ریزی خودکار را کنترل کنید. «عملکرد پایشگر» بررسی‌ها و ابزارهای مجوزها، قابلیت اطمینان پایشگر و گزارش‌های اشکال‌زدایی را باز می‌کند. برای ایجاد گزارش‌های حد شارژ، «عیب‌یابی محدودیت شارژ سازنده» را باز کنید.</string>
     <string name="pref_cat_privileged_access" formatted="false">دسترسی ویژه</string>
-    <string name="pref_use_privileged_access" formatted="false">استفاده از دسترسی ویژه</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">از دسترسی اعطاشدهٔ root یا Shizuku برای داده‌های کامل‌تر و دقیق‌تر دستگاه استفاده شود؟</string>
-    <string name="pref_use_privileged_access_help" formatted="false">خوانش‌های اضافی دستگاه را با دسترسی root یا Shizuku که اعطا می‌کنید فعال کنید. وقتی Android مقدار پشتیبانی‌شده‌ای ارائه نکند، Battery Monitor از این خوانش‌ها در «وضعیت فعلی» و گزارش‌ها نیز استفاده می‌کند. داده‌های عیب‌یابی اضافی خودکار جمع‌آوری می‌شوند؛ کلید جداگانه‌ای برای آمار پیشرفته وجود ندارد.</string>
+    <string name="pref_use_adb_permissions">استفاده از مجوزهای اعطاشده با ADB</string>
+    <string name="pref_use_adb_permissions_summary">خواندن داده‌های باتری با مجوزهایی که از طریق ADB می‌دهید. فرمان‌ها در بخش «کمک کنید» آمده‌اند</string>
+    <string name="pref_use_shizuku">استفاده از Shizuku</string>
+    <string name="pref_use_shizuku_summary">خواندن داده‌های بیشتر باتری هنگام اجرای Shizuku</string>
+    <string name="pref_use_root">استفاده از دسترسی روت</string>
+    <string name="pref_use_root_summary">خواندن داده‌های بیشتر باتری با دسترسی روت</string>
+    <string name="pref_root_request_failed">Battery Monitor نتوانست دسترسی روت بگیرد.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">روش‌هایی را انتخاب کنید که Battery Monitor می‌تواند برای دریافت خوانش‌های بیشتر در «عیب‌یابی»، «وضعیت فعلی» و «تاریخچه» استفاده کند. هر کلید مستقل از بقیه کار می‌کند.</string>
+    <string name="adb_help_commands_below">دستورهای ADB در ادامه آمده‌اند.</string>
+    <string name="pref_use_shizuku_help">Shizuku را نصب کنید و برای راه‌اندازی سرویس، دستورالعمل‌های داخل برنامه را دنبال کنید. سپس این گزینه را روشن کنید و در صورت درخواست، به این برنامه اجازهٔ دسترسی بدهید.</string>
+    <string name="pref_use_root_help">در دستگاه روت‌شده، این گزینه را روشن کنید و درخواست دسترسی کاربر ارشد برای این برنامه را در Magisk یا مدیر روت خود تأیید کنید.</string>
+    <string name="adb_help_battery_stats">مجوز BATTERY_STATS می‌تواند دسترسی به تاریخ ساخت، تاریخ نخستین استفاده و در برخی نسخه‌های Android، میزان سلامت باتری را فراهم کند. دستگاه باید این مقادیر را گزارش کند.</string>
+    <string name="adb_help_dump">مجوز DUMP به Battery Monitor اجازه می‌دهد گزارش‌های سرویس‌های Android را بخواند. بسته به دستگاه، این گزارش‌ها می‌توانند دمای باتری، وضعیت محدودسازی عملکرد به‌دلیل گرما، محدودیت‌های شارژ، منبع تغذیه و پایین بودن شارژ باتری را نشان دهند.</string>
+    <string name="adb_help_grant">اشکال‌زدایی USB را روی دستگاه فعال کنید. دستگاه را به رایانه‌ای که Android SDK Platform Tools روی آن نصب است وصل کنید و اتصال را تأیید کنید. برای هر مجوزی که می‌خواهید بدهید، فرمان مربوط را اجرا کنید.</string>
+    <string name="adb_help_persistence">مجوزها پس از راه‌اندازی مجدد یا قطع اتصال نیز معتبرند و حتی بدون Shizuku کار می‌کنند. در «تنظیمات» ← «پیشرفته»، «استفاده از مجوزهای اعطاشده با ADB» را روشن کنید. وضعیت هر مجوز در «عملکرد پایشگر» دیده می‌شود.</string>
+    <string name="adb_help_revoke">با خاموش کردن کلید ADB، مجوزها روی دستگاه باقی می‌مانند. برای لغو هر مجوز، دستگاه را دوباره وصل کنید و فرمان مربوط به آن را از فهرست زیر اجرا کنید.</string>
     <string name="shizuku_not_running" formatted="false">Shizuku را اجرا کنید تا دسترسی ویژه به Battery Monitor داده شود</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">مجوز Battery Monitor را به‌صورت دستی در Shizuku اعطا کنید</string>
 
     <string name="diag_action_refresh" formatted="false">نوسازی</string>
     <string name="diag_status_loading" formatted="false">در حال بارگذاری آمار پیشرفته باتری…</string>
-    <string name="diag_status_no_access" formatted="false">برای نمایش آمار پیشرفته باتری به root یا Shizuku نیاز است.</string>
+    <string name="diag_status_no_access" formatted="false">خواندن داده‌های بیشتر باتری به مجوزهای اعطاشده با ADB، دسترسی Shizuku یا دسترسی روت نیاز دارد.</string>
     <string name="diag_status_waiting_permission" formatted="false">در انتظار مجوز Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">در حال حاضر هیچ آمار پیشرفته‌ای از باتری روی این دستگاه در دسترس نیست.</string>
     <string name="diag_value_not_available" formatted="false">در دسترس نیست</string>
     <string name="diag_help_overview" formatted="false">قابلیت اطمینان پایشگر، داده‌های پیش‌بینی ذخیره‌شده و داده‌های باتری را در زبانه‌های «عملکرد برنامه»، «باتری»، «شارژ» و «خام» ترکیب می‌کند. داده‌های Android بدون root موجودند. داده‌های اضافی دستگاه به دستگاه و مجوزهای در دسترس Battery Monitor بستگی دارند.\n
-    خوانش‌های موجود Android هنگام باز بودن «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای بررسی و کپی خوانش، منبع و زمان آن، روی یک مقدار بزنید. کلیدها و مقادیر اصلی دستگاه در بخش «خام» موجودند. برای استفاده از Root یا Shizuku نیز دسترسی ویژه را فعال کنید.</string>
+    خوانش‌های موجود Android هنگام باز بودن «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای بررسی و کپی خوانش، منبع و زمان آن، روی یک مقدار بزنید. کلیدها و مقادیر اصلی دستگاه در بخش «خام» موجودند. مجوزهای اعطاشده با ADB، دسترسی Shizuku و دسترسی روت می‌توانند خوانش‌های بیشتری فراهم کنند.</string>
     <string name="diag_section_counters" formatted="false">شمارنده‌ها</string>
     <string name="diag_help_counters" formatted="false">خوانش‌های باتری با برچسب و قالب مناسب به صورت شارژ باقی‌مانده با mAh، جریان با mA، انرژی با mWh، ولتاژ با V، دما با واحد انتخابی و توان با W نمایش داده می‌شوند. ضریب جریان بر توان محاسبه‌شده نیز اعمال می‌شود. جریان میانگین و تعداد چرخه‌ها به پشتیبانی دستگاه بستگی دارند.</string>
     <string name="diag_field_charge_counter" formatted="false">برآورد شارژ باقی‌مانده</string>
@@ -678,8 +691,8 @@
     <string name="diag_raw_values">مقادیر خام</string>
     <string name="diag_last_checked">آخرین بررسی: %1$s</string>
     <string name="diag_privileged_stale">خوانش‌های قبلی با دسترسی ویژه نمایش داده می‌شوند. برای تلاش دوباره تازه‌سازی کنید.</string>
-    <string name="diag_help_troubleshooting" formatted="false">داده‌های Android در «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای داده‌های اضافی root یا Shizuku، «استفاده از دسترسی ویژه» را در «تنظیمات» ← «پیشرفته» فعال کنید. Battery Monitor ابتدا root و سپس Shizuku را امتحان می‌کند. Shizuku باید در حال اجرا باشد و مجوز داده شده باشد. فیلدهای ناموجود در دسترس نمی‌شوند؛ تازه‌سازی ناموفق تصویر وضعیت قبلی را حفظ و قدیمی علامت‌گذاری می‌کند.</string>
-    <string name="diag_help_raw_general" formatted="false">کلیدها و مقادیر اصلی از منابع موجود را نشان می‌دهد. با کلید جستجو کنید و برای دیدن و کپی مقدار کامل روی ردیف بزنید. برای جمع‌آوری خوانش‌های جدید از «نوسازی» استفاده کنید. Battery Monitor با مجوزهای عادی Android، بدون root یا Shizuku نیز خواندن را امتحان می‌کند. در دسترس بودن به منابع قابل خواندن بستگی دارد.</string>
+    <string name="diag_help_troubleshooting" formatted="false">داده‌های Android در «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای خوانش‌های بیشتر، روش‌های دسترسی دلخواه را در «تنظیمات» ← «پیشرفته» فعال کنید. دسترسی روت یا Shizuku امکان خواندن فیلدهایی را می‌دهد که مجوزهای ADB به‌تنهایی برای آن‌ها کافی نیست. Shizuku باید در حال اجرا باشد و مجوز داشته باشد. فیلدهای مفقود در دسترس نخواهند بود. اگر نوسازی ناموفق باشد، داده‌های ثبت‌شدهٔ قبلی با علامت قدیمی نمایش داده می‌شوند.</string>
+    <string name="diag_help_raw_general" formatted="false">کلیدها و مقادیر اصلی منابع در دسترس، از جمله خوانش‌های قابل دریافت با مجوزهای معمول Android را نشان می‌دهد. کلید را جست‌وجو کنید و برای مشاهده و کپی مقدار کامل روی ردیف مربوط بزنید. برای دریافت خوانش‌های جدید از «نوسازی» استفاده کنید.</string>
     <string name="diag_help_raw_predictor" formatted="false">کلیدها و مقادیر اصلی داده‌های پیش‌بینی ذخیره‌شده، در صورت وجود را نشان می‌دهد.</string>
     <string name="diag_export_report_help" formatted="false">گزارشی از خوانش‌های عیب‌یابی و داده‌های پیش‌بینی موجود ایجاد کنید. پیش‌نمایش را بررسی کنید، سپس گزارش را در کلیپ‌بورد کپی یا به‌صورت فایل متنی ذخیره کنید. پیش از اشتراک‌گذاری، گزارش را با دقت بررسی کنید، به‌ویژه اگر شامل مقادیر خام و شناسه‌ها باشد.</string>
     <string name="diag_charging_source_disconnected">قطع شده</string>
@@ -728,11 +741,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">راهنمای ویژه دستگاه را در Don’t Kill My App باز کنید</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">راهنمای ویژه دستگاه را در Don’t Kill My App باز کنید.</string>
     <string name="diagnostics_root" formatted="false">دسترسی روت</string>
-    <string name="diagnostics_root_help" formatted="false">برای بررسی اینکه Battery Monitor می‌تواند دسترسی روت بگیرد، بزنید. مدیر روت پیکربندی‌شده ممکن است درخواست مجوز کند. شکست می‌تواند به معنی رد دسترسی، نبود ابزارها یا خطای دیگری باشد؛ ثابت نمی‌کند که دستگاه روت نشده است. این بررسی دستگاه را روت نمی‌کند و تنظیم «استفاده از دسترسی ویژه» را تغییر نمی‌دهد.</string>
+    <string name="diagnostics_adb">مجوزهای اعطاشده با ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: اعطا شده</string>
+    <string name="diagnostics_adb_not_granted">%1$s: اعطا نشده</string>
+    <string name="diagnostics_root_help" formatted="false">برای بررسی اینکه Battery Monitor می‌تواند دسترسی روت بگیرد، بزنید. مدیر روت پیکربندی‌شده ممکن است درخواست مجوز کند. شکست می‌تواند به معنی رد دسترسی، نبود ابزارها یا خطای دیگری باشد؛ ثابت نمی‌کند که دستگاه روت نشده است. این بررسی دستگاه را روت نمی‌کند و تنظیم «استفاده از دسترسی روت» را تغییر نمی‌دهد.</string>
     <string name="diagnostics_root_unavailable" formatted="false">در دسترس نیست. برای بررسی دوباره بزنید</string>
     <string name="diagnostics_shizuku" formatted="false">دسترسی Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">اگر Shizuku در حال اجرا نباشد، زدن روی آن مدیرش را باز می‌کند؛ اگر نصب نباشد، راهنمای راه‌اندازی باز می‌شود. وقتی بدون مجوز در حال اجراست، زدن روی آن درخواست دسترسی می‌کند یا پس از رد قبلی، مدیر را باز می‌کند. اگر دسترسی از قبل اعطا شده باشد، زدن روی آن کاری نمی‌کند. این اقدام تنظیم «استفاده از دسترسی ویژه» را تغییر نمی‌دهد.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">خوانش‌های موجود به پشتیبانی دستگاه و دسترسی اعطاشده بستگی دارند. برای استفاده از خوانش‌های بیشتر، «استفاده از دسترسی ویژه» را در «تنظیمات» ← «پیشرفته» فعال کنید.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">اگر Shizuku در حال اجرا نباشد، زدن روی آن مدیرش را باز می‌کند؛ اگر نصب نباشد، راهنمای راه‌اندازی باز می‌شود. وقتی بدون مجوز در حال اجراست، زدن روی آن درخواست دسترسی می‌کند یا پس از رد قبلی، مدیر را باز می‌کند. اگر دسترسی از قبل اعطا شده باشد، زدن روی آن کاری نمی‌کند. این اقدام تنظیم «استفاده از Shizuku» را تغییر نمی‌دهد.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">این بررسی‌ها روش‌های دسترسی موجود را نشان می‌دهند. در «تنظیمات» ← «پیشرفته» انتخاب کنید که Battery Monitor از کدام روش‌ها استفاده کند.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">مجوز موجود نیست. برای درخواست آن از Shizuku بزنید</string>
     <string name="diagnostics_checking" formatted="false">در حال بررسی…</string>
     <string name="diagnostics_tap_to_check" formatted="false">بررسی نشده است. برای درخواست یا بررسی دسترسی بزنید</string>
@@ -790,7 +806,7 @@
     <string name="charging_diagnostics_title" formatted="false">عیب‌یابی محدودیت شارژ سازنده</string>
     <string name="charging_diagnostics_help_overview" formatted="false">ابزارهای ثبت تصویر و مقایسه را باز کنید تا نحوه تشخیص محدودیت شارژ دستگاه توسط Battery Monitor را بررسی کنید. دستورالعمل‌های آماده‌سازی در راهنمای خود صفحه عیب‌یابی سازنده موجود است.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">برای تهیه گزارشی مفید، پیش از ثبت تصاویر «کمک کنید» را باز کنید و مراحل آماده‌سازی را انجام دهید.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">با دسترسی ویژه ممکن است اطلاعات تشخیصی بیشتری در دسترس باشد. برای گزارش مفیدتر از محدودیت شارژ سازنده، دسترسی Shizuku یا root را بدهید و دسترسی ویژه را در «تنظیمات» → «پیشرفته» → «استفاده از دسترسی ویژه» فعال کنید.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">برای گزارش دقیق‌تر دربارهٔ هدف شارژ تعیین‌شده توسط سازنده، دسترسی Shizuku یا روت را بدهید و کلید مربوط را در «تنظیمات» ← «پیشرفته» روشن کنید.</string>
     <string name="charging_diagnostics_capture" formatted="false">گرفتن تصویر لحظه‌ای</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">یک حالت شارژ را در تنظیمات دستگاه انتخاب کنید و سپس سیگنال‌های آن را ثبت کنید</string>
     <string name="charging_diagnostics_choose_state" formatted="false">کدام تنظیم دستگاه فعال است؟</string>

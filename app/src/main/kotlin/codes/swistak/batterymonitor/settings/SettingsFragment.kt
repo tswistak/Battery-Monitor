@@ -190,7 +190,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             SettingsContract.KEY_VITAL_SIGNS_ORDER,
             SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS,
             SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS,
-            SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
+            SettingsContract.KEY_USE_ROOT,
+            SettingsContract.KEY_USE_SHIZUKU,
+            SettingsContract.KEY_USE_ADB_PERMISSIONS,
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
             SettingsContract.KEY_PREDICTION_TYPE,
             SettingsContract.KEY_CHARGING_TARGET_MODE,
@@ -285,6 +287,10 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private lateinit var applicationContext: Context
     private var timeEstimateJob: Job? = null
+
+    @Volatile
+    private var pendingRootRequest: Any? = null
+
     private var batteryCurrentMultiplierDetectionRunning = false
     private var applyingDetectedBatteryCurrentMultiplier = false
     private var pendingPrivilegedShizukuBinderListener: OnBinderReceivedListener? = null
@@ -347,9 +353,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         notificationAvailability = readNotificationAvailability()
         BatteryCurrent.setContext(requireContext())
         PrivilegedAccess.initialize(requireContext())
-        PrivilegedAccess.setEnabled(
-            mSharedPreferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
-        )
+        syncPrivilegedAccessPreference()
         PrivilegedAccess.setReadyListener {
             mainHandler.post {
                 if (isAdded) {
@@ -464,12 +468,20 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun changeSetting(key: String, value: Any) {
         if (busy || settingsRows.none { it.key == key && it.unavailable == null }) return
         when (key) {
-            SettingsContract.KEY_USE_PRIVILEGED_ACCESS -> {
+            SettingsContract.KEY_USE_ROOT -> {
                 if (value == true) {
-                    requestPrivilegedAccessEnable()
+                    requestRootAccess()
                     return
                 }
-                cancelPrivilegedAccessRequest()
+                pendingRootRequest = null
+            }
+
+            SettingsContract.KEY_USE_SHIZUKU -> {
+                if (value == true) {
+                    requestShizukuAccess()
+                    return
+                }
+                cancelShizukuAccessRequest()
             }
 
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER -> {
@@ -683,7 +695,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     override fun onPause() {
         super.onPause()
 
-        if (pendingPrivilegedShizukuBinderListener != null) cancelPrivilegedAccessRequest()
+        if (pendingPrivilegedShizukuBinderListener != null) cancelShizukuAccessRequest()
         mSharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
         timeEstimateJob?.cancel()
         timeEstimateJob = null
@@ -707,11 +719,17 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun cancelPrivilegedAccessRequest() {
+        pendingRootRequest = null
+        cancelShizukuAccessRequest()
+    }
+
+    private fun cancelShizukuAccessRequest() {
         privilegedAccessRequestInProgress = false
         privilegedAccessRequestGeneration++
         pendingPrivilegedShizukuBinderListener?.let(Shizuku::removeBinderReceivedListener)
         pendingPrivilegedShizukuBinderListener = null
     }
+
 
     private fun resetService() {
         reloadService(applicationContext, mSharedPreferences, serviceMessenger)
@@ -938,7 +956,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
                 SettingsContract.KEY_CHARGING_TARGET_MODE, SettingsContract.KEY_CUSTOM_CHARGING_TARGET, SettingsContract.KEY_DISCHARGING_TARGET -> setupTimeEstimatePreferences()
 
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS -> {
+                in PrivilegedAccessSettings.keys -> {
                     syncPrivilegedAccessPreference()
                     setupTimeEstimatePreferences()
                 }
@@ -950,7 +968,26 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         refreshSettingsRows()
     }
 
-    private fun requestPrivilegedAccessEnable() {
+    private fun requestRootAccess() {
+        if (pendingRootRequest != null) return
+        val request = Any()
+        pendingRootRequest = request
+        val allowed = { pendingRootRequest === request && isAdded }
+        Thread {
+            val granted = RootExecutor.requestAccess(allowed, onGranted = {
+                mSharedPreferences.edit { putBoolean(SettingsContract.KEY_USE_ROOT, true) }
+                // Retain the verified root session for the next read.
+                syncPrivilegedAccessPreference()
+            })
+            mainHandler.post {
+                if (!allowed()) return@post
+                pendingRootRequest = null
+                if (!granted) requireContext().showToast(R.string.pref_root_request_failed)
+            }
+        }.apply { name = "settings-root-access" }.start()
+    }
+
+    private fun requestShizukuAccess() {
         if (privilegedAccessRequestInProgress) {
             if (pendingPrivilegedShizukuBinderListener != null && !runCatching(Shizuku::pingBinder).getOrDefault(
                     false
@@ -962,28 +999,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             return
         }
         privilegedAccessRequestInProgress = true
-        val generation = ++privilegedAccessRequestGeneration
-        val allowed = {
-            privilegedAccessRequestInProgress && generation == privilegedAccessRequestGeneration && isAdded
-        }
-
-        Thread {
-            val rootGranted = RootExecutor.requestAccess(allowed, onGranted = {
-                // Retain this verified session when the explicit request becomes monitoring access.
-                PrivilegedAccess.setEnabled(true)
-                mSharedPreferences.edit {
-                    putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, true)
-                }
-            })
-            mainHandler.post {
-                if (!allowed()) return@post
-                if (rootGranted) {
-                    completePrivilegedAccessEnable()
-                } else {
-                    requestPrivilegedShizukuPermission()
-                }
-            }
-        }.apply { name = "settings-root-access" }.start()
+        ++privilegedAccessRequestGeneration
+        requestPrivilegedShizukuPermission()
     }
 
     private fun requestPrivilegedShizukuPermission() {
@@ -1041,16 +1058,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         privilegedAccessRequestInProgress = false
         pendingPrivilegedShizukuBinderListener?.let(Shizuku::removeBinderReceivedListener)
         pendingPrivilegedShizukuBinderListener = null
-        mSharedPreferences.edit {
-            putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, true)
-        }
+        mSharedPreferences.edit { putBoolean(SettingsContract.KEY_USE_SHIZUKU, true) }
         syncPrivilegedAccessPreference()
     }
 
     private fun syncPrivilegedAccessPreference() {
-        PrivilegedAccess.setEnabled(
-            mSharedPreferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
-        )
+        PrivilegedAccess.setEnabled(PrivilegedAccessSettings.read(mSharedPreferences))
     }
 
     private fun prepareBatteryCurrentMultiplierDetection() {
@@ -1797,6 +1810,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         logImportMode: LogImportMode,
         allowAlarmChannelChanges: Boolean
     ) {
+        if (GeneralBackupDataType.SETTINGS in selectedData) cancelPrivilegedAccessRequest()
         val request = pendingBackupDialog
         clearBackupDialog(deleteCache = false)
         val settings = mSharedPreferences
@@ -1934,6 +1948,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun resetSettingsToDefaults() {
+        cancelPrivilegedAccessRequest()
         val settings = mSharedPreferences
         val messenger = serviceMessenger
         val oldDirectory = currentAutoLogExportDirectory()
@@ -1967,7 +1982,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 )
                 check(editor.commit()) { "Could not reset settings" }
                 DebugLogCollector.sync(context, false)
-                PrivilegedAccess.setEnabled(false)
+                PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
                 AutoLogExportScheduler.cancel(context)
                 oldDirectory?.let { directory ->
                     runCatching {
@@ -1988,11 +2003,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1"
                     )?.toIntOrNull() ?: 1
                 )
-                PrivilegedAccess.setEnabled(
-                    settings.getBoolean(
-                        SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-                    )
-                )
+                PrivilegedAccess.setEnabled(PrivilegedAccessSettings.read(settings))
                 runCatching {
                     DebugLogCollector.sync(
                         context, settings.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false)
@@ -2006,6 +2017,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun doImport(parsed: Pair<Int, Map<String, Any>>) {
+        cancelPrivilegedAccessRequest()
         clearBackupDialog()
         val settings = mSharedPreferences
         val messenger = serviceMessenger

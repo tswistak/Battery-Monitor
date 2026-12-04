@@ -146,6 +146,9 @@ internal object SettingsContract {
 
     val DEFAULT_VITAL_SIGNS_CONTENT: Set<String> = ALL_VITAL_SIGNS_CONTENT.take(3).toSet()
     const val KEY_USE_PRIVILEGED_ACCESS: String = "use_privileged_access"
+    const val KEY_USE_ADB_PERMISSIONS = "use_adb_permissions"
+    const val KEY_USE_SHIZUKU = "use_shizuku"
+    const val KEY_USE_ROOT = "use_root"
 
     const val KEY_BATTERY_CURRENT_MULTIPLIER: String = "battery_current_multiplier"
     const val KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING: String =

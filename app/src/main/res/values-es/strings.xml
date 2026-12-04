@@ -596,20 +596,33 @@
     <string name="advanced_settings_summary" formatted="false">Ajusta Battery Monitor con controles adicionales para usos especializados</string>
     <string name="advanced_settings_help" formatted="false">Controla el acceso privilegiado, el registro del historial, la conservación de registros y las exportaciones automáticas. «Funcionamiento del monitor» abre comprobaciones y herramientas para permisos, fiabilidad del monitor y registros de depuración. Abre «Diagnóstico del límite de carga OEM» para crear informes del límite de carga.</string>
     <string name="pref_cat_privileged_access" formatted="false">Acceso privilegiado</string>
-    <string name="pref_use_privileged_access" formatted="false">Usar acceso privilegiado</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">¿Usar el acceso root o Shizuku concedido para obtener datos más completos y precisos del dispositivo?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">Activa lecturas adicionales del dispositivo mediante el acceso root o Shizuku que concedas. Cuando Android no puede proporcionar un valor compatible, Battery Monitor también usa estas lecturas en «Estado actual» y en los registros. Los diagnósticos adicionales se recopilan automáticamente; no hay un interruptor separado para las estadísticas avanzadas.</string>
+    <string name="pref_use_adb_permissions">Usar permisos concedidos mediante ADB</string>
+    <string name="pref_use_adb_permissions_summary">Leer los datos de la batería con los permisos que concedas mediante ADB. Consulta los comandos en «Ayuda»</string>
+    <string name="pref_use_shizuku">Usar Shizuku</string>
+    <string name="pref_use_shizuku_summary">Leer datos adicionales de la batería mientras Shizuku esté en ejecución</string>
+    <string name="pref_use_root">Usar acceso root</string>
+    <string name="pref_use_root_summary">Leer datos adicionales de la batería con acceso root</string>
+    <string name="pref_root_request_failed">Battery Monitor no pudo obtener acceso root.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Elige qué métodos de acceso puede usar Battery Monitor para obtener lecturas adicionales en «Diagnóstico», «Estado actual» e «Historial». Cada interruptor funciona de forma independiente.</string>
+    <string name="adb_help_commands_below">Consulta los comandos de ADB más abajo.</string>
+    <string name="pref_use_shizuku_help">Instala Shizuku y sigue las instrucciones de la aplicación para iniciar el servicio. Después, activa este interruptor y concede acceso a esta aplicación cuando Shizuku lo solicite.</string>
+    <string name="pref_use_root_help">En un dispositivo con acceso root, activa este interruptor y aprueba la solicitud de acceso de superusuario de esta aplicación en Magisk o en tu gestor de root.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS puede dar acceso a la fecha de fabricación, la fecha del primer uso y, en algunas versiones de Android, el estado de salud de la batería. El dispositivo debe proporcionar esos datos.</string>
+    <string name="adb_help_dump">DUMP permite a Battery Monitor leer los informes de los servicios de Android. Según el dispositivo, pueden indicar la temperatura de la batería, el estado de la limitación del rendimiento por temperatura, los límites de carga, la fuente de alimentación y si el nivel de la batería es bajo.</string>
+    <string name="adb_help_grant">Activa la depuración USB en el dispositivo, conéctalo a un ordenador con Android SDK Platform Tools y autoriza la conexión. Ejecuta el comando correspondiente a cada permiso que quieras conceder.</string>
+    <string name="adb_help_persistence">Los permisos se conservan al reiniciar y siguen funcionando tras la desconexión, incluso sin Shizuku. Activa «Usar permisos concedidos mediante ADB» en «Ajustes» → «Avanzado». Puedes comprobar cada permiso en «Funcionamiento del monitor».</string>
+    <string name="adb_help_revoke">Los permisos se conservan en el dispositivo al desactivar el interruptor de ADB. Para revocar uno, vuelve a conectar el dispositivo y ejecuta el comando correspondiente que aparece a continuación.</string>
     <string name="shizuku_not_running" formatted="false">Inicia Shizuku para conceder acceso privilegiado a Battery Monitor</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">Concede manualmente permiso a Battery Monitor en Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">Actualizar</string>
     <string name="diag_status_loading" formatted="false">Cargando estadísticas avanzadas de batería…</string>
-    <string name="diag_status_no_access" formatted="false">Se necesita root o Shizuku para mostrar estadísticas avanzadas de batería.</string>
+    <string name="diag_status_no_access" formatted="false">Las lecturas adicionales de la batería requieren permisos concedidos mediante ADB, Shizuku o acceso root.</string>
     <string name="diag_status_waiting_permission" formatted="false">Esperando permiso de Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">No hay estadísticas avanzadas de batería disponibles en este dispositivo en este momento.</string>
     <string name="diag_value_not_available" formatted="false">No disponible</string>
     <string name="diag_help_overview" formatted="false">Combina la fiabilidad del monitor, los datos guardados del predictor y los datos de batería en las pestañas «Funcionamiento de la aplicación», «Batería», «Carga» y «Sin procesar». Los datos de Android están disponibles sin root. Los datos adicionales dependen del dispositivo y de los permisos de Battery Monitor.\n
-    Las lecturas disponibles de Android se recopilan automáticamente mientras «Diagnóstico» está abierto. Toca un valor para consultar y copiar su lectura, fuente y hora. Las claves y los valores originales del dispositivo están disponibles en «Sin procesar». Activa el acceso privilegiado para usar también Root o Shizuku.</string>
+    Las lecturas disponibles de Android se recopilan automáticamente mientras «Diagnóstico» está abierto. Toca un valor para consultar y copiar su lectura, fuente y hora. Las claves y los valores originales del dispositivo están disponibles en «Sin procesar». Los permisos concedidos mediante ADB, Shizuku y el acceso root pueden proporcionar lecturas adicionales.</string>
     <string name="diag_section_counters" formatted="false">Contadores</string>
     <string name="diag_help_counters" formatted="false">Las lecturas de batería están etiquetadas y formateadas como carga restante en mAh, corriente en mA, energía en mWh, voltaje en V, temperatura en la unidad seleccionada y potencia en W. El multiplicador de corriente también se aplica a la potencia calculada. La corriente media y el número de ciclos dependen de la compatibilidad del dispositivo.</string>
     <string name="diag_field_charge_counter" formatted="false">Estimación de carga restante</string>
@@ -682,8 +695,8 @@
     <string name="diag_raw_values">Valores sin procesar</string>
     <string name="diag_last_checked">Última comprobación: %1$s</string>
     <string name="diag_privileged_stale">Se muestran las lecturas privilegiadas anteriores. Actualiza para volver a intentarlo.</string>
-    <string name="diag_help_troubleshooting" formatted="false">Los datos de Android se recopilan automáticamente en «Diagnóstico». Para obtener datos adicionales mediante root o Shizuku, activa «Usar acceso privilegiado» en «Ajustes» → «Avanzado». Battery Monitor intenta usar root primero y luego Shizuku. Shizuku debe estar en ejecución y tener el permiso concedido. Los campos que faltan siguen sin estar disponibles; las actualizaciones fallidas conservan la instantánea anterior y la marcan como desactualizada.</string>
-    <string name="diag_help_raw_general" formatted="false">Muestra claves y valores originales de las fuentes disponibles. Busca por clave y toca una fila para ver y copiar el valor completo. Usa «Actualizar» para obtener nuevas lecturas. Battery Monitor también intenta leer con sus permisos normales de Android, sin root ni Shizuku. La disponibilidad depende de las fuentes que se puedan leer.</string>
+    <string name="diag_help_troubleshooting" formatted="false">«Diagnóstico» recopila los datos de Android automáticamente. Para obtener lecturas adicionales, activa los métodos de acceso que quieras en «Ajustes» → «Avanzado». Con acceso root o Shizuku se pueden leer campos a los que no se accede solo con permisos de ADB. Shizuku debe estar en ejecución y tener autorización. Los campos que faltan siguen sin estar disponibles. Si falla la actualización, la captura anterior se marca como desactualizada.</string>
+    <string name="diag_help_raw_general" formatted="false">Muestra las claves y los valores originales de las fuentes disponibles, incluidas las lecturas accesibles con los permisos habituales de Android. Busca por clave y toca una fila para ver y copiar su valor completo. Usa «Actualizar» para obtener nuevas lecturas.</string>
     <string name="diag_help_raw_predictor" formatted="false">Muestra claves y valores originales de los datos guardados del predictor, cuando estén disponibles.</string>
     <string name="diag_export_report_help" formatted="false">Crea un informe con las lecturas de diagnóstico y los datos del predictor disponibles. Revisa la vista previa y después copia el informe al portapapeles o guárdalo como archivo de texto. Antes de compartirlo, revisa el informe con atención, sobre todo si incluye valores sin procesar e identificadores.</string>
     <string name="diag_charging_source_disconnected">Desenchufada</string>
@@ -732,11 +745,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Abre indicaciones específicas del dispositivo en Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">Abre indicaciones específicas del dispositivo en Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">Acceso root</string>
-    <string name="diagnostics_root_help" formatted="false">Toca para comprobar si Battery Monitor puede obtener acceso root. Un gestor root configurado puede solicitar autorización. Un fallo puede indicar acceso denegado, herramientas ausentes u otro error; no demuestra que el dispositivo no tenga root. Esta comprobación no rootea el dispositivo ni cambia el ajuste «Usar acceso privilegiado».</string>
+    <string name="diagnostics_adb">Permisos concedidos mediante ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: concedido</string>
+    <string name="diagnostics_adb_not_granted">%1$s: no concedido</string>
+    <string name="diagnostics_root_help" formatted="false">Toca para comprobar si Battery Monitor puede obtener acceso root. Un gestor root configurado puede solicitar autorización. Un fallo puede indicar acceso denegado, herramientas ausentes u otro error; no demuestra que el dispositivo no tenga root. Esta comprobación no rootea el dispositivo ni cambia el ajuste «Usar acceso root».</string>
     <string name="diagnostics_root_unavailable" formatted="false">No disponible. Toca para comprobar de nuevo</string>
     <string name="diagnostics_shizuku" formatted="false">Acceso a Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">Si Shizuku no está en ejecución, al tocar se abre su gestor, o las instrucciones de configuración si no está instalado. Si está en ejecución sin permiso, al tocar se solicita acceso o se abre el gestor tras una denegación anterior. Si el acceso ya está concedido, tocar no hace nada. Esta acción no cambia el ajuste «Usar acceso privilegiado».</string>
-    <string name="monitoring_privileged_access_help" formatted="false">Las lecturas disponibles dependen de la compatibilidad del dispositivo y del acceso concedido. Para usar lecturas adicionales, activa «Usar acceso privilegiado» en «Ajustes» → «Avanzado».</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Si Shizuku no está en ejecución, al tocar se abre su gestor, o las instrucciones de configuración si no está instalado. Si está en ejecución sin permiso, al tocar se solicita acceso o se abre el gestor tras una denegación anterior. Si el acceso ya está concedido, tocar no hace nada. Esta acción no cambia el ajuste «Usar Shizuku».</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Estas comprobaciones muestran los métodos de acceso disponibles. Elige cuáles usa Battery Monitor en «Ajustes» → «Avanzado».</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">Falta el permiso. Toca para solicitarlo a Shizuku</string>
     <string name="diagnostics_checking" formatted="false">Comprobando…</string>
     <string name="diagnostics_tap_to_check" formatted="false">Sin comprobar. Toca para solicitar o comprobar el acceso</string>
@@ -794,7 +810,7 @@
     <string name="charging_diagnostics_title" formatted="false">Diagnóstico del límite de carga OEM</string>
     <string name="charging_diagnostics_help_overview" formatted="false">Abre las herramientas de instantáneas y comparación para investigar cómo detecta Battery Monitor el límite de carga del dispositivo. Las instrucciones de preparación están en la ayuda de la propia pantalla de diagnóstico OEM.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">Para obtener un informe útil, abre la «Ayuda» y sigue los pasos de preparación antes de capturar las instantáneas.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">Puede haber más información de diagnóstico disponible con acceso privilegiado. Concede acceso mediante Shizuku o root y activa el acceso privilegiado en «Ajustes» → «Avanzado» → «Usar acceso privilegiado» para obtener un informe de límites de carga OEM más útil.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Para obtener un informe más detallado sobre el objetivo de carga del fabricante, concede acceso root o a través de Shizuku y activa el interruptor correspondiente en «Ajustes» → «Avanzado».</string>
     <string name="charging_diagnostics_capture" formatted="false">Capturar instantánea</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">Configura un modo de carga en los ajustes del dispositivo y captura sus señales</string>
     <string name="charging_diagnostics_choose_state" formatted="false">¿Qué ajuste del dispositivo está activo?</string>

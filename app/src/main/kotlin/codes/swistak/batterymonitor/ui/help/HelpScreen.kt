@@ -50,10 +50,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.settings.helpHeadingIcon
 
@@ -109,7 +111,7 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                     }
                     SelectionContainer {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for ((textResource, subheading, controlKey, iconResources) in section.paragraphs) {
+                            for ((textResource, subheading, controlKey, iconResources, command) in section.paragraphs) {
                                 val text = if (textResource == R.string.nav_help_version) {
                                     versionText
                                 } else resources.getText(textResource)
@@ -125,6 +127,17 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                if (command != null) {
+                                    // Android assigns each user/profile a range of 100,000 app UIDs.
+                                    val userId = context.applicationInfo.uid / 100_000
+                                    for (permission in AdbBatteryPermission.entries) {
+                                        Text(
+                                            "adb shell pm $command --user $userId ${context.packageName} ${permission.permissionName}",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontFamily = FontFamily.Monospace
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

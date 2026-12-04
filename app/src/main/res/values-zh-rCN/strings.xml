@@ -588,20 +588,33 @@
     <string name="advanced_settings_summary" formatted="false">使用面向专门用途的附加控制来微调 Battery Monitor</string>
     <string name="advanced_settings_help" formatted="false">控制特殊权限访问、历史记录、记录保留时间及自动导出。“监测运行”提供权限、监测可靠性与调试记录的检查及工具。请打开“OEM 充电上限诊断”以生成充电上限报告。</string>
     <string name="pref_cat_privileged_access" formatted="false">特权访问</string>
-    <string name="pref_use_privileged_access" formatted="false">使用特权访问</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">使用已授予的 root 或 Shizuku 权限来获取更完整、更准确的设备数据？</string>
-    <string name="pref_use_privileged_access_help" formatted="false">通过您授予的 root 或 Shizuku 权限启用额外设备读数。当 Android 无法提供支援的数值时，Battery Monitor 也会在“当前状态”与记录中使用这些读数。额外诊断会自动收集；高级统计没有独立开关。</string>
+    <string name="pref_use_adb_permissions">使用通过 ADB 授予的权限</string>
+    <string name="pref_use_adb_permissions_summary">使用您通过 ADB 授予的权限读取电池数据。相关命令请参阅“帮助”</string>
+    <string name="pref_use_shizuku">使用 Shizuku</string>
+    <string name="pref_use_shizuku_summary">在 Shizuku 运行时读取额外的电池数据</string>
+    <string name="pref_use_root">使用 root 权限</string>
+    <string name="pref_use_root_summary">使用 root 权限读取额外的电池数据</string>
+    <string name="pref_root_request_failed">Battery Monitor 无法获得 root 权限。</string>
+    <string name="pref_use_privileged_access_help" formatted="false">选择 Battery Monitor 可以使用哪些访问方式，在“诊断”、“当前状态”和“历史记录”中提供额外读数。各选项可单独开启或关闭。</string>
+    <string name="adb_help_commands_below">ADB 命令见下方。</string>
+    <string name="pref_use_shizuku_help">安装 Shizuku，并按照应用内的说明启动服务。然后打开此开关，并在提示时授予此应用访问权限。</string>
+    <string name="pref_use_root_help">在已获取 root 权限的设备上打开此开关，然后在 Magisk 或其他 root 管理工具中批准此应用的超级用户权限请求。</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS 可让应用读取生产日期和首次使用日期，在部分 Android 版本上还能读取电池健康度。这些数值必须由设备提供。</string>
+    <string name="adb_help_dump">DUMP 允许 Battery Monitor 读取 Android 服务报告。根据设备的不同，报告可能显示电池温度、是否因温度过高而限制性能、充电限制、供电来源和低电量状态。</string>
+    <string name="adb_help_grant">在设备上启用 USB 调试，将其连接到安装了 Android SDK Platform Tools 的电脑，然后在设备上允许连接。针对您想授予的每项权限，执行对应的命令。</string>
+    <string name="adb_help_persistence">重启设备或断开与电脑的连接后，权限仍然有效，也无需运行 Shizuku。请在“设置”→“高级”中开启“使用通过 ADB 授予的权限”，并在“监测运行”中查看各项授权状态。</string>
+    <string name="adb_help_revoke">关闭 ADB 选项后，设备仍会保留已授予的权限。若要撤销某项权限，请重新连接并执行下方对应的命令。</string>
     <string name="shizuku_not_running" formatted="false">启动 Shizuku 以授予 Battery Monitor 特权访问权限</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">在 Shizuku 中手动授予 Battery Monitor 权限</string>
 
     <string name="diag_action_refresh" formatted="false">刷新</string>
     <string name="diag_status_loading" formatted="false">正在加载高级电池统计…</string>
-    <string name="diag_status_no_access" formatted="false">显示高级电池统计需要 root 或 Shizuku。</string>
+    <string name="diag_status_no_access" formatted="false">额外的电池读数需要通过 ADB 授予的权限、Shizuku 或 root 权限。</string>
     <string name="diag_status_waiting_permission" formatted="false">正在等待 Shizuku 权限…</string>
     <string name="diag_status_no_stats" formatted="false">此设备当前没有可用的高级电池统计。</string>
     <string name="diag_value_not_available" formatted="false">不可用</string>
     <string name="diag_help_overview" formatted="false">在“应用运行”、“电池”、“充电”与“原始数据”分页中整合监测可靠性、保存的预测数据与电池数据。Android 数据无需 root 即可取得。额外设备数据取决于设备与 Battery Monitor 可用的权限。\n
-    打开“诊断”时会自动收集可用的 Android 读数。点击数值可检查并复制其读数、来源与时间。设备原始键与数值可在“原始数据”中查看。启用特殊权限访问，还可使用 Root 或 Shizuku。</string>
+    打开“诊断”时会自动收集可用的 Android 读数。点击数值可检查并复制其读数、来源与时间。设备原始键与数值可在“原始数据”中查看。通过 ADB 授予的权限、Shizuku 和 root 权限可以提供额外读数。</string>
     <string name="diag_section_counters" formatted="false">计数器</string>
     <string name="diag_help_counters" formatted="false">电池读数会以标签与格式显示：剩余电荷量为 mAh、电流为 mA、能量为 mWh、电压为 V、温度为所菜单位，功率为 W。电流倍率也适用于计算功率。平均电流与循环次数取决于设备支援。</string>
     <string name="diag_field_charge_counter" formatted="false">剩余电量估算</string>
@@ -674,8 +687,8 @@
     <string name="diag_raw_values">原始数值</string>
     <string name="diag_last_checked">上次检查：%1$s</string>
     <string name="diag_privileged_stale">当前显示先前通过特殊权限取得的读数。请刷新以再试一次。</string>
-    <string name="diag_help_troubleshooting" formatted="false">“诊断”会自动收集 Android 数据。如需额外 root 或 Shizuku 数据，请在“设置”→“高级”启用“使用特权访问”。Battery Monitor 会先尝试 root，再尝试 Shizuku。Shizuku 必须正在执行且已授予权限。缺少的字段仍会显示为无法取得；刷新失败时会保留先前快照并标记为过期。</string>
-    <string name="diag_help_raw_general" formatted="false">显示可用来源的原始键与数值。依键搜寻，点击行可查看并复制完整数值。使用“刷新”收集新读数。Battery Monitor 也会尝试以常规 Android 权限读取，无需 root 或 Shizuku。数据是否可用取决于哪些来源可读取。</string>
+    <string name="diag_help_troubleshooting" formatted="false">“诊断”会自动收集 Android 数据。如需额外读数，请在“设置”→“高级”中开启所需的访问方式。root 或 Shizuku 可以读取仅凭 ADB 授权无法访问的字段。Shizuku 必须正在运行且已获得授权。缺少的字段会显示为无法获取。如果刷新失败，上一次的快照会标记为过期。</string>
+    <string name="diag_help_raw_general" formatted="false">显示可用来源的原始键和值，包括使用常规 Android 权限获取的读数。按键名搜索，点按某一行即可查看并复制完整值。点按“刷新”可获取新的读数。</string>
     <string name="diag_help_raw_predictor" formatted="false">显示可用预测数据的原始键与数值。</string>
     <string name="diag_export_report_help" formatted="false">创建包含可用诊断读数与预测数据的报告。检查预览，然后将报告复制到剪贴板或保存为文本文件。分享前请仔细检查报告，尤其是包含原始数值与标识信息时。</string>
     <string name="diag_charging_source_disconnected">未接电源</string>
@@ -724,11 +737,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">在 Don’t Kill My App 上打开设备专用指南</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">在 Don’t Kill My App 上打开设备专用指南。</string>
     <string name="diagnostics_root" formatted="false">Root 访问</string>
-    <string name="diagnostics_root_help" formatted="false">点按以检查 Battery Monitor 能否获得 root 访问权限。已配置的 root 管理器可能会请求授权。失败可能表示访问被拒绝、缺少工具或其他错误；并不能证明设备未取得 root。此检查不会对设备进行 root，也不会更改“使用特权访问”设置。</string>
+    <string name="diagnostics_adb">通过 ADB 授予的权限</string>
+    <string name="diagnostics_adb_granted">%1$s：已授予</string>
+    <string name="diagnostics_adb_not_granted">%1$s：未授予</string>
+    <string name="diagnostics_root_help" formatted="false">点按以检查 Battery Monitor 能否获得 root 权限。已配置的 root 管理器可能会请求授权。即使设备已获得 root 权限，访问被拒绝、缺少工具或其他错误仍可能导致检查失败。此检查不会为设备获取 root 权限，也不会更改“使用 root 权限”设置。</string>
     <string name="diagnostics_root_unavailable" formatted="false">不可用。点按以再次检查</string>
     <string name="diagnostics_shizuku" formatted="false">Shizuku 访问</string>
-    <string name="diagnostics_shizuku_help" formatted="false">如果 Shizuku 未运行，点按会打开其管理器；如果未安装，则会打开设置指南。如果正在运行但尚未获得权限，点按会请求访问权限，或在先前被拒绝后打开管理器。如果已获得访问权限，点按不会执行任何操作。此操作不会更改“使用特权访问”设置。</string>
-    <string name="monitoring_privileged_access_help" formatted="false">可获取的读数取决于设备支持情况和已授予的访问权限。 要使用额外读数，请在“设置” → “高级”中启用“使用特权访问”。</string>
+    <string name="diagnostics_shizuku_help" formatted="false">如果 Shizuku 未运行，点按后会打开其管理器；如果未安装，则会打开设置指南。如果正在运行但尚未授权，点按后会请求访问权限；如果先前的请求被拒绝，则会打开管理器。如果已授权，点按不会执行任何操作。“使用 Shizuku”选项的设置保持不变。</string>
+    <string name="monitoring_privileged_access_help" formatted="false">这些检查会显示当前可用的访问方式。请在“设置”→“高级”中选择 Battery Monitor 要使用的方式。</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">缺少权限。点按以向 Shizuku 请求</string>
     <string name="diagnostics_checking" formatted="false">正在检查…</string>
     <string name="diagnostics_tap_to_check" formatted="false">未检查。点按以请求或检查访问</string>
@@ -786,7 +802,7 @@
     <string name="charging_diagnostics_title" formatted="false">OEM 充电上限诊断</string>
     <string name="charging_diagnostics_help_overview" formatted="false">打开快照和比较工具，调查 Battery Monitor 如何检测设备的充电上限。准备说明可在 OEM 诊断屏幕本身的帮助中找到。</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">为了生成有用的报告，请先打开“帮助”并按照准备步骤操作，再捕获快照。</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">使用特权访问可能会获得更多诊断信息。请授予 Shizuku 或 root 访问权限，并在“设置” → “高级” → “使用特权访问”中启用特权访问，以生成更有用的 OEM 充电上限报告。</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">如需更详细的设备厂商充电目标报告，请授予 Shizuku 或 root 权限，并在“设置”→“高级”中开启对应选项。</string>
     <string name="charging_diagnostics_capture" formatted="false">捕获快照</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">在设备设置中选择充电模式，然后捕获其信号</string>
     <string name="charging_diagnostics_choose_state" formatted="false">当前启用了哪项设备设置？</string>

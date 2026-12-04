@@ -93,7 +93,9 @@ class MonitoringDiagnosticsInstrumentedTest {
                     .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
             )
             assertTrue(
-                settings.edit().putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+                settings.edit().putBoolean(SettingsContract.KEY_USE_ROOT, false)
+                    .putBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
+                    .putBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false)
                     .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
             )
             if (liveUpdatesDisabled) assertTrue(

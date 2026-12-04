@@ -25,7 +25,8 @@ internal object SettingsMigrationManager {
         VitalSignsContentMigration,
         ChipContentMigration,
         TemperatureUnitPreferencesMigration,
-        GlobalPrivilegedAccessMigration
+        GlobalPrivilegedAccessMigration,
+        SplitPrivilegedAccessMigration
     )
 
     @Synchronized

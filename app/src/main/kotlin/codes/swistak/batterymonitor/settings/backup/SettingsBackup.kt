@@ -18,9 +18,11 @@ import android.net.Uri
 import codes.swistak.batterymonitor.devicebackup.readBackupJson
 import codes.swistak.batterymonitor.devicebackup.writeBackupJson
 import codes.swistak.batterymonitor.settings.ChipContentOrder
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.VitalSignsOrder
 import codes.swistak.batterymonitor.settings.migration.ChipContentMigration
+import codes.swistak.batterymonitor.settings.migration.SplitPrivilegedAccessMigration
 import codes.swistak.batterymonitor.settings.migration.TemperatureUnitPreferencesMigration
 import codes.swistak.batterymonitor.settings.migration.VitalSignsContentMigration
 import org.json.JSONException
@@ -28,7 +30,7 @@ import org.json.JSONObject
 import java.io.IOException
 
 internal object SettingsBackup {
-    const val SCHEMA_VERSION: Int = Version4SettingsImporter.VERSION
+    const val SCHEMA_VERSION: Int = Version5SettingsImporter.VERSION
 
     const val MAX_IMPORT_BYTES = 1024 * 1024
 
@@ -55,9 +57,12 @@ internal object SettingsBackup {
     fun exportToJson(prefs: SharedPreferences): JSONObject {
         val settings = JSONObject()
         for ((key, value) in prefs.all) {
-            if (Version4SettingsImporter.schema.containsKey(key)) {
+            if (Version5SettingsImporter.schema.containsKey(key)) {
                 settings.put(key, value)
             }
+        }
+        for (key in PrivilegedAccessSettings.keys) {
+            if (!settings.has(key)) settings.put(key, false)
         }
 
         if (!settings.has(SettingsContract.KEY_HISTORY_SAMPLING_MODE)) {
@@ -123,6 +128,12 @@ internal object SettingsBackup {
     fun restore(editor: SharedPreferences.Editor, parsed: Pair<Int, Map<String, Any>>) {
         val (version, validatedSettings) = parsed
         settingsImporterForVersion(version).restore(editor, validatedSettings)
+        if (version < Version5SettingsImporter.VERSION) {
+            val enabled = validatedSettings[SettingsContract.KEY_USE_PRIVILEGED_ACCESS] as? Boolean
+                ?: validatedSettings[SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT] as? Boolean
+                ?: false
+            SplitPrivilegedAccessMigration.restoreLegacyChoice(editor, enabled)
+        }
         TemperatureUnitPreferencesMigration.restoreImportedSettings(editor, validatedSettings)
         if (version < Version3SettingsImporter.VERSION) {
             VitalSignsContentMigration.restoreImportedSettings(editor, validatedSettings)

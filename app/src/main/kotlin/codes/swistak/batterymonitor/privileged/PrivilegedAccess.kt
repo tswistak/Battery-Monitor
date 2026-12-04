@@ -27,9 +27,12 @@ import android.os.Looper
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.RootExecutor
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -72,11 +75,31 @@ internal object PrivilegedAccess : CommandExecutor {
     private var mainHandler: Handler? = null
 
     @Volatile
-    private var enabled = false
+    var settings = PrivilegedAccessSettings()
+        private set
 
     private val revision = AtomicLong()
+    private var lastAdbGrants = emptySet<AdbBatteryPermission>()
+
+    // Grants can change while the app is running, independently of its switches.
     val accessRevision: Long
-        get() = revision.get()
+        get() {
+            if (settings.adb) activeAdbGrants()
+            return revision.get()
+        }
+
+    @Synchronized
+    private fun activeAdbGrants(): Set<AdbBatteryPermission> {
+        val grants =
+            if (settings.adb) appContext?.let { AdbBatteryPermission.granted(it) }.orEmpty()
+            else emptySet()
+        if (grants != lastAdbGrants) {
+            lastAdbGrants = grants
+            revision.incrementAndGet()
+            mutableAccessChanges.update { it + 1 }
+        }
+        return grants
+    }
 
     private val mutableAccessChanges = MutableStateFlow(0L)
     val accessChanges = mutableAccessChanges.asStateFlow()
@@ -93,6 +116,7 @@ internal object PrivilegedAccess : CommandExecutor {
         ensureShizukuConnection()
     }
     private val binderDeadListener = OnBinderDeadListener {
+        if (!settings.shizuku) return@OnBinderDeadListener
         synchronized(shizukuLock) {
             revision.incrementAndGet()
             shizukuUserService = null
@@ -103,7 +127,7 @@ internal object PrivilegedAccess : CommandExecutor {
     }
     private val permissionResultListener =
         OnRequestPermissionResultListener { requestCode, grantResult ->
-            if (requestCode == SHIZUKU_PERMISSION_REQUEST_CODE) {
+            if (settings.shizuku && requestCode == SHIZUKU_PERMISSION_REQUEST_CODE) {
                 revision.incrementAndGet()
                 if (grantResult == PackageManager.PERMISSION_GRANTED) ensureShizukuConnection()
                 else disconnectShizukuConnection()
@@ -114,8 +138,7 @@ internal object PrivilegedAccess : CommandExecutor {
     fun initialize(context: Context) {
         appContext = context.applicationContext
         if (mainHandler == null) mainHandler = Handler(Looper.getMainLooper())
-        registerShizukuListenersIfNeeded()
-        if (enabled) ensureShizukuConnection()
+        if (settings.shizuku) connectShizuku()
     }
 
     @Synchronized
@@ -133,18 +156,23 @@ internal object PrivilegedAccess : CommandExecutor {
         }
     }
 
-    fun setEnabled(value: Boolean) {
-        RootExecutor.setEnabled(value) {
-            if (enabled != value) {
+    fun setEnabled(value: PrivilegedAccessSettings) {
+        RootExecutor.setEnabled(value.root) {
+            if (settings != value) {
+                settings = value
                 revision.incrementAndGet()
-                enabled = value
                 mutableAccessChanges.update { it + 1 }
             }
         }
-        if (enabled) ensureShizukuConnection() else disconnectShizukuConnection()
+        if (settings.shizuku) connectShizuku() else disconnectShizukuConnection()
     }
 
-    fun isEnabled(): Boolean = enabled
+    fun isShellEnabled(): Boolean = settings.shellEnabled
+
+    fun isEnabled(): Boolean = isShellEnabled() || settings.adb && activeAdbGrants().isNotEmpty()
+
+    fun isMonitoringEnabled(): Boolean =
+        isShellEnabled() || settings.adb && AdbBatteryPermission.DUMP in activeAdbGrants()
 
     fun setReadyListener(listener: (() -> Unit)?) {
         readyListener = listener
@@ -153,7 +181,7 @@ internal object PrivilegedAccess : CommandExecutor {
     override fun run(command: String): String? = runWithBackend(command)?.output
 
     private fun canRead(capturedRevision: Long): Boolean =
-        enabled && capturedRevision == accessRevision && !Thread.currentThread().isInterrupted
+        settings.enabled && capturedRevision == revision.get() && !Thread.currentThread().isInterrupted
 
     private fun serviceLost(service: IBinder) {
         synchronized(shizukuLock) {
@@ -168,12 +196,29 @@ internal object PrivilegedAccess : CommandExecutor {
     }
 
     fun readBatterySnapshot(): AdvancedBatterySnapshot? {
-        if (!enabled || Thread.currentThread().isInterrupted) return null
+        if (!isMonitoringEnabled() || Thread.currentThread().isInterrupted) return null
         val revision = accessRevision
-        val root = runCatching { readRootBatterySnapshot() }.getOrNull()
-        if (!canRead(revision)) return null
-        if (root != null) return root
+        if (settings.root) {
+            val root = runCatching { readRootBatterySnapshot() }.getOrNull()
+            if (!canRead(revision)) return null
+            if (root != null) return root
+        }
+        if (settings.shizuku) {
+            val shizuku = readShizukuBatterySnapshot(revision)
+            if (!canRead(revision)) return null
+            if (shizuku != null) return shizuku
+        }
+        val context = appContext ?: return null
+        // The monitor uses service reports. BATTERY_STATS contributes Diagnostics metadata.
+        if (!settings.adb || AdbBatteryPermission.DUMP !in activeAdbGrants()) return null
+        return whilePrivilegedAccessAllowed({ canRead(revision) }) {
+            AdvancedBatteryStatsCollector.collectAdb(
+                context, setOf(AdbBatteryPermission.DUMP), forMonitoring = true
+            )
+        }?.takeIf { accessRevision == revision && it.hasStats() }
+    }
 
+    private fun readShizukuBatterySnapshot(revision: Long): AdvancedBatterySnapshot? {
         val service = awaitShizukuService(revision) ?: return null
         return try {
             whilePrivilegedAccessAllowed({ canRead(revision) }) {
@@ -188,11 +233,12 @@ internal object PrivilegedAccess : CommandExecutor {
         }
     }
 
+
     internal fun readRootBatterySnapshot(
         executor: CommandExecutor? = null
     ): AdvancedBatterySnapshot? {
         val revision = accessRevision
-        val allowed = { canRead(revision) }
+        val allowed = { settings.root && canRead(revision) }
         return rootMonitoringBackend.read(executor ?: RootExecutor(allowed), revision, allowed)
             ?.apply {
                 accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
@@ -230,8 +276,10 @@ internal object PrivilegedAccess : CommandExecutor {
 
     fun runWithBackend(command: String): CommandResult? {
         val revision = accessRevision
-        val allowed = { canRead(revision) }
-        val root = GuardedPrivilegedCommandExecutor(RootExecutor(allowed), allowed).run(command)
+        val allowed = { settings.shellEnabled && canRead(revision) }
+        val rootAllowed = { settings.root && canRead(revision) }
+        val root =
+            GuardedPrivilegedCommandExecutor(RootExecutor(rootAllowed), rootAllowed).run(command)
         if (!allowed()) return null
         if (root != null) return CommandResult(root, Backend.ROOT)
         return whilePrivilegedAccessAllowed(allowed) {
@@ -241,7 +289,7 @@ internal object PrivilegedAccess : CommandExecutor {
 
     fun runShizukuCommand(command: String): String? {
         val revision = accessRevision
-        if (!canRead(revision)) return null
+        if (!settings.shizuku || !canRead(revision)) return null
         val service = shizukuUserService
         if (service == null || !service.isBinderAlive) {
             if (service != null) serviceLost(service)
@@ -270,6 +318,12 @@ internal object PrivilegedAccess : CommandExecutor {
             ).version(installedVersionCode(context)).tag(tag)
     }
 
+    private fun connectShizuku() {
+        if (appContext == null) return
+        registerShizukuListenersIfNeeded()
+        ensureShizukuConnection()
+    }
+
     private fun registerShizukuListenersIfNeeded() {
         synchronized(shizukuLock) {
             if (shizukuListenersRegistered) return
@@ -282,7 +336,7 @@ internal object PrivilegedAccess : CommandExecutor {
     }
 
     private fun ensureShizukuConnection(): Boolean {
-        if (!enabled) return false
+        if (!settings.shizuku) return false
         val context = appContext ?: return false
         val handler = mainHandler ?: return false
         val canBind = try {
@@ -295,7 +349,7 @@ internal object PrivilegedAccess : CommandExecutor {
 
         val connection: ShizukuUserServiceConnection
         synchronized(shizukuLock) {
-            if (!enabled) return false
+            if (!settings.shizuku) return false
             if (shizukuUserService?.isBinderAlive == true || shizukuConnection != null) return true
             connection = ShizukuUserServiceConnection(
                 context,
@@ -305,7 +359,7 @@ internal object PrivilegedAccess : CommandExecutor {
                 onConnected = { connected, service ->
                     var notifyReady = false
                     synchronized(shizukuLock) {
-                        if (enabled && shizukuConnection === connected) {
+                        if (settings.shizuku && shizukuConnection === connected) {
                             shizukuUserService = service
                             notifyReady = true
                         }
@@ -336,7 +390,7 @@ internal object PrivilegedAccess : CommandExecutor {
         val bind = Runnable {
             try {
                 val current =
-                    synchronized(shizukuLock) { enabled && shizukuConnection === connection }
+                    synchronized(shizukuLock) { settings.shizuku && shizukuConnection === connection }
                 if (current) connection.bind()
             } catch (error: Throwable) {
                 synchronized(shizukuLock) {

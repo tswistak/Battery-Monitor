@@ -23,6 +23,7 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.MonitoringBatteryCapabilities
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.RootExecutor
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,8 +37,8 @@ internal object PrivilegedProfilingProbe {
     private const val COMMAND_RESERVE_NS = 12_000_000_000L
 
     fun measureRootMonitoring(context: Context): Bundle {
-        val previouslyEnabled = PrivilegedAccess.isEnabled()
-        PrivilegedAccess.setEnabled(true)
+        val previouslyEnabled = PrivilegedAccess.settings
+        PrivilegedAccess.setEnabled(PrivilegedAccessSettings(root = true))
         return try {
             measureEnabledRootMonitoring(context)
         } finally {

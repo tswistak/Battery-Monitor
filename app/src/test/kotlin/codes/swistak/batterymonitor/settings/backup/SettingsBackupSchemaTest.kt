@@ -64,17 +64,17 @@ class SettingsBackupSchemaTest {
                 SettingsControl.Action -> error("Unexpected action")
             }
             assertEquals(
-                key, expectedType, Version4SettingsImporter.schema[key]
+                key, expectedType, Version5SettingsImporter.schema[key]
             )
         }
         for (key in appearanceSettings) {
-            assertEquals(key, String::class.java, Version4SettingsImporter.schema[key])
+            assertEquals(key, String::class.java, Version5SettingsImporter.schema[key])
         }
         for (key in SettingsBackupCodec.chipContentByBackupKey.keys + SettingsBackupCodec.vitalSignsContentByBackupKey.keys) {
-            assertEquals(key, Boolean::class.java, Version4SettingsImporter.schema[key])
+            assertEquals(key, Boolean::class.java, Version5SettingsImporter.schema[key])
         }
         for (key in SettingsBackupCodec.chipContentOrderByBackupKey.keys + SettingsBackupCodec.vitalSignsOrderByBackupKey.keys) {
-            assertEquals(key, Int::class.java, Version4SettingsImporter.schema[key])
+            assertEquals(key, Int::class.java, Version5SettingsImporter.schema[key])
         }
     }
 
@@ -247,11 +247,13 @@ class SettingsBackupSchemaTest {
         assertSame(Version2SettingsImporter, settingsImporterForVersion(2))
         assertSame(Version3SettingsImporter, settingsImporterForVersion(3))
         assertSame(Version4SettingsImporter, settingsImporterForVersion(4))
+        assertSame(
+            Version5SettingsImporter, settingsImporterForVersion(SettingsBackup.SCHEMA_VERSION)
+        )
     }
 
     @Test
     fun `version four includes long duration format`() {
-        assertEquals(4, SettingsBackup.SCHEMA_VERSION)
         assertEquals(
             String::class.java,
             Version4SettingsImporter.schema[SettingsContract.KEY_LONG_DURATION_FORMAT]
@@ -267,7 +269,6 @@ class SettingsBackupSchemaTest {
 
     @Test
     fun `version four includes time estimate targets`() {
-        assertEquals(4, SettingsBackup.SCHEMA_VERSION)
         assertEquals(
             String::class.java,
             Version4SettingsImporter.schema[SettingsContract.KEY_CHARGING_TARGET_MODE]
@@ -321,7 +322,11 @@ class SettingsBackupSchemaTest {
                     proxy
                 }
 
-                "remove" -> proxy
+                "remove" -> {
+                    restored.remove(args[0] as String)
+                    proxy
+                }
+
                 else -> error("Unexpected editor method: ${method.name}")
             }
         } as SharedPreferences.Editor
@@ -333,18 +338,24 @@ class SettingsBackupSchemaTest {
             SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY to true
         )
 
-        Version4SettingsImporter.restore(editor, settings)
+        SettingsBackup.restore(editor, 4 to settings)
 
         assertEquals("custom", restored[SettingsContract.KEY_CHARGING_TARGET_MODE])
         assertEquals(85, restored[SettingsContract.KEY_CUSTOM_CHARGING_TARGET])
         assertEquals(15, restored[SettingsContract.KEY_DISCHARGING_TARGET])
-        assertEquals(true, restored[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(true, restored[SettingsContract.KEY_USE_ROOT])
+        assertEquals(true, restored[SettingsContract.KEY_USE_SHIZUKU])
+        assertEquals(false, restored[SettingsContract.KEY_USE_ADB_PERMISSIONS])
+        assertFalse(restored.containsKey(SettingsContract.KEY_USE_PRIVILEGED_ACCESS))
         assertEquals(true, restored[SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY])
         restored.clear()
-        Version3SettingsImporter.restore(
-            editor, mapOf(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true)
+        SettingsBackup.restore(
+            editor, 3 to mapOf(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true)
         )
-        assertEquals(true, restored[SettingsContract.KEY_USE_PRIVILEGED_ACCESS])
+        assertEquals(true, restored[SettingsContract.KEY_USE_ROOT])
+        assertEquals(true, restored[SettingsContract.KEY_USE_SHIZUKU])
+        assertEquals(false, restored[SettingsContract.KEY_USE_ADB_PERMISSIONS])
+        assertFalse(restored.containsKey(SettingsContract.KEY_USE_PRIVILEGED_ACCESS))
         assertFalse(restored.containsKey(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT))
     }
 }

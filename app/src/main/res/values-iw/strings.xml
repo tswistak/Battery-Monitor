@@ -596,20 +596,33 @@
     <string name="advanced_settings_summary" formatted="false">כוונו את Battery Monitor בעזרת פקדים נוספים לשימושים מיוחדים</string>
     <string name="advanced_settings_help" formatted="false">שליטה בגישה מיוחסת, רישום היסטוריה, שמירת יומנים וייצוא אוטומטי. ״פעולת הניטור״ פותחת בדיקות וכלים להרשאות, אמינות הניטור ויומני ניפוי. לדוחות מגבלת טעינה פתחו את ״אבחון מגבלת טעינה של היצרן״.</string>
     <string name="pref_cat_privileged_access" formatted="false">גישה מיוחסת</string>
-    <string name="pref_use_privileged_access" formatted="false">שימוש בגישה מיוחסת</string>
-    <string name="pref_use_privileged_access_summary" formatted="false">להשתמש בגישת root או Shizuku שהוענקה לקבלת נתוני מכשיר מלאים ומדויקים יותר?</string>
-    <string name="pref_use_privileged_access_help" formatted="false">הפעילו קריאות מכשיר נוספות באמצעות גישת root או Shizuku שאתם מעניקים. כש־Android אינו יכול לספק ערך נתמך, Battery Monitor משתמש בקריאות אלו גם ב״מצב נוכחי״ וביומנים. נתוני אבחון נוספים נאספים אוטומטית; אין מתג נפרד לסטטיסטיקות מתקדמות.</string>
+    <string name="pref_use_adb_permissions">שימוש בהרשאות שניתנו דרך ADB</string>
+    <string name="pref_use_adb_permissions_summary">קריאת נתוני הסוללה בעזרת ההרשאות שניתנו דרך ADB. הפקודות מופיעות תחת ״עזרה״</string>
+    <string name="pref_use_shizuku">שימוש ב־Shizuku</string>
+    <string name="pref_use_shizuku_summary">קריאת נתוני סוללה נוספים בזמן ש־Shizuku פועל</string>
+    <string name="pref_use_root">שימוש בגישת root</string>
+    <string name="pref_use_root_summary">קריאת נתוני סוללה נוספים באמצעות גישת רוט</string>
+    <string name="pref_root_request_failed">לא התאפשר ל־Battery Monitor לקבל גישת root.</string>
+    <string name="pref_use_privileged_access_help" formatted="false">בחרו באילו שיטות גישה תוכל Battery Monitor להשתמש כדי לקבל קריאות נוספות ב״אבחון״, ב״מצב נוכחי״ ובהיסטוריה. כל מתג פועל בנפרד.</string>
+    <string name="adb_help_commands_below">פקודות ADB מופיעות בהמשך.</string>
+    <string name="pref_use_shizuku_help">התקינו את Shizuku ופעלו לפי ההוראות באפליקציה כדי להפעיל את השירות. לאחר מכן הפעילו את המתג הזה והעניקו לאפליקציה הזו גישה כשתתבקשו.</string>
+    <string name="pref_use_root_help">במכשיר עם גישת רוט, הפעילו את המתג הזה ואשרו את בקשת הרשאות המשתמש המיוחס של האפליקציה ב־Magisk או במנהל הרוט שלכם.</string>
+    <string name="adb_help_battery_stats">ההרשאה BATTERY_STATS עשויה לאפשר גישה לתאריך הייצור, לתאריך השימוש הראשון, ובגרסאות מסוימות של Android גם למצב בריאות הסוללה. נתונים אלה זמינים רק אם המכשיר מדווח עליהם.</string>
+    <string name="adb_help_dump">ההרשאה DUMP מאפשרת ל־Battery Monitor לקרוא דוחות של שירותי Android. בהתאם למכשיר, הדוחות עשויים להציג את טמפרטורת הסוללה, את מצב הגבלת הביצועים עקב חום, את מגבלות הטעינה, את מקור המתח ואם רמת הסוללה נמוכה.</string>
+    <string name="adb_help_grant">הפעילו ניפוי באגים ב־USB במכשיר, חברו אותו למחשב שמותקנת בו חבילת Android SDK Platform Tools ואשרו את החיבור. הריצו את הפקודה המתאימה לכל הרשאה שברצונכם לתת.</string>
+    <string name="adb_help_persistence">ההרשאות נשמרות לאחר הפעלה מחדש וממשיכות לפעול לאחר ניתוק המכשיר, גם ללא Shizuku. הפעילו את ״שימוש בהרשאות שניתנו דרך ADB״ ב״הגדרות״ ← ״מתקדם״. אפשר לבדוק כל הרשאה ב״פעולת הניטור״.</string>
+    <string name="adb_help_revoke">כיבוי מתג ADB משאיר את ההרשאות במכשיר. כדי לבטל הרשאה, חברו שוב את המכשיר והריצו את הפקודה המתאימה לה בהמשך.</string>
     <string name="shizuku_not_running" formatted="false">הפעילו את Shizuku כדי להעניק ל-Battery Monitor גישה מועדפת</string>
     <string name="shizuku_permission_denied_permanently" formatted="false">העניקו ל-Battery Monitor הרשאה באופן ידני ב-Shizuku</string>
 
     <string name="diag_action_refresh" formatted="false">רענון</string>
     <string name="diag_status_loading" formatted="false">טוען סטטיסטיקות סוללה מתקדמות…</string>
-    <string name="diag_status_no_access" formatted="false">נדרש root או Shizuku כדי להציג סטטיסטיקות סוללה מתקדמות.</string>
+    <string name="diag_status_no_access" formatted="false">קריאת נתוני סוללה נוספים דורשת הרשאות שניתנו דרך ADB, גישה דרך Shizuku או גישת root.</string>
     <string name="diag_status_waiting_permission" formatted="false">ממתין להרשאת Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">כרגע אין סטטיסטיקות סוללה מתקדמות זמינות במכשיר הזה.</string>
     <string name="diag_value_not_available" formatted="false">לא זמין</string>
     <string name="diag_help_overview" formatted="false">משלב אמינות ניטור, נתוני חיזוי שמורים ונתוני סוללה בלשוניות ״פעולת האפליקציה״, ״סוללה״, ״טעינה״ ו״נתונים גולמיים״. נתוני Android זמינים ללא root. נתוני מכשיר נוספים תלויים במכשיר ובהרשאות הזמינות ל־Battery Monitor.\n
-    קריאות Android הזמינות נאספות אוטומטית כשה״אבחון״ פתוח. יש להקיש על ערך כדי לבדוק ולהעתיק את הקריאה, המקור והזמן. המפתחות והערכים המקוריים של המכשיר זמינים ב״נתונים גולמיים״. יש להפעיל גישה מיוחסת כדי להשתמש גם ב־Root או ב־Shizuku.</string>
+    קריאות Android הזמינות נאספות אוטומטית כשה״אבחון״ פתוח. יש להקיש על ערך כדי לבדוק ולהעתיק את הקריאה, המקור והזמן. המפתחות והערכים המקוריים של המכשיר זמינים ב״נתונים גולמיים״. הרשאות שניתנו דרך ADB, גישה דרך Shizuku וגישת root עשויות לספק קריאות נוספות.</string>
     <string name="diag_section_counters" formatted="false">מונים</string>
     <string name="diag_help_counters" formatted="false">קריאות הסוללה מוצגות עם תוויות ועיצוב כמטען שנותר ב־mAh, זרם ב־mA, אנרגיה ב־mWh, מתח ב־V, טמפרטורה ביחידה שנבחרה והספק ב־W. מכפיל הזרם חל גם על ההספק המחושב. זרם ממוצע ומספר מחזורים תלויים בתמיכת המכשיר.</string>
     <string name="diag_field_charge_counter" formatted="false">הערכת הטעינה הנותרת</string>
@@ -682,8 +695,8 @@
     <string name="diag_raw_values">ערכים גולמיים</string>
     <string name="diag_last_checked">בדיקה אחרונה: %1$s</string>
     <string name="diag_privileged_stale">מוצגות הקריאות הקודמות מגישה מיוחסת. יש לרענן כדי לנסות שוב.</string>
-    <string name="diag_help_troubleshooting" formatted="false">נתוני Android נאספים אוטומטית ב״אבחון״. לנתוני root או Shizuku נוספים, הפעילו את ״שימוש בגישה מיוחסת״ ב״הגדרות״ ← ״מתקדם״. Battery Monitor מנסה תחילה root ואז Shizuku. Shizuku צריך לפעול ויש להעניק הרשאה. שדות חסרים נשארים לא זמינים; רענון שנכשל שומר את תמונת המצב הקודמת ומסמן אותה כלא עדכנית.</string>
-    <string name="diag_help_raw_general" formatted="false">מציג מפתחות וערכים מקוריים ממקורות זמינים. חפשו לפי מפתח והקישו על שורה כדי להציג ולהעתיק את הערך המלא. השתמשו ב״רענון״ לאיסוף קריאות חדשות. Battery Monitor מנסה לקרוא גם עם הרשאות Android הרגילות, ללא root או Shizuku. הזמינות תלויה במקורות שניתן לקרוא.</string>
+    <string name="diag_help_troubleshooting" formatted="false">נתוני Android נאספים אוטומטית ב״אבחון״. לקריאות נוספות, הפעילו את שיטות הגישה הרצויות ב״הגדרות״ ← ״מתקדם״. גישת root או Shizuku מאפשרת לקרוא גם שדות שהרשאות ADB לבדן אינן מספיקות לקריאתם. כדי להשתמש ב־Shizuku, הוא צריך לפעול ולקבל הרשאה. שדות חסרים נשארים לא זמינים. אם הרענון נכשל, תמונת המצב הקודמת מסומנת כלא עדכנית.</string>
+    <string name="diag_help_raw_general" formatted="false">הצגת המפתחות והערכים המקוריים מהמקורות הזמינים, כולל קריאות שאפשר לקבל עם הרשאות Android רגילות. חפשו לפי מפתח והקישו על שורה כדי לצפות בערך המלא ולהעתיק אותו. לקבלת קריאות חדשות הקישו על ״רענון״.</string>
     <string name="diag_help_raw_predictor" formatted="false">מציג מפתחות וערכים מקוריים של נתוני חיזוי שמורים, כאשר הם זמינים.</string>
     <string name="diag_export_report_help" formatted="false">צרו דוח של קריאות האבחון ונתוני החיזוי הזמינים. עיינו בתצוגה המקדימה, ואז העתיקו את הדוח ללוח או שמרו אותו כקובץ טקסט. לפני השיתוף, בדקו את הדוח בקפידה, במיוחד אם הוא כולל ערכים גולמיים ומזהים.</string>
     <string name="diag_charging_source_disconnected">לא-מחובר</string>
@@ -732,11 +745,14 @@
     <string name="diagnostics_dont_kill_my_app_summary" formatted="false">פתיחת הנחיות ייעודיות למכשיר ב-Don’t Kill My App</string>
     <string name="diagnostics_dont_kill_my_app_help" formatted="false">פתיחת הנחיות ייעודיות למכשיר ב-Don’t Kill My App.</string>
     <string name="diagnostics_root" formatted="false">גישת root</string>
-    <string name="diagnostics_root_help" formatted="false">הקישו כדי לבדוק אם Battery Monitor יכול לקבל גישת root. מנהל root שהוגדר עשוי לבקש אישור. כישלון יכול להעיד על סירוב גישה, כלים חסרים או שגיאה אחרת; הוא אינו מוכיח שהמכשיר אינו מושרש. בדיקה זו אינה מבצעת root למכשיר ואינה משנה את ההגדרה ״שימוש בגישה מיוחסת״.</string>
+    <string name="diagnostics_adb">הרשאות שניתנו דרך ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: ההרשאה ניתנה</string>
+    <string name="diagnostics_adb_not_granted">%1$s: ההרשאה לא ניתנה</string>
+    <string name="diagnostics_root_help" formatted="false">הקישו כדי לבדוק אם Battery Monitor יכול לקבל גישת root. מנהל root שהוגדר עשוי לבקש אישור. כישלון יכול להעיד על סירוב גישה, כלים חסרים או שגיאה אחרת; הוא אינו מוכיח שהמכשיר אינו מושרש. בדיקה זו אינה מבצעת root למכשיר ואינה משנה את ההגדרה ״שימוש בגישת root״.</string>
     <string name="diagnostics_root_unavailable" formatted="false">לא זמין. יש להקיש כדי לבדוק שוב</string>
     <string name="diagnostics_shizuku" formatted="false">גישת Shizuku</string>
-    <string name="diagnostics_shizuku_help" formatted="false">אם Shizuku אינו פועל, הקשה פותחת את המנהל שלו, או הוראות הגדרה אם הוא אינו מותקן. כשהוא פועל ללא הרשאה, הקשה מבקשת גישה או פותחת את המנהל לאחר סירוב קודם. אם הגישה כבר ניתנה, הקשה אינה עושה דבר. פעולה זו אינה משנה את ההגדרה ״שימוש בגישה מיוחסת״.</string>
-    <string name="monitoring_privileged_access_help" formatted="false">הקריאות הזמינות תלויות בתמיכת המכשיר ובגישה שניתנה. כדי להשתמש בקריאות נוספות, הפעילו את ״שימוש בגישה מיוחסת״ ב״הגדרות״ ← ״מתקדם״.</string>
+    <string name="diagnostics_shizuku_help" formatted="false">אם Shizuku אינו פועל, הקשה פותחת את המנהל שלו, או הוראות הגדרה אם הוא אינו מותקן. כשהוא פועל ללא הרשאה, הקשה מבקשת גישה או פותחת את המנהל לאחר סירוב קודם. אם הגישה כבר ניתנה, הקשה אינה עושה דבר. פעולה זו אינה משנה את ההגדרה ״שימוש ב־Shizuku״.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">הבדיקות מציגות את שיטות הגישה הזמינות. ב״הגדרות״ ← ״מתקדם״ אפשר לבחור באילו מהן תשתמש Battery Monitor.</string>
     <string name="diagnostics_shizuku_permission_missing" formatted="false">הרשאה חסרה. יש להקיש כדי לבקש אותה מ-Shizuku</string>
     <string name="diagnostics_checking" formatted="false">מתבצעת בדיקה…</string>
     <string name="diagnostics_tap_to_check" formatted="false">לא נבדק. יש להקיש כדי לבקש או לבדוק גישה</string>
@@ -794,7 +810,7 @@
     <string name="charging_diagnostics_title" formatted="false">אבחון מגבלת טעינה של היצרן</string>
     <string name="charging_diagnostics_help_overview" formatted="false">פתחו את כלי תמונות המצב וההשוואה כדי לבדוק כיצד Battery Monitor מזהה את מגבלת הטעינה של המכשיר. הוראות ההכנה זמינות בעזרה של מסך אבחון היצרן עצמו.</string>
     <string name="charging_diagnostics_instructions_hint" formatted="false">כדי ליצור דוח שימושי, פתחו את ״עזרה״ ובצעו את שלבי ההכנה לפני צילום תמונות המצב.</string>
-    <string name="charging_diagnostics_privileged_hint" formatted="false">ייתכן שמידע אבחון נוסף יהיה זמין עם גישה מורשית. העניקו גישה דרך Shizuku או root והפעילו גישה מורשית בנתיב ״הגדרות״ → ״מתקדם״ → ״שימוש בגישה מיוחסת״ כדי לקבל דוח שימושי יותר על מגבלת הטעינה של היצרן.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">כדי לקבל דוח מפורט יותר על יעד הטעינה של היצרן, העניקו גישה דרך Shizuku או גישת root והפעילו את המתג המתאים ב״הגדרות״ ← ״מתקדם״.</string>
     <string name="charging_diagnostics_capture" formatted="false">צילום תמונת מצב</string>
     <string name="charging_diagnostics_capture_summary" formatted="false">בחרו מצב טעינה בהגדרות המכשיר ואז צלמו את האותות שלו</string>
     <string name="charging_diagnostics_choose_state" formatted="false">איזו הגדרת מכשיר פעילה?</string>

@@ -87,8 +87,11 @@ internal fun normalizedDiagnosticGroups(
     val health = snapshot.serviceLabels.indexOf("health").takeIf { it >= 0 }
         ?.let { snapshot.serviceValues.getOrNull(it)?.toIntOrNull() }
     val service = snapshot.serviceLabels.zip(snapshot.serviceValues).toMap()
-    val temperature = service["temperature"]?.trim()?.toIntOrNull()
     val serviceSource = if (android) "ACTION_BATTERY_CHANGED" else "dumpsys battery"
+    val temperatureReading =
+        service["temperature"]?.trim()?.toIntOrNull()?.let { it to "$serviceSource / temperature" }
+            ?: snapshot.thermalBatteryTemperature()
+    val temperature = temperatureReading?.first
     val plugged = projectPrivilegedBatteryReading(snapshot).plugged
     val pluggedField = if (service["plugged"]?.trim()?.toIntOrNull() == plugged) "plugged"
     else when (plugged) {
@@ -97,6 +100,10 @@ internal fun normalizedDiagnosticGroups(
         4 -> "Wireless powered"
         else -> "AC powered"
     }
+    val pluggedSource =
+        if (pluggedField !in service && "dumpsys power / mPlugType" in snapshot.metadataLabels) {
+            "dumpsys power / mPlugType"
+        } else "$serviceSource / $pluggedField"
     val serviceRows = rawRows(
         snapshot.serviceLabels, snapshot.serviceValues, serviceSource, snapshot, access
     )
@@ -219,7 +226,7 @@ internal fun normalizedDiagnosticGroups(
                             if (fahrenheit) it * 0.18 + 32 else it / 10.0
                         )
                     },
-                    "$serviceSource / temperature"
+                    temperatureReading?.second
                 ),
                 row(
                     R.string.battery_power,
@@ -291,7 +298,7 @@ internal fun normalizedDiagnosticGroups(
                     "plugged",
                     plugged,
                     value = null,
-                    source = "$serviceSource / $pluggedField"
+                    source = pluggedSource
                 ).copy(
                     valueLabel = when (plugged) {
                         0 -> R.string.diag_charging_source_disconnected
@@ -394,6 +401,7 @@ internal fun mergedRawDiagnosticGroups(snapshots: List<AdvancedBatterySnapshot>)
 
 internal fun diagnosticAccessName(snapshot: AdvancedBatterySnapshot): String =
     when (snapshot.accessMethod) {
+        AdvancedBatterySnapshot.ACCESS_ADB -> "ADB"
         AdvancedBatterySnapshot.ACCESS_SHIZUKU -> "Shizuku"
         AdvancedBatterySnapshot.ACCESS_ROOT -> "Root"
         else -> snapshot.accessMethod ?: "Android"
@@ -793,8 +801,10 @@ private fun rawRows(
     snapshot: AdvancedBatterySnapshot,
     access: String
 ) = keys.zip(values).map { (key, value) ->
+    val commandSource =
+        key.startsWith("cmd battery ") || key.startsWith("dumpsys power / ") || key.startsWith("${AdvancedBatterySnapshot.THERMAL_SERVICE} / ")
     val canonicalSource = when {
-        key.startsWith("cmd battery ") -> key.substringBefore(" 2>")
+        commandSource -> key.substringBefore(" 2>")
         source == "/sys/class/power_supply" -> "$source/$key"
         else -> "$source / $key"
     }
@@ -806,7 +816,7 @@ private fun rawRows(
         value,
         value,
         "",
-        if (key.startsWith("cmd battery ")) key else "$source / $key",
+        if (commandSource) key else "$source / $key",
         time?.wallMillis ?: 0,
         access,
         observedElapsedMillis = time?.elapsedMillis,

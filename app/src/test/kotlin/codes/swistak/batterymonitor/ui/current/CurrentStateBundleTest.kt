@@ -15,11 +15,17 @@
 */
 package codes.swistak.batterymonitor.ui.current
 
+import android.content.Intent
+import android.os.Bundle
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReading
+import codes.swistak.batterymonitor.monitoring.mergeBatteryFields
+import codes.swistak.batterymonitor.monitoring.missingBatteryFields
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +35,51 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = android.app.Application::class)
 class CurrentStateBundleTest {
+    @Test
+    fun missing_level_and_temperature_remain_distinct_from_measured_zeroes() {
+        fun reading(
+            fields: Map<String, Int>, fallback: PrivilegedBatteryReading? = null
+        ): MonitoringSnapshot {
+            val resolved = mergeBatteryFields(fields, fallback)
+            val intent = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
+                resolved.forEach { (key, value) -> putExtra(key, value) }
+            }
+            val info = BatteryInfo().apply { load(intent) }
+            return MonitoringSnapshot.fromBundle(info.toBundle(missingBatteryFields(resolved)))
+        }
+
+        val missing = reading(emptyMap())
+        assertNull(missing.levelPercent)
+        assertNull(missing.temperatureTenthsCelsius)
+        assertNull(
+            currentStateModel(
+                MonitoringUiState(
+                    MonitoringAvailability.LIVE, missing
+                )
+            ).prediction
+        )
+
+        val onlyTemperature = reading(mapOf("level" to 0, "scale" to 0, "temperature" to 0))
+        assertNull(onlyTemperature.levelPercent)
+        assertEquals(0, onlyTemperature.temperatureTenthsCelsius)
+
+        val onlyLevel = reading(mapOf("level" to 0, "scale" to 100, "temperature" to 9999))
+        assertEquals(0, onlyLevel.levelPercent)
+        assertNull(onlyLevel.temperatureTenthsCelsius)
+
+        val fallback =
+            reading(emptyMap(), PrivilegedBatteryReading(percent = 0, temperatureTenthsC = 0))
+        assertEquals(0, fallback.levelPercent)
+        assertEquals(0, fallback.temperatureTenthsCelsius)
+
+        val legacy = MonitoringSnapshot.fromBundle(Bundle().apply {
+            putInt("percent", 50)
+            putInt("temperature", 0)
+        })
+        assertEquals(50, legacy.levelPercent)
+        assertEquals(0, legacy.temperatureTenthsCelsius)
+    }
+
     @Test
     fun monitoring_bundle_keeps_the_effective_target_when_the_full_range_ETA_is_cleared() {
         val info = BatteryInfo().apply {

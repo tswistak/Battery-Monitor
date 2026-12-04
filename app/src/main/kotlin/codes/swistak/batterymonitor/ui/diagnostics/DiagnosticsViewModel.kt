@@ -13,6 +13,7 @@
 package codes.swistak.batterymonitor.ui.diagnostics
 
 import android.app.Application
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.IBinder
@@ -20,12 +21,14 @@ import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.AdvancedStatsUserService
 import codes.swistak.batterymonitor.common.RootExecutor
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.privileged.ShizukuUserServiceConnection
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +38,8 @@ internal data class DiagnosticsState(
     val basic: AdvancedBatterySnapshot? = null,
     val advanced: AdvancedBatterySnapshot? = null,
     val appRaw: AdvancedBatterySnapshot? = null,
+    val adb: AdvancedBatterySnapshot? = null,
+    val adbGrants: Set<AdbBatteryPermission> = emptySet(),
     val rawLoading: Boolean = false,
     val rawStatus: Int = 0,
     val status: Int = 0,
@@ -46,24 +51,43 @@ internal data class DiagnosticsState(
         get() = when {
             !privilegedEnabled -> R.string.currently_disabled
             status != 0 -> status
-            advanced?.hasStats() == true -> R.string.yes
-            else -> R.string.diag_status_no_access
+            advanced?.hasStats() == true || adb?.hasStats() == true -> R.string.yes
+            adb == null && adbGrants.isNotEmpty() -> R.string.diagnostics_adb
+            else -> statusWithoutShellAccess()
         }
 
     fun allowsPrivilegedCollection(active: Boolean, statsVisible: Boolean): Boolean =
         active && statsVisible && privilegedEnabled
 
-    fun startingRefresh(enabled: Boolean, statsVisible: Boolean): DiagnosticsState = copy(
-        loading = true,
-        status = when {
-            !enabled -> R.string.currently_disabled
-            statsVisible -> R.string.diag_status_loading
-            else -> settledStatus()
-        },
-        privilegedEnabled = enabled,
-        advanced = if (enabled) advanced else null,
-        stale = enabled && (stale || statsVisible && advanced != null)
-    )
+    fun statusWithoutShellAccess(): Int = when {
+        adb?.hasStats() == true -> 0
+        adbGrants.isNotEmpty() -> R.string.diag_status_no_stats
+        else -> R.string.diag_status_no_access
+    }
+
+    fun startingRefresh(
+        access: PrivilegedAccessSettings, grants: Set<AdbBatteryPermission>, statsVisible: Boolean
+    ): DiagnosticsState {
+        val shell = advanced?.takeIf {
+            when (it.accessMethod) {
+                AdvancedBatterySnapshot.ACCESS_SHIZUKU -> access.shizuku
+                else -> access.root
+            }
+        }
+        return copy(
+            loading = true,
+            status = when {
+                !access.enabled -> R.string.currently_disabled
+                statsVisible -> R.string.diag_status_loading
+                grants != adbGrants || shell !== advanced -> 0
+                else -> settledStatus()
+            },
+            privilegedEnabled = access.enabled,
+            advanced = shell,
+            stale = shell != null && (stale || statsVisible),
+            adbGrants = grants,
+            adb = adb.takeIf { grants.isNotEmpty() && grants == adbGrants })
+    }
 
     fun withoutPendingLoad(): DiagnosticsState = copy(
         status = settledStatus(), loading = false, rawLoading = false, stale = advanced != null
@@ -106,6 +130,16 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
     private val mutableState = MutableStateFlow(DiagnosticsState())
     val state: StateFlow<DiagnosticsState> = mutableState
     private val preferences = application.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+    private var access = PrivilegedAccessSettings()
+    private val accessListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key in PrivilegedAccessSettings.keys) {
+            loadGeneration++
+            cancelActiveConnection()
+            loadState = LoadState.IDLE
+            refreshStats()
+        }
+    }
+
     private val timeout = Runnable {
         if (canLoadPrivileged(loadGeneration) && loadState != LoadState.IDLE) finishWithNoAccess(
             "Snapshot timeout", status = R.string.diag_timeout
@@ -126,7 +160,7 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             } else if (state.value.advanced?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU) {
                 publish {
                     copy(
-                        status = if (statsVisible && loadState != LoadState.IDLE) status else R.string.diag_status_no_access,
+                        status = if (statsVisible && loadState != LoadState.IDLE) status else statusWithoutShellAccess(),
                         stale = true
                     )
                 }
@@ -152,7 +186,7 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
     private fun showStatus(resource: Int) {
         publish {
             copy(
-                status = resource,
+                status = if (resource == R.string.diag_status_no_access) statusWithoutShellAccess() else resource,
                 loading = resource == R.string.diag_status_loading,
                 stale = advanced != null
             )
@@ -163,11 +197,13 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
         if (active == value) return
         active = value
         if (value) {
+            preferences.registerOnSharedPreferenceChangeListener(accessListener)
             Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
             Shizuku.addBinderDeadListener(binderDeadListener)
             Shizuku.addRequestPermissionResultListener(permissionListener)
             refreshStats()
         } else {
+            preferences.unregisterOnSharedPreferenceChangeListener(accessListener)
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
             Shizuku.removeBinderDeadListener(binderDeadListener)
             Shizuku.removeRequestPermissionResultListener(permissionListener)
@@ -242,13 +278,13 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             loadState = LoadState.IDLE
         }
         if (!active || loadState != LoadState.IDLE) return
-        val privilegedEnabled =
-            preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+        access = PrivilegedAccessSettings.read(preferences)
+        val grants = if (access.adb) AdbBatteryPermission.granted(getApplication()) else emptySet()
         PrivilegedAccess.initialize(getApplication())
-        PrivilegedAccess.setEnabled(privilegedEnabled)
+        PrivilegedAccess.setEnabled(access)
         val generation = ++loadGeneration
         loadState = LoadState.READING_ANDROID
-        publish { startingRefresh(privilegedEnabled, statsVisible) }
+        publish { startingRefresh(access, grants, statsVisible) }
         worker = Thread {
             val basic =
                 runCatching { AdvancedBatteryStatsCollector.collectBasic(getApplication()) }.getOrNull()
@@ -273,10 +309,31 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
         showStatus(R.string.diag_status_loading)
         mainHandler.postDelayed(timeout, 45_000)
         val revision = PrivilegedAccess.accessRevision
+        val grants = state.value.adbGrants
+        val rootEnabled = access.root
         val allowed = {
-            canLoadPrivileged(generation) && PrivilegedAccess.isEnabled() && revision == PrivilegedAccess.accessRevision
+            rootEnabled && canLoadPrivileged(generation) && revision == PrivilegedAccess.accessRevision
         }
         worker = Thread {
+            if (grants.isNotEmpty()) {
+                val snapshot = runCatching {
+                    AdvancedBatteryStatsCollector.collectAdb(getApplication(), grants)
+                }.getOrNull()
+                mainHandler.post {
+                    if (!canLoadPrivileged(generation)) return@post
+                    mainHandler.removeCallbacks(timeout)
+                    mainHandler.postDelayed(timeout, 45_000)
+                    val currentGrants = AdbBatteryPermission.granted(getApplication())
+                    publish {
+                        if (currentGrants == grants) copy(
+                            adb = snapshot?.retainFailedReadingsFrom(
+                                adb
+                            )
+                        )
+                        else copy(adbGrants = currentGrants, adb = null)
+                    }
+                }
+            }
             val executor = RootExecutor(allowed)
             val snapshot = runCatching {
                 if (!allowed() || executor.run("id")?.contains("uid=0") != true) null
@@ -286,20 +343,23 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             }.getOrNull()
             mainHandler.post {
                 if (!canLoadPrivileged(generation)) return@post
-                if (snapshot != null && executor.isValid) postSnapshot(
-                    snapshot, generation, revision
-                ) { executor.isValid } else continueViaShizuku(
-                    generation
-                )
+                if (snapshot != null && executor.isValid && (snapshot.hasStats() || !access.shizuku)) {
+                    postSnapshot(snapshot, generation, revision) { executor.isValid }
+                } else continueViaShizuku(generation)
             }
         }.apply {
-            name = "diagnostics-root"
+            name = "diagnostics-privileged"
             start()
         }
     }
 
     private fun continueViaShizuku(generation: Int) {
         if (!canLoadPrivileged(generation)) return
+        if (!access.shizuku) {
+            finishLoading(generation)
+            showStatus(R.string.diag_status_no_access)
+            return
+        }
         mainHandler.removeCallbacks(timeout)
         mainHandler.postDelayed(timeout, 45_000)
 
@@ -388,19 +448,18 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
 
             if (!snapshot.hasStats()) {
                 publish {
-                    copy(
-                        advanced = advanced?.retainingWithChecksFrom(snapshot) ?: snapshot,
-                        status = R.string.diag_status_no_stats,
+                    copy(advanced = advanced?.takeIf { it.accessMethod == snapshot.accessMethod }
+                        ?.retainingWithChecksFrom(snapshot) ?: snapshot,
+                        status = if (adb?.hasStats() == true) 0 else R.string.diag_status_no_stats,
                         stale = advanced != null,
-                        loading = false
-                    )
+                        loading = false)
                 }
                 return@post
             }
 
             publish {
                 copy(
-                    advanced = snapshot.retainFailedReadingsFrom(advanced),
+                    advanced = snapshot.retainFailedReadingsFrom(advanced?.takeIf { it.accessMethod == snapshot.accessMethod }),
                     status = 0,
                     stale = false,
                     loading = false

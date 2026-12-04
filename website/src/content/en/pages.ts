@@ -80,6 +80,7 @@ export const downloadCopy = {
   firstRun:
     'Open the app after installation and review notification permissions if you want battery notifications and alarms. Device background restrictions can affect updates.',
   monitoring: 'Ordinary monitoring needs neither root nor Shizuku. See',
+  monitoringWithAdb: 'Ordinary monitoring works with standard Android access. See',
   helpLink: 'Help & FAQ',
   helpContext: 'for setup and troubleshooting.',
 };
@@ -157,6 +158,9 @@ export const featureCopy = {
       'Scroll all raw values side by side, without root on the left and with root on the right',
     transcript:
       'The unfiltered Raw diagnostics view is shown side by side on the same device: without root on the left, with root on the right. Both scroll through the complete lists and return to the top. The ordinary view has 24 raw device values. Root provides 51, including additional battery-service values and 21 kernel power-supply entries. The 14 prediction fields shown on both sides are shared app data and are not included in those device counts. The available readings depend on the device.',
+    adbDescription:
+      'ADB-granted permissions, Shizuku or root can provide additional battery readings. Available readings depend on the device and Android version.',
+    adb: 'ADB permissions',
     root: 'Root',
     alternative: 'or',
     shizuku: 'Shizuku',

@@ -57,7 +57,9 @@ internal object BatteryCurrent {
         average: Boolean,
         readAndroid: (Boolean) -> Long? = ::readAndroidSystem,
         readSysfs: (Boolean) -> BatteryCurrentReading? = ::readFileSystem,
-        readPrivileged: () -> PrivilegedBatteryReading? = { PrivilegedBatteryReader.shared.read() },
+        readPrivileged: () -> PrivilegedBatteryReading? = {
+            if (PrivilegedAccess.isShellEnabled()) PrivilegedBatteryReader.shared.read() else null
+        },
         readTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
     ): BatteryCurrentReading? {
         val acquiredAt = readTime()
@@ -83,7 +85,7 @@ internal object BatteryCurrent {
             readWithSource(average, readPrivileged = privileged)
         },
         readPrivileged: () -> PrivilegedBatteryReading? = { PrivilegedBatteryReader.shared.read() },
-        privilegedEnabled: () -> Boolean = PrivilegedAccess::isEnabled
+        privilegedEnabled: () -> Boolean = PrivilegedAccess::isShellEnabled
     ): BatteryCurrentReading? {
         val context = currentCoroutineContext()
         val privileged = {
@@ -101,10 +103,12 @@ internal object BatteryCurrent {
         val direct = readAndroidSystem(average) ?: readFileSystem(average)?.microAmps
         if (direct != null) {
             onResult(scaleMicroAmps(direct, appliedMultiplier = 1))
-        } else PrivilegedBatteryReader.shared.readWhenReady { reading ->
-            val raw = if (average) reading?.currentAverageUa else reading?.currentNowUa
-            onResult(raw?.let { scaleMicroAmps(it, appliedMultiplier = 1) })
-        }
+        } else if (PrivilegedAccess.isShellEnabled()) {
+            PrivilegedBatteryReader.shared.readWhenReady { reading ->
+                val raw = if (average) reading?.currentAverageUa else reading?.currentNowUa
+                onResult(raw?.let { scaleMicroAmps(it, appliedMultiplier = 1) })
+            }
+        } else onResult(null)
     }
 
     private fun readAndroidSystem(average: Boolean): Long? {

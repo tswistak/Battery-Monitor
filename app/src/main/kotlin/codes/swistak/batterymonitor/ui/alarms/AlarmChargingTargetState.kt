@@ -15,6 +15,7 @@ package codes.swistak.batterymonitor.ui.alarms
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitProvider
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -49,12 +50,7 @@ internal class AlarmChargingTargetState(
     private var accessVersion = accessChanges.value
     private var refreshJob: Job? = null
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key in setOf(
-                SettingsContract.KEY_CHARGING_TARGET_MODE,
-                SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS
-            )
-        ) {
+        if (key == null || key in PrivilegedAccessSettings.keys || key == SettingsContract.KEY_CHARGING_TARGET_MODE || key == SettingsContract.KEY_CUSTOM_CHARGING_TARGET) {
             refreshAccess()
         }
     }

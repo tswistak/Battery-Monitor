@@ -31,6 +31,7 @@ import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.MonitoringDesiredState
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.migration.SettingsMigrationManager
 
 class ProfileFixtureReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -68,7 +69,7 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
                                 "privileged", false
                             ) && context.getSharedPreferences(
                                 SettingsContract.SETTINGS_FILE, 0
-                            ).getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+                            ).getBoolean(SettingsContract.KEY_USE_ROOT, false)
                         ) {
                             "Privileged profiling requires an explicitly enabled privileged fixture"
                         }
@@ -101,9 +102,13 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
         val privileged = intent.getBooleanExtra("privileged", false)
         val monitoring = intent.getBooleanExtra("monitoring", true)
         val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+        // Clearing preferences also clears the migration version. Seed today's keys after migration.
+        check(settings.edit().clear().commit())
+        check(SettingsMigrationManager.migrate(settings))
         check(
-            settings.edit().clear().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
-                .putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, privileged)
+            settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
+                .putBoolean(SettingsContract.KEY_USE_ROOT, privileged)
+                .putBoolean(SettingsContract.KEY_USE_SHIZUKU, privileged)
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, "2")
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
                 .putBoolean(SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, false)

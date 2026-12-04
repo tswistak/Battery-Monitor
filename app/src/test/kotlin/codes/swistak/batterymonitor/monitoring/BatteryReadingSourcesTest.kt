@@ -15,6 +15,7 @@
 */
 package codes.swistak.batterymonitor.monitoring
 
+import android.content.Intent
 import android.os.Bundle
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
@@ -23,7 +24,9 @@ import codes.swistak.batterymonitor.monitoring.presentation.toBundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -31,6 +34,41 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = android.app.Application::class)
 class BatteryReadingSourcesTest {
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
+    @Test
+    fun legacy_charge_counter_replaces_level_provenance_only_when_it_changes_the_percentage() {
+        val counter = temporaryFolder.newFile("charge_counter")
+        val info = BatteryInfo(counter)
+        val intent =
+            Intent(Intent.ACTION_BATTERY_CHANGED).putExtra("level", 50).putExtra("scale", 100)
+        val sources = mapOf("level" to "root / dumpsys battery / level")
+        val times = mapOf("level" to BatteryMeasurementTime(1_000, 100))
+
+        counter.writeText("57")
+        val before = System.currentTimeMillis()
+        info.load(intent, sources, times)
+        assertEquals(57, info.percent)
+        assertEquals(counter.path, info.fieldSources["level"])
+        val readAt = info.fieldMeasurementTimes.getValue("level").wallMillis
+        assertTrue(readAt in before..System.currentTimeMillis())
+
+        for (unchangedOrMicroampHours in listOf(50, 2_500_000)) {
+            counter.writeText(unchangedOrMicroampHours.toString())
+            info.load(intent, sources, times)
+            assertEquals(50, info.percent)
+            assertEquals(sources, info.fieldSources)
+            assertEquals(times, info.fieldMeasurementTimes)
+        }
+
+        counter.writeText("48")
+        info.load(Intent(Intent.ACTION_BATTERY_CHANGED))
+        assertEquals(50, info.percent)
+        assertNull(info.fieldSources["level"])
+        assertNull(info.fieldMeasurementTimes["level"])
+    }
+
     @Test
     fun battery_sources_survive_the_service_bundle_and_presentation_snapshot() {
         val info = BatteryInfo().apply {

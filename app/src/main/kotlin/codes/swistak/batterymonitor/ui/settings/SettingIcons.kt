@@ -143,9 +143,15 @@ private val settingIcons = listOf(
         R.drawable.ui_bolt
     ),
     SettingIcon(
-        SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
-        R.string.pref_use_privileged_access,
+        SettingsContract.KEY_USE_ADB_PERMISSIONS,
+        R.string.pref_use_adb_permissions,
         R.drawable.ui_shield
+    ),
+    SettingIcon(
+        SettingsContract.KEY_USE_SHIZUKU, R.string.pref_use_shizuku, R.drawable.ui_shield
+    ),
+    SettingIcon(
+        SettingsContract.KEY_USE_ROOT, R.string.pref_use_root, R.drawable.ui_shield
     ),
     SettingIcon(
         SettingsContract.KEY_ENABLE_LOGGING, R.string.pref_enable_logging, R.drawable.ui_storage
@@ -257,6 +263,7 @@ private val settingIcons = listOf(
     ),
     SettingIcon("hint", R.string.charging_diagnostics_instructions_hint, R.drawable.ui_help),
     SettingIcon("diagnostics_database", R.string.diagnostics_database, R.drawable.ui_storage),
+    SettingIcon("diagnostics_adb", R.string.diagnostics_adb, R.drawable.ui_shield),
     SettingIcon("diagnostics_root", R.string.diagnostics_root, R.drawable.ui_shield),
     SettingIcon("diagnostics_shizuku", R.string.diagnostics_shizuku, R.drawable.ui_shield),
     SettingIcon("diagnostics_export", R.string.diagnostics_export, R.drawable.ui_export),

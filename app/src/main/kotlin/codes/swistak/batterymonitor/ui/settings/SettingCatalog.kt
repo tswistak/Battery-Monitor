@@ -132,6 +132,7 @@ internal object SettingCatalog {
         DiagnosticEntry("diagnostics_notifications", R.string.diagnostics_notifications),
         DiagnosticEntry("diagnostics_service", R.string.diagnostics_service),
         DiagnosticEntry("diagnostics_database", R.string.diagnostics_database),
+        DiagnosticEntry("diagnostics_adb", R.string.diagnostics_adb),
         DiagnosticEntry("diagnostics_root", R.string.diagnostics_root),
         DiagnosticEntry("diagnostics_shizuku", R.string.diagnostics_shizuku),
         DiagnosticEntry(

@@ -34,6 +34,7 @@ import codes.swistak.batterymonitor.logs.LogDatabase
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.settings.SettingsContract
 import org.json.JSONArray
 import org.json.JSONObject
@@ -136,6 +137,15 @@ class GeneralBackupInstrumentedTest {
 
     @Test
     fun alarm_settings_round_trip_in_general_backup_without_transferring_channel_ids() {
+        val backupContext = object : ContextWrapper(context) {
+            override fun getNoBackupFilesDir(): File = directory
+        }
+        NotificationChannels.withAlarmChannelLock(context) {
+            assertAlarmSettingsRoundTrip(backupContext)
+        }
+    }
+
+    private fun assertAlarmSettingsRoundTrip(context: Context) {
         val imported = """{
             "version": 3,
             "alarms": [

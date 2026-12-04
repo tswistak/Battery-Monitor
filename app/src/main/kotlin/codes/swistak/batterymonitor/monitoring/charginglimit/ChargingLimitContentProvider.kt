@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.core.net.toUri
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,9 +34,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
     }
     private val reader by lazy {
         DeviceChargingLimitProvider(requireNotNull(context), privilegedAccessEnabled = {
-            preferences.getBoolean(
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false
-            ) && PrivilegedAccess.isEnabled()
+            PrivilegedAccessSettings.read(preferences).shellEnabled && PrivilegedAccess.isShellEnabled()
         })
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -43,7 +42,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
     @Volatile
     private var ready = false
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == SettingsContract.KEY_USE_PRIVILEGED_ACCESS) {
+        if (key == null || key in PrivilegedAccessSettings.keys) {
             syncAccess()
             notifyAccessChanged()
         }
@@ -64,7 +63,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
     }
 
     private fun syncAccess() = PrivilegedAccess.setEnabled(
-        preferences.getBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, false)
+        PrivilegedAccessSettings.read(preferences)
     )
 
     private fun notifyAccessChanged() {

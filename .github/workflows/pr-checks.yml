@@ -348,6 +348,21 @@ jobs:
       - name: Record emulator initialization start
         run: echo "ANDROID_EMULATOR_INITIALIZATION_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
+      - name: Install Android Emulator with retries
+        run: |
+          # Install the stable package before Emulator Runner checks for it.
+          for attempt in 1 2 3; do
+            if sdkmanager --install emulator --channel=0; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Android Emulator install attempt $attempt failed. Retrying."
+              sleep "$((attempt * 5))"
+            fi
+          done
+          echo "::error::Failed to install Android Emulator after 3 attempts."
+          exit 1
+
       - name: Initialize emulator and run critical E2E scenarios
         uses: reactivecircus/android-emulator-runner@v2
         with:

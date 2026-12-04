@@ -14,12 +14,14 @@ package codes.swistak.batterymonitor.settings
 
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.settings.backup.Version1SettingsImporter
-import codes.swistak.batterymonitor.settings.backup.Version4SettingsImporter
+import codes.swistak.batterymonitor.settings.backup.Version5SettingsImporter
+
 
 internal object SettingsReset {
     fun reset(editor: SharedPreferences.Editor) {
         val keys =
-            Version1SettingsImporter.schema.keys + Version4SettingsImporter.schema.keys + setOf(
+            Version1SettingsImporter.schema.keys + Version5SettingsImporter.schema.keys + setOf(
+                SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
                 SettingsContract.KEY_VITAL_SIGNS_CONTENT,
                 SettingsContract.KEY_VITAL_SIGNS_ORDER,
                 SettingsContract.KEY_CHIP_CONTENT,
