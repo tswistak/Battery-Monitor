@@ -632,6 +632,7 @@
     <string name="diag_section_capacity" formatted="false">Capacità</string>
     <string name="diag_help_capacity" formatted="false">Mostra la capacità a carica completa, la capacità di progetto e la salute stimata. La salute stimata viene calcolata come capacità a carica completa divisa per la capacità di progetto, quindi è accurata solo quanto lo sono i valori riportati dal dispositivo.</string>
     <string name="diag_field_cycle_count" formatted="false">Numero di cicli</string>
+    <string name="diag_field_equivalent_discharge_cycles">Cicli di scarica equivalenti</string>
     <string name="diag_field_reported_capacity" formatted="false">Capacità riportata</string>
     <string name="diag_field_state_of_health" formatted="false">Stato di salute</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Capacità a carica completa</string>
@@ -657,6 +658,176 @@
     <string name="diag_charging_too_hot">Troppo caldo per ricaricare</string>
     <string name="diag_section_service" formatted="false">Servizio batteria di Android</string>
     <string name="diag_help_service" formatted="false">Mostra nomi e valori originali delle trasmissioni Android sulla batteria e, quando accessibile, di dumpsys battery. Possono includere sorgente di ricarica, stato della batteria, temperatura, tensione e altri stati del servizio batteria.</string>
+    <string name="diag_section_oem_battery">Letture della batteria del dispositivo</string>
+    <string name="diag_section_oem_charging">Letture di ricarica del dispositivo</string>
+    <string name="diag_section_oem_raw">Letture grezze specifiche del dispositivo</string>
+    <string name="diag_oem_field_accumulated_charge">Carica accumulata</string>
+    <string name="diag_oem_field_act_impedance">Impedenza di riferimento all’attivazione</string>
+    <string name="diag_oem_field_active_usb_port">Porta USB attiva</string>
+    <string name="diag_oem_field_adapter_class">Classe dell’adattatore</string>
+    <string name="diag_oem_field_asus_adapter_detected">Adattatore ASUS rilevato</string>
+    <string name="diag_oem_field_authenticate">Autenticazione della batteria</string>
+    <string name="diag_oem_field_average_battery_voltage">Tensione media della batteria</string>
+    <string name="diag_oem_field_backup_cycle_count">Numero di cicli salvato nella copia di riserva</string>
+    <string name="diag_oem_field_backup_full_charge">Capacità a carica completa salvata nella copia di riserva</string>
+    <string name="diag_oem_field_batt_wpc_temp">Temperatura di ricarica wireless</string>
+    <string name="diag_oem_field_battery_aging_mode">Modalità di invecchiamento della batteria</string>
+    <string name="diag_oem_field_battery_brand">Marca della batteria</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Limite della corrente di ricarica della batteria</string>
+    <string name="diag_oem_field_battery_chem_id">ID della chimica della batteria</string>
+    <string name="diag_oem_field_battery_esr">Resistenza serie equivalente della batteria</string>
+    <string name="diag_oem_field_battery_first_usage_date">Data del primo utilizzo della batteria</string>
+    <string name="diag_oem_field_battery_id_voltage">Tensione di identificazione della batteria</string>
+    <string name="diag_oem_field_battery_manu_date">Data di fabbricazione della batteria</string>
+    <string name="diag_oem_field_battery_notify_code">Codice di notifica della batteria</string>
+    <string name="diag_oem_field_battery_type">Tipo di batteria</string>
+    <string name="diag_oem_field_battery_ui_cc">Numero di cicli visualizzato</string>
+    <string name="diag_oem_field_battery_ui_soh">Stato di salute visualizzato</string>
+    <string name="diag_oem_field_battery_used_flag">Indicatore di utilizzo della batteria</string>
+    <string name="diag_oem_field_bcc_gauge_current">Corrente dell’indicatore di carica BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Tensione a circuito aperto all’avvio</string>
+    <string name="diag_oem_field_bypass_stop_charging">Sospensione della ricarica in modalità bypass</string>
+    <string name="diag_oem_field_cable_e_marker">E-marker del cavo</string>
+    <string name="diag_oem_field_capacity_retention">Mantenimento della capacità</string>
+    <string name="diag_oem_field_cc_report">Numero di cicli riportato</string>
+    <string name="diag_oem_field_cell_count">Numero di celle</string>
+    <string name="diag_oem_field_cell_voltage">Tensione della cella</string>
+    <string name="diag_oem_field_charge_deadline">Tempo fino al termine previsto della ricarica adattiva</string>
+    <string name="diag_oem_field_charge_done">Ricarica completata</string>
+    <string name="diag_oem_field_charge_learning_state">Carica misurata durante l’apprendimento della capacità</string>
+    <string name="diag_oem_field_charge_limit">Limite di carica della batteria</string>
+    <string name="diag_oem_field_charge_limit_enabled">Limite di carica attivo</string>
+    <string name="diag_oem_field_charge_stage">Fase della ricarica adattiva</string>
+    <string name="diag_oem_field_charge_technology">Tecnologia di ricarica</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Corrente della batteria rilevata dall’ADC del caricatore</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Tensione in ingresso rilevata dall’ADC del caricatore</string>
+    <string name="diag_oem_field_charger_class">Classe del caricatore</string>
+    <string name="diag_oem_field_charger_full_state">Stato di carica completa rilevato dal caricatore</string>
+    <string name="diag_oem_field_charger_incompatible">Caricatore incompatibile</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Eventi per classe di potenza del caricatore</string>
+    <string name="diag_oem_field_charging_bypass">Ricarica bypassata</string>
+    <string name="diag_oem_field_charging_exposure">Durata della permanenza in carica</string>
+    <string name="diag_oem_field_charging_lcd_state">Stato di ricarica sullo schermo</string>
+    <string name="diag_oem_field_charging_speed">Classe di velocità di ricarica</string>
+    <string name="diag_oem_field_charging_stage">Fase della ricarica</string>
+    <string name="diag_oem_field_charging_suspended">Ricarica sospesa</string>
+    <string name="diag_oem_field_chg_temp">Temperatura del caricatore</string>
+    <string name="diag_oem_field_chip_ok">Stato del chip dell’indicatore di carica</string>
+    <string name="diag_oem_field_deep_discharge_count">Numero di scariche profonde</string>
+    <string name="diag_oem_field_device_charge_power_limit">Limite di potenza di ricarica del dispositivo</string>
+    <string name="diag_oem_field_discharging_exposure">Durata della permanenza in scarica</string>
+    <string name="diag_oem_field_eis_charging_state">Stato di ricarica EIS</string>
+    <string name="diag_oem_field_esr_actual">Resistenza serie equivalente effettiva</string>
+    <string name="diag_oem_field_esr_count">Contatore ESR</string>
+    <string name="diag_oem_field_esr_nominal">Resistenza serie equivalente nominale</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Limite di corrente per la ricarica rapida</string>
+    <string name="diag_oem_field_fast_chg_type">Tipo di ricarica rapida</string>
+    <string name="diag_oem_field_fcp_status">Stato FCP</string>
+    <string name="diag_oem_field_ffc_enable">Modalità di ricarica completa rapida attiva</string>
+    <string name="diag_oem_field_filtered_soc">Stato di carica filtrato</string>
+    <string name="diag_oem_field_float_voltage_limit">Limite della tensione di mantenimento</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Contatore coulombometrico dell’indicatore di carica</string>
+    <string name="diag_oem_field_gauge_current">Corrente dell’indicatore di carica</string>
+    <string name="diag_oem_field_gauge_delta_charge">Correzione di carica dell’indicatore</string>
+    <string name="diag_oem_field_gauge_full_charge">Capacità a carica completa rilevata dall’indicatore</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Limite di carica completa dell’indicatore</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Tensione stimata del pacco batteria</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax dell’indicatore di carica</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax dell’indicatore con valore nominale di riserva</string>
+    <string name="diag_oem_field_gauge_raw_soc">Stato di carica grezzo dell’indicatore</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Carica residua rilevata dall’indicatore</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Capacità di progetto riportata del pacco batteria</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Capacità a carica completa riportata del pacco batteria</string>
+    <string name="diag_oem_field_gauge_soc">Stato di carica rilevato dall’indicatore</string>
+    <string name="diag_oem_field_gauge_soh">Stato di salute rilevato dall’indicatore</string>
+    <string name="diag_oem_field_gauge_temperature">Temperatura dell’indicatore di carica</string>
+    <string name="diag_oem_field_gauge_type">Tipo di indicatore di carica</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Stato di carica non filtrato dell’indicatore</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Carica inutilizzabile rilevata dall’indicatore</string>
+    <string name="diag_oem_field_gauge_voltage">Tensione dell’indicatore di carica</string>
+    <string name="diag_oem_field_health_get_cal_state">Stato di ricalibrazione della batteria</string>
+    <string name="diag_oem_field_health_indi_cap">Soglia di capacità dell’indicatore di salute</string>
+    <string name="diag_oem_field_health_safety_margin">Margine di tempo della ricarica adattiva</string>
+    <string name="diag_oem_field_historic_soh_date">Data dello stato di salute registrato</string>
+    <string name="diag_oem_field_hv_charger_status">Classe del caricatore rapido</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Classe del caricatore wireless</string>
+    <string name="diag_oem_field_i2c_error_count">Numero di errori I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Livello di allerta per cortocircuito interno</string>
+    <string name="diag_oem_field_jeita_chg_index">Indice del profilo di ricarica JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Condizione della batteria LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Limite di tensione della batteria</string>
+    <string name="diag_oem_field_log_reserve_soc">Stato di carica della riserva</string>
+    <string name="diag_oem_field_log_ui_soc">Stato di carica visualizzato</string>
+    <string name="diag_oem_field_log_ui_ttf">Tempo visualizzato fino alla carica completa</string>
+    <string name="diag_oem_field_lrc_enable">Protezione Sony della durata della batteria attiva</string>
+    <string name="diag_oem_field_lrc_socmax">Soglia superiore della protezione Sony della batteria</string>
+    <string name="diag_oem_field_lrc_socmin">Soglia inferiore della protezione Sony della batteria</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Tensione minima dell’indicatore di carica</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Resistenza della batteria stimata dal modello</string>
+    <string name="diag_oem_field_moisture_detection_status">Stato del rilevamento di umidità USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Contatore coulombometrico</string>
+    <string name="diag_oem_field_parallel_cells_available">Celle in parallelo disponibili</string>
+    <string name="diag_oem_field_parallel_cells_total">Totale delle celle in parallelo</string>
+    <string name="diag_oem_field_pd_type">Tipo di USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Tensione in ingresso del PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Intervallo della media delle metriche di potenza</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Intervallo di campionamento delle metriche di potenza</string>
+    <string name="diag_oem_field_power_role">Ruolo di alimentazione USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Stato di ricarica USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Protocollo di ricarica</string>
+    <string name="diag_oem_field_ptim_current">Corrente PTIM</string>
+    <string name="diag_oem_field_pump_express">Ricarica Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Tipo di ricarica veloce</string>
+    <string name="diag_oem_field_real_type">Tipo di caricatore rilevato</string>
+    <string name="diag_oem_field_resistance">Resistenza della batteria</string>
+    <string name="diag_oem_field_resistance_avg">Resistenza media della batteria</string>
+    <string name="diag_oem_field_resistance_id">Resistenza di identificazione della batteria</string>
+    <string name="diag_oem_field_reverse_chg_type">Tipo di ricarica inversa</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Stato della ricarica wireless inversa</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Numero di cicli della batteria</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Numero di eventi di ricarica via cavo</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Numero di cicli dell’indicatore di carica</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Stima dell’invecchiamento dall’indicatore di carica (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Stima dell’invecchiamento memorizzata (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Stato di salute memorizzato (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Stato SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Conteggio di cicli nella fascia selezionata</string>
+    <string name="diag_oem_field_session_adapter_type">Tipo di adattatore della sessione di ricarica</string>
+    <string name="diag_oem_field_slave_chg_temp">Temperatura del caricatore secondario</string>
+    <string name="diag_oem_field_slow_chg_en">Ricarica lenta attiva</string>
+    <string name="diag_oem_field_smart_charging_activation">Ricarica intelligente attiva</string>
+    <string name="diag_oem_field_smart_charging_interruption">Interruzione della ricarica intelligente</string>
+    <string name="diag_oem_field_smart_charging_status">Stato della ricarica intelligente</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Stato di carica smussato</string>
+    <string name="diag_oem_field_soa_alert_level">Livello di allerta dell’area operativa sicura</string>
+    <string name="diag_oem_field_soh_report">Stato di salute riportato</string>
+    <string name="diag_oem_field_thermal_throttle">Limitazione termica</string>
+    <string name="diag_oem_field_ti_battery_present">Batteria rilevata dalla pompa di carica</string>
+    <string name="diag_oem_field_ti_reg_status">Stato di regolazione della pompa di carica</string>
+    <string name="diag_oem_field_ti_vbus_present">Tensione del bus rilevata dalla pompa di carica</string>
+    <string name="diag_oem_field_time_to_empty">Tempo alla scarica completa</string>
+    <string name="diag_oem_field_time_to_empty_avg">Tempo medio alla scarica completa</string>
+    <string name="diag_oem_field_time_to_full_avg">Tempo medio alla carica completa</string>
+    <string name="diag_oem_field_typec_burn">Protezione dal surriscaldamento USB-C</string>
+    <string name="diag_oem_field_typec_cc_orientation">Orientamento del connettore USB-C</string>
+    <string name="diag_oem_field_typec_mode">Modalità USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Capacità a carica completa dell’indicatore senza conversione di scala</string>
+    <string name="diag_oem_field_usb_input_current_limit">Limite di corrente in ingresso USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Ingresso USB sospeso</string>
+    <string name="diag_oem_field_usb_protocol">Protocollo di ricarica USB</string>
+    <string name="diag_oem_field_usb_real_type">Tipo di ricarica USB rilevato</string>
+    <string name="diag_oem_field_usb_status">Stato USB</string>
+    <string name="diag_oem_field_usb_temp">Temperatura del connettore USB</string>
+    <string name="diag_oem_field_voocchg_ing">Stato di ricarica VOOC</string>
+    <string name="diag_oem_field_warm_term">Termine della ricarica a batteria calda</string>
+    <string name="diag_oem_field_wc_status">Stato della ricarica wireless</string>
+    <string name="diag_oem_field_wired_online">Ingresso via cavo collegato</string>
+    <string name="diag_oem_field_wireless_charging_type">Tipo di ricarica wireless</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Limite della corrente in ingresso wireless</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Eventi per classe di base di ricarica wireless</string>
+    <string name="diag_oem_field_wireless_status_keep">Stato di mantenimento della ricarica wireless</string>
+    <string name="diag_oem_field_wls_otg_status">Stato OTG wireless</string>
+    <string name="diag_source_timestamp">Ora della fonte: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">File power_supply del kernel</string>
     <string name="diag_help_sysfs" formatted="false">Mostra nomi e valori originali letti da /sys/class/power_supply, inclusi quelli su più righe.</string>
     <string name="diag_fuel_gauge">Indicatore di carica della batteria</string>
@@ -699,6 +870,7 @@
     <string name="diag_help_raw_general" formatted="false">Mostra le chiavi e i valori originali delle fonti disponibili, comprese le letture accessibili con le normali autorizzazioni di Android. Cerca per chiave e tocca una riga per visualizzare e copiare il valore completo. Usa «Aggiorna» per raccogliere nuove letture.</string>
     <string name="diag_help_raw_predictor" formatted="false">Mostra chiavi e valori originali dei dati di previsione salvati, quando disponibili.</string>
     <string name="diag_export_report_help" formatted="false">Crea un rapporto con le letture diagnostiche e i dati di previsione disponibili. Controlla l’anteprima, poi copia il rapporto negli appunti o salvalo come file di testo. Prima di condividerlo, controllalo attentamente, soprattutto se contiene valori grezzi e identificatori.</string>
+    <string name="diag_export_device_support_help" formatted="false">Se una lettura manca o sembra errata, puoi aiutare a migliorare il supporto dei dispositivi allegando un rapporto diagnostico a una segnalazione o discussione su GitHub. Includi i valori grezzi se utili e controlla l’anteprima prima di condividere il rapporto.</string>
     <string name="diag_charging_source_disconnected">Scollegata</string>
 
     <string name="diagnostics" formatted="false">Diagnostica</string>
@@ -764,8 +936,8 @@
     <string name="diag_missing_estimated_health">Questa stima richiede capacità a piena carica e di progetto positive della stessa batteria. La capacità a piena carica non deve superare quella di progetto.</string>
     <string name="diag_missing_charge_time">Questa è la stima di ricarica fornita dal dispositivo. «Info correnti» usa il metodo di previsione configurato in Battery Monitor e può mostrare una stima anche quando il dispositivo non ne fornisce una.</string>
     <string name="diagnostics_predictor_help" formatted="false">Consulta le medie a lungo termine salvate e i dati recenti usati per le previsioni. I tassi recenti usano le variazioni della percentuale della batteria e mostrano il tempo per un punto percentuale, il metodo selezionato, la sorgente di ricarica attiva, i punti e le durate osservati e se è incluso l’intervallo incompleto. Le finestre di cinque minuti e cinque punti usano il tasso a lungo termine attivo per le parti non osservate; i livelli saltati vengono interpolati. Lo stato recente resta in memoria e si azzera al riavvio del monitoraggio, al passaggio tra carica e scarica o al cambio della sorgente di ricarica. Le medie apprese salvate vengono conservate dopo un riavvio. Questi dati sono indipendenti dai registri della cronologia; cancellare i registri non azzera le stime.</string>
-    <string name="diag_check_failed" formatted="false">L’ultimo tentativo di lettura non è riuscito.</string>
-    <string name="diag_reading_retained" formatted="false">Viene mostrata la lettura precedente.</string>
+    <string name="diag_check_failed" formatted="false">L’ultimo tentativo di lettura non è riuscito</string>
+    <string name="diag_reading_retained" formatted="false">Viene mostrata la lettura precedente</string>
     <string name="diag_value_copied" formatted="false">Valore copiato</string>
     <string name="diag_predictor_read_failed" formatted="false">Impossibile leggere i dati di previsione salvati.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dati di previsione — calcoli recenti</string>

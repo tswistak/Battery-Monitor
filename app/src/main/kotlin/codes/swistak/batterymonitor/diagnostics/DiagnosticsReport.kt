@@ -17,8 +17,9 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.annotation.RequiresApi
-import androidx.core.content.pm.PackageInfoCompat
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.advancedstats.oem.OemReading
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
 import codes.swistak.batterymonitor.monitoring.MonitoringHealthStore
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -33,21 +34,59 @@ internal object DiagnosticsReport {
         NOT_RUNNING, PERMISSION_GRANTED, PERMISSION_MISSING
     }
 
-    fun create(
+    data class Captured(
+        val summary: String,
+        val processExitsAvailable: Boolean,
+        val processExits: List<ProcessExit>?,
+        val debugLogs: String,
+        val oemReadings: List<OemReading>,
+        val oemLimitations: List<String>
+    )
+
+    data class ProcessExit(val summary: String, val description: String?)
+
+    fun capture(
         context: Context,
         rootAvailable: Boolean?,
         shizukuStatus: ShizukuStatus,
-        includeDebugLogs: Boolean = false
+        oemSnapshots: List<AdvancedBatterySnapshot> = emptyList(),
+        oemLimitations: List<String> = emptyList()
+    ): Captured {
+        val capturedAtMillis = System.currentTimeMillis()
+        val processExitsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        return Captured(
+            summary(context, rootAvailable, shizukuStatus, capturedAtMillis),
+            processExitsAvailable,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) readProcessExits(context) else null,
+            runCatching {
+                buildString {
+                    DebugLogCollector.appendToReport(
+                        context, this
+                    )
+                }
+            }.getOrDefault("\nDebug logs unavailable\n"),
+            oemSnapshots.flatMap(AdvancedBatterySnapshot::oemReadings),
+            oemLimitations.toList()
+        )
+    }
+
+    fun create(
+        captured: Captured, includeDebugLogs: Boolean = false, includeOemRaw: Boolean = false
     ): String = buildString {
-        append(summary(context, rootAvailable, shizukuStatus))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            appendProcessExits(context, includeDebugLogs)
+        append(captured.summary)
+        if (captured.processExitsAvailable) {
+            appendProcessExits(captured.processExits, includeDebugLogs)
         }
-        if (includeDebugLogs) DebugLogCollector.appendToReport(context, this)
+        appendOemReadings(captured.oemReadings, includeRaw = includeOemRaw)
+        captured.oemLimitations.forEach { appendLine(it) }
+        if (includeDebugLogs) append(captured.debugLogs)
     }
 
     private fun summary(
-        context: Context, rootAvailable: Boolean?, shizukuStatus: ShizukuStatus
+        context: Context,
+        rootAvailable: Boolean?,
+        shizukuStatus: ShizukuStatus,
+        capturedAtMillis: Long
     ): String {
         val settings = context.getSharedPreferences(
             SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
@@ -56,7 +95,6 @@ internal object DiagnosticsReport {
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         val now = SystemClock.elapsedRealtime()
         val heartbeat = healthState.serviceHeartbeatElapsedTime
         val databaseHeartbeat = healthState.databaseHeartbeatElapsedTime
@@ -81,17 +119,7 @@ internal object DiagnosticsReport {
             if (powerManager.isIgnoringBatteryOptimizations(context.packageName)) "Unrestricted" else "Restricted"
 
         return buildString {
-            appendLine("Diagnostics")
-            appendLine("Generated: ${Instant.now()}")
-            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-            appendLine(
-                "Battery Monitor: ${packageInfo.versionName} (${
-                    PackageInfoCompat.getLongVersionCode(
-                        packageInfo
-                    )
-                })"
-            )
+            append(diagnosticReportHeader(context, "Diagnostics", capturedAtMillis))
             appendLine(
                 line(
                     "Notifications", booleanStatus(notificationManager.areNotificationsEnabled())
@@ -150,26 +178,37 @@ internal object DiagnosticsReport {
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun StringBuilder.appendProcessExits(context: Context, includeDebugLogs: Boolean) {
-        appendLine().appendLine("Recent Android process exits")
+    private fun readProcessExits(context: Context): List<ProcessExit>? {
         val exits = try {
             context.getSystemService(ActivityManager::class.java)
                 ?.getHistoricalProcessExitReasons(context.packageName, 0, MAX_PROCESS_EXITS)
         } catch (_: RuntimeException) {
             null
+        } ?: return null
+        return exits.map { exit ->
+            val reason = exitReasonName(exit.reason)
+            val summary =
+                "${Instant.ofEpochMilli(exit.timestamp)} ${exit.processName} (pid=${exit.pid}): " + "$reason (${exit.reason}), status=${exit.status}, importance=${exit.importance}"
+            val description = exit.description?.lineSequence()?.firstOrNull()?.trim()
+                ?.take(MAX_EXIT_DESCRIPTION_LENGTH)?.takeIf(String::isNotEmpty)
+            ProcessExit(summary, description)
         }
+    }
+
+    private fun StringBuilder.appendProcessExits(
+        exits: List<ProcessExit>?, includeDebugLogs: Boolean
+    ) {
+        appendLine().appendLine("Recent Android process exits")
         if (exits.isNullOrEmpty()) {
             appendLine(if (exits == null) "Unavailable" else "None recorded by Android")
             return
         }
-        for (exit in exits) {
-            append("${Instant.ofEpochMilli(exit.timestamp)} ${exit.processName} (pid=${exit.pid}): ")
-            append("${exitReasonName(exit.reason)} (${exit.reason}), status=${exit.status}, importance=${exit.importance}")
-            if (includeDebugLogs) {
-                exit.description?.lineSequence()?.firstOrNull()?.trim()
-                    ?.take(MAX_EXIT_DESCRIPTION_LENGTH)?.takeIf(String::isNotEmpty)?.let {
-                        append("; Android description: ").append(it)
-                    }
+        for ((summary, description) in exits) {
+            append(summary)
+            if (includeDebugLogs) description?.let {
+                append("; Android description: ").append(
+                    it
+                )
             }
             appendLine()
         }

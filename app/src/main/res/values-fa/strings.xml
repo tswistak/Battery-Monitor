@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">ظرفیت</string>
     <string name="diag_help_capacity" formatted="false">ظرفیت شارژ کامل، ظرفیت طراحی و سلامت تخمینی را نشان می دهد. سلامت تخمینی از تقسیم ظرفیت شارژ کامل بر ظرفیت طراحی به دست می آید، بنابراین دقت آن به داده های گزارش شده توسط دستگاه بستگی دارد.</string>
     <string name="diag_field_cycle_count" formatted="false">تعداد چرخه</string>
+    <string name="diag_field_equivalent_discharge_cycles">چرخه‌های معادل تخلیه</string>
     <string name="diag_field_reported_capacity" formatted="false">ظرفیت گزارش شده</string>
     <string name="diag_field_state_of_health" formatted="false">وضعیت سلامت</string>
     <string name="diag_field_full_charge_capacity" formatted="false">ظرفیت شارژ کامل</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">برای شارژ بیش از حد گرم است</string>
     <string name="diag_section_service" formatted="false">سرویس باتری Android</string>
     <string name="diag_help_service" formatted="false">نام‌ها و مقادیر اصلی پخش‌های باتری Android و، در صورت دسترسی، dumpsys battery را نشان می‌دهد. این داده‌ها می‌توانند منبع شارژ، وضعیت باتری، دما، ولتاژ و سایر وضعیت‌های سرویس باتری باشند.</string>
+    <string name="diag_section_oem_battery">خوانش‌های باتری دستگاه</string>
+    <string name="diag_section_oem_charging">خوانش‌های شارژ دستگاه</string>
+    <string name="diag_section_oem_raw">خوانش‌های خام ویژهٔ دستگاه</string>
+    <string name="diag_oem_field_accumulated_charge">بار الکتریکی انباشته</string>
+    <string name="diag_oem_field_act_impedance">امپدانس مرجع فعال‌سازی</string>
+    <string name="diag_oem_field_active_usb_port">درگاه فعال USB</string>
+    <string name="diag_oem_field_adapter_class">ردهٔ آداپتور</string>
+    <string name="diag_oem_field_asus_adapter_detected">آداپتور ASUS شناسایی شد</string>
+    <string name="diag_oem_field_authenticate">احراز اصالت باتری</string>
+    <string name="diag_oem_field_average_battery_voltage">میانگین ولتاژ باتری</string>
+    <string name="diag_oem_field_backup_cycle_count">تعداد چرخه‌های پشتیبان‌گیری‌شده</string>
+    <string name="diag_oem_field_backup_full_charge">ظرفیت شارژ کامل در نسخهٔ پشتیبان</string>
+    <string name="diag_oem_field_batt_wpc_temp">دمای شارژ بی‌سیم</string>
+    <string name="diag_oem_field_battery_aging_mode">حالت فرسودگی باتری</string>
+    <string name="diag_oem_field_battery_brand">برند باتری</string>
+    <string name="diag_oem_field_battery_charge_current_limit">حد جریان شارژ باتری</string>
+    <string name="diag_oem_field_battery_chem_id">شناسهٔ ترکیب شیمیایی باتری</string>
+    <string name="diag_oem_field_battery_esr">مقاومت سری معادل باتری</string>
+    <string name="diag_oem_field_battery_first_usage_date">تاریخ نخستین استفاده از باتری</string>
+    <string name="diag_oem_field_battery_id_voltage">ولتاژ شناسایی باتری</string>
+    <string name="diag_oem_field_battery_manu_date">تاریخ ساخت باتری</string>
+    <string name="diag_oem_field_battery_notify_code">کد اعلان باتری</string>
+    <string name="diag_oem_field_battery_type">نوع باتری</string>
+    <string name="diag_oem_field_battery_ui_cc">تعداد چرخه‌های نمایش‌داده‌شده</string>
+    <string name="diag_oem_field_battery_ui_soh">وضعیت سلامت نمایش‌داده‌شده</string>
+    <string name="diag_oem_field_battery_used_flag">نشانگر استفاده از باتری</string>
+    <string name="diag_oem_field_bcc_gauge_current">جریان سنجشگر شارژ باتری BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">ولتاژ مدار باز هنگام راه‌اندازی</string>
+    <string name="diag_oem_field_bypass_stop_charging">توقف موقت شارژ در حالت بای‌پس</string>
+    <string name="diag_oem_field_cable_e_marker">تراشهٔ شناسایی کابل e-marker</string>
+    <string name="diag_oem_field_capacity_retention">حفظ ظرفیت</string>
+    <string name="diag_oem_field_cc_report">تعداد چرخه‌های گزارش‌شده</string>
+    <string name="diag_oem_field_cell_count">تعداد سلول‌ها</string>
+    <string name="diag_oem_field_cell_voltage">ولتاژ سلول</string>
+    <string name="diag_oem_field_charge_deadline">زمان باقی‌مانده تا مهلت شارژ تطبیقی</string>
+    <string name="diag_oem_field_charge_done">شارژ کامل شد</string>
+    <string name="diag_oem_field_charge_learning_state">بار الکتریکی اندازه‌گیری‌شده حین یادگیری ظرفیت</string>
+    <string name="diag_oem_field_charge_limit">حد شارژ باتری</string>
+    <string name="diag_oem_field_charge_limit_enabled">محدودیت شارژ فعال است</string>
+    <string name="diag_oem_field_charge_stage">مرحلهٔ شارژ تطبیقی</string>
+    <string name="diag_oem_field_charge_technology">فناوری شارژ</string>
+    <string name="diag_oem_field_charger_adc_battery_current">جریان باتری از ADC شارژر</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">ولتاژ ورودی از ADC شارژر</string>
+    <string name="diag_oem_field_charger_class">ردهٔ شارژر</string>
+    <string name="diag_oem_field_charger_full_state">وضعیت شارژ کامل طبق گزارش شارژر</string>
+    <string name="diag_oem_field_charger_incompatible">شارژر ناسازگار</string>
+    <string name="diag_oem_field_charger_power_bucket_count">تعداد رویدادها بر حسب ردهٔ توان شارژر</string>
+    <string name="diag_oem_field_charging_bypass">بای‌پس شارژ باتری</string>
+    <string name="diag_oem_field_charging_exposure">مدت قرارگیری در حالت شارژ</string>
+    <string name="diag_oem_field_charging_lcd_state">وضعیت شارژ نمایش‌داده‌شده</string>
+    <string name="diag_oem_field_charging_speed">ردهٔ سرعت شارژ</string>
+    <string name="diag_oem_field_charging_stage">مرحلهٔ شارژ</string>
+    <string name="diag_oem_field_charging_suspended">شارژ متوقف شده است</string>
+    <string name="diag_oem_field_chg_temp">دمای شارژر</string>
+    <string name="diag_oem_field_chip_ok">وضعیت تراشهٔ سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_deep_discharge_count">تعداد دفعات تخلیهٔ عمیق</string>
+    <string name="diag_oem_field_device_charge_power_limit">حد توان شارژ دستگاه</string>
+    <string name="diag_oem_field_discharging_exposure">مدت قرارگیری در حالت تخلیه</string>
+    <string name="diag_oem_field_eis_charging_state">وضعیت شارژ EIS</string>
+    <string name="diag_oem_field_esr_actual">مقاومت سری معادل واقعی</string>
+    <string name="diag_oem_field_esr_count">شمارندهٔ ESR</string>
+    <string name="diag_oem_field_esr_nominal">مقاومت سری معادل اسمی</string>
+    <string name="diag_oem_field_fast_charge_current_limit">حد جریان شارژ سریع</string>
+    <string name="diag_oem_field_fast_chg_type">نوع شارژ سریع</string>
+    <string name="diag_oem_field_fcp_status">وضعیت FCP</string>
+    <string name="diag_oem_field_ffc_enable">حالت شارژ کامل سریع فعال است</string>
+    <string name="diag_oem_field_filtered_soc">وضعیت شارژ پالایش‌شده</string>
+    <string name="diag_oem_field_float_voltage_limit">حد ولتاژ شارژ شناور</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">شمارندهٔ کولن سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_current">جریان سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_delta_charge">اصلاح بار در سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_full_charge">ظرفیت شارژ کامل سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">حد شارژ کامل سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">ولتاژ برآوردی بستهٔ باتری</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax سنجشگر شارژ باتری با مقدار اسمی جایگزین</string>
+    <string name="diag_oem_field_gauge_raw_soc">وضعیت خام شارژ از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_remaining_charge">شارژ باقی‌مانده از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">ظرفیت طراحی گزارش‌شدهٔ بستهٔ باتری</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">ظرفیت شارژ کامل گزارش‌شدهٔ بستهٔ باتری</string>
+    <string name="diag_oem_field_gauge_soc">وضعیت شارژ از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_soh">وضعیت سلامت از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_temperature">دمای سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_type">نوع سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">وضعیت شارژ پالایش‌نشده از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_unusable_charge">شارژ غیرقابل‌استفاده از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_gauge_voltage">ولتاژ سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_health_get_cal_state">وضعیت کالیبراسیون مجدد باتری</string>
+    <string name="diag_oem_field_health_indi_cap">آستانهٔ ظرفیت برای نشانگر سلامت</string>
+    <string name="diag_oem_field_health_safety_margin">حاشیهٔ زمانی شارژ تطبیقی</string>
+    <string name="diag_oem_field_historic_soh_date">تاریخ ثبت وضعیت سلامت پیشین</string>
+    <string name="diag_oem_field_hv_charger_status">ردهٔ شارژر سریع</string>
+    <string name="diag_oem_field_hv_wc_charger_status">ردهٔ شارژر بی‌سیم</string>
+    <string name="diag_oem_field_i2c_error_count">تعداد خطاهای I²C</string>
+    <string name="diag_oem_field_isc_alert_level">سطح هشدار اتصال کوتاه داخلی</string>
+    <string name="diag_oem_field_jeita_chg_index">شاخص نمایهٔ شارژ JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">وضعیت باتری LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">حد ولتاژ باتری</string>
+    <string name="diag_oem_field_log_reserve_soc">وضعیت شارژ ذخیره</string>
+    <string name="diag_oem_field_log_ui_soc">وضعیت شارژ نمایش‌داده‌شده</string>
+    <string name="diag_oem_field_log_ui_ttf">زمان نمایش‌داده‌شده تا شارژ کامل</string>
+    <string name="diag_oem_field_lrc_enable">محافظت از عمر باتری Sony فعال است</string>
+    <string name="diag_oem_field_lrc_socmax">آستانهٔ بالایی محافظت از عمر باتری Sony</string>
+    <string name="diag_oem_field_lrc_socmin">آستانهٔ پایینی محافظت از عمر باتری Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">کمترین ولتاژ سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_modeled_battery_resistance">مقاومت مدل‌شدهٔ باتری</string>
+    <string name="diag_oem_field_moisture_detection_status">وضعیت تشخیص رطوبت در USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">شمارندهٔ کولن</string>
+    <string name="diag_oem_field_parallel_cells_available">سلول‌های موازی در دسترس</string>
+    <string name="diag_oem_field_parallel_cells_total">تعداد کل سلول‌های موازی</string>
+    <string name="diag_oem_field_pd_type">نوع USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">ولتاژ ورودی PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">بازهٔ میانگین‌گیری سنجه‌های توان</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">فاصلهٔ نمونه‌برداری سنجه‌های توان</string>
+    <string name="diag_oem_field_power_role">نقش تغذیهٔ USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">وضعیت شارژ USB PPS</string>
+    <string name="diag_oem_field_protocol_type">پروتکل شارژ</string>
+    <string name="diag_oem_field_ptim_current">جریان PTIM</string>
+    <string name="diag_oem_field_pump_express">شارژ با Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">نوع شارژ سریع</string>
+    <string name="diag_oem_field_real_type">نوع شارژر شناسایی‌شده</string>
+    <string name="diag_oem_field_resistance">مقاومت باتری</string>
+    <string name="diag_oem_field_resistance_avg">میانگین مقاومت باتری</string>
+    <string name="diag_oem_field_resistance_id">مقاومت شناسایی باتری</string>
+    <string name="diag_oem_field_reverse_chg_type">نوع شارژ معکوس</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">وضعیت شارژ بی‌سیم معکوس</string>
+    <string name="diag_oem_field_samsung_battery_cycle">تعداد چرخه‌های باتری</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">تعداد رویدادهای شارژ سیمی</string>
+    <string name="diag_oem_field_samsung_fg_cycle">تعداد چرخه‌ها از سنجشگر شارژ باتری</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">برآورد فرسودگی از سنجشگر شارژ باتری (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">برآورد ذخیره‌شدهٔ فرسودگی (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">وضعیت سلامت ذخیره‌شده (BSOH)</string>
+    <string name="diag_oem_field_scp_status">وضعیت SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">تعداد در دستهٔ انتخاب‌شدهٔ چرخه‌ها</string>
+    <string name="diag_oem_field_session_adapter_type">نوع آداپتور در نوبت شارژ</string>
+    <string name="diag_oem_field_slave_chg_temp">دمای شارژر ثانویه</string>
+    <string name="diag_oem_field_slow_chg_en">شارژ آهسته فعال است</string>
+    <string name="diag_oem_field_smart_charging_activation">شارژ هوشمند فعال است</string>
+    <string name="diag_oem_field_smart_charging_interruption">وقفه در شارژ هوشمند</string>
+    <string name="diag_oem_field_smart_charging_status">وضعیت شارژ هوشمند</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">وضعیت شارژ هموارشده</string>
+    <string name="diag_oem_field_soa_alert_level">سطح هشدار ناحیهٔ عملکرد ایمن</string>
+    <string name="diag_oem_field_soh_report">وضعیت سلامت گزارش‌شده</string>
+    <string name="diag_oem_field_thermal_throttle">محدودسازی عملکرد به‌دلیل دما</string>
+    <string name="diag_oem_field_ti_battery_present">باتری به پمپ شارژ متصل است</string>
+    <string name="diag_oem_field_ti_reg_status">وضعیت تنظیم پمپ شارژ</string>
+    <string name="diag_oem_field_ti_vbus_present">ولتاژ گذرگاه در پمپ شارژ برقرار است</string>
+    <string name="diag_oem_field_time_to_empty">زمان تا تخلیهٔ کامل</string>
+    <string name="diag_oem_field_time_to_empty_avg">میانگین زمان تا تخلیهٔ کامل</string>
+    <string name="diag_oem_field_time_to_full_avg">میانگین زمان تا شارژ کامل</string>
+    <string name="diag_oem_field_typec_burn">محافظت در برابر داغی بیش از حد USB-C</string>
+    <string name="diag_oem_field_typec_cc_orientation">جهت اتصال کانکتور USB-C</string>
+    <string name="diag_oem_field_typec_mode">حالت USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">ظرفیت شارژ کامل سنجشگر پیش از تبدیل مقیاس</string>
+    <string name="diag_oem_field_usb_input_current_limit">حد جریان ورودی USB</string>
+    <string name="diag_oem_field_usb_input_suspended">ورودی USB در حالت تعلیق است</string>
+    <string name="diag_oem_field_usb_protocol">پروتکل شارژ USB</string>
+    <string name="diag_oem_field_usb_real_type">نوع شارژ USB شناسایی‌شده</string>
+    <string name="diag_oem_field_usb_status">وضعیت USB</string>
+    <string name="diag_oem_field_usb_temp">دمای کانکتور USB</string>
+    <string name="diag_oem_field_voocchg_ing">وضعیت شارژ VOOC</string>
+    <string name="diag_oem_field_warm_term">پایان شارژ به‌دلیل گرمی باتری</string>
+    <string name="diag_oem_field_wc_status">وضعیت شارژ بی‌سیم</string>
+    <string name="diag_oem_field_wired_online">ورودی سیمی متصل است</string>
+    <string name="diag_oem_field_wireless_charging_type">نوع شارژ بی‌سیم</string>
+    <string name="diag_oem_field_wireless_input_current_limit">حد جریان ورودی بی‌سیم</string>
+    <string name="diag_oem_field_wireless_pad_class_count">تعداد رویدادها بر حسب ردهٔ پایهٔ شارژ بی‌سیم</string>
+    <string name="diag_oem_field_wireless_status_keep">وضعیت حفظ شارژ بی‌سیم</string>
+    <string name="diag_oem_field_wls_otg_status">وضعیت OTG بی‌سیم</string>
+    <string name="diag_source_timestamp">زمان منبع: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">فایل های power_supply هسته</string>
     <string name="diag_help_sysfs" formatted="false">نام‌ها و مقادیر اصلی خوانده‌شده از /sys/class/power_supply، از جمله مقادیر چندخطی را نشان می‌دهد.</string>
     <string name="diag_fuel_gauge">سنجشگر شارژ باتری</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">کلیدها و مقادیر اصلی منابع در دسترس، از جمله خوانش‌های قابل دریافت با مجوزهای معمول Android را نشان می‌دهد. کلید را جست‌وجو کنید و برای مشاهده و کپی مقدار کامل روی ردیف مربوط بزنید. برای دریافت خوانش‌های جدید از «نوسازی» استفاده کنید.</string>
     <string name="diag_help_raw_predictor" formatted="false">کلیدها و مقادیر اصلی داده‌های پیش‌بینی ذخیره‌شده، در صورت وجود را نشان می‌دهد.</string>
     <string name="diag_export_report_help" formatted="false">گزارشی از خوانش‌های عیب‌یابی و داده‌های پیش‌بینی موجود ایجاد کنید. پیش‌نمایش را بررسی کنید، سپس گزارش را در کلیپ‌بورد کپی یا به‌صورت فایل متنی ذخیره کنید. پیش از اشتراک‌گذاری، گزارش را با دقت بررسی کنید، به‌ویژه اگر شامل مقادیر خام و شناسه‌ها باشد.</string>
+    <string name="diag_export_device_support_help" formatted="false">اگر خوانشی وجود ندارد یا نادرست به نظر می‌رسد، با پیوست کردن گزارش عیب‌یابی به یک مسئله یا گفت‌وگو در GitHub به بهبود پشتیبانی دستگاه‌ها کمک کنید. در صورت نیاز مقادیر خام را اضافه کنید و پیش از اشتراک‌گذاری پیش‌نمایش را بررسی کنید.</string>
     <string name="diag_charging_source_disconnected">قطع شده</string>
 
     <string name="diagnostics" formatted="false">عیب‌یابی</string>
@@ -760,8 +932,8 @@
     <string name="diag_missing_estimated_health">این تخمین به ظرفیت شارژ کامل و ظرفیت طراحی مثبت از همان باتری نیاز دارد. ظرفیت شارژ کامل نباید از ظرفیت طراحی بیشتر باشد.</string>
     <string name="diag_missing_charge_time">این تخمین شارژ گزارش‌شده توسط دستگاه است. «وضعیت فعلی» از روش پیش‌بینی تنظیم‌شده Battery Monitor استفاده می‌کند و حتی بدون تخمین دستگاه می‌تواند تخمین نشان دهد.</string>
     <string name="diagnostics_predictor_help" formatted="false">میانگین‌های بلندمدت ذخیره‌شده و ورودی‌های اخیر پیش‌بینی را مرور کنید. نرخ‌های اخیر از تغییر درصد باتری استفاده می‌کنند و زمان یک واحد درصد، روش انتخاب‌شده، منبع شارژ فعال، نقاط و مدت‌های مشاهده‌شده و لحاظ شدن بازه ناتمام را نشان می‌دهند. پنجره‌های پنج‌دقیقه‌ای و پنج‌واحددرصدی برای بخش‌های مشاهده‌نشده از نرخ بلندمدت فعال استفاده می‌کنند؛ سطح‌های ردشده درون‌یابی می‌شوند. وضعیت اخیر در حافظه نگه داشته می‌شود و با شروع دوباره پایش، تغییر بین شارژ و تخلیه یا تغییر منبع شارژ بازنشانی می‌شود. میانگین‌های آموخته‌شده ذخیره‌شده پس از راه‌اندازی مجدد باقی می‌مانند. این داده‌ها مستقل از گزارش‌های تاریخچه‌اند؛ پاک کردن گزارش‌ها تخمین‌ها را بازنشانی نمی‌کند.</string>
-    <string name="diag_check_failed" formatted="false">آخرین تلاش برای خواندن ناموفق بود.</string>
-    <string name="diag_reading_retained" formatted="false">خوانش قبلی نمایش داده می‌شود.</string>
+    <string name="diag_check_failed" formatted="false">آخرین تلاش برای خواندن ناموفق بود</string>
+    <string name="diag_reading_retained" formatted="false">خوانش قبلی نمایش داده می‌شود</string>
     <string name="diag_value_copied" formatted="false">مقدار کپی شد</string>
     <string name="diag_predictor_read_failed" formatted="false">خواندن داده‌های پیش‌بینی ذخیره‌شده ممکن نبود.</string>
     <string name="diag_predictor_recent_title" formatted="false">داده‌های پیش‌بینی — محاسبات اخیر</string>

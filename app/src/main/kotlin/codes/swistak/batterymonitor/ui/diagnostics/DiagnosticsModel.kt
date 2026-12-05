@@ -19,6 +19,23 @@ import codes.swistak.batterymonitor.monitoring.oldestMeasurementTime
 import codes.swistak.batterymonitor.monitoring.projectPrivilegedBatteryReading
 import java.util.Locale
 
+internal data class DiagnosticOemDetails(
+    val provider: String,
+    val schema: String,
+    val status: String,
+    val sensitivity: String,
+    val kind: String? = null,
+    val scope: String? = null,
+    val channel: String? = null,
+    val note: String? = null,
+    val uid: Int? = null,
+    val sourceTimestampMillis: Long? = null,
+    val sourceClock: String? = null,
+    val durationMillis: Long? = null,
+    val counterEpochMillis: Long? = null,
+    val normalizedValue: String? = null
+)
+
 internal data class DiagnosticRow(
     val label: Int,
     val rawKey: String,
@@ -34,10 +51,25 @@ internal data class DiagnosticRow(
     val checkedElapsedMillis: Long? = null,
     val checkFailed: Boolean = false,
     val retained: Boolean = false,
-    val checkUnsupported: Boolean = false
+    val checkUnsupported: Boolean = false,
+    val titleOverride: String? = null,
+    val oem: DiagnosticOemDetails? = null
 )
 
-internal data class DiagnosticGroup(val title: Int, val rows: List<DiagnosticRow>)
+internal enum class DiagnosticSection { BATTERY, CHARGING, RAW, PREDICTOR }
+
+internal data class DiagnosticGroup(
+    val title: Int,
+    val rows: List<DiagnosticRow>,
+    val section: DiagnosticSection = DiagnosticSection.BATTERY
+)
+
+internal val DiagnosticRow.isRaw: Boolean get() = label == 0 && titleOverride == null
+
+internal fun diagnosticRowTitle(row: DiagnosticRow, label: (Int) -> String): String {
+    val title = row.titleOverride ?: if (row.label == 0) row.rawKey else label(row.label)
+    return row.oem?.channel?.let { "$title ($it)" } ?: title
+}
 
 internal fun normalizedDiagnosticGroups(
     snapshot: AdvancedBatterySnapshot,
@@ -366,7 +398,7 @@ internal fun normalizedDiagnosticGroups(
                     snapshot.capacityLevel,
                     value = null
                 ).copy(valueLabel = capacityLevelLabel(snapshot.capacityLevel))
-            )
+            ), section = DiagnosticSection.CHARGING
         )
     )
     return groups.map { group ->
@@ -397,7 +429,7 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
                 if (snapshot.accessMethod == "Android") "ACTION_BATTERY_CHANGED" else "dumpsys battery",
                 snapshot,
                 access
-            )
+            ), section = DiagnosticSection.RAW
         ), DiagnosticGroup(
             R.string.diag_section_sysfs, rawRows(
                 snapshot.sysfsLabels,
@@ -405,7 +437,7 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
                 "/sys/class/power_supply",
                 snapshot,
                 access
-            )
+            ), section = DiagnosticSection.RAW
         ), DiagnosticGroup(
             R.string.diag_section_metadata, rawRows(
                 snapshot.metadataLabels,
@@ -414,37 +446,44 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
                 snapshot,
                 access,
                 missingProperties
-            )
+            ), section = DiagnosticSection.RAW
         )
     )
 }
 
-internal fun mergedRawDiagnosticGroups(snapshots: List<AdvancedBatterySnapshot>): List<DiagnosticGroup> =
-    snapshots.flatMap(::rawDiagnosticGroups).groupBy { it.title }.map { (title, groups) ->
-        DiagnosticGroup(
-            title,
-            groups.flatMap { it.rows }.groupBy { it.rawKey }.values.map { readings ->
-                if (readings.first().source.startsWith("BatteryManager / ")) {
-                    mergeBatteryManagerReadings(readings)
-                } else {
-                    (latestDiagnosticReading(readings) ?: readings.first()).withLatestSourceCheck(
-                        snapshots
-                    )
-                }
-            })
-    }
+internal fun mergedRawDiagnosticGroups(
+    snapshots: List<AdvancedBatterySnapshot>, includeOem: Boolean = true
+): List<DiagnosticGroup> {
+    val standard =
+        snapshots.flatMap(::rawDiagnosticGroups).groupBy { it.title }.values.map { groups ->
+            groups.first().copy(rows = groups.flatMap { it.rows }
+                .groupBy { it.rawKey }.values.map { readings ->
+                    if (readings.first().source.startsWith("BatteryManager / ")) {
+                        mergeBatteryManagerReadings(readings)
+                    } else {
+                        (latestDiagnosticReading(readings)
+                            ?: readings.first()).withLatestSourceCheck(
+                            snapshots
+                        )
+                    }
+                })
+        }
+    return if (includeOem) standard + rawOemDiagnosticGroups(snapshots) else standard
+}
 
 internal fun diagnosticAccessName(snapshot: AdvancedBatterySnapshot): String =
-    when (snapshot.accessMethod) {
-        AdvancedBatterySnapshot.ACCESS_ADB -> "ADB"
-        AdvancedBatterySnapshot.ACCESS_SHIZUKU -> "Shizuku"
-        AdvancedBatterySnapshot.ACCESS_ROOT -> "Root"
-        else -> snapshot.accessMethod ?: "Android"
-    }
+    diagnosticAccessName(snapshot.accessMethod ?: "Android")
+
+private fun diagnosticAccessName(access: String): String = when (access) {
+    AdvancedBatterySnapshot.ACCESS_ADB -> "ADB"
+    AdvancedBatterySnapshot.ACCESS_SHIZUKU -> "Shizuku"
+    AdvancedBatterySnapshot.ACCESS_ROOT -> "Root"
+    else -> access
+}
 
 internal fun diagnosticSourceName(access: String): String =
-    access.split(" · ").map { if (it == "App UID") "Android" else it }.distinct()
-        .joinToString(" · ")
+    access.split(" · ").map { if (it == "App UID") "Android" else diagnosticAccessName(it) }
+        .distinct().joinToString(" · ")
 
 private fun diagnosticVoltageMillivolts(row: DiagnosticRow): Int? {
     val raw = row.rawValue?.trim()?.toLongOrNull() ?: return null
@@ -523,7 +562,7 @@ private fun DiagnosticRow.withCurrentChargeState(
     else this
 }
 
-private fun latestObservation(rows: List<DiagnosticRow>): DiagnosticRow? {
+internal fun latestObservation(rows: List<DiagnosticRow>): DiagnosticRow? {
     val monotonic =
         rows.filter { it.observedAtMillis > 0 && it.observedElapsedMillis?.let { elapsed -> elapsed >= 0 } == true }
     return if (monotonic.isNotEmpty()) monotonic.maxByOrNull { it.observedElapsedMillis!! }
@@ -628,7 +667,11 @@ internal fun mergedDiagnosticGroups(
     fahrenheit: Boolean = false,
     locale: Locale = Locale.getDefault()
 ): List<DiagnosticGroup> {
-    val groups = snapshots.map { normalizedDiagnosticGroups(it, multiplier, fahrenheit, locale) }
+    val groups = snapshots.map { snapshot ->
+        normalizedDiagnosticGroups(
+            snapshot, multiplier, fahrenheit, locale
+        ).associateBy { it.title }
+    }
     val chargeCounterApi = snapshots.filter {
         it.accessMethod in listOf(
             "Android", "App UID"
@@ -644,10 +687,10 @@ internal fun mergedDiagnosticGroups(
         "ACTION_BATTERY_CHANGED / charge_counter", "dumpsys battery / Charge counter"
     )
 
-    val merged = groups.firstOrNull()?.mapIndexed { index, group ->
+    val merged = groups.flatMap { it.values }.distinctBy { it.title }.map { group ->
         group.copy(rows = group.rows.map { row ->
             val readings =
-                groups.mapNotNull { it[index].rows.firstOrNull { candidate -> candidate.rawKey == row.rawKey } }
+                groups.mapNotNull { it[group.title]?.rows?.firstOrNull { candidate -> candidate.rawKey == row.rawKey } }
 
             val checked = readings.map candidate@{ candidate ->
                 if (!candidate.hasReading()) return@candidate candidate
@@ -660,9 +703,9 @@ internal fun mergedDiagnosticGroups(
             latestObservation(checked.filter { it.hasReading() }) ?: latestDiagnosticCheck(checked)
             ?: checked.firstOrNull() ?: row
         })
-    }.orEmpty()
-    return merged.mapIndexed { index, group ->
-        group.copy(rows = group.rows.map { row ->
+    }
+    return merged.map { group ->
+        group.copy(rows = group.rows.map rowProjection@{ row ->
             if (row.rawKey == "battery_power") {
                 val voltage = group.rows.first { it.rawKey == "voltage" }
                 val current = group.rows.first { it.rawKey == "current_now" }
@@ -672,7 +715,7 @@ internal fun mergedDiagnosticGroups(
                         ?.let { BatteryCurrent.scaleMicroAmps(it, multiplier) })
                 val time =
                     oldestMeasurementTime(voltage.measurementTime(), current.measurementTime())
-                return@map row.copy(
+                return@rowProjection row.copy(
                     value = power?.let { String.format(locale, "%.2f\u00A0W", it) },
                     rawValue = power?.toString(),
                     source = if (power == null) "" else "${voltage.source} × ${current.source}",
@@ -685,12 +728,12 @@ internal fun mergedDiagnosticGroups(
             if (row.rawKey == "charge_time_remaining" && row.rawValue == "0") {
                 val level = merged.asSequence().flatMap { it.rows.asSequence() }
                     .firstOrNull { it.rawKey == "capacity" }
-                return@map row.withCurrentChargeState(level, snapshots)
+                return@rowProjection row.withCurrentChargeState(level, snapshots)
             }
-            if (row.rawKey != "estimated_health") return@map row
+            if (row.rawKey != "estimated_health") return@rowProjection row
             val inputs = listOf("charge_full", "charge_full_design")
             // A derived reading must describe the measurements actually displayed together.
-            val health = groups.map { it[index] }.firstOrNull { candidate ->
+            val health = groups.mapNotNull { it[group.title] }.firstOrNull { candidate ->
                 inputs.all { key ->
                     candidate.rows.first { it.rawKey == key }
                         .withoutCheck() == group.rows.first { it.rawKey == key }.withoutCheck()
@@ -815,14 +858,17 @@ internal fun deviceDiagnosticGroups(
                     else -> null
                 }
             }
-            DiagnosticGroup(title, readings).takeIf { readings.isNotEmpty() }
+            DiagnosticGroup(
+                title,
+                readings,
+                if (charging) DiagnosticSection.CHARGING else DiagnosticSection.BATTERY
+            ).takeIf { readings.isNotEmpty() }
         }
         sysfs
     }
-    return groups.groupBy { it.title }.map { (title, readings) ->
-        DiagnosticGroup(
-            title,
-            readings.flatMap { it.rows }.groupBy { it.rawKey }.values.map { candidates ->
+    return groups.groupBy { it.title }.values.map { readings ->
+        readings.first().copy(rows = readings.flatMap { it.rows }
+            .groupBy { it.rawKey }.values.map { candidates ->
                 checkNotNull(latestDiagnosticReading(candidates)).withLatestSourceCheck(snapshots)
             })
     }
@@ -837,7 +883,7 @@ internal fun formattedDiagnosticValue(
     row: DiagnosticRow, label: (Int) -> String, locale: Locale
 ): String? {
     if (row.valueLabel != 0) return label(row.valueLabel)
-    if (row.label == R.string.diag_field_charge_time_remaining) {
+    if (row.oem == null && row.label == R.string.diag_field_charge_time_remaining) {
         val milliseconds = row.rawValue?.toLongOrNull()?.takeIf { it >= 0 } ?: return null
         return DiagnosticsDurationFormatter.format(locale, milliseconds, label)
     }
@@ -943,6 +989,7 @@ internal fun diagnosticGroupSources(group: DiagnosticGroup): String = group.rows
     (it.value != null || it.valueLabel != 0) && it.label != R.string.battery_power && it.label != R.string.diag_field_estimated_health
 }.map { row ->
     val source = when {
+        row.oem != null -> row.oem.provider
         row.source.startsWith("cmd battery ") -> "cmd battery"
         row.source.startsWith("/sys/class/power_supply/") -> "/sys/class/power_supply"
         else -> row.source.substringBefore(" / ")
@@ -1010,36 +1057,59 @@ private fun rawRows(
     )
 }
 
-// A conservative default: arbitrary device values and identifiers stay out of reports.
+private fun DiagnosticRow.includeInReport(
+    section: DiagnosticSection, includeRaw: Boolean
+): Boolean {
+    if (includeRaw) return true
+    if (isRaw || section == DiagnosticSection.RAW || label == R.string.diag_battery_technology) return false
+    if (oem != null && oem.sensitivity != "public") return false
+    return section == DiagnosticSection.PREDICTOR || value != null || valueLabel != 0
+}
+
 internal fun diagnosticReport(
     groups: List<DiagnosticGroup>,
     label: (Int) -> String,
     includeRaw: Boolean,
     locale: Locale = Locale.getDefault()
 ): String = buildString {
-    groups.forEachIndexed { index, group ->
+    groups.forEach { group ->
+        val rows = group.rows.filter { it.includeInReport(group.section, includeRaw) }
+        if (rows.isEmpty()) return@forEach
         appendLine(label(group.title))
-        group.rows.forEach { row ->
-            val predictor = row.label != 0 && group.title == R.string.device_data_predictor
-            val knownFastCharging = row.rawKey == "fast_charging" && row.valueLabel != 0
-            if (includeRaw || predictor || (index < 3 && row.label != 0 && (row.rawValue?.toDoubleOrNull() != null && row.label != R.string.diag_battery_technology || knownFastCharging))) {
-                val checkStatus = when {
-                    row.checkFailed -> "failed"
-                    row.checkUnsupported -> "unavailable"
-                    else -> null
-                }
-                val value = formattedDiagnosticValue(row, label, locale) ?: when (checkStatus) {
-                    "failed" -> "<read failed>"
-                    "unavailable" -> "<unavailable>"
-                    else -> "<unsupported>"
-                }
-                appendLine("${row.rawKey}: $value")
-                append("  source=${row.source}; access=${diagnosticSourceName(row.accessMethod)}; observed_at=${row.observedAtMillis}; raw=${row.rawValue}; unit=${row.unit}")
-                if (row.checkedAtMillis > 0) append("; checked_at=${row.checkedAtMillis}")
-                checkStatus?.let { append("; check=$it") }
-                if (row.retained) append("; retained=true")
-                appendLine()
+        for (row in rows) {
+            val checkStatus = when {
+                row.oem != null -> row.oem.status
+                row.checkFailed -> "failed"
+                row.checkUnsupported -> "unavailable"
+                else -> null
             }
+            val value = formattedDiagnosticValue(row, label, locale) ?: when (checkStatus) {
+                "failed" -> "<read failed>"
+                "unavailable" -> "<unavailable>"
+                else -> "<${checkStatus ?: "unsupported"}>"
+            }
+            appendLine("${row.rawKey}: $value")
+            append("  source=${row.source}; access=${diagnosticSourceName(row.accessMethod)}; observed_at=${row.observedAtMillis}")
+            if (includeRaw && (row.oem == null || row.isRaw)) append("; raw=${row.rawValue}")
+            append("; unit=${row.unit}")
+            if (row.checkedAtMillis > 0) append("; checked_at=${row.checkedAtMillis}")
+            checkStatus?.let { append("; check=$it") }
+            if (row.retained) append("; retained=true")
+            row.oem?.let { details ->
+                append("; provider=${details.provider}; schema=${details.schema}")
+                details.kind?.let { append("; kind=$it") }
+                details.scope?.let { append("; scope=$it") }
+                details.channel?.let { append("; channel=$it") }
+                details.uid?.takeIf { includeRaw || it in setOf(0, 2000) }
+                    ?.let { append("; uid=$it") }
+                details.normalizedValue?.let { append("; normalized=$it") }
+                details.sourceTimestampMillis?.let { append("; source_at=$it") }
+                details.sourceClock?.let { append("; source_clock=$it") }
+                details.durationMillis?.let { append("; duration_ms=$it") }
+                details.counterEpochMillis?.let { append("; epoch=$it") }
+                details.note?.let { append("; interpretation=$it") }
+            }
+            appendLine()
         }
     }
 }

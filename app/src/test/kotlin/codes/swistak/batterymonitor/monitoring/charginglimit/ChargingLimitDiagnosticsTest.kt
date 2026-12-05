@@ -7,6 +7,7 @@
 */
 package codes.swistak.batterymonitor.monitoring.charginglimit
 
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,6 +15,58 @@ import org.junit.Test
 
 class ChargingLimitDiagnosticsTest {
     private val redactionKey = ByteArray(32) { it.toByte() }
+
+    @Test
+    fun `charging reports only admit reviewed power supply properties`() {
+        val device = OemDevice()
+        assertTrue(
+            isReviewedChargingReportNode(
+                "usb/input_current_limit", sony = false, device = device
+            )
+        )
+        assertTrue(
+            isReviewedChargingReportNode(
+                "battery/charge_control_end_threshold", sony = false, device = device
+            )
+        )
+        assertTrue(
+            isReviewedChargingReportNode(
+                "battery_ext/lrc_socmax", sony = true, device = device
+            )
+        )
+        assertFalse(
+            isReviewedChargingReportNode(
+                "battery_ext/lrc_socmax", sony = false, device = device
+            )
+        )
+        assertFalse(isReviewedChargingReportNode("usb/lrc_socmax", sony = true, device = device))
+        assertFalse(
+            isReviewedChargingReportNode(
+                "maxfg/status", sony = false, device = OemDevice(brand = "google")
+            )
+        )
+
+        val unsafe = listOf(
+            "battery/cisd_data_d_json",
+            "battery/batt_safety",
+            "bms/uevent",
+            "bms/capacity",
+            "usb/charge_full",
+            "../status",
+            "battery/device/status",
+            "battery/serial_number"
+        )
+        val reader = AndroidPowerSupplyReader(privilegedAccessEnabled = { true }) {
+            error("Unreviewed property reached shell: $it")
+        }
+        unsafe.forEach { path ->
+            assertFalse(path, isReviewedChargingReportNode(path, sony = true, device = device))
+            assertEquals(
+                ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE),
+                reader.read(path)
+            )
+        }
+    }
 
     @Test
     fun `numeric and known mode values remain useful`() {

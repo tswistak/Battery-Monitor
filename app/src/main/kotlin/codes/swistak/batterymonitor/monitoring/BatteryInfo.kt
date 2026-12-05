@@ -18,11 +18,10 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
+import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
-import java.io.BufferedReader
 import java.io.File
 import java.io.FileNotFoundException
-import java.io.FileReader
 import java.io.IOException
 
 internal class BatteryInfo(
@@ -94,12 +93,9 @@ internal class BatteryInfo(
 
             if (hackFile.exists()) {
                 try {
-                    val fReader = FileReader(hackFile)
-                    val bReader = BufferedReader(fReader, 8)
-                    val line = bReader.readLine()
-                    bReader.close()
-
-                    var chargeCounter = line.toInt()
+                    var chargeCounter =
+                        hackFile.readBoundedSysfsText(128)?.lineSequence()?.firstOrNull()?.toInt()
+                            ?: return percent
 
                     if (chargeCounter < percent + 10 && chargeCounter > percent - 10) {
                         if (chargeCounter > 100) chargeCounter = 100
@@ -251,8 +247,10 @@ internal class BatteryInfo(
             if (scale > 0) (level.toLong() * 100 / scale).coerceIn(0, 100).toInt() else percent
         val hasReportedLevel =
             intent.hasExtra(EXTRA_LEVEL) && intent.hasExtra(EXTRA_SCALE) && scale > 0 && level in 0..scale
-        percent = if (hasReportedLevel) attemptOnePercentHack(reportedPercent, chargeCounterFile)
-        else reportedPercent
+        // The Kirin 980 BCI exposes accumulated coulomb charge in charge_counter.
+        percent = if (hasReportedLevel && !isHuaweiKirin980Battery) {
+            attemptOnePercentHack(reportedPercent, chargeCounterFile)
+        } else reportedPercent
         if (percent != reportedPercent) {
             fieldSources += EXTRA_LEVEL to chargeCounterFile.path
             fieldMeasurementTimes += EXTRA_LEVEL to BatteryMeasurementTime.now()

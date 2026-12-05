@@ -464,7 +464,7 @@ class AlarmDatabaseInstrumentedTest {
         assertEquals("451", editThresholdInput(draft, "113,2").threshold)
     }
 
-    // Actual SAF export from the published 1.7.3 APK, retained under captures/docs/device-review.
+    // Actual SAF export from the published 1.7.3 APK
     private val legacyBackup =
         """{"version":2,"alarms":[{"enabled":true,"type":"fully_charged","threshold":""},{"enabled":false,"type":"charging_limit_met","threshold":""},{"enabled":true,"type":"discharging_limit_met","threshold":""},{"enabled":false,"type":"charge_drops","threshold":"17"},{"enabled":true,"type":"charge_rises","threshold":"83"},{"enabled":false,"type":"temp_drops","threshold":"94"},{"enabled":true,"type":"temp_rises","threshold":"378"},{"enabled":false,"type":"health_failure","threshold":""},{"enabled":false,"type":"charge_rises","threshold":"61"}]}"""
 

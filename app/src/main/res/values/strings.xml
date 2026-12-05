@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Capacity</string>
     <string name="diag_help_capacity" formatted="false">Shows full-charge capacity, design capacity, and estimated health. Estimated health is calculated as full-charge capacity divided by design capacity, so it is only as accurate as the values reported by the device.</string>
     <string name="diag_field_cycle_count" formatted="false">Cycle count</string>
+    <string name="diag_field_equivalent_discharge_cycles">Equivalent discharge cycles</string>
     <string name="diag_field_reported_capacity" formatted="false">Reported capacity</string>
     <string name="diag_field_state_of_health" formatted="false">State of health</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Full charge capacity</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Too hot to charge</string>
     <string name="diag_section_service" formatted="false">Android battery service</string>
     <string name="diag_help_service" formatted="false">Shows original names and values from Android battery broadcasts and, when accessible, dumpsys battery. These can include charging source, battery status, temperature, voltage, and other battery-service state.</string>
+    <string name="diag_section_oem_battery">Device battery readings</string>
+    <string name="diag_section_oem_charging">Device charging readings</string>
+    <string name="diag_section_oem_raw">Device-specific raw readings</string>
+    <string name="diag_oem_field_accumulated_charge">Accumulated charge</string>
+    <string name="diag_oem_field_act_impedance">Activation reference impedance</string>
+    <string name="diag_oem_field_active_usb_port">Active USB port</string>
+    <string name="diag_oem_field_adapter_class">Adapter class</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS adapter detected</string>
+    <string name="diag_oem_field_authenticate">Battery authentication</string>
+    <string name="diag_oem_field_average_battery_voltage">Average battery voltage</string>
+    <string name="diag_oem_field_backup_cycle_count">Backed-up cycle count</string>
+    <string name="diag_oem_field_backup_full_charge">Backed-up full charge capacity</string>
+    <string name="diag_oem_field_batt_wpc_temp">Wireless charging temperature</string>
+    <string name="diag_oem_field_battery_aging_mode">Battery aging mode</string>
+    <string name="diag_oem_field_battery_brand">Battery brand</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Battery charging current limit</string>
+    <string name="diag_oem_field_battery_chem_id">Battery chemistry ID</string>
+    <string name="diag_oem_field_battery_esr">Battery equivalent series resistance</string>
+    <string name="diag_oem_field_battery_first_usage_date">Battery first-use date</string>
+    <string name="diag_oem_field_battery_id_voltage">Battery ID voltage</string>
+    <string name="diag_oem_field_battery_manu_date">Battery manufacture date</string>
+    <string name="diag_oem_field_battery_notify_code">Battery notification code</string>
+    <string name="diag_oem_field_battery_type">Battery type</string>
+    <string name="diag_oem_field_battery_ui_cc">Displayed cycle count</string>
+    <string name="diag_oem_field_battery_ui_soh">Displayed state of health</string>
+    <string name="diag_oem_field_battery_used_flag">Battery use flag</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC fuel gauge current</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Open-circuit voltage at boot</string>
+    <string name="diag_oem_field_bypass_stop_charging">Pause charging in bypass mode</string>
+    <string name="diag_oem_field_cable_e_marker">Cable e-marker</string>
+    <string name="diag_oem_field_capacity_retention">Capacity retention</string>
+    <string name="diag_oem_field_cc_report">Reported cycle count</string>
+    <string name="diag_oem_field_cell_count">Cell count</string>
+    <string name="diag_oem_field_cell_voltage">Cell voltage</string>
+    <string name="diag_oem_field_charge_deadline">Time until adaptive charging deadline</string>
+    <string name="diag_oem_field_charge_done">Charging complete</string>
+    <string name="diag_oem_field_charge_learning_state">Charge measured during capacity learning</string>
+    <string name="diag_oem_field_charge_limit">Battery charge limit</string>
+    <string name="diag_oem_field_charge_limit_enabled">Charge limit enabled</string>
+    <string name="diag_oem_field_charge_stage">Adaptive charging stage</string>
+    <string name="diag_oem_field_charge_technology">Charging technology</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Charger ADC battery current</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Charger ADC input voltage</string>
+    <string name="diag_oem_field_charger_class">Charger class</string>
+    <string name="diag_oem_field_charger_full_state">Full-charge status reported by charger</string>
+    <string name="diag_oem_field_charger_incompatible">Incompatible charger</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Events by charger power class</string>
+    <string name="diag_oem_field_charging_bypass">Charging bypass</string>
+    <string name="diag_oem_field_charging_exposure">Charging exposure duration</string>
+    <string name="diag_oem_field_charging_lcd_state">Display charging state</string>
+    <string name="diag_oem_field_charging_speed">Charging speed class</string>
+    <string name="diag_oem_field_charging_stage">Charging stage</string>
+    <string name="diag_oem_field_charging_suspended">Charging suspended</string>
+    <string name="diag_oem_field_chg_temp">Charger temperature</string>
+    <string name="diag_oem_field_chip_ok">Fuel gauge chip status</string>
+    <string name="diag_oem_field_deep_discharge_count">Deep discharge count</string>
+    <string name="diag_oem_field_device_charge_power_limit">Device charging power limit</string>
+    <string name="diag_oem_field_discharging_exposure">Discharging exposure duration</string>
+    <string name="diag_oem_field_eis_charging_state">EIS charging state</string>
+    <string name="diag_oem_field_esr_actual">Actual equivalent series resistance</string>
+    <string name="diag_oem_field_esr_count">ESR counter</string>
+    <string name="diag_oem_field_esr_nominal">Nominal equivalent series resistance</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Fast-charge current limit</string>
+    <string name="diag_oem_field_fast_chg_type">Fast charging type</string>
+    <string name="diag_oem_field_fcp_status">FCP status</string>
+    <string name="diag_oem_field_ffc_enable">Fast full-charge mode enabled</string>
+    <string name="diag_oem_field_filtered_soc">Filtered state of charge</string>
+    <string name="diag_oem_field_float_voltage_limit">Float voltage limit</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Fuel gauge coulomb counter</string>
+    <string name="diag_oem_field_gauge_current">Fuel gauge current</string>
+    <string name="diag_oem_field_gauge_delta_charge">Fuel gauge charge adjustment</string>
+    <string name="diag_oem_field_gauge_full_charge">Fuel gauge full charge capacity</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Fuel gauge full charge limit</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Estimated pack voltage</string>
+    <string name="diag_oem_field_gauge_qmax">Fuel gauge Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Fuel gauge Qmax with nominal fallback</string>
+    <string name="diag_oem_field_gauge_raw_soc">Raw fuel gauge state of charge</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Fuel gauge remaining charge</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Reported pack design capacity</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Reported pack full charge capacity</string>
+    <string name="diag_oem_field_gauge_soc">Fuel gauge state of charge</string>
+    <string name="diag_oem_field_gauge_soh">Fuel gauge state of health</string>
+    <string name="diag_oem_field_gauge_temperature">Fuel gauge temperature</string>
+    <string name="diag_oem_field_gauge_type">Fuel gauge type</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Unfiltered fuel gauge state of charge</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Fuel gauge unusable charge</string>
+    <string name="diag_oem_field_gauge_voltage">Fuel gauge voltage</string>
+    <string name="diag_oem_field_health_get_cal_state">Battery recalibration state</string>
+    <string name="diag_oem_field_health_indi_cap">Health indicator capacity threshold</string>
+    <string name="diag_oem_field_health_safety_margin">Adaptive charging time buffer</string>
+    <string name="diag_oem_field_historic_soh_date">Historical state-of-health date</string>
+    <string name="diag_oem_field_hv_charger_status">Fast charger class</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Wireless charger class</string>
+    <string name="diag_oem_field_i2c_error_count">I²C error count</string>
+    <string name="diag_oem_field_isc_alert_level">Internal short-circuit alert level</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA charging profile index</string>
+    <string name="diag_oem_field_lg_battery_condition">LG battery condition</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Battery voltage limit</string>
+    <string name="diag_oem_field_log_reserve_soc">Reserve state of charge</string>
+    <string name="diag_oem_field_log_ui_soc">Displayed state of charge</string>
+    <string name="diag_oem_field_log_ui_ttf">Displayed time to full</string>
+    <string name="diag_oem_field_lrc_enable">Sony battery life protection enabled</string>
+    <string name="diag_oem_field_lrc_socmax">Sony battery life protection upper threshold</string>
+    <string name="diag_oem_field_lrc_socmin">Sony battery life protection lower threshold</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Minimum fuel gauge voltage</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modeled battery resistance</string>
+    <string name="diag_oem_field_moisture_detection_status">USB moisture detection status</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulomb counter</string>
+    <string name="diag_oem_field_parallel_cells_available">Available parallel cells</string>
+    <string name="diag_oem_field_parallel_cells_total">Total parallel cells</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery type</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC input voltage</string>
+    <string name="diag_oem_field_power_metrics_interval">Power metrics averaging window</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Power metrics sampling interval</string>
+    <string name="diag_oem_field_power_role">USB-C power role</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS charging state</string>
+    <string name="diag_oem_field_protocol_type">Charging protocol</string>
+    <string name="diag_oem_field_ptim_current">PTIM current</string>
+    <string name="diag_oem_field_pump_express">Pump Express charging</string>
+    <string name="diag_oem_field_quick_charge_type">Quick charging type</string>
+    <string name="diag_oem_field_real_type">Detected charger type</string>
+    <string name="diag_oem_field_resistance">Battery resistance</string>
+    <string name="diag_oem_field_resistance_avg">Average battery resistance</string>
+    <string name="diag_oem_field_resistance_id">Battery ID resistance</string>
+    <string name="diag_oem_field_reverse_chg_type">Reverse charging type</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Reverse wireless charging state</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Battery cycle count</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Wired charging event count</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Fuel gauge cycle count</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Fuel gauge aging estimate (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Stored aging estimate (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Stored state of health (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP status</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Selected cycle bucket count</string>
+    <string name="diag_oem_field_session_adapter_type">Charging session adapter type</string>
+    <string name="diag_oem_field_slave_chg_temp">Secondary charger temperature</string>
+    <string name="diag_oem_field_slow_chg_en">Slow charging enabled</string>
+    <string name="diag_oem_field_smart_charging_activation">Smart charging enabled</string>
+    <string name="diag_oem_field_smart_charging_interruption">Smart charging interruption</string>
+    <string name="diag_oem_field_smart_charging_status">Smart charging status</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Smoothed state of charge</string>
+    <string name="diag_oem_field_soa_alert_level">Safe operating area alert level</string>
+    <string name="diag_oem_field_soh_report">Reported state of health</string>
+    <string name="diag_oem_field_thermal_throttle">Thermal throttling</string>
+    <string name="diag_oem_field_ti_battery_present">Charge pump battery present</string>
+    <string name="diag_oem_field_ti_reg_status">Charge pump regulation status</string>
+    <string name="diag_oem_field_ti_vbus_present">Charge pump bus voltage present</string>
+    <string name="diag_oem_field_time_to_empty">Time to empty</string>
+    <string name="diag_oem_field_time_to_empty_avg">Average time to empty</string>
+    <string name="diag_oem_field_time_to_full_avg">Average time to full charge</string>
+    <string name="diag_oem_field_typec_burn">USB-C overheating protection</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C connector orientation</string>
+    <string name="diag_oem_field_typec_mode">USB-C mode</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Unscaled gauge full charge capacity</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB input current limit</string>
+    <string name="diag_oem_field_usb_input_suspended">USB input suspended</string>
+    <string name="diag_oem_field_usb_protocol">USB charging protocol</string>
+    <string name="diag_oem_field_usb_real_type">Detected USB charging type</string>
+    <string name="diag_oem_field_usb_status">USB status</string>
+    <string name="diag_oem_field_usb_temp">USB connector temperature</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC charging state</string>
+    <string name="diag_oem_field_warm_term">Warm-battery charging termination</string>
+    <string name="diag_oem_field_wc_status">Wireless charging state</string>
+    <string name="diag_oem_field_wired_online">Wired input connected</string>
+    <string name="diag_oem_field_wireless_charging_type">Wireless charging type</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Wireless input current limit</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Events by wireless pad class</string>
+    <string name="diag_oem_field_wireless_status_keep">Wireless charging hold state</string>
+    <string name="diag_oem_field_wls_otg_status">Wireless OTG status</string>
+    <string name="diag_source_timestamp">Source time: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Kernel power-supply files</string>
     <string name="diag_help_sysfs" formatted="false">Shows original names and values read from /sys/class/power_supply, including multiline values.</string>
     <string name="diag_fuel_gauge">Battery fuel gauge</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Shows original keys and values from available sources, including readings available with ordinary Android permissions. Search by key and tap a row to view and copy its complete value. Use “Refresh” to collect new readings.</string>
     <string name="diag_help_raw_predictor" formatted="false">Shows original keys and values from predictor data, when available.</string>
     <string name="diag_export_report_help" formatted="false">Create a report of the available diagnostic readings and predictor data. Review the preview, then copy the report to the clipboard or save it as a text file. Before sharing, check the report carefully, especially if it includes raw values and identifiers.</string>
+    <string name="diag_export_device_support_help" formatted="false">If a reading is missing or looks wrong, you can help improve device support by attaching a diagnostics report to a GitHub issue or discussion. Include raw values if useful and review the preview before sharing.</string>
     <string name="diag_charging_source_disconnected">Unplugged</string>
 
     <string name="diagnostics" formatted="false">Diagnostics</string>
@@ -760,8 +932,8 @@
     <string name="diag_missing_estimated_health">This estimate needs positive full-charge and design capacities from the same battery. Full-charge capacity must not exceed design capacity.</string>
     <string name="diag_missing_charge_time">This is the charging estimate reported by the device. “Current state” uses Battery Monitor’s configured prediction method and can show an estimate even when no device estimate is available.</string>
     <string name="diagnostics_predictor_help" formatted="false">Review saved long-term averages and the recent predictor inputs. Recent rates use changes in battery percentage and show the time for one percentage point, the selected method, the active charging source, observed points and durations, and whether the unfinished interval is included. The five-minute and five-point windows use the active long-term rate for unobserved portions; skipped levels are interpolated. Recent state is kept in memory and resets when monitoring restarts, switches between charging and discharging, or the charging source changes. Saved learned averages survive a restart. This data is independent of history logs; clearing logs does not reset estimates.</string>
-    <string name="diag_check_failed" formatted="false">The latest reading attempt failed.</string>
-    <string name="diag_reading_retained" formatted="false">The previous reading is shown.</string>
+    <string name="diag_check_failed" formatted="false">The latest reading attempt failed</string>
+    <string name="diag_reading_retained" formatted="false">The previous reading is shown</string>
     <string name="diag_value_copied" formatted="false">Value copied</string>
     <string name="diag_predictor_read_failed" formatted="false">Could not read saved predictor data.</string>
     <string name="diag_predictor_recent_title" formatted="false">Predictor data — recent calculations</string>

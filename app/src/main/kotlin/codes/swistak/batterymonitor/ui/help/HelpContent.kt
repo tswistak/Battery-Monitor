@@ -577,6 +577,7 @@ internal fun helpSections(
                         controlKey = "diagnostics_export"
                     ),
                     HelpParagraph(R.string.diagnostics_help_report),
+                    HelpParagraph(R.string.diag_export_device_support_help),
                     HelpParagraph(
                         R.string.diagnostics_clear,
                         subheading = true,
@@ -692,6 +693,7 @@ internal fun helpSections(
             HelpSection(
                 R.string.diagnostics_export, listOf(
                     HelpParagraph(R.string.diag_export_report_help),
+                    HelpParagraph(R.string.diag_export_device_support_help),
                 ), controlKey = "diagnostics_export"
             ),
         )

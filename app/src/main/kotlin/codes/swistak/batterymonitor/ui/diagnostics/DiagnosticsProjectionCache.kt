@@ -57,17 +57,19 @@ internal class DiagnosticsProjectionCache {
             battery = null
             charging = null
         }
-        val merged = normalized ?: mergedDiagnosticGroups(
+        val merged = normalized ?: (mergedDiagnosticGroups(
             sources, display.multiplier, display.fahrenheit, display.locale
-        ).also { normalized = it }
+        ) + interpretedOemDiagnosticGroups(sources, display)).also { normalized = it }
         return if (tab == 1) {
-            battery ?: (merged.take(2) + deviceDiagnosticGroups(
-                sources, charging = false, locale = display.locale
-            )).also { battery = it }
+            battery
+                ?: (merged.filter { it.section == DiagnosticSection.BATTERY } + deviceDiagnosticGroups(
+                    sources, charging = false, locale = display.locale
+                )).also { battery = it }
         } else {
-            charging ?: (merged.drop(2) + deviceDiagnosticGroups(
-                sources, charging = true, locale = display.locale
-            )).also { charging = it }
+            charging
+                ?: (merged.filter { it.section == DiagnosticSection.CHARGING } + deviceDiagnosticGroups(
+                    sources, charging = true, locale = display.locale
+                )).also { charging = it }
         }
     }
 }

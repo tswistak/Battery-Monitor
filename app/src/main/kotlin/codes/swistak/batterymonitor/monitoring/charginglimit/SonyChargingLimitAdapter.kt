@@ -10,7 +10,7 @@ package codes.swistak.batterymonitor.monitoring.charginglimit
 internal object SonyChargingLimitAdapter : ChargingLimitAdapter {
     override val id: String = "sony_lrc"
 
-    private val NODE_FAMILIES = listOf("battery", "battery_ext")
+    val nodeFamilies = listOf("battery", "battery_ext")
 
     override fun supports(profile: DeviceProfile): Boolean =
         profile.manufacturer.equals("Sony", ignoreCase = true)
@@ -21,7 +21,7 @@ internal object SonyChargingLimitAdapter : ChargingLimitAdapter {
         battery: BatteryChargingStateReader,
         powerSupply: PowerSupplyReader
     ): ChargingLimitState {
-        val familyReads = NODE_FAMILIES.map { it to powerSupply.read("$it/lrc_enable") }
+        val familyReads = nodeFamilies.map { it to powerSupply.read("$it/lrc_enable") }
         val activeFamily = familyReads.firstOrNull {
             (it.second as? ReadResult.Value)?.value == "1"
         } ?: familyReads.firstOrNull { it.second is ReadResult.Value }

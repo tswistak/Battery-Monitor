@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Χωρητικότητα</string>
     <string name="diag_help_capacity" formatted="false">Εμφανίζει χωρητικότητα πλήρους φόρτισης, ονομαστική χωρητικότητα και εκτιμώμενη υγεία. Η εκτιμώμενη υγεία υπολογίζεται ως χωρητικότητα πλήρους φόρτισης δια την ονομαστική χωρητικότητα, επομένως είναι τόσο ακριβής όσο και οι τιμές που αναφέρει η συσκευή.</string>
     <string name="diag_field_cycle_count" formatted="false">Αριθμός κύκλων</string>
+    <string name="diag_field_equivalent_discharge_cycles">Ισοδύναμοι κύκλοι αποφόρτισης</string>
     <string name="diag_field_reported_capacity" formatted="false">Αναφερόμενη χωρητικότητα</string>
     <string name="diag_field_state_of_health" formatted="false">Κατάσταση υγείας</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Χωρητικότητα πλήρους φόρτισης</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Πολύ ζεστή για φόρτιση</string>
     <string name="diag_section_service" formatted="false">Υπηρεσία μπαταρίας Android</string>
     <string name="diag_help_service" formatted="false">Εμφανίζει τα αρχικά ονόματα και τις τιμές από τις εκπομπές μπαταρίας Android και, όταν είναι προσβάσιμο, το dumpsys battery. Μπορούν να περιλαμβάνουν πηγή φόρτισης, κατάσταση μπαταρίας, θερμοκρασία, τάση και άλλες καταστάσεις της υπηρεσίας μπαταρίας.</string>
+    <string name="diag_section_oem_battery">Ενδείξεις μπαταρίας συσκευής</string>
+    <string name="diag_section_oem_charging">Ενδείξεις φόρτισης συσκευής</string>
+    <string name="diag_section_oem_raw">Ακατέργαστες ενδείξεις συσκευής</string>
+    <string name="diag_oem_field_accumulated_charge">Συσσωρευμένο φορτίο</string>
+    <string name="diag_oem_field_act_impedance">Σύνθετη αντίσταση αναφοράς ενεργοποίησης</string>
+    <string name="diag_oem_field_active_usb_port">Ενεργή θύρα USB</string>
+    <string name="diag_oem_field_adapter_class">Κατηγορία προσαρμογέα</string>
+    <string name="diag_oem_field_asus_adapter_detected">Εντοπίστηκε προσαρμογέας ASUS</string>
+    <string name="diag_oem_field_authenticate">Επαλήθευση γνησιότητας μπαταρίας</string>
+    <string name="diag_oem_field_average_battery_voltage">Μέση τάση μπαταρίας</string>
+    <string name="diag_oem_field_backup_cycle_count">Αριθμός κύκλων από αντίγραφο ασφαλείας</string>
+    <string name="diag_oem_field_backup_full_charge">Χωρητικότητα πλήρους φόρτισης από αντίγραφο ασφαλείας</string>
+    <string name="diag_oem_field_batt_wpc_temp">Θερμοκρασία ασύρματης φόρτισης</string>
+    <string name="diag_oem_field_battery_aging_mode">Λειτουργία γήρανσης μπαταρίας</string>
+    <string name="diag_oem_field_battery_brand">Μάρκα μπαταρίας</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Όριο ρεύματος φόρτισης μπαταρίας</string>
+    <string name="diag_oem_field_battery_chem_id">Αναγνωριστικό χημείας μπαταρίας</string>
+    <string name="diag_oem_field_battery_esr">Ισοδύναμη αντίσταση σειράς μπαταρίας</string>
+    <string name="diag_oem_field_battery_first_usage_date">Ημερομηνία πρώτης χρήσης μπαταρίας</string>
+    <string name="diag_oem_field_battery_id_voltage">Τάση αναγνώρισης μπαταρίας</string>
+    <string name="diag_oem_field_battery_manu_date">Ημερομηνία κατασκευής μπαταρίας</string>
+    <string name="diag_oem_field_battery_notify_code">Κωδικός ειδοποίησης μπαταρίας</string>
+    <string name="diag_oem_field_battery_type">Τύπος μπαταρίας</string>
+    <string name="diag_oem_field_battery_ui_cc">Εμφανιζόμενος αριθμός κύκλων</string>
+    <string name="diag_oem_field_battery_ui_soh">Εμφανιζόμενη κατάσταση υγείας</string>
+    <string name="diag_oem_field_battery_used_flag">Ένδειξη χρήσης μπαταρίας</string>
+    <string name="diag_oem_field_bcc_gauge_current">Ρεύμα μετρητή φορτίου BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Τάση ανοικτού κυκλώματος κατά την εκκίνηση</string>
+    <string name="diag_oem_field_bypass_stop_charging">Παύση φόρτισης στη λειτουργία παράκαμψης</string>
+    <string name="diag_oem_field_cable_e_marker">Ηλεκτρονική σήμανση καλωδίου (e-marker)</string>
+    <string name="diag_oem_field_capacity_retention">Διατήρηση χωρητικότητας</string>
+    <string name="diag_oem_field_cc_report">Αναφερόμενος αριθμός κύκλων</string>
+    <string name="diag_oem_field_cell_count">Αριθμός στοιχείων</string>
+    <string name="diag_oem_field_cell_voltage">Τάση στοιχείου</string>
+    <string name="diag_oem_field_charge_deadline">Χρόνος έως τη λήξη της προσαρμοστικής φόρτισης</string>
+    <string name="diag_oem_field_charge_done">Η φόρτιση ολοκληρώθηκε</string>
+    <string name="diag_oem_field_charge_learning_state">Φορτίο που μετρήθηκε κατά την εκμάθηση χωρητικότητας</string>
+    <string name="diag_oem_field_charge_limit">Όριο φόρτισης μπαταρίας</string>
+    <string name="diag_oem_field_charge_limit_enabled">Ενεργό όριο φόρτισης</string>
+    <string name="diag_oem_field_charge_stage">Στάδιο προσαρμοστικής φόρτισης</string>
+    <string name="diag_oem_field_charge_technology">Τεχνολογία φόρτισης</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Ρεύμα μπαταρίας από τον ADC του φορτιστή</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Τάση εισόδου από τον ADC του φορτιστή</string>
+    <string name="diag_oem_field_charger_class">Κατηγορία φορτιστή</string>
+    <string name="diag_oem_field_charger_full_state">Κατάσταση πλήρους φόρτισης κατά τον φορτιστή</string>
+    <string name="diag_oem_field_charger_incompatible">Μη συμβατός φορτιστής</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Συμβάντα ανά κατηγορία ισχύος φορτιστή</string>
+    <string name="diag_oem_field_charging_bypass">Παράκαμψη φόρτισης</string>
+    <string name="diag_oem_field_charging_exposure">Διάρκεια έκθεσης σε φόρτιση</string>
+    <string name="diag_oem_field_charging_lcd_state">Κατάσταση οθόνης κατά τη φόρτιση</string>
+    <string name="diag_oem_field_charging_speed">Κατηγορία ταχύτητας φόρτισης</string>
+    <string name="diag_oem_field_charging_stage">Στάδιο φόρτισης</string>
+    <string name="diag_oem_field_charging_suspended">Η φόρτιση έχει ανασταλεί</string>
+    <string name="diag_oem_field_chg_temp">Θερμοκρασία φορτιστή</string>
+    <string name="diag_oem_field_chip_ok">Κατάσταση κυκλώματος μετρητή φορτίου</string>
+    <string name="diag_oem_field_deep_discharge_count">Πλήθος βαθιών εκφορτίσεων</string>
+    <string name="diag_oem_field_device_charge_power_limit">Όριο ισχύος φόρτισης συσκευής</string>
+    <string name="diag_oem_field_discharging_exposure">Διάρκεια έκθεσης σε εκφόρτιση</string>
+    <string name="diag_oem_field_eis_charging_state">Κατάσταση φόρτισης EIS</string>
+    <string name="diag_oem_field_esr_actual">Πραγματική ισοδύναμη αντίσταση σειράς</string>
+    <string name="diag_oem_field_esr_count">Μετρητής ESR</string>
+    <string name="diag_oem_field_esr_nominal">Ονομαστική ισοδύναμη αντίσταση σειράς</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Όριο ρεύματος ταχείας φόρτισης</string>
+    <string name="diag_oem_field_fast_chg_type">Τύπος ταχείας φόρτισης</string>
+    <string name="diag_oem_field_fcp_status">Κατάσταση FCP</string>
+    <string name="diag_oem_field_ffc_enable">Ενεργή λειτουργία ταχείας πλήρους φόρτισης</string>
+    <string name="diag_oem_field_filtered_soc">Φιλτραρισμένη στάθμη φόρτισης</string>
+    <string name="diag_oem_field_float_voltage_limit">Όριο τάσης συντήρησης</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Καταμέτρηση κουλόμπ από τον μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_current">Ρεύμα μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_delta_charge">Διόρθωση φορτίου από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_full_charge">Χωρητικότητα πλήρους φόρτισης από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Όριο πλήρους φόρτισης από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Εκτιμώμενη τάση συστοιχίας</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax μετρητή φορτίου με εφεδρική ονομαστική τιμή</string>
+    <string name="diag_oem_field_gauge_raw_soc">Ακατέργαστη στάθμη φόρτισης από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Υπολειπόμενο φορτίο από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Αναφερόμενη χωρητικότητα σχεδιασμού συστοιχίας</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Αναφερόμενη χωρητικότητα πλήρους φόρτισης συστοιχίας</string>
+    <string name="diag_oem_field_gauge_soc">Στάθμη φόρτισης από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_soh">Κατάσταση υγείας από τον μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_temperature">Θερμοκρασία μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_type">Τύπος μετρητή φορτίου</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Αφιλτράριστη στάθμη φόρτισης από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Μη αξιοποιήσιμο φορτίο από τον μετρητή</string>
+    <string name="diag_oem_field_gauge_voltage">Τάση μετρητή φορτίου</string>
+    <string name="diag_oem_field_health_get_cal_state">Κατάσταση επαναβαθμονόμησης μπαταρίας</string>
+    <string name="diag_oem_field_health_indi_cap">Όριο χωρητικότητας για την ένδειξη υγείας</string>
+    <string name="diag_oem_field_health_safety_margin">Χρονικό περιθώριο προσαρμοστικής φόρτισης</string>
+    <string name="diag_oem_field_historic_soh_date">Ημερομηνία παλαιότερης κατάστασης υγείας</string>
+    <string name="diag_oem_field_hv_charger_status">Κατηγορία ταχυφορτιστή</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Κατηγορία ασύρματου φορτιστή</string>
+    <string name="diag_oem_field_i2c_error_count">Πλήθος σφαλμάτων I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Επίπεδο ειδοποίησης εσωτερικού βραχυκυκλώματος</string>
+    <string name="diag_oem_field_jeita_chg_index">Δείκτης προφίλ φόρτισης JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Κατάσταση μπαταρίας LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Όριο τάσης μπαταρίας</string>
+    <string name="diag_oem_field_log_reserve_soc">Εφεδρική στάθμη φόρτισης</string>
+    <string name="diag_oem_field_log_ui_soc">Εμφανιζόμενη στάθμη φόρτισης</string>
+    <string name="diag_oem_field_log_ui_ttf">Εμφανιζόμενος χρόνος έως την πλήρη φόρτιση</string>
+    <string name="diag_oem_field_lrc_enable">Ενεργή προστασία διάρκειας ζωής μπαταρίας Sony</string>
+    <string name="diag_oem_field_lrc_socmax">Ανώτερο όριο προστασίας διάρκειας ζωής μπαταρίας Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Κατώτερο όριο προστασίας διάρκειας ζωής μπαταρίας Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Ελάχιστη τάση μετρητή φορτίου</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Αντίσταση μπαταρίας βάσει μοντέλου</string>
+    <string name="diag_oem_field_moisture_detection_status">Κατάσταση ανίχνευσης υγρασίας USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Μετρητής κουλόμπ</string>
+    <string name="diag_oem_field_parallel_cells_available">Διαθέσιμα παράλληλα στοιχεία</string>
+    <string name="diag_oem_field_parallel_cells_total">Σύνολο παράλληλων στοιχείων</string>
+    <string name="diag_oem_field_pd_type">Τύπος USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Τάση εισόδου PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Παράθυρο υπολογισμού μέσης τιμής ισχύος</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Διάστημα δειγματοληψίας ισχύος</string>
+    <string name="diag_oem_field_power_role">Ρόλος τροφοδοσίας USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Κατάσταση φόρτισης USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Πρωτόκολλο φόρτισης</string>
+    <string name="diag_oem_field_ptim_current">Ρεύμα PTIM</string>
+    <string name="diag_oem_field_pump_express">Φόρτιση Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Τύπος γρήγορης φόρτισης</string>
+    <string name="diag_oem_field_real_type">Ανιχνευμένος τύπος φορτιστή</string>
+    <string name="diag_oem_field_resistance">Αντίσταση μπαταρίας</string>
+    <string name="diag_oem_field_resistance_avg">Μέση αντίσταση μπαταρίας</string>
+    <string name="diag_oem_field_resistance_id">Αντίσταση αναγνώρισης μπαταρίας</string>
+    <string name="diag_oem_field_reverse_chg_type">Τύπος αντίστροφης φόρτισης</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Κατάσταση αντίστροφης ασύρματης φόρτισης</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Αριθμός κύκλων μπαταρίας</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Πλήθος συμβάντων ενσύρματης φόρτισης</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Αριθμός κύκλων από τον μετρητή φορτίου</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Εκτίμηση γήρανσης μετρητή φορτίου (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Αποθηκευμένη εκτίμηση γήρανσης (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Αποθηκευμένη κατάσταση υγείας (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Κατάσταση SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Πλήθος επιλεγμένης κατηγορίας κύκλων</string>
+    <string name="diag_oem_field_session_adapter_type">Τύπος προσαρμογέα συνεδρίας φόρτισης</string>
+    <string name="diag_oem_field_slave_chg_temp">Θερμοκρασία δευτερεύοντος φορτιστή</string>
+    <string name="diag_oem_field_slow_chg_en">Ενεργή αργή φόρτιση</string>
+    <string name="diag_oem_field_smart_charging_activation">Ενεργή έξυπνη φόρτιση</string>
+    <string name="diag_oem_field_smart_charging_interruption">Διακοπή έξυπνης φόρτισης</string>
+    <string name="diag_oem_field_smart_charging_status">Κατάσταση έξυπνης φόρτισης</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Εξομαλυμένη στάθμη φόρτισης</string>
+    <string name="diag_oem_field_soa_alert_level">Επίπεδο ειδοποίησης ασφαλούς περιοχής λειτουργίας</string>
+    <string name="diag_oem_field_soh_report">Αναφερόμενη κατάσταση υγείας</string>
+    <string name="diag_oem_field_thermal_throttle">Περιορισμός επιδόσεων λόγω θερμοκρασίας</string>
+    <string name="diag_oem_field_ti_battery_present">Παρουσία μπαταρίας στην αντλία φορτίου</string>
+    <string name="diag_oem_field_ti_reg_status">Κατάσταση ρύθμισης αντλίας φορτίου</string>
+    <string name="diag_oem_field_ti_vbus_present">Παρουσία τάσης διαύλου στην αντλία φορτίου</string>
+    <string name="diag_oem_field_time_to_empty">Χρόνος έως την εκφόρτιση</string>
+    <string name="diag_oem_field_time_to_empty_avg">Μέσος χρόνος έως την εκφόρτιση</string>
+    <string name="diag_oem_field_time_to_full_avg">Μέσος χρόνος έως την πλήρη φόρτιση</string>
+    <string name="diag_oem_field_typec_burn">Προστασία USB-C από υπερθέρμανση</string>
+    <string name="diag_oem_field_typec_cc_orientation">Προσανατολισμός βύσματος USB-C</string>
+    <string name="diag_oem_field_typec_mode">Λειτουργία USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Χωρητικότητα πλήρους φόρτισης του μετρητή χωρίς αλλαγή κλίμακας</string>
+    <string name="diag_oem_field_usb_input_current_limit">Όριο ρεύματος εισόδου USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Η είσοδος USB έχει ανασταλεί</string>
+    <string name="diag_oem_field_usb_protocol">Πρωτόκολλο φόρτισης USB</string>
+    <string name="diag_oem_field_usb_real_type">Ανιχνευμένος τύπος φόρτισης USB</string>
+    <string name="diag_oem_field_usb_status">Κατάσταση USB</string>
+    <string name="diag_oem_field_usb_temp">Θερμοκρασία βύσματος USB</string>
+    <string name="diag_oem_field_voocchg_ing">Κατάσταση φόρτισης VOOC</string>
+    <string name="diag_oem_field_warm_term">Τερματισμός φόρτισης ζεστής μπαταρίας</string>
+    <string name="diag_oem_field_wc_status">Κατάσταση ασύρματης φόρτισης</string>
+    <string name="diag_oem_field_wired_online">Συνδεδεμένη ενσύρματη είσοδος</string>
+    <string name="diag_oem_field_wireless_charging_type">Τύπος ασύρματης φόρτισης</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Όριο ρεύματος ασύρματης εισόδου</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Συμβάντα ανά κατηγορία ασύρματης βάσης φόρτισης</string>
+    <string name="diag_oem_field_wireless_status_keep">Κατάσταση διατήρησης ασύρματης φόρτισης</string>
+    <string name="diag_oem_field_wls_otg_status">Κατάσταση ασύρματου OTG</string>
+    <string name="diag_source_timestamp">Ώρα πηγής: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Αρχεία power_supply του πυρήνα</string>
     <string name="diag_help_sysfs" formatted="false">Εμφανίζει τα αρχικά ονόματα και τις τιμές από το /sys/class/power_supply, συμπεριλαμβανομένων πολυγραμμικών τιμών.</string>
     <string name="diag_fuel_gauge">Μετρητής φορτίου μπαταρίας</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Εμφανίζει τα αρχικά κλειδιά και τις τιμές από τις διαθέσιμες πηγές, συμπεριλαμβανομένων των μετρήσεων που είναι διαθέσιμες με τα συνήθη δικαιώματα του Android. Αναζητήστε ένα κλειδί και πατήστε μια γραμμή για να δείτε και να αντιγράψετε ολόκληρη την τιμή. Πατήστε «Ανανέωση» για νέες μετρήσεις.</string>
     <string name="diag_help_raw_predictor" formatted="false">Εμφανίζει αρχικά κλειδιά και τιμές αποθηκευμένων δεδομένων πρόβλεψης, όταν είναι διαθέσιμα.</string>
     <string name="diag_export_report_help" formatted="false">Δημιουργήστε μια αναφορά με τις διαθέσιμες διαγνωστικές μετρήσεις και τα δεδομένα πρόβλεψης. Ελέγξτε την προεπισκόπηση και έπειτα αντιγράψτε την αναφορά στο πρόχειρο ή αποθηκεύστε την ως αρχείο κειμένου. Πριν την κοινοποιήσετε, ελέγξτε την προσεκτικά, ειδικά αν περιέχει ακατέργαστες τιμές και αναγνωριστικά.</string>
+    <string name="diag_export_device_support_help" formatted="false">Αν λείπει μια ένδειξη ή φαίνεται λανθασμένη, μπορείτε να βοηθήσετε στη βελτίωση της υποστήριξης συσκευών επισυνάπτοντας μια αναφορά διαγνωστικών σε ένα ζήτημα ή μια συζήτηση στο GitHub. Συμπεριλάβετε τις ακατέργαστες τιμές αν χρειάζεται και ελέγξτε την προεπισκόπηση πριν την κοινοποίηση.</string>
     <string name="diag_charging_source_disconnected">Αποσυνδεδεμένη</string>
 
     <string name="diagnostics" formatted="false">Διαγνωστικά</string>
@@ -760,8 +932,8 @@
     <string name="diag_missing_estimated_health">Αυτή η εκτίμηση απαιτεί θετική χωρητικότητα πλήρους φόρτισης και σχεδιασμού από την ίδια μπαταρία. Η χωρητικότητα πλήρους φόρτισης δεν πρέπει να υπερβαίνει τη χωρητικότητα σχεδιασμού.</string>
     <string name="diag_missing_charge_time">Αυτή είναι η εκτίμηση φόρτισης που αναφέρει η συσκευή. Η «Τρέχουσα κατάσταση» χρησιμοποιεί τη ρυθμισμένη μέθοδο πρόβλεψης του Battery Monitor και μπορεί να δείχνει εκτίμηση ακόμη και χωρίς εκτίμηση της συσκευής.</string>
     <string name="diagnostics_predictor_help" formatted="false">Ελέγξτε τους αποθηκευμένους μακροπρόθεσμους μέσους όρους και τα πρόσφατα δεδομένα εισόδου της πρόβλεψης. Οι πρόσφατοι ρυθμοί χρησιμοποιούν τις μεταβολές ποσοστού μπαταρίας και δείχνουν τον χρόνο ανά ποσοστιαία μονάδα, την επιλεγμένη μέθοδο, την ενεργή πηγή φόρτισης, τα παρατηρημένα σημεία και τις διάρκειες και αν περιλαμβάνεται το ημιτελές διάστημα. Τα παράθυρα πέντε λεπτών και πέντε μονάδων χρησιμοποιούν τον ενεργό μακροπρόθεσμο ρυθμό για τα μη παρατηρημένα τμήματα· οι στάθμες που παραλείφθηκαν υπολογίζονται με παρεμβολή. Η πρόσφατη κατάσταση διατηρείται στη μνήμη και επαναφέρεται όταν επανεκκινεί η παρακολούθηση, αλλάζει μεταξύ φόρτισης και εκφόρτισης ή αλλάζει η πηγή φόρτισης. Οι αποθηκευμένοι μαθημένοι μέσοι όροι παραμένουν μετά την επανεκκίνηση. Αυτά τα δεδομένα είναι ανεξάρτητα από τις καταγραφές ιστορικού· η εκκαθάριση καταγραφών δεν επαναφέρει τις εκτιμήσεις.</string>
-    <string name="diag_check_failed" formatted="false">Η τελευταία προσπάθεια ανάγνωσης απέτυχε.</string>
-    <string name="diag_reading_retained" formatted="false">Εμφανίζεται η προηγούμενη μέτρηση.</string>
+    <string name="diag_check_failed" formatted="false">Η τελευταία προσπάθεια ανάγνωσης απέτυχε</string>
+    <string name="diag_reading_retained" formatted="false">Εμφανίζεται η προηγούμενη μέτρηση</string>
     <string name="diag_value_copied" formatted="false">Η τιμή αντιγράφηκε</string>
     <string name="diag_predictor_read_failed" formatted="false">Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων δεδομένων πρόβλεψης.</string>
     <string name="diag_predictor_recent_title" formatted="false">Δεδομένα πρόβλεψης — πρόσφατοι υπολογισμοί</string>

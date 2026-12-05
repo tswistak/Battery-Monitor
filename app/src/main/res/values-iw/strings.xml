@@ -632,6 +632,7 @@
     <string name="diag_section_capacity" formatted="false">קיבולת</string>
     <string name="diag_help_capacity" formatted="false">מציגה קיבולת טעינה מלאה, קיבולת תכנון ובריאות משוערת. הבריאות המשוערת מחושבת כקיבולת טעינה מלאה חלקי קיבולת התכנון, ולכן הדיוק שלה תלוי בדיוק הערכים שהמכשיר מדווח.</string>
     <string name="diag_field_cycle_count" formatted="false">מספר מחזורים</string>
+    <string name="diag_field_equivalent_discharge_cycles">מחזורי פריקה שקולים</string>
     <string name="diag_field_reported_capacity" formatted="false">קיבולת מדווחת</string>
     <string name="diag_field_state_of_health" formatted="false">מצב בריאות</string>
     <string name="diag_field_full_charge_capacity" formatted="false">קיבולת טעינה מלאה</string>
@@ -657,6 +658,176 @@
     <string name="diag_charging_too_hot">חמה מדי לטעינה</string>
     <string name="diag_section_service" formatted="false">שירות הסוללה של Android</string>
     <string name="diag_help_service" formatted="false">מציג שמות וערכים מקוריים משידורי הסוללה של Android, וכשהגישה אפשרית, מ־dumpsys battery. הם עשויים לכלול מקור טעינה, מצב סוללה, טמפרטורה, מתח ומצבים אחרים של שירות הסוללה.</string>
+    <string name="diag_section_oem_battery">נתוני הסוללה של המכשיר</string>
+    <string name="diag_section_oem_charging">נתוני הטעינה של המכשיר</string>
+    <string name="diag_section_oem_raw">נתונים גולמיים ייחודיים למכשיר</string>
+    <string name="diag_oem_field_accumulated_charge">מטען חשמלי מצטבר</string>
+    <string name="diag_oem_field_act_impedance">עכבת ייחוס להפעלה</string>
+    <string name="diag_oem_field_active_usb_port">יציאת USB פעילה</string>
+    <string name="diag_oem_field_adapter_class">סיווג המתאם</string>
+    <string name="diag_oem_field_asus_adapter_detected">זוהה מתאם ASUS</string>
+    <string name="diag_oem_field_authenticate">אימות הסוללה</string>
+    <string name="diag_oem_field_average_battery_voltage">מתח סוללה ממוצע</string>
+    <string name="diag_oem_field_backup_cycle_count">מספר המחזורים בגיבוי</string>
+    <string name="diag_oem_field_backup_full_charge">קיבולת טעינה מלאה בגיבוי</string>
+    <string name="diag_oem_field_batt_wpc_temp">טמפרטורת טעינה אלחוטית</string>
+    <string name="diag_oem_field_battery_aging_mode">מצב התיישנות הסוללה</string>
+    <string name="diag_oem_field_battery_brand">מותג הסוללה</string>
+    <string name="diag_oem_field_battery_charge_current_limit">מגבלת זרם טעינת הסוללה</string>
+    <string name="diag_oem_field_battery_chem_id">מזהה ההרכב הכימי של הסוללה</string>
+    <string name="diag_oem_field_battery_esr">התנגדות טורית שקולה של הסוללה</string>
+    <string name="diag_oem_field_battery_first_usage_date">תאריך השימוש הראשון בסוללה</string>
+    <string name="diag_oem_field_battery_id_voltage">מתח זיהוי הסוללה</string>
+    <string name="diag_oem_field_battery_manu_date">תאריך ייצור הסוללה</string>
+    <string name="diag_oem_field_battery_notify_code">קוד התראת הסוללה</string>
+    <string name="diag_oem_field_battery_type">סוג הסוללה</string>
+    <string name="diag_oem_field_battery_ui_cc">מספר המחזורים המוצג</string>
+    <string name="diag_oem_field_battery_ui_soh">מצב בריאות הסוללה המוצג</string>
+    <string name="diag_oem_field_battery_used_flag">דגל שימוש בסוללה</string>
+    <string name="diag_oem_field_bcc_gauge_current">זרם מד מטען הסוללה BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">מתח מעגל פתוח באתחול</string>
+    <string name="diag_oem_field_bypass_stop_charging">השהיית הטעינה במצב עקיפה</string>
+    <string name="diag_oem_field_cable_e_marker">שבב זיהוי הכבל e-marker</string>
+    <string name="diag_oem_field_capacity_retention">שימור קיבולת</string>
+    <string name="diag_oem_field_cc_report">מספר המחזורים המדווח</string>
+    <string name="diag_oem_field_cell_count">מספר תאי הסוללה</string>
+    <string name="diag_oem_field_cell_voltage">מתח התא</string>
+    <string name="diag_oem_field_charge_deadline">זמן עד המועד להשלמת טעינה מותאמת</string>
+    <string name="diag_oem_field_charge_done">הטעינה הושלמה</string>
+    <string name="diag_oem_field_charge_learning_state">כמות המטען שנמדדה במהלך למידת הקיבולת</string>
+    <string name="diag_oem_field_charge_limit">מגבלת טעינת הסוללה</string>
+    <string name="diag_oem_field_charge_limit_enabled">מגבלת הטעינה מופעלת</string>
+    <string name="diag_oem_field_charge_stage">שלב הטעינה המותאמת</string>
+    <string name="diag_oem_field_charge_technology">טכנולוגיית הטעינה</string>
+    <string name="diag_oem_field_charger_adc_battery_current">זרם הסוללה לפי ADC של המטען</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">מתח הכניסה לפי ADC של המטען</string>
+    <string name="diag_oem_field_charger_class">סיווג המטען</string>
+    <string name="diag_oem_field_charger_full_state">מצב טעינה מלאה לפי דיווח המטען</string>
+    <string name="diag_oem_field_charger_incompatible">מטען לא תואם</string>
+    <string name="diag_oem_field_charger_power_bucket_count">אירועים לפי דרגת ההספק של המטען</string>
+    <string name="diag_oem_field_charging_bypass">עקיפת טעינת הסוללה</string>
+    <string name="diag_oem_field_charging_exposure">משך השהייה במצב טעינה</string>
+    <string name="diag_oem_field_charging_lcd_state">מצב הטעינה המוצג</string>
+    <string name="diag_oem_field_charging_speed">סיווג מהירות הטעינה</string>
+    <string name="diag_oem_field_charging_stage">שלב הטעינה</string>
+    <string name="diag_oem_field_charging_suspended">הטעינה מושהית</string>
+    <string name="diag_oem_field_chg_temp">טמפרטורת המטען</string>
+    <string name="diag_oem_field_chip_ok">מצב שבב מד מטען הסוללה</string>
+    <string name="diag_oem_field_deep_discharge_count">מספר פריקות עמוקות</string>
+    <string name="diag_oem_field_device_charge_power_limit">מגבלת הספק טעינת המכשיר</string>
+    <string name="diag_oem_field_discharging_exposure">משך השהייה במצב פריקה</string>
+    <string name="diag_oem_field_eis_charging_state">מצב טעינת EIS</string>
+    <string name="diag_oem_field_esr_actual">התנגדות טורית שקולה בפועל</string>
+    <string name="diag_oem_field_esr_count">מונה ESR</string>
+    <string name="diag_oem_field_esr_nominal">התנגדות טורית שקולה נומינלית</string>
+    <string name="diag_oem_field_fast_charge_current_limit">מגבלת זרם טעינה מהירה</string>
+    <string name="diag_oem_field_fast_chg_type">סוג טעינה מהירה</string>
+    <string name="diag_oem_field_fcp_status">מצב FCP</string>
+    <string name="diag_oem_field_ffc_enable">מצב טעינה מלאה מהירה מופעל</string>
+    <string name="diag_oem_field_filtered_soc">מצב טעינה מסונן</string>
+    <string name="diag_oem_field_float_voltage_limit">מגבלת מתח טעינת ציפה</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">מונה קולון של מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_current">זרם מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_delta_charge">תיקון מטען במד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_full_charge">קיבולת טעינה מלאה לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">מגבלת טעינה מלאה לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">מתח משוער של מארז הסוללה</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax של מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax של מד מטען הסוללה עם ערך נומינלי חלופי</string>
+    <string name="diag_oem_field_gauge_raw_soc">מצב טעינה גולמי ממד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_remaining_charge">מטען נותר לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">קיבולת התכן המדווחת של מארז הסוללה</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">קיבולת הטעינה המלאה המדווחת של מארז הסוללה</string>
+    <string name="diag_oem_field_gauge_soc">מצב טעינה לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_soh">מצב בריאות לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_temperature">טמפרטורת מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_type">סוג מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">מצב טעינה לא מסונן ממד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_unusable_charge">מטען לא זמין לשימוש לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_gauge_voltage">מתח מד מטען הסוללה</string>
+    <string name="diag_oem_field_health_get_cal_state">מצב הכיול מחדש של הסוללה</string>
+    <string name="diag_oem_field_health_indi_cap">סף קיבולת עבור מחוון הבריאות</string>
+    <string name="diag_oem_field_health_safety_margin">מרווח זמן לטעינה מותאמת</string>
+    <string name="diag_oem_field_historic_soh_date">תאריך רישום מצב הבריאות הקודם</string>
+    <string name="diag_oem_field_hv_charger_status">סיווג המטען המהיר</string>
+    <string name="diag_oem_field_hv_wc_charger_status">סיווג המטען האלחוטי</string>
+    <string name="diag_oem_field_i2c_error_count">מספר שגיאות I²C</string>
+    <string name="diag_oem_field_isc_alert_level">רמת התראת קצר פנימי</string>
+    <string name="diag_oem_field_jeita_chg_index">אינדקס פרופיל הטעינה JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">מצב סוללת LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">מגבלת מתח הסוללה</string>
+    <string name="diag_oem_field_log_reserve_soc">מצב טעינת הרזרבה</string>
+    <string name="diag_oem_field_log_ui_soc">מצב הטעינה המוצג</string>
+    <string name="diag_oem_field_log_ui_ttf">הזמן המוצג עד לטעינה מלאה</string>
+    <string name="diag_oem_field_lrc_enable">הגנת חיי הסוללה של Sony מופעלת</string>
+    <string name="diag_oem_field_lrc_socmax">הסף העליון להגנת חיי הסוללה של Sony</string>
+    <string name="diag_oem_field_lrc_socmin">הסף התחתון להגנת חיי הסוללה של Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">המתח המזערי של מד מטען הסוללה</string>
+    <string name="diag_oem_field_modeled_battery_resistance">התנגדות הסוללה לפי המודל</string>
+    <string name="diag_oem_field_moisture_detection_status">מצב זיהוי לחות ביציאת USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">מונה קולון</string>
+    <string name="diag_oem_field_parallel_cells_available">תאים מקבילים זמינים</string>
+    <string name="diag_oem_field_parallel_cells_total">סך התאים המקבילים</string>
+    <string name="diag_oem_field_pd_type">סוג USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">מתח כניסת PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">חלון המיצוע של מדדי ההספק</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">מרווח דגימה של מדדי ההספק</string>
+    <string name="diag_oem_field_power_role">תפקיד אספקת החשמל של USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">מצב טעינת USB PPS</string>
+    <string name="diag_oem_field_protocol_type">פרוטוקול טעינה</string>
+    <string name="diag_oem_field_ptim_current">זרם PTIM</string>
+    <string name="diag_oem_field_pump_express">טעינת Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">סוג טעינה מהירה</string>
+    <string name="diag_oem_field_real_type">סוג המטען שזוהה</string>
+    <string name="diag_oem_field_resistance">התנגדות הסוללה</string>
+    <string name="diag_oem_field_resistance_avg">התנגדות סוללה ממוצעת</string>
+    <string name="diag_oem_field_resistance_id">התנגדות זיהוי הסוללה</string>
+    <string name="diag_oem_field_reverse_chg_type">סוג טעינה הפוכה</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">מצב טעינה אלחוטית הפוכה</string>
+    <string name="diag_oem_field_samsung_battery_cycle">מספר מחזורי הסוללה</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">מספר אירועי טעינה קווית</string>
+    <string name="diag_oem_field_samsung_fg_cycle">מספר המחזורים לפי מד מטען הסוללה</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">הערכת התיישנות לפי מד מטען הסוללה (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">הערכת התיישנות שמורה (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">מצב הבריאות השמור (BSOH)</string>
+    <string name="diag_oem_field_scp_status">מצב SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">הספירה בקטגוריית המחזורים שנבחרה</string>
+    <string name="diag_oem_field_session_adapter_type">סוג המתאם בסבב הטעינה</string>
+    <string name="diag_oem_field_slave_chg_temp">טמפרטורת המטען המשני</string>
+    <string name="diag_oem_field_slow_chg_en">טעינה איטית מופעלת</string>
+    <string name="diag_oem_field_smart_charging_activation">טעינה חכמה מופעלת</string>
+    <string name="diag_oem_field_smart_charging_interruption">הפסקה של טעינה חכמה</string>
+    <string name="diag_oem_field_smart_charging_status">מצב טעינה חכמה</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">מצב טעינה מוחלק</string>
+    <string name="diag_oem_field_soa_alert_level">רמת התראת תחום פעולה בטוח</string>
+    <string name="diag_oem_field_soh_report">מצב הבריאות המדווח</string>
+    <string name="diag_oem_field_thermal_throttle">הגבלת ביצועים עקב חום</string>
+    <string name="diag_oem_field_ti_battery_present">הסוללה מחוברת למשאבת המטען</string>
+    <string name="diag_oem_field_ti_reg_status">מצב הוויסות של משאבת המטען</string>
+    <string name="diag_oem_field_ti_vbus_present">מתח אפיק קיים במשאבת המטען</string>
+    <string name="diag_oem_field_time_to_empty">זמן עד לפריקה מלאה</string>
+    <string name="diag_oem_field_time_to_empty_avg">זמן ממוצע עד לפריקה מלאה</string>
+    <string name="diag_oem_field_time_to_full_avg">זמן ממוצע עד לטעינה מלאה</string>
+    <string name="diag_oem_field_typec_burn">הגנה מפני התחממות יתר של USB-C</string>
+    <string name="diag_oem_field_typec_cc_orientation">כיוון החיבור של מחבר USB-C</string>
+    <string name="diag_oem_field_typec_mode">מצב USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">קיבולת טעינה מלאה לפי המד לפני התאמת קנה המידה</string>
+    <string name="diag_oem_field_usb_input_current_limit">מגבלת זרם כניסת USB</string>
+    <string name="diag_oem_field_usb_input_suspended">כניסת USB מושהית</string>
+    <string name="diag_oem_field_usb_protocol">פרוטוקול טעינת USB</string>
+    <string name="diag_oem_field_usb_real_type">סוג טעינת USB שזוהה</string>
+    <string name="diag_oem_field_usb_status">מצב USB</string>
+    <string name="diag_oem_field_usb_temp">טמפרטורת מחבר USB</string>
+    <string name="diag_oem_field_voocchg_ing">מצב טעינת VOOC</string>
+    <string name="diag_oem_field_warm_term">הפסקת טעינה עקב התחממות הסוללה</string>
+    <string name="diag_oem_field_wc_status">מצב טעינה אלחוטית</string>
+    <string name="diag_oem_field_wired_online">הכניסה הקווית מחוברת</string>
+    <string name="diag_oem_field_wireless_charging_type">סוג טעינה אלחוטית</string>
+    <string name="diag_oem_field_wireless_input_current_limit">מגבלת זרם כניסה אלחוטית</string>
+    <string name="diag_oem_field_wireless_pad_class_count">אירועים לפי סוג משטח הטעינה האלחוטי</string>
+    <string name="diag_oem_field_wireless_status_keep">מצב שימור טעינה אלחוטית</string>
+    <string name="diag_oem_field_wls_otg_status">מצב OTG אלחוטי</string>
+    <string name="diag_source_timestamp">זמן המקור: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">קובצי power_supply של הליבה</string>
     <string name="diag_help_sysfs" formatted="false">מציג את השמות והערכים המקוריים שנקראו מ־/sys/class/power_supply, כולל ערכים מרובי שורות.</string>
     <string name="diag_fuel_gauge">מד מטען הסוללה</string>
@@ -699,6 +870,7 @@
     <string name="diag_help_raw_general" formatted="false">הצגת המפתחות והערכים המקוריים מהמקורות הזמינים, כולל קריאות שאפשר לקבל עם הרשאות Android רגילות. חפשו לפי מפתח והקישו על שורה כדי לצפות בערך המלא ולהעתיק אותו. לקבלת קריאות חדשות הקישו על ״רענון״.</string>
     <string name="diag_help_raw_predictor" formatted="false">מציג מפתחות וערכים מקוריים של נתוני חיזוי שמורים, כאשר הם זמינים.</string>
     <string name="diag_export_report_help" formatted="false">צרו דוח של קריאות האבחון ונתוני החיזוי הזמינים. עיינו בתצוגה המקדימה, ואז העתיקו את הדוח ללוח או שמרו אותו כקובץ טקסט. לפני השיתוף, בדקו את הדוח בקפידה, במיוחד אם הוא כולל ערכים גולמיים ומזהים.</string>
+    <string name="diag_export_device_support_help" formatted="false">אם קריאה חסרה או נראית שגויה, אפשר לעזור בשיפור התמיכה במכשירים על ידי צירוף דוח אבחון לדיווח או לדיון ב-GitHub. אפשר לכלול ערכים גולמיים לפי הצורך. מומלץ לבדוק את התצוגה המקדימה לפני השיתוף.</string>
     <string name="diag_charging_source_disconnected">לא-מחובר</string>
 
     <string name="diagnostics" formatted="false">אבחון</string>
@@ -764,8 +936,8 @@
     <string name="diag_missing_estimated_health">הערכה זו דורשת קיבולת טעינה מלאה וקיבולת תכנון חיוביות מאותה סוללה. קיבולת הטעינה המלאה אינה יכולה לעלות על קיבולת התכנון.</string>
     <string name="diag_missing_charge_time">זו הערכת הטעינה שמדווחת על ידי המכשיר. ״מצב נוכחי״ משתמש בשיטת החיזוי שהוגדרה ב־Battery Monitor ויכול להציג הערכה גם ללא הערכה מהמכשיר.</string>
     <string name="diagnostics_predictor_help" formatted="false">עיינו בממוצעים השמורים לטווח ארוך ובקלטים האחרונים לחיזוי. הקצבים האחרונים משתמשים בשינויים באחוז הסוללה ומציגים את הזמן לנקודת אחוז אחת, השיטה שנבחרה, מקור הטעינה הפעיל, הנקודות והמשכים שנצפו והאם המרווח שטרם הושלם נכלל. חלונות חמש הדקות וחמש נקודות האחוז משתמשים בקצב הפעיל לטווח ארוך עבור חלקים שלא נצפו; רמות שדולגו מחושבות באמצעות אינטרפולציה. המצב האחרון נשמר בזיכרון ומתאפס כשהניטור מופעל מחדש, במעבר בין טעינה לפריקה או בשינוי מקור הטעינה. ממוצעים שמורים שנלמדו נשארים לאחר אתחול. נתונים אלו עצמאיים מיומני ההיסטוריה; ניקוי היומנים אינו מאפס את ההערכות.</string>
-    <string name="diag_check_failed" formatted="false">ניסיון הקריאה האחרון נכשל.</string>
-    <string name="diag_reading_retained" formatted="false">מוצגת הקריאה הקודמת.</string>
+    <string name="diag_check_failed" formatted="false">ניסיון הקריאה האחרון נכשל</string>
+    <string name="diag_reading_retained" formatted="false">מוצגת הקריאה הקודמת</string>
     <string name="diag_value_copied" formatted="false">הערך הועתק</string>
     <string name="diag_predictor_read_failed" formatted="false">לא ניתן לקרוא את נתוני החיזוי השמורים.</string>
     <string name="diag_predictor_recent_title" formatted="false">נתוני חיזוי — חישובים אחרונים</string>

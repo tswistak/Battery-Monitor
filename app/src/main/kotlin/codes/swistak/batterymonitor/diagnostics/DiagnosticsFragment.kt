@@ -58,6 +58,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.currentStateAsState
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.PersistentFragment
 import codes.swistak.batterymonitor.common.NotificationSettingsNavigator
@@ -79,16 +81,21 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.components.NumericValueDialog
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticReportDialog
+import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsViewModel
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorAction
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorOperationScreen
 import codes.swistak.batterymonitor.ui.help.ADB_PERMISSIONS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.help.CHARGING_TOOLS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration.Companion.milliseconds
 
 class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
@@ -110,6 +117,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         private const val SERVICE_RESPONSE_TIMEOUT_MS = 10_000L
         private const val SERVICE_RESTART_DELAY_MS = 500L
         private const val LOW_STORAGE_THRESHOLD_BYTES = 10L * 1024L * 1024L
+        private const val REPORT_OEM_TIMEOUT_MS = 45_000L
 
         private const val KEY_NOTIFICATIONS = "diagnostics_notifications"
         private const val KEY_LIVE_UPDATES = "diagnostics_live_updates"
@@ -449,22 +457,109 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 fieldLabel = stringResource(R.string.settings_numeric_value)
             )
 
-            DiagnosticsDialog.MONITOR_REPORT, DiagnosticsDialog.CHARGING_REPORT -> {
+            DiagnosticsDialog.MONITOR_REPORT -> MonitorReport(state)
+
+            DiagnosticsDialog.CHARGING_REPORT -> {
                 val appContext = requireContext().applicationContext
-                val root = rootAvailable
-                val shizuku = shizukuReportStatus()
-                val charging = dialog == DiagnosticsDialog.CHARGING_REPORT
                 DiagnosticReportDialog(
                     create = { include ->
-                        if (charging) ChargingDiagnosticReport.create(
+                        ChargingDiagnosticReport.create(
                             appContext, ChargingDiagnosticStore.read(appContext), include
-                        ) else DiagnosticsReport.create(appContext, root, shizuku, include)
+                        )
                     },
-                    optionLabel = if (charging) R.string.diag_include_apps else R.string.diag_include_debug,
-                    titleResource = if (charging) R.string.charging_diagnostics_report else R.string.diagnostics_export,
+                    optionLabel = R.string.diag_include_apps,
+                    titleResource = R.string.charging_diagnostics_report,
                     onDismiss = state::dismiss
                 )
             }
+        }
+    }
+
+    @Composable
+    private fun MonitorReport(state: DiagnosticsDialogState) {
+        val revision = state.monitorReportRevision
+        LaunchedEffect(state, revision) {
+            if (state.monitorReport != null) return@LaunchedEffect
+            val appContext = requireContext().applicationContext
+            val current =
+                ViewModelProvider(requireActivity())[DiagnosticsViewModel::class.java].state.value
+            val appResult = current.appRaw?.let { Result.success(it) } ?: withTimeoutOrNull(
+                REPORT_OEM_TIMEOUT_MS.milliseconds
+            ) {
+                runInterruptible(Dispatchers.IO) {
+                    runCatching {
+                        AdvancedBatteryStatsCollector.collectAppRaw(appContext) {
+                            Thread.currentThread().isInterrupted
+                        }
+                    }
+                }
+            }
+            val access = PrivilegedAccessSettings.read(settingsPreferences)
+            val shizuku = shizukuReportStatus()
+            val root = rootAvailable
+            val advanced = current.advanced?.takeIf {
+                when (it.accessMethod) {
+                    AdvancedBatterySnapshot.ACCESS_ROOT -> access.root && root != false
+                    AdvancedBatterySnapshot.ACCESS_SHIZUKU -> access.shizuku && shizuku == DiagnosticsReport.ShizukuStatus.PERMISSION_GRANTED
+
+                    else -> false
+                }
+            }
+            val adb = current.adb?.takeIf {
+                access.adb && current.adbGrants.isNotEmpty() && current.adbGrants == AdbBatteryPermission.granted(
+                    appContext
+                )
+            }
+            val limitations = buildList {
+                when {
+                    appResult == null -> add("Ordinary-app OEM capture timed out.")
+                    appResult.isFailure -> add("Ordinary-app OEM capture failed.")
+                    current.appRaw != null && current.rawStatus != 0 -> add("Ordinary-app readings are from an earlier refresh after a collection failure.")
+                }
+                when {
+                    advanced != null && current.stale -> add("Privileged readings are from an earlier refresh.")
+                    advanced == null && adb == null -> add("No captured privileged readings were available.")
+                }
+            }
+            val report = runInterruptible(Dispatchers.IO) {
+                runCatching {
+                    DiagnosticsReport.capture(
+                        appContext,
+                        root,
+                        shizuku,
+                        listOfNotNull(current.basic, appResult?.getOrNull(), adb, advanced),
+                        limitations
+                    )
+                }
+            }
+            if (state.monitorReportRevision == revision && state.dialog == DiagnosticsDialog.MONITOR_REPORT) {
+                state.monitorReport = report
+            }
+        }
+        val result = state.monitorReport
+        val captured = result?.getOrNull()
+        if (captured == null) {
+            val message =
+                if (result == null) R.string.diagnostics_checking else R.string.diagnostics_export_failed
+            AlertDialog(
+                onDismissRequest = state::dismiss,
+                title = { Text(stringResource(R.string.diagnostics_export)) },
+                text = { Text(stringResource(message)) },
+                confirmButton = {
+                    TextButton(onClick = state::dismiss) { Text(stringResource(R.string.cancel)) }
+                })
+        } else {
+            DiagnosticReportDialog(
+                primaryOptionLabel = R.string.diag_include_debug,
+                secondaryOptionLabel = R.string.diag_include_raw,
+                titleResource = R.string.diagnostics_export,
+                create = { includeDebug, includeRaw ->
+                    DiagnosticsReport.create(
+                        captured, includeDebug, includeRaw
+                    )
+                },
+                onDismiss = state::dismiss
+            )
         }
     }
 

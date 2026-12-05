@@ -24,6 +24,9 @@ internal class DiagnosticsDialogState {
     var selectedCondition by mutableStateOf<Int?>(null)
     var capturing by mutableStateOf(false)
         private set
+    var monitorReport by mutableStateOf<Result<DiagnosticsReport.Captured>?>(null)
+    var monitorReportRevision = 0
+        private set
 
     fun restore(dialogName: String?, selection: Int?) {
         dialog = DiagnosticsDialog.entries.firstOrNull { it.name == dialogName }
@@ -37,6 +40,10 @@ internal class DiagnosticsDialogState {
     }
 
     fun dismiss() {
+        if (dialog == DiagnosticsDialog.MONITOR_REPORT) {
+            monitorReportRevision++
+            monitorReport = null
+        }
         dialog = null
     }
 

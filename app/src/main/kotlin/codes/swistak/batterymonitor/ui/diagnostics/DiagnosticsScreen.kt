@@ -90,6 +90,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.common.showToast
 import codes.swistak.batterymonitor.devicebackup.PredictorBackupReader
+import codes.swistak.batterymonitor.diagnostics.appendOemDiagnostics
+import codes.swistak.batterymonitor.diagnostics.diagnosticReportHeader
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -105,7 +107,43 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
+import java.time.Instant
 import java.util.Date
+
+
+private fun DiagnosticOemDetails.toBundle() = Bundle().apply {
+    putString("provider", provider)
+    putString("schema", schema)
+    putString("status", status)
+    putString("sensitivity", sensitivity)
+    putString("kind", kind)
+    putString("scope", scope)
+    putString("channel", channel)
+    putString("note", note)
+    uid?.let { putInt("uid", it) }
+    sourceTimestampMillis?.let { putLong("sourceTimestampMillis", it) }
+    putString("sourceClock", sourceClock)
+    durationMillis?.let { putLong("durationMillis", it) }
+    counterEpochMillis?.let { putLong("counterEpochMillis", it) }
+    putString("normalizedValue", normalizedValue)
+}
+
+private fun Bundle.toOemDetails() = DiagnosticOemDetails(
+    provider = getString("provider").orEmpty(),
+    schema = getString("schema").orEmpty(),
+    status = getString("status").orEmpty(),
+    sensitivity = getString("sensitivity").orEmpty(),
+    kind = getString("kind"),
+    scope = getString("scope"),
+    channel = getString("channel"),
+    note = getString("note"),
+    uid = getInt("uid").takeIf { containsKey("uid") },
+    sourceTimestampMillis = getLong("sourceTimestampMillis").takeIf { containsKey("sourceTimestampMillis") },
+    sourceClock = getString("sourceClock"),
+    durationMillis = getLong("durationMillis").takeIf { containsKey("durationMillis") },
+    counterEpochMillis = getLong("counterEpochMillis").takeIf { containsKey("counterEpochMillis") },
+    normalizedValue = getString("normalizedValue")
+)
 
 internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
     row?.let {
@@ -125,6 +163,8 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
             putBoolean("retained", it.retained)
             putString("accessMethod", it.accessMethod)
             putInt("valueLabel", it.valueLabel)
+            putString("titleOverride", it.titleOverride)
+            it.oem?.let { details -> putBundle("oem", details.toBundle()) }
         }
     }
 }, restore = { saved ->
@@ -145,7 +185,9 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
             .takeIf { saved.containsKey("checkedElapsedMillis") },
         checkFailed = saved.getBoolean("checkFailed"),
         checkUnsupported = saved.getBoolean("checkUnsupported"),
-        retained = saved.getBoolean("retained")
+        retained = saved.getBoolean("retained"),
+        titleOverride = saved.getString("titleOverride"),
+        oem = saved.getBundle("oem")?.toOemDetails()
     )
 })
 
@@ -372,12 +414,12 @@ internal fun DiagnosticsScreen(
                 (if (tab == 0) listOfNotNull(state.basic) else snapshots).filter { it.hasStats() }
             Text(
                 stringResource(
-                    R.string.current_detail_source, diagnosticSourceName(
-                        sources.joinToString(
-                            " · ", transform = ::diagnosticAccessName
-                        )
-                    ).ifEmpty { "Android" }) + " · " + (sources.maxOfOrNull { it.capturedAtMillis }
-                    ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"),
+                R.string.current_detail_source, diagnosticSourceName(
+                    sources.joinToString(
+                        " · ", transform = ::diagnosticAccessName
+                    )
+                ).ifEmpty { "Android" }) + " · " + (sources.maxOfOrNull { it.capturedAtMillis }
+                ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -525,7 +567,7 @@ internal fun DiagnosticsScreen(
                     color = MaterialTheme.colorScheme.error
                 )
             }
-            if (tab == 3 && state.rawStatus != 0) item {
+            if (tab != 0 && state.rawStatus != 0 && (tab == 3 || state.appRaw != null)) item {
                 Text(
                     stringResource(state.rawStatus), color = MaterialTheme.colorScheme.error
                 )
@@ -593,7 +635,7 @@ internal fun DiagnosticsScreen(
 
                                     !row.retained && row.checkUnsupported -> stringResource(R.string.diag_value_not_available)
 
-                                    else -> row.rawValue.orEmpty()
+                                    else -> row.rawValue ?: row.oem?.status.orEmpty()
                                 }, onClick = { selectRow(row) }, raw = true
                             )
                             if (!last) HorizontalDivider(
@@ -618,7 +660,7 @@ internal fun DiagnosticsScreen(
                         )
                         group.rows.forEachIndexed { rowIndex, row ->
                             DiagnosticValue(
-                                stringResource(row.label),
+                                diagnosticRowTitle(row, resources::getString),
                                 formattedDiagnosticValue(row, resources::getString, locale)
                                     ?: stringResource(R.string.diag_value_not_available),
                                 onClick = { selectRow(row) })
@@ -723,14 +765,15 @@ internal fun DiagnosticsScreen(
         }
     }
     if (dialogsAllowed && dialog == "reading") selectedRow?.let { row ->
-        val isRaw = row.label == 0
-        val title = if (row.label == 0) row.rawKey else stringResource(row.label)
+        val isRaw = row.isRaw
+        val title = diagnosticRowTitle(row, resources::getString)
         val reading =
             if (isRaw) row.rawValue else formattedDiagnosticValue(row, resources::getString, locale)
         val missing = reading == null
         val value = reading ?: stringResource(R.string.diag_value_not_available)
         val explanation = missingDiagnosticExplanation(row, reading)
-        val source = "${row.source} (${diagnosticSourceName(row.accessMethod)})"
+        val source = if (row.accessMethod.isBlank()) row.source
+        else "${row.source} (${diagnosticSourceName(row.accessMethod)})"
         AlertDialog(onDismissRequest = ::dismissReading, title = { Text(title) }, text = {
             SelectionContainer {
                 Column(
@@ -749,6 +792,40 @@ internal fun DiagnosticsScreen(
                             R.string.current_detail_source, source
                         )
                     )
+                    row.oem?.let { details ->
+                        Text(
+                            listOfNotNull(
+                                details.provider,
+                                details.schema,
+                                details.scope,
+                                details.kind,
+                                details.status,
+                                details.uid?.let { "UID $it" }).joinToString(" · ")
+                        )
+                        if (!isRaw && row.rawValue != null) {
+                            Text(stringResource(R.string.diag_raw_values))
+                            Text(row.rawValue, fontFamily = FontFamily.Monospace)
+                        }
+                        details.normalizedValue?.let { normalized ->
+                            val unit = row.unit.takeUnless { isRaw || it.isBlank() }
+                            Text(
+                                listOfNotNull(normalized, unit).joinToString(" "),
+                                fontFamily = FontFamily.Monospace
+                            )
+                        }
+                        details.sourceTimestampMillis?.let { time ->
+                            val clockTime = if (details.sourceClock == "wall") {
+                                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+                                    .format(Date(time))
+                            } else "$time ms (${details.sourceClock})"
+                            Text(stringResource(R.string.diag_source_timestamp, clockTime))
+                        }
+                        val counterTiming = listOfNotNull(
+                            details.durationMillis?.let { "duration_ms=$it" },
+                            details.counterEpochMillis?.let { "epoch_ms=$it" })
+                        if (counterTiming.isNotEmpty()) Text(counterTiming.joinToString(" · "))
+                        details.note?.let { Text(it) }
+                    }
                     if (row.retained && !missing) Text(stringResource(R.string.diag_reading_retained))
                     if (row.checkFailed) Text(stringResource(R.string.diag_check_failed))
                     if (!missing) Text(
@@ -782,38 +859,58 @@ internal fun DiagnosticsScreen(
             }) { Text(stringResource(R.string.cancel)) }
         })
     }
-    if (dialogsAllowed && dialog == "report") DiagnosticReportDialog({ includeRaw ->
-        // The dialog invokes this callback on IO, only when a report is requested.
-        val reportPredictor = preparePredictorDiagnostics(
-            storedPredictor,
-            recentPredictorState,
-            predictorTime,
-            locale,
-            resources::getString,
-            storedPredictorTime
-        )
-        val normalized =
-            mergedDiagnosticGroups(snapshots, display.multiplier, display.fahrenheit, locale)
-        val reportRaw =
-            if (includeRaw) mergedRawDiagnosticGroups(snapshots) + listOfNotNull(reportPredictor.raw)
-            else emptyList()
-        buildString {
-            appendLine(resources.getString(R.string.nav_diagnostics))
-            if (state.status != 0) appendLine(resources.getString(state.status))
-            if (state.stale) appendLine(resources.getString(R.string.diag_privileged_stale))
-            if (reportPredictor.combined != null && monitorAvailability != MonitoringAvailability.LIVE) appendLine(
-                resources.getString(R.string.current_stale)
-            )
-            append(
-                diagnosticReport(
-                    normalized + listOfNotNull(reportPredictor.combined) + reportRaw,
+    if (dialogsAllowed && dialog == "report") {
+        val createReport = remember {
+            val captureTime = System.currentTimeMillis()
+            val reportCache = DiagnosticsProjectionCache()
+            val render: (Boolean) -> String = { includeRaw ->
+                val reportPredictor = preparePredictorDiagnostics(
+                    storedPredictor,
+                    recentPredictorState,
+                    predictorTime,
+                    locale,
                     resources::getString,
-                    includeRaw,
-                    locale
+                    storedPredictorTime
                 )
-            )
+                val readings = reportCache.groups(snapshots, display, tab = 1) + reportCache.groups(
+                    snapshots, display, tab = 2
+                )
+                val reportRaw = if (includeRaw) {
+                    mergedRawDiagnosticGroups(snapshots, includeOem = false) + listOfNotNull(
+                        reportPredictor.raw
+                    )
+                } else emptyList()
+                buildString {
+                    append(
+                        diagnosticReportHeader(
+                            context, resources.getString(R.string.nav_diagnostics), captureTime
+                        )
+                    )
+                    snapshots.filter { it.capturedAtMillis > 0 }.forEach { snapshot ->
+                        val access = diagnosticSourceName(diagnosticAccessName(snapshot))
+                        appendLine("Collected ($access): ${Instant.ofEpochMilli(snapshot.capturedAtMillis)}")
+                    }
+                    if (state.status != 0) appendLine(resources.getString(state.status))
+                    if (state.rawStatus != 0) appendLine(resources.getString(state.rawStatus))
+                    if (state.stale) appendLine(resources.getString(R.string.diag_privileged_stale))
+                    if (reportPredictor.combined != null && monitorAvailability != MonitoringAvailability.LIVE) {
+                        appendLine(resources.getString(R.string.current_stale))
+                    }
+                    append(
+                        diagnosticReport(
+                            readings + listOfNotNull(reportPredictor.combined) + reportRaw,
+                            resources::getString,
+                            includeRaw,
+                            locale
+                        )
+                    )
+                    appendOemDiagnostics(snapshots, includeRaw, includeInterpreted = false)
+                }
+            }
+            render
         }
-    }, onDismiss = { dialog = null })
+        DiagnosticReportDialog(createReport, onDismiss = { dialog = null })
+    }
 }
 
 
@@ -999,22 +1096,41 @@ internal fun DiagnosticReportDialog(
     @StringRes titleResource: Int = R.string.diagnostics_export,
     onDismiss: () -> Unit
 ) {
+    DiagnosticReportDialog(
+        primaryOptionLabel = optionLabel,
+        titleResource = titleResource,
+        create = { include, _ -> create(include) },
+        onDismiss = onDismiss
+    )
+}
+
+@Composable
+internal fun DiagnosticReportDialog(
+    @StringRes primaryOptionLabel: Int,
+    @StringRes secondaryOptionLabel: Int? = null,
+    @StringRes titleResource: Int = R.string.diagnostics_export,
+    create: (Boolean, Boolean) -> String,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     var include by rememberSaveable { mutableStateOf(false) }
+    var includeSecondary by rememberSaveable { mutableStateOf(false) }
     val currentCreate by rememberUpdatedState(create)
     val requestedInclude = include
-    val previewState = remember(requestedInclude) { mutableStateOf<Result<String>?>(null) }
+    val requestedSecondary = includeSecondary
+    val previewState =
+        remember(requestedInclude, requestedSecondary) { mutableStateOf<Result<String>?>(null) }
     val currentPreviewState by rememberUpdatedState(previewState)
     LaunchedEffect(previewState) {
         previewState.value = withContext(Dispatchers.IO) {
-            runCatching { currentCreate(requestedInclude) }
+            runCatching { currentCreate(requestedInclude, requestedSecondary) }
         }
     }
     val report = previewState.value?.getOrNull()
     val reportFailed = previewState.value?.isFailure == true
     fun readyReport(): String? {
-        if (include != requestedInclude || currentPreviewState !== previewState) return null
+        if (include != requestedInclude || includeSecondary != requestedSecondary || currentPreviewState !== previewState) return null
         return previewState.value?.getOrNull()
     }
     // Keep large report text out of the Activity saved-state Bundle.
@@ -1050,11 +1166,19 @@ internal fun DiagnosticReportDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     SettingRow(
-                        stringResource(optionLabel),
-                        stringResource(R.string.diag_report_privacy),
-                        { include = !include },
-                        checked = include
+                        stringResource(primaryOptionLabel), stringResource(
+                            if (secondaryOptionLabel == null) R.string.diag_report_privacy
+                            else R.string.diagnostics_debug_logs_help
+                        ), { include = !include }, checked = include
                     )
+                    if (secondaryOptionLabel != null) {
+                        SettingRow(
+                            stringResource(secondaryOptionLabel),
+                            stringResource(R.string.diag_report_privacy),
+                            { includeSecondary = !includeSecondary },
+                            checked = includeSecondary
+                        )
+                    }
                     OutlinedCard(
                         Modifier
                             .fillMaxWidth()

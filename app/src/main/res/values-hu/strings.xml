@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Kapacitás</string>
     <string name="diag_help_capacity" formatted="false">A teljes töltési kapacitást, a névleges kapacitást és a becsült állapotot mutatja. A becsült állapot a teljes töltési kapacitás és a névleges kapacitás hányadosa, így pontossága a készülék által jelentett adatoktól függ.</string>
     <string name="diag_field_cycle_count" formatted="false">Ciklusszám</string>
+    <string name="diag_field_equivalent_discharge_cycles">Egyenértékű kisütési ciklusok</string>
     <string name="diag_field_reported_capacity" formatted="false">Jelentett kapacitás</string>
     <string name="diag_field_state_of_health" formatted="false">Egészségi állapot</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Teljes töltési kapacitás</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Túl meleg a töltéshez</string>
     <string name="diag_section_service" formatted="false">Android akkumulátorszolgáltatás</string>
     <string name="diag_help_service" formatted="false">Megjeleníti az Android akkumulátorüzeneteinek eredeti neveit és értékeit, valamint elérhetőség esetén a dumpsys battery adatait. Ezek között lehet a töltési forrás, akkumulátorállapot, hőmérséklet, feszültség és az akkumulátorszolgáltatás egyéb állapotadatai.</string>
+    <string name="diag_section_oem_battery">Az eszköz akkumulátoradatai</string>
+    <string name="diag_section_oem_charging">Az eszköz töltési adatai</string>
+    <string name="diag_section_oem_raw">Eszközspecifikus nyers adatok</string>
+    <string name="diag_oem_field_accumulated_charge">Felhalmozott töltés</string>
+    <string name="diag_oem_field_act_impedance">Aktiválási referenciaimpedancia</string>
+    <string name="diag_oem_field_active_usb_port">Aktív USB-port</string>
+    <string name="diag_oem_field_adapter_class">Adapterosztály</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS-adapter észlelve</string>
+    <string name="diag_oem_field_authenticate">Akkumulátor-hitelesítés</string>
+    <string name="diag_oem_field_average_battery_voltage">Átlagos akkumulátorfeszültség</string>
+    <string name="diag_oem_field_backup_cycle_count">Biztonsági mentésben tárolt ciklusszám</string>
+    <string name="diag_oem_field_backup_full_charge">Biztonsági mentésben tárolt teljes töltési kapacitás</string>
+    <string name="diag_oem_field_batt_wpc_temp">Vezeték nélküli töltés hőmérséklete</string>
+    <string name="diag_oem_field_battery_aging_mode">Akkumulátoröregedési mód</string>
+    <string name="diag_oem_field_battery_brand">Akkumulátormárka</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Akkumulátor töltőáramkorlátja</string>
+    <string name="diag_oem_field_battery_chem_id">Akkumulátor kémiai összetételének azonosítója</string>
+    <string name="diag_oem_field_battery_esr">Akkumulátor egyenértékű soros ellenállása</string>
+    <string name="diag_oem_field_battery_first_usage_date">Akkumulátor első használatának dátuma</string>
+    <string name="diag_oem_field_battery_id_voltage">Akkumulátor-azonosító feszültség</string>
+    <string name="diag_oem_field_battery_manu_date">Akkumulátor gyártási dátuma</string>
+    <string name="diag_oem_field_battery_notify_code">Akkumulátor értesítési kódja</string>
+    <string name="diag_oem_field_battery_type">Akkumulátor típusa</string>
+    <string name="diag_oem_field_battery_ui_cc">Kijelzett ciklusszám</string>
+    <string name="diag_oem_field_battery_ui_soh">Kijelzett egészségi állapot</string>
+    <string name="diag_oem_field_battery_used_flag">Akkumulátorhasználati jelző</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC töltöttségmérő árama</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Üresjárati feszültség indításkor</string>
+    <string name="diag_oem_field_bypass_stop_charging">Töltés szüneteltetése megkerülő módban</string>
+    <string name="diag_oem_field_cable_e_marker">Kábel elektronikus jelölője</string>
+    <string name="diag_oem_field_capacity_retention">Kapacitásmegőrzés</string>
+    <string name="diag_oem_field_cc_report">Jelentett ciklusszám</string>
+    <string name="diag_oem_field_cell_count">Cellaszám</string>
+    <string name="diag_oem_field_cell_voltage">Cellafeszültség</string>
+    <string name="diag_oem_field_charge_deadline">Hátralévő idő az adaptív töltés határidejéig</string>
+    <string name="diag_oem_field_charge_done">Töltés befejezve</string>
+    <string name="diag_oem_field_charge_learning_state">Kapacitástanulás közben mért töltésmennyiség</string>
+    <string name="diag_oem_field_charge_limit">Akkumulátor töltési korlátja</string>
+    <string name="diag_oem_field_charge_limit_enabled">Töltési korlát bekapcsolva</string>
+    <string name="diag_oem_field_charge_stage">Adaptív töltés szakasza</string>
+    <string name="diag_oem_field_charge_technology">Töltési technológia</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Akkumulátoráram a töltő ADC-je szerint</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Bemeneti feszültség a töltő ADC-je szerint</string>
+    <string name="diag_oem_field_charger_class">Töltőosztály</string>
+    <string name="diag_oem_field_charger_full_state">Teljes töltöttség a töltő szerint</string>
+    <string name="diag_oem_field_charger_incompatible">Nem kompatibilis töltő</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Események a töltő teljesítményosztálya szerint</string>
+    <string name="diag_oem_field_charging_bypass">Töltésmegkerülés</string>
+    <string name="diag_oem_field_charging_exposure">Töltés időtartama</string>
+    <string name="diag_oem_field_charging_lcd_state">Kijelzőn jelzett töltési állapot</string>
+    <string name="diag_oem_field_charging_speed">Töltési sebesség osztálya</string>
+    <string name="diag_oem_field_charging_stage">Töltési szakasz</string>
+    <string name="diag_oem_field_charging_suspended">Töltés szünetel</string>
+    <string name="diag_oem_field_chg_temp">Töltő hőmérséklete</string>
+    <string name="diag_oem_field_chip_ok">Töltöttségmérő áramkör állapota</string>
+    <string name="diag_oem_field_deep_discharge_count">Mélykisülések száma</string>
+    <string name="diag_oem_field_device_charge_power_limit">Eszköz töltési teljesítménykorlátja</string>
+    <string name="diag_oem_field_discharging_exposure">Kisütés időtartama</string>
+    <string name="diag_oem_field_eis_charging_state">EIS-töltés állapota</string>
+    <string name="diag_oem_field_esr_actual">Tényleges egyenértékű soros ellenállás</string>
+    <string name="diag_oem_field_esr_count">ESR-számláló</string>
+    <string name="diag_oem_field_esr_nominal">Névleges egyenértékű soros ellenállás</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Gyorstöltési áramkorlát</string>
+    <string name="diag_oem_field_fast_chg_type">Gyorstöltés típusa</string>
+    <string name="diag_oem_field_fcp_status">FCP állapota</string>
+    <string name="diag_oem_field_ffc_enable">Gyors teljes töltési mód bekapcsolva</string>
+    <string name="diag_oem_field_filtered_soc">Szűrt töltöttségi szint</string>
+    <string name="diag_oem_field_float_voltage_limit">Csepptöltési feszültségkorlát</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Töltöttségmérő coulombszámlálója</string>
+    <string name="diag_oem_field_gauge_current">Töltöttségmérő árama</string>
+    <string name="diag_oem_field_gauge_delta_charge">Töltöttségmérő töltéskorrekciója</string>
+    <string name="diag_oem_field_gauge_full_charge">Teljes töltési kapacitás a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Teljes töltési korlát a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Becsült akkumulátorcsomag-feszültség</string>
+    <string name="diag_oem_field_gauge_qmax">Töltöttségmérő Qmax-értéke</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Töltöttségmérő Qmax-értéke névleges tartalékértékkel</string>
+    <string name="diag_oem_field_gauge_raw_soc">Nyers töltöttségi szint a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Maradék töltés a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Akkumulátorcsomag jelentett tervezett kapacitása</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Akkumulátorcsomag jelentett teljes töltési kapacitása</string>
+    <string name="diag_oem_field_gauge_soc">Töltöttségi szint a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_soh">Egészségi állapot a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_temperature">Töltöttségmérő hőmérséklete</string>
+    <string name="diag_oem_field_gauge_type">Töltöttségmérő típusa</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Szűretlen töltöttségi szint a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Fel nem használható töltés a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_gauge_voltage">Töltöttségmérő feszültsége</string>
+    <string name="diag_oem_field_health_get_cal_state">Akkumulátor újrakalibrálási állapota</string>
+    <string name="diag_oem_field_health_indi_cap">Egészségjelző kapacitásküszöbe</string>
+    <string name="diag_oem_field_health_safety_margin">Adaptív töltés időtartaléka</string>
+    <string name="diag_oem_field_historic_soh_date">Korábbi egészségi állapot dátuma</string>
+    <string name="diag_oem_field_hv_charger_status">Gyorstöltő osztálya</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Vezeték nélküli töltő osztálya</string>
+    <string name="diag_oem_field_i2c_error_count">I²C-hibák száma</string>
+    <string name="diag_oem_field_isc_alert_level">Belső rövidzárlati riasztás szintje</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA töltési profil indexe</string>
+    <string name="diag_oem_field_lg_battery_condition">LG akkumulátor állapota</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Akkumulátorfeszültség-korlát</string>
+    <string name="diag_oem_field_log_reserve_soc">Tartalék töltöttségi szint</string>
+    <string name="diag_oem_field_log_ui_soc">Kijelzett töltöttségi szint</string>
+    <string name="diag_oem_field_log_ui_ttf">Kijelzett idő a teljes töltésig</string>
+    <string name="diag_oem_field_lrc_enable">Sony akkumulátor-élettartamvédelem bekapcsolva</string>
+    <string name="diag_oem_field_lrc_socmax">Sony akkumulátor-élettartamvédelem felső küszöbe</string>
+    <string name="diag_oem_field_lrc_socmin">Sony akkumulátor-élettartamvédelem alsó küszöbe</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Minimális feszültség a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modellezett akkumulátor-ellenállás</string>
+    <string name="diag_oem_field_moisture_detection_status">USB-nedvességérzékelés állapota</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulombszámláló</string>
+    <string name="diag_oem_field_parallel_cells_available">Elérhető párhuzamos cellák</string>
+    <string name="diag_oem_field_parallel_cells_total">Párhuzamos cellák összesített száma</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery típusa</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC bemeneti feszültsége</string>
+    <string name="diag_oem_field_power_metrics_interval">Teljesítménymutatók átlagolási időablaka</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Teljesítménymutatók mintavételi időköze</string>
+    <string name="diag_oem_field_power_role">USB-C tápellátási szerepe</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS töltési állapota</string>
+    <string name="diag_oem_field_protocol_type">Töltési protokoll</string>
+    <string name="diag_oem_field_ptim_current">PTIM-áram</string>
+    <string name="diag_oem_field_pump_express">Pump Express-töltés</string>
+    <string name="diag_oem_field_quick_charge_type">Gyorsított töltés típusa</string>
+    <string name="diag_oem_field_real_type">Észlelt töltőtípus</string>
+    <string name="diag_oem_field_resistance">Akkumulátor-ellenállás</string>
+    <string name="diag_oem_field_resistance_avg">Átlagos akkumulátor-ellenállás</string>
+    <string name="diag_oem_field_resistance_id">Akkumulátor-azonosító ellenállás</string>
+    <string name="diag_oem_field_reverse_chg_type">Fordított töltés típusa</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Fordított vezeték nélküli töltés állapota</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Akkumulátor ciklusszáma</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Vezetékes töltési események száma</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Ciklusszám a töltöttségmérő szerint</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Töltöttségmérő öregedési becslése (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Tárolt öregedési becslés (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Tárolt egészségi állapot (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP állapota</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Ciklusok száma a kiválasztott tartományban</string>
+    <string name="diag_oem_field_session_adapter_type">Töltési munkamenet adaptertípusa</string>
+    <string name="diag_oem_field_slave_chg_temp">Másodlagos töltő hőmérséklete</string>
+    <string name="diag_oem_field_slow_chg_en">Lassú töltés bekapcsolva</string>
+    <string name="diag_oem_field_smart_charging_activation">Intelligens töltés bekapcsolva</string>
+    <string name="diag_oem_field_smart_charging_interruption">Intelligens töltés megszakítása</string>
+    <string name="diag_oem_field_smart_charging_status">Intelligens töltés állapota</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Simított töltöttségi szint</string>
+    <string name="diag_oem_field_soa_alert_level">Biztonságos üzemi tartomány riasztási szintje</string>
+    <string name="diag_oem_field_soh_report">Jelentett egészségi állapot</string>
+    <string name="diag_oem_field_thermal_throttle">Hőmérséklet miatti korlátozás</string>
+    <string name="diag_oem_field_ti_battery_present">A töltésszivattyú akkumulátort érzékel</string>
+    <string name="diag_oem_field_ti_reg_status">Töltésszivattyú szabályozási állapota</string>
+    <string name="diag_oem_field_ti_vbus_present">A töltésszivattyú buszfeszültsége jelen van</string>
+    <string name="diag_oem_field_time_to_empty">Idő a lemerülésig</string>
+    <string name="diag_oem_field_time_to_empty_avg">Átlagos idő a lemerülésig</string>
+    <string name="diag_oem_field_time_to_full_avg">Átlagos idő a teljes töltésig</string>
+    <string name="diag_oem_field_typec_burn">USB-C túlmelegedés elleni védelem</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C csatlakozó tájolása</string>
+    <string name="diag_oem_field_typec_mode">USB-C mód</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Töltöttségmérő skálázatlan teljes töltési kapacitása</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB bemeneti áramkorlátja</string>
+    <string name="diag_oem_field_usb_input_suspended">USB-bemenet szünetel</string>
+    <string name="diag_oem_field_usb_protocol">USB töltési protokoll</string>
+    <string name="diag_oem_field_usb_real_type">Észlelt USB-töltéstípus</string>
+    <string name="diag_oem_field_usb_status">USB állapota</string>
+    <string name="diag_oem_field_usb_temp">USB-csatlakozó hőmérséklete</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC-töltés állapota</string>
+    <string name="diag_oem_field_warm_term">Felmelegedett akkumulátor töltésének leállítása</string>
+    <string name="diag_oem_field_wc_status">Vezeték nélküli töltés állapota</string>
+    <string name="diag_oem_field_wired_online">Vezetékes bemenet csatlakoztatva</string>
+    <string name="diag_oem_field_wireless_charging_type">Vezeték nélküli töltés típusa</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Vezeték nélküli töltés bemeneti áramkorlátja</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Események a vezeték nélküli töltőpad osztálya szerint</string>
+    <string name="diag_oem_field_wireless_status_keep">Vezeték nélküli töltés fenntartási állapota</string>
+    <string name="diag_oem_field_wls_otg_status">Vezeték nélküli OTG állapota</string>
+    <string name="diag_source_timestamp">A forrás időbélyege: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Kernel power_supply fájlok</string>
     <string name="diag_help_sysfs" formatted="false">Megjeleníti a /sys/class/power_supply eredeti neveit és értékeit, a többsorosakat is.</string>
     <string name="diag_fuel_gauge">Akkumulátor töltésmérője</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Az elérhető források eredeti kulcsait és értékeit mutatja, beleértve a szokásos Android-engedélyekkel olvasható adatokat is. Keressen kulcs alapján, majd koppintson egy sorra a teljes érték megtekintéséhez és másolásához. Új méréseket a „Frissítés” lehetőséggel gyűjthet.</string>
     <string name="diag_help_raw_predictor" formatted="false">Megjeleníti a mentett előrejelzési adatok eredeti kulcsait és értékeit, ha elérhetők.</string>
     <string name="diag_export_report_help" formatted="false">Készítsen jelentést az elérhető diagnosztikai mérésekből és előrejelzési adatokból. Nézze át az előnézetet, majd másolja a jelentést a vágólapra vagy mentse szövegfájlként. Megosztás előtt gondosan ellenőrizze a jelentést, különösen, ha nyers értékeket és azonosítókat tartalmaz.</string>
+    <string name="diag_export_device_support_help" formatted="false">Ha egy érték hiányzik vagy hibásnak tűnik, diagnosztikai jelentést csatolhat egy GitHub-hibajegyhez vagy beszélgetéshez, hogy segítse a készüléktámogatás javítását. Szükség esetén mellékelje a nyers értékeket, és megosztás előtt ellenőrizze az előnézetet.</string>
     <string name="diag_charging_source_disconnected">Szétkapcsolva</string>
 
     <string name="diagnostics" formatted="false">Diagnosztika</string>
@@ -760,8 +932,8 @@
     <string name="diag_missing_estimated_health">A becsléshez ugyanazon akkumulátor pozitív teljes töltési és tervezett kapacitása szükséges. A teljes töltési kapacitás nem haladhatja meg a tervezettet.</string>
     <string name="diag_missing_charge_time">Ez az eszköz által jelentett töltési becslés. A „Jelenlegi állapot” a Battery Monitor beállított módszerét használja, és az eszköz becslése nélkül is mutathat becslést.</string>
     <string name="diagnostics_predictor_help" formatted="false">Tekintse át a mentett hosszú távú átlagokat és a legutóbbi előrejelzési bemeneteket. A közelmúlt ütemei a töltöttségi százalék változásából számolnak, és egy százalékpont idejét, a kiválasztott módszert, az aktív töltési forrást, a megfigyelt pontokat és időtartamokat, valamint a befejezetlen időszak beszámítását mutatják. Az ötperces és ötpontos ablakok a meg nem figyelt részekhez az aktív hosszú távú ütemet használják; a kihagyott szinteket interpolálják. A közelmúlt állapota memóriában marad, és a figyelés újraindításakor, töltés és merülés közötti váltáskor vagy a töltési forrás változásakor alaphelyzetbe áll. A mentett tanult átlagok megmaradnak. Ezek az adatok függetlenek az előzménynaplóktól; a naplók törlése nem állítja alaphelyzetbe a becsléseket.</string>
-    <string name="diag_check_failed" formatted="false">A legutóbbi olvasási kísérlet sikertelen volt.</string>
-    <string name="diag_reading_retained" formatted="false">Az előző mérés látható.</string>
+    <string name="diag_check_failed" formatted="false">A legutóbbi olvasási kísérlet sikertelen volt</string>
+    <string name="diag_reading_retained" formatted="false">Az előző mérés látható</string>
     <string name="diag_value_copied" formatted="false">Érték másolva</string>
     <string name="diag_predictor_read_failed" formatted="false">Nem sikerült beolvasni a mentett előrejelzési adatokat.</string>
     <string name="diag_predictor_recent_title" formatted="false">Előrejelzési adatok — legutóbbi számítások</string>

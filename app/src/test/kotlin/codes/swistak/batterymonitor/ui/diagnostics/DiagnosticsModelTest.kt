@@ -143,7 +143,12 @@ class DiagnosticsModelTest {
         assertEquals("1h 2m 3s", formattedDiagnosticValue(row, units, Locale.ENGLISH))
         val report = diagnosticReport(groups, units, includeRaw = false, locale = Locale.ENGLISH)
         assertTrue(report.contains("charge_time_remaining: 1h 2m 3s\n"))
-        assertTrue(report.contains("raw=3723999; unit=ms"))
+        assertFalse(report.contains("raw=3723999"))
+        assertTrue(
+            diagnosticReport(
+                groups, units, includeRaw = true
+            ).contains("raw=3723999; unit=ms")
+        )
     }
 
     @Test
@@ -912,6 +917,10 @@ class DiagnosticsModelTest {
         assertEquals(
             "Root · Shizuku · Android",
             diagnosticSourceName("Root · Shizuku · App UID · Android · Root")
+        )
+        assertEquals(
+            "Root · Shizuku · ADB · Android",
+            diagnosticSourceName("root · shizuku · adb · App UID · Shizuku · ADB")
         )
         val rawValue = " 00012\n"
         val app = acquiredSnapshot {

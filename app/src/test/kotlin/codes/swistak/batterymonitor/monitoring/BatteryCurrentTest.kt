@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.monitoring
 
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherHuaweiKirin980Source
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -423,7 +424,7 @@ class BatteryCurrentTest {
     }
 
     @Test
-    fun `uses uevent type when the type file is unavailable`() {
+    fun `uses known battery names without opening aggregate uevent files`() {
         withSysfsRoot { root ->
             val directory = File(root, "oem-pack").apply { check(mkdirs()) }
             File(directory, "uevent").writeText(
@@ -431,11 +432,34 @@ class BatteryCurrentTest {
             )
             File(directory, "current_now").writeText("-420000")
 
+            assertNull(BatteryCurrent.findCurrentFile(root, average = false))
+
+            val battery = File(root, "battery").apply { check(mkdirs()) }
+            File(battery, "current_now").writeText("-410000")
             assertEquals(
-                "oem-pack/current_now",
+                "battery/current_now",
                 BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
             )
         }
+    }
+
+    @Test
+    fun `retries another battery when a current attribute exceeds the read limit`() {
+        withSysfsRoot { root ->
+            createSupply(root, "battery", "Battery", currentNow = " ".repeat(512) + "0")
+            createSupply(root, "bms", "BMS", currentNow = "0")
+
+            val selected = BatteryCurrent.findCurrentFile(root, average = false)
+            assertEquals("bms/current_now", selected?.relativeTo(root)?.path)
+            assertEquals(0L, selected?.let { BatteryCurrent.readCurrentFile(it) }?.microAmps)
+        }
+    }
+
+    @Test
+    fun `source normalization precedes user calibration of legacy Huawei current`() {
+        val microAmps = requireNotNull(OtherHuaweiKirin980Source.currentMicroAmps(-420))
+        assertEquals(-420000L, microAmps)
+        assertEquals(840.0, BatteryCurrent.scaleMicroAmps(microAmps, appliedMultiplier = -2), 0.0)
     }
 
     private fun withSysfsRoot(block: (File) -> Unit) {

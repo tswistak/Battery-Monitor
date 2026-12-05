@@ -636,6 +636,7 @@
     <string name="diag_section_capacity" formatted="false">Емкость</string>
     <string name="diag_help_capacity" formatted="false">Показывает емкость полного заряда, проектную емкость и расчетное состояние. Расчетное состояние вычисляется как емкость полного заряда, деленная на проектную емкость, поэтому точность зависит от значений, сообщаемых устройством.</string>
     <string name="diag_field_cycle_count" formatted="false">Количество циклов</string>
+    <string name="diag_field_equivalent_discharge_cycles">Эквивалентные циклы разряда</string>
     <string name="diag_field_reported_capacity" formatted="false">Заявленная емкость</string>
     <string name="diag_field_state_of_health" formatted="false">Состояние здоровья</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Емкость полного заряда</string>
@@ -661,6 +662,176 @@
     <string name="diag_charging_too_hot">Слишком жарко для зарядки</string>
     <string name="diag_section_service" formatted="false">Служба батареи Android</string>
     <string name="diag_help_service" formatted="false">Показывает оригинальные имена и значения из сообщений Android о батарее и, если доступно, dumpsys battery. Они могут включать источник зарядки, состояние батареи, температуру, напряжение и другие данные службы батареи.</string>
+    <string name="diag_section_oem_battery">Показания аккумулятора устройства</string>
+    <string name="diag_section_oem_charging">Показания зарядки устройства</string>
+    <string name="diag_section_oem_raw">Необработанные показания устройства</string>
+    <string name="diag_oem_field_accumulated_charge">Накопленный заряд</string>
+    <string name="diag_oem_field_act_impedance">Опорный импеданс активации</string>
+    <string name="diag_oem_field_active_usb_port">Активный порт USB</string>
+    <string name="diag_oem_field_adapter_class">Класс адаптера</string>
+    <string name="diag_oem_field_asus_adapter_detected">Обнаружен адаптер ASUS</string>
+    <string name="diag_oem_field_authenticate">Аутентификация батареи</string>
+    <string name="diag_oem_field_average_battery_voltage">Среднее напряжение батареи</string>
+    <string name="diag_oem_field_backup_cycle_count">Резервная копия количества циклов</string>
+    <string name="diag_oem_field_backup_full_charge">Резервная копия емкости полного заряда</string>
+    <string name="diag_oem_field_batt_wpc_temp">Температура при беспроводной зарядке</string>
+    <string name="diag_oem_field_battery_aging_mode">Режим старения батареи</string>
+    <string name="diag_oem_field_battery_brand">Марка батареи</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Ограничение тока зарядки батареи</string>
+    <string name="diag_oem_field_battery_chem_id">Идентификатор химического состава батареи</string>
+    <string name="diag_oem_field_battery_esr">Эквивалентное последовательное сопротивление батареи</string>
+    <string name="diag_oem_field_battery_first_usage_date">Дата первого использования батареи</string>
+    <string name="diag_oem_field_battery_id_voltage">Напряжение идентификации батареи</string>
+    <string name="diag_oem_field_battery_manu_date">Дата изготовления батареи</string>
+    <string name="diag_oem_field_battery_notify_code">Код уведомления батареи</string>
+    <string name="diag_oem_field_battery_type">Тип батареи</string>
+    <string name="diag_oem_field_battery_ui_cc">Отображаемое количество циклов</string>
+    <string name="diag_oem_field_battery_ui_soh">Отображаемое состояние батареи</string>
+    <string name="diag_oem_field_battery_used_flag">Признак использования батареи</string>
+    <string name="diag_oem_field_bcc_gauge_current">Ток по данным контроллера батареи (BCC)</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Напряжение разомкнутой цепи при запуске</string>
+    <string name="diag_oem_field_bypass_stop_charging">Приостановка зарядки в обходном режиме</string>
+    <string name="diag_oem_field_cable_e_marker">Электронная метка кабеля</string>
+    <string name="diag_oem_field_capacity_retention">Сохранение емкости</string>
+    <string name="diag_oem_field_cc_report">Заявленное количество циклов</string>
+    <string name="diag_oem_field_cell_count">Количество ячеек</string>
+    <string name="diag_oem_field_cell_voltage">Напряжение ячейки</string>
+    <string name="diag_oem_field_charge_deadline">Время до окончания адаптивной зарядки</string>
+    <string name="diag_oem_field_charge_done">Зарядка завершена</string>
+    <string name="diag_oem_field_charge_learning_state">Заряд, измеренный при определении ёмкости</string>
+    <string name="diag_oem_field_charge_limit">Предел заряда батареи</string>
+    <string name="diag_oem_field_charge_limit_enabled">Ограничение заряда включено</string>
+    <string name="diag_oem_field_charge_stage">Этап адаптивной зарядки</string>
+    <string name="diag_oem_field_charge_technology">Технология зарядки</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Ток батареи по АЦП зарядного устройства</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Входное напряжение по АЦП зарядного устройства</string>
+    <string name="diag_oem_field_charger_class">Класс зарядного устройства</string>
+    <string name="diag_oem_field_charger_full_state">Состояние полной зарядки по данным зарядного устройства</string>
+    <string name="diag_oem_field_charger_incompatible">Несовместимое зарядное устройство</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Число событий по классу мощности зарядного устройства</string>
+    <string name="diag_oem_field_charging_bypass">Обход зарядки</string>
+    <string name="diag_oem_field_charging_exposure">Продолжительность зарядки</string>
+    <string name="diag_oem_field_charging_lcd_state">Состояние зарядки по данным дисплея</string>
+    <string name="diag_oem_field_charging_speed">Класс скорости зарядки</string>
+    <string name="diag_oem_field_charging_stage">Этап зарядки</string>
+    <string name="diag_oem_field_charging_suspended">Зарядка приостановлена</string>
+    <string name="diag_oem_field_chg_temp">Температура зарядного устройства</string>
+    <string name="diag_oem_field_chip_ok">Состояние микросхемы контроллера батареи</string>
+    <string name="diag_oem_field_deep_discharge_count">Количество глубоких разрядов</string>
+    <string name="diag_oem_field_device_charge_power_limit">Ограничение мощности зарядки устройства</string>
+    <string name="diag_oem_field_discharging_exposure">Продолжительность разрядки</string>
+    <string name="diag_oem_field_eis_charging_state">Состояние зарядки EIS</string>
+    <string name="diag_oem_field_esr_actual">Фактическое эквивалентное последовательное сопротивление</string>
+    <string name="diag_oem_field_esr_count">Счетчик ESR</string>
+    <string name="diag_oem_field_esr_nominal">Номинальное эквивалентное последовательное сопротивление</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Ограничение тока быстрой зарядки</string>
+    <string name="diag_oem_field_fast_chg_type">Тип быстрой зарядки</string>
+    <string name="diag_oem_field_fcp_status">Состояние FCP</string>
+    <string name="diag_oem_field_ffc_enable">Режим быстрого полного заряда включен</string>
+    <string name="diag_oem_field_filtered_soc">Отфильтрованный уровень заряда</string>
+    <string name="diag_oem_field_float_voltage_limit">Ограничение напряжения поддерживающей зарядки</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Кулоновский счетчик контроллера батареи</string>
+    <string name="diag_oem_field_gauge_current">Ток по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_delta_charge">Поправка заряда контроллера батареи</string>
+    <string name="diag_oem_field_gauge_full_charge">Емкость полного заряда по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Ограничение полного заряда контроллера батареи</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Оценочное напряжение аккумуляторного блока</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax контроллера батареи</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax контроллера батареи с резервным номиналом</string>
+    <string name="diag_oem_field_gauge_raw_soc">Необработанный уровень заряда по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Оставшийся заряд по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Заявленная проектная емкость аккумуляторного блока</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Заявленная емкость полного заряда аккумуляторного блока</string>
+    <string name="diag_oem_field_gauge_soc">Уровень заряда по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_soh">Состояние батареи по данным контроллера</string>
+    <string name="diag_oem_field_gauge_temperature">Температура по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_type">Тип контроллера батареи</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Неотфильтрованный уровень заряда по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Недоступный заряд по данным контроллера батареи</string>
+    <string name="diag_oem_field_gauge_voltage">Напряжение по данным контроллера батареи</string>
+    <string name="diag_oem_field_health_get_cal_state">Состояние повторной калибровки батареи</string>
+    <string name="diag_oem_field_health_indi_cap">Порог емкости для оценки состояния батареи</string>
+    <string name="diag_oem_field_health_safety_margin">Запас времени адаптивной зарядки</string>
+    <string name="diag_oem_field_historic_soh_date">Дата предыдущей оценки состояния батареи</string>
+    <string name="diag_oem_field_hv_charger_status">Класс быстрого зарядного устройства</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Класс беспроводного зарядного устройства</string>
+    <string name="diag_oem_field_i2c_error_count">Количество ошибок I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Уровень предупреждения о внутреннем коротком замыкании</string>
+    <string name="diag_oem_field_jeita_chg_index">Индекс профиля зарядки JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Состояние батареи LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Ограничение напряжения батареи</string>
+    <string name="diag_oem_field_log_reserve_soc">Уровень резервного заряда</string>
+    <string name="diag_oem_field_log_ui_soc">Отображаемый уровень заряда</string>
+    <string name="diag_oem_field_log_ui_ttf">Отображаемое время до полного заряда</string>
+    <string name="diag_oem_field_lrc_enable">Защита срока службы батареи Sony включена</string>
+    <string name="diag_oem_field_lrc_socmax">Верхний порог защиты срока службы батареи Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Нижний порог защиты срока службы батареи Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Минимальное напряжение по данным контроллера батареи</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Расчетное сопротивление батареи</string>
+    <string name="diag_oem_field_moisture_detection_status">Состояние обнаружения влаги в порту USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Кулоновский счетчик</string>
+    <string name="diag_oem_field_parallel_cells_available">Доступные параллельные ячейки</string>
+    <string name="diag_oem_field_parallel_cells_total">Общее количество параллельных ячеек</string>
+    <string name="diag_oem_field_pd_type">Тип USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Входное напряжение PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Интервал усреднения показателей мощности</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Интервал измерения показателей мощности</string>
+    <string name="diag_oem_field_power_role">Роль USB-C в питании</string>
+    <string name="diag_oem_field_ppschg_ing">Состояние зарядки USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Протокол зарядки</string>
+    <string name="diag_oem_field_ptim_current">Ток PTIM</string>
+    <string name="diag_oem_field_pump_express">Зарядка Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Тип ускоренной зарядки</string>
+    <string name="diag_oem_field_real_type">Обнаруженный тип зарядного устройства</string>
+    <string name="diag_oem_field_resistance">Сопротивление батареи</string>
+    <string name="diag_oem_field_resistance_avg">Среднее сопротивление батареи</string>
+    <string name="diag_oem_field_resistance_id">Сопротивление идентификации батареи</string>
+    <string name="diag_oem_field_reverse_chg_type">Тип обратной зарядки</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Состояние обратной беспроводной зарядки</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Количество циклов батареи</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Количество сеансов проводной зарядки</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Количество циклов по данным контроллера батареи</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Оценка старения контроллером батареи (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Сохраненная оценка старения (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Сохраненное состояние батареи (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Состояние SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Количество циклов в выбранном диапазоне</string>
+    <string name="diag_oem_field_session_adapter_type">Тип адаптера в сеансе зарядки</string>
+    <string name="diag_oem_field_slave_chg_temp">Температура дополнительного зарядного устройства</string>
+    <string name="diag_oem_field_slow_chg_en">Медленная зарядка включена</string>
+    <string name="diag_oem_field_smart_charging_activation">Умная зарядка включена</string>
+    <string name="diag_oem_field_smart_charging_interruption">Прерывание умной зарядки</string>
+    <string name="diag_oem_field_smart_charging_status">Состояние умной зарядки</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Сглаженный уровень заряда</string>
+    <string name="diag_oem_field_soa_alert_level">Уровень предупреждения для области безопасной работы</string>
+    <string name="diag_oem_field_soh_report">Заявленное состояние батареи</string>
+    <string name="diag_oem_field_thermal_throttle">Ограничение из-за нагрева</string>
+    <string name="diag_oem_field_ti_battery_present">Батарея обнаружена преобразователем с зарядовым насосом</string>
+    <string name="diag_oem_field_ti_reg_status">Состояние регулирования зарядового насоса</string>
+    <string name="diag_oem_field_ti_vbus_present">Напряжение на шине зарядового насоса присутствует</string>
+    <string name="diag_oem_field_time_to_empty">Время до разряда</string>
+    <string name="diag_oem_field_time_to_empty_avg">Среднее время до разряда</string>
+    <string name="diag_oem_field_time_to_full_avg">Среднее время до полного заряда</string>
+    <string name="diag_oem_field_typec_burn">Защита USB-C от перегрева</string>
+    <string name="diag_oem_field_typec_cc_orientation">Ориентация разъема USB-C</string>
+    <string name="diag_oem_field_typec_mode">Режим USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Емкость полного заряда контроллера батареи без масштабирования</string>
+    <string name="diag_oem_field_usb_input_current_limit">Ограничение входного тока USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Вход USB приостановлен</string>
+    <string name="diag_oem_field_usb_protocol">Протокол зарядки USB</string>
+    <string name="diag_oem_field_usb_real_type">Обнаруженный тип зарядки USB</string>
+    <string name="diag_oem_field_usb_status">Состояние USB</string>
+    <string name="diag_oem_field_usb_temp">Температура разъема USB</string>
+    <string name="diag_oem_field_voocchg_ing">Состояние зарядки VOOC</string>
+    <string name="diag_oem_field_warm_term">Прекращение зарядки нагретой батареи</string>
+    <string name="diag_oem_field_wc_status">Состояние беспроводной зарядки</string>
+    <string name="diag_oem_field_wired_online">Проводной вход подключен</string>
+    <string name="diag_oem_field_wireless_charging_type">Тип беспроводной зарядки</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Ограничение входного тока беспроводной зарядки</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Число событий по классу беспроводной зарядной площадки</string>
+    <string name="diag_oem_field_wireless_status_keep">Состояние удержания беспроводной зарядки</string>
+    <string name="diag_oem_field_wls_otg_status">Состояние беспроводного OTG</string>
+    <string name="diag_source_timestamp">Время источника: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Файлы power_supply ядра</string>
     <string name="diag_help_sysfs" formatted="false">Показывает оригинальные имена и значения из /sys/class/power_supply, включая многострочные.</string>
     <string name="diag_fuel_gauge">Датчик заряда батареи</string>
@@ -703,6 +874,7 @@
     <string name="diag_help_raw_general" formatted="false">Найдите исходный ключ среди доступных источников. Нажмите на строку, чтобы посмотреть и скопировать значение целиком, или выберите «Обновить» для получения новых показаний.</string>
     <string name="diag_help_raw_predictor" formatted="false">Показывает исходные ключи и значения доступных данных прогнозирования.</string>
     <string name="diag_export_report_help" formatted="false">Создайте отчёт о доступных диагностических показаниях и данных прогнозирования. Просмотрите отчёт в окне предварительного просмотра, затем скопируйте отчёт в буфер обмена или сохраните его как текстовый файл. Перед отправкой внимательно проверьте отчёт, особенно если он содержит исходные значения и идентификаторы.</string>
+    <string name="diag_export_device_support_help" formatted="false">Если показание отсутствует или выглядит неверным, вы можете помочь улучшить поддержку устройств, приложив отчёт диагностики к заявке или обсуждению на GitHub. При необходимости добавьте исходные значения и проверьте предварительный просмотр перед отправкой.</string>
     <string name="diag_charging_source_disconnected">Отключен от сети</string>
 
     <string name="diagnostics" formatted="false">Диагностика</string>
@@ -768,8 +940,8 @@
     <string name="diag_missing_estimated_health">Для оценки нужны положительные значения ёмкости при полном заряде и проектной ёмкости одной батареи. Ёмкость при полном заряде не должна превышать проектную.</string>
     <string name="diag_missing_charge_time">Это оценка зарядки от устройства. «Текущее состояние» использует настроенный метод Battery Monitor и может показывать оценку даже без оценки устройства.</string>
     <string name="diagnostics_predictor_help" formatted="false">Просмотрите сохранённые долгосрочные средние и последние входные данные прогнозирования. Последние скорости используют изменения процента заряда и показывают время на один процентный пункт, выбранный метод, активный источник зарядки, наблюдаемые пункты и длительности, а также учёт незавершённого интервала. В окнах за пять минут и пять пунктов ненаблюдаемые участки используют активную долгосрочную скорость; пропущенные уровни интерполируются. Последние данные хранятся в памяти и сбрасываются при перезапуске мониторинга, переходе между зарядкой и разрядкой или смене источника зарядки. Сохранённые накопленные средние переживают перезапуск. Эти данные не зависят от журналов истории; очистка журналов не сбрасывает оценки.</string>
-    <string name="diag_check_failed" formatted="false">Последняя попытка чтения не удалась.</string>
-    <string name="diag_reading_retained" formatted="false">Показано предыдущее измерение.</string>
+    <string name="diag_check_failed" formatted="false">Последняя попытка чтения не удалась</string>
+    <string name="diag_reading_retained" formatted="false">Показано предыдущее измерение</string>
     <string name="diag_value_copied" formatted="false">Значение скопировано</string>
     <string name="diag_predictor_read_failed" formatted="false">Не удалось прочитать сохранённые данные прогнозирования.</string>
     <string name="diag_predictor_recent_title" formatted="false">Данные прогнозирования — последние расчёты</string>

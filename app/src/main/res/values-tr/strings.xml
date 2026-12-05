@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Kapasite</string>
     <string name="diag_help_capacity" formatted="false">Tam şarj kapasitesini, tasarım kapasitesini ve tahmini sağlığı gösterir. Tahmini sağlık, tam şarj kapasitesinin tasarım kapasitesine bölünmesiyle hesaplanır; bu nedenle doğruluğu cihazın bildirdiği değerlere bağlıdır.</string>
     <string name="diag_field_cycle_count" formatted="false">Döngü sayısı</string>
+    <string name="diag_field_equivalent_discharge_cycles">Eşdeğer deşarj döngüleri</string>
     <string name="diag_field_reported_capacity" formatted="false">Bildirilen kapasite</string>
     <string name="diag_field_state_of_health" formatted="false">Sağlık durumu</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Tam şarj kapasitesi</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Şarj için çok sıcak</string>
     <string name="diag_section_service" formatted="false">Android pil hizmeti</string>
     <string name="diag_help_service" formatted="false">Android pil yayınlarından ve erişilebildiğinde dumpsys battery üzerinden alınan özgün adları ve değerleri gösterir. Bunlar şarj kaynağı, pil durumu, sıcaklık, gerilim ve diğer pil hizmeti durumlarını içerebilir.</string>
+    <string name="diag_section_oem_battery">Cihazın pil okumaları</string>
+    <string name="diag_section_oem_charging">Cihazın şarj okumaları</string>
+    <string name="diag_section_oem_raw">Cihaza özgü ham okumalar</string>
+    <string name="diag_oem_field_accumulated_charge">Birikmiş şarj</string>
+    <string name="diag_oem_field_act_impedance">Etkinleştirme referans empedansı</string>
+    <string name="diag_oem_field_active_usb_port">Etkin USB bağlantı noktası</string>
+    <string name="diag_oem_field_adapter_class">Adaptör sınıfı</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS adaptörü algılandı</string>
+    <string name="diag_oem_field_authenticate">Pil kimlik doğrulaması</string>
+    <string name="diag_oem_field_average_battery_voltage">Ortalama pil gerilimi</string>
+    <string name="diag_oem_field_backup_cycle_count">Yedeklenen döngü sayısı</string>
+    <string name="diag_oem_field_backup_full_charge">Yedeklenen tam şarj kapasitesi</string>
+    <string name="diag_oem_field_batt_wpc_temp">Kablosuz şarj sıcaklığı</string>
+    <string name="diag_oem_field_battery_aging_mode">Pil yaşlanma modu</string>
+    <string name="diag_oem_field_battery_brand">Pil markası</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Pil şarj akımı sınırı</string>
+    <string name="diag_oem_field_battery_chem_id">Pil kimyası kimliği</string>
+    <string name="diag_oem_field_battery_esr">Pilin eşdeğer seri direnci</string>
+    <string name="diag_oem_field_battery_first_usage_date">Pilin ilk kullanım tarihi</string>
+    <string name="diag_oem_field_battery_id_voltage">Pil kimlik gerilimi</string>
+    <string name="diag_oem_field_battery_manu_date">Pil üretim tarihi</string>
+    <string name="diag_oem_field_battery_notify_code">Pil bildirim kodu</string>
+    <string name="diag_oem_field_battery_type">Pil türü</string>
+    <string name="diag_oem_field_battery_ui_cc">Gösterilen döngü sayısı</string>
+    <string name="diag_oem_field_battery_ui_soh">Gösterilen sağlık durumu</string>
+    <string name="diag_oem_field_battery_used_flag">Pil kullanım işareti</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC pil şarj ölçeri akımı</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Açılışta açık devre gerilimi</string>
+    <string name="diag_oem_field_bypass_stop_charging">Baypas modunda şarjı duraklatma</string>
+    <string name="diag_oem_field_cable_e_marker">Kablo e-marker bilgisi</string>
+    <string name="diag_oem_field_capacity_retention">Kapasite korunumu</string>
+    <string name="diag_oem_field_cc_report">Bildirilen döngü sayısı</string>
+    <string name="diag_oem_field_cell_count">Hücre sayısı</string>
+    <string name="diag_oem_field_cell_voltage">Hücre gerilimi</string>
+    <string name="diag_oem_field_charge_deadline">Uyarlanabilir şarj bitişine kalan süre</string>
+    <string name="diag_oem_field_charge_done">Şarj tamamlandı</string>
+    <string name="diag_oem_field_charge_learning_state">Kapasite öğrenimi sırasında ölçülen elektrik yükü</string>
+    <string name="diag_oem_field_charge_limit">Pil şarj sınırı</string>
+    <string name="diag_oem_field_charge_limit_enabled">Şarj sınırı etkin</string>
+    <string name="diag_oem_field_charge_stage">Uyarlanabilir şarj aşaması</string>
+    <string name="diag_oem_field_charge_technology">Şarj teknolojisi</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Şarj cihazı ADC pil akımı</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Şarj cihazı ADC giriş gerilimi</string>
+    <string name="diag_oem_field_charger_class">Şarj cihazı sınıfı</string>
+    <string name="diag_oem_field_charger_full_state">Şarj cihazının bildirdiği tam dolum durumu</string>
+    <string name="diag_oem_field_charger_incompatible">Uyumsuz şarj cihazı</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Şarj cihazı güç sınıfına göre olay sayısı</string>
+    <string name="diag_oem_field_charging_bypass">Şarj baypası</string>
+    <string name="diag_oem_field_charging_exposure">Şarjda kalma süresi</string>
+    <string name="diag_oem_field_charging_lcd_state">Şarj sırasında ekran durumu</string>
+    <string name="diag_oem_field_charging_speed">Şarj hızı sınıfı</string>
+    <string name="diag_oem_field_charging_stage">Şarj aşaması</string>
+    <string name="diag_oem_field_charging_suspended">Şarj askıya alındı</string>
+    <string name="diag_oem_field_chg_temp">Şarj cihazı sıcaklığı</string>
+    <string name="diag_oem_field_chip_ok">Pil şarj ölçer yongasının durumu</string>
+    <string name="diag_oem_field_deep_discharge_count">Derin deşarj sayısı</string>
+    <string name="diag_oem_field_device_charge_power_limit">Cihaz şarj gücü sınırı</string>
+    <string name="diag_oem_field_discharging_exposure">Deşarjda kalma süresi</string>
+    <string name="diag_oem_field_eis_charging_state">EIS şarj durumu</string>
+    <string name="diag_oem_field_esr_actual">Gerçek eşdeğer seri direnç</string>
+    <string name="diag_oem_field_esr_count">ESR sayacı</string>
+    <string name="diag_oem_field_esr_nominal">Nominal eşdeğer seri direnç</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Hızlı şarj akımı sınırı</string>
+    <string name="diag_oem_field_fast_chg_type">Hızlı şarj türü</string>
+    <string name="diag_oem_field_fcp_status">FCP durumu</string>
+    <string name="diag_oem_field_ffc_enable">Hızlı tam şarj modu etkin</string>
+    <string name="diag_oem_field_filtered_soc">Filtrelenmiş şarj düzeyi</string>
+    <string name="diag_oem_field_float_voltage_limit">Yüzdürme gerilimi sınırı</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Pil şarj ölçerinin coulomb sayacı</string>
+    <string name="diag_oem_field_gauge_current">Pil şarj ölçeri akımı</string>
+    <string name="diag_oem_field_gauge_delta_charge">Pil şarj ölçeri şarj düzeltmesi</string>
+    <string name="diag_oem_field_gauge_full_charge">Pil şarj ölçeri tam şarj kapasitesi</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Pil şarj ölçeri tam şarj sınırı</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Tahmini pil paketi gerilimi</string>
+    <string name="diag_oem_field_gauge_qmax">Pil şarj ölçeri Qmax değeri</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Pil şarj ölçeri Qmax değeri (gerekirse nominal)</string>
+    <string name="diag_oem_field_gauge_raw_soc">Pil şarj ölçerinin ham şarj düzeyi</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Pil şarj ölçerinin kalan şarj değeri</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Bildirilen pil paketi tasarım kapasitesi</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Bildirilen pil paketi tam şarj kapasitesi</string>
+    <string name="diag_oem_field_gauge_soc">Pil şarj ölçerinin şarj düzeyi</string>
+    <string name="diag_oem_field_gauge_soh">Pil şarj ölçerinin sağlık durumu</string>
+    <string name="diag_oem_field_gauge_temperature">Pil şarj ölçerinin sıcaklığı</string>
+    <string name="diag_oem_field_gauge_type">Pil şarj ölçerinin türü</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Pil şarj ölçerinin filtrelenmemiş şarj düzeyi</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Pil şarj ölçerinin kullanılamayan şarj değeri</string>
+    <string name="diag_oem_field_gauge_voltage">Pil şarj ölçerinin gerilimi</string>
+    <string name="diag_oem_field_health_get_cal_state">Pili yeniden kalibre etme durumu</string>
+    <string name="diag_oem_field_health_indi_cap">Sağlık göstergesi kapasite eşiği</string>
+    <string name="diag_oem_field_health_safety_margin">Uyarlanabilir şarj zaman payı</string>
+    <string name="diag_oem_field_historic_soh_date">Geçmiş sağlık durumu tarihi</string>
+    <string name="diag_oem_field_hv_charger_status">Hızlı şarj cihazı sınıfı</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Kablosuz şarj cihazı sınıfı</string>
+    <string name="diag_oem_field_i2c_error_count">I²C hata sayısı</string>
+    <string name="diag_oem_field_isc_alert_level">Dahili kısa devre uyarı düzeyi</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA şarj profili indeksi</string>
+    <string name="diag_oem_field_lg_battery_condition">LG pil durumu</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Pil gerilimi sınırı</string>
+    <string name="diag_oem_field_log_reserve_soc">Yedek şarj düzeyi</string>
+    <string name="diag_oem_field_log_ui_soc">Gösterilen şarj düzeyi</string>
+    <string name="diag_oem_field_log_ui_ttf">Gösterilen tam şarja kalan süre</string>
+    <string name="diag_oem_field_lrc_enable">Sony pil ömrü koruması etkin</string>
+    <string name="diag_oem_field_lrc_socmax">Sony pil ömrü koruması üst eşiği</string>
+    <string name="diag_oem_field_lrc_socmin">Sony pil ömrü koruması alt eşiği</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Pil şarj ölçerinin en düşük gerilimi</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modellenen pil direnci</string>
+    <string name="diag_oem_field_moisture_detection_status">USB nem algılama durumu</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulomb sayacı</string>
+    <string name="diag_oem_field_parallel_cells_available">Kullanılabilir paralel hücreler</string>
+    <string name="diag_oem_field_parallel_cells_total">Toplam paralel hücre sayısı</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery türü</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC giriş gerilimi</string>
+    <string name="diag_oem_field_power_metrics_interval">Güç ölçümlerinin ortalama alma aralığı</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Güç ölçümü örnekleme aralığı</string>
+    <string name="diag_oem_field_power_role">USB-C güç rolü</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS şarj durumu</string>
+    <string name="diag_oem_field_protocol_type">Şarj protokolü</string>
+    <string name="diag_oem_field_ptim_current">PTIM akımı</string>
+    <string name="diag_oem_field_pump_express">Pump Express şarjı</string>
+    <string name="diag_oem_field_quick_charge_type">Hızlı şarj türü</string>
+    <string name="diag_oem_field_real_type">Algılanan şarj cihazı türü</string>
+    <string name="diag_oem_field_resistance">Pil direnci</string>
+    <string name="diag_oem_field_resistance_avg">Ortalama pil direnci</string>
+    <string name="diag_oem_field_resistance_id">Pil kimlik direnci</string>
+    <string name="diag_oem_field_reverse_chg_type">Ters şarj türü</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Ters kablosuz şarj durumu</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Pil döngü sayısı</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Kablolu şarj olayı sayısı</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Pil şarj ölçerinin döngü sayısı</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Pil şarj ölçerinin yaşlanma tahmini (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Kayıtlı yaşlanma tahmini (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Kayıtlı sağlık durumu (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP durumu</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Seçilen döngü aralığındaki kayıt sayısı</string>
+    <string name="diag_oem_field_session_adapter_type">Şarj oturumu adaptör türü</string>
+    <string name="diag_oem_field_slave_chg_temp">İkincil şarj cihazı sıcaklığı</string>
+    <string name="diag_oem_field_slow_chg_en">Yavaş şarj etkin</string>
+    <string name="diag_oem_field_smart_charging_activation">Akıllı şarj etkin</string>
+    <string name="diag_oem_field_smart_charging_interruption">Akıllı şarj kesintisi</string>
+    <string name="diag_oem_field_smart_charging_status">Akıllı şarj durumu</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Yumuşatılmış şarj düzeyi</string>
+    <string name="diag_oem_field_soa_alert_level">Güvenli çalışma alanı uyarı düzeyi</string>
+    <string name="diag_oem_field_soh_report">Bildirilen sağlık durumu</string>
+    <string name="diag_oem_field_thermal_throttle">Isıl performans kısıtlaması</string>
+    <string name="diag_oem_field_ti_battery_present">Şarj pompasında pil algılandı</string>
+    <string name="diag_oem_field_ti_reg_status">Şarj pompası regülasyon durumu</string>
+    <string name="diag_oem_field_ti_vbus_present">Şarj pompasında bara gerilimi algılandı</string>
+    <string name="diag_oem_field_time_to_empty">Pilin boşalmasına kalan süre</string>
+    <string name="diag_oem_field_time_to_empty_avg">Pilin boşalmasına kalan ortalama süre</string>
+    <string name="diag_oem_field_time_to_full_avg">Tam şarja kalan ortalama süre</string>
+    <string name="diag_oem_field_typec_burn">USB-C aşırı ısınma koruması</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C konnektör yönü</string>
+    <string name="diag_oem_field_typec_mode">USB-C modu</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Pil şarj ölçerinin ölçeklenmemiş tam şarj kapasitesi</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB giriş akımı sınırı</string>
+    <string name="diag_oem_field_usb_input_suspended">USB girişi askıya alındı</string>
+    <string name="diag_oem_field_usb_protocol">USB şarj protokolü</string>
+    <string name="diag_oem_field_usb_real_type">Algılanan USB şarj türü</string>
+    <string name="diag_oem_field_usb_status">USB durumu</string>
+    <string name="diag_oem_field_usb_temp">USB konnektör sıcaklığı</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC şarj durumu</string>
+    <string name="diag_oem_field_warm_term">Sıcak pilde şarj sonlandırma</string>
+    <string name="diag_oem_field_wc_status">Kablosuz şarj durumu</string>
+    <string name="diag_oem_field_wired_online">Kablolu giriş bağlı</string>
+    <string name="diag_oem_field_wireless_charging_type">Kablosuz şarj türü</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Kablosuz giriş akımı sınırı</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Kablosuz şarj pedi sınıfına göre olay sayısı</string>
+    <string name="diag_oem_field_wireless_status_keep">Kablosuz şarjı sürdürme durumu</string>
+    <string name="diag_oem_field_wls_otg_status">Kablosuz OTG durumu</string>
+    <string name="diag_source_timestamp">Kaynak zamanı: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Çekirdek power_supply dosyaları</string>
     <string name="diag_help_sysfs" formatted="false">/sys/class/power_supply üzerinden okunan özgün adları ve çok satırlı olanlar dahil değerleri gösterir.</string>
     <string name="diag_fuel_gauge">Pil şarj ölçeri</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Normal Android izinleriyle elde edilen ölçümler dahil olmak üzere kullanılabilir kaynaklardaki özgün anahtarları ve değerleri gösterir. Anahtara göre arama yapın ve değerin tamamını görmek ve kopyalamak için bir satıra dokunun. Yeni ölçümler almak için “Yenile”ye dokunun.</string>
     <string name="diag_help_raw_predictor" formatted="false">Kullanılabilir tahmin verilerinin özgün anahtarlarını ve değerlerini gösterir.</string>
     <string name="diag_export_report_help" formatted="false">Kullanılabilir tanılama ölçümleri ve tahmin verilerinden bir rapor oluşturun. Önizlemeyi inceleyin, ardından raporu panoya kopyalayın veya metin dosyası olarak kaydedin. Paylaşmadan önce raporu, özellikle ham değerler ve tanımlayıcılar içeriyorsa, dikkatle kontrol edin.</string>
+    <string name="diag_export_device_support_help" formatted="false">Bir okuma eksik veya hatalı görünüyorsa GitHub’daki bir sorun kaydına ya da tartışmaya tanılama raporu ekleyerek cihaz desteğini iyileştirmeye yardımcı olabilirsiniz. Yararlıysa ham değerleri ekleyin ve paylaşmadan önce önizlemeyi inceleyin.</string>
     <string name="diag_charging_source_disconnected">Bağlı değil</string>
 
     <string name="diagnostics" formatted="false">Tanılama</string>
@@ -760,8 +932,8 @@
     <string name="diag_missing_estimated_health">Bu tahmin için aynı pilin pozitif tam şarj ve tasarım kapasiteleri gerekir. Tam şarj kapasitesi tasarım kapasitesini aşmamalıdır.</string>
     <string name="diag_missing_charge_time">Bu, cihazın bildirdiği şarj tahminidir. “Geçerli durum”, Battery Monitor için yapılandırılan tahmin yöntemini kullanır ve cihaz tahmini olmasa da tahmin gösterebilir.</string>
     <string name="diagnostics_predictor_help" formatted="false">Kaydedilmiş uzun vadeli ortalamaları ve son tahmin girdilerini inceleyin. Son hızlar pil yüzdesi değişimlerini kullanır; bir yüzde puanının süresini, seçilen yöntemi, etkin şarj kaynağını, gözlenen puan ve süreleri, tamamlanmamış aralığın dahil edilip edilmediğini gösterir. Beş dakikalık ve beş puanlık aralıklar gözlenmeyen kısımlar için etkin uzun vadeli hızı kullanır; atlanan seviyeler enterpole edilir. Son durum bellekte tutulur ve izleme yeniden başlatıldığında, şarj ile boşalma arasında geçiş yapıldığında veya şarj kaynağı değiştiğinde sıfırlanır. Kaydedilen öğrenilmiş ortalamalar yeniden başlatmada korunur. Bu veriler geçmiş günlüklerinden bağımsızdır; günlükleri temizlemek tahminleri sıfırlamaz.</string>
-    <string name="diag_check_failed" formatted="false">Son okuma girişimi başarısız oldu.</string>
-    <string name="diag_reading_retained" formatted="false">Önceki ölçüm gösteriliyor.</string>
+    <string name="diag_check_failed" formatted="false">Son okuma girişimi başarısız oldu</string>
+    <string name="diag_reading_retained" formatted="false">Önceki ölçüm gösteriliyor</string>
     <string name="diag_value_copied" formatted="false">Değer kopyalandı</string>
     <string name="diag_predictor_read_failed" formatted="false">Kaydedilen tahmin verileri okunamadı.</string>
     <string name="diag_predictor_recent_title" formatted="false">Tahmin verileri — son hesaplamalar</string>

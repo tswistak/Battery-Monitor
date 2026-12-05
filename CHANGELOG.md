@@ -9,6 +9,7 @@
 ### Improved
 
 - Improve Shizuku and root readings reliability (#197).
+- Reading OEM-specific battery data (#204).
 
 ## 2.1.2
 
