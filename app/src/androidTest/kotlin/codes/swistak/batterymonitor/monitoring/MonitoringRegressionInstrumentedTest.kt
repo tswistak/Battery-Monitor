@@ -274,6 +274,34 @@ class MonitoringRegressionInstrumentedTest {
     }
 
     @Test
+    fun main_notifications_prefer_the_configured_small_icon_and_live_updates_keep_the_brand_icon() {
+        val prepare = BatteryInfoService::class.java.getDeclaredMethod(
+            "prepareNotification", Boolean::class.javaPrimitiveType
+        ).apply { isAccessible = true }
+        for ((content, expectedIcon) in listOf(
+            "percentage" to R.drawable.plain_percentage047,
+            "temperature" to R.drawable.plain_temp032
+        )) {
+            assertTrue(
+                settings.edit().putString(SettingsContract.KEY_ICON_CONTENT, content)
+                    .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
+                    .putBoolean(SettingsContract.KEY_SHOW_ICON_UNIT, true).commit()
+            )
+
+            val standalone = prepare.invoke(service, false) as Notification
+            assertTrue(standalone.extras.getBoolean(Notification.EXTRA_PREFER_SMALL_ICON))
+            assertEquals(expectedIcon, standalone.smallIcon.resId)
+
+            val liveUpdate = prepare.invoke(service, true) as Notification
+            val companion = call("prepareCompanionMainNotification") as Notification
+            assertTrue(companion.extras.getBoolean(Notification.EXTRA_PREFER_SMALL_ICON))
+            assertEquals(expectedIcon, companion.smallIcon.resId)
+            assertFalse(liveUpdate.extras.containsKey(Notification.EXTRA_PREFER_SMALL_ICON))
+            assertEquals(R.drawable.ic_notification_brand, liveUpdate.smallIcon.resId)
+        }
+    }
+
+    @Test
     fun selected_power_uses_the_battery_reading_in_notifications_and_the_live_update_chip() {
         set("vitalSignsContent", setOf(SettingsContract.VITAL_SIGN_POWER))
         assertTrue(
@@ -455,11 +483,11 @@ class MonitoringRegressionInstrumentedTest {
         set(
             "currentAcquisition", CurrentAcquisition(
                 readNow = {
-                reads++
-                BatteryCurrentReading(
-                    -400_000, "fake/current_now", BatteryMeasurementTime(2_000L, 2_000L)
-                )
-            },
+                    reads++
+                    BatteryCurrentReading(
+                        -400_000, "fake/current_now", BatteryMeasurementTime(2_000L, 2_000L)
+                    )
+                },
                 readAverage = { error("Average current was not requested") },
                 executor = { pending.addLast(it) },
                 deliver = { it() })
@@ -622,8 +650,9 @@ class MonitoringRegressionInstrumentedTest {
             })
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand")
-                .apply { isAccessible = true }.get(registration))
+                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
+                    .get(registration)
+            )
             service.onUnbind(null)
         }
     }
@@ -646,8 +675,9 @@ class MonitoringRegressionInstrumentedTest {
             sendCurrentDemand(client, 1, 1, CurrentDemand(1_000, false))
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand")
-                .apply { isAccessible = true }.get(registration))
+                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
+                    .get(registration)
+            )
             assertEquals(0, acquisitions)
             assertFalse(MonitoringDesiredState.read(context))
             service.onUnbind(null)

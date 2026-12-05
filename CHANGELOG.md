@@ -10,6 +10,10 @@
 
 - Improve Shizuku and root readings reliability (#197).
 
+### Fixed
+
+- Notification icon support in Android 17+.
+
 ## 2.1.2
 
 This release focuses only on fixing failing F-Droid build. It doesn't add any new features, nor fixes anything. If you're installing from GitHub, there's no need to update from 2.1.1.

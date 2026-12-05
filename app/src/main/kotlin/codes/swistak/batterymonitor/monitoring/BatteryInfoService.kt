@@ -325,9 +325,9 @@ class BatteryInfoService : Service() {
     }
     private val currentAcquisition = CurrentAcquisition(
         readNow = {
-        BatteryCurrent.readWithSource(
-            false, readPrivileged = { null })
-    },
+            BatteryCurrent.readWithSource(
+                false, readPrivileged = { null })
+        },
         readAverage = { BatteryCurrent.readWithSource(true, readPrivileged = { null }) },
         executor = currentWorker,
         deliver = { callback -> mHandler.post { callback() } })
@@ -1592,6 +1592,8 @@ class BatteryInfoService : Service() {
 
     private fun prepareCompanionMainNotification(): Notification {
         val nb = Notification.Builder(this, CHAN_ID_MAIN)
+
+        nb.extras.putBoolean(NotificationCompat.EXTRA_PREFER_SMALL_ICON, true)
 
         nb.setSmallIcon(iconForLegacyMainNotification()).setOngoing(true).setWhen(0)
             .setShowWhen(false).setContentIntent(currentInfoPendingIntent)
