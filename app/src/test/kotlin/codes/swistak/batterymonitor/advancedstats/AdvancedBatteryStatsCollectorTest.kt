@@ -190,23 +190,26 @@ class AdvancedBatteryStatsCollectorTest {
     }
 
     @Test
-    fun `raw collection retains original multiline empty and long values and their command sources`() {
+    fun `generic raw collection reads reviewed values and skips unreviewed and oversized getters`() {
         val dump =
             "Current Battery Service state:\n  Charge counter: 2345000\n  Max charging voltage: 5000000\n"
         val longValue = "  first line\n" + "a".repeat(2000) + "\nlast line  \n"
+        val commands = mutableListOf<String>()
         val outputs = mapOf(
             "dumpsys battery" to dump,
             "cmd battery get current_now 2>/dev/null" to "  -900000\n",
             "cmd battery get charge_counter 2>/dev/null" to "permission denied for uid 12345",
             "ls /sys/class/power_supply 2>/dev/null" to "battery\n",
-            "ls /sys/class/power_supply/battery 2>/dev/null" to "custom_field\nempty\nuevent\n",
-            "cat /sys/class/power_supply/battery/custom_field 2>/dev/null" to longValue,
-            "cat /sys/class/power_supply/battery/empty 2>/dev/null" to "",
-            "cat /sys/class/power_supply/battery/uevent 2>/dev/null" to "POWER_SUPPLY_STATUS=Discharging\n"
+            "ls /sys/class/power_supply/battery 2>/dev/null" to "status\ntechnology\ncisd_data_d_json\nbatt_safety\ncustom_field\nuevent\n",
+            "head -c 1025 /sys/class/power_supply/battery/status 2>/dev/null" to "",
+            "head -c 1025 /sys/class/power_supply/battery/technology 2>/dev/null" to longValue
         )
         val snapshot = AdvancedBatteryStatsCollector.collect(object : CommandExecutor {
             override fun run(command: String) = outputs[command]?.trim()
-            override fun runRaw(command: String) = outputs[command]
+            override fun runRaw(command: String): String? {
+                commands += command
+                return outputs[command]
+            }
         }, "App UID", 12345, null, false)
 
         assertEquals(-900000L, snapshot.currentNowUa)
@@ -227,11 +230,13 @@ class AdvancedBatteryStatsCollectorTest {
             "  -900000\n",
             snapshot.metadataValues[snapshot.metadataLabels.indexOf("cmd battery get current_now")]
         )
-        assertEquals(
-            longValue, snapshot.sysfsValues[snapshot.sysfsLabels.indexOf("battery/custom_field")]
-        )
-        assertEquals("", snapshot.sysfsValues[snapshot.sysfsLabels.indexOf("battery/empty")])
-        assertTrue(snapshot.sysfsLabels.contains("battery/uevent"))
+        assertEquals("", snapshot.sysfsValues[snapshot.sysfsLabels.indexOf("battery/status")])
+        assertTrue(snapshot.checks.getValue("/sys/class/power_supply/battery/technology").failed)
+        assertFalse(commands.any { command ->
+            listOf(
+                "cisd_data_d_json", "batt_safety", "custom_field", "uevent"
+            ).any { it in command }
+        })
         assertTrue(snapshot.capturedAtMillis > 0)
     }
 
@@ -331,8 +336,8 @@ class AdvancedBatteryStatsCollectorTest {
                 "ls /sys/class/power_supply 2>/dev/null" -> "battery\nbms"
                 "ls /sys/class/power_supply/battery 2>/dev/null" -> "current_now"
                 "ls /sys/class/power_supply/bms 2>/dev/null" -> "current_avg"
-                "cat /sys/class/power_supply/battery/current_now 2>/dev/null" -> "-900000"
-                "cat /sys/class/power_supply/bms/current_avg 2>/dev/null" -> "-500000"
+                "head -c 1025 /sys/class/power_supply/battery/current_now 2>/dev/null" -> "-900000"
+                "head -c 1025 /sys/class/power_supply/bms/current_avg 2>/dev/null" -> "-500000"
                 else -> null
             }
         }, AdvancedBatterySnapshot.ACCESS_ROOT, 0, null, false)
@@ -561,12 +566,12 @@ class AdvancedBatteryStatsCollectorTest {
             "ls /sys/class/power_supply 2>/dev/null" to "battery\nbms",
             "ls /sys/class/power_supply/battery 2>/dev/null" to "type\ncurrent_now\ncurrent_avg",
             "ls /sys/class/power_supply/bms 2>/dev/null" to "type\ncurrent_now\ncurrent_avg",
-            "cat /sys/class/power_supply/battery/type 2>/dev/null" to "Battery\n",
-            "cat /sys/class/power_supply/battery/current_now 2>/dev/null" to "${Int.MIN_VALUE}\n",
-            "cat /sys/class/power_supply/battery/current_avg 2>/dev/null" to " ${Long.MIN_VALUE}\n",
-            "cat /sys/class/power_supply/bms/type 2>/dev/null" to "BMS\n",
-            "cat /sys/class/power_supply/bms/current_now 2>/dev/null" to "0\n",
-            "cat /sys/class/power_supply/bms/current_avg 2>/dev/null" to " -500000\n"
+            "head -c 1025 /sys/class/power_supply/battery/type 2>/dev/null" to "Battery\n",
+            "head -c 1025 /sys/class/power_supply/battery/current_now 2>/dev/null" to "${Int.MIN_VALUE}\n",
+            "head -c 1025 /sys/class/power_supply/battery/current_avg 2>/dev/null" to " ${Long.MIN_VALUE}\n",
+            "head -c 1025 /sys/class/power_supply/bms/type 2>/dev/null" to "BMS\n",
+            "head -c 1025 /sys/class/power_supply/bms/current_now 2>/dev/null" to "0\n",
+            "head -c 1025 /sys/class/power_supply/bms/current_avg 2>/dev/null" to " -500000\n"
         )
         val snapshot = AdvancedBatteryStatsCollector.collect(object : CommandExecutor {
             override fun run(command: String) = outputs[command]?.trim()
@@ -584,12 +589,13 @@ class AdvancedBatteryStatsCollectorTest {
         )
         assertEquals(
             outputs.filterKeys { it.startsWith("cmd battery ") }
-                .mapKeys { it.key.substringBefore(" 2>/dev/null") },
+            .mapKeys { it.key.substringBefore(" 2>/dev/null") },
             snapshot.metadataLabels.zip(snapshot.metadataValues).toMap()
         )
         assertEquals(
-            outputs.filterKeys { it.startsWith("cat /sys/class/power_supply/") }.mapKeys {
-                it.key.substringAfter("cat /sys/class/power_supply/")
+            outputs.filterKeys { it.startsWith("head -c 1025 /sys/class/power_supply/") }
+            .mapKeys {
+                it.key.substringAfter("head -c 1025 /sys/class/power_supply/")
                     .substringBefore(" 2>/dev/null")
             }, snapshot.sysfsLabels.zip(snapshot.sysfsValues).toMap()
         )
@@ -602,7 +608,7 @@ class AdvancedBatteryStatsCollectorTest {
             "dumpsys battery" to "Current Battery Service state:\n  Charge counter: -2\n",
             "ls /sys/class/power_supply 2>/dev/null" to "battery",
             "ls /sys/class/power_supply/battery 2>/dev/null" to "charge_counter",
-            "cat /sys/class/power_supply/battery/charge_counter 2>/dev/null" to " -3\n"
+            "head -c 1025 /sys/class/power_supply/battery/charge_counter 2>/dev/null" to " -3\n"
         )
         val snapshot = AdvancedBatteryStatsCollector.collect(object : CommandExecutor {
             override fun run(command: String) = outputs[command]?.trim()
@@ -761,8 +767,9 @@ class AdvancedBatteryStatsCollectorTest {
                         .joinToString("\n") { it.substringAfter('/') }
                 }
 
-                command.startsWith("cat /sys/class/power_supply/") -> files[command.substringAfter("cat /sys/class/power_supply/")
-                    .substringBefore(' ')]
+                command.startsWith("head -c 1025 /sys/class/power_supply/") -> files[command.substringAfter(
+                    "head -c 1025 /sys/class/power_supply/"
+                ).substringBefore(' ')]
 
                 else -> null
             }
@@ -922,9 +929,9 @@ class AdvancedBatteryStatsCollectorTest {
             "dumpsys battery" to dump,
             "ls /sys/class/power_supply 2>/dev/null" to "battery\n",
             "ls /sys/class/power_supply/battery 2>/dev/null" to "status\ncapacity_level\ncycle_count\n",
-            "cat /sys/class/power_supply/battery/status 2>/dev/null" to "Charging\n",
-            "cat /sys/class/power_supply/battery/capacity_level 2>/dev/null" to "High\n",
-            "cat /sys/class/power_supply/battery/cycle_count 2>/dev/null" to "0\n"
+            "head -c 1025 /sys/class/power_supply/battery/status 2>/dev/null" to "Charging\n",
+            "head -c 1025 /sys/class/power_supply/battery/capacity_level 2>/dev/null" to "High\n",
+            "head -c 1025 /sys/class/power_supply/battery/cycle_count 2>/dev/null" to "0\n"
         )
         val snapshot = AdvancedBatteryStatsCollector.collect(object : CommandExecutor {
             override fun run(command: String) = outputs[command]?.trim()
@@ -1093,7 +1100,7 @@ class AdvancedBatteryStatsCollectorTest {
                 override fun run(command: String): String? = when (command) {
                     "ls /sys/class/power_supply 2>/dev/null" -> "battery"
                     "ls /sys/class/power_supply/battery 2>/dev/null" -> "status"
-                    "cat /sys/class/power_supply/battery/status 2>/dev/null" -> "Discharging\n"
+                    "head -c 1025 /sys/class/power_supply/battery/status 2>/dev/null" -> "Discharging\n"
                     else -> output
                 }
             }, "App UID", 12345, null, false)

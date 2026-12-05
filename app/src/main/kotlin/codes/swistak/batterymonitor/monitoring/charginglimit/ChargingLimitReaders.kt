@@ -20,6 +20,8 @@ import android.os.BatteryManager
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.RequiresApi
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import java.io.File
 
 internal class AndroidSettingReader(
@@ -175,31 +177,44 @@ internal class AndroidPowerSupplyReader(
     private val privilegedAccessEnabled: () -> Boolean,
     private val privilegedCommand: (String) -> String?
 ) : PowerSupplyReader {
+    private val device by lazy { OemDevice.current() }
+
     override fun read(relativePath: String): ReadResult<String> {
-        if (!SAFE_RELATIVE_PATH.matches(relativePath)) {
+        if (!isReviewedChargingReportNode(
+                relativePath, sony = device.isBrand("Sony"), device = device
+            )
+        ) {
             return ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE)
         }
         val path = File(POWER_SUPPLY_ROOT, relativePath)
         val direct = try {
-            if (!path.exists()) ReadResult.Absent(ReadSource.APP_FILE)
-            else ReadResult.Value(path.readText().trim(), ReadSource.APP_FILE)
+            if (!path.isFile) ReadResult.Absent(ReadSource.APP_FILE)
+            else {
+                val value = path.readBoundedSysfsText(MAX_VALUE_LENGTH)
+                if (value == null) ReadResult.Failed(
+                    ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE
+                )
+                else ReadResult.Value(value.trim(), ReadSource.APP_FILE)
+            }
         } catch (_: SecurityException) {
             ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.APP_FILE)
         } catch (_: Throwable) {
             ReadResult.Failed(ReadFailureReason.EXCEPTION, ReadSource.APP_FILE)
         }
         if (direct is ReadResult.Value || !privilegedAccessEnabled()) return direct
-        val output =
-            privilegedCommand("cat ${path.absolutePath}") ?: return direct as? ReadResult.Absent
-                ?: ReadResult.Failed(
-                    ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
-                )
+        val output = privilegedCommand("head -c ${MAX_VALUE_LENGTH + 1} ${path.absolutePath}")
+            ?: return direct as? ReadResult.Absent ?: ReadResult.Failed(
+                ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
+            )
+        if (output.length > MAX_VALUE_LENGTH) {
+            return ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL)
+        }
         return ReadResult.Value(output.trim(), ReadSource.PRIVILEGED_SHELL)
     }
 
     private companion object {
         const val POWER_SUPPLY_ROOT = "/sys/class/power_supply"
-        val SAFE_RELATIVE_PATH = Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+        const val MAX_VALUE_LENGTH = 512
     }
 }
 

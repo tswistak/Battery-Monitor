@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">क्षमता</string>
     <string name="diag_help_capacity" formatted="false">पूर्ण चार्ज क्षमता, डिज़ाइन क्षमता और अनुमानित स्वास्थ्य दिखाता है। अनुमानित स्वास्थ्य पूर्ण चार्ज क्षमता को डिज़ाइन क्षमता से विभाजित करके निकाला जाता है, इसलिए इसकी सटीकता डिवाइस द्वारा रिपोर्ट किए गए मानों पर निर्भर करती है।</string>
     <string name="diag_field_cycle_count" formatted="false">सायकल गणना</string>
+    <string name="diag_field_equivalent_discharge_cycles">समतुल्य निर्वहन चक्र</string>
     <string name="diag_field_reported_capacity" formatted="false">रिपोर्ट की गई क्षमता</string>
     <string name="diag_field_state_of_health" formatted="false">स्वास्थ्य स्थिति</string>
     <string name="diag_field_full_charge_capacity" formatted="false">पूर्ण चार्ज क्षमता</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">चार्जिंग के लिए बहुत गर्म</string>
     <string name="diag_section_service" formatted="false">Android बैटरी सेवा</string>
     <string name="diag_help_service" formatted="false">Android बैटरी ब्रॉडकास्ट और उपलब्ध होने पर dumpsys battery के मूल नाम व मान होते हैं। इनमें चार्जिंग स्रोत, बैटरी स्थिति, तापमान, वोल्टेज और बैटरी सेवा की अन्य स्थितियाँ हो सकती हैं।</string>
+    <string name="diag_section_oem_battery">डिवाइस की बैटरी की रीडिंग</string>
+    <string name="diag_section_oem_charging">डिवाइस की चार्जिंग की रीडिंग</string>
+    <string name="diag_section_oem_raw">डिवाइस की मूल रीडिंग</string>
+    <string name="diag_oem_field_accumulated_charge">संचित चार्ज</string>
+    <string name="diag_oem_field_act_impedance">सक्रियण की संदर्भ प्रतिबाधा</string>
+    <string name="diag_oem_field_active_usb_port">सक्रिय USB पोर्ट</string>
+    <string name="diag_oem_field_adapter_class">अडैप्टर वर्ग</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS अडैप्टर मिला</string>
+    <string name="diag_oem_field_authenticate">बैटरी प्रमाणीकरण</string>
+    <string name="diag_oem_field_average_battery_voltage">औसत बैटरी वोल्टेज</string>
+    <string name="diag_oem_field_backup_cycle_count">बैकअप में सायकल गणना</string>
+    <string name="diag_oem_field_backup_full_charge">बैकअप में पूर्ण चार्ज क्षमता</string>
+    <string name="diag_oem_field_batt_wpc_temp">वायरलेस चार्जिंग तापमान</string>
+    <string name="diag_oem_field_battery_aging_mode">बैटरी की आयु संबंधी मोड</string>
+    <string name="diag_oem_field_battery_brand">बैटरी का ब्रांड</string>
+    <string name="diag_oem_field_battery_charge_current_limit">बैटरी चार्जिंग धारा सीमा</string>
+    <string name="diag_oem_field_battery_chem_id">बैटरी रसायन की ID</string>
+    <string name="diag_oem_field_battery_esr">बैटरी का तुल्य श्रेणी प्रतिरोध</string>
+    <string name="diag_oem_field_battery_first_usage_date">बैटरी के पहले उपयोग की तारीख</string>
+    <string name="diag_oem_field_battery_id_voltage">बैटरी ID वोल्टेज</string>
+    <string name="diag_oem_field_battery_manu_date">बैटरी निर्माण की तारीख</string>
+    <string name="diag_oem_field_battery_notify_code">बैटरी सूचना कोड</string>
+    <string name="diag_oem_field_battery_type">बैटरी प्रकार</string>
+    <string name="diag_oem_field_battery_ui_cc">प्रदर्शित सायकल गणना</string>
+    <string name="diag_oem_field_battery_ui_soh">प्रदर्शित स्वास्थ्य स्थिति</string>
+    <string name="diag_oem_field_battery_used_flag">बैटरी उपयोग का संकेत</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC बैटरी मापक की धारा</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">बूट के समय खुले परिपथ का वोल्टेज</string>
+    <string name="diag_oem_field_bypass_stop_charging">बायपास मोड में चार्जिंग विराम</string>
+    <string name="diag_oem_field_cable_e_marker">केबल का e-marker</string>
+    <string name="diag_oem_field_capacity_retention">बरकरार क्षमता</string>
+    <string name="diag_oem_field_cc_report">रिपोर्ट की गई सायकल गणना</string>
+    <string name="diag_oem_field_cell_count">सेलों की संख्या</string>
+    <string name="diag_oem_field_cell_voltage">सेल वोल्टेज</string>
+    <string name="diag_oem_field_charge_deadline">अनुकूली चार्जिंग की समय-सीमा तक बचा समय</string>
+    <string name="diag_oem_field_charge_done">चार्जिंग पूरी</string>
+    <string name="diag_oem_field_charge_learning_state">क्षमता सीखने के दौरान मापा गया विद्युत आवेश</string>
+    <string name="diag_oem_field_charge_limit">बैटरी चार्ज सीमा</string>
+    <string name="diag_oem_field_charge_limit_enabled">चार्ज सीमा चालू है</string>
+    <string name="diag_oem_field_charge_stage">अनुकूली चार्जिंग चरण</string>
+    <string name="diag_oem_field_charge_technology">चार्जिंग तकनीक</string>
+    <string name="diag_oem_field_charger_adc_battery_current">चार्जर ADC की बैटरी धारा</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">चार्जर ADC का इनपुट वोल्टेज</string>
+    <string name="diag_oem_field_charger_class">चार्जर वर्ग</string>
+    <string name="diag_oem_field_charger_full_state">चार्जर के अनुसार पूर्ण चार्ज की स्थिति</string>
+    <string name="diag_oem_field_charger_incompatible">असंगत चार्जर</string>
+    <string name="diag_oem_field_charger_power_bucket_count">चार्जर की पावर श्रेणी के अनुसार घटनाएँ</string>
+    <string name="diag_oem_field_charging_bypass">चार्जिंग बायपास</string>
+    <string name="diag_oem_field_charging_exposure">चार्जिंग में बिताया समय</string>
+    <string name="diag_oem_field_charging_lcd_state">चार्जिंग के समय स्क्रीन की स्थिति</string>
+    <string name="diag_oem_field_charging_speed">चार्जिंग गति वर्ग</string>
+    <string name="diag_oem_field_charging_stage">चार्जिंग चरण</string>
+    <string name="diag_oem_field_charging_suspended">चार्जिंग अस्थायी रूप से रुकी</string>
+    <string name="diag_oem_field_chg_temp">चार्जर तापमान</string>
+    <string name="diag_oem_field_chip_ok">बैटरी मापक चिप की स्थिति</string>
+    <string name="diag_oem_field_deep_discharge_count">अत्यधिक डिस्चार्ज की गणना</string>
+    <string name="diag_oem_field_device_charge_power_limit">डिवाइस चार्जिंग पावर सीमा</string>
+    <string name="diag_oem_field_discharging_exposure">डिस्चार्ज में बिताया समय</string>
+    <string name="diag_oem_field_eis_charging_state">EIS चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_esr_actual">वास्तविक तुल्य श्रेणी प्रतिरोध</string>
+    <string name="diag_oem_field_esr_count">ESR काउंटर</string>
+    <string name="diag_oem_field_esr_nominal">नाममात्र तुल्य श्रेणी प्रतिरोध</string>
+    <string name="diag_oem_field_fast_charge_current_limit">तेज़ चार्जिंग धारा सीमा</string>
+    <string name="diag_oem_field_fast_chg_type">तेज़ चार्जिंग प्रकार</string>
+    <string name="diag_oem_field_fcp_status">FCP स्थिति</string>
+    <string name="diag_oem_field_ffc_enable">तेज़ पूर्ण चार्ज मोड चालू है</string>
+    <string name="diag_oem_field_filtered_soc">फ़िल्टर किया गया चार्ज स्तर</string>
+    <string name="diag_oem_field_float_voltage_limit">फ्लोट चार्ज वोल्टेज सीमा</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">बैटरी चार्ज मापक का कूलॉम काउंटर</string>
+    <string name="diag_oem_field_gauge_current">बैटरी चार्ज मापक की धारा</string>
+    <string name="diag_oem_field_gauge_delta_charge">बैटरी चार्ज मापक का चार्ज समायोजन</string>
+    <string name="diag_oem_field_gauge_full_charge">बैटरी चार्ज मापक की पूर्ण चार्ज क्षमता</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">बैटरी चार्ज मापक की पूर्ण चार्ज सीमा</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">बैटरी पैक का अनुमानित वोल्टेज</string>
+    <string name="diag_oem_field_gauge_qmax">बैटरी चार्ज मापक का Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">बैटरी चार्ज मापक का Qmax (ज़रूरत पर नाममात्र मान)</string>
+    <string name="diag_oem_field_gauge_raw_soc">बैटरी चार्ज मापक का कच्चा चार्ज स्तर</string>
+    <string name="diag_oem_field_gauge_remaining_charge">बैटरी चार्ज मापक का शेष चार्ज</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">बैटरी पैक की रिपोर्ट की गई डिज़ाइन क्षमता</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">बैटरी पैक की रिपोर्ट की गई पूर्ण चार्ज क्षमता</string>
+    <string name="diag_oem_field_gauge_soc">बैटरी चार्ज मापक का चार्ज स्तर</string>
+    <string name="diag_oem_field_gauge_soh">बैटरी चार्ज मापक की स्वास्थ्य स्थिति</string>
+    <string name="diag_oem_field_gauge_temperature">बैटरी चार्ज मापक का तापमान</string>
+    <string name="diag_oem_field_gauge_type">बैटरी चार्ज मापक का प्रकार</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">बैटरी चार्ज मापक का बिना फ़िल्टर वाला चार्ज स्तर</string>
+    <string name="diag_oem_field_gauge_unusable_charge">बैटरी चार्ज मापक का अनुपयोगी चार्ज</string>
+    <string name="diag_oem_field_gauge_voltage">बैटरी चार्ज मापक का वोल्टेज</string>
+    <string name="diag_oem_field_health_get_cal_state">बैटरी के पुनः अंशांकन की स्थिति</string>
+    <string name="diag_oem_field_health_indi_cap">स्वास्थ्य संकेतक की क्षमता सीमा</string>
+    <string name="diag_oem_field_health_safety_margin">अनुकूली चार्जिंग का अतिरिक्त समय</string>
+    <string name="diag_oem_field_historic_soh_date">पिछली स्वास्थ्य स्थिति की तारीख</string>
+    <string name="diag_oem_field_hv_charger_status">तेज़ चार्जर वर्ग</string>
+    <string name="diag_oem_field_hv_wc_charger_status">वायरलेस चार्जर वर्ग</string>
+    <string name="diag_oem_field_i2c_error_count">I²C त्रुटियों की गणना</string>
+    <string name="diag_oem_field_isc_alert_level">आंतरिक शॉर्ट सर्किट चेतावनी स्तर</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA चार्जिंग प्रोफ़ाइल इंडेक्स</string>
+    <string name="diag_oem_field_lg_battery_condition">LG बैटरी की दशा</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">बैटरी वोल्टेज सीमा</string>
+    <string name="diag_oem_field_log_reserve_soc">आरक्षित चार्ज स्तर</string>
+    <string name="diag_oem_field_log_ui_soc">प्रदर्शित चार्ज स्तर</string>
+    <string name="diag_oem_field_log_ui_ttf">पूर्ण चार्ज तक का प्रदर्शित समय</string>
+    <string name="diag_oem_field_lrc_enable">Sony बैटरी आयु सुरक्षा चालू है</string>
+    <string name="diag_oem_field_lrc_socmax">Sony बैटरी आयु सुरक्षा की ऊपरी सीमा</string>
+    <string name="diag_oem_field_lrc_socmin">Sony बैटरी आयु सुरक्षा की निचली सीमा</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">बैटरी चार्ज मापक का न्यूनतम वोल्टेज</string>
+    <string name="diag_oem_field_modeled_battery_resistance">मॉडल से निकाला गया बैटरी प्रतिरोध</string>
+    <string name="diag_oem_field_moisture_detection_status">USB में नमी की पहचान की स्थिति</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">कूलॉम काउंटर</string>
+    <string name="diag_oem_field_parallel_cells_available">उपलब्ध समानांतर सेल</string>
+    <string name="diag_oem_field_parallel_cells_total">कुल समानांतर सेल</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery प्रकार</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC इनपुट वोल्टेज</string>
+    <string name="diag_oem_field_power_metrics_interval">पावर माप का औसत निकालने की अवधि</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">पावर माप का नमूना अंतराल</string>
+    <string name="diag_oem_field_power_role">USB-C की पावर भूमिका</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_protocol_type">चार्जिंग प्रोटोकॉल</string>
+    <string name="diag_oem_field_ptim_current">PTIM धारा</string>
+    <string name="diag_oem_field_pump_express">Pump Express चार्जिंग</string>
+    <string name="diag_oem_field_quick_charge_type">त्वरित चार्जिंग प्रकार</string>
+    <string name="diag_oem_field_real_type">पहचाना गया चार्जर प्रकार</string>
+    <string name="diag_oem_field_resistance">बैटरी प्रतिरोध</string>
+    <string name="diag_oem_field_resistance_avg">औसत बैटरी प्रतिरोध</string>
+    <string name="diag_oem_field_resistance_id">बैटरी ID प्रतिरोध</string>
+    <string name="diag_oem_field_reverse_chg_type">रिवर्स चार्जिंग प्रकार</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">रिवर्स वायरलेस चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_samsung_battery_cycle">बैटरी सायकल गणना</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">वायर्ड चार्जिंग की घटनाओं की गणना</string>
+    <string name="diag_oem_field_samsung_fg_cycle">बैटरी चार्ज मापक की सायकल गणना</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">बैटरी चार्ज मापक से आयु का अनुमान (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">संग्रहीत बैटरी आयु अनुमान (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">संग्रहीत स्वास्थ्य स्थिति (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP स्थिति</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">चुने गए सायकल वर्ग की गणना</string>
+    <string name="diag_oem_field_session_adapter_type">चार्जिंग सत्र का अडैप्टर प्रकार</string>
+    <string name="diag_oem_field_slave_chg_temp">द्वितीयक चार्जर का तापमान</string>
+    <string name="diag_oem_field_slow_chg_en">धीमी चार्जिंग चालू है</string>
+    <string name="diag_oem_field_smart_charging_activation">स्मार्ट चार्जिंग चालू है</string>
+    <string name="diag_oem_field_smart_charging_interruption">स्मार्ट चार्जिंग में रुकावट</string>
+    <string name="diag_oem_field_smart_charging_status">स्मार्ट चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">उतार-चढ़ाव रहित चार्ज स्तर</string>
+    <string name="diag_oem_field_soa_alert_level">सुरक्षित संचालन क्षेत्र का चेतावनी स्तर</string>
+    <string name="diag_oem_field_soh_report">रिपोर्ट की गई स्वास्थ्य स्थिति</string>
+    <string name="diag_oem_field_thermal_throttle">तापमान के कारण प्रदर्शन में कमी</string>
+    <string name="diag_oem_field_ti_battery_present">चार्ज पंप पर बैटरी मौजूद है</string>
+    <string name="diag_oem_field_ti_reg_status">चार्ज पंप नियमन स्थिति</string>
+    <string name="diag_oem_field_ti_vbus_present">चार्ज पंप पर बस वोल्टेज मौजूद है</string>
+    <string name="diag_oem_field_time_to_empty">बैटरी खाली होने तक का समय</string>
+    <string name="diag_oem_field_time_to_empty_avg">बैटरी खाली होने तक का औसत समय</string>
+    <string name="diag_oem_field_time_to_full_avg">पूर्ण चार्ज तक का औसत समय</string>
+    <string name="diag_oem_field_typec_burn">USB-C को अधिक गर्मी से सुरक्षा</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C कनेक्टर की दिशा</string>
+    <string name="diag_oem_field_typec_mode">USB-C मोड</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">बैटरी चार्ज मापक की पूर्ण चार्ज क्षमता (मूल स्केल पर)</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB इनपुट धारा सीमा</string>
+    <string name="diag_oem_field_usb_input_suspended">USB इनपुट अस्थायी रूप से रुका</string>
+    <string name="diag_oem_field_usb_protocol">USB चार्जिंग प्रोटोकॉल</string>
+    <string name="diag_oem_field_usb_real_type">पहचाना गया USB चार्जिंग प्रकार</string>
+    <string name="diag_oem_field_usb_status">USB स्थिति</string>
+    <string name="diag_oem_field_usb_temp">USB कनेक्टर का तापमान</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_warm_term">गर्म बैटरी पर चार्जिंग रोकना</string>
+    <string name="diag_oem_field_wc_status">वायरलेस चार्जिंग स्थिति</string>
+    <string name="diag_oem_field_wired_online">वायर्ड इनपुट जुड़ा है</string>
+    <string name="diag_oem_field_wireless_charging_type">वायरलेस चार्जिंग प्रकार</string>
+    <string name="diag_oem_field_wireless_input_current_limit">वायरलेस इनपुट धारा सीमा</string>
+    <string name="diag_oem_field_wireless_pad_class_count">वायरलेस चार्जिंग पैड की श्रेणी के अनुसार घटनाएँ</string>
+    <string name="diag_oem_field_wireless_status_keep">वायरलेस चार्जिंग स्थिति बनाए रखने की अवस्था</string>
+    <string name="diag_oem_field_wls_otg_status">वायरलेस OTG स्थिति</string>
+    <string name="diag_source_timestamp">स्रोत का समय: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">कर्नेल power_supply फ़ाइलें</string>
     <string name="diag_help_sysfs" formatted="false">/sys/class/power_supply से पढ़े गए मूल नाम व मान दिखते हैं, जिनमें कई पंक्तियों के मान भी हैं।</string>
     <string name="diag_fuel_gauge">बैटरी चार्ज मापक</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">उपलब्ध स्रोतों की मूल कुंजियाँ और मान दिखाता है। इनमें Android की सामान्य अनुमतियों से मिलने वाली रीडिंग भी शामिल हैं। कुंजी से खोजें और पूरा मान देखने या कॉपी करने के लिए पंक्ति पर टैप करें। नई रीडिंग लेने के लिए “रीफ़्रेश” का उपयोग करें।</string>
     <string name="diag_help_raw_predictor" formatted="false">उपलब्ध होने पर सहेजे गए पूर्वानुमान डेटा की मूल कुंजियाँ और मान दिखाता है।</string>
     <string name="diag_export_report_help" formatted="false">उपलब्ध निदान रीडिंग और पूर्वानुमान डेटा की रिपोर्ट बनाएँ। पूर्वावलोकन जाँचें, फिर रिपोर्ट को क्लिपबोर्ड पर कॉपी करें या टेक्स्ट फ़ाइल के रूप में सहेजें। साझा करने से पहले रिपोर्ट को ध्यान से जाँचें, खासकर यदि उसमें मूल मान और पहचानकर्ता शामिल हों।</string>
+    <string name="diag_export_device_support_help" formatted="false">कोई रीडिंग गायब हो या गलत लगे, तो GitHub की किसी समस्या या चर्चा में डायग्नोस्टिक्स रिपोर्ट संलग्न करके डिवाइस समर्थन बेहतर बनाने में मदद करें। ज़रूरत होने पर रॉ मान शामिल करें और साझा करने से पहले पूर्वावलोकन देखें।</string>
     <string name="diag_charging_source_disconnected">अनप्लग</string>
 
     <string name="diagnostics" formatted="false">निदान</string>

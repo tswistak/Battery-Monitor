@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Capaciteit</string>
     <string name="diag_help_capacity" formatted="false">Toont volledige laadcapaciteit, ontwerpcapaciteit en geschatte gezondheid. De geschatte gezondheid wordt berekend als volledige laadcapaciteit gedeeld door ontwerpcapaciteit en is dus slechts zo nauwkeurig als de waarden die het apparaat rapporteert.</string>
     <string name="diag_field_cycle_count" formatted="false">Aantal cycli</string>
+    <string name="diag_field_equivalent_discharge_cycles">Equivalente ontlaadcycli</string>
     <string name="diag_field_reported_capacity" formatted="false">Gerapporteerde capaciteit</string>
     <string name="diag_field_state_of_health" formatted="false">Gezondheidstoestand</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Volledige laadcapaciteit</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Te heet om op te laden</string>
     <string name="diag_section_service" formatted="false">Android-batterijservice</string>
     <string name="diag_help_service" formatted="false">Toont oorspronkelijke namen en waarden uit Android-batterijuitzendingen en, indien toegankelijk, dumpsys battery. Dit kan de laadbron, batterijstatus, temperatuur, spanning en andere batterijservicestatus omvatten.</string>
+    <string name="diag_section_oem_battery">Batterijmetingen van het apparaat</string>
+    <string name="diag_section_oem_charging">Laadmetingen van het apparaat</string>
+    <string name="diag_section_oem_raw">Apparaatspecifieke ruwe gegevens</string>
+    <string name="diag_oem_field_accumulated_charge">Opgetelde lading</string>
+    <string name="diag_oem_field_act_impedance">Referentie-impedantie bij activering</string>
+    <string name="diag_oem_field_active_usb_port">Actieve USB-poort</string>
+    <string name="diag_oem_field_adapter_class">Adapterklasse</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS-adapter gedetecteerd</string>
+    <string name="diag_oem_field_authenticate">Batterijverificatie</string>
+    <string name="diag_oem_field_average_battery_voltage">Gemiddelde batterijspanning</string>
+    <string name="diag_oem_field_backup_cycle_count">Opgeslagen aantal cycli</string>
+    <string name="diag_oem_field_backup_full_charge">Opgeslagen volledige laadcapaciteit</string>
+    <string name="diag_oem_field_batt_wpc_temp">Temperatuur bij draadloos opladen</string>
+    <string name="diag_oem_field_battery_aging_mode">Verouderingsmodus van de batterij</string>
+    <string name="diag_oem_field_battery_brand">Batterijmerk</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Laadstroomlimiet van de batterij</string>
+    <string name="diag_oem_field_battery_chem_id">ID van de batterijchemie</string>
+    <string name="diag_oem_field_battery_esr">Equivalente serieweerstand van de batterij</string>
+    <string name="diag_oem_field_battery_first_usage_date">Datum van eerste batterijgebruik</string>
+    <string name="diag_oem_field_battery_id_voltage">Spanning voor batterij-identificatie</string>
+    <string name="diag_oem_field_battery_manu_date">Productiedatum van de batterij</string>
+    <string name="diag_oem_field_battery_notify_code">Batterijmeldingscode</string>
+    <string name="diag_oem_field_battery_type">Batterijtype</string>
+    <string name="diag_oem_field_battery_ui_cc">Weergegeven aantal cycli</string>
+    <string name="diag_oem_field_battery_ui_soh">Weergegeven gezondheidstoestand</string>
+    <string name="diag_oem_field_battery_used_flag">Indicator voor batterijgebruik</string>
+    <string name="diag_oem_field_bcc_gauge_current">Stroom van de BCC-batterijmeter</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Openklemspanning bij opstarten</string>
+    <string name="diag_oem_field_bypass_stop_charging">Opladen pauzeren in omleidingsmodus</string>
+    <string name="diag_oem_field_cable_e_marker">E-marker van de kabel</string>
+    <string name="diag_oem_field_capacity_retention">Capaciteitsbehoud</string>
+    <string name="diag_oem_field_cc_report">Gerapporteerd aantal cycli</string>
+    <string name="diag_oem_field_cell_count">Aantal cellen</string>
+    <string name="diag_oem_field_cell_voltage">Celspanning</string>
+    <string name="diag_oem_field_charge_deadline">Tijd tot de eindtijd van adaptief opladen</string>
+    <string name="diag_oem_field_charge_done">Opladen voltooid</string>
+    <string name="diag_oem_field_charge_learning_state">Gemeten hoeveelheid lading bij capaciteitsbepaling</string>
+    <string name="diag_oem_field_charge_limit">Laadlimiet van de batterij</string>
+    <string name="diag_oem_field_charge_limit_enabled">Laadlimiet ingeschakeld</string>
+    <string name="diag_oem_field_charge_stage">Fase van adaptief opladen</string>
+    <string name="diag_oem_field_charge_technology">Laadtechnologie</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Batterijstroom gemeten door de lader-ADC</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Ingangsspanning gemeten door de lader-ADC</string>
+    <string name="diag_oem_field_charger_class">Laderklasse</string>
+    <string name="diag_oem_field_charger_full_state">Status volledig opgeladen volgens de lader</string>
+    <string name="diag_oem_field_charger_incompatible">Incompatibele lader</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Gebeurtenissen per vermogensklasse van de lader</string>
+    <string name="diag_oem_field_charging_bypass">Omleiding van het opladen</string>
+    <string name="diag_oem_field_charging_exposure">Blootstellingsduur tijdens opladen</string>
+    <string name="diag_oem_field_charging_lcd_state">Laadstatus van het scherm</string>
+    <string name="diag_oem_field_charging_speed">Klasse van de laadsnelheid</string>
+    <string name="diag_oem_field_charging_stage">Laadfase</string>
+    <string name="diag_oem_field_charging_suspended">Opladen onderbroken</string>
+    <string name="diag_oem_field_chg_temp">Ladertemperatuur</string>
+    <string name="diag_oem_field_chip_ok">Status van de batterijmeterchip</string>
+    <string name="diag_oem_field_deep_discharge_count">Aantal diepe ontladingen</string>
+    <string name="diag_oem_field_device_charge_power_limit">Laadvermogenslimiet van het apparaat</string>
+    <string name="diag_oem_field_discharging_exposure">Blootstellingsduur tijdens ontladen</string>
+    <string name="diag_oem_field_eis_charging_state">EIS-laadstatus</string>
+    <string name="diag_oem_field_esr_actual">Werkelijke equivalente serieweerstand</string>
+    <string name="diag_oem_field_esr_count">ESR-teller</string>
+    <string name="diag_oem_field_esr_nominal">Nominale equivalente serieweerstand</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Snellaadstroomlimiet</string>
+    <string name="diag_oem_field_fast_chg_type">Type snelladen</string>
+    <string name="diag_oem_field_fcp_status">FCP-status</string>
+    <string name="diag_oem_field_ffc_enable">Modus voor snel volledig opladen ingeschakeld</string>
+    <string name="diag_oem_field_filtered_soc">Gefilterde laadtoestand</string>
+    <string name="diag_oem_field_float_voltage_limit">Druppellaadspanningslimiet</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Coulombteller van de batterijmeter</string>
+    <string name="diag_oem_field_gauge_current">Stroom van de batterijmeter</string>
+    <string name="diag_oem_field_gauge_delta_charge">Ladingscorrectie van de batterijmeter</string>
+    <string name="diag_oem_field_gauge_full_charge">Volledige laadcapaciteit volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Grens voor volledig opladen volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Geschatte spanning van het batterijpakket</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax van de batterijmeter</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax van de batterijmeter met nominale terugvalwaarde</string>
+    <string name="diag_oem_field_gauge_raw_soc">Ruwe laadtoestand volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Resterende lading volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Gerapporteerde ontwerpcapaciteit van het batterijpakket</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Gerapporteerde volledige laadcapaciteit van het batterijpakket</string>
+    <string name="diag_oem_field_gauge_soc">Laadtoestand volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_soh">Gezondheidstoestand volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_temperature">Temperatuur volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_type">Type batterijmeter</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Ongefilterde laadtoestand volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Onbruikbare lading volgens de batterijmeter</string>
+    <string name="diag_oem_field_gauge_voltage">Spanning volgens de batterijmeter</string>
+    <string name="diag_oem_field_health_get_cal_state">Status van de batterijherkalibratie</string>
+    <string name="diag_oem_field_health_indi_cap">Capaciteitsdrempel van de gezondheidsindicator</string>
+    <string name="diag_oem_field_health_safety_margin">Tijdsbuffer voor adaptief opladen</string>
+    <string name="diag_oem_field_historic_soh_date">Datum van eerdere gezondheidsmeting</string>
+    <string name="diag_oem_field_hv_charger_status">Klasse van de snellader</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Klasse van de draadloze lader</string>
+    <string name="diag_oem_field_i2c_error_count">Aantal I²C-fouten</string>
+    <string name="diag_oem_field_isc_alert_level">Waarschuwingsniveau voor interne kortsluiting</string>
+    <string name="diag_oem_field_jeita_chg_index">Index van het JEITA-laadprofiel</string>
+    <string name="diag_oem_field_lg_battery_condition">Toestand van de LG-batterij</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Batterijspanningslimiet</string>
+    <string name="diag_oem_field_log_reserve_soc">Reservelaadtoestand</string>
+    <string name="diag_oem_field_log_ui_soc">Weergegeven laadtoestand</string>
+    <string name="diag_oem_field_log_ui_ttf">Weergegeven resterende laadtijd</string>
+    <string name="diag_oem_field_lrc_enable">Sony-bescherming van de batterijlevensduur ingeschakeld</string>
+    <string name="diag_oem_field_lrc_socmax">Bovendrempel van de Sony-bescherming van de batterijlevensduur</string>
+    <string name="diag_oem_field_lrc_socmin">Onderdrempel van de Sony-bescherming van de batterijlevensduur</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Minimumspanning volgens de batterijmeter</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Gemodelleerde batterijweerstand</string>
+    <string name="diag_oem_field_moisture_detection_status">Status van USB-vochtdetectie</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulombteller</string>
+    <string name="diag_oem_field_parallel_cells_available">Beschikbare parallelle cellen</string>
+    <string name="diag_oem_field_parallel_cells_total">Totaal aantal parallelle cellen</string>
+    <string name="diag_oem_field_pd_type">Type USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC-ingangsspanning</string>
+    <string name="diag_oem_field_power_metrics_interval">Middelingsvenster voor vermogensmetingen</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Bemonsteringsinterval voor vermogensmetingen</string>
+    <string name="diag_oem_field_power_role">USB-C-voedingsrol</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS-laadstatus</string>
+    <string name="diag_oem_field_protocol_type">Laadprotocol</string>
+    <string name="diag_oem_field_ptim_current">PTIM-stroom</string>
+    <string name="diag_oem_field_pump_express">Opladen met Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Type snelladen</string>
+    <string name="diag_oem_field_real_type">Gedetecteerd ladertype</string>
+    <string name="diag_oem_field_resistance">Batterijweerstand</string>
+    <string name="diag_oem_field_resistance_avg">Gemiddelde batterijweerstand</string>
+    <string name="diag_oem_field_resistance_id">Weerstand voor batterij-identificatie</string>
+    <string name="diag_oem_field_reverse_chg_type">Type omgekeerd opladen</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Status van omgekeerd draadloos opladen</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Aantal batterijcycli</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Aantal bekabelde laadsessies</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Aantal cycli volgens de batterijmeter</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Verouderingsschatting van de batterijmeter (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Opgeslagen verouderingsschatting (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Opgeslagen gezondheidstoestand (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP-status</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Aantal in de geselecteerde cyclusklasse</string>
+    <string name="diag_oem_field_session_adapter_type">Adaptertype van de laadsessie</string>
+    <string name="diag_oem_field_slave_chg_temp">Temperatuur van de secundaire lader</string>
+    <string name="diag_oem_field_slow_chg_en">Langzaam opladen ingeschakeld</string>
+    <string name="diag_oem_field_smart_charging_activation">Slim opladen ingeschakeld</string>
+    <string name="diag_oem_field_smart_charging_interruption">Onderbreking van slim opladen</string>
+    <string name="diag_oem_field_smart_charging_status">Status van slim opladen</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Afgevlakte laadtoestand</string>
+    <string name="diag_oem_field_soa_alert_level">Waarschuwingsniveau voor het veilige werkgebied</string>
+    <string name="diag_oem_field_soh_report">Gerapporteerde gezondheidstoestand</string>
+    <string name="diag_oem_field_thermal_throttle">Thermische begrenzing</string>
+    <string name="diag_oem_field_ti_battery_present">Batterij aanwezig bij de laadpomp</string>
+    <string name="diag_oem_field_ti_reg_status">Regelstatus van de laadpomp</string>
+    <string name="diag_oem_field_ti_vbus_present">Busspanning van de laadpomp aanwezig</string>
+    <string name="diag_oem_field_time_to_empty">Tijd tot ontlading</string>
+    <string name="diag_oem_field_time_to_empty_avg">Gemiddelde tijd tot ontlading</string>
+    <string name="diag_oem_field_time_to_full_avg">Gemiddelde tijd tot volledig opladen</string>
+    <string name="diag_oem_field_typec_burn">Oververhittingsbeveiliging voor USB-C</string>
+    <string name="diag_oem_field_typec_cc_orientation">Oriëntatie van de USB-C-stekker</string>
+    <string name="diag_oem_field_typec_mode">USB-C-modus</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Ongeschaalde volledige laadcapaciteit volgens de batterijmeter</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB-ingangsstroomlimiet</string>
+    <string name="diag_oem_field_usb_input_suspended">USB-ingang onderbroken</string>
+    <string name="diag_oem_field_usb_protocol">USB-laadprotocol</string>
+    <string name="diag_oem_field_usb_real_type">Gedetecteerd USB-laadtype</string>
+    <string name="diag_oem_field_usb_status">USB-status</string>
+    <string name="diag_oem_field_usb_temp">Temperatuur van de USB-aansluiting</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC-laadstatus</string>
+    <string name="diag_oem_field_warm_term">Stoppen met opladen bij warme batterij</string>
+    <string name="diag_oem_field_wc_status">Status van draadloos opladen</string>
+    <string name="diag_oem_field_wired_online">Bekabelde ingang aangesloten</string>
+    <string name="diag_oem_field_wireless_charging_type">Type draadloos opladen</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Ingangsstroomlimiet voor draadloos opladen</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Gebeurtenissen per klasse draadloze laadpad</string>
+    <string name="diag_oem_field_wireless_status_keep">Vasthoudstatus van draadloos opladen</string>
+    <string name="diag_oem_field_wls_otg_status">Draadloze OTG-status</string>
+    <string name="diag_source_timestamp">Tijdstip van de bron: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Kernel power_supply-bestanden</string>
     <string name="diag_help_sysfs" formatted="false">Toont oorspronkelijke namen en waarden uit /sys/class/power_supply, inclusief meerregelige waarden.</string>
     <string name="diag_fuel_gauge">Batterijladingmeter</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Doorzoek de oorspronkelijke sleutels uit de beschikbare bronnen. Tik op een rij om de volledige waarde te bekijken en te kopiëren of gebruik “Vernieuwen” om nieuwe metingen op te halen.</string>
     <string name="diag_help_raw_predictor" formatted="false">Toont oorspronkelijke sleutels en waarden van beschikbare voorspellingsgegevens.</string>
     <string name="diag_export_report_help" formatted="false">Maak een rapport van de beschikbare diagnostische metingen en voorspellingsgegevens. Bekijk het voorbeeld en kopieer het rapport vervolgens naar het klembord of sla het op als tekstbestand. Controleer het rapport zorgvuldig voordat je het deelt, vooral als het ruwe waarden en identificatiegegevens bevat.</string>
+    <string name="diag_export_device_support_help" formatted="false">Als een meting ontbreekt of onjuist lijkt, kun je de ondersteuning voor apparaten helpen verbeteren door een diagnoserapport aan een issue of discussie op GitHub toe te voegen. Voeg zo nodig ruwe waarden toe en bekijk het voorbeeld voordat je het rapport deelt.</string>
     <string name="diag_charging_source_disconnected">Losgekoppeld</string>
 
     <string name="diagnostics" formatted="false">Diagnostiek</string>

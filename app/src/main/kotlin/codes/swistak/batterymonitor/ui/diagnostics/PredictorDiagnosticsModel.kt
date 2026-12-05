@@ -66,7 +66,9 @@ internal fun predictorDiagnosticGroup(
         accessMethod = "Battery Monitor",
         valueLabel = if (data.version == null) R.string.diag_predictor_not_saved else 0
     )
-    return DiagnosticGroup(R.string.device_data_predictor, averages + version)
+    return DiagnosticGroup(
+        R.string.device_data_predictor, averages + version, DiagnosticSection.PREDICTOR
+    )
 }
 
 internal fun recentPredictorDiagnosticGroup(
@@ -177,7 +179,7 @@ internal fun recentPredictorDiagnosticGroup(
                 data.usesPartial,
                 valueLabel = if (data.usesPartial) R.string.yes else R.string.diag_no
             )
-        )
+        ), DiagnosticSection.PREDICTOR
     )
 }
 
@@ -187,11 +189,14 @@ internal fun combinedPredictorDiagnosticGroup(
 ): DiagnosticGroup? {
     if (stored == null && recent == null) return null
     return DiagnosticGroup(
-        R.string.device_data_predictor, stored?.rows.orEmpty() + recent?.rows.orEmpty()
+        R.string.device_data_predictor,
+        stored?.rows.orEmpty() + recent?.rows.orEmpty(),
+        DiagnosticSection.PREDICTOR
     )
 }
 
-internal fun rawPredictorDiagnosticGroup(group: DiagnosticGroup): DiagnosticGroup =
-    group.copy(rows = group.rows.filter { it.rawValue != null }.map {
+internal fun rawPredictorDiagnosticGroup(group: DiagnosticGroup): DiagnosticGroup = group.copy(
+    section = DiagnosticSection.RAW,
+    rows = group.rows.filter { it.rawValue != null }.map {
         it.copy(label = 0, value = it.rawValue, unit = "", valueLabel = 0)
     })

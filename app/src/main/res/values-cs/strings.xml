@@ -637,6 +637,7 @@
     <string name="diag_section_capacity" formatted="false">Kapacita</string>
     <string name="diag_help_capacity" formatted="false">Zobrazuje kapacitu při plném nabití, návrhovou kapacitu a odhadované zdraví. Odhadované zdraví se počítá jako kapacita při plném nabití dělená návrhovou kapacitou, takže je přesné jen tolik, kolik je přesné hlášení zařízení.</string>
     <string name="diag_field_cycle_count" formatted="false">Počet cyklů</string>
+    <string name="diag_field_equivalent_discharge_cycles">Ekvivalentní cykly vybíjení</string>
     <string name="diag_field_reported_capacity" formatted="false">Hlášená kapacita</string>
     <string name="diag_field_state_of_health" formatted="false">Stav baterie</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Kapacita plného nabití</string>
@@ -662,6 +663,176 @@
     <string name="diag_charging_too_hot">Příliš horko pro nabíjení</string>
     <string name="diag_section_service" formatted="false">Služba baterie Androidu</string>
     <string name="diag_help_service" formatted="false">Zobrazuje původní názvy a hodnoty z hlášení baterie Androidu a, je-li dostupný, příkazu dumpsys battery. Mohou zahrnovat zdroj nabíjení, stav baterie, teplotu, napětí a další stav služby baterie.</string>
+    <string name="diag_section_oem_battery">Údaje o baterii zařízení</string>
+    <string name="diag_section_oem_charging">Údaje o nabíjení zařízení</string>
+    <string name="diag_section_oem_raw">Nezpracované údaje zařízení</string>
+    <string name="diag_oem_field_accumulated_charge">Nahromaděný náboj</string>
+    <string name="diag_oem_field_act_impedance">Referenční impedance při aktivaci</string>
+    <string name="diag_oem_field_active_usb_port">Aktivní port USB</string>
+    <string name="diag_oem_field_adapter_class">Třída adaptéru</string>
+    <string name="diag_oem_field_asus_adapter_detected">Zjištěn adaptér ASUS</string>
+    <string name="diag_oem_field_authenticate">Ověření pravosti baterie</string>
+    <string name="diag_oem_field_average_battery_voltage">Průměrné napětí baterie</string>
+    <string name="diag_oem_field_backup_cycle_count">Zálohovaný počet cyklů</string>
+    <string name="diag_oem_field_backup_full_charge">Zálohovaná kapacita plného nabití</string>
+    <string name="diag_oem_field_batt_wpc_temp">Teplota při bezdrátovém nabíjení</string>
+    <string name="diag_oem_field_battery_aging_mode">Režim stárnutí baterie</string>
+    <string name="diag_oem_field_battery_brand">Značka baterie</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Limit nabíjecího proudu baterie</string>
+    <string name="diag_oem_field_battery_chem_id">ID chemického složení baterie</string>
+    <string name="diag_oem_field_battery_esr">Ekvivalentní sériový odpor baterie</string>
+    <string name="diag_oem_field_battery_first_usage_date">Datum prvního použití baterie</string>
+    <string name="diag_oem_field_battery_id_voltage">Identifikační napětí baterie</string>
+    <string name="diag_oem_field_battery_manu_date">Datum výroby baterie</string>
+    <string name="diag_oem_field_battery_notify_code">Kód upozornění baterie</string>
+    <string name="diag_oem_field_battery_type">Typ baterie</string>
+    <string name="diag_oem_field_battery_ui_cc">Zobrazený počet cyklů</string>
+    <string name="diag_oem_field_battery_ui_soh">Zobrazený stav baterie</string>
+    <string name="diag_oem_field_battery_used_flag">Příznak použití baterie</string>
+    <string name="diag_oem_field_bcc_gauge_current">Proud měřiče baterie BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Napětí naprázdno při spuštění</string>
+    <string name="diag_oem_field_bypass_stop_charging">Pozastavení nabíjení při přemostění</string>
+    <string name="diag_oem_field_cable_e_marker">Elektronická značka kabelu</string>
+    <string name="diag_oem_field_capacity_retention">Zachovaná kapacita</string>
+    <string name="diag_oem_field_cc_report">Hlášený počet cyklů</string>
+    <string name="diag_oem_field_cell_count">Počet článků</string>
+    <string name="diag_oem_field_cell_voltage">Napětí článku</string>
+    <string name="diag_oem_field_charge_deadline">Čas do termínu adaptivního nabíjení</string>
+    <string name="diag_oem_field_charge_done">Nabíjení dokončeno</string>
+    <string name="diag_oem_field_charge_learning_state">Náboj naměřený při zjišťování kapacity</string>
+    <string name="diag_oem_field_charge_limit">Limit nabití baterie</string>
+    <string name="diag_oem_field_charge_limit_enabled">Limit nabití zapnutý</string>
+    <string name="diag_oem_field_charge_stage">Fáze adaptivního nabíjení</string>
+    <string name="diag_oem_field_charge_technology">Technologie nabíjení</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Proud baterie z ADC nabíječky</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Vstupní napětí z ADC nabíječky</string>
+    <string name="diag_oem_field_charger_class">Třída nabíječky</string>
+    <string name="diag_oem_field_charger_full_state">Stav plného nabití podle nabíječky</string>
+    <string name="diag_oem_field_charger_incompatible">Nekompatibilní nabíječka</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Počet událostí podle výkonové třídy nabíječky</string>
+    <string name="diag_oem_field_charging_bypass">Přemostění nabíjení</string>
+    <string name="diag_oem_field_charging_exposure">Doba strávená nabíjením</string>
+    <string name="diag_oem_field_charging_lcd_state">Stav nabíjení podle displeje</string>
+    <string name="diag_oem_field_charging_speed">Třída rychlosti nabíjení</string>
+    <string name="diag_oem_field_charging_stage">Fáze nabíjení</string>
+    <string name="diag_oem_field_charging_suspended">Nabíjení pozastaveno</string>
+    <string name="diag_oem_field_chg_temp">Teplota nabíječky</string>
+    <string name="diag_oem_field_chip_ok">Stav čipu měřiče baterie</string>
+    <string name="diag_oem_field_deep_discharge_count">Počet hlubokých vybití</string>
+    <string name="diag_oem_field_device_charge_power_limit">Limit nabíjecího výkonu zařízení</string>
+    <string name="diag_oem_field_discharging_exposure">Doba strávená vybíjením</string>
+    <string name="diag_oem_field_eis_charging_state">Stav nabíjení EIS</string>
+    <string name="diag_oem_field_esr_actual">Skutečný ekvivalentní sériový odpor</string>
+    <string name="diag_oem_field_esr_count">Počítadlo ESR</string>
+    <string name="diag_oem_field_esr_nominal">Jmenovitý ekvivalentní sériový odpor</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Limit proudu rychlého nabíjení</string>
+    <string name="diag_oem_field_fast_chg_type">Typ rychlého nabíjení</string>
+    <string name="diag_oem_field_fcp_status">Stav FCP</string>
+    <string name="diag_oem_field_ffc_enable">Rychlé plné nabití zapnuto</string>
+    <string name="diag_oem_field_filtered_soc">Filtrovaný stav nabití</string>
+    <string name="diag_oem_field_float_voltage_limit">Limit udržovacího napětí</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Coulombovo počítadlo měřiče baterie</string>
+    <string name="diag_oem_field_gauge_current">Proud z měřiče baterie</string>
+    <string name="diag_oem_field_gauge_delta_charge">Korekce náboje měřičem baterie</string>
+    <string name="diag_oem_field_gauge_full_charge">Kapacita plného nabití podle měřiče</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Limit plného nabití podle měřiče</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Odhadované napětí bateriové sady</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax měřiče baterie</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax měřiče s náhradní jmenovitou hodnotou</string>
+    <string name="diag_oem_field_gauge_raw_soc">Nezpracovaný stav nabití z měřiče</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Zbývající náboj podle měřiče</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Hlášená návrhová kapacita bateriové sady</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Hlášená kapacita plného nabití bateriové sady</string>
+    <string name="diag_oem_field_gauge_soc">Stav nabití podle měřiče baterie</string>
+    <string name="diag_oem_field_gauge_soh">Stav baterie podle měřiče</string>
+    <string name="diag_oem_field_gauge_temperature">Teplota z měřiče baterie</string>
+    <string name="diag_oem_field_gauge_type">Typ měřiče stavu baterie</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Nefiltrovaný stav nabití z měřiče</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Nevyužitelný náboj podle měřiče</string>
+    <string name="diag_oem_field_gauge_voltage">Napětí z měřiče baterie</string>
+    <string name="diag_oem_field_health_get_cal_state">Stav opětovné kalibrace baterie</string>
+    <string name="diag_oem_field_health_indi_cap">Prahová kapacita ukazatele stavu baterie</string>
+    <string name="diag_oem_field_health_safety_margin">Časová rezerva adaptivního nabíjení</string>
+    <string name="diag_oem_field_historic_soh_date">Datum dřívějšího záznamu stavu baterie</string>
+    <string name="diag_oem_field_hv_charger_status">Třída rychlé nabíječky</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Třída bezdrátové nabíječky</string>
+    <string name="diag_oem_field_i2c_error_count">Počet chyb I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Úroveň výstrahy před vnitřním zkratem</string>
+    <string name="diag_oem_field_jeita_chg_index">Index nabíjecího profilu JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Stav baterie LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Limit napětí baterie</string>
+    <string name="diag_oem_field_log_reserve_soc">Rezervní stav nabití</string>
+    <string name="diag_oem_field_log_ui_soc">Zobrazený stav nabití</string>
+    <string name="diag_oem_field_log_ui_ttf">Zobrazený čas do plného nabití</string>
+    <string name="diag_oem_field_lrc_enable">Ochrana životnosti baterie Sony zapnuta</string>
+    <string name="diag_oem_field_lrc_socmax">Horní práh ochrany životnosti baterie Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Dolní práh ochrany životnosti baterie Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Minimální napětí z měřiče baterie</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modelovaný odpor baterie</string>
+    <string name="diag_oem_field_moisture_detection_status">Stav detekce vlhkosti v USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulombovo počítadlo</string>
+    <string name="diag_oem_field_parallel_cells_available">Dostupné paralelní články</string>
+    <string name="diag_oem_field_parallel_cells_total">Celkový počet paralelních článků</string>
+    <string name="diag_oem_field_pd_type">Typ USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Vstupní napětí PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Interval průměrování údajů o výkonu</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Interval vzorkování údajů o výkonu</string>
+    <string name="diag_oem_field_power_role">Napájecí role USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Stav nabíjení USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Nabíjecí protokol</string>
+    <string name="diag_oem_field_ptim_current">Proud PTIM</string>
+    <string name="diag_oem_field_pump_express">Nabíjení Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Typ rychlonabíjení</string>
+    <string name="diag_oem_field_real_type">Zjištěný typ nabíječky</string>
+    <string name="diag_oem_field_resistance">Odpor baterie</string>
+    <string name="diag_oem_field_resistance_avg">Průměrný odpor baterie</string>
+    <string name="diag_oem_field_resistance_id">Identifikační odpor baterie</string>
+    <string name="diag_oem_field_reverse_chg_type">Typ reverzního nabíjení</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Stav reverzního bezdrátového nabíjení</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Počet cyklů baterie</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Počet kabelových nabíjení</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Počet cyklů podle měřiče baterie</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Odhad stárnutí z měřiče baterie (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Uložený odhad stárnutí (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Uložený stav baterie (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Stav SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Počet cyklů ve vybraném pásmu</string>
+    <string name="diag_oem_field_session_adapter_type">Typ adaptéru při nabíjení</string>
+    <string name="diag_oem_field_slave_chg_temp">Teplota sekundární nabíječky</string>
+    <string name="diag_oem_field_slow_chg_en">Pomalé nabíjení zapnuto</string>
+    <string name="diag_oem_field_smart_charging_activation">Chytré nabíjení zapnuto</string>
+    <string name="diag_oem_field_smart_charging_interruption">Přerušení chytrého nabíjení</string>
+    <string name="diag_oem_field_smart_charging_status">Stav chytrého nabíjení</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Vyhlazený stav nabití</string>
+    <string name="diag_oem_field_soa_alert_level">Úroveň výstrahy pro bezpečnou pracovní oblast</string>
+    <string name="diag_oem_field_soh_report">Hlášený stav baterie</string>
+    <string name="diag_oem_field_thermal_throttle">Omezení výkonu kvůli teplotě</string>
+    <string name="diag_oem_field_ti_battery_present">Přítomnost baterie podle nábojové pumpy</string>
+    <string name="diag_oem_field_ti_reg_status">Stav regulace nábojové pumpy</string>
+    <string name="diag_oem_field_ti_vbus_present">Přítomnost napětí na sběrnici nábojové pumpy</string>
+    <string name="diag_oem_field_time_to_empty">Čas do vybití</string>
+    <string name="diag_oem_field_time_to_empty_avg">Průměrný čas do vybití</string>
+    <string name="diag_oem_field_time_to_full_avg">Průměrný čas do plného nabití</string>
+    <string name="diag_oem_field_typec_burn">Ochrana USB-C před přehřátím</string>
+    <string name="diag_oem_field_typec_cc_orientation">Orientace konektoru USB-C</string>
+    <string name="diag_oem_field_typec_mode">Režim USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Kapacita plného nabití z měřiče bez přepočtu</string>
+    <string name="diag_oem_field_usb_input_current_limit">Limit vstupního proudu USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Vstup USB pozastaven</string>
+    <string name="diag_oem_field_usb_protocol">Nabíjecí protokol USB</string>
+    <string name="diag_oem_field_usb_real_type">Zjištěný typ nabíjení USB</string>
+    <string name="diag_oem_field_usb_status">Stav USB</string>
+    <string name="diag_oem_field_usb_temp">Teplota konektoru USB</string>
+    <string name="diag_oem_field_voocchg_ing">Stav nabíjení VOOC</string>
+    <string name="diag_oem_field_warm_term">Ukončení nabíjení při zahřáté baterii</string>
+    <string name="diag_oem_field_wc_status">Stav bezdrátového nabíjení</string>
+    <string name="diag_oem_field_wired_online">Kabelový vstup připojen</string>
+    <string name="diag_oem_field_wireless_charging_type">Typ bezdrátového nabíjení</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Limit bezdrátového vstupního proudu</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Počet událostí podle třídy bezdrátové nabíjecí podložky</string>
+    <string name="diag_oem_field_wireless_status_keep">Stav udržování bezdrátového nabíjení</string>
+    <string name="diag_oem_field_wls_otg_status">Stav bezdrátového OTG</string>
+    <string name="diag_source_timestamp">Čas zdroje: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Soubory power_supply v jádře</string>
     <string name="diag_help_sysfs" formatted="false">Zobrazuje původní názvy a hodnoty z /sys/class/power_supply včetně víceřádkových hodnot.</string>
     <string name="diag_fuel_gauge">Měřič stavu baterie</string>
@@ -704,6 +875,7 @@
     <string name="diag_help_raw_general" formatted="false">Zobrazuje původní klíče a hodnoty z dostupných zdrojů včetně údajů dostupných s běžnými oprávněními Androidu. Vyhledejte klíč a klepnutím na řádek zobrazte a zkopírujte celou hodnotu. Nové údaje načtete pomocí „Obnovit“.</string>
     <string name="diag_help_raw_predictor" formatted="false">Zobrazuje původní klíče a hodnoty uložených dat prediktoru, jsou-li dostupné.</string>
     <string name="diag_export_report_help" formatted="false">Vytvořte zprávu z dostupných diagnostických měření a dat prediktoru. Prohlédněte si náhled a poté zprávu zkopírujte do schránky nebo uložte jako textový soubor. Před sdílením zprávu pečlivě zkontrolujte, zejména pokud obsahuje nezpracované hodnoty a identifikátory.</string>
+    <string name="diag_export_device_support_help" formatted="false">Pokud některý údaj chybí nebo vypadá nesprávně, můžete pomoci zlepšit podporu zařízení přiložením diagnostické zprávy k hlášení nebo diskusi na GitHubu. Podle potřeby zahrňte nezpracované hodnoty a před sdílením zkontrolujte náhled.</string>
     <string name="diag_charging_source_disconnected">Odpojeno</string>
 
     <string name="diagnostics" formatted="false">Diagnostika</string>

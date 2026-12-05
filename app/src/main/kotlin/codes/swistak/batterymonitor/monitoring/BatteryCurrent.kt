@@ -15,7 +15,11 @@ package codes.swistak.batterymonitor.monitoring
 import android.content.Context
 import android.os.BatteryManager
 import android.util.Log
+import codes.swistak.batterymonitor.advancedstats.PowerSupplyReadPolicy
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherHuaweiKirin980Source
 import codes.swistak.batterymonitor.common.getIntPropertyCompat
+import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import kotlinx.coroutines.currentCoroutineContext
@@ -34,6 +38,11 @@ internal data class BatteryCurrentReading(
     val microAmps: Long, val source: String?, val acquiredAt: BatteryMeasurementTime? = null
 )
 
+private val powerSupplyDevice by lazy { OemDevice.current() }
+internal val isHuaweiKirin980Battery: Boolean by lazy {
+    OtherHuaweiKirin980Source.matches(powerSupplyDevice)
+}
+
 internal object BatteryCurrent {
     private const val LOG_TAG = "codes.swistak.batterymonitor - BatteryCurrent"
     private const val SYSFS_ROOT = "/sys/class/power_supply"
@@ -44,6 +53,12 @@ internal object BatteryCurrent {
     private var multiplier = 1
     private var currentNowFile: File? = null
     private var currentAverageFile: File? = null
+
+    private val huaweiGaugeVisible by lazy {
+        runCatching { File(OtherHuaweiKirin980Source.GAUGE_IDENTITY_PATH).isFile }.getOrDefault(
+            false
+        )
+    }
 
     fun setContext(context: Context) {
         val appContext = context.applicationContext
@@ -162,18 +177,13 @@ internal object BatteryCurrent {
 
         return directories.asSequence().mapNotNull { directory ->
             val rank = batterySupplyRank(directory) ?: return@mapNotNull null
-            val currentFile = File(directory, fileName)
-            if (readLong(currentFile) == null) return@mapNotNull null
-            RankedCurrentFile(currentFile, rank, directory.name.lowercase())
+            RankedCurrentFile(File(directory, fileName), rank, directory.name.lowercase())
         }.sortedWith(compareBy<RankedCurrentFile> { it.rank }.thenBy { it.supplyName })
-            .map { it.file }.firstOrNull()
+            .map { it.file }.firstOrNull { readLong(it) != null }
     }
 
-    private fun batterySupplyRank(directory: File): Int? {
-        val declaredType =
-            readText(File(directory, "type")) ?: readPowerSupplyType(File(directory, "uevent"))
-        return batterySupplyRank(directory.name, declaredType)
-    }
+    private fun batterySupplyRank(directory: File): Int? =
+        batterySupplyRank(directory.name, readText(File(directory, "type")))
 
     internal fun batterySupplyRank(name: String, declaredType: String?): Int? {
         val supplyName = name.lowercase(Locale.ROOT)
@@ -194,16 +204,10 @@ internal object BatteryCurrent {
         }
     }
 
-    private fun readPowerSupplyType(ueventFile: File): String? {
-        val uevent = readText(ueventFile) ?: return null
-        return uevent.lineSequence().firstOrNull { it.startsWith("POWER_SUPPLY_TYPE=") }
-            ?.substringAfter('=')?.trim()?.takeIf(String::isNotEmpty)
-    }
-
     private fun readText(file: File): String? {
         return try {
             if (!file.isFile || !file.canRead()) return null
-            file.readText().trim().takeIf(String::isNotEmpty)
+            file.readBoundedSysfsText(128)?.trim()?.takeIf(String::isNotEmpty)
         } catch (_: Exception) {
             null
         }
@@ -211,9 +215,17 @@ internal object BatteryCurrent {
 
     private fun readLong(file: File): Long? {
         return try {
+            val legacyHuaweiCurrent =
+                (file.path == "$SYSFS_ROOT/battery/current_now" || file.path == "$SYSFS_ROOT/Battery/current_now") && isHuaweiKirin980Battery
+            if (legacyHuaweiCurrent && !huaweiGaugeVisible) return null
+            if (!legacyHuaweiCurrent && file.path.startsWith("$SYSFS_ROOT/")) {
+                val supply = file.parentFile?.name ?: return null
+                if (!PowerSupplyReadPolicy.allows(supply, file.name, powerSupplyDevice)) return null
+            }
             if (!file.isFile || !file.canRead()) return null
-            file.bufferedReader()
-                .use { it.readLine()?.trim()?.toLongOrNull()?.takeIf(::isValidMicroAmps) }
+            val raw = file.readBoundedSysfsText(128)?.trim()?.toLongOrNull() ?: return null
+            if (legacyHuaweiCurrent) OtherHuaweiKirin980Source.currentMicroAmps(raw)
+            else raw.takeIf(::isValidMicroAmps)
         } catch (e: Exception) {
             Log.d(LOG_TAG, "Unable to read battery current from ${file.path}", e)
             null

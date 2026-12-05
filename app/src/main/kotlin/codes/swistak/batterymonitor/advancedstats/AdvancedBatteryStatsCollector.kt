@@ -18,6 +18,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.advancedstats.oem.OemReadTransport
+import codes.swistak.batterymonitor.advancedstats.oem.OemTelemetry
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherLenovoSource
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
 import codes.swistak.batterymonitor.common.getIntPropertyCompat
@@ -43,11 +47,8 @@ internal object AdvancedBatteryStatsCollector {
         "$SYSFS_ROOT/main",
         "$SYSFS_ROOT/wireless"
     )
-    private val SYSFS_IGNORED_NAMES: MutableSet<String> = LinkedHashSet(
-        mutableListOf(
-            "device", "subsystem", "power"
-        )
-    )
+    private const val MAX_POWER_SUPPLIES = 24
+    private const val MAX_GENERIC_PROPERTY_BYTES = 1024
 
     private val MONITORING_SERVICE_FIELDS = setOf(
         "Charge counter",
@@ -131,6 +132,7 @@ internal object AdvancedBatteryStatsCollector {
         readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)?
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot()
+        val device = OemDevice.current()
         if (readBatteryManager == null) {
             collectBatteryManagerFields(snapshot, context, false, now, forMonitoring = true)
         } else {
@@ -152,24 +154,14 @@ internal object AdvancedBatteryStatsCollector {
             snapshot.sourceReadTimes.putAll(cachedTopology.sourceReadTimes)
         } else {
             val supplies = discoverSysfsDirs(executor).map { it.substringAfterLast('/') }
-            metadata = readMonitoringFiles(snapshot, executor, supplies.flatMap { supply ->
-                listOf("$supply/type", "$supply/uevent")
-            }, now)
+            metadata = readMonitoringFiles(snapshot, executor, supplies.map { "$it/type" }, now)
             val classified = metadata.toMutableMap().apply {
                 supplies.forEach { put("$it/", "") }
             }
             batterySupplies = batterySupplyNames(classified)
             if (capabilities != null) {
-                val classification = metadata.mapNotNull { (path, value) ->
-                    when {
-                        path.substringBefore('/') !in batterySupplies -> null
-                        path.endsWith("/type") -> path to value
-                        path.endsWith("/uevent") -> value.lineSequence()
-                            .firstOrNull { it.startsWith("POWER_SUPPLY_TYPE=") }?.let { path to it }
-
-                        else -> null
-                    }
-                }.toMap()
+                val classification =
+                    metadata.filterKeys { it.substringBefore('/') in batterySupplies }
                 capabilities.rememberTopology(
                     MonitoringBatteryCapabilities.Topology(
                         batterySupplies, classification, snapshot.sourceReadTimes.filterKeys {
@@ -179,7 +171,8 @@ internal object AdvancedBatteryStatsCollector {
             }
         }
         val candidatePaths = batterySupplies.flatMap { supply ->
-            MONITORING_SYSFS_FIELDS.map { "$supply/$it" }
+            MONITORING_SYSFS_FIELDS.filter { PowerSupplyReadPolicy.allows(supply, it, device) }
+                .map { "$supply/$it" }
         }
         val paths = capabilities?.pathsToRead(candidatePaths) ?: candidatePaths
         val measurements = readMonitoringFiles(snapshot, executor, paths, now)
@@ -222,7 +215,7 @@ internal object AdvancedBatteryStatsCollector {
             for battery_file in $${paths.joinToString(" ") { "'$it'" }}; do
                 [ -r "$battery_file" ] || continue
                 printf '\n$$MONITORING_FILE_MARKER%s\n' "$battery_file"
-                cat "$battery_file" 2>/dev/null
+                head -c $$MAX_GENERIC_PROPERTY_BYTES "$battery_file" 2>/dev/null
                 printf '\n'
             done
         """.trimIndent()
@@ -291,7 +284,9 @@ internal object AdvancedBatteryStatsCollector {
         allowPrivilegedBatteryApi: Boolean,
         now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
         readServiceDump: Boolean = true,
-        readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null
+        readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null,
+        installedApk: String? = null,
+        device: OemDevice = OemDevice.current()
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot()
         snapshot.accessMethod = accessMethod
@@ -317,8 +312,10 @@ internal object AdvancedBatteryStatsCollector {
             readBatteryManager(snapshot)
         }
         collectServiceFields(snapshot, batteryDump, dumpTime)
-        collectSysfsFields(snapshot, executor, now)
+        collectSysfsFields(snapshot, executor, now, device)
+        collectOem(snapshot, executor, context, now, device, batteryDump, dumpTime, installedApk)
         projectCollectedFields(snapshot, batteryDump)
+        OemTelemetry.fillBatteryStatistics(snapshot)
 
         snapshot.capturedAtMillis = System.currentTimeMillis()
         return snapshot
@@ -333,6 +330,7 @@ internal object AdvancedBatteryStatsCollector {
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot().apply {
             accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
+            remoteUid = android.os.Process.myUid()
         }
         if (AdbBatteryPermission.DUMP in grants) {
             val readTime = now()
@@ -345,6 +343,10 @@ internal object AdvancedBatteryStatsCollector {
                 collectServiceFields(snapshot, fields, readTime)
                 projectServiceFields(snapshot, fields)
                 projectCollectedFields(snapshot, fields)
+                if (!forMonitoring) {
+                    collectOem(snapshot, null, context, now, OemDevice.current(), fields, readTime)
+                    OemTelemetry.fillBatteryStatistics(snapshot)
+                }
             }
             val hasServiceTemperature =
                 fields["temperature"]?.toIntOrNull()?.let { it in -1000..2000 } == true
@@ -674,6 +676,8 @@ internal object AdvancedBatteryStatsCollector {
         fun active() = !cancelled() && !Thread.currentThread().isInterrupted
         return collect(
             object : CommandExecutor {
+                override val isValid: Boolean get() = active()
+
                 override fun run(command: String): String? =
                     if (!active()) null else shell.run(command)?.takeIf { active() }
 
@@ -686,6 +690,34 @@ internal object AdvancedBatteryStatsCollector {
             AdbBatteryPermission.BATTERY_STATS !in grants,
             readServiceDump = AdbBatteryPermission.DUMP !in grants
         )
+    }
+
+    private fun collectOem(
+        snapshot: AdvancedBatterySnapshot,
+        executor: CommandExecutor?,
+        context: Context?,
+        now: () -> BatteryMeasurementTime,
+        device: OemDevice,
+        batteryDump: Map<String, String>,
+        dumpTime: BatteryMeasurementTime,
+        installedApk: String? = null
+    ) {
+        val transport = OemReadTransport(
+            executor, device, now, batteryDump, dumpTime, intent = {
+                context?.takeIf { snapshot.accessMethod == "App UID" }?.let {
+                    runCatching {
+                        it.registerReceiver(
+                            null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+                        )
+                    }.getOrNull()
+                }
+            }, allowLogs = snapshot.remoteUid in setOf(0, 2000) && snapshot.accessMethod in setOf(
+                AdvancedBatterySnapshot.ACCESS_ROOT, AdvancedBatterySnapshot.ACCESS_SHIZUKU
+            ), readLenovoBattery = {
+                val root = snapshot.accessMethod == AdvancedBatterySnapshot.ACCESS_ROOT
+                OtherLenovoSource.readFrom(executor.takeIf { root }, installedApk.takeIf { root })
+            })
+        OemTelemetry.collect(snapshot, transport, frameworkOnly = executor == null)
     }
 
     private fun parseDump(dump: String?): MutableMap<String, String> {
@@ -972,46 +1004,34 @@ internal object AdvancedBatteryStatsCollector {
     private fun collectSysfsFields(
         snapshot: AdvancedBatterySnapshot,
         executor: CommandExecutor,
-        now: () -> BatteryMeasurementTime
+        now: () -> BatteryMeasurementTime,
+        device: OemDevice
     ) {
-        val seenLabels: MutableSet<String> = LinkedHashSet()
-        val dirs = discoverSysfsDirs(executor)
-
-        for (dir in dirs) {
-            val entries = splitLines(executor.run("ls $dir 2>/dev/null"))
-            val prefix = dir.substring(dir.lastIndexOf('/') + 1) + "/"
-
-            for (j in entries.indices) {
-                val entry = entries[j].trim()
-                if (!isValidSysfsEntry(entry) || SYSFS_IGNORED_NAMES.contains(entry)) continue
-
-                val label = prefix + entry
-                if (seenLabels.contains(label)) continue
-
+        for (dir in discoverSysfsDirs(executor)) {
+            if (!executor.isValid) return
+            val supply = dir.substringAfterLast('/')
+            val entries = splitLines(executor.run("ls $dir 2>/dev/null")).map(String::trim).toSet()
+            for (entry in PowerSupplyReadPolicy.diagnosticProperties) {
+                if (!executor.isValid) return
+                if (entry !in entries || !PowerSupplyReadPolicy.allows(
+                        supply, entry, device
+                    )
+                ) continue
                 val readTime = now()
-                val value = executor.runRaw("cat $dir/$entry 2>/dev/null")
-                snapshot.recordCheck(
-                    "$dir/$entry", listOf(sysfsField(entry)), readTime, value == null
-                )
-                if (value == null) continue
-
-                seenLabels.add(label)
-                addLabeledValue(snapshot.sysfsLabels, snapshot.sysfsValues, label, value)
-                snapshot.sourceReadTimes["$dir/$entry"] = readTime
+                val path = "$dir/$entry"
+                val output =
+                    executor.runRaw("head -c ${MAX_GENERIC_PROPERTY_BYTES + 1} $path 2>/dev/null")
+                val value =
+                    output?.takeIf { it.toByteArray(Charsets.UTF_8).size <= MAX_GENERIC_PROPERTY_BYTES }
+                snapshot.recordCheck(path, listOf(sysfsField(entry)), readTime, value == null)
+                if (value != null) {
+                    addLabeledValue(
+                        snapshot.sysfsLabels, snapshot.sysfsValues, "$supply/$entry", value
+                    )
+                    snapshot.sourceReadTimes[path] = readTime
+                }
             }
         }
-    }
-
-
-    private fun isValidSysfsEntry(entry: String?): Boolean {
-        if (entry.isNullOrEmpty() || entry.indexOf('/') >= 0) return false
-
-        for (i in entry.indices) {
-            val ch = entry[i]
-            if (!(Character.isLetterOrDigit(ch) || ch == '_' || ch == '-' || ch == '.')) return false
-        }
-
-        return true
     }
 
     private fun splitLines(value: String?): MutableList<String> {
@@ -1028,8 +1048,8 @@ internal object AdvancedBatteryStatsCollector {
 
         for (s in entries) {
             val entry = s.trim()
-            if (!isValidSysfsEntry(entry)) continue
-
+            if (entry == "." || entry == ".." || !entry.matches(Regex("[A-Za-z0-9_.-]{1,64}"))) continue
+            if (dirs.size >= MAX_POWER_SUPPLIES) break
             dirs.add("$SYSFS_ROOT/$entry")
         }
 

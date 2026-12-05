@@ -636,6 +636,7 @@
     <string name="diag_section_capacity" formatted="false">Zmogljivost</string>
     <string name="diag_help_capacity" formatted="false">Prikazuje kapaciteto polnega polnjenja, projektno kapaciteto in ocenjeno zdravje. Ocenjeno zdravje se izračuna kot kapaciteta polnega polnjenja deljena s projektno kapaciteto, zato je natančno le toliko, kolikor so natančne vrednosti, ki jih poroča naprava.</string>
     <string name="diag_field_cycle_count" formatted="false">Število ciklov</string>
+    <string name="diag_field_equivalent_discharge_cycles">Enakovredni cikli praznjenja</string>
     <string name="diag_field_reported_capacity" formatted="false">Prijavljena zmogljivost</string>
     <string name="diag_field_state_of_health" formatted="false">Stanje zdravja</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Zmogljivost polne napolnjenosti</string>
@@ -661,6 +662,176 @@
     <string name="diag_charging_too_hot">Prevroče za polnjenje</string>
     <string name="diag_section_service" formatted="false">Storitev baterije Android</string>
     <string name="diag_help_service" formatted="false">Prikazuje izvirna imena in vrednosti iz oddaj Androida o bateriji in, ko je dostopen, dumpsys battery. Vključujejo lahko vir polnjenja, stanje baterije, temperaturo, napetost in drugo stanje storitve baterije.</string>
+    <string name="diag_section_oem_battery">Odčitki baterije naprave</string>
+    <string name="diag_section_oem_charging">Odčitki polnjenja naprave</string>
+    <string name="diag_section_oem_raw">Surovi odčitki naprave</string>
+    <string name="diag_oem_field_accumulated_charge">Nakopičeni naboj</string>
+    <string name="diag_oem_field_act_impedance">Referenčna impedanca ob aktivaciji</string>
+    <string name="diag_oem_field_active_usb_port">Aktivna vrata USB</string>
+    <string name="diag_oem_field_adapter_class">Razred napajalnika</string>
+    <string name="diag_oem_field_asus_adapter_detected">Zaznan napajalnik ASUS</string>
+    <string name="diag_oem_field_authenticate">Preverjanje pristnosti baterije</string>
+    <string name="diag_oem_field_average_battery_voltage">Povprečna napetost baterije</string>
+    <string name="diag_oem_field_backup_cycle_count">Varnostno shranjeno število ciklov</string>
+    <string name="diag_oem_field_backup_full_charge">Varnostno shranjena zmogljivost polne napolnjenosti</string>
+    <string name="diag_oem_field_batt_wpc_temp">Temperatura pri brezžičnem polnjenju</string>
+    <string name="diag_oem_field_battery_aging_mode">Način staranja baterije</string>
+    <string name="diag_oem_field_battery_brand">Znamka baterije</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Omejitev toka polnjenja baterije</string>
+    <string name="diag_oem_field_battery_chem_id">ID kemijske sestave baterije</string>
+    <string name="diag_oem_field_battery_esr">Ekvivalentna serijska upornost baterije</string>
+    <string name="diag_oem_field_battery_first_usage_date">Datum prve uporabe baterije</string>
+    <string name="diag_oem_field_battery_id_voltage">Identifikacijska napetost baterije</string>
+    <string name="diag_oem_field_battery_manu_date">Datum izdelave baterije</string>
+    <string name="diag_oem_field_battery_notify_code">Koda obvestila o bateriji</string>
+    <string name="diag_oem_field_battery_type">Vrsta baterije</string>
+    <string name="diag_oem_field_battery_ui_cc">Prikazano število ciklov</string>
+    <string name="diag_oem_field_battery_ui_soh">Prikazano stanje zdravja baterije</string>
+    <string name="diag_oem_field_battery_used_flag">Oznaka uporabe baterije</string>
+    <string name="diag_oem_field_bcc_gauge_current">Tok merilnika baterije BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Napetost odprtega tokokroga ob zagonu</string>
+    <string name="diag_oem_field_bypass_stop_charging">Premor polnjenja v premostitvenem načinu</string>
+    <string name="diag_oem_field_cable_e_marker">Elektronska oznaka kabla</string>
+    <string name="diag_oem_field_capacity_retention">Ohranjena zmogljivost</string>
+    <string name="diag_oem_field_cc_report">Prijavljeno število ciklov</string>
+    <string name="diag_oem_field_cell_count">Število celic</string>
+    <string name="diag_oem_field_cell_voltage">Napetost celice</string>
+    <string name="diag_oem_field_charge_deadline">Čas do roka prilagodljivega polnjenja</string>
+    <string name="diag_oem_field_charge_done">Polnjenje končano</string>
+    <string name="diag_oem_field_charge_learning_state">Naboj, izmerjen pri ugotavljanju zmogljivosti</string>
+    <string name="diag_oem_field_charge_limit">Omejitev napolnjenosti baterije</string>
+    <string name="diag_oem_field_charge_limit_enabled">Omejitev napolnjenosti je vklopljena</string>
+    <string name="diag_oem_field_charge_stage">Faza prilagodljivega polnjenja</string>
+    <string name="diag_oem_field_charge_technology">Tehnologija polnjenja</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Tok baterije iz ADC polnilnika</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Vhodna napetost iz ADC polnilnika</string>
+    <string name="diag_oem_field_charger_class">Razred polnilnika</string>
+    <string name="diag_oem_field_charger_full_state">Stanje popolne napolnjenosti po podatkih polnilnika</string>
+    <string name="diag_oem_field_charger_incompatible">Nezdružljiv polnilnik</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Dogodki po razredu moči polnilnika</string>
+    <string name="diag_oem_field_charging_bypass">Premostitev polnjenja</string>
+    <string name="diag_oem_field_charging_exposure">Trajanje polnjenja</string>
+    <string name="diag_oem_field_charging_lcd_state">Stanje polnjenja glede na zaslon</string>
+    <string name="diag_oem_field_charging_speed">Razred hitrosti polnjenja</string>
+    <string name="diag_oem_field_charging_stage">Faza polnjenja</string>
+    <string name="diag_oem_field_charging_suspended">Polnjenje je začasno ustavljeno</string>
+    <string name="diag_oem_field_chg_temp">Temperatura polnilnika</string>
+    <string name="diag_oem_field_chip_ok">Stanje čipa merilnika baterije</string>
+    <string name="diag_oem_field_deep_discharge_count">Število globokih izpraznitev</string>
+    <string name="diag_oem_field_device_charge_power_limit">Omejitev moči polnjenja naprave</string>
+    <string name="diag_oem_field_discharging_exposure">Trajanje praznjenja</string>
+    <string name="diag_oem_field_eis_charging_state">Stanje polnjenja EIS</string>
+    <string name="diag_oem_field_esr_actual">Dejanska ekvivalentna serijska upornost</string>
+    <string name="diag_oem_field_esr_count">Števec ESR</string>
+    <string name="diag_oem_field_esr_nominal">Nazivna ekvivalentna serijska upornost</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Omejitev toka pri hitrem polnjenju</string>
+    <string name="diag_oem_field_fast_chg_type">Vrsta hitrega polnjenja</string>
+    <string name="diag_oem_field_fcp_status">Stanje FCP</string>
+    <string name="diag_oem_field_ffc_enable">Hitro polnjenje do konca je vklopljeno</string>
+    <string name="diag_oem_field_filtered_soc">Filtrirano stanje napolnjenosti</string>
+    <string name="diag_oem_field_float_voltage_limit">Omejitev vzdrževalne napetosti</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Kulonski števec merilnika baterije</string>
+    <string name="diag_oem_field_gauge_current">Tok po podatkih merilnika baterije</string>
+    <string name="diag_oem_field_gauge_delta_charge">Popravek naboja z merilnikom baterije</string>
+    <string name="diag_oem_field_gauge_full_charge">Zmogljivost polne napolnjenosti po merilniku</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Omejitev polne napolnjenosti po merilniku</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Ocenjena napetost baterijskega sklopa</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax merilnika baterije</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax merilnika z nazivno nadomestno vrednostjo</string>
+    <string name="diag_oem_field_gauge_raw_soc">Neobdelano stanje napolnjenosti iz merilnika</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Preostali naboj po merilniku</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Prijavljena nazivna zmogljivost baterijskega sklopa</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Prijavljena zmogljivost polne napolnjenosti baterijskega sklopa</string>
+    <string name="diag_oem_field_gauge_soc">Stanje napolnjenosti po merilniku baterije</string>
+    <string name="diag_oem_field_gauge_soh">Stanje zdravja baterije po merilniku</string>
+    <string name="diag_oem_field_gauge_temperature">Temperatura po podatkih merilnika baterije</string>
+    <string name="diag_oem_field_gauge_type">Vrsta merilnika napolnjenosti baterije</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Nefiltrirano stanje napolnjenosti iz merilnika</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Neuporaben naboj po merilniku</string>
+    <string name="diag_oem_field_gauge_voltage">Napetost po podatkih merilnika baterije</string>
+    <string name="diag_oem_field_health_get_cal_state">Stanje ponovnega umerjanja baterije</string>
+    <string name="diag_oem_field_health_indi_cap">Prag zmogljivosti za kazalnik zdravja baterije</string>
+    <string name="diag_oem_field_health_safety_margin">Časovna rezerva prilagodljivega polnjenja</string>
+    <string name="diag_oem_field_historic_soh_date">Datum preteklega zapisa o zdravju baterije</string>
+    <string name="diag_oem_field_hv_charger_status">Razred hitrega polnilnika</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Razred brezžičnega polnilnika</string>
+    <string name="diag_oem_field_i2c_error_count">Število napak I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Raven opozorila pred notranjim kratkim stikom</string>
+    <string name="diag_oem_field_jeita_chg_index">Indeks profila polnjenja JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Stanje baterije LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Omejitev napetosti baterije</string>
+    <string name="diag_oem_field_log_reserve_soc">Rezervno stanje napolnjenosti</string>
+    <string name="diag_oem_field_log_ui_soc">Prikazano stanje napolnjenosti</string>
+    <string name="diag_oem_field_log_ui_ttf">Prikazani čas do polne napolnjenosti</string>
+    <string name="diag_oem_field_lrc_enable">Zaščita življenjske dobe baterije Sony je vklopljena</string>
+    <string name="diag_oem_field_lrc_socmax">Zgornji prag zaščite življenjske dobe baterije Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Spodnji prag zaščite življenjske dobe baterije Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Najnižja napetost po merilniku baterije</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modelirana upornost baterije</string>
+    <string name="diag_oem_field_moisture_detection_status">Stanje zaznavanja vlage v vratih USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Kulonski števec</string>
+    <string name="diag_oem_field_parallel_cells_available">Razpoložljive vzporedne celice</string>
+    <string name="diag_oem_field_parallel_cells_total">Skupno število vzporednih celic</string>
+    <string name="diag_oem_field_pd_type">Vrsta USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Vhodna napetost PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Okno povprečenja podatkov o moči</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Interval vzorčenja podatkov o moči</string>
+    <string name="diag_oem_field_power_role">Napajalna vloga USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Stanje polnjenja USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Protokol polnjenja</string>
+    <string name="diag_oem_field_ptim_current">Tok PTIM</string>
+    <string name="diag_oem_field_pump_express">Polnjenje Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Vrsta hitrega polnjenja</string>
+    <string name="diag_oem_field_real_type">Zaznana vrsta polnilnika</string>
+    <string name="diag_oem_field_resistance">Upornost baterije</string>
+    <string name="diag_oem_field_resistance_avg">Povprečna upornost baterije</string>
+    <string name="diag_oem_field_resistance_id">Identifikacijska upornost baterije</string>
+    <string name="diag_oem_field_reverse_chg_type">Vrsta povratnega polnjenja</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Stanje povratnega brezžičnega polnjenja</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Število ciklov baterije</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Število polnjenj prek kabla</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Število ciklov po merilniku baterije</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Ocena staranja po merilniku baterije (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Shranjena ocena staranja (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Shranjeno stanje zdravja baterije (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Stanje SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Število ciklov v izbranem območju</string>
+    <string name="diag_oem_field_session_adapter_type">Vrsta napajalnika med polnjenjem</string>
+    <string name="diag_oem_field_slave_chg_temp">Temperatura sekundarnega polnilnika</string>
+    <string name="diag_oem_field_slow_chg_en">Počasno polnjenje je vklopljeno</string>
+    <string name="diag_oem_field_smart_charging_activation">Pametno polnjenje je vklopljeno</string>
+    <string name="diag_oem_field_smart_charging_interruption">Prekinitev pametnega polnjenja</string>
+    <string name="diag_oem_field_smart_charging_status">Stanje pametnega polnjenja</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Glajeno stanje napolnjenosti</string>
+    <string name="diag_oem_field_soa_alert_level">Raven opozorila za varno območje delovanja</string>
+    <string name="diag_oem_field_soh_report">Prijavljeno stanje zdravja baterije</string>
+    <string name="diag_oem_field_thermal_throttle">Omejevanje zmogljivosti zaradi temperature</string>
+    <string name="diag_oem_field_ti_battery_present">Prisotnost baterije po podatkih nabojne črpalke</string>
+    <string name="diag_oem_field_ti_reg_status">Stanje regulacije nabojne črpalke</string>
+    <string name="diag_oem_field_ti_vbus_present">Prisotnost napetosti na vodilu nabojne črpalke</string>
+    <string name="diag_oem_field_time_to_empty">Čas do izpraznitve</string>
+    <string name="diag_oem_field_time_to_empty_avg">Povprečni čas do izpraznitve</string>
+    <string name="diag_oem_field_time_to_full_avg">Povprečni čas do polne napolnjenosti</string>
+    <string name="diag_oem_field_typec_burn">Zaščita USB-C pred pregrevanjem</string>
+    <string name="diag_oem_field_typec_cc_orientation">Usmerjenost priključka USB-C</string>
+    <string name="diag_oem_field_typec_mode">Način USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Zmogljivost polne napolnjenosti iz merilnika brez preračuna</string>
+    <string name="diag_oem_field_usb_input_current_limit">Omejitev vhodnega toka USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Vhod USB je začasno ustavljen</string>
+    <string name="diag_oem_field_usb_protocol">Protokol polnjenja USB</string>
+    <string name="diag_oem_field_usb_real_type">Zaznana vrsta polnjenja USB</string>
+    <string name="diag_oem_field_usb_status">Stanje USB</string>
+    <string name="diag_oem_field_usb_temp">Temperatura priključka USB</string>
+    <string name="diag_oem_field_voocchg_ing">Stanje polnjenja VOOC</string>
+    <string name="diag_oem_field_warm_term">Končanje polnjenja pri segreti bateriji</string>
+    <string name="diag_oem_field_wc_status">Stanje brezžičnega polnjenja</string>
+    <string name="diag_oem_field_wired_online">Žični vhod je priključen</string>
+    <string name="diag_oem_field_wireless_charging_type">Vrsta brezžičnega polnjenja</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Omejitev brezžičnega vhodnega toka</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Dogodki po razredu brezžične polnilne podloge</string>
+    <string name="diag_oem_field_wireless_status_keep">Stanje vzdrževanja brezžičnega polnjenja</string>
+    <string name="diag_oem_field_wls_otg_status">Stanje brezžičnega OTG</string>
+    <string name="diag_source_timestamp">Čas vira: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Datoteke power_supply jedra</string>
     <string name="diag_help_sysfs" formatted="false">Prikazuje izvirna imena in vrednosti iz /sys/class/power_supply, vključno z večvrstičnimi vrednostmi.</string>
     <string name="diag_fuel_gauge">Merilnik napolnjenosti baterije</string>
@@ -703,6 +874,7 @@
     <string name="diag_help_raw_general" formatted="false">Iščite po izvirnih ključih razpoložljivih virov. Tapnite vrstico za prikaz in kopiranje celotne vrednosti ali izberite „Osveži“ za nove meritve.</string>
     <string name="diag_help_raw_predictor" formatted="false">Prikazuje izvirne ključe in vrednosti razpoložljivih podatkov napovedovanja.</string>
     <string name="diag_export_report_help" formatted="false">Ustvarite poročilo o razpoložljivih diagnostičnih meritvah in podatkih napovedovanja. Preglejte predogled, nato poročilo kopirajte v odložišče ali shranite kot besedilno datoteko. Pred deljenjem poročilo skrbno preverite, zlasti če vsebuje surove vrednosti in identifikatorje.</string>
+    <string name="diag_export_device_support_help" formatted="false">Če odčitek manjka ali se zdi napačen, lahko izboljšate podporo za naprave tako, da diagnostično poročilo priložite prijavi ali razpravi na GitHubu. Po potrebi vključite neobdelane vrednosti in pred delitvijo preglejte predogled.</string>
     <string name="diag_charging_source_disconnected">Odklopljen</string>
 
     <string name="diagnostics" formatted="false">Diagnostika</string>

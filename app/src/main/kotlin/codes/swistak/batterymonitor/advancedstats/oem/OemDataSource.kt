@@ -1,0 +1,157 @@
+/*
+    Copyright (c) 2026 Tomasz Świstak <tomasz@swistak.codes>
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+*/
+package codes.swistak.batterymonitor.advancedstats.oem
+
+import android.os.Build
+import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+
+internal data class OemDevice(
+    val manufacturer: String = "",
+    val brand: String = "",
+    val model: String = "",
+    val device: String = "",
+    val product: String = "",
+    val board: String = "",
+    val hardware: String = "",
+    val soc: String = ""
+) {
+    fun isBrand(vararg names: String): Boolean =
+        names.any { it.equals(manufacturer, true) || it.equals(brand, true) }
+
+    fun matchesHardware(vararg names: String): Boolean =
+        listOf(model, device, product, board, hardware, soc).any { field ->
+            names.any { it.equals(field, true) }
+        }
+
+    companion object {
+        fun current() = OemDevice(
+            Build.MANUFACTURER.orEmpty(),
+            Build.BRAND.orEmpty(),
+            Build.MODEL.orEmpty(),
+            Build.DEVICE.orEmpty(),
+            Build.PRODUCT.orEmpty(),
+            Build.BOARD.orEmpty(),
+            Build.HARDWARE.orEmpty(),
+            if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else ""
+        )
+    }
+}
+
+internal interface OemDataSource {
+    val id: String
+    val schema: String get() = "1"
+    val static: Boolean get() = false
+    val frameworkDump: Boolean get() = false
+    fun matches(device: OemDevice): Boolean
+    fun collect(access: OemReadAccess): List<OemRaw>
+    fun interpret(raw: List<OemRaw>): List<OemMeasurement>
+}
+
+internal interface OemReadAccess {
+    val device: OemDevice
+    val nowMillis: Long get() = System.currentTimeMillis()
+    fun files(paths: List<String>, multiline: Boolean = false): List<OemRaw>
+    fun entries(path: String): List<String>
+    fun binary(path: String): OemRaw = OemRaw(path, availability = OemAvailability.UNSUPPORTED)
+    fun binaries(paths: List<String>): List<OemRaw> = paths.map(::binary)
+    fun log(tags: List<String>): OemRaw =
+        OemRaw("logcat", availability = OemAvailability.UNSUPPORTED)
+
+    fun batteryDump(keys: Set<String>): List<OemRaw> = emptyList()
+    fun batteryExtras(keys: Set<String>): List<OemRaw> = emptyList()
+    fun lenovoBattery(): List<OemRaw> = emptyList()
+}
+
+internal enum class OemAvailability {
+    SUCCESS, MISSING, INACCESSIBLE, UNSUPPORTED, MALFORMED, NOT_READY, EXCLUDED, FAILED, TRUNCATED, STALE
+}
+
+internal enum class OemSensitivity { PUBLIC, RAW, IDENTIFIER }
+
+internal enum class OemClock { WALL, BOOT }
+
+internal enum class OemKind { MEASUREMENT, ESTIMATE, LIMIT, METADATA, COUNTER, STATE, MODEL }
+
+internal enum class OemScope { BATTERY, PACK, CELL, INPUT_PORT, CHARGER, RAIL, COMPONENT }
+
+internal enum class OemBatteryStatistic { FULL_CHARGE, DESIGN_CHARGE, CYCLE_COUNT, STATE_OF_HEALTH }
+
+@Suppress("unused")
+internal enum class OemUnit(val symbol: String?) {
+    UNKNOWN(null), NONE(""), PERCENT("%"), UAh("µAh"), UA("µA"), UV("µV"), MV("mV"), MA("mA"), MAh("mAh"), MICRO_OHM(
+        "µΩ"
+    ),
+    MILLI_OHM("mΩ"), OHM("Ω"), CELSIUS("°C"), SECONDS("s"), MILLISECONDS("ms"), MICROSECONDS("µs"), NANOSECONDS(
+        "ns"
+    ),
+    MICROWATTS("µW"), MILLIWATTS("mW"), WATTS("W"), MICROJOULES("µJ"), MILLIJOULES("mJ"), NANOJOULES(
+        "nJ"
+    ),
+    MWATT_HOURS("mWh"), NWATT_HOURS("nWh"), HERTZ("Hz"), KILOHERTZ("kHz"), JOULES("J"), BYTES("B"), COUNT(
+        ""
+    ),
+    UNIX_SECONDS("s since Unix epoch")
+}
+
+internal data class OemRaw(
+    val path: String,
+    val value: String? = null,
+    val availability: OemAvailability = if (value == null) OemAvailability.FAILED else OemAvailability.SUCCESS,
+    val time: BatteryMeasurementTime? = null,
+    val sourceTimestampMillis: Long? = null,
+    val sensitivity: OemSensitivity = OemSensitivity.RAW,
+    val sourceClock: OemClock = OemClock.WALL
+)
+
+internal data class OemMeasurement(
+    val metric: String,
+    val path: String,
+    val value: String,
+    val unit: OemUnit = OemUnit.UNKNOWN,
+    val kind: OemKind = OemKind.MEASUREMENT,
+    val scope: OemScope = OemScope.BATTERY,
+    val channel: String? = null,
+    val note: String? = null,
+    val sensitivity: OemSensitivity = OemSensitivity.PUBLIC,
+    val sourceTimestampMillis: Long? = null,
+    val durationMillis: Long? = null,
+    val counterEpochMillis: Long? = null,
+    val batteryStatistic: OemBatteryStatistic? = null,
+    val sourceClock: OemClock = OemClock.WALL
+)
+
+internal data class OemReading(
+    val provider: String,
+    val schema: String,
+    val raw: OemRaw,
+    val measurements: List<OemMeasurement>,
+    val backend: String?,
+    val uid: Int?,
+    val attempt: BatteryMeasurementTime?,
+    val retained: Boolean = false,
+    val latestAvailability: OemAvailability = raw.availability
+) {
+    val key: String get() = "$provider / $schema / $backend / $uid / ${raw.path}"
+
+    fun isPublicInterpretation(measurement: OemMeasurement): Boolean =
+        measurement.sensitivity == OemSensitivity.PUBLIC && raw.sensitivity != OemSensitivity.IDENTIFIER && measurement.unit != OemUnit.UNKNOWN
+
+    // Include unsuccessful reads when an earlier compatible sample can be retained.
+    fun retaining(previous: OemReading?): OemReading {
+        if (previous == null || previous.raw.value == null || previous.raw.path.startsWith("logcat / ") || previous.raw.availability != OemAvailability.SUCCESS || latestAvailability !in setOf(
+                OemAvailability.FAILED, OemAvailability.NOT_READY
+            )
+        ) return this
+        return copy(raw = previous.raw, measurements = previous.measurements, retained = true)
+    }
+}

@@ -636,6 +636,7 @@
     <string name="diag_section_capacity" formatted="false">Talpa</string>
     <string name="diag_help_capacity" formatted="false">Rodo pilno įkrovimo talpą, projektinę talpą ir apskaičiuotą būklę. Apskaičiuota būklė gaunama pilno įkrovimo talpą padalijus iš projektinės talpos, todėl tikslumas priklauso nuo įrenginio pateikiamų reikšmių.</string>
     <string name="diag_field_cycle_count" formatted="false">Ciklų skaičius</string>
+    <string name="diag_field_equivalent_discharge_cycles">Lygiaverčiai iškrovimo ciklai</string>
     <string name="diag_field_reported_capacity" formatted="false">Pateikta talpa</string>
     <string name="diag_field_state_of_health" formatted="false">Baterijos būklė</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Pilnos įkrovos talpa</string>
@@ -661,6 +662,176 @@
     <string name="diag_charging_too_hot">Per karšta įkrauti</string>
     <string name="diag_section_service" formatted="false">Android baterijos paslauga</string>
     <string name="diag_help_service" formatted="false">Rodo pradinius pavadinimus ir vertes iš „Android“ akumuliatoriaus pranešimų bei, kai pasiekiama, dumpsys battery. Tai gali būti įkrovimo šaltinis, akumuliatoriaus būsena, temperatūra, įtampa ir kita akumuliatoriaus tarnybos būsena.</string>
+    <string name="diag_section_oem_battery">Įrenginio akumuliatoriaus rodmenys</string>
+    <string name="diag_section_oem_charging">Įrenginio įkrovimo rodmenys</string>
+    <string name="diag_section_oem_raw">Neapdoroti įrenginio rodmenys</string>
+    <string name="diag_oem_field_accumulated_charge">Sukaupta įkrova</string>
+    <string name="diag_oem_field_act_impedance">Aktyvinimo atskaitinė pilnutinė varža</string>
+    <string name="diag_oem_field_active_usb_port">Aktyvus USB prievadas</string>
+    <string name="diag_oem_field_adapter_class">Adapterio klasė</string>
+    <string name="diag_oem_field_asus_adapter_detected">Aptiktas ASUS adapteris</string>
+    <string name="diag_oem_field_authenticate">Baterijos autentiškumo patikra</string>
+    <string name="diag_oem_field_average_battery_voltage">Vidutinė baterijos įtampa</string>
+    <string name="diag_oem_field_backup_cycle_count">Atsarginėje kopijoje išsaugotas ciklų skaičius</string>
+    <string name="diag_oem_field_backup_full_charge">Atsarginėje kopijoje išsaugota pilnos įkrovos talpa</string>
+    <string name="diag_oem_field_batt_wpc_temp">Belaidžio įkrovimo temperatūra</string>
+    <string name="diag_oem_field_battery_aging_mode">Baterijos senėjimo režimas</string>
+    <string name="diag_oem_field_battery_brand">Baterijos prekės ženklas</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Baterijos įkrovimo srovės riba</string>
+    <string name="diag_oem_field_battery_chem_id">Baterijos cheminės sudėties ID</string>
+    <string name="diag_oem_field_battery_esr">Baterijos ekvivalentinė nuoseklioji varža</string>
+    <string name="diag_oem_field_battery_first_usage_date">Baterijos pirmojo naudojimo data</string>
+    <string name="diag_oem_field_battery_id_voltage">Baterijos identifikavimo įtampa</string>
+    <string name="diag_oem_field_battery_manu_date">Baterijos pagaminimo data</string>
+    <string name="diag_oem_field_battery_notify_code">Baterijos pranešimo kodas</string>
+    <string name="diag_oem_field_battery_type">Baterijos tipas</string>
+    <string name="diag_oem_field_battery_ui_cc">Rodomas ciklų skaičius</string>
+    <string name="diag_oem_field_battery_ui_soh">Rodoma baterijos būklė</string>
+    <string name="diag_oem_field_battery_used_flag">Baterijos naudojimo požymis</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC įkrovos matuoklio srovė</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Atviros grandinės įtampa paleidžiant</string>
+    <string name="diag_oem_field_bypass_stop_charging">Įkrovimo pristabdymas apėjimo režimu</string>
+    <string name="diag_oem_field_cable_e_marker">Elektroninis laido žymeklis</string>
+    <string name="diag_oem_field_capacity_retention">Talpos išlaikymas</string>
+    <string name="diag_oem_field_cc_report">Pateiktas ciklų skaičius</string>
+    <string name="diag_oem_field_cell_count">Elementų skaičius</string>
+    <string name="diag_oem_field_cell_voltage">Elemento įtampa</string>
+    <string name="diag_oem_field_charge_deadline">Laikas iki adaptyviojo įkrovimo pabaigos</string>
+    <string name="diag_oem_field_charge_done">Įkrovimas baigtas</string>
+    <string name="diag_oem_field_charge_learning_state">Nustatant talpą išmatuotas elektros krūvis</string>
+    <string name="diag_oem_field_charge_limit">Baterijos įkrovos riba</string>
+    <string name="diag_oem_field_charge_limit_enabled">Įkrovos riba įjungta</string>
+    <string name="diag_oem_field_charge_stage">Adaptyviojo įkrovimo etapas</string>
+    <string name="diag_oem_field_charge_technology">Įkrovimo technologija</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Baterijos srovė pagal įkroviklio ADC</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Įvesties įtampa pagal įkroviklio ADC</string>
+    <string name="diag_oem_field_charger_class">Įkroviklio klasė</string>
+    <string name="diag_oem_field_charger_full_state">Įkroviklio pranešta visiško įkrovimo būsena</string>
+    <string name="diag_oem_field_charger_incompatible">Nesuderinamas įkroviklis</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Įvykiai pagal įkroviklio galios klasę</string>
+    <string name="diag_oem_field_charging_bypass">Įkrovimo apėjimas</string>
+    <string name="diag_oem_field_charging_exposure">Įkrovimo trukmė</string>
+    <string name="diag_oem_field_charging_lcd_state">Ekrane rodoma įkrovimo būsena</string>
+    <string name="diag_oem_field_charging_speed">Įkrovimo spartos klasė</string>
+    <string name="diag_oem_field_charging_stage">Įkrovimo etapas</string>
+    <string name="diag_oem_field_charging_suspended">Įkrovimas pristabdytas</string>
+    <string name="diag_oem_field_chg_temp">Įkroviklio temperatūra</string>
+    <string name="diag_oem_field_chip_ok">Įkrovos matuoklio lusto būsena</string>
+    <string name="diag_oem_field_deep_discharge_count">Giliųjų iškrovų skaičius</string>
+    <string name="diag_oem_field_device_charge_power_limit">Įrenginio įkrovimo galios riba</string>
+    <string name="diag_oem_field_discharging_exposure">Iškrovimo trukmė</string>
+    <string name="diag_oem_field_eis_charging_state">EIS įkrovimo būsena</string>
+    <string name="diag_oem_field_esr_actual">Faktinė ekvivalentinė nuoseklioji varža</string>
+    <string name="diag_oem_field_esr_count">ESR skaitiklis</string>
+    <string name="diag_oem_field_esr_nominal">Vardinė ekvivalentinė nuoseklioji varža</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Greitojo įkrovimo srovės riba</string>
+    <string name="diag_oem_field_fast_chg_type">Greitojo įkrovimo tipas</string>
+    <string name="diag_oem_field_fcp_status">FCP būsena</string>
+    <string name="diag_oem_field_ffc_enable">Spartaus įkrovimo iki pilnos įkrovos režimas įjungtas</string>
+    <string name="diag_oem_field_filtered_soc">Filtruotas įkrovos lygis</string>
+    <string name="diag_oem_field_float_voltage_limit">Palaikomojo įkrovimo įtampos riba</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Įkrovos matuoklio kulonų skaitiklis</string>
+    <string name="diag_oem_field_gauge_current">Įkrovos matuoklio srovė</string>
+    <string name="diag_oem_field_gauge_delta_charge">Įkrovos matuoklio įkrovos pataisa</string>
+    <string name="diag_oem_field_gauge_full_charge">Pilnos įkrovos talpa pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Pilnos įkrovos riba pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Numatoma baterijos bloko įtampa</string>
+    <string name="diag_oem_field_gauge_qmax">Įkrovos matuoklio Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Įkrovos matuoklio Qmax su atsargine vardine verte</string>
+    <string name="diag_oem_field_gauge_raw_soc">Neapdorotas įkrovos lygis pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Likusi įkrova pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Pateikta projektinė baterijos bloko talpa</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Pateikta pilnos įkrovos baterijos bloko talpa</string>
+    <string name="diag_oem_field_gauge_soc">Įkrovos lygis pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_soh">Baterijos būklė pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_temperature">Įkrovos matuoklio temperatūra</string>
+    <string name="diag_oem_field_gauge_type">Įkrovos matuoklio tipas</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Nefiltruotas įkrovos lygis pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Nepanaudojama įkrova pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_gauge_voltage">Įkrovos matuoklio įtampa</string>
+    <string name="diag_oem_field_health_get_cal_state">Baterijos pakartotinio kalibravimo būsena</string>
+    <string name="diag_oem_field_health_indi_cap">Baterijos būklės indikatoriaus talpos slenkstis</string>
+    <string name="diag_oem_field_health_safety_margin">Adaptyviojo įkrovimo laiko atsarga</string>
+    <string name="diag_oem_field_historic_soh_date">Ankstesnio baterijos būklės įvertinimo data</string>
+    <string name="diag_oem_field_hv_charger_status">Greitojo įkroviklio klasė</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Belaidžio įkroviklio klasė</string>
+    <string name="diag_oem_field_i2c_error_count">I²C klaidų skaičius</string>
+    <string name="diag_oem_field_isc_alert_level">Perspėjimo apie vidinį trumpąjį jungimą lygis</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA įkrovimo profilio indeksas</string>
+    <string name="diag_oem_field_lg_battery_condition">LG baterijos būklė</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Baterijos įtampos riba</string>
+    <string name="diag_oem_field_log_reserve_soc">Atsarginės įkrovos lygis</string>
+    <string name="diag_oem_field_log_ui_soc">Rodomas įkrovos lygis</string>
+    <string name="diag_oem_field_log_ui_ttf">Rodomas laikas iki pilnos įkrovos</string>
+    <string name="diag_oem_field_lrc_enable">„Sony“ baterijos eksploatavimo trukmės apsauga įjungta</string>
+    <string name="diag_oem_field_lrc_socmax">„Sony“ baterijos eksploatavimo trukmės apsaugos viršutinis slenkstis</string>
+    <string name="diag_oem_field_lrc_socmin">„Sony“ baterijos eksploatavimo trukmės apsaugos apatinis slenkstis</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Mažiausia įtampa pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modeliuojama baterijos varža</string>
+    <string name="diag_oem_field_moisture_detection_status">Drėgmės aptikimo USB prievade būsena</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Kulonų skaitiklis</string>
+    <string name="diag_oem_field_parallel_cells_available">Galimi lygiagretieji elementai</string>
+    <string name="diag_oem_field_parallel_cells_total">Bendras lygiagrečiųjų elementų skaičius</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery tipas</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC įvesties įtampa</string>
+    <string name="diag_oem_field_power_metrics_interval">Galios rodiklių vidurkinimo intervalas</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Galios rodiklių matavimo intervalas</string>
+    <string name="diag_oem_field_power_role">USB-C maitinimo vaidmuo</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS įkrovimo būsena</string>
+    <string name="diag_oem_field_protocol_type">Įkrovimo protokolas</string>
+    <string name="diag_oem_field_ptim_current">PTIM srovė</string>
+    <string name="diag_oem_field_pump_express">Pump Express įkrovimas</string>
+    <string name="diag_oem_field_quick_charge_type">Spartaus įkrovimo tipas</string>
+    <string name="diag_oem_field_real_type">Aptiktas įkroviklio tipas</string>
+    <string name="diag_oem_field_resistance">Baterijos varža</string>
+    <string name="diag_oem_field_resistance_avg">Vidutinė baterijos varža</string>
+    <string name="diag_oem_field_resistance_id">Baterijos identifikavimo varža</string>
+    <string name="diag_oem_field_reverse_chg_type">Atvirkštinio įkrovimo tipas</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Atvirkštinio belaidžio įkrovimo būsena</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Baterijos ciklų skaičius</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Laidinio įkrovimo įvykių skaičius</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Ciklų skaičius pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Įkrovos matuoklio senėjimo įvertis (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Išsaugotas senėjimo įvertis (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Išsaugota baterijos būklė (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP būsena</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Ciklų skaičius pasirinktoje grupėje</string>
+    <string name="diag_oem_field_session_adapter_type">Įkrovimo seanso adapterio tipas</string>
+    <string name="diag_oem_field_slave_chg_temp">Antrinio įkroviklio temperatūra</string>
+    <string name="diag_oem_field_slow_chg_en">Lėtasis įkrovimas įjungtas</string>
+    <string name="diag_oem_field_smart_charging_activation">Išmanusis įkrovimas įjungtas</string>
+    <string name="diag_oem_field_smart_charging_interruption">Išmaniojo įkrovimo nutraukimas</string>
+    <string name="diag_oem_field_smart_charging_status">Išmaniojo įkrovimo būsena</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Glodintas įkrovos lygis</string>
+    <string name="diag_oem_field_soa_alert_level">Perspėjimo apie saugaus veikimo sritį lygis</string>
+    <string name="diag_oem_field_soh_report">Pateikta baterijos būklė</string>
+    <string name="diag_oem_field_thermal_throttle">Šiluminis ribojimas</string>
+    <string name="diag_oem_field_ti_battery_present">Įkrovos siurblys aptiko bateriją</string>
+    <string name="diag_oem_field_ti_reg_status">Įkrovos siurblio reguliavimo būsena</string>
+    <string name="diag_oem_field_ti_vbus_present">Įkrovos siurblio magistralėje yra įtampa</string>
+    <string name="diag_oem_field_time_to_empty">Laikas iki išsikrovimo</string>
+    <string name="diag_oem_field_time_to_empty_avg">Vidutinis laikas iki išsikrovimo</string>
+    <string name="diag_oem_field_time_to_full_avg">Vidutinis laikas iki pilnos įkrovos</string>
+    <string name="diag_oem_field_typec_burn">USB-C apsauga nuo perkaitimo</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C jungties orientacija</string>
+    <string name="diag_oem_field_typec_mode">USB-C režimas</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Neperskaičiuota pilnos įkrovos talpa pagal įkrovos matuoklį</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB įvesties srovės riba</string>
+    <string name="diag_oem_field_usb_input_suspended">USB įvestis pristabdyta</string>
+    <string name="diag_oem_field_usb_protocol">USB įkrovimo protokolas</string>
+    <string name="diag_oem_field_usb_real_type">Aptiktas USB įkrovimo tipas</string>
+    <string name="diag_oem_field_usb_status">USB būsena</string>
+    <string name="diag_oem_field_usb_temp">USB jungties temperatūra</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC įkrovimo būsena</string>
+    <string name="diag_oem_field_warm_term">Įšilusios baterijos įkrovimo nutraukimas</string>
+    <string name="diag_oem_field_wc_status">Belaidžio įkrovimo būsena</string>
+    <string name="diag_oem_field_wired_online">Laidinė įvestis prijungta</string>
+    <string name="diag_oem_field_wireless_charging_type">Belaidžio įkrovimo tipas</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Belaidžio įkrovimo įvesties srovės riba</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Įvykiai pagal belaidžio įkrovimo padėklo klasę</string>
+    <string name="diag_oem_field_wireless_status_keep">Belaidžio įkrovimo palaikymo būsena</string>
+    <string name="diag_oem_field_wls_otg_status">Belaidžio OTG būsena</string>
+    <string name="diag_source_timestamp">Šaltinio laikas: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Branduolio power_supply failai</string>
     <string name="diag_help_sysfs" formatted="false">Rodo pradinius pavadinimus ir vertes iš /sys/class/power_supply, įskaitant kelių eilučių vertes.</string>
     <string name="diag_fuel_gauge">Akumuliatoriaus įkrovos matuoklis</string>
@@ -703,6 +874,7 @@
     <string name="diag_help_raw_general" formatted="false">Ieškokite pradinių raktų iš pasiekiamų šaltinių. Palieskite eilutę, kad peržiūrėtumėte ir nukopijuotumėte visą vertę, arba pasirinkite „Atnaujinti“ naujiems rodmenims gauti.</string>
     <string name="diag_help_raw_predictor" formatted="false">Rodo pradinius išsaugotų prognozavimo duomenų raktus ir vertes, kai jie pasiekiami.</string>
     <string name="diag_export_report_help" formatted="false">Sukurkite ataskaitą iš pasiekiamų diagnostikos rodmenų ir prognozavimo duomenų. Patikrinkite peržiūrą, tada nukopijuokite ataskaitą į iškarpinę arba išsaugokite kaip tekstinį failą. Prieš bendrindami atidžiai patikrinkite ataskaitą, ypač jei joje yra neapdorotų verčių ir identifikatorių.</string>
+    <string name="diag_export_device_support_help" formatted="false">Jei rodmens nėra arba jis atrodo neteisingas, galite padėti gerinti įrenginių palaikymą pridėdami diagnostikos ataskaitą prie pranešimo apie problemą ar diskusijos „GitHub“. Jei naudinga, įtraukite neapdorotas reikšmes ir prieš bendrindami peržiūrėkite ataskaitą.</string>
     <string name="diag_charging_source_disconnected">Atjungtas</string>
 
     <string name="diagnostics" formatted="false">Diagnostika</string>

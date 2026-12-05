@@ -173,6 +173,32 @@ class DiagnosticsDialogsInstrumentedTest {
     }
 
     @Test
+    fun appOperationReportOptsIntoLogsAndOemIdentifiersIndependently() {
+        withHost(actionsOnly = true) {
+            main {
+                activity.setContent {
+                    AppBatteryTheme {
+                        DiagnosticReportDialog(
+                            primaryOptionLabel = R.string.diag_include_debug,
+                            secondaryOptionLabel = R.string.diag_include_raw,
+                            create = { logs, raw ->
+                                "Captured fixture, logs=$logs, raw=$raw"
+                            },
+                            onDismiss = {})
+                    }
+                }
+            }
+            await { main { hasText("Captured fixture, logs=false, raw=false") } }
+            click(R.string.diag_include_raw)
+            await { main { hasText("Captured fixture, logs=false, raw=true") } }
+            click(R.string.diag_include_debug)
+            await { main { hasText("Captured fixture, logs=true, raw=true") } }
+            click(R.string.diag_include_raw)
+            await { main { hasText("Captured fixture, logs=true, raw=false") } }
+        }
+    }
+
+    @Test
     fun report_title_distinguishes_monitoring_and_oem_comparison() {
         withHost(actionsOnly = true) {
             for ((dialog, title, otherTitle) in listOf(

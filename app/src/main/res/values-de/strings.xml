@@ -628,6 +628,7 @@
     <string name="diag_section_capacity" formatted="false">Kapazität</string>
     <string name="diag_help_capacity" formatted="false">Zeigt Vollladekapazität, Designkapazität und den geschätzten Zustand. Der geschätzte Zustand wird als Vollladekapazität geteilt durch Designkapazität berechnet und ist daher nur so genau wie die vom Gerät gemeldeten Werte.</string>
     <string name="diag_field_cycle_count" formatted="false">Zyklusanzahl</string>
+    <string name="diag_field_equivalent_discharge_cycles">Äquivalente Entladezyklen</string>
     <string name="diag_field_reported_capacity" formatted="false">Gemeldete Kapazität</string>
     <string name="diag_field_state_of_health" formatted="false">Gesundheitszustand</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Vollladekapazität</string>
@@ -653,6 +654,176 @@
     <string name="diag_charging_too_hot">Zu heiß zum Laden</string>
     <string name="diag_section_service" formatted="false">Android-Akkudienst</string>
     <string name="diag_help_service" formatted="false">Zeigt ursprüngliche Namen und Werte aus Android-Akkumeldungen und, wenn zugänglich, aus dumpsys battery. Dazu können Ladequelle, Akkustatus, Temperatur, Spannung und weitere Zustände des Akkudienstes gehören.</string>
+    <string name="diag_section_oem_battery">Akkumesswerte des Geräts</string>
+    <string name="diag_section_oem_charging">Lademesswerte des Geräts</string>
+    <string name="diag_section_oem_raw">Gerätespezifische Rohdaten</string>
+    <string name="diag_oem_field_accumulated_charge">Aufsummierte Ladung</string>
+    <string name="diag_oem_field_act_impedance">Referenzimpedanz bei Aktivierung</string>
+    <string name="diag_oem_field_active_usb_port">Aktiver USB-Anschluss</string>
+    <string name="diag_oem_field_adapter_class">Netzteilklasse</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS-Netzteil erkannt</string>
+    <string name="diag_oem_field_authenticate">Akku-Authentifizierung</string>
+    <string name="diag_oem_field_average_battery_voltage">Durchschnittliche Akkuspannung</string>
+    <string name="diag_oem_field_backup_cycle_count">Gesicherte Zyklusanzahl</string>
+    <string name="diag_oem_field_backup_full_charge">Gesicherte Vollladekapazität</string>
+    <string name="diag_oem_field_batt_wpc_temp">Temperatur beim kabellosen Laden</string>
+    <string name="diag_oem_field_battery_aging_mode">Alterungsmodus des Akkus</string>
+    <string name="diag_oem_field_battery_brand">Akkumarke</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Akkuladestromgrenze</string>
+    <string name="diag_oem_field_battery_chem_id">ID der Akkuchemie</string>
+    <string name="diag_oem_field_battery_esr">Äquivalenter Serienwiderstand des Akkus</string>
+    <string name="diag_oem_field_battery_first_usage_date">Datum der ersten Akkunutzung</string>
+    <string name="diag_oem_field_battery_id_voltage">Spannung zur Akkuidentifizierung</string>
+    <string name="diag_oem_field_battery_manu_date">Herstellungsdatum des Akkus</string>
+    <string name="diag_oem_field_battery_notify_code">Akku-Meldungscode</string>
+    <string name="diag_oem_field_battery_type">Akkutyp</string>
+    <string name="diag_oem_field_battery_ui_cc">Angezeigte Zyklusanzahl</string>
+    <string name="diag_oem_field_battery_ui_soh">Angezeigter Gesundheitszustand</string>
+    <string name="diag_oem_field_battery_used_flag">Kennzeichen für die Akkunutzung</string>
+    <string name="diag_oem_field_bcc_gauge_current">Strom des BCC-Akkumesschips</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Leerlaufspannung beim Start</string>
+    <string name="diag_oem_field_bypass_stop_charging">Laden im Bypass-Modus pausieren</string>
+    <string name="diag_oem_field_cable_e_marker">E-Marker des Kabels</string>
+    <string name="diag_oem_field_capacity_retention">Kapazitätserhalt</string>
+    <string name="diag_oem_field_cc_report">Gemeldete Zyklusanzahl</string>
+    <string name="diag_oem_field_cell_count">Zellenanzahl</string>
+    <string name="diag_oem_field_cell_voltage">Zellenspannung</string>
+    <string name="diag_oem_field_charge_deadline">Zeit bis zum Zielzeitpunkt des adaptiven Ladens</string>
+    <string name="diag_oem_field_charge_done">Ladevorgang abgeschlossen</string>
+    <string name="diag_oem_field_charge_learning_state">Gemessene Ladungsmenge zur Kapazitätsbestimmung</string>
+    <string name="diag_oem_field_charge_limit">Akkuladegrenze</string>
+    <string name="diag_oem_field_charge_limit_enabled">Ladegrenze aktiviert</string>
+    <string name="diag_oem_field_charge_stage">Phase des adaptiven Ladens</string>
+    <string name="diag_oem_field_charge_technology">Ladetechnologie</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Akkustrom laut Ladegerät-ADC</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Eingangsspannung laut Ladegerät-ADC</string>
+    <string name="diag_oem_field_charger_class">Ladegeräteklasse</string>
+    <string name="diag_oem_field_charger_full_state">Vollladestatus laut Ladegerät</string>
+    <string name="diag_oem_field_charger_incompatible">Inkompatibles Ladegerät</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Ereignisse je Leistungsklasse des Ladegeräts</string>
+    <string name="diag_oem_field_charging_bypass">Lade-Bypass</string>
+    <string name="diag_oem_field_charging_exposure">Expositionsdauer beim Laden</string>
+    <string name="diag_oem_field_charging_lcd_state">Ladezustand der Anzeige</string>
+    <string name="diag_oem_field_charging_speed">Ladegeschwindigkeitsklasse</string>
+    <string name="diag_oem_field_charging_stage">Ladephase</string>
+    <string name="diag_oem_field_charging_suspended">Ladevorgang ausgesetzt</string>
+    <string name="diag_oem_field_chg_temp">Ladegerätetemperatur</string>
+    <string name="diag_oem_field_chip_ok">Status des Akkumesschips</string>
+    <string name="diag_oem_field_deep_discharge_count">Anzahl der Tiefentladungen</string>
+    <string name="diag_oem_field_device_charge_power_limit">Ladeleistungsgrenze des Geräts</string>
+    <string name="diag_oem_field_discharging_exposure">Expositionsdauer beim Entladen</string>
+    <string name="diag_oem_field_eis_charging_state">EIS-Ladezustand</string>
+    <string name="diag_oem_field_esr_actual">Tatsächlicher äquivalenter Serienwiderstand</string>
+    <string name="diag_oem_field_esr_count">ESR-Zähler</string>
+    <string name="diag_oem_field_esr_nominal">Nennwert des äquivalenten Serienwiderstands</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Schnellladestromgrenze</string>
+    <string name="diag_oem_field_fast_chg_type">Schnellladetyp</string>
+    <string name="diag_oem_field_fcp_status">FCP-Status</string>
+    <string name="diag_oem_field_ffc_enable">Schnellvolllademodus aktiviert</string>
+    <string name="diag_oem_field_filtered_soc">Gefilterter Ladezustand</string>
+    <string name="diag_oem_field_float_voltage_limit">Erhaltungsladespannungsgrenze</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Coulombzähler des Akkumesschips</string>
+    <string name="diag_oem_field_gauge_current">Strom des Akkumesschips</string>
+    <string name="diag_oem_field_gauge_delta_charge">Ladungskorrektur des Akkumesschips</string>
+    <string name="diag_oem_field_gauge_full_charge">Vollladekapazität laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Vollladegrenze laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Geschätzte Akkupackspannung</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax des Akkumesschips</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax des Akkumesschips mit Nennwert als Ersatz</string>
+    <string name="diag_oem_field_gauge_raw_soc">Roher Ladezustand laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Restladung laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Gemeldete Designkapazität des Akkupacks</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Gemeldete Vollladekapazität des Akkupacks</string>
+    <string name="diag_oem_field_gauge_soc">Ladezustand laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_soh">Gesundheitszustand laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_temperature">Temperatur laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_type">Akkumesschiptyp</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Ungefilterter Ladezustand laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Nicht nutzbare Ladung laut Akkumesschip</string>
+    <string name="diag_oem_field_gauge_voltage">Spannung laut Akkumesschip</string>
+    <string name="diag_oem_field_health_get_cal_state">Status der Akkuneukalibrierung</string>
+    <string name="diag_oem_field_health_indi_cap">Kapazitätsschwelle der Gesundheitsanzeige</string>
+    <string name="diag_oem_field_health_safety_margin">Zeitpuffer für adaptives Laden</string>
+    <string name="diag_oem_field_historic_soh_date">Datum der früheren Gesundheitsmessung</string>
+    <string name="diag_oem_field_hv_charger_status">Schnellladegeräteklasse</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Klasse des kabellosen Ladegeräts</string>
+    <string name="diag_oem_field_i2c_error_count">Anzahl der I²C-Fehler</string>
+    <string name="diag_oem_field_isc_alert_level">Warnstufe für internen Kurzschluss</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA-Ladeprofilindex</string>
+    <string name="diag_oem_field_lg_battery_condition">Zustand des LG-Akkus</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Akkuspannungsgrenze</string>
+    <string name="diag_oem_field_log_reserve_soc">Reserveladezustand</string>
+    <string name="diag_oem_field_log_ui_soc">Angezeigter Ladezustand</string>
+    <string name="diag_oem_field_log_ui_ttf">Angezeigte Restladezeit</string>
+    <string name="diag_oem_field_lrc_enable">Sony-Akkulebensdauerschutz aktiviert</string>
+    <string name="diag_oem_field_lrc_socmax">Oberer Schwellenwert des Sony-Akkulebensdauerschutzes</string>
+    <string name="diag_oem_field_lrc_socmin">Unterer Schwellenwert des Sony-Akkulebensdauerschutzes</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Mindestspannung laut Akkumesschip</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Modellierter Akkuwiderstand</string>
+    <string name="diag_oem_field_moisture_detection_status">Status der USB-Feuchtigkeitserkennung</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulombzähler</string>
+    <string name="diag_oem_field_parallel_cells_available">Verfügbare parallele Zellen</string>
+    <string name="diag_oem_field_parallel_cells_total">Gesamtzahl paralleler Zellen</string>
+    <string name="diag_oem_field_pd_type">USB-Power-Delivery-Typ</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC-Eingangsspannung</string>
+    <string name="diag_oem_field_power_metrics_interval">Mittelungszeitraum der Leistungsmesswerte</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Abtastintervall der Leistungsmesswerte</string>
+    <string name="diag_oem_field_power_role">USB-C-Stromversorgungsrolle</string>
+    <string name="diag_oem_field_ppschg_ing">USB-PPS-Ladezustand</string>
+    <string name="diag_oem_field_protocol_type">Ladeprotokoll</string>
+    <string name="diag_oem_field_ptim_current">PTIM-Strom</string>
+    <string name="diag_oem_field_pump_express">Laden mit Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Schnellladetyp</string>
+    <string name="diag_oem_field_real_type">Erkannter Ladegerätetyp</string>
+    <string name="diag_oem_field_resistance">Akkuwiderstand</string>
+    <string name="diag_oem_field_resistance_avg">Durchschnittlicher Akkuwiderstand</string>
+    <string name="diag_oem_field_resistance_id">Widerstand zur Akkuidentifizierung</string>
+    <string name="diag_oem_field_reverse_chg_type">Umkehrladetyp</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Status des kabellosen Umkehrladens</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Akkuzyklenanzahl</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Anzahl kabelgebundener Ladevorgänge</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Zyklusanzahl laut Akkumesschip</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Alterungsschätzung des Akkumesschips (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Gespeicherte Alterungsschätzung (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Gespeicherter Gesundheitszustand (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP-Status</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Anzahl in ausgewählter Zyklusklasse</string>
+    <string name="diag_oem_field_session_adapter_type">Netzteiltyp des Ladevorgangs</string>
+    <string name="diag_oem_field_slave_chg_temp">Temperatur des zweiten Ladegeräts</string>
+    <string name="diag_oem_field_slow_chg_en">Langsames Laden aktiviert</string>
+    <string name="diag_oem_field_smart_charging_activation">Intelligentes Laden aktiviert</string>
+    <string name="diag_oem_field_smart_charging_interruption">Unterbrechung des intelligenten Ladens</string>
+    <string name="diag_oem_field_smart_charging_status">Status des intelligenten Ladens</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Geglätteter Ladezustand</string>
+    <string name="diag_oem_field_soa_alert_level">Warnstufe zum sicheren Arbeitsbereich</string>
+    <string name="diag_oem_field_soh_report">Gemeldeter Gesundheitszustand</string>
+    <string name="diag_oem_field_thermal_throttle">Thermische Drosselung</string>
+    <string name="diag_oem_field_ti_battery_present">Akku an der Ladungspumpe erkannt</string>
+    <string name="diag_oem_field_ti_reg_status">Regelstatus der Ladungspumpe</string>
+    <string name="diag_oem_field_ti_vbus_present">Busspannung der Ladungspumpe vorhanden</string>
+    <string name="diag_oem_field_time_to_empty">Zeit bis zur Entladung</string>
+    <string name="diag_oem_field_time_to_empty_avg">Durchschnittliche Zeit bis zur Entladung</string>
+    <string name="diag_oem_field_time_to_full_avg">Durchschnittliche Zeit bis zur Vollladung</string>
+    <string name="diag_oem_field_typec_burn">Überhitzungsschutz für USB-C</string>
+    <string name="diag_oem_field_typec_cc_orientation">Ausrichtung des USB-C-Steckers</string>
+    <string name="diag_oem_field_typec_mode">USB-C-Modus</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Unskalierte Vollladekapazität laut Akkumesschip</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB-Eingangsstromgrenze</string>
+    <string name="diag_oem_field_usb_input_suspended">USB-Eingang ausgesetzt</string>
+    <string name="diag_oem_field_usb_protocol">USB-Ladeprotokoll</string>
+    <string name="diag_oem_field_usb_real_type">Erkannter USB-Ladetyp</string>
+    <string name="diag_oem_field_usb_status">USB-Status</string>
+    <string name="diag_oem_field_usb_temp">Temperatur des USB-Anschlusses</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC-Ladezustand</string>
+    <string name="diag_oem_field_warm_term">Ladeende bei warmem Akku</string>
+    <string name="diag_oem_field_wc_status">Status des kabellosen Ladens</string>
+    <string name="diag_oem_field_wired_online">Kabelgebundener Eingang angeschlossen</string>
+    <string name="diag_oem_field_wireless_charging_type">Typ des kabellosen Ladens</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Eingangsstromgrenze beim kabellosen Laden</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Ereignisse je Klasse der kabellosen Ladematte</string>
+    <string name="diag_oem_field_wireless_status_keep">Haltestatus beim kabellosen Laden</string>
+    <string name="diag_oem_field_wls_otg_status">Kabelloser OTG-Status</string>
+    <string name="diag_source_timestamp">Zeitstempel der Quelle: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Kernel-Dateien von power_supply</string>
     <string name="diag_help_sysfs" formatted="false">Zeigt die ursprünglichen Namen und Werte aus /sys/class/power_supply, einschließlich mehrzeiliger Werte.</string>
     <string name="diag_fuel_gauge">Akku-Ladungsmesser</string>
@@ -695,6 +866,7 @@
     <string name="diag_help_raw_general" formatted="false">Zeigt die ursprünglichen Schlüssel und Werte der verfügbaren Quellen, einschließlich der Messwerte, die mit gewöhnlichen Android-Berechtigungen lesbar sind. Suchen Sie nach einem Schlüssel und tippen Sie auf eine Zeile, um den vollständigen Wert anzusehen und zu kopieren. Mit „Aktualisieren“ werden neue Messwerte erfasst.</string>
     <string name="diag_help_raw_predictor" formatted="false">Zeigt ursprüngliche Schlüssel und Werte gespeicherter Vorhersagedaten, sofern verfügbar.</string>
     <string name="diag_export_report_help" formatted="false">Erstellen Sie einen Bericht mit den verfügbaren Diagnosemesswerten und Vorhersagedaten. Prüfen Sie die Vorschau und kopieren Sie den Bericht dann in die Zwischenablage oder speichern Sie ihn als Textdatei. Prüfen Sie den Bericht vor dem Teilen sorgfältig, besonders wenn er Rohwerte und Kennungen enthält.</string>
+    <string name="diag_export_device_support_help" formatted="false">Wenn ein Messwert fehlt oder unplausibel aussieht, können Sie die Geräteunterstützung verbessern, indem Sie einen Diagnosebericht an ein Issue oder eine Diskussion auf GitHub anhängen. Fügen Sie bei Bedarf Rohwerte hinzu und prüfen Sie vor dem Teilen die Vorschau.</string>
     <string name="diag_charging_source_disconnected">Nicht angeschlossen</string>
 
     <string name="diagnostics" formatted="false">Diagnose</string>

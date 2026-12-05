@@ -14,7 +14,10 @@ import android.os.BatteryManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
+import codes.swistak.batterymonitor.advancedstats.PowerSupplyReadPolicy
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
+import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import org.json.JSONArray
 import org.json.JSONObject
@@ -134,7 +137,7 @@ internal class ChargingLimitDiagnostics(
             settings = collectSettings(sectionStatus),
             properties = collectProperties(sectionStatus),
             systemPackages = collectSystemPackages(sectionStatus),
-            powerSupplyNodes = collectPowerSupplyNodes(sectionStatus),
+            powerSupplyNodes = collectPowerSupplyNodes(profile, sectionStatus),
             batteryState = batteryState,
             adapterStates = DEFAULT_CHARGING_LIMIT_ADAPTERS.associate { adapter ->
                 adapter.id to if (!adapter.supports(profile)) {
@@ -214,35 +217,45 @@ internal class ChargingLimitDiagnostics(
     }
 
     private fun collectPowerSupplyNodes(
-        sectionStatus: MutableMap<String, String>
+        profile: DeviceProfile, sectionStatus: MutableMap<String, String>
     ): Map<String, String> {
         val relativePaths = linkedSetOf<String>()
-        val supplies = File(POWER_SUPPLY_ROOT).listFiles()
-        sectionStatus["power_supply/local_discovery"] =
-            if (supplies == null) "UNREADABLE [APP_FILE]" else "OK [APP_FILE]"
-        supplies?.forEach { supply ->
-            supply.listFiles()?.forEach { node ->
-                if (POWER_SUPPLY_DISCOVERY_NAME.containsMatchIn(node.name) && !isSensitiveName(
-                        node.name
-                    )
-                ) {
-                    relativePaths += "${supply.name}/${node.name}"
-                }
+        val supplies = File(POWER_SUPPLY_ROOT).list()
+        val sony = SonyChargingLimitAdapter.supports(profile)
+        val device = OemDevice.current()
+        val reviewedProperties =
+            CHARGING_REPORT_STANDARD_PROPERTIES + if (sony) SONY_CHARGING_LIMIT_PROPERTIES else emptySet()
+        sectionStatus["power_supply/local_discovery"] = when {
+            supplies == null -> "UNREADABLE [APP_FILE]"
+            supplies.size > MAX_SUPPLIES -> "CAPPED [APP_FILE]"
+            else -> "OK [APP_FILE]"
+        }
+        supplies?.asSequence()?.sorted()?.take(MAX_SUPPLIES)?.forEach { supply ->
+            reviewedProperties.forEach { property ->
+                val relative = "$supply/$property"
+                if (isReviewedChargingReportNode(relative, sony, device) && File(
+                        POWER_SUPPLY_ROOT, relative
+                    ).isFile
+                ) relativePaths += relative
             }
         }
 
         if (privilegedAccessEnabled()) {
-            val discovery = runPrivilegedCommand(POWER_SUPPLY_FIND_COMMAND)
+            val propertyNames = reviewedProperties.joinToString(" -o ") { "-name '$it'" }
+            val discovery = runPrivilegedCommand(
+                "find -L $POWER_SUPPLY_ROOT -mindepth 2 -maxdepth 2 -type f \\( $propertyNames \\)"
+            )
             sectionStatus["power_supply/privileged_discovery"] = discovery.status
-            discovery.output?.lineSequence()?.forEach { absolute ->
-                val match = SAFE_POWER_SUPPLY_PATH.matchEntire(absolute.trim()) ?: return@forEach
-                if (POWER_SUPPLY_DISCOVERY_NAME.containsMatchIn(match.groupValues[2]) && !isSensitiveName(
-                        match.groupValues[2]
-                    )
-                ) {
-                    relativePaths += "${match.groupValues[1]}/${match.groupValues[2]}"
+            discovery.output?.lineSequence()?.take(MAX_POWER_SUPPLY_NODES + 1)
+                ?.forEach { absolute ->
+                    val trimmed = absolute.trim()
+                    if (!trimmed.startsWith("$POWER_SUPPLY_ROOT/")) return@forEach
+                    val relative = trimmed.removePrefix("$POWER_SUPPLY_ROOT/")
+                    if (isReviewedChargingReportNode(
+                            relative, sony, device
+                        )
+                    ) relativePaths += relative
                 }
-            }
         } else {
             sectionStatus["power_supply/privileged_discovery"] = "NOT_REQUESTED"
         }
@@ -280,8 +293,14 @@ internal class ChargingLimitDiagnostics(
     private fun readPowerSupplyNodeDirect(relativePath: String): ReadResult<String> {
         val file = File(POWER_SUPPLY_ROOT, relativePath)
         return try {
-            if (!file.exists()) ReadResult.Absent(ReadSource.APP_FILE)
-            else ReadResult.Value(file.readText().trim(), ReadSource.APP_FILE)
+            if (!file.isFile) ReadResult.Absent(ReadSource.APP_FILE)
+            else {
+                val value = file.readBoundedSysfsText(MAX_POWER_SUPPLY_VALUE_LENGTH)
+                if (value == null) ReadResult.Failed(
+                    ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE
+                )
+                else ReadResult.Value(value.trim(), ReadSource.APP_FILE)
+            }
         } catch (_: SecurityException) {
             ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.APP_FILE)
         } catch (_: Throwable) {
@@ -323,8 +342,8 @@ internal class ChargingLimitDiagnostics(
         append("for f in ")
         append(absolutePaths.joinToString(" "))
         append($$"; do printf '%s\\t' \"$f\"; ")
-        append($$"if [ -r \"$f\" ]; then value=$(head -c 512 \"$f\" 2>/dev/null); ")
-        append($$"code=$?; if [ \"$code\" -eq 0 ]; then ")
+        append($$"if [ -f \"$f\" ] && [ -r \"$f\" ]; then value=$(head -c 513 \"$f\" 2>/dev/null); ")
+        append($$"code=$?; if [ \"$code\" -eq 0 ] && [ \"${#value}\" -le 512 ]; then ")
         append($$"printf 'OK\\t%s\\n' \"$value\"; else printf 'FAILED\\n'; fi; ")
         append("else printf 'FAILED\\n'; fi; done")
     }
@@ -444,24 +463,18 @@ internal class ChargingLimitDiagnostics(
 
     companion object {
         private const val POWER_SUPPLY_ROOT = "/sys/class/power_supply"
-        private const val POWER_SUPPLY_FIND_COMMAND =
-            "find -L /sys/class/power_supply -mindepth 2 -maxdepth 2 -type f"
+        private const val MAX_SUPPLIES = 32
+        private const val MAX_POWER_SUPPLY_VALUE_LENGTH = 512
+
         private const val MAX_POWER_SUPPLY_NODES = 200
         private const val POWER_SUPPLY_BATCH_SIZE = 25
         private const val COMMAND_EXIT_MARKER = "__BATTERY_MONITOR_EXIT_CODE__:"
         private val SETTINGS_DISCOVERY_NAME = Regex(
             "battery|batt|charg|protect|lrc", RegexOption.IGNORE_CASE
         )
-        private val POWER_SUPPLY_DISCOVERY_NAME = Regex(
-            "battery|batt|charg|protect|health|limit|threshold|smart|adaptive|care|lrc|soc|max|min",
-            RegexOption.IGNORE_CASE
-        )
         private val SENSITIVE_NAME = Regex(
             "(?:^|[^a-z0-9])(?:serial|serial_number|serialnumber|imei|imsi|android_id|battery_id|phone_number|subscriber_id|email|account_name|token|secret|password|credential)(?:$|[^a-z0-9])",
             RegexOption.IGNORE_CASE
-        )
-        private val SAFE_POWER_SUPPLY_PATH = Regex(
-            "/sys/class/power_supply/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)"
         )
         private val SAFE_PACKAGE_NAME = Regex("[A-Za-z0-9_.]+")
         private val DISCOVERY_PACKAGE = Regex(
@@ -486,6 +499,42 @@ internal class ChargingLimitDiagnostics(
         private fun sanitizeKnownProperty(value: String): String =
             Regex("(?i)v?[0-9]+(?:\\.[0-9]+)+|[0-9]+").find(value)?.value ?: "<present:redacted>"
     }
+}
+
+// Standard power_supply ABI: https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-class-power
+private val CHARGING_REPORT_STANDARD_PROPERTIES = setOf(
+    "type",
+    "status",
+    "online",
+    "present",
+    "usb_type",
+    "charge_control_start_threshold",
+    "charge_control_end_threshold",
+    "charge_control_limit",
+    "charge_control_limit_max",
+    "charge_behaviour",
+    "current_max",
+    "voltage_max",
+    "input_current_limit",
+    "input_voltage_limit",
+    "constant_charge_current",
+    "constant_charge_current_max",
+    "constant_charge_voltage",
+    "constant_charge_voltage_max"
+)
+private val SONY_CHARGING_LIMIT_PROPERTIES = setOf("lrc_enable", "lrc_socmax")
+private val SUPPLY_NAME = Regex("[A-Za-z0-9_.-]+")
+
+internal fun isReviewedChargingReportNode(
+    relativePath: String, sony: Boolean, device: OemDevice
+): Boolean {
+    val supply = relativePath.substringBefore('/')
+    if (supply == "." || supply == ".." || !SUPPLY_NAME.matches(supply)) return false
+    val property = relativePath.substringAfter('/', "")
+    if (property in CHARGING_REPORT_STANDARD_PROPERTIES) {
+        return PowerSupplyReadPolicy.allows(supply, property, device)
+    }
+    return sony && supply in SonyChargingLimitAdapter.nodeFamilies && property in SONY_CHARGING_LIMIT_PROPERTIES
 }
 
 internal class DiagnosticValueRedactor(context: Context) {

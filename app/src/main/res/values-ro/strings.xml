@@ -632,6 +632,7 @@
     <string name="diag_section_capacity" formatted="false">Capacitate</string>
     <string name="diag_help_capacity" formatted="false">Afișează capacitatea la încărcare completă, capacitatea proiectată și starea estimată. Starea estimată se calculează ca raport între capacitatea la încărcare completă și capacitatea proiectată, astfel că precizia depinde de valorile raportate de dispozitiv.</string>
     <string name="diag_field_cycle_count" formatted="false">Număr de cicluri</string>
+    <string name="diag_field_equivalent_discharge_cycles">Cicluri de descărcare echivalente</string>
     <string name="diag_field_reported_capacity" formatted="false">Capacitate raportată</string>
     <string name="diag_field_state_of_health" formatted="false">Stare de sănătate</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Capacitate la încărcare completă</string>
@@ -657,6 +658,176 @@
     <string name="diag_charging_too_hot">Prea fierbinte pentru încărcare</string>
     <string name="diag_section_service" formatted="false">Serviciul de baterie Android</string>
     <string name="diag_help_service" formatted="false">Afișează numele și valorile originale din mesajele de difuzare privind bateria Android și, când este accesibil, din dumpsys battery. Acestea pot include sursa de încărcare, starea bateriei, temperatura, tensiunea și alte stări ale serviciului de baterie.</string>
+    <string name="diag_section_oem_battery">Citiri ale bateriei dispozitivului</string>
+    <string name="diag_section_oem_charging">Citiri de încărcare ale dispozitivului</string>
+    <string name="diag_section_oem_raw">Citiri brute specifice dispozitivului</string>
+    <string name="diag_oem_field_accumulated_charge">Sarcină acumulată</string>
+    <string name="diag_oem_field_act_impedance">Impedanță de referință la activare</string>
+    <string name="diag_oem_field_active_usb_port">Port USB activ</string>
+    <string name="diag_oem_field_adapter_class">Clasa adaptorului</string>
+    <string name="diag_oem_field_asus_adapter_detected">Adaptor ASUS detectat</string>
+    <string name="diag_oem_field_authenticate">Autentificarea bateriei</string>
+    <string name="diag_oem_field_average_battery_voltage">Tensiune medie a bateriei</string>
+    <string name="diag_oem_field_backup_cycle_count">Număr de cicluri din copia de rezervă</string>
+    <string name="diag_oem_field_backup_full_charge">Capacitate la încărcare completă din copia de rezervă</string>
+    <string name="diag_oem_field_batt_wpc_temp">Temperatură la încărcarea wireless</string>
+    <string name="diag_oem_field_battery_aging_mode">Mod de îmbătrânire a bateriei</string>
+    <string name="diag_oem_field_battery_brand">Marca bateriei</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Limită a curentului de încărcare a bateriei</string>
+    <string name="diag_oem_field_battery_chem_id">ID-ul compoziției chimice a bateriei</string>
+    <string name="diag_oem_field_battery_esr">Rezistență serie echivalentă a bateriei</string>
+    <string name="diag_oem_field_battery_first_usage_date">Data primei utilizări a bateriei</string>
+    <string name="diag_oem_field_battery_id_voltage">Tensiune de identificare a bateriei</string>
+    <string name="diag_oem_field_battery_manu_date">Data fabricației bateriei</string>
+    <string name="diag_oem_field_battery_notify_code">Cod de notificare al bateriei</string>
+    <string name="diag_oem_field_battery_type">Tip de baterie</string>
+    <string name="diag_oem_field_battery_ui_cc">Număr de cicluri afișat</string>
+    <string name="diag_oem_field_battery_ui_soh">Stare de sănătate afișată</string>
+    <string name="diag_oem_field_battery_used_flag">Indicator de utilizare a bateriei</string>
+    <string name="diag_oem_field_bcc_gauge_current">Curentul indicatorului de încărcare BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Tensiune în circuit deschis la pornire</string>
+    <string name="diag_oem_field_bypass_stop_charging">Pauză de încărcare în modul de ocolire</string>
+    <string name="diag_oem_field_cable_e_marker">Marcaj electronic al cablului (e-marker)</string>
+    <string name="diag_oem_field_capacity_retention">Capacitate păstrată</string>
+    <string name="diag_oem_field_cc_report">Număr de cicluri raportat</string>
+    <string name="diag_oem_field_cell_count">Număr de celule</string>
+    <string name="diag_oem_field_cell_voltage">Tensiunea celulei</string>
+    <string name="diag_oem_field_charge_deadline">Timp rămas până la termenul încărcării adaptive</string>
+    <string name="diag_oem_field_charge_done">Încărcare completă</string>
+    <string name="diag_oem_field_charge_learning_state">Sarcină măsurată în timpul învățării capacității</string>
+    <string name="diag_oem_field_charge_limit">Limită de încărcare a bateriei</string>
+    <string name="diag_oem_field_charge_limit_enabled">Limită de încărcare activată</string>
+    <string name="diag_oem_field_charge_stage">Etapă a încărcării adaptive</string>
+    <string name="diag_oem_field_charge_technology">Tehnologie de încărcare</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Curentul bateriei măsurat de ADC-ul încărcătorului</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Tensiune de intrare măsurată de ADC-ul încărcătorului</string>
+    <string name="diag_oem_field_charger_class">Clasa încărcătorului</string>
+    <string name="diag_oem_field_charger_full_state">Stare de încărcare completă conform încărcătorului</string>
+    <string name="diag_oem_field_charger_incompatible">Încărcător incompatibil</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Evenimente pe clasă de putere a încărcătorului</string>
+    <string name="diag_oem_field_charging_bypass">Încărcare ocolită</string>
+    <string name="diag_oem_field_charging_exposure">Durată de încărcare</string>
+    <string name="diag_oem_field_charging_lcd_state">Starea de încărcare pe ecran</string>
+    <string name="diag_oem_field_charging_speed">Clasa vitezei de încărcare</string>
+    <string name="diag_oem_field_charging_stage">Etapă de încărcare</string>
+    <string name="diag_oem_field_charging_suspended">Încărcare suspendată</string>
+    <string name="diag_oem_field_chg_temp">Temperatura încărcătorului</string>
+    <string name="diag_oem_field_chip_ok">Starea cipului indicatorului de încărcare</string>
+    <string name="diag_oem_field_deep_discharge_count">Număr de descărcări profunde</string>
+    <string name="diag_oem_field_device_charge_power_limit">Limită a puterii de încărcare a dispozitivului</string>
+    <string name="diag_oem_field_discharging_exposure">Durată de descărcare</string>
+    <string name="diag_oem_field_eis_charging_state">Stare de încărcare EIS</string>
+    <string name="diag_oem_field_esr_actual">Rezistență serie echivalentă efectivă</string>
+    <string name="diag_oem_field_esr_count">Contor ESR</string>
+    <string name="diag_oem_field_esr_nominal">Rezistență serie echivalentă nominală</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Limită a curentului de încărcare rapidă</string>
+    <string name="diag_oem_field_fast_chg_type">Tip de încărcare rapidă</string>
+    <string name="diag_oem_field_fcp_status">Stare FCP</string>
+    <string name="diag_oem_field_ffc_enable">Mod de încărcare completă rapidă activat</string>
+    <string name="diag_oem_field_filtered_soc">Stare de încărcare filtrată</string>
+    <string name="diag_oem_field_float_voltage_limit">Limită a tensiunii de menținere</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Contor de sarcină al indicatorului de încărcare</string>
+    <string name="diag_oem_field_gauge_current">Curentul indicatorului de încărcare</string>
+    <string name="diag_oem_field_gauge_delta_charge">Ajustarea sarcinii de către indicatorul de încărcare</string>
+    <string name="diag_oem_field_gauge_full_charge">Capacitate la încărcare completă măsurată de indicator</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Limită de încărcare completă a indicatorului</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Tensiune estimată a ansamblului de baterii</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax al indicatorului de încărcare</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax al indicatorului cu valoarea nominală de rezervă</string>
+    <string name="diag_oem_field_gauge_raw_soc">Stare de încărcare brută a indicatorului</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Încărcare rămasă conform indicatorului</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Capacitate proiectată raportată a ansamblului de baterii</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Capacitate la încărcare completă raportată a ansamblului de baterii</string>
+    <string name="diag_oem_field_gauge_soc">Stare de încărcare măsurată de indicator</string>
+    <string name="diag_oem_field_gauge_soh">Stare de sănătate măsurată de indicator</string>
+    <string name="diag_oem_field_gauge_temperature">Temperatura indicatorului de încărcare</string>
+    <string name="diag_oem_field_gauge_type">Tipul indicatorului de încărcare</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Stare de încărcare nefiltrată a indicatorului</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Sarcină inutilizabilă măsurată de indicator</string>
+    <string name="diag_oem_field_gauge_voltage">Tensiunea indicatorului de încărcare</string>
+    <string name="diag_oem_field_health_get_cal_state">Stare de recalibrare a bateriei</string>
+    <string name="diag_oem_field_health_indi_cap">Prag de capacitate pentru indicatorul de sănătate</string>
+    <string name="diag_oem_field_health_safety_margin">Marjă de timp pentru încărcarea adaptivă</string>
+    <string name="diag_oem_field_historic_soh_date">Data stării de sănătate din istoric</string>
+    <string name="diag_oem_field_hv_charger_status">Clasa încărcătorului rapid</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Clasa încărcătorului wireless</string>
+    <string name="diag_oem_field_i2c_error_count">Număr de erori I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Nivel de alertă pentru scurtcircuit intern</string>
+    <string name="diag_oem_field_jeita_chg_index">Indicele profilului de încărcare JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Condiția bateriei LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Limită de tensiune a bateriei</string>
+    <string name="diag_oem_field_log_reserve_soc">Starea de încărcare a rezervei</string>
+    <string name="diag_oem_field_log_ui_soc">Stare de încărcare afișată</string>
+    <string name="diag_oem_field_log_ui_ttf">Timp afișat până la încărcarea completă</string>
+    <string name="diag_oem_field_lrc_enable">Protecția Sony pentru durata de viață a bateriei activată</string>
+    <string name="diag_oem_field_lrc_socmax">Pragul superior al protecției Sony a bateriei</string>
+    <string name="diag_oem_field_lrc_socmin">Pragul inferior al protecției Sony a bateriei</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Tensiunea minimă a indicatorului de încărcare</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Rezistența bateriei estimată prin model</string>
+    <string name="diag_oem_field_moisture_detection_status">Starea detectării umidității la USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Contor de sarcină</string>
+    <string name="diag_oem_field_parallel_cells_available">Celule disponibile în paralel</string>
+    <string name="diag_oem_field_parallel_cells_total">Număr total de celule în paralel</string>
+    <string name="diag_oem_field_pd_type">Tip de USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Tensiune de intrare a PMIC-ului</string>
+    <string name="diag_oem_field_power_metrics_interval">Interval de mediere a indicatorilor de putere</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Interval de eșantionare a indicatorilor de putere</string>
+    <string name="diag_oem_field_power_role">Rol de alimentare USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Stare de încărcare USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Protocol de încărcare</string>
+    <string name="diag_oem_field_ptim_current">Curent PTIM</string>
+    <string name="diag_oem_field_pump_express">Încărcare Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Tip de încărcare rapidă</string>
+    <string name="diag_oem_field_real_type">Tip de încărcător detectat</string>
+    <string name="diag_oem_field_resistance">Rezistența bateriei</string>
+    <string name="diag_oem_field_resistance_avg">Rezistența medie a bateriei</string>
+    <string name="diag_oem_field_resistance_id">Rezistență de identificare a bateriei</string>
+    <string name="diag_oem_field_reverse_chg_type">Tip de încărcare inversă</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Starea încărcării wireless inverse</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Număr de cicluri ale bateriei</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Număr de evenimente de încărcare prin cablu</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Număr de cicluri al indicatorului de încărcare</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Estimarea îmbătrânirii dată de indicatorul de încărcare (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Estimare salvată a îmbătrânirii (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Stare de sănătate salvată (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Stare SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Număr de cicluri din intervalul selectat</string>
+    <string name="diag_oem_field_session_adapter_type">Tipul adaptorului sesiunii de încărcare</string>
+    <string name="diag_oem_field_slave_chg_temp">Temperatura încărcătorului secundar</string>
+    <string name="diag_oem_field_slow_chg_en">Încărcare lentă activată</string>
+    <string name="diag_oem_field_smart_charging_activation">Încărcare inteligentă activată</string>
+    <string name="diag_oem_field_smart_charging_interruption">Întreruperea încărcării inteligente</string>
+    <string name="diag_oem_field_smart_charging_status">Starea încărcării inteligente</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Stare de încărcare netezită</string>
+    <string name="diag_oem_field_soa_alert_level">Nivel de alertă pentru zona de funcționare sigură</string>
+    <string name="diag_oem_field_soh_report">Stare de sănătate raportată</string>
+    <string name="diag_oem_field_thermal_throttle">Limitare termică</string>
+    <string name="diag_oem_field_ti_battery_present">Baterie detectată de pompa de sarcină</string>
+    <string name="diag_oem_field_ti_reg_status">Stare de reglare a pompei de sarcină</string>
+    <string name="diag_oem_field_ti_vbus_present">Tensiune pe magistrală detectată de pompa de sarcină</string>
+    <string name="diag_oem_field_time_to_empty">Timp până la descărcarea completă</string>
+    <string name="diag_oem_field_time_to_empty_avg">Timp mediu până la descărcarea completă</string>
+    <string name="diag_oem_field_time_to_full_avg">Timp mediu până la încărcarea completă</string>
+    <string name="diag_oem_field_typec_burn">Protecție USB-C la supraîncălzire</string>
+    <string name="diag_oem_field_typec_cc_orientation">Orientarea conectorului USB-C</string>
+    <string name="diag_oem_field_typec_mode">Mod USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Capacitate la încărcare completă a indicatorului fără scalare</string>
+    <string name="diag_oem_field_usb_input_current_limit">Limită a curentului de intrare USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Intrare USB suspendată</string>
+    <string name="diag_oem_field_usb_protocol">Protocol de încărcare USB</string>
+    <string name="diag_oem_field_usb_real_type">Tip de încărcare USB detectat</string>
+    <string name="diag_oem_field_usb_status">Stare USB</string>
+    <string name="diag_oem_field_usb_temp">Temperatura conectorului USB</string>
+    <string name="diag_oem_field_voocchg_ing">Stare de încărcare VOOC</string>
+    <string name="diag_oem_field_warm_term">Oprirea încărcării când bateria este caldă</string>
+    <string name="diag_oem_field_wc_status">Starea încărcării wireless</string>
+    <string name="diag_oem_field_wired_online">Intrare prin cablu conectată</string>
+    <string name="diag_oem_field_wireless_charging_type">Tip de încărcare wireless</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Limită a curentului de intrare wireless</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Evenimente pe clasă de suport de încărcare wireless</string>
+    <string name="diag_oem_field_wireless_status_keep">Stare de menținere a încărcării wireless</string>
+    <string name="diag_oem_field_wls_otg_status">Stare OTG wireless</string>
+    <string name="diag_source_timestamp">Ora sursei: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Fișierele power_supply ale nucleului</string>
     <string name="diag_help_sysfs" formatted="false">Afișează numele și valorile originale citite din /sys/class/power_supply, inclusiv valorile pe mai multe linii.</string>
     <string name="diag_fuel_gauge">Indicator de încărcare a bateriei</string>
@@ -699,6 +870,7 @@
     <string name="diag_help_raw_general" formatted="false">Caută cheile originale din sursele disponibile. Atinge un rând pentru a vedea și copia valoarea completă sau folosește „Reîmprospătează” pentru a obține citiri noi.</string>
     <string name="diag_help_raw_predictor" formatted="false">Afișează cheile și valorile originale ale datelor de predicție disponibile.</string>
     <string name="diag_export_report_help" formatted="false">Creează un raport cu citirile de diagnosticare și datele de predicție disponibile. Examinează previzualizarea, apoi copiază raportul în clipboard sau salvează-l ca fișier text. Înainte de a-l distribui, verifică atent raportul, mai ales dacă include valori brute și identificatori.</string>
+    <string name="diag_export_device_support_help" formatted="false">Dacă o valoare lipsește sau pare greșită, puteți contribui la îmbunătățirea compatibilității cu dispozitivele atașând un raport de diagnostic la o sesizare sau la o discuție pe GitHub. Includeți valorile brute dacă sunt utile și verificați previzualizarea înainte de distribuire.</string>
     <string name="diag_charging_source_disconnected">Deconectată</string>
 
     <string name="diagnostics" formatted="false">Diagnosticare</string>

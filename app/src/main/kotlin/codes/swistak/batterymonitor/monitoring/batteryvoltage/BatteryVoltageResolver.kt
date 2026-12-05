@@ -13,6 +13,8 @@
 package codes.swistak.batterymonitor.monitoring.batteryvoltage
 
 import android.util.Log
+import codes.swistak.batterymonitor.advancedstats.PowerSupplyReadPolicy
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.common.DirectSysfsAccessor
 import codes.swistak.batterymonitor.common.SysfsAccessor
 
@@ -27,10 +29,15 @@ internal enum class BatteryVoltageSource {
 private val PREFERRED_BATTERY_SUPPLY_NAMES = listOf("battery", "bms")
 private const val VOLTAGE_NOW_FILE_NAME = "voltage_now"
 
+private val voltageDevice by lazy { OemDevice.current() }
+
 internal fun discoverBatteryVoltage(
-    accessor: SysfsAccessor, root: String = BatteryVoltageResolver.SYSFS_ROOT
+    accessor: SysfsAccessor,
+    root: String = BatteryVoltageResolver.SYSFS_ROOT,
+    device: OemDevice = voltageDevice
 ): Pair<String, Int>? {
     for (name in PREFERRED_BATTERY_SUPPLY_NAMES) {
+        if (!PowerSupplyReadPolicy.allows(name, VOLTAGE_NOW_FILE_NAME, device)) continue
         val path = "$root/$name/$VOLTAGE_NOW_FILE_NAME"
         BatteryVoltageValidator.normalizeSysfsVoltage(accessor.read(path))?.let {
             return path to it
@@ -38,7 +45,10 @@ internal fun discoverBatteryVoltage(
     }
 
     for (name in accessor.list(root).asSequence().filter(::isValidSupplyName).sorted()) {
-        if (name in PREFERRED_BATTERY_SUPPLY_NAMES) continue
+        if (name in PREFERRED_BATTERY_SUPPLY_NAMES || !PowerSupplyReadPolicy.allows(
+                name, VOLTAGE_NOW_FILE_NAME, device
+            )
+        ) continue
         val supplyDir = "$root/$name"
         if (!isBatterySupply(accessor, supplyDir)) continue
         val path = "$supplyDir/$VOLTAGE_NOW_FILE_NAME"

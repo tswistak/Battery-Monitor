@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.monitoring
 
+import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.common.DirectSysfsAccessor
 import codes.swistak.batterymonitor.common.SysfsAccessor
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageReading
@@ -197,6 +198,21 @@ class BatteryVoltageResolverTest {
 
             assertEquals(File(root, "bms/voltage_now").path, result?.first)
             assertEquals(3900, result?.second)
+        }
+    }
+
+    @Test
+    fun `Pixel voltage fallback follows the reviewed supply policy`() {
+        withSysfsRoot { root ->
+            val pixel = OemDevice(brand = "google", device = "shiba")
+            createSupply(root, "maxfg", "Battery", voltageNow = "3900000")
+            assertNull(discoverBatteryVoltage(DirectSysfsAccessor(), root.path, pixel))
+
+            createSupply(root, "oem-pack", "Battery", voltageNow = "3874000")
+            assertEquals(
+                File(root, "oem-pack/voltage_now").path to 3874,
+                discoverBatteryVoltage(DirectSysfsAccessor(), root.path, pixel)
+            )
         }
     }
 

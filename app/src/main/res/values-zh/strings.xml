@@ -624,6 +624,7 @@
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">會顯示滿充容量、設計容量與估計健康度。估計健康度是以滿充容量除以設計容量計算，因此準確度取決於裝置回報的數值。</string>
     <string name="diag_field_cycle_count" formatted="false">循环次数</string>
+    <string name="diag_field_equivalent_discharge_cycles">等效放電循環次數</string>
     <string name="diag_field_reported_capacity" formatted="false">报告容量</string>
     <string name="diag_field_state_of_health" formatted="false">健康状态</string>
     <string name="diag_field_full_charge_capacity" formatted="false">满充容量</string>
@@ -649,6 +650,176 @@
     <string name="diag_charging_too_hot">溫度過高，無法充電</string>
     <string name="diag_section_service" formatted="false">Android 電池服務</string>
     <string name="diag_help_service" formatted="false">顯示 Android 電池廣播與可存取時的 dumpsys battery 原始名稱及數值。內容可能包含充電來源、電池狀態、溫度、電壓與其他電池服務狀態。</string>
+    <string name="diag_section_oem_battery">裝置電池讀數</string>
+    <string name="diag_section_oem_charging">裝置充電讀數</string>
+    <string name="diag_section_oem_raw">裝置專屬原始讀數</string>
+    <string name="diag_oem_field_accumulated_charge">累計充電量</string>
+    <string name="diag_oem_field_act_impedance">啟用時參考阻抗</string>
+    <string name="diag_oem_field_active_usb_port">使用中的 USB 連接埠</string>
+    <string name="diag_oem_field_adapter_class">變壓器等級</string>
+    <string name="diag_oem_field_asus_adapter_detected">已偵測到 ASUS 變壓器</string>
+    <string name="diag_oem_field_authenticate">電池驗證</string>
+    <string name="diag_oem_field_average_battery_voltage">平均電池電壓</string>
+    <string name="diag_oem_field_backup_cycle_count">已備份的循環次數</string>
+    <string name="diag_oem_field_backup_full_charge">已備份的滿充容量</string>
+    <string name="diag_oem_field_batt_wpc_temp">無線充電溫度</string>
+    <string name="diag_oem_field_battery_aging_mode">電池老化模式</string>
+    <string name="diag_oem_field_battery_brand">電池品牌</string>
+    <string name="diag_oem_field_battery_charge_current_limit">電池充電電流上限</string>
+    <string name="diag_oem_field_battery_chem_id">電池化學體系 ID</string>
+    <string name="diag_oem_field_battery_esr">電池等效串聯電阻</string>
+    <string name="diag_oem_field_battery_first_usage_date">電池首次使用日期</string>
+    <string name="diag_oem_field_battery_id_voltage">電池 ID 電壓</string>
+    <string name="diag_oem_field_battery_manu_date">電池製造日期</string>
+    <string name="diag_oem_field_battery_notify_code">電池通知代碼</string>
+    <string name="diag_oem_field_battery_type">電池類型</string>
+    <string name="diag_oem_field_battery_ui_cc">顯示的循環次數</string>
+    <string name="diag_oem_field_battery_ui_soh">顯示的電池健康狀態</string>
+    <string name="diag_oem_field_battery_used_flag">電池使用旗標</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC 電量計電流</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">開機時的開路電壓</string>
+    <string name="diag_oem_field_bypass_stop_charging">旁路模式暫停充電</string>
+    <string name="diag_oem_field_cable_e_marker">線材 e-marker</string>
+    <string name="diag_oem_field_capacity_retention">容量保持率</string>
+    <string name="diag_oem_field_cc_report">回報的循環次數</string>
+    <string name="diag_oem_field_cell_count">電芯數量</string>
+    <string name="diag_oem_field_cell_voltage">電芯電壓</string>
+    <string name="diag_oem_field_charge_deadline">距自適應充電期限的時間</string>
+    <string name="diag_oem_field_charge_done">充電完成</string>
+    <string name="diag_oem_field_charge_learning_state">容量學習期間測得的電荷量</string>
+    <string name="diag_oem_field_charge_limit">電池充電上限</string>
+    <string name="diag_oem_field_charge_limit_enabled">已啟用充電上限</string>
+    <string name="diag_oem_field_charge_stage">自適應充電階段</string>
+    <string name="diag_oem_field_charge_technology">充電技術</string>
+    <string name="diag_oem_field_charger_adc_battery_current">充電器 ADC 測得的電池電流</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">充電器 ADC 測得的輸入電壓</string>
+    <string name="diag_oem_field_charger_class">充電器等級</string>
+    <string name="diag_oem_field_charger_full_state">充電器回報的充飽狀態</string>
+    <string name="diag_oem_field_charger_incompatible">不相容的充電器</string>
+    <string name="diag_oem_field_charger_power_bucket_count">各充電器功率等級的事件次數</string>
+    <string name="diag_oem_field_charging_bypass">旁路充電</string>
+    <string name="diag_oem_field_charging_exposure">充電時的暴露時間</string>
+    <string name="diag_oem_field_charging_lcd_state">螢幕顯示的充電狀態</string>
+    <string name="diag_oem_field_charging_speed">充電速度等級</string>
+    <string name="diag_oem_field_charging_stage">充電階段</string>
+    <string name="diag_oem_field_charging_suspended">充電已暫停</string>
+    <string name="diag_oem_field_chg_temp">充電器溫度</string>
+    <string name="diag_oem_field_chip_ok">電量計晶片狀態</string>
+    <string name="diag_oem_field_deep_discharge_count">深度放電次數</string>
+    <string name="diag_oem_field_device_charge_power_limit">裝置充電功率上限</string>
+    <string name="diag_oem_field_discharging_exposure">放電時的暴露時間</string>
+    <string name="diag_oem_field_eis_charging_state">EIS 充電狀態</string>
+    <string name="diag_oem_field_esr_actual">實際等效串聯電阻</string>
+    <string name="diag_oem_field_esr_count">ESR 計數器</string>
+    <string name="diag_oem_field_esr_nominal">標稱等效串聯電阻</string>
+    <string name="diag_oem_field_fast_charge_current_limit">快速充電電流上限</string>
+    <string name="diag_oem_field_fast_chg_type">快速充電類型</string>
+    <string name="diag_oem_field_fcp_status">FCP 狀態</string>
+    <string name="diag_oem_field_ffc_enable">已啟用快速滿充模式</string>
+    <string name="diag_oem_field_filtered_soc">濾波後的充電百分比</string>
+    <string name="diag_oem_field_float_voltage_limit">浮充電壓上限</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">電量計庫侖計數器</string>
+    <string name="diag_oem_field_gauge_current">電量計電流</string>
+    <string name="diag_oem_field_gauge_delta_charge">電量計電量校正值</string>
+    <string name="diag_oem_field_gauge_full_charge">電量計滿充容量</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">電量計滿充上限</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">估算的電池組電壓</string>
+    <string name="diag_oem_field_gauge_qmax">電量計 Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">電量計 Qmax（無讀數時用標稱值）</string>
+    <string name="diag_oem_field_gauge_raw_soc">電量計原始充電百分比</string>
+    <string name="diag_oem_field_gauge_remaining_charge">電量計剩餘電量</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">回報的電池組設計容量</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">回報的電池組滿充容量</string>
+    <string name="diag_oem_field_gauge_soc">電量計充電百分比</string>
+    <string name="diag_oem_field_gauge_soh">電量計回報的電池健康狀態</string>
+    <string name="diag_oem_field_gauge_temperature">電量計溫度</string>
+    <string name="diag_oem_field_gauge_type">電量計類型</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">電量計未經濾波的充電百分比</string>
+    <string name="diag_oem_field_gauge_unusable_charge">電量計無法使用的電量</string>
+    <string name="diag_oem_field_gauge_voltage">電量計電壓</string>
+    <string name="diag_oem_field_health_get_cal_state">電池重新校正狀態</string>
+    <string name="diag_oem_field_health_indi_cap">電池健康指標容量門檻</string>
+    <string name="diag_oem_field_health_safety_margin">自適應充電緩衝時間</string>
+    <string name="diag_oem_field_historic_soh_date">歷史電池健康狀態記錄日期</string>
+    <string name="diag_oem_field_hv_charger_status">快速充電器等級</string>
+    <string name="diag_oem_field_hv_wc_charger_status">無線充電器等級</string>
+    <string name="diag_oem_field_i2c_error_count">I²C 錯誤次數</string>
+    <string name="diag_oem_field_isc_alert_level">內部短路警示等級</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA 充電設定檔索引</string>
+    <string name="diag_oem_field_lg_battery_condition">LG 電池狀況</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">電池電壓上限</string>
+    <string name="diag_oem_field_log_reserve_soc">保留充電百分比</string>
+    <string name="diag_oem_field_log_ui_soc">顯示的充電百分比</string>
+    <string name="diag_oem_field_log_ui_ttf">顯示的充飽所需時間</string>
+    <string name="diag_oem_field_lrc_enable">已啟用 Sony 電池壽命保護</string>
+    <string name="diag_oem_field_lrc_socmax">Sony 電池壽命保護上限</string>
+    <string name="diag_oem_field_lrc_socmin">Sony 電池壽命保護下限</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">電量計最低電壓</string>
+    <string name="diag_oem_field_modeled_battery_resistance">模型估算的電池電阻</string>
+    <string name="diag_oem_field_moisture_detection_status">USB 水氣偵測狀態</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">庫侖計數器</string>
+    <string name="diag_oem_field_parallel_cells_available">可用的並聯電芯數</string>
+    <string name="diag_oem_field_parallel_cells_total">並聯電芯總數</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery 類型</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC 輸入電壓</string>
+    <string name="diag_oem_field_power_metrics_interval">功率指標平均時間範圍</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">功率指標取樣間隔</string>
+    <string name="diag_oem_field_power_role">USB-C 供電角色</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS 充電狀態</string>
+    <string name="diag_oem_field_protocol_type">充電協定</string>
+    <string name="diag_oem_field_ptim_current">PTIM 電流</string>
+    <string name="diag_oem_field_pump_express">Pump Express 充電</string>
+    <string name="diag_oem_field_quick_charge_type">快速充電類型</string>
+    <string name="diag_oem_field_real_type">偵測到的充電器類型</string>
+    <string name="diag_oem_field_resistance">電池電阻</string>
+    <string name="diag_oem_field_resistance_avg">平均電池電阻</string>
+    <string name="diag_oem_field_resistance_id">電池 ID 電阻</string>
+    <string name="diag_oem_field_reverse_chg_type">反向充電類型</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">反向無線充電狀態</string>
+    <string name="diag_oem_field_samsung_battery_cycle">電池循環次數</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">有線充電事件次數</string>
+    <string name="diag_oem_field_samsung_fg_cycle">電量計的循環次數</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">電量計老化估算值（ASOC）</string>
+    <string name="diag_oem_field_samsung_saved_asoc">已儲存的老化估算值（ASOC）</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">已儲存的電池健康狀態（BSOH）</string>
+    <string name="diag_oem_field_scp_status">SCP 狀態</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">所選區間的循環次數</string>
+    <string name="diag_oem_field_session_adapter_type">本次充電的變壓器類型</string>
+    <string name="diag_oem_field_slave_chg_temp">副充電器溫度</string>
+    <string name="diag_oem_field_slow_chg_en">已啟用慢速充電</string>
+    <string name="diag_oem_field_smart_charging_activation">已啟用智慧充電</string>
+    <string name="diag_oem_field_smart_charging_interruption">智慧充電中斷</string>
+    <string name="diag_oem_field_smart_charging_status">智慧充電狀態</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">平滑化後的充電百分比</string>
+    <string name="diag_oem_field_soa_alert_level">安全工作區警示等級</string>
+    <string name="diag_oem_field_soh_report">回報的電池健康狀態</string>
+    <string name="diag_oem_field_thermal_throttle">溫控限速</string>
+    <string name="diag_oem_field_ti_battery_present">電荷幫浦偵測到電池</string>
+    <string name="diag_oem_field_ti_reg_status">電荷幫浦調節狀態</string>
+    <string name="diag_oem_field_ti_vbus_present">電荷幫浦偵測到匯流排電壓</string>
+    <string name="diag_oem_field_time_to_empty">電量耗盡所需時間</string>
+    <string name="diag_oem_field_time_to_empty_avg">電量耗盡所需的平均時間</string>
+    <string name="diag_oem_field_time_to_full_avg">充飽所需的平均時間</string>
+    <string name="diag_oem_field_typec_burn">USB-C 過熱保護</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C 接頭方向</string>
+    <string name="diag_oem_field_typec_mode">USB-C 模式</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">電量計未換算的滿充容量</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB 輸入電流上限</string>
+    <string name="diag_oem_field_usb_input_suspended">USB 輸入已暫停</string>
+    <string name="diag_oem_field_usb_protocol">USB 充電協定</string>
+    <string name="diag_oem_field_usb_real_type">偵測到的 USB 充電類型</string>
+    <string name="diag_oem_field_usb_status">USB 狀態</string>
+    <string name="diag_oem_field_usb_temp">USB 接頭溫度</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC 充電狀態</string>
+    <string name="diag_oem_field_warm_term">電池偏熱時終止充電</string>
+    <string name="diag_oem_field_wc_status">無線充電狀態</string>
+    <string name="diag_oem_field_wired_online">已連接有線輸入</string>
+    <string name="diag_oem_field_wireless_charging_type">無線充電類型</string>
+    <string name="diag_oem_field_wireless_input_current_limit">無線輸入電流上限</string>
+    <string name="diag_oem_field_wireless_pad_class_count">各無線充電板等級的事件次數</string>
+    <string name="diag_oem_field_wireless_status_keep">無線充電維持狀態</string>
+    <string name="diag_oem_field_wls_otg_status">無線 OTG 狀態</string>
+    <string name="diag_source_timestamp">來源時間：%1$s</string>
     <string name="diag_section_sysfs" formatted="false">核心 power_supply 檔案</string>
     <string name="diag_help_sysfs" formatted="false">顯示從 /sys/class/power_supply 讀取的原始名稱與數值，包含多行數值。</string>
     <string name="diag_fuel_gauge">電池電量計</string>
@@ -691,6 +862,7 @@
     <string name="diag_help_raw_general" formatted="false">顯示可用來源的原始索引鍵與數值，包括以一般 Android 權限取得的讀數。依索引鍵搜尋，點選資料列即可查看並複製完整數值。點選「重新整理」可取得新讀數。</string>
     <string name="diag_help_raw_predictor" formatted="false">顯示可用預測資料的原始索引鍵與數值。</string>
     <string name="diag_export_report_help" formatted="false">建立包含可用診斷讀數與預測資料的報告。檢查預覽，然後將報告複製到剪貼簿或儲存為文字檔。分享前請仔細檢查報告，尤其是包含原始數值與識別資訊時。</string>
+    <string name="diag_export_device_support_help" formatted="false">如果讀數缺失或看起來有誤，可以將診斷報告附加到 GitHub 議題或討論，協助改善裝置支援。若有幫助，可附上原始數值，並在分享前檢查預覽。</string>
     <string name="diag_charging_source_disconnected">電源中斷</string>
 
     <string name="diagnostics" formatted="false">诊断</string>

@@ -344,6 +344,7 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
                     0,
                     null,
                     true,
+                    installedApk = getApplication<Application>().applicationInfo.sourceDir,
                     readBatteryManager = { snapshot ->
                         val installedApk = getApplication<Application>().applicationInfo.sourceDir
                         RootBatteryManager.collect(snapshot, executor, installedApk)

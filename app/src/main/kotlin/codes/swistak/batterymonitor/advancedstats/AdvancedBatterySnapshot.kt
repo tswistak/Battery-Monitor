@@ -13,6 +13,10 @@
 package codes.swistak.batterymonitor.advancedstats
 
 import android.os.Bundle
+import codes.swistak.batterymonitor.advancedstats.oem.OemAvailability
+import codes.swistak.batterymonitor.advancedstats.oem.OemReading
+import codes.swistak.batterymonitor.advancedstats.oem.readOemReadings
+import codes.swistak.batterymonitor.advancedstats.oem.writeOemReadings
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import kotlin.math.roundToInt
 
@@ -117,6 +121,7 @@ internal class AdvancedBatterySnapshot {
             if (sysfsValues != null) snapshot.sysfsValues = sysfsValues
             if (metadataLabels != null) snapshot.metadataLabels = metadataLabels
             if (metadataValues != null) snapshot.metadataValues = metadataValues
+            snapshot.oemReadings = bundle.readOemReadings()
 
             return snapshot
         }
@@ -133,6 +138,7 @@ internal class AdvancedBatterySnapshot {
     var capturedAtMillis: Long = 0
     val sourceReadTimes = linkedMapOf<String, BatteryMeasurementTime>()
     val checks = linkedMapOf<String, DiagnosticCheck>()
+    var oemReadings: List<OemReading> = emptyList()
 
     fun recordCheck(
         source: String,
@@ -149,10 +155,20 @@ internal class AdvancedBatterySnapshot {
 
     fun retainFailedReadingsFrom(previous: AdvancedBatterySnapshot?): AdvancedBatterySnapshot {
         if (previous == null) return this
+        val previousOem = previous.oemReadings.associateBy { it.key }
+        val oemFailedAttempts = oemReadings.filter { reading ->
+            reading.key in previousOem && reading.latestAvailability in setOf(
+                OemAvailability.FAILED, OemAvailability.NOT_READY
+            )
+        }.associateBy { it.raw.path }
+
         fun <T> keep(key: String, current: T?, old: T?, assign: (T) -> Unit) {
             val previousSource = previous.fieldSources[key]
-            val check =
-                (if (previousSource != null) checks[previousSource] else checks[key]) ?: return
+            val check = (if (previousSource != null) {
+                checks[previousSource] ?: oemFailedAttempts[previousSource]?.attempt?.let {
+                    DiagnosticCheck(it, failed = true)
+                }
+            } else checks[key]) ?: return
             if (current != null || old == null || !check.failed) return
             assign(old)
             previousSource?.let { source ->
@@ -241,6 +257,7 @@ internal class AdvancedBatterySnapshot {
             previous.metadataValues,
             "BatteryManager"
         )
+        oemReadings = oemReadings.map { it.retaining(previousOem[it.key]) }
         return this
     }
 
@@ -287,7 +304,7 @@ internal class AdvancedBatterySnapshot {
     }
 
     fun hasStats(): Boolean =
-        chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.any { label ->
+        oemReadings.any { it.raw.value != null || it.measurements.isNotEmpty() } || chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.any { label ->
             checks["BatteryManager / $label"]?.unsupported != true
         }
 
@@ -339,6 +356,7 @@ internal class AdvancedBatterySnapshot {
         bundle.putStringArrayList(KEY_SYSFS_VALUES, sysfsValues)
         bundle.putStringArrayList(KEY_METADATA_LABELS, metadataLabels)
         bundle.putStringArrayList(KEY_METADATA_VALUES, metadataValues)
+        oemReadings.writeOemReadings(bundle)
 
         return bundle
     }
