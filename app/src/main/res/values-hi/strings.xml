@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">इस अनुमान के लिए उसी बैटरी की धनात्मक पूर्ण-चार्ज और डिज़ाइन क्षमताएँ चाहिए। पूर्ण-चार्ज क्षमता डिज़ाइन क्षमता से अधिक नहीं होनी चाहिए।</string>
     <string name="diag_missing_charge_time">यह डिवाइस द्वारा बताया गया चार्जिंग अनुमान है। “वर्तमान स्थिति”, Battery Monitor का चुना हुआ अनुमान तरीका उपयोग करती है और डिवाइस का अनुमान न होने पर भी अनुमान दिखा सकती है।</string>
     <string name="diagnostics_predictor_help" formatted="false">सहेजे गए दीर्घकालिक औसत और अनुमानक के हाल के इनपुट की समीक्षा करें। हाल की दरें बैटरी प्रतिशत में बदलाव से बनती हैं और एक प्रतिशत बिंदु का समय, चुना हुआ तरीका, सक्रिय चार्जिंग स्रोत, देखे गए बिंदु व अवधियाँ और अधूरी अवधि शामिल है या नहीं, दिखाती हैं। पाँच मिनट और पाँच बिंदु की अवधि के अनदेखे हिस्सों में सक्रिय दीर्घकालिक दर उपयोग होती है; छूटे स्तरों का प्रक्षेपण किया जाता है। हाल की स्थिति मेमोरी में रहती है और निगरानी फिर शुरू होने, चार्जिंग व डिस्चार्जिंग के बीच बदलने या चार्जिंग स्रोत बदलने पर रीसेट होती है। सहेजे गए सीखे हुए औसत पुनरारंभ के बाद भी रहते हैं। यह डेटा इतिहास लॉग से स्वतंत्र है; लॉग साफ़ करने से अनुमान रीसेट नहीं होते।</string>
-    <string name="diag_check_failed" formatted="false">रीडिंग लेने का पिछला प्रयास विफल रहा।</string>
-    <string name="diag_reading_retained" formatted="false">पिछली रीडिंग दिखाई जा रही है।</string>
+    <string name="diag_check_failed" formatted="false">रीडिंग लेने का पिछला प्रयास विफल रहा</string>
+    <string name="diag_reading_retained" formatted="false">पिछली रीडिंग दिखाई जा रही है</string>
     <string name="diag_value_copied" formatted="false">मान कॉपी किया गया</string>
     <string name="diag_predictor_read_failed" formatted="false">सहेजा गया पूर्वानुमान डेटा पढ़ा नहीं जा सका।</string>
     <string name="diag_predictor_recent_title" formatted="false">पूर्वानुमान डेटा — हाल की गणनाएँ</string>

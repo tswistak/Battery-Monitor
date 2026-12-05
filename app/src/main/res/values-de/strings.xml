@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">Diese Schätzung benötigt positive Werte für die Vollladekapazität und die Nennkapazität desselben Akkus. Die Vollladekapazität darf die Nennkapazität nicht überschreiten.</string>
     <string name="diag_missing_charge_time">Dies ist die vom Gerät gemeldete Ladeschätzung. „Aktueller Zustand“ verwendet die eingestellte Vorhersagemethode von Battery Monitor und kann auch ohne Geräteschätzung eine Schätzung anzeigen.</string>
     <string name="diagnostics_predictor_help" formatted="false">Prüfen Sie gespeicherte Langzeitdurchschnittswerte und die aktuellen Eingabewerte der Vorhersage. Aktuelle Raten nutzen Änderungen des Akkuprozentsatzes und zeigen die Zeit für einen Prozentpunkt, die gewählte Methode, die aktive Ladequelle, beobachtete Punkte und Zeitdauern sowie die Einbeziehung des unvollständigen Intervalls. Die Fünf-Minuten- und Fünf-Prozentpunkte-Fenster nutzen für unbeobachtete Abschnitte die aktive Langzeitrate; übersprungene Ladestände werden interpoliert. Der aktuelle Zustand bleibt im Arbeitsspeicher und wird zurückgesetzt, wenn die Überwachung neu startet, zwischen Laden und Entladen wechselt oder sich die Ladequelle ändert. Gespeicherte erlernte Durchschnittswerte überstehen einen Neustart. Diese Daten sind von den Verlaufsprotokollen unabhängig; das Löschen von Protokollen setzt Schätzungen nicht zurück.</string>
-    <string name="diag_check_failed" formatted="false">Der letzte Leseversuch ist fehlgeschlagen.</string>
-    <string name="diag_reading_retained" formatted="false">Der vorherige Messwert wird angezeigt.</string>
+    <string name="diag_check_failed" formatted="false">Der letzte Leseversuch ist fehlgeschlagen</string>
+    <string name="diag_reading_retained" formatted="false">Der vorherige Messwert wird angezeigt</string>
     <string name="diag_value_copied" formatted="false">Wert kopiert</string>
     <string name="diag_predictor_read_failed" formatted="false">Gespeicherte Vorhersagedaten konnten nicht gelesen werden.</string>
     <string name="diag_predictor_recent_title" formatted="false">Vorhersagedaten — aktuelle Berechnungen</string>

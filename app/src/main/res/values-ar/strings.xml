@@ -948,8 +948,8 @@
     <string name="diag_missing_estimated_health">يتطلب هذا التقدير سعة شحن كامل وسعة تصميم موجبتين من البطارية نفسها. يجب ألا تتجاوز سعة الشحن الكامل سعة التصميم.</string>
     <string name="diag_missing_charge_time">هذا تقدير الشحن الذي يبلغ عنه الجهاز. تستخدم «الحالة الحالية» طريقة التنبؤ المضبوطة في Battery Monitor ويمكنها عرض تقدير حتى دون توفر تقدير من الجهاز.</string>
     <string name="diagnostics_predictor_help" formatted="false">راجع المتوسطات طويلة الأجل المحفوظة ومدخلات التنبؤ الحديثة. تستخدم المعدلات الحديثة تغيّر نسبة البطارية وتعرض زمن النقطة المئوية الواحدة والطريقة المختارة ومصدر الشحن النشط والنقاط والمدد المرصودة وما إذا كانت الفترة غير المكتملة مشمولة. تستخدم نافذتا الخمس دقائق والخمس نقاط المعدل طويل الأجل النشط للأجزاء غير المرصودة؛ وتُستوفى المستويات المتجاوزة. تُحفظ الحالة الحديثة في الذاكرة وتُعاد ضبطها عند إعادة تشغيل المراقبة أو التبديل بين الشحن والتفريغ أو تغيّر مصدر الشحن. تبقى المتوسطات المتعلمة المحفوظة بعد إعادة التشغيل. هذه البيانات مستقلة عن سجلات التاريخ؛ مسح السجلات لا يعيد ضبط التقديرات.</string>
-    <string name="diag_check_failed" formatted="false">فشلت أحدث محاولة قراءة.</string>
-    <string name="diag_reading_retained" formatted="false">تُعرض القراءة السابقة.</string>
+    <string name="diag_check_failed" formatted="false">فشلت أحدث محاولة قراءة</string>
+    <string name="diag_reading_retained" formatted="false">تُعرض القراءة السابقة</string>
     <string name="diag_value_copied" formatted="false">تم نسخ القيمة</string>
     <string name="diag_predictor_read_failed" formatted="false">تعذّرت قراءة بيانات التنبؤ المحفوظة.</string>
     <string name="diag_predictor_recent_title" formatted="false">بيانات التنبؤ — الحسابات الحديثة</string>

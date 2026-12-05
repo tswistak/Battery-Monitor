@@ -936,8 +936,8 @@
     <string name="diag_missing_estimated_health">Esta estimación requiere capacidades positivas de carga completa y de diseño de la misma batería. La capacidad de carga completa no debe superar la capacidad de diseño.</string>
     <string name="diag_missing_charge_time">Esta es la estimación de carga proporcionada por el dispositivo. «Estado actual» usa el método de predicción configurado en Battery Monitor y puede mostrar una estimación aunque el dispositivo no proporcione ninguna.</string>
     <string name="diagnostics_predictor_help" formatted="false">Revisa las medias guardadas a largo plazo y los datos recientes del predictor. Las tasas recientes usan los cambios en el porcentaje de batería y muestran el tiempo por punto porcentual, el método seleccionado, la fuente de carga activa, los puntos y duraciones observados y si se incluye el intervalo incompleto. Las ventanas de cinco minutos y cinco puntos usan la tasa activa a largo plazo para los tramos no observados; los niveles omitidos se interpolan. El estado reciente se conserva en memoria y se restablece al reiniciar la monitorización, al pasar de carga a descarga o al cambiar la fuente de carga. Las medias aprendidas guardadas sobreviven a los reinicios. Estos datos son independientes del historial; borrar los registros no restablece las estimaciones.</string>
-    <string name="diag_check_failed" formatted="false">El último intento de lectura falló.</string>
-    <string name="diag_reading_retained" formatted="false">Se muestra la lectura anterior.</string>
+    <string name="diag_check_failed" formatted="false">El último intento de lectura falló</string>
+    <string name="diag_reading_retained" formatted="false">Se muestra la lectura anterior</string>
     <string name="diag_value_copied" formatted="false">Valor copiado</string>
     <string name="diag_predictor_read_failed" formatted="false">No se pudieron leer los datos de predicción guardados.</string>
     <string name="diag_predictor_recent_title" formatted="false">Datos de predicción — cálculos recientes</string>

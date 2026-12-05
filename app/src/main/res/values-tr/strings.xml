@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">Bu tahmin için aynı pilin pozitif tam şarj ve tasarım kapasiteleri gerekir. Tam şarj kapasitesi tasarım kapasitesini aşmamalıdır.</string>
     <string name="diag_missing_charge_time">Bu, cihazın bildirdiği şarj tahminidir. “Geçerli durum”, Battery Monitor için yapılandırılan tahmin yöntemini kullanır ve cihaz tahmini olmasa da tahmin gösterebilir.</string>
     <string name="diagnostics_predictor_help" formatted="false">Kaydedilmiş uzun vadeli ortalamaları ve son tahmin girdilerini inceleyin. Son hızlar pil yüzdesi değişimlerini kullanır; bir yüzde puanının süresini, seçilen yöntemi, etkin şarj kaynağını, gözlenen puan ve süreleri, tamamlanmamış aralığın dahil edilip edilmediğini gösterir. Beş dakikalık ve beş puanlık aralıklar gözlenmeyen kısımlar için etkin uzun vadeli hızı kullanır; atlanan seviyeler enterpole edilir. Son durum bellekte tutulur ve izleme yeniden başlatıldığında, şarj ile boşalma arasında geçiş yapıldığında veya şarj kaynağı değiştiğinde sıfırlanır. Kaydedilen öğrenilmiş ortalamalar yeniden başlatmada korunur. Bu veriler geçmiş günlüklerinden bağımsızdır; günlükleri temizlemek tahminleri sıfırlamaz.</string>
-    <string name="diag_check_failed" formatted="false">Son okuma girişimi başarısız oldu.</string>
-    <string name="diag_reading_retained" formatted="false">Önceki ölçüm gösteriliyor.</string>
+    <string name="diag_check_failed" formatted="false">Son okuma girişimi başarısız oldu</string>
+    <string name="diag_reading_retained" formatted="false">Önceki ölçüm gösteriliyor</string>
     <string name="diag_value_copied" formatted="false">Değer kopyalandı</string>
     <string name="diag_predictor_read_failed" formatted="false">Kaydedilen tahmin verileri okunamadı.</string>
     <string name="diag_predictor_recent_title" formatted="false">Tahmin verileri — son hesaplamalar</string>

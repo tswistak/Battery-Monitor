@@ -936,8 +936,8 @@
     <string name="diag_missing_estimated_health">Questa stima richiede capacità a piena carica e di progetto positive della stessa batteria. La capacità a piena carica non deve superare quella di progetto.</string>
     <string name="diag_missing_charge_time">Questa è la stima di ricarica fornita dal dispositivo. «Info correnti» usa il metodo di previsione configurato in Battery Monitor e può mostrare una stima anche quando il dispositivo non ne fornisce una.</string>
     <string name="diagnostics_predictor_help" formatted="false">Consulta le medie a lungo termine salvate e i dati recenti usati per le previsioni. I tassi recenti usano le variazioni della percentuale della batteria e mostrano il tempo per un punto percentuale, il metodo selezionato, la sorgente di ricarica attiva, i punti e le durate osservati e se è incluso l’intervallo incompleto. Le finestre di cinque minuti e cinque punti usano il tasso a lungo termine attivo per le parti non osservate; i livelli saltati vengono interpolati. Lo stato recente resta in memoria e si azzera al riavvio del monitoraggio, al passaggio tra carica e scarica o al cambio della sorgente di ricarica. Le medie apprese salvate vengono conservate dopo un riavvio. Questi dati sono indipendenti dai registri della cronologia; cancellare i registri non azzera le stime.</string>
-    <string name="diag_check_failed" formatted="false">L’ultimo tentativo di lettura non è riuscito.</string>
-    <string name="diag_reading_retained" formatted="false">Viene mostrata la lettura precedente.</string>
+    <string name="diag_check_failed" formatted="false">L’ultimo tentativo di lettura non è riuscito</string>
+    <string name="diag_reading_retained" formatted="false">Viene mostrata la lettura precedente</string>
     <string name="diag_value_copied" formatted="false">Valore copiato</string>
     <string name="diag_predictor_read_failed" formatted="false">Impossibile leggere i dati di previsione salvati.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dati di previsione — calcoli recenti</string>

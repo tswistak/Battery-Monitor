@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">Deze schatting vereist positieve waarden voor de capaciteit bij volledige lading en de ontwerpcapaciteit van dezelfde batterij. De capaciteit bij volledige lading mag niet hoger zijn dan de ontwerpcapaciteit.</string>
     <string name="diag_missing_charge_time">Dit is de laadschatting die het apparaat meldt. “Huidige status” gebruikt de ingestelde voorspellingsmethode van Battery Monitor en kan ook een schatting tonen als het apparaat er geen levert.</string>
     <string name="diagnostics_predictor_help" formatted="false">Bekijk opgeslagen langetermijngemiddelden en de recente invoer voor voorspellingen. Recente snelheden gebruiken veranderingen in het batterijpercentage en tonen de tijd voor één procentpunt, de gekozen methode, de actieve laadbron, waargenomen punten en tijdsduren en of het onvoltooide interval meetelt. De vensters van vijf minuten en vijf procentpunten gebruiken de actieve langetermijnsnelheid voor niet-waargenomen delen; overgeslagen niveaus worden geïnterpoleerd. De recente status blijft in het geheugen en wordt gereset wanneer de bewaking herstart, wisselt tussen opladen en ontladen of wanneer de laadbron verandert. Opgeslagen aangeleerde gemiddelden blijven na een herstart behouden. Deze gegevens staan los van geschiedenislogboeken; logboeken wissen reset de schattingen niet.</string>
-    <string name="diag_check_failed" formatted="false">De laatste leespoging is mislukt.</string>
-    <string name="diag_reading_retained" formatted="false">De vorige meting wordt getoond.</string>
+    <string name="diag_check_failed" formatted="false">De laatste leespoging is mislukt</string>
+    <string name="diag_reading_retained" formatted="false">De vorige meting wordt getoond</string>
     <string name="diag_value_copied" formatted="false">Waarde gekopieerd</string>
     <string name="diag_predictor_read_failed" formatted="false">Opgeslagen voorspellingsgegevens konden niet worden gelezen.</string>
     <string name="diag_predictor_recent_title" formatted="false">Voorspellingsgegevens — recente berekeningen</string>

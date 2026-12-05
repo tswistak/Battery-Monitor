@@ -941,8 +941,8 @@
     <string name="diag_missing_estimated_health">Tento odhad vyžaduje kladnou kapacitu při plném nabití a konstrukční kapacitu téže baterie. Kapacita při plném nabití nesmí překročit konstrukční kapacitu.</string>
     <string name="diag_missing_charge_time">Toto je odhad nabíjení hlášený zařízením. „Aktuální stav“ používá nastavenou metodu předpovědi aplikace Battery Monitor a může zobrazit odhad i bez odhadu zařízení.</string>
     <string name="diagnostics_predictor_help" formatted="false">Prohlédněte si uložené dlouhodobé průměry a nedávné vstupy předpovědi. Nedávné rychlosti vycházejí ze změn procenta baterie a zobrazují čas na jeden procentní bod, vybranou metodu, aktivní zdroj nabíjení, pozorované body a doby trvání a zahrnutí nedokončeného intervalu. Pětiminutová a pětibodová okna používají pro nepozorované části aktivní dlouhodobou rychlost; přeskočené úrovně se interpolují. Nedávný stav je v paměti a obnoví se při restartu sledování, přechodu mezi nabíjením a vybíjením nebo změně zdroje nabíjení. Uložené naučené průměry přetrvají restart. Tyto údaje jsou nezávislé na historii; vymazání záznamů odhady neobnoví.</string>
-    <string name="diag_check_failed" formatted="false">Poslední pokus o čtení selhal.</string>
-    <string name="diag_reading_retained" formatted="false">Zobrazuje se předchozí měření.</string>
+    <string name="diag_check_failed" formatted="false">Poslední pokus o čtení selhal</string>
+    <string name="diag_reading_retained" formatted="false">Zobrazuje se předchozí měření</string>
     <string name="diag_value_copied" formatted="false">Hodnota byla zkopírována</string>
     <string name="diag_predictor_read_failed" formatted="false">Nepodařilo se přečíst uložená data predikce.</string>
     <string name="diag_predictor_recent_title" formatted="false">Data predikce — nedávné výpočty</string>

@@ -936,8 +936,8 @@
     <string name="diag_missing_estimated_health">הערכה זו דורשת קיבולת טעינה מלאה וקיבולת תכנון חיוביות מאותה סוללה. קיבולת הטעינה המלאה אינה יכולה לעלות על קיבולת התכנון.</string>
     <string name="diag_missing_charge_time">זו הערכת הטעינה שמדווחת על ידי המכשיר. ״מצב נוכחי״ משתמש בשיטת החיזוי שהוגדרה ב־Battery Monitor ויכול להציג הערכה גם ללא הערכה מהמכשיר.</string>
     <string name="diagnostics_predictor_help" formatted="false">עיינו בממוצעים השמורים לטווח ארוך ובקלטים האחרונים לחיזוי. הקצבים האחרונים משתמשים בשינויים באחוז הסוללה ומציגים את הזמן לנקודת אחוז אחת, השיטה שנבחרה, מקור הטעינה הפעיל, הנקודות והמשכים שנצפו והאם המרווח שטרם הושלם נכלל. חלונות חמש הדקות וחמש נקודות האחוז משתמשים בקצב הפעיל לטווח ארוך עבור חלקים שלא נצפו; רמות שדולגו מחושבות באמצעות אינטרפולציה. המצב האחרון נשמר בזיכרון ומתאפס כשהניטור מופעל מחדש, במעבר בין טעינה לפריקה או בשינוי מקור הטעינה. ממוצעים שמורים שנלמדו נשארים לאחר אתחול. נתונים אלו עצמאיים מיומני ההיסטוריה; ניקוי היומנים אינו מאפס את ההערכות.</string>
-    <string name="diag_check_failed" formatted="false">ניסיון הקריאה האחרון נכשל.</string>
-    <string name="diag_reading_retained" formatted="false">מוצגת הקריאה הקודמת.</string>
+    <string name="diag_check_failed" formatted="false">ניסיון הקריאה האחרון נכשל</string>
+    <string name="diag_reading_retained" formatted="false">מוצגת הקריאה הקודמת</string>
     <string name="diag_value_copied" formatted="false">הערך הועתק</string>
     <string name="diag_predictor_read_failed" formatted="false">לא ניתן לקרוא את נתוני החיזוי השמורים.</string>
     <string name="diag_predictor_recent_title" formatted="false">נתוני חיזוי — חישובים אחרונים</string>

@@ -928,8 +928,8 @@
     <string name="diag_missing_estimated_health">此估算需要同一电池的正值满充容量与设计容量。满充容量不得超过设计容量。</string>
     <string name="diag_missing_charge_time">这是设备报告的充电估算。“当前状态”使用 Battery Monitor 设置的预测方法，即使没有设备估算，也可能显示估算。</string>
     <string name="diagnostics_predictor_help" formatted="false">请查看保存的长期平均值与近期预测输入。近期速率根据电池百分比变化，显示每一个百分点所需时间、所选方法、当前充电来源、已观测点数与时间，以及是否包含未完成区间。五分钟与五个百分点的区间会以当前长期速率补足未观测部分，并对跳过的电量进行插值。近期状态保留在内存中，在监测重启、充放电切换或充电来源变更时重置。保存的已学习平均值在重启后仍会保留。此数据独立于历史记录；清除记录不会重置估算。</string>
-    <string name="diag_check_failed" formatted="false">最近一次读取失败。</string>
-    <string name="diag_reading_retained" formatted="false">当前显示上一次的读数。</string>
+    <string name="diag_check_failed" formatted="false">最近一次读取失败</string>
+    <string name="diag_reading_retained" formatted="false">当前显示上一次的读数</string>
     <string name="diag_value_copied" formatted="false">已复制数值</string>
     <string name="diag_predictor_read_failed" formatted="false">无法读取保存的预测数据。</string>
     <string name="diag_predictor_recent_title" formatted="false">预测数据：近期计算</string>

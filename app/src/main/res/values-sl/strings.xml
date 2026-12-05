@@ -940,8 +940,8 @@
     <string name="diag_missing_estimated_health">Ta ocena potrebuje pozitivno kapaciteto pri polni napolnjenosti in pozitivno načrtovano kapaciteto iste baterije. Kapaciteta pri polni napolnjenosti ne sme presegati načrtovane.</string>
     <string name="diag_missing_charge_time">To je ocena polnjenja, ki jo poroča naprava. „Trenutno stanje“ uporablja nastavljeno metodo napovedovanja aplikacije Battery Monitor in lahko prikaže oceno tudi brez ocene naprave.</string>
     <string name="diagnostics_predictor_help" formatted="false">Preglejte shranjena dolgoročna povprečja in nedavne vhodne podatke napovedovanja. Nedavne hitrosti temeljijo na spremembah odstotka baterije in prikazujejo čas za eno odstotno točko, izbrano metodo, aktivni vir polnjenja, opazovane točke in trajanja ter ali je vključen nedokončan interval. Petminutna in pettočkovna okna za neopazovane dele uporabljajo aktivno dolgoročno hitrost; preskočene ravni se interpolirajo. Nedavno stanje je v pomnilniku in se ponastavi ob ponovnem zagonu spremljanja, prehodu med polnjenjem in praznjenjem ali spremembi vira polnjenja. Shranjena naučena povprečja se ohranijo po ponovnem zagonu. Ti podatki so neodvisni od dnevnikov zgodovine; brisanje dnevnikov ne ponastavi ocen.</string>
-    <string name="diag_check_failed" formatted="false">Zadnji poskus branja ni uspel.</string>
-    <string name="diag_reading_retained" formatted="false">Prikazana je prejšnja meritev.</string>
+    <string name="diag_check_failed" formatted="false">Zadnji poskus branja ni uspel</string>
+    <string name="diag_reading_retained" formatted="false">Prikazana je prejšnja meritev</string>
     <string name="diag_value_copied" formatted="false">Vrednost kopirana</string>
     <string name="diag_predictor_read_failed" formatted="false">Shranjenih podatkov napovedovanja ni bilo mogoče prebrati.</string>
     <string name="diag_predictor_recent_title" formatted="false">Podatki napovedovanja — nedavni izračuni</string>

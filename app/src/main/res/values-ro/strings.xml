@@ -936,8 +936,8 @@
     <string name="diag_missing_estimated_health">Această estimare necesită capacități pozitive la încărcare completă și de proiectare pentru aceeași baterie. Capacitatea la încărcare completă nu trebuie să o depășească pe cea de proiectare.</string>
     <string name="diag_missing_charge_time">Aceasta este estimarea de încărcare raportată de dispozitiv. „Stare actuală” folosește metoda de predicție configurată în Battery Monitor și poate afișa o estimare chiar dacă dispozitivul nu oferă una.</string>
     <string name="diagnostics_predictor_help" formatted="false">Consultă mediile pe termen lung salvate și datele recente de intrare pentru predicție. Ratele recente folosesc schimbările procentului bateriei și arată timpul pentru un punct procentual, metoda selectată, sursa activă de încărcare, punctele și duratele observate și dacă este inclus intervalul neterminat. Ferestrele de cinci minute și cinci puncte folosesc rata activă pe termen lung pentru porțiunile neobservate; nivelurile sărite sunt interpolate. Starea recentă este păstrată în memorie și se resetează când monitorizarea repornește, comută între încărcare și descărcare sau se schimbă sursa de încărcare. Mediile învățate salvate se păstrează după repornire. Aceste date sunt independente de jurnalele istoricului; ștergerea jurnalelor nu resetează estimările.</string>
-    <string name="diag_check_failed" formatted="false">Ultima încercare de citire a eșuat.</string>
-    <string name="diag_reading_retained" formatted="false">Este afișată citirea anterioară.</string>
+    <string name="diag_check_failed" formatted="false">Ultima încercare de citire a eșuat</string>
+    <string name="diag_reading_retained" formatted="false">Este afișată citirea anterioară</string>
     <string name="diag_value_copied" formatted="false">Valoare copiată</string>
     <string name="diag_predictor_read_failed" formatted="false">Nu s-au putut citi datele de predicție salvate.</string>
     <string name="diag_predictor_recent_title" formatted="false">Date de predicție — calcule recente</string>

@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">A becsléshez ugyanazon akkumulátor pozitív teljes töltési és tervezett kapacitása szükséges. A teljes töltési kapacitás nem haladhatja meg a tervezettet.</string>
     <string name="diag_missing_charge_time">Ez az eszköz által jelentett töltési becslés. A „Jelenlegi állapot” a Battery Monitor beállított módszerét használja, és az eszköz becslése nélkül is mutathat becslést.</string>
     <string name="diagnostics_predictor_help" formatted="false">Tekintse át a mentett hosszú távú átlagokat és a legutóbbi előrejelzési bemeneteket. A közelmúlt ütemei a töltöttségi százalék változásából számolnak, és egy százalékpont idejét, a kiválasztott módszert, az aktív töltési forrást, a megfigyelt pontokat és időtartamokat, valamint a befejezetlen időszak beszámítását mutatják. Az ötperces és ötpontos ablakok a meg nem figyelt részekhez az aktív hosszú távú ütemet használják; a kihagyott szinteket interpolálják. A közelmúlt állapota memóriában marad, és a figyelés újraindításakor, töltés és merülés közötti váltáskor vagy a töltési forrás változásakor alaphelyzetbe áll. A mentett tanult átlagok megmaradnak. Ezek az adatok függetlenek az előzménynaplóktól; a naplók törlése nem állítja alaphelyzetbe a becsléseket.</string>
-    <string name="diag_check_failed" formatted="false">A legutóbbi olvasási kísérlet sikertelen volt.</string>
-    <string name="diag_reading_retained" formatted="false">Az előző mérés látható.</string>
+    <string name="diag_check_failed" formatted="false">A legutóbbi olvasási kísérlet sikertelen volt</string>
+    <string name="diag_reading_retained" formatted="false">Az előző mérés látható</string>
     <string name="diag_value_copied" formatted="false">Érték másolva</string>
     <string name="diag_predictor_read_failed" formatted="false">Nem sikerült beolvasni a mentett előrejelzési adatokat.</string>
     <string name="diag_predictor_recent_title" formatted="false">Előrejelzési adatok — legutóbbi számítások</string>

@@ -932,8 +932,8 @@
     <string name="diag_missing_estimated_health">This estimate needs positive full-charge and design capacities from the same battery. Full-charge capacity must not exceed design capacity.</string>
     <string name="diag_missing_charge_time">This is the charging estimate reported by the device. “Current state” uses Battery Monitor’s configured prediction method and can show an estimate even when no device estimate is available.</string>
     <string name="diagnostics_predictor_help" formatted="false">Review saved long-term averages and the recent predictor inputs. Recent rates use changes in battery percentage and show the time for one percentage point, the selected method, the active charging source, observed points and durations, and whether the unfinished interval is included. The five-minute and five-point windows use the active long-term rate for unobserved portions; skipped levels are interpolated. Recent state is kept in memory and resets when monitoring restarts, switches between charging and discharging, or the charging source changes. Saved learned averages survive a restart. This data is independent of history logs; clearing logs does not reset estimates.</string>
-    <string name="diag_check_failed" formatted="false">The latest reading attempt failed.</string>
-    <string name="diag_reading_retained" formatted="false">The previous reading is shown.</string>
+    <string name="diag_check_failed" formatted="false">The latest reading attempt failed</string>
+    <string name="diag_reading_retained" formatted="false">The previous reading is shown</string>
     <string name="diag_value_copied" formatted="false">Value copied</string>
     <string name="diag_predictor_read_failed" formatted="false">Could not read saved predictor data.</string>
     <string name="diag_predictor_recent_title" formatted="false">Predictor data — recent calculations</string>

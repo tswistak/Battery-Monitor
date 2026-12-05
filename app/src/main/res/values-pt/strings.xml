@@ -936,8 +936,8 @@
     <string name="diag_missing_estimated_health">Esta estimativa requer capacidades positivas de carga completa e de projeto da mesma bateria. A capacidade de carga completa não pode exceder a capacidade de projeto.</string>
     <string name="diag_missing_charge_time">Esta é a estimativa de carregamento indicada pelo dispositivo. «Estado atual» usa o método de previsão configurado no Battery Monitor e pode mostrar uma estimativa mesmo que o dispositivo não forneça nenhuma.</string>
     <string name="diagnostics_predictor_help" formatted="false">Reveja as médias de longo prazo guardadas e os dados recentes do previsor. As taxas recentes usam alterações na percentagem da bateria e mostram o tempo por ponto percentual, o método selecionado, a fonte de carregamento ativa, os pontos e durações observados e se o intervalo incompleto está incluído. Os intervalos de cinco minutos e cinco pontos usam a taxa de longo prazo ativa nas partes não observadas; os níveis saltados são interpolados. O estado recente fica na memória e é reposto quando a monitorização reinicia, alterna entre carregamento e descarregamento ou muda de fonte de carregamento. As médias aprendidas guardadas sobrevivem a um reinício. Estes dados são independentes dos registos do histórico; limpar registos não repõe as estimativas.</string>
-    <string name="diag_check_failed" formatted="false">A última tentativa de leitura falhou.</string>
-    <string name="diag_reading_retained" formatted="false">É apresentada a leitura anterior.</string>
+    <string name="diag_check_failed" formatted="false">A última tentativa de leitura falhou</string>
+    <string name="diag_reading_retained" formatted="false">É apresentada a leitura anterior</string>
     <string name="diag_value_copied" formatted="false">Valor copiado</string>
     <string name="diag_predictor_read_failed" formatted="false">Não foi possível ler os dados de previsão guardados.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dados de previsão — cálculos recentes</string>

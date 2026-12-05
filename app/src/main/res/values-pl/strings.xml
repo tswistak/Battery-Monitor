@@ -941,8 +941,8 @@
     <string name="diag_missing_estimated_health">To szacowanie wymaga dodatnich wartości pojemności przy pełnym naładowaniu i pojemności projektowej tej samej baterii. Pojemność przy pełnym naładowaniu nie może przekraczać pojemności projektowej.</string>
     <string name="diag_missing_charge_time">Jest to szacunek ładowania zgłoszony przez urządzenie. „Aktualny stan” używa skonfigurowanej metody predykcyjnej Monitora baterii i może pokazywać szacunek nawet wtedy, gdy nie jest dostępny szacunek urządzenia.</string>
     <string name="diagnostics_predictor_help" formatted="false">Przejrzyj zapisane średnie długoterminowe i ostatnie predykcyjne dane wejściowe. Ostatnie tempa zmian używają zmian w procentowym poziomie naładowania baterii i pokazują czas dla jednego punktu procentowego, wybraną metodę, aktywne źródło ładowania, zaobserwowane punkty i czas trwania oraz czy niedokończony interwał został uwzględniony. Pięciominutowe i pięciopuntkowe okna czasowe używają aktywnego tempa zmian długoterminowych dla niezaobserwowanych części; pominięte poziomy zostały zinterpolowane. Ostatni stan jest przechowywany w pamięci i resetowany po ponownym uruchomieniu monitorowania, przełączeniu między ładowaniem i rozładowywaniem lub zmianie źródła ładowania. Zapisane wyuczone średnie przetrwają po ponownym uruchomieniu. Dane te są niezależne od logów historii; czyszczenie logów nie resetuje szacunków.</string>
-    <string name="diag_check_failed" formatted="false">Ostatnia próba odczytu nie powiodła się.</string>
-    <string name="diag_reading_retained" formatted="false">Wyświetlany jest poprzedni odczyt.</string>
+    <string name="diag_check_failed" formatted="false">Ostatnia próba odczytu nie powiodła się</string>
+    <string name="diag_reading_retained" formatted="false">Wyświetlany jest poprzedni odczyt</string>
     <string name="diag_value_copied" formatted="false">Skopiowano wartość</string>
     <string name="diag_predictor_read_failed" formatted="false">Nie udało się odczytać zapisanych danych predykcyjnych.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dane predykcyjne — ostatnie obliczenia</string>

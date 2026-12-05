@@ -940,8 +940,8 @@
     <string name="diag_missing_estimated_health">Šiam įverčiui reikia teigiamų to paties akumuliatoriaus pilnos įkrovos ir projektinės talpos verčių. Pilnos įkrovos talpa negali viršyti projektinės.</string>
     <string name="diag_missing_charge_time">Tai įrenginio pateiktas įkrovimo įvertis. „Dabartinė būsena“ naudoja pasirinktą Battery Monitor prognozavimo metodą ir gali rodyti įvertį net jei įrenginys jo nepateikia.</string>
     <string name="diagnostics_predictor_help" formatted="false">Peržiūrėkite išsaugotus ilgalaikius vidurkius ir naujausius prognozavimo duomenis. Naujausi greičiai naudoja akumuliatoriaus procentų pokyčius ir rodo vieno procentinio punkto trukmę, pasirinktą metodą, aktyvų įkrovimo šaltinį, stebėtus punktus ir trukmes bei ar įtrauktas neužbaigtas intervalas. Penkių minučių ir penkių punktų langai nestebėtoms dalims naudoja aktyvų ilgalaikį greitį; praleisti lygiai interpoliuojami. Naujausia būsena laikoma atmintyje ir atkuriama iš naujo paleidus stebėjimą, perėjus iš įkrovimo į iškrovimą ar atvirkščiai arba pasikeitus įkrovimo šaltiniui. Išsaugoti išmokti vidurkiai išlieka paleidus iš naujo. Šie duomenys nepriklauso nuo istorijos žurnalų; jų išvalymas neatkuria įverčių.</string>
-    <string name="diag_check_failed" formatted="false">Paskutinis bandymas nuskaityti nepavyko.</string>
-    <string name="diag_reading_retained" formatted="false">Rodomas ankstesnis rodmuo.</string>
+    <string name="diag_check_failed" formatted="false">Paskutinis bandymas nuskaityti nepavyko</string>
+    <string name="diag_reading_retained" formatted="false">Rodomas ankstesnis rodmuo</string>
     <string name="diag_value_copied" formatted="false">Reikšmė nukopijuota</string>
     <string name="diag_predictor_read_failed" formatted="false">Nepavyko perskaityti išsaugotų prognozavimo duomenų.</string>
     <string name="diag_predictor_recent_title" formatted="false">Prognozavimo duomenys — naujausi skaičiavimai</string>
