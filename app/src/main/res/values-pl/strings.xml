@@ -669,7 +669,7 @@
     <string name="diag_oem_field_act_impedance">Impedancja odniesienia po aktywacji</string>
     <string name="diag_oem_field_active_usb_port">Aktywny port USB</string>
     <string name="diag_oem_field_adapter_class">Klasa zasilacza</string>
-    <string name="diag_oem_field_asus_adapter_detected">Wykryto zasilacz ASUS</string>
+    <string name="diag_oem_field_asus_adapter_detected">Wykryty zasilacz ASUS</string>
     <string name="diag_oem_field_authenticate">Uwierzytelnienie baterii</string>
     <string name="diag_oem_field_average_battery_voltage">Średnie napięcie baterii</string>
     <string name="diag_oem_field_backup_cycle_count">Potwierdzona liczba cykli</string>
@@ -697,10 +697,10 @@
     <string name="diag_oem_field_cell_count">Liczba ogniw</string>
     <string name="diag_oem_field_cell_voltage">Napięcie ogniwa</string>
     <string name="diag_oem_field_charge_deadline">Czas do zakończenia ładowania adaptacyjnego</string>
-    <string name="diag_oem_field_charge_done">Ładowanie zakończone</string>
+    <string name="diag_oem_field_charge_done">Zakończone ładowanie</string>
     <string name="diag_oem_field_charge_learning_state">Ładunek zmierzony podczas wyznaczania pojemności</string>
     <string name="diag_oem_field_charge_limit">Limit naładowania baterii</string>
-    <string name="diag_oem_field_charge_limit_enabled">Limit naładowania włączony</string>
+    <string name="diag_oem_field_charge_limit_enabled">Włączony limit naładowania</string>
     <string name="diag_oem_field_charge_stage">Etap ładowania adaptacyjnego</string>
     <string name="diag_oem_field_charge_technology">Technologia ładowania</string>
     <string name="diag_oem_field_charger_adc_battery_current">Prąd baterii z ADC ładowarki</string>
@@ -714,7 +714,7 @@
     <string name="diag_oem_field_charging_lcd_state">Stan ładowania wyświetlacza</string>
     <string name="diag_oem_field_charging_speed">Klasa szybkości ładowania</string>
     <string name="diag_oem_field_charging_stage">Etap ładowania</string>
-    <string name="diag_oem_field_charging_suspended">Ładowanie wstrzymane</string>
+    <string name="diag_oem_field_charging_suspended">Wstrzymane ładowanie</string>
     <string name="diag_oem_field_chg_temp">Temperatura ładowarki</string>
     <string name="diag_oem_field_chip_ok">Stan układu pomiarowego baterii</string>
     <string name="diag_oem_field_deep_discharge_count">Liczba głębokich rozładowań</string>
@@ -727,7 +727,7 @@
     <string name="diag_oem_field_fast_charge_current_limit">Limit prądu szybkiego ładowania</string>
     <string name="diag_oem_field_fast_chg_type">Typ szybkiego ładowania</string>
     <string name="diag_oem_field_fcp_status">Stan FCP</string>
-    <string name="diag_oem_field_ffc_enable">Tryb szybkiego pełnego ładowania włączony</string>
+    <string name="diag_oem_field_ffc_enable">Włączony tryb szybkiego pełnego ładowania</string>
     <string name="diag_oem_field_filtered_soc">Filtrowany stan naładowania</string>
     <string name="diag_oem_field_float_voltage_limit">Limit napięcia podtrzymania</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Licznik ładunku układu pomiarowego</string>
@@ -763,7 +763,7 @@
     <string name="diag_oem_field_log_reserve_soc">Rezerwowy stan naładowania</string>
     <string name="diag_oem_field_log_ui_soc">Wyświetlany stan naładowania</string>
     <string name="diag_oem_field_log_ui_ttf">Wyświetlany czas do pełnego naładowania</string>
-    <string name="diag_oem_field_lrc_enable">Ochrona żywotności baterii Sony włączona</string>
+    <string name="diag_oem_field_lrc_enable">Włączona ochrona żywotności baterii Sony</string>
     <string name="diag_oem_field_lrc_socmax">Górny próg ochrony żywotności baterii Sony</string>
     <string name="diag_oem_field_lrc_socmin">Dolny próg ochrony żywotności baterii Sony</string>
     <string name="diag_oem_field_minimum_gauge_voltage">Minimalne napięcie z układu pomiarowego</string>
@@ -793,18 +793,18 @@
     <string name="diag_oem_field_samsung_fg_cycle">Liczba cykli z układu pomiarowego</string>
     <string name="diag_oem_field_samsung_gauge_asoc">Szacowane zużycie z układu pomiarowego (ASOC)</string>
     <string name="diag_oem_field_samsung_saved_asoc">Zapisane szacowane starzenie (ASOC)</string>
-    <string name="diag_oem_field_samsung_saved_bsoh">Zapisany stan zdrowia (BSOH)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Zapisana kondycja (BSOH)</string>
     <string name="diag_oem_field_scp_status">Stan SCP</string>
     <string name="diag_oem_field_selected_cycle_bucket_count">Liczba cykli w wybranym przedziale</string>
     <string name="diag_oem_field_session_adapter_type">Typ zasilacza sesji ładowania</string>
     <string name="diag_oem_field_slave_chg_temp">Temperatura dodatkowej ładowarki</string>
-    <string name="diag_oem_field_slow_chg_en">Wolne ładowanie włączone</string>
-    <string name="diag_oem_field_smart_charging_activation">Inteligentne ładowanie włączone</string>
+    <string name="diag_oem_field_slow_chg_en">Włączone wolne ładowanie</string>
+    <string name="diag_oem_field_smart_charging_activation">Włączone inteligentne ładowanie</string>
     <string name="diag_oem_field_smart_charging_interruption">Przerwanie inteligentnego ładowania</string>
     <string name="diag_oem_field_smart_charging_status">Stan inteligentnego ładowania</string>
     <string name="diag_oem_field_smoothed_state_of_charge">Wygładzony stan naładowania</string>
     <string name="diag_oem_field_soa_alert_level">Poziom ostrzeżenia o przekroczeniu obszaru bezpiecznej pracy</string>
-    <string name="diag_oem_field_soh_report">Zgłoszony stan zdrowia baterii</string>
+    <string name="diag_oem_field_soh_report">Zgłoszona kondycja baterii</string>
     <string name="diag_oem_field_thermal_throttle">Ograniczona wydajność termiczna</string>
     <string name="diag_oem_field_ti_battery_present">Bateria pompy ładunkowej obecna</string>
     <string name="diag_oem_field_ti_reg_status">Stan regulacji pompy ładunkowej</string>
@@ -817,7 +817,7 @@
     <string name="diag_oem_field_typec_mode">Tryb USB-C</string>
     <string name="diag_oem_field_unscaled_gauge_full_charge">Pojemność pełnego naładowania z nieskalowanego układu pomiarowego</string>
     <string name="diag_oem_field_usb_input_current_limit">Limit prądu wejścia USB</string>
-    <string name="diag_oem_field_usb_input_suspended">Wejście USB wstrzymane</string>
+    <string name="diag_oem_field_usb_input_suspended">Wstrzymane wejście USB</string>
     <string name="diag_oem_field_usb_protocol">Protokół ładowania USB</string>
     <string name="diag_oem_field_usb_real_type">Wykryty typ ładowania przez USB</string>
     <string name="diag_oem_field_usb_status">Stan USB</string>
@@ -831,7 +831,7 @@
     <string name="diag_oem_field_wireless_pad_class_count">Zdarzenia według klasy podkładki bezprzewodowej</string>
     <string name="diag_oem_field_wireless_status_keep">Stan podtrzymania ładowania bezprzewodowego</string>
     <string name="diag_oem_field_wls_otg_status">Stan bezprzewodowego OTG</string>
-    <string name="diag_source_timestamp">Czas źródłowy: %1$s</string>
+    <string name="diag_source_timestamp">Czas źródła: %1$s</string>
     <string name="diag_section_sysfs" formatted="false">Pliki power_supply jądra</string>
     <string name="diag_help_sysfs" formatted="false">Pokazuje oryginalne nazwy i wartości odczytane z /sys/class/power_supply, w tym wartości wielowierszowe.</string>
     <string name="diag_fuel_gauge">Wskaźnik poziomu naładowania baterii</string>
@@ -874,7 +874,7 @@
     <string name="diag_help_raw_general" formatted="false">Pokazuje oryginalne klucze i wartości z dostępnych źródeł, w tym odczyty dostępne ze zwykłymi uprawnieniami Androida. Wyszukaj według klucza i naciśnij wiersz, aby wyświetlić i skopiować jego pełną wartość. Użyj „Odśwież”, aby zebrać nowe odczyty.</string>
     <string name="diag_help_raw_predictor" formatted="false">Pokazuje oryginalne klucze i wartości danych predykcyjnych, gdy są dostępne.</string>
     <string name="diag_export_report_help" formatted="false">Utwórz raport z dostępnych odczytów diagnostycznych i danych predykcyjnych. Przejrzyj podgląd, a następnie skopiuj raport do schowka lub zapisz go do pliku tekstowego. Przed udostępnieniem dokładnie sprawdź raport, zwłaszcza jeśli uwzględnia surowe wartości i identyfikatory.</string>
-    <string name="diag_export_device_support_help" formatted="false">Jeśli brakuje odczytu lub jego wartość wygląda nieprawidłowo, możesz pomóc w poprawie obsługi urządzeń, dołączając raport diagnostyczny do zgłoszenia lub dyskusji na GitHubie. Dołącz surowe wartości, jeśli są przydatne i sprawdź podgląd przed udostępnieniem.</string>
+    <string name="diag_export_device_support_help" formatted="false">Jeśli brakuje odczytu lub wygląda nieprawidłowo, możesz pomóc ulepszyć obsługę urządzeń, dołączając raport diagnostyczny do zgłoszenia lub dyskusji na GitHubie. Uwzględnij surowe wartości, jeśli są przydatne, i przejrzyj podgląd przed udostępnieniem.</string>
     <string name="diag_charging_source_disconnected">Odłączone</string>
 
     <string name="diagnostics" formatted="false">Diagnostyka</string>
