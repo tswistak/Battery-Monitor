@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Şarj olmuyor</string>
     <string name="history_status_fully_charged" formatted="false">Tamamen doldu</string>
     <string name="history_periodic_measurement">Pil ölçümü</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d bileşen ölçümü</item>
+        <item quantity="other">%d bileşen ölçümü</item>
+    </plurals>
     <string name="history_raw_observations">Kaydedilmiş gözlemler. Ayrıntılar, mevcut ölçümleri ve zamanlarını gösterir.</string>
     <string name="history_export_selected">Seçili aralığı dışa aktar</string>
     <string name="history_import_json">JSON yedeğinden günlükleri içe aktar</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Otomatik</string>
     <string name="history_chart_y_fixed">Y: Sabit</string>
     <string name="history_chart_y_manual">Y: Manuel</string>
+
+    <string name="history_components">Bileşenler</string>
+    <string name="history_component_average_power">Ortalama güç</string>
+    <string name="history_component_energy">Başlatmadan bu yana enerji</string>
+    <string name="history_component_subsystems">Alt sistemler</string>
+    <string name="history_component_rails">Güç hatları</string>
+    <string name="history_component_subsystem">Alt sistem</string>
+    <string name="history_component_rail">Güç hattı</string>
+    <string name="history_component_filter">Ada göre filtrele</string>
+    <string name="history_component_no_matching">Eşleşen izleyici yok</string>
+    <string name="history_component_apply">Uygula</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%2$s sn boyunca %1$s</string>
 
     <string name="logs_empty" formatted="false">Kayıtlar Boş.</string>
     <string name="configure_log_filter" formatted="false">Hangi günlük öğeleri gösterilsin?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">Root erişimi olan bir cihazda bu anahtarı açın ve uygulamanın süper kullanıcı yetkisi isteğini Magisk’te veya kullandığınız root yöneticisinde onaylayın.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS izni, üretim tarihini, ilk kullanım tarihini ve bazı Android sürümlerinde pil sağlığını okumayı sağlayabilir. Cihazın bu değerleri bildirmesi gerekir.</string>
     <string name="adb_help_dump">DUMP izni, Battery Monitor uygulamasının Android hizmet raporlarını okumasını sağlar. Cihaza bağlı olarak bu raporlarda pil sıcaklığı, ısınma nedeniyle performansın kısıtlanıp kısıtlanmadığı, şarj sınırları, güç kaynağı ve pil seviyesinin düşük olup olmadığı görülebilir.</string>
+    <string name="adb_help_fine_power_monitors">Desteklenen Android sürümlerinde bu izin, Battery Monitor uygulamasının bileşenlerin enerji tüketimini daha sık okumasını sağlar.</string>
     <string name="adb_help_grant">Cihazınızda USB hata ayıklamayı açın, cihazı Android SDK Platform Tools yüklü bir bilgisayara bağlayın ve bağlantıyı onaylayın. Vermek istediğiniz her izin için ilgili komutu çalıştırın.</string>
     <string name="adb_help_persistence">Cihaz yeniden başlatıldığında veya bilgisayar bağlantısı kesildiğinde izinler geçerliliğini korur. Shizuku gerekmez. “Ayarlar” → “Gelişmiş” bölümünde “ADB ile verilen izinleri kullan” seçeneğini açın. Her iznin durumunu “İzlemenin çalışması” bölümünde kontrol edebilirsiniz.</string>
     <string name="adb_help_revoke">ADB seçeneğini kapattığınızda izinler cihazda kalır. Bir izni geri almak için cihazı yeniden bağlayın ve aşağıdaki ilgili komutu çalıştırın.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Shizuku izni bekleniyor…</string>
     <string name="diag_status_no_stats" formatted="false">Bu cihazda şu anda gelişmiş pil istatistiği mevcut değil.</string>
     <string name="diag_value_not_available" formatted="false">Kullanılamıyor</string>
-    <string name="diag_help_overview" formatted="false">İzleme güvenilirliğini, kayıtlı tahmin verilerini ve pil verilerini “Uygulamanın çalışması”, “Pil”, “Şarj” ve “Ham veriler” sekmelerinde birleştirir. Android verileri root olmadan kullanılabilir. Ek veriler, cihaza ve Battery Monitor izinlerine bağlıdır.\n
+    <string name="diag_help_overview" formatted="false">İzleme güvenilirliğini, kayıtlı tahmin verilerini ve pil verilerini birleştirir. Android verileri root olmadan kullanılabilir. Ek veriler, cihaza ve Battery Monitor izinlerine bağlıdır.\n
     “Tanılama” açıkken mevcut Android ölçümleri otomatik toplanır. Ölçümü, kaynağını ve zamanını inceleyip kopyalamak için bir değere dokunun. Cihazın özgün anahtarları ve değerleri “Ham veriler” bölümündedir. ADB ile verilen izinler, Shizuku ve root erişimi ek ölçümler sağlayabilir.</string>
     <string name="diag_section_counters" formatted="false">Sayaçlar</string>
     <string name="diag_help_counters" formatted="false">Pil ölçümleri etiketlenir ve kalan şarj mAh, akım mA, enerji mWh, gerilim V, sıcaklık seçtiğiniz birim ve güç W olarak biçimlendirilir. Akım çarpanı hesaplanan güce de uygulanır. Ortalama akım ve döngü sayısı cihaz desteğine bağlıdır.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">Sağlık durumu</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Tam şarj kapasitesi</string>
     <string name="diag_field_design_capacity" formatted="false">Tasarım kapasitesi</string>
+    <string name="diag_profile_capacity">Nominal kapasite (sistem güç profili)</string>
     <string name="diag_field_estimated_health" formatted="false">Tahmini sağlık</string>
     <string name="diag_capacity_inconsistent">Bildirilen tam kapasite, tasarım kapasitesini aşıyor. Bu ölçümlerden güvenilir bir sağlık tahmini hesaplanamaz.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapasite seviyesi</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Şarj durumu</string>
     <string name="diag_charging_too_cold">Şarj için çok soğuk</string>
     <string name="diag_charging_too_hot">Şarj için çok sıcak</string>
+
+    <string name="diag_component_energy">Bileşen enerjisi</string>
+    <string name="diag_help_component_energy">Her sayaç, bir güç hattının veya alt sistemin cihaz açıldığından bu yana kullandığı enerjiyi gösterir. Android güç hatlarının enerjisini doğrudan ölçer ve alt sistemlerin enerjisini tahmin edebilir. Ortalama güç, iki örnek arasındaki enerji değişiminden ve geçen süreden hesaplanır. Android önbellekteki bir örneği döndürebilir.\n
+    Cihazın sayaçları, pille ve şarj cihazına bağlıyken geçen çalışma süresini kapsar. Güç hatlarının ve alt sistemlerin ölçümleri çakışabilir.</string>
+    <string name="diag_component_unavailable">Bileşen enerjisi ölçümleri geçici olarak kullanılamıyor.</string>
+    <string name="diag_component_interval">Gözlemlenen aralık: %1$s</string>
+    <string name="diag_profile_title">Sistem güç profili</string>
+    <string name="diag_help_power_profile">Cihaz üreticisi, tüketimi modellemek için sabit parametreler ve nominal pil kapasitesi gibi özellikler sağlar.</string>
+    <string name="diag_profile_cpu">İşlemci</string>
+    <string name="diag_profile_display">Ekran</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Ses</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Bellek</string>
+    <string name="diag_profile_other">Diğer bileşenler</string>
+    <string name="diag_components_oem">Üreticinin sağladığı bileşen ölçümleri</string>
+    <string name="diag_help_oem_components">Bazı cihazlar, üreticiye özgü arayüzler üzerinden ek enerji veya güç ölçümleri bildirir. Okuma ayrıntıları kaynağı, kanalı ve değerin eski olup olmadığını gösterir.</string>
+
     <string name="diag_section_service" formatted="false">Android pil hizmeti</string>
     <string name="diag_help_service" formatted="false">Android pil yayınlarından ve erişilebildiğinde dumpsys battery üzerinden alınan özgün adları ve değerleri gösterir. Bunlar şarj kaynağı, pil durumu, sıcaklık, gerilim ve diğer pil hizmeti durumlarını içerebilir.</string>
     <string name="diag_section_oem_battery">Cihazın pil okumaları</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Anahtar ara</string>
     <string name="diag_no_keys">Mevcut verilerde eşleşen anahtar yok</string>
     <string name="diag_raw_values">Ham değerler</string>
+    <string name="diag_profile_raw_resource">Güç profili — sistem kaynağı</string>
+    <string name="diag_profile_raw_effective">Güç profili — sistem değerleri</string>
+    <string name="diag_profile_unconfirmed">Sistem, anahtarın varlığını doğrulamadan bu değeri döndürdü.</string>
     <string name="diag_last_checked">Son kontrol: %1$s</string>
     <string name="diag_privileged_stale">Önceki ayrıcalıklı ölçümler gösteriliyor. Yeniden denemek için yenileyin.</string>
     <string name="diag_help_troubleshooting" formatted="false">“Tanılama” bölümünde Android verileri otomatik olarak toplanır. Ek ölçümler için “Ayarlar” → “Gelişmiş” bölümünde istediğiniz erişim yöntemlerini açın. Root veya Shizuku ile yalnızca ADB izinleriyle erişilemeyen alanlar da okunabilir. Shizuku çalışıyor olmalı ve erişim izni verilmiş olmalıdır. Eksik alanlar kullanılamaz durumda kalır. Yenileme başarısız olursa önceki anlık görüntü güncelliğini yitirmiş olarak işaretlenir.</string>

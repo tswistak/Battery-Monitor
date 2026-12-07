@@ -12,9 +12,11 @@
 */
 package codes.swistak.batterymonitor.ui.diagnostics
 
+import android.os.BatteryManager
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
@@ -23,6 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.reflect.InvocationTargetException
 import java.util.Locale
 
 class DiagnosticsModelTest {
@@ -37,7 +40,9 @@ class DiagnosticsModelTest {
                 serviceValues.add(raw)
             }
             val groups = DiagnosticsProjectionCache().groups(
-                listOf(snapshot), DiagnosticsFormat(1, false, Locale.US), tab = 1
+                listOf(snapshot),
+                DiagnosticsFormat(1, false, Locale.US),
+                tab = DiagnosticsTab.BATTERY
             )
             val row =
                 groups.flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }
@@ -76,7 +81,9 @@ class DiagnosticsModelTest {
         }
 
         fun technology() = DiagnosticsProjectionCache().groups(
-            listOf(broadcast, privileged), DiagnosticsFormat(1, false, Locale.US), tab = 1
+            listOf(broadcast, privileged),
+            DiagnosticsFormat(1, false, Locale.US),
+            tab = DiagnosticsTab.BATTERY
         ).flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }
 
         val sysfs = technology()
@@ -293,7 +300,9 @@ class DiagnosticsModelTest {
                 serviceValues.add(plugged)
             }
             val groups = DiagnosticsProjectionCache().groups(
-                listOf(snapshot), DiagnosticsFormat(1, false, Locale.US), tab = 2
+                listOf(snapshot),
+                DiagnosticsFormat(1, false, Locale.US),
+                tab = DiagnosticsTab.CHARGING
             )
             val row = groups.flatMap { it.rows }.single { it.rawKey == "plugged" }
             assertEquals(R.string.diag_charging_source, row.label)
@@ -385,7 +394,9 @@ class DiagnosticsModelTest {
                 listOf(older, snapshot), 1
             )[2].rows.single { it.rawKey == "fast_charging" })
         val groups = DiagnosticsProjectionCache().groups(
-            listOf(older, snapshot), DiagnosticsFormat(1, false, Locale.US), tab = 2
+            listOf(older, snapshot),
+            DiagnosticsFormat(1, false, Locale.US),
+            tab = DiagnosticsTab.CHARGING
         )
         assertEquals(R.string.diag_section_charging, groups.single().title)
         assertEquals(row, groups.single().rows.single { it.rawKey == "fast_charging" })
@@ -729,6 +740,71 @@ class DiagnosticsModelTest {
         assertNull(failedRaw.rawValue)
         assertTrue(failedRaw.checkFailed)
         assertFalse(failedRaw.retained)
+    }
+
+    @Test
+    fun `Raw omits missing BatteryManager values and keeps returned values and stale readings`() {
+        val denied = "BATTERY_PROPERTY_CURRENT_AVERAGE"
+        val unavailable = listOf(
+            "BATTERY_PROPERTY_SERIAL_NUMBER",
+            "BATTERY_PROPERTY_PART_STATUS",
+            "BATTERY_PROPERTY_MANUFACTURER",
+            "BATTERY_PROPERTY_MODEL_NAME",
+            "BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN"
+        )
+        val attempt = BatteryMeasurementTime(200, 200)
+        val snapshot = AdvancedBatterySnapshot().apply {
+            accessMethod = "App UID"
+            for (property in unavailable) {
+                recordCheck(
+                    "BatteryManager / $property",
+                    emptyList(),
+                    attempt,
+                    failed = false,
+                    unsupported = true
+                )
+            }
+        }
+        AdvancedBatteryStatsCollector.collectBatteryManagerReadings(
+            snapshot,
+            getIntProperty = { id ->
+                when (id) {
+                    BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER -> 0
+                    BatteryManager.BATTERY_PROPERTY_CURRENT_NOW -> Int.MIN_VALUE
+                    BatteryManager.BATTERY_PROPERTY_CURRENT_AVERAGE -> throw SecurityException()
+                    BatteryManager.BATTERY_PROPERTY_STATUS -> throw IllegalStateException("Permission denied")
+                    else -> 80
+                }
+            },
+            getLongProperty = { 0L },
+            getChargeTimeRemaining = { throw InvocationTargetException(SecurityException()) },
+            now = { attempt })
+        val groups = mergedRawDiagnosticGroups(listOf(snapshot))
+        val raw = filterRawGroups(groups, "").flatMap { it.rows }.associateBy { it.rawKey }
+        val report = diagnosticReport(groups, Int::toString, includeRaw = true)
+        for (missing in unavailable + listOf(
+            denied, "computeChargeTimeRemaining", "BATTERY_PROPERTY_STATUS"
+        )) {
+            assertFalse(missing in raw)
+            assertFalse(report.contains(missing))
+        }
+        assertEquals("0", raw.getValue("BATTERY_PROPERTY_CHARGE_COUNTER").rawValue)
+        assertEquals(
+            Int.MIN_VALUE.toString(), raw.getValue("BATTERY_PROPERTY_CURRENT_NOW").rawValue
+        )
+
+        val previous = acquiredSnapshot {
+            accessMethod = "Android"
+            capturedAtMillis = 100
+            metadataLabels.add(denied)
+            metadataValues.add("-390000")
+        }
+        val stale = mergedRawDiagnosticGroups(listOf(previous, snapshot)).flatMap { it.rows }
+            .single { it.rawKey == denied }
+        assertEquals("-390000", stale.rawValue)
+        assertEquals(100L, stale.observedAtMillis)
+        assertEquals(200L, stale.checkedAtMillis)
+        assertTrue(stale.checkFailed && stale.retained)
     }
 
     @Test
@@ -1588,8 +1664,9 @@ class DiagnosticsModelTest {
             )
         }
         val cache = DiagnosticsProjectionCache()
-        val row = cache.groups(listOf(snapshot), DiagnosticsFormat(1, false, Locale.US), 1)
-            .flatMap { it.rows }.single { it.rawKey == "current_average" }
+        val row = cache.groups(
+            listOf(snapshot), DiagnosticsFormat(1, false, Locale.US), DiagnosticsTab.BATTERY
+        ).flatMap { it.rows }.single { it.rawKey == "current_average" }
         assertNull(row.rawValue)
         assertEquals("", row.source)
         assertEquals(0L, row.observedAtMillis)

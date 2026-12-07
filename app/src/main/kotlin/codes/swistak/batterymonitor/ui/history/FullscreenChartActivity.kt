@@ -26,16 +26,20 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import codes.swistak.batterymonitor.R
-import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.logs.HistoryRangeState
+import codes.swistak.batterymonitor.logs.HistorySelection
+import codes.swistak.batterymonitor.logs.savedHistorySelection
+import codes.swistak.batterymonitor.logs.savedName
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 
-internal data class FullscreenChartRequest(val metric: HistoryMetric, val range: HistoryRangeState)
+internal data class FullscreenChartRequest(
+    val metric: HistorySelection, val range: HistoryRangeState
+)
 
 internal fun fullscreenChartRequest(
     metric: String?, start: Long, end: Long
 ): FullscreenChartRequest? {
-    val selected = HistoryMetric.entries.firstOrNull { it.name == metric } ?: return null
+    val selected = savedHistorySelection(metric) ?: return null
     if (start !in 0..<end) return null
     return FullscreenChartRequest(selected, HistoryRangeState(start, end))
 }
@@ -115,9 +119,10 @@ class FullscreenChartActivity : AppCompatActivity() {
         private const val EXTRA_LABEL = "chart.label"
 
         internal fun intent(
-            context: Context, metric: HistoryMetric, range: HistoryRangeState, label: String
-        ) = Intent(context, FullscreenChartActivity::class.java).putExtra(EXTRA_METRIC, metric.name)
-            .putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
+            context: Context, metric: HistorySelection, range: HistoryRangeState, label: String
+        ) = Intent(context, FullscreenChartActivity::class.java).putExtra(
+            EXTRA_METRIC, metric.savedName()
+        ).putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
             .putExtra(EXTRA_LABEL, label)
     }
 }

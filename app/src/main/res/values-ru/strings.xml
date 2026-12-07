@@ -412,6 +412,12 @@
     <string name="history_status_not_charging" formatted="false">Не заряжается</string>
     <string name="history_status_fully_charged" formatted="false">Полностью заряжен</string>
     <string name="history_periodic_measurement">Измерение батареи</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d показание компонентов</item>
+        <item quantity="few">%d показания компонентов</item>
+        <item quantity="many">%d показаний компонентов</item>
+        <item quantity="other">%d показаний компонентов</item>
+    </plurals>
     <string name="history_raw_observations">Сохранённые наблюдения. В подробностях показаны доступные измерения и их время.</string>
     <string name="history_export_selected">Экспорт выбранного диапазона</string>
     <string name="history_import_json">Импорт журналов из резервной копии JSON</string>
@@ -450,6 +456,19 @@
     <string name="history_chart_y_auto">Y: Авто</string>
     <string name="history_chart_y_fixed">Y: Фиксированный</string>
     <string name="history_chart_y_manual">Y: Ручной</string>
+
+    <string name="history_components">Компоненты</string>
+    <string name="history_component_average_power">Средняя мощность</string>
+    <string name="history_component_energy">Энергия с момента загрузки</string>
+    <string name="history_component_subsystems">Подсистемы</string>
+    <string name="history_component_rails">Шины питания</string>
+    <string name="history_component_subsystem">Подсистема</string>
+    <string name="history_component_rail">Шина питания</string>
+    <string name="history_component_filter">Фильтр по названию</string>
+    <string name="history_component_no_matching">Нет подходящих мониторов</string>
+    <string name="history_component_apply">Применить</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s за %2$s с</string>
 
     <string name="logs_empty" formatted="false">Журналы пусты.</string>
     <string name="configure_log_filter" formatted="false">Какие элементы журнала показывать?</string>
@@ -613,6 +632,7 @@
     <string name="pref_use_root_help">На устройстве с root-доступом включите этот переключатель и подтвердите запрос приложения на права суперпользователя в Magisk или другом менеджере root-доступа.</string>
     <string name="adb_help_battery_stats">С разрешением BATTERY_STATS можно получить дату изготовления аккумулятора, дату первого использования и, в некоторых версиях Android, данные о его состоянии здоровья. Эти сведения должно предоставлять само устройство.</string>
     <string name="adb_help_dump">С разрешением DUMP приложение Battery Monitor может читать отчёты системных служб Android. В зависимости от устройства в них могут быть указаны температура аккумулятора, ограничения зарядки и источник питания, а также сведения о том, ограничена ли производительность из-за нагрева и низок ли уровень заряда.</string>
+    <string name="adb_help_fine_power_monitors">В поддерживаемых сборках Android это разрешение позволяет приложению Battery Monitor чаще считывать данные о потреблении энергии компонентами.</string>
     <string name="adb_help_grant">Включите отладку по USB на устройстве, подключите его к компьютеру с Android SDK Platform Tools и подтвердите подключение. Для каждого разрешения, которое хотите выдать, выполните соответствующую команду.</string>
     <string name="adb_help_persistence">Разрешения сохраняются после перезагрузки и действуют после отключения от компьютера, даже без Shizuku. Включите «Использовать разрешения, выданные через ADB» в разделе «Настройки» → «Расширенные». Проверить каждое разрешение можно в разделе «Работа мониторинга».</string>
     <string name="adb_help_revoke">Разрешения сохраняются на устройстве, даже если выключить переключатель ADB. Чтобы отозвать разрешение, снова подключите устройство и выполните соответствующую команду ниже.</string>
@@ -625,7 +645,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Ожидание разрешения Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">На этом устройстве сейчас нет доступной расширенной статистики батареи.</string>
     <string name="diag_value_not_available" formatted="false">Недоступно</string>
-    <string name="diag_help_overview" formatted="false">Объединяет надёжность мониторинга, сохранённые данные прогнозирования и данные батареи во вкладках «Работа приложения», «Аккумулятор», «Зарядка» и «Исходные данные». Данные Android доступны без root. Дополнительные данные устройства зависят от устройства и разрешений Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Объединяет надёжность мониторинга, сохранённые данные прогнозирования и данные батареи. Данные Android доступны без root. Дополнительные данные устройства зависят от устройства и разрешений Battery Monitor.\n
     Доступные данные Android собираются автоматически, пока открыта «Диагностика». Нажмите значение, чтобы просмотреть и скопировать измерение, источник и время. Исходные ключи и значения устройства доступны в разделе «Исходные данные». Разрешения, выданные через ADB, Shizuku и root-доступ позволяют получить дополнительные показания.</string>
     <string name="diag_section_counters" formatted="false">Счетчики</string>
     <string name="diag_help_counters" formatted="false">Измерения батареи подписаны и отформатированы: оставшийся заряд в mAh, ток в mA, энергия в mWh, напряжение в V, температура в выбранной единице и мощность в W. Множитель тока также применяется к расчётной мощности. Средний ток и число циклов зависят от поддержки устройства.</string>
@@ -641,6 +661,7 @@
     <string name="diag_field_state_of_health" formatted="false">Состояние здоровья</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Емкость полного заряда</string>
     <string name="diag_field_design_capacity" formatted="false">Проектная емкость</string>
+    <string name="diag_profile_capacity">Номинальная ёмкость (системный профиль энергопотребления)</string>
     <string name="diag_field_estimated_health" formatted="false">Оценка состояния</string>
     <string name="diag_capacity_inconsistent">Сообщённая полная ёмкость превышает проектную. По этим данным нельзя надёжно оценить здоровье батареи.</string>
     <string name="diag_field_capacity_level" formatted="false">Уровень емкости</string>
@@ -660,6 +681,28 @@
     <string name="diag_field_charging_state" formatted="false">Состояние зарядки</string>
     <string name="diag_charging_too_cold">Слишком холодно для зарядки</string>
     <string name="diag_charging_too_hot">Слишком жарко для зарядки</string>
+
+    <string name="diag_component_energy">Энергия компонентов</string>
+    <string name="diag_help_component_energy">Каждый счётчик показывает, сколько энергии линия питания или подсистема израсходовала с момента запуска устройства. Android измеряет энергию линий питания напрямую, а расход подсистем может оценивать. Средняя мощность рассчитывается по изменению энергии и времени между двумя измерениями. Android может вернуть сохранённое измерение.\n
+    Общие счётчики устройства учитывают работу от батареи и при подключённом зарядном устройстве. Показания линий питания и подсистем могут пересекаться.</string>
+    <string name="diag_component_unavailable">Показания энергии компонентов временно недоступны.</string>
+    <string name="diag_component_interval">Интервал измерения: %1$s</string>
+    <string name="diag_profile_title">Системный профиль энергопотребления</string>
+    <string name="diag_help_power_profile">Производитель устройства задаёт постоянные параметры для моделирования энергопотребления и характеристики, например номинальную ёмкость батареи.</string>
+    <string name="diag_profile_cpu">Процессор</string>
+    <string name="diag_profile_display">Экран</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Модем</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Звук</string>
+    <string name="diag_profile_video">Видео</string>
+    <string name="diag_profile_camera">Камера</string>
+    <string name="diag_profile_memory">Память</string>
+    <string name="diag_profile_other">Другие компоненты</string>
+    <string name="diag_components_oem">Показания компонентов от производителя</string>
+    <string name="diag_help_oem_components">Некоторые устройства предоставляют дополнительные показания энергии или мощности через интерфейсы производителя. В деталях указаны источник, канал и то, получено ли значение при более раннем измерении.</string>
+
     <string name="diag_section_service" formatted="false">Служба батареи Android</string>
     <string name="diag_help_service" formatted="false">Показывает оригинальные имена и значения из сообщений Android о батарее и, если доступно, dumpsys battery. Они могут включать источник зарядки, состояние батареи, температуру, напряжение и другие данные службы батареи.</string>
     <string name="diag_section_oem_battery">Показания аккумулятора устройства</string>
@@ -868,6 +911,9 @@
     <string name="diag_search_key">Поиск ключей</string>
     <string name="diag_no_keys">Нет подходящих ключей в доступных данных</string>
     <string name="diag_raw_values">Исходные значения</string>
+    <string name="diag_profile_raw_resource">Профиль энергопотребления — системный ресурс</string>
+    <string name="diag_profile_raw_effective">Профиль энергопотребления — системные значения</string>
+    <string name="diag_profile_unconfirmed">Система вернула это значение без подтверждения, что ключ существует.</string>
     <string name="diag_last_checked">Последняя проверка: %1$s</string>
     <string name="diag_privileged_stale">Показаны предыдущие привилегированные данные. Обновите, чтобы повторить попытку.</string>
     <string name="diag_help_troubleshooting" formatted="false">Чтобы получать дополнительные показания, включите нужные способы доступа в разделе «Настройки» → «Расширенные». С root-доступом или Shizuku можно прочитать поля, для которых одних разрешений ADB недостаточно. Shizuku должен быть запущен, а приложению должен быть разрешён доступ к нему. Если обновить данные не удалось, проверьте источник и время последнего показания.</string>

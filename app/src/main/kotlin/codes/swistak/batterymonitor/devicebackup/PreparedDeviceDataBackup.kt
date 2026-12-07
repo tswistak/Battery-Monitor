@@ -9,9 +9,10 @@ package codes.swistak.batterymonitor.devicebackup
 
 import android.util.JsonReader
 import android.util.JsonToken
+import android.util.MalformedJsonException
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
-import org.json.JSONTokener
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -50,7 +51,8 @@ internal class PreparedBackupLogs(
                             temperature = if (nulls and 2 == 0) input.readInt() else null,
                             voltage = if (nulls and 4 == 0) input.readInt() else null,
                             currentMicroAmps = if (nulls and 8 == 0) input.readLong() else null,
-                            remainingChargeMicroampHours = if (nulls and 16 == 0) input.readLong() else null
+                            remainingChargeMicroampHours = if (nulls and 16 == 0) input.readLong() else null,
+                            powerMonitors = PowerMonitorBackup.readStaged(input)
                         )
                     )
                 }
@@ -81,7 +83,7 @@ internal object DeviceBackupReader {
                 var version = 0
                 var logs: Result<PreparedBackupLogs>? = null
                 var watermark: Result<Long>? = null
-                var predictor: Map<String, Any?>? = null
+                var predictor: Result<Map<String, Any?>>? = null
                 val seen = mutableSetOf<String>()
                 reader.beginObject()
                 while (reader.hasNext()) {
@@ -97,20 +99,12 @@ internal object DeviceBackupReader {
                         else logs = readLogs(reader, logsFile)
 
                         KEY_PREDICTOR -> if (reader.peek() == JsonToken.NULL) reader.nextNull()
-                        else predictor = reader.readFields(predictorKeys)
+                        else predictor = reader.readPredictor()
 
                         Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME -> {
                             val value = reader.readScalar()
                             watermark = runCatching {
-                                require(value is Number) { "Invalid last log export time" }
-                                val timestamp = value.toLong()
-                                require(
-                                    value.toDouble()
-                                        .isFinite() && value.toDouble() == timestamp.toDouble()
-                                ) {
-                                    "Invalid last log export time"
-                                }
-                                timestamp
+                                requireNotNull(value.backupTimestamp()) { "Invalid last log export time" }
                             }
                         }
 
@@ -120,14 +114,12 @@ internal object DeviceBackupReader {
                 reader.endObject()
                 require(reader.peek() == JsonToken.END_DOCUMENT) { "Unexpected content after device backup" }
                 require(version >= Version1DeviceDataImporter.VERSION) { "Unsupported device-specific data backup version" }
-                val predictorResult = predictor?.let { fields ->
-                    runCatching {
-                        Version2DeviceDataImporter.restorePredictor(
-                            Version1DeviceDataImporter.restorePredictor(fields.filterValues { it != null }),
-                            version,
-                            fields[Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION]
-                        )
-                    }
+                val predictorResult = predictor?.mapCatching { fields ->
+                    Version2DeviceDataImporter.restorePredictor(
+                        Version1DeviceDataImporter.restorePredictor(fields.filterValues { it != null }),
+                        version,
+                        fields[Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION]
+                    )
                 }
                 PreparedDeviceDataBackup(version, logs, watermark, predictorResult)
             }
@@ -138,6 +130,10 @@ internal object DeviceBackupReader {
     }
 
     private fun readLogs(reader: JsonReader, file: File): Result<PreparedBackupLogs> {
+        if (reader.peek() != JsonToken.BEGIN_ARRAY) {
+            reader.skipValue()
+            return Result.failure(IllegalArgumentException("Invalid history records"))
+        }
         reader.beginArray()
         var count = 0
         var invalid: IllegalArgumentException? = null
@@ -152,9 +148,8 @@ internal object DeviceBackupReader {
                     invalid = IllegalArgumentException("Invalid history record")
                     continue
                 }
-                val values = reader.readFields(logKeys)
                 val record = try {
-                    Version2DeviceDataImporter.restoreLog(values)
+                    reader.readLog()
                 } catch (failure: IllegalArgumentException) {
                     invalid = failure
                     continue
@@ -171,20 +166,68 @@ internal object DeviceBackupReader {
         return Result.success(PreparedBackupLogs(file, count, file.length()))
     }
 
-    private fun JsonReader.readFields(keys: Set<String>): Map<String, Any?> = buildMap {
+    private fun JsonReader.readLog(): LogRecord {
+        val values = mutableMapOf<String, Any?>()
+        var powerMonitors = emptyList<PowerMonitorObservation>()
+        var sawPowerMonitors = false
+        var invalid: IllegalArgumentException? = null
         beginObject()
         while (hasNext()) {
             val name = nextName()
-            if (name in keys) {
-                require(!containsKey(name)) { "Duplicate device backup field" }
-                put(name, readScalar())
+            if (invalid != null) {
+                skipValue()
+                continue
+            }
+            when (name) {
+                Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS if !sawPowerMonitors -> {
+                    sawPowerMonitors = true
+                    try {
+                        powerMonitors = PowerMonitorBackup.read(this)
+                    } catch (failure: IllegalArgumentException) {
+                        invalid = failure
+                    }
+                }
+
+                in logKeys if !values.containsKey(name) -> values[name] = readScalar()
+                Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS, in logKeys -> {
+                    skipValue()
+                    invalid = IllegalArgumentException("Duplicate history field")
+                }
+
+                else -> skipValue()
+            }
+        }
+        endObject()
+        invalid?.let { throw it }
+        return Version3DeviceDataImporter.restoreLog(values, powerMonitors)
+    }
+
+    private fun JsonReader.readPredictor(): Result<Map<String, Any?>> {
+        if (peek() != JsonToken.BEGIN_OBJECT) {
+            skipValue()
+            return Result.failure(IllegalArgumentException("Invalid predictor data"))
+        }
+        val values = mutableMapOf<String, Any?>()
+        var duplicate = false
+        beginObject()
+        while (hasNext()) {
+            val name = nextName()
+            if (name in predictorKeys) {
+                duplicate = duplicate || values.containsKey(name)
+                values[name] = readScalar()
             } else skipValue()
         }
         endObject()
+        return if (duplicate) Result.failure(IllegalArgumentException("Duplicate predictor field"))
+        else Result.success(values)
     }
 
     private fun JsonReader.readScalar(): Any? = when (peek()) {
-        JsonToken.NUMBER -> JSONTokener(nextString()).nextValue()
+        JsonToken.NUMBER -> {
+            val literal = nextString()
+            literal.toIntOrNull() ?: literal.toLongOrNull() ?: literal.toBigDecimalOrNull() ?: Unit
+        }
+
         JsonToken.NULL -> nextNull().let { null }
         else -> {
             skipValue()
@@ -206,6 +249,7 @@ internal object DeviceBackupReader {
         record.voltage?.let(::writeInt)
         record.currentMicroAmps?.let(::writeLong)
         record.remainingChargeMicroampHours?.let(::writeLong)
+        PowerMonitorBackup.writeStaged(this, record.powerMonitors)
     }
 }
 
@@ -222,6 +266,10 @@ internal class BoundedJsonTokens(source: Reader) : FilterReader(source) {
             for (index in offset until offset + count) scan(buffer[index])
         }
 
+    private fun enforceLimit(valid: Boolean, message: String) {
+        if (!valid) throw MalformedJsonException(message)
+    }
+
     private fun scan(char: Char) {
         if (quoted) {
             when {
@@ -236,17 +284,17 @@ internal class BoundedJsonTokens(source: Reader) : FilterReader(source) {
         } else {
             when (char) {
                 '"' -> quoted = true
-                '{', '[' -> require(++depth <= 64) { "Backup JSON is nested too deeply" }
-                '}', ']' -> require(--depth >= 0) { "Unbalanced backup JSON" }
+                '{', '[' -> enforceLimit(++depth <= 64, "Backup JSON is nested too deeply")
+                '}', ']' -> enforceLimit(--depth >= 0, "Unbalanced backup JSON")
                 ' ', '\t', '\n', '\r', ':', ',' -> Unit
                 else -> {
-                    require(++tokenLength <= 64 * 1024) { "Backup JSON field is too large" }
+                    enforceLimit(++tokenLength <= 64 * 1024, "Backup JSON field is too large")
                     return
                 }
             }
             tokenLength = 0
             return
         }
-        require(++tokenLength <= 64 * 1024) { "Backup JSON field is too large" }
+        enforceLimit(++tokenLength <= 64 * 1024, "Backup JSON field is too large")
     }
 }

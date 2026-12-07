@@ -23,17 +23,28 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.core.database.sqlite.transaction
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
 
 
-internal data class LogRecord(
+internal data class LogRecord @JvmOverloads constructor(
     val status: Int,
     val charge: Int?,
     val time: Long,
     val temperature: Int?,
     val voltage: Int?,
     val currentMicroAmps: Long? = null,
-    val remainingChargeMicroampHours: Long? = null
+    val remainingChargeMicroampHours: Long? = null,
+    val powerMonitors: List<PowerMonitorObservation> = emptyList()
+)
+
+internal data class HistoryPowerMonitorChannel(
+    val channel: PowerMonitorChannel, val hasAveragePower: Boolean
+)
+
+internal data class HistoryPowerMonitorSample(
+    val parent: HistoryKey, val observation: PowerMonitorObservation, val bootId: Long? = null
 )
 
 internal sealed interface LogResult {
@@ -47,7 +58,10 @@ internal class LogDatabase(context: Context?) {
         private const val LOG_TAG = "LogDatabase"
 
         private const val DATABASE_NAME = "logs.db"
-        private const val DATABASE_VERSION = 7
+        internal const val DATABASE_VERSION = 8
+        private const val POWER_MONITORS_TABLE = "power_monitor_observations"
+        private const val POWER_MONITOR_COLUMNS =
+            "monitor_type, monitor_name, discriminator, segment, energy_uj, " + "source_elapsed_ms, source_time_ms, interval_ms, interval_uj"
         internal const val HISTORY_CHANGE_LIMIT = 128
         private const val HISTORY_CHANGES_TABLE = "history_changes"
 
@@ -135,13 +149,43 @@ internal class LogDatabase(context: Context?) {
         where: String? = null, args: Array<String>? = null
     ): LongRange? {
         val predicate = " WHERE time IS NOT NULL" + where?.let { " AND ($it)" }.orEmpty()
-        return rawQuery(
+        val parentRange = rawQuery(
             "SELECT (SELECT time FROM logs$predicate ORDER BY time ASC, _id ASC LIMIT 1), (SELECT time FROM logs$predicate ORDER BY time DESC, _id DESC LIMIT 1)",
             args?.let { it + it }).use { cursor ->
             cursor.moveToFirst()
             if (cursor.isNull(0)) null else cursor.getLong(0)..cursor.getLong(1)
+        } ?: return null
+        val sourceRange = if (where == null) powerMonitorTimeBounds() else rawQuery(
+            "SELECT MIN(source_time_ms), MAX(source_time_ms) FROM $POWER_MONITORS_TABLE WHERE log_id IN (SELECT _id FROM logs$predicate)",
+            args
+        ).use { cursor ->
+            cursor.moveToFirst()
+            if (cursor.isNull(0)) null else cursor.getLong(0)..cursor.getLong(1)
+        }
+        return sourceRange?.let {
+            minOf(parentRange.first, it.first)..maxOf(
+                parentRange.last, it.last
+            )
+        } ?: parentRange
+    }
+
+    private fun SQLiteDatabase.powerMonitorTimeBounds(nonnegative: Boolean = false): LongRange? {
+        val where = if (nonnegative) " WHERE source_time_ms >= 0" else ""
+        val values = "SELECT source_time_ms FROM $POWER_MONITORS_TABLE$where"
+        return rawQuery(
+            "SELECT ($values ORDER BY source_time_ms LIMIT 1), ($values ORDER BY source_time_ms DESC LIMIT 1)",
+            null
+        ).use { cursor ->
+            if (!cursor.moveToFirst() || cursor.isNull(0)) null else cursor.getLong(0)..cursor.getLong(
+                1
+            )
         }
     }
+
+    private fun LogRecord.affectedHistoryTimes(): LongRange =
+        minOf(time, powerMonitors.minOfOrNull { it.sourceTimeMillis } ?: time)..maxOf(
+            time,
+            powerMonitors.maxOfOrNull { it.sourceTimeMillis } ?: time)
 
     private fun historyChanged(explicit: Boolean = false) {
         val context = appContext ?: return
@@ -244,24 +288,26 @@ internal class LogDatabase(context: Context?) {
         closeDatabaseHandles()
     }
 
-    fun <T> readHistory(query: HistoryQuery, block: (Sequence<HistoryRecord>) -> T): T {
+    fun <T> readHistory(
+        query: HistoryQuery,
+        includeComponentCounts: Boolean = false,
+        block: (Sequence<HistoryRecord>) -> T
+    ): T {
         openDBs()
         val database = checkNotNull(rdb) { "Log database is unavailable" }
-        return database.rawQuery(query.sql, query.args).use { cursor ->
+        val sql = if (includeComponentCounts) {
+            "SELECT parent.*, (SELECT COUNT(*) FROM $POWER_MONITORS_TABLE WHERE log_id = parent._id) " + "FROM (${query.sql}) parent"
+        } else {
+            query.sql
+        }
+        return database.rawQuery(sql, query.args).use { cursor ->
             block(sequence {
                 while (cursor.moveToNext()) {
                     yield(
                         HistoryRecord(
-                            cursor.getLong(0), LogRecord(
-                                status = cursor.getInt(1),
-                                charge = cursor.getNullableInt(2),
-                                time = cursor.getLong(3),
-                                temperature = cursor.getNullableInt(4),
-                                voltage = cursor.getNullableInt(5)
-                                    ?.takeIf(BatteryVoltageValidator::isValidBroadcastMillivolts),
-                                currentMicroAmps = cursor.getNullableLong(6),
-                                remainingChargeMicroampHours = cursor.getNullableLong(7)
-                            )
+                            cursor.getLong(0),
+                            cursor.logRecord(),
+                            componentCount = if (includeComponentCounts) cursor.getInt(8) else 0
                         )
                     )
                 }
@@ -269,20 +315,165 @@ internal class LogDatabase(context: Context?) {
         }
     }
 
-    fun retainedHistoryRange(): HistoryRangeState? {
+    private fun Cursor.logRecord() = LogRecord(
+        status = getInt(1),
+        charge = getNullableInt(2),
+        time = getLong(3),
+        temperature = getNullableInt(4),
+        voltage = getNullableInt(5)?.takeIf(BatteryVoltageValidator::isValidBroadcastMillivolts),
+        currentMicroAmps = getNullableLong(6),
+        remainingChargeMicroampHours = getNullableLong(7)
+    )
+
+    private fun Cursor.powerMonitorObservation(offset: Int) = PowerMonitorObservation(
+        channel = PowerMonitorChannel(getInt(offset), getString(offset + 1), getString(offset + 2)),
+        segment = getString(offset + 3),
+        energyMicroJoules = getLong(offset + 4),
+        sourceElapsedMillis = getLong(offset + 5),
+        sourceTimeMillis = getLong(offset + 6),
+        intervalMillis = getNullableLong(offset + 7),
+        intervalMicroJoules = getNullableLong(offset + 8)
+    )
+
+    fun powerMonitorChannels(range: HistoryRangeState): List<HistoryPowerMonitorChannel> {
+        openDBs()
+        return checkNotNull(rdb).rawQuery(
+            """SELECT monitor_type, monitor_name, discriminator, MAX(interval_ms IS NOT NULL)
+               FROM $POWER_MONITORS_TABLE
+               WHERE source_time_ms >= ? AND source_time_ms ${range.endOperator} ?
+               GROUP BY monitor_type, monitor_name, discriminator
+               ORDER BY monitor_name COLLATE NOCASE, monitor_name, monitor_type, discriminator""",
+            arrayOf(range.start.toString(), range.end.toString())
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(
+                    HistoryPowerMonitorChannel(
+                        PowerMonitorChannel(
+                            cursor.getInt(0), cursor.getString(1), cursor.getString(2)
+                        ), cursor.getInt(3) != 0
+                    )
+                )
+            }
+        }
+    }
+
+    fun <T> readPowerMonitorSeries(
+        range: HistoryRangeState,
+        channel: PowerMonitorChannel,
+        viewport: HistoryRangeState = range,
+        block: (Sequence<HistoryPowerMonitorSample>) -> T
+    ): T {
+        require(viewport.start >= range.start && viewport.end <= range.end)
+        openDBs()
+        val database = checkNotNull(rdb)
+        fun query(times: HistoryRangeState, order: String = "ASC", limit: String = "") =
+            database.rawQuery(
+                """SELECT logs.time, log_id, $POWER_MONITOR_COLUMNS,
+                       (SELECT boot._id FROM logs boot WHERE boot.status = $STATUS_BOOT_COMPLETED
+                        AND boot.time <= source_time_ms ORDER BY boot.time DESC, boot._id DESC LIMIT 1)
+                   FROM $POWER_MONITORS_TABLE JOIN logs ON logs._id = log_id
+                   WHERE monitor_type = ? AND monitor_name = ? AND discriminator IS NULLIF(?, '')
+                     AND source_time_ms >= ? AND source_time_ms ${times.endOperator} ?
+                   ORDER BY source_time_ms $order, log_id $order $limit""", arrayOf(
+                    channel.type.toString(),
+                    channel.name,
+                    channel.discriminator.orEmpty(),
+                    times.start.toString(),
+                    times.end.toString()
+                )
+            )
+
+        fun Cursor.sample() = HistoryPowerMonitorSample(
+            HistoryKey(getLong(0), getLong(1)), powerMonitorObservation(2), getNullableLong(11)
+        )
+
+        val before = if (viewport.start > range.start) {
+            query(HistoryRangeState(range.start, viewport.start), "DESC", "LIMIT 1").use {
+                if (it.moveToFirst()) it.sample() else null
+            }
+        } else null
+        val after = if (viewport.end < range.end) {
+            query(HistoryRangeState(viewport.end, range.end), limit = "LIMIT 1").use {
+                if (it.moveToFirst()) it.sample() else null
+            }
+        } else null
+        return query(viewport).use { cursor ->
+            block(sequence {
+                before?.let { yield(it) }
+                while (cursor.moveToNext()) yield(cursor.sample())
+                after?.let { yield(it) }
+            })
+        }
+    }
+
+    fun readPowerMonitorDetails(ids: List<Long>): Map<Long, List<PowerMonitorObservation>> {
+        if (ids.isEmpty()) return emptyMap()
+        openDBs()
+        val database = checkNotNull(rdb)
+        val readings = mutableMapOf<Long, MutableList<PowerMonitorObservation>>()
+        for (batch in ids.distinct().chunked(500)) {
+            val placeholders = batch.joinToString(",") { "?" }
+            database.rawQuery(
+                "SELECT log_id, $POWER_MONITOR_COLUMNS FROM $POWER_MONITORS_TABLE WHERE log_id IN ($placeholders) ORDER BY log_id, rowid",
+                batch.map(Long::toString).toTypedArray()
+            ).use { cursor ->
+                while (cursor.moveToNext()) readings.getOrPut(cursor.getLong(0)) { mutableListOf() }
+                    .add(cursor.powerMonitorObservation(1))
+            }
+        }
+        return readings
+    }
+
+    fun readLatestPowerMonitorBaselines(
+        segmentPrefix: String, channels: Collection<PowerMonitorChannel>
+    ): List<PowerMonitorObservation> {
+        if (channels.isEmpty()) return emptyList()
+        require(segmentPrefix.endsWith(':'))
+        openDBs()
+        val database = checkNotNull(rdb)
+        val segmentUpperBound = segmentPrefix.dropLast(1) + ';'
+        return buildList {
+            // Three SQL variables per channel, below Android's oldest SQLite limit of 999.
+            for (batch in channels.distinct().chunked(300)) {
+                val values = batch.joinToString(",") { "(?, ?, NULLIF(?, ''))" }
+                val args = batch.flatMap {
+                    listOf(
+                        it.type.toString(), it.name, it.discriminator.orEmpty()
+                    )
+                }
+                database.rawQuery(
+                    """WITH requested(type, name, local_id) AS (VALUES $values)
+                       SELECT $POWER_MONITOR_COLUMNS FROM requested JOIN $POWER_MONITORS_TABLE ON rowid = (
+                           SELECT candidate.rowid FROM $POWER_MONITORS_TABLE candidate
+                           WHERE candidate.monitor_type = requested.type AND candidate.monitor_name = requested.name
+                             AND candidate.discriminator IS requested.local_id
+                             AND candidate.captured_by_sampler = 1
+                             AND candidate.segment >= ? AND candidate.segment < ?
+                           ORDER BY candidate.log_id DESC LIMIT 1)""",
+                    (args + listOf(segmentPrefix, segmentUpperBound)).toTypedArray()
+                ).use { cursor ->
+                    while (cursor.moveToNext()) add(cursor.powerMonitorObservation(0))
+                }
+            }
+        }
+    }
+
+    fun retainedHistoryRange(includeComponents: Boolean = true): HistoryRangeState? {
         openDBs()
         val database = checkNotNull(rdb) { "Log database is unavailable" }
-        return database.rawQuery(
+        val parents = database.rawQuery(
             "SELECT (SELECT time FROM logs WHERE time >= 0 ORDER BY time ASC, _id ASC LIMIT 1), " + "(SELECT time FROM logs WHERE time >= 0 ORDER BY time DESC, _id DESC LIMIT 1)",
             null
         ).use { cursor ->
-            if (!cursor.moveToFirst() || cursor.isNull(0)) null else {
-                val first = cursor.getLong(0).coerceAtMost(Long.MAX_VALUE - 1)
-                val last = cursor.getLong(1)
-                val end = historyExclusiveEnd(last)
-                HistoryRangeState(first, end)
-            }
+            if (!cursor.moveToFirst() || cursor.isNull(0)) null else cursor.getLong(0)..cursor.getLong(
+                1
+            )
         }
+        val components =
+            if (includeComponents) database.powerMonitorTimeBounds(nonnegative = true) else null
+        val first = listOfNotNull(parents?.first, components?.first).minOrNull() ?: return null
+        val last = maxOf(parents?.last ?: first, components?.last ?: first)
+        return HistoryRangeState(first.coerceAtMost(Long.MAX_VALUE - 1), historyExclusiveEnd(last))
     }
 
     fun deleteHistory(range: HistoryRangeState?) {
@@ -291,7 +482,7 @@ internal class LogDatabase(context: Context?) {
         val deleted = database.transaction {
             val where = range?.let { "time >= ? AND time ${it.endOperator} ?" } ?: "1"
             val args = range?.let { arrayOf(it.start.toString(), it.end.toString()) }
-            val times = affectedTimes(where, args)
+            val times = affectedTimes(where.takeIf { range != null }, args)
             delete(LOG_TABLE_NAME, where, args).also { deleted ->
                 if (deleted > 0) recordHistoryChange(
                     times?.first ?: Long.MIN_VALUE, times?.last ?: Long.MAX_VALUE
@@ -338,7 +529,7 @@ internal class LogDatabase(context: Context?) {
         val whereArgs = mutableListOf<String>()
         afterExclusive?.let {
             whereParts += if (afterId == null) "$KEY_TIME > ?"
-            else "($KEY_TIME > ? OR ($KEY_TIME = ? AND $KEY_ID > ?))"
+            else "($KEY_TIME > ? OR ($KEY_TIME = ? AND logs.$KEY_ID > ?))"
             whereArgs += it.toString()
             if (afterId != null) whereArgs += listOf(it.toString(), afterId.toString())
         }
@@ -347,12 +538,31 @@ internal class LogDatabase(context: Context?) {
             whereArgs += it.toString()
         }
         val where = if (whereParts.isEmpty()) "" else " WHERE ${whereParts.joinToString(" AND ")}"
-        return readHistory(
-            HistoryQuery(
-                "SELECT _id, $KEY_STATUS_CODE, $KEY_CHARGE, $KEY_TIME, $KEY_TEMPERATURE, $KEY_VOLTAGE, $KEY_CURRENT, $KEY_REMAINING_CHARGE FROM $LOG_TABLE_NAME$where ORDER BY $KEY_TIME ASC, _id ASC",
-                whereArgs.toTypedArray()
-            ), block
-        )
+        openDBs()
+        // A single cursor streams parents with their children under the same query snapshot.
+        return checkNotNull(rdb).rawQuery(
+            """SELECT logs._id, status, charge, time, temperature, voltage, current,
+                   remaining_charge_uah, log_id, $POWER_MONITOR_COLUMNS
+               FROM logs LEFT JOIN $POWER_MONITORS_TABLE monitors ON logs._id = monitors.log_id
+               $where ORDER BY logs.time, logs._id, monitors.rowid""", whereArgs.toTypedArray()
+        ).use { cursor ->
+            block(sequence {
+                var hasRow = cursor.moveToFirst()
+                while (hasRow) {
+                    val id = cursor.getLong(0)
+                    val record = cursor.logRecord()
+                    val children = buildList {
+                        do {
+                            if (!cursor.isNull(8)) {
+                                add(cursor.powerMonitorObservation(9))
+                            }
+                            hasRow = cursor.moveToNext()
+                        } while (hasRow && cursor.getLong(0) == id)
+                    }
+                    yield(HistoryRecord(id, record.copy(powerMonitors = children), children.size))
+                }
+            })
+        }
     }
 
     // The platform-only E2E helper seeds the installed APK through this Java-callable overload.
@@ -369,22 +579,12 @@ internal class LogDatabase(context: Context?) {
             var inserted = false
             var first = previousTimes?.first ?: Long.MAX_VALUE
             var last = previousTimes?.last ?: Long.MIN_VALUE
-            for ((status, charge, time, temperature, voltage, currentMicroAmps, remainingChargeMicroampHours) in records) {
-                val values = ContentValues().apply {
-                    put(KEY_STATUS_CODE, status)
-                    putNullable(KEY_CHARGE, charge)
-                    put(KEY_TIME, time)
-                    putNullable(KEY_TEMPERATURE, temperature)
-                    putNullable(KEY_VOLTAGE, voltage)
-                    putNullable(KEY_CURRENT, currentMicroAmps)
-                    putNullable(KEY_REMAINING_CHARGE, remainingChargeMicroampHours)
-                }
-                check(database.insertOrThrow(LOG_TABLE_NAME, null, values) >= 0) {
-                    "Could not restore log entry"
-                }
+            for (record in records) {
+                insertRecord(record, record.status)
                 inserted = true
-                first = minOf(first, time)
-                last = maxOf(last, time)
+                val times = record.affectedHistoryTimes()
+                first = minOf(first, times.first)
+                last = maxOf(last, times.last)
             }
             val changed = deleted > 0 || inserted
             if (changed) {
@@ -410,6 +610,64 @@ internal class LogDatabase(context: Context?) {
         if (value == null) putNull(key) else put(key, value)
     }
 
+    private fun SQLiteDatabase.insertRecord(
+        record: LogRecord, status: Int, capturedBySampler: Boolean = false
+    ) {
+        val values = ContentValues().apply {
+            put(KEY_STATUS_CODE, status)
+            putNullable(KEY_CHARGE, record.charge)
+            put(KEY_TIME, record.time)
+            putNullable(KEY_TEMPERATURE, record.temperature)
+            putNullable(KEY_VOLTAGE, record.voltage)
+            putNullable(KEY_CURRENT, record.currentMicroAmps)
+            putNullable(KEY_REMAINING_CHARGE, record.remainingChargeMicroampHours)
+        }
+        val id = insertOrThrow(LOG_TABLE_NAME, null, values)
+        for ((channel, segment, energyMicroJoules, sourceElapsedMillis, sourceTimeMillis, intervalMillis, intervalMicroJoules) in record.powerMonitors) {
+            val child = ContentValues().apply {
+                put("log_id", id)
+                put("monitor_type", channel.type)
+                put("monitor_name", channel.name)
+                put("discriminator", channel.discriminator)
+                put("segment", segment)
+                put("energy_uj", energyMicroJoules)
+                put("source_elapsed_ms", sourceElapsedMillis)
+                put("source_time_ms", sourceTimeMillis)
+                putNullable("interval_ms", intervalMillis)
+                putNullable("interval_uj", intervalMicroJoules)
+                put("captured_by_sampler", if (capturedBySampler) 1 else 0)
+            }
+            insertOrThrow(POWER_MONITORS_TABLE, null, child)
+        }
+    }
+
+    private fun SQLiteDatabase.latestBatteryStatus(): LogRecord? = rawQuery(
+        "SELECT status, charge FROM logs ORDER BY _id DESC LIMIT 1", null
+    ).use { cursor ->
+        if (!cursor.moveToFirst()) null else LogRecord(
+            cursor.getInt(0), cursor.getNullableInt(1), 0, null, null
+        )
+    }
+
+    fun shouldCollectPowerMonitors(
+        observation: LogRecord,
+        elapsed: Long,
+        sampler: BatteryHistorySampler,
+        loggingEnabled: Boolean,
+        newStatus: Boolean = false
+    ): Boolean {
+        if (!loggingEnabled) return false
+        openDBs()
+        val database = rdb ?: return false
+        return try {
+            sampler.statusAge(
+                database.latestBatteryStatus(), observation, elapsed, newStatus
+            ) != null
+        } catch (_: SQLiteException) {
+            false
+        }
+    }
+
     fun logObservation(
         observation: LogRecord,
         elapsed: Long,
@@ -421,29 +679,14 @@ internal class LogDatabase(context: Context?) {
         var insertedPowerEvent = false
         val result = writeWithRetry("Logging battery observation") { _, database ->
             database.transaction {
-                val previous = rawQuery(
-                    "SELECT status, charge FROM logs ORDER BY _id DESC LIMIT 1", null
-                ).use { cursor ->
-                    if (!cursor.moveToFirst()) null else LogRecord(
-                        cursor.getInt(0), cursor.getNullableInt(1), 0, null, null
-                    )
-                }
-                val age = sampler.statusAge(previous, observation, elapsed, newStatus)
+                val age = sampler.statusAge(latestBatteryStatus(), observation, elapsed, newStatus)
                 if (age == null) LogResult.Duplicate else {
                     val decoded = decodeStatus(observation.status)
                     val status = encodeStatus(decoded[0], decoded[1], age)
                     insertedPowerEvent = age == STATUS_NEW && historyEventCode(status) != null
-                    val values = ContentValues().apply {
-                        put(KEY_STATUS_CODE, status)
-                        putNullable(KEY_CHARGE, observation.charge)
-                        put(KEY_TIME, observation.time)
-                        putNullable(KEY_TEMPERATURE, observation.temperature)
-                        putNullable(KEY_VOLTAGE, observation.voltage)
-                        putNullable(KEY_CURRENT, observation.currentMicroAmps)
-                        putNullable(KEY_REMAINING_CHARGE, observation.remainingChargeMicroampHours)
-                    }
-                    insertOrThrow(LOG_TABLE_NAME, null, values)
-                    recordHistoryChange(observation.time, observation.time)
+                    insertRecord(observation, status, capturedBySampler = true)
+                    val times = observation.affectedHistoryTimes()
+                    recordHistoryChange(times.first, times.last)
                     LogResult.Inserted
                 }
             }
@@ -534,6 +777,11 @@ internal class LogDatabase(context: Context?) {
 
     private class SQLOpenHelper(context: Context?) :
         SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+        override fun onConfigure(db: SQLiteDatabase) {
+            super.onConfigure(db)
+            db.setForeignKeyConstraintsEnabled(true)
+        }
+
         override fun onOpen(db: SQLiteDatabase) {
             super.onOpen(db)
             if (!db.isReadOnly) db.execSQL("CREATE INDEX IF NOT EXISTS logs_time_id ON logs(time, _id)")
@@ -544,6 +792,7 @@ internal class LogDatabase(context: Context?) {
                 "CREATE TABLE $LOG_TABLE_NAME ($KEY_ID INTEGER PRIMARY KEY,$KEY_STATUS_CODE INTEGER,$KEY_CHARGE INTEGER,$KEY_TIME INTEGER,$KEY_TEMPERATURE INTEGER,$KEY_VOLTAGE INTEGER,\"$KEY_CURRENT\" INTEGER,$KEY_REMAINING_CHARGE INTEGER);"
             )
             createHistoryChanges(db)
+            createPowerMonitorObservations(db)
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -563,6 +812,7 @@ internal class LogDatabase(context: Context?) {
                 db.execSQL("ALTER TABLE $LOG_TABLE_NAME ADD COLUMN $KEY_REMAINING_CHARGE INTEGER;")
             }
             if (oldVersion < 7) createHistoryChanges(db)
+            if (oldVersion < 8) createPowerMonitorObservations(db)
         }
 
         private fun createHistoryChanges(db: SQLiteDatabase) {
@@ -571,5 +821,35 @@ internal class LogDatabase(context: Context?) {
             )
         }
 
+        private fun createPowerMonitorObservations(db: SQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE $POWER_MONITORS_TABLE (
+                    log_id INTEGER NOT NULL REFERENCES logs(_id) ON DELETE CASCADE,
+                    monitor_type INTEGER NOT NULL,
+                    monitor_name TEXT NOT NULL,
+                    discriminator TEXT CHECK (discriminator <> ''),
+                    segment TEXT NOT NULL,
+                    energy_uj INTEGER NOT NULL CHECK (energy_uj >= 0),
+                    source_elapsed_ms INTEGER NOT NULL CHECK (source_elapsed_ms >= 0),
+                    source_time_ms INTEGER NOT NULL,
+                    interval_ms INTEGER,
+                    interval_uj INTEGER,
+                    captured_by_sampler INTEGER NOT NULL DEFAULT 0 CHECK (captured_by_sampler IN (0, 1)),
+                    CHECK ((interval_ms IS NULL AND interval_uj IS NULL) OR
+                        (interval_ms IS NOT NULL AND interval_uj IS NOT NULL AND interval_ms > 0 AND interval_uj >= 0))
+                )"""
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX monitor_observation_parent ON $POWER_MONITORS_TABLE (log_id, monitor_type, monitor_name, COALESCE(discriminator, ''))"
+            )
+            db.execSQL(
+                "CREATE INDEX monitor_observation_series ON $POWER_MONITORS_TABLE (monitor_type, monitor_name, discriminator, source_time_ms, log_id)"
+            )
+            db.execSQL(
+                "CREATE INDEX monitor_observation_baseline ON $POWER_MONITORS_TABLE (monitor_type, monitor_name, discriminator, log_id) WHERE captured_by_sampler = 1"
+            )
+            db.execSQL("CREATE INDEX monitor_observation_time ON $POWER_MONITORS_TABLE(source_time_ms)")
+            db.execSQL("CREATE INDEX logs_boot_time_id ON logs(time, _id) WHERE status = $STATUS_BOOT_COMPLETED")
+        }
     }
 }

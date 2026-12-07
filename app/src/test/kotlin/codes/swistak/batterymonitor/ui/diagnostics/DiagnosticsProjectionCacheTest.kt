@@ -17,7 +17,13 @@ package codes.swistak.batterymonitor.ui.diagnostics
 
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.diagnostics.PowerProfileRawValue
+import codes.swistak.batterymonitor.diagnostics.PowerProfileSource
+import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorSample
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -34,7 +40,7 @@ class DiagnosticsProjectionCacheTest {
             metadataLabels.add("BATTERY_PROPERTY_CURRENT_NOW")
             metadataValues.add("-900")
         }
-        val raw = DiagnosticsProjectionCache().groups(listOf(source), defaults, 3)
+        val raw = DiagnosticsProjectionCache().groups(listOf(source), defaults, DiagnosticsTab.RAW)
         val service = filterRawGroups(raw, "temperature").single()
         val sysfs = filterRawGroups(raw, "battery/current_now").single()
         val metadata = filterRawGroups(raw, "BATTERY_PROPERTY").single()
@@ -78,7 +84,7 @@ class DiagnosticsProjectionCacheTest {
         }
         val sources = listOf(basic, app, root)
         val cache = DiagnosticsProjectionCache()
-        val raw = cache.groups(sources, defaults, 3)
+        val raw = cache.groups(sources, defaults, DiagnosticsTab.RAW)
         assertEquals(3, raw.size)
         assertEquals(raw.size, raw.map { it.title }.distinct().size)
         raw.forEach { group ->
@@ -109,57 +115,105 @@ class DiagnosticsProjectionCacheTest {
             1, report.lineSequence().count { it == R.string.diag_section_metadata.toString() })
         assertEquals(
             1, report.lineSequence().count { it.startsWith("BATTERY_PROPERTY_CURRENT_NOW:") })
-        assertSame(raw, cache.groups(sources, defaults, 3))
-        assertTrue(cache.groups(emptyList(), defaults, 3).isEmpty())
+        assertSame(raw, cache.groups(sources, defaults, DiagnosticsTab.RAW))
+        assertTrue(cache.groups(emptyList(), defaults, DiagnosticsTab.RAW).isEmpty())
     }
 
     @Test
     fun `raw searches and tab revisits reuse prepared sources`() {
         val cache = DiagnosticsProjectionCache()
         val sources = listOf(snapshot(-900, 10))
-        val raw = cache.groups(sources, defaults, 3)
+        val raw = cache.groups(sources, defaults, DiagnosticsTab.RAW)
         for (query in listOf("b", "BATTERY", " current_now ", "missing")) {
             val filtered = filterRawGroups(raw, query)
             assertTrue(filtered.flatMap { it.rows }
                 .all { it.rawKey.contains(query.trim(), ignoreCase = true) })
-            assertSame(raw, cache.groups(sources, defaults, 3))
+            assertSame(raw, cache.groups(sources, defaults, DiagnosticsTab.RAW))
         }
-        val battery = cache.groups(sources, defaults, 1)
-        cache.groups(sources, defaults, 2)
-        assertSame(battery, cache.groups(sources, defaults, 1))
-        assertSame(raw, cache.groups(sources, defaults, 3))
-        assertTrue(cache.groups(sources, defaults, 0).isEmpty())
+        val battery = cache.groups(sources, defaults, DiagnosticsTab.BATTERY)
+        cache.groups(sources, defaults, DiagnosticsTab.CHARGING)
+        assertSame(battery, cache.groups(sources, defaults, DiagnosticsTab.BATTERY))
+        assertSame(raw, cache.groups(sources, defaults, DiagnosticsTab.RAW))
+        assertTrue(cache.groups(sources, defaults, DiagnosticsTab.OVERVIEW).isEmpty())
     }
 
     @Test
     fun `locale units and multiplier invalidate displayed values without rebuilding raw sources`() {
         val cache = DiagnosticsProjectionCache()
         val sources = listOf(snapshot(-900, 10))
-        val raw = cache.groups(sources, defaults, 3)
-        val initial = cache.groups(sources, defaults, 1)
+        val raw = cache.groups(sources, defaults, DiagnosticsTab.RAW)
+        val initial = cache.groups(sources, defaults, DiagnosticsTab.BATTERY)
         assertEquals("25.0°C", row(initial, "temperature").value)
         assertEquals("4.125\u00A0V", row(initial, "voltage").value)
         assertEquals("-0.9\u00A0mA", row(initial, "current_now").value)
         val changed = defaults.copy(multiplier = 1000, fahrenheit = true, locale = Locale.GERMANY)
-        val reformatted = cache.groups(sources, changed, 1)
+        val reformatted = cache.groups(sources, changed, DiagnosticsTab.BATTERY)
         assertNotSame(initial, reformatted)
         assertEquals("77,0°F", row(reformatted, "temperature").value)
         assertEquals("4,125\u00A0V", row(reformatted, "voltage").value)
         assertEquals("-900\u00A0mA", row(reformatted, "current_now").value)
         assertEquals("-900", row(reformatted, "current_now").rawValue)
         assertEquals(10L, row(reformatted, "current_now").observedAtMillis)
-        assertSame(raw, cache.groups(sources, changed, 3))
+        assertSame(raw, cache.groups(sources, changed, DiagnosticsTab.RAW))
     }
 
     @Test
     fun `a replacement snapshot invalidates cached rows even with the same completion time`() {
         val cache = DiagnosticsProjectionCache()
-        val initial = cache.groups(listOf(snapshot(-900, 10)), defaults, 1)
-        val replaced = cache.groups(listOf(snapshot(-1200, 20)), defaults, 1)
+        val initial = cache.groups(listOf(snapshot(-900, 10)), defaults, DiagnosticsTab.BATTERY)
+        val replaced = cache.groups(listOf(snapshot(-1200, 20)), defaults, DiagnosticsTab.BATTERY)
         assertNotSame(initial, replaced)
         assertEquals("-1200", row(replaced, "current_now").rawValue)
         assertEquals(20L, row(replaced, "current_now").observedAtMillis)
         assertEquals(20L, row(replaced, "current_now").observedElapsedMillis)
+    }
+
+    @Test
+    fun `tab order and default keep previously saved selections compatible`() {
+        assertEquals(
+            listOf(
+                DiagnosticsTab.BATTERY,
+                DiagnosticsTab.CHARGING,
+                DiagnosticsTab.COMPONENTS,
+                DiagnosticsTab.OVERVIEW,
+                DiagnosticsTab.RAW
+            ), DiagnosticsTab.entries.toList()
+        )
+        assertEquals(DiagnosticsTab.BATTERY, DiagnosticsTab.DEFAULT)
+        assertEquals(DiagnosticsTab.BATTERY, DiagnosticsTab.fromSavedId(-1))
+        assertEquals(
+            listOf(
+                DiagnosticsTab.OVERVIEW,
+                DiagnosticsTab.BATTERY,
+                DiagnosticsTab.CHARGING,
+                DiagnosticsTab.RAW,
+                DiagnosticsTab.COMPONENTS
+            ), (0..4).map(DiagnosticsTab::fromSavedId)
+        )
+    }
+
+    @Test
+    fun `Raw shows component energy before the resource and effective profile groups`() {
+        val profile = SystemPowerProfileSnapshot(
+            nominalCapacityMah = null, components = emptyList(), raw = listOf(
+                PowerProfileRawValue("cpu.idle", null, 0.0, PowerProfileSource.FRAMEWORK_RESOURCE),
+                PowerProfileRawValue("cpu.idle", null, 0.0, PowerProfileSource.FRAMEWORK_EFFECTIVE)
+            )
+        )
+        val channel = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "test rail")
+        val batch = PowerMonitorBatch.fromRaw(
+            listOf(PowerMonitorSample(channel, 120, 10)), 10, 100, listOf(channel)
+        )
+        val monitor = ComponentMonitorState(channels = batch.channels, rawBatch = batch)
+        val raw = DiagnosticsProjectionCache().groups(
+            emptyList(), defaults, DiagnosticsTab.RAW, profile, componentMonitor = monitor
+        )
+        assertEquals(
+            listOf(
+                R.string.diag_component_energy,
+                R.string.diag_profile_raw_resource,
+                R.string.diag_profile_raw_effective
+            ), raw.map { it.title })
     }
 
     @Test

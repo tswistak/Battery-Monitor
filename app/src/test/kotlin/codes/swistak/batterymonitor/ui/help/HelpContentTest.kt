@@ -8,14 +8,92 @@
 package codes.swistak.batterymonitor.ui.help
 
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.monitoring.power.FINE_POWER_MONITOR_PERMISSION
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsDefinitions
 import codes.swistak.batterymonitor.ui.settings.SettingCatalog
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HelpContentTest {
+    @Test
+    fun `all ADB Help topics share the eligibility of the fine instructions and commands`() =
+        runBlocking {
+            val incompatible = powerMonitorHelp(34, false, { error("API unavailable") }) {
+                error("API unavailable")
+            }
+            val undefined = powerMonitorHelp(35, false, { false }) { error("Permission undefined") }
+            val noMonitors = powerMonitorHelp(35, false, { true }) { false }
+            val eligibleWithoutGrant = powerMonitorHelp(35, false, { true }) { true }
+            for ((eligible, expected) in listOf(
+                incompatible to false,
+                undefined to false,
+                noMonitors to false,
+                eligibleWithoutGrant to true
+            )) {
+                assertEquals(expected, eligible.fine)
+                for (topic in listOf(
+                    ADB_PERMISSIONS_HELP_TOPIC,
+                    SettingsContract.KEY_ADVANCED_SETTINGS,
+                    SettingsContract.KEY_ADVANCED_INFO_HELP,
+                    MONITORING_HELP_TOPIC
+                )) {
+                    val paragraphs = helpSections(
+                        topic,
+                        35,
+                        null,
+                        eligible
+                    ).single { it.titleResource == R.string.diagnostics_adb }.paragraphs
+                    assertEquals(expected, paragraphs.any {
+                        it.textResource == R.string.adb_help_fine_power_monitors
+                    })
+                    val appId = "codes.swistak.batterymonitor.debug"
+                    val commands = paragraphs.flatMap { it.adbCommands(appId, 10) }
+                    for (verb in listOf("grant", "revoke")) {
+                        val prefix = "adb shell pm $verb --user 10 $appId "
+                        assertTrue("${prefix}android.permission.BATTERY_STATS" in commands)
+                        assertTrue("${prefix}android.permission.DUMP" in commands)
+                        assertEquals(expected, "$prefix$FINE_POWER_MONITOR_PERMISSION" in commands)
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun `Diagnostics Help explains each source and keeps optional ADB instructions separate`() =
+        runBlocking {
+            for ((sdkInt, hasMonitors, defined) in listOf(
+                Triple(34, true, true),
+                Triple(35, false, true),
+                Triple(35, true, false),
+                Triple(35, true, true)
+            )) {
+                val availability = powerMonitorHelp(sdkInt, true, { defined }) { hasMonitors }
+                val sections = helpSections(
+                    SettingsContract.KEY_ADVANCED_INFO_HELP, sdkInt, null, availability
+                )
+                val components =
+                    sections.single { it.titleResource == R.string.history_components }.paragraphs
+                val componentText = components.map { it.textResource }
+                assertTrue(R.string.diag_help_power_profile in componentText)
+                assertTrue(R.string.diag_help_oem_components in componentText)
+                assertEquals(
+                    sdkInt >= 35 && hasMonitors,
+                    R.string.diag_help_component_energy in componentText
+                )
+                assertTrue(R.string.adb_help_fine_power_monitors !in componentText)
+                assertTrue(components.all { it.adbCommands("test.package", 0).isEmpty() })
+                val adbText =
+                    sections.single { it.titleResource == R.string.diagnostics_adb }.paragraphs.map { it.textResource }
+                assertEquals(
+                    sdkInt >= 35 && hasMonitors && defined,
+                    R.string.adb_help_fine_power_monitors in adbText
+                )
+            }
+        }
+
     @Test
     fun `settings categories resolve to contextual help instead of the fallback overview`() {
         val overview = helpSections("unknown-topic", 37, null)
@@ -86,8 +164,8 @@ class HelpContentTest {
         })
         assertTrue(
             helpSections(
-            SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
-        ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_help_overview })
+                SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
+            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_help_overview })
     }
 
     @Test
@@ -147,8 +225,8 @@ class HelpContentTest {
         assertTrue(R.string.diag_include_debug !in monitoring)
         assertTrue(
             helpSections(
-            SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
-        ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_export_report_help })
+                SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
+            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_export_report_help })
     }
 
     @Test

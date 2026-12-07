@@ -16,6 +16,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemMeasurement
 import codes.swistak.batterymonitor.advancedstats.oem.OemReading
 import codes.swistak.batterymonitor.advancedstats.oem.OemScope
 import codes.swistak.batterymonitor.advancedstats.oem.OemSensitivity
+import codes.swistak.batterymonitor.advancedstats.oem.isComponentEnergyOrPower
 import java.time.Instant
 import java.util.Locale
 
@@ -54,7 +55,7 @@ internal fun StringBuilder.appendOemReadings(
     val readings = oemReadings.sortedWith(compareByDescending<OemReading> {
         it.attempt?.elapsedMillis ?: Long.MIN_VALUE
     }.thenByDescending { it.attempt?.wallMillis ?: Long.MIN_VALUE }).distinctBy(OemReading::key)
-        .sortedWith(
+        .filter { !includeRaw || it.hasReading }.sortedWith(
             compareBy(OemReading::provider, OemReading::schema, { it.raw.path }, { it.backend })
         )
     if (readings.isEmpty()) {
@@ -76,7 +77,9 @@ internal fun StringBuilder.appendOemReadings(
         if (reading.retained) append("; retained from earlier read")
         appendLine()
         for (measurement in reading.measurements) {
-            if (!includeRaw && !reading.isPublicInterpretation(measurement)) continue
+            val public = reading.isPublicInterpretation(measurement)
+            if (!includeRaw && !public) continue
+            if (!includeInterpreted && public && measurement.isComponentEnergyOrPower) continue
             if (includeInterpreted || measurement.scope in setOf(
                     OemScope.RAIL, OemScope.COMPONENT
                 )

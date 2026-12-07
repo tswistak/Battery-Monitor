@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +56,7 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import codes.swistak.batterymonitor.R
-import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorReader
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.settings.helpHeadingIcon
 
@@ -79,9 +80,23 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
         settings.registerOnSharedPreferenceChangeListener(listener)
         onDispose { settings.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val sections = remember(topic, chargingTargetMode) {
-        helpSections(topic, Build.VERSION.SDK_INT, chargingTargetMode)
+    var monitorHelp by remember(context, topic) { mutableStateOf(PowerMonitorHelp()) }
+    val sections = remember(topic, chargingTargetMode, monitorHelp) {
+        helpSections(topic, Build.VERSION.SDK_INT, chargingTargetMode, monitorHelp)
     }
+    val hasAdbHelp = sections.any { it.titleResource == R.string.diagnostics_adb }
+    val explainsComponents = topic == SettingsContract.KEY_ADVANCED_INFO_HELP
+    LaunchedEffect(context, topic, hasAdbHelp) {
+        if (hasAdbHelp || explainsComponents) {
+            monitorHelp = powerMonitorHelp(
+                Build.VERSION.SDK_INT,
+                explainsComponents,
+                permissionDefined = { PowerMonitorReader.finePermissionDefined(context) },
+                hasMonitors = { PowerMonitorReader.get(context).discover().channels.isNotEmpty() })
+        }
+    }
+    // Android assigns each user/profile a range of 100,000 app UIDs.
+    val userId = context.applicationInfo.uid / 100_000
     val version = remember(context) {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
@@ -111,7 +126,8 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                     }
                     SelectionContainer {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            for ((textResource, subheading, controlKey, iconResources, command) in section.paragraphs) {
+                            for (paragraph in section.paragraphs) {
+                                val (textResource, subheading, controlKey, iconResources) = paragraph
                                 val text = if (textResource == R.string.nav_help_version) {
                                     versionText
                                 } else resources.getText(textResource)
@@ -127,16 +143,14 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (command != null) {
-                                    // Android assigns each user/profile a range of 100,000 app UIDs.
-                                    val userId = context.applicationInfo.uid / 100_000
-                                    for (permission in AdbBatteryPermission.entries) {
-                                        Text(
-                                            "adb shell pm $command --user $userId ${context.packageName} ${permission.permissionName}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontFamily = FontFamily.Monospace
-                                        )
-                                    }
+                                for (command in paragraph.adbCommands(
+                                    context.packageName, userId
+                                )) {
+                                    Text(
+                                        command,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontFamily = FontFamily.Monospace
+                                    )
                                 }
                             }
                         }

@@ -30,8 +30,14 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.platform.view.inspector.WindowInspectorCompat
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.logs.HistoryComponentQuantity
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.logs.HistoryRangeState
+import codes.swistak.batterymonitor.logs.LogDatabase
+import codes.swistak.batterymonitor.logs.LogRecord
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.composeWindowNodes
@@ -50,6 +56,148 @@ import java.util.Locale
 import codes.swistak.batterymonitor.testsupport.runOnMain as main
 
 class HistoryRangeDialogInstrumentedTest {
+    @Test
+    fun component_picker_applies_only_valid_series_and_preserves_its_source_time_and_parent() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = java.io.File(target.cacheDir, "history-components-${System.nanoTime()}")
+        check(directory.mkdirs())
+        val isolated = object : android.content.ContextWrapper(target) {
+            override fun getApplicationContext(): android.content.Context = this
+            override fun getSharedPreferences(name: String, mode: Int) =
+                target.getSharedPreferences("${directory.name}-$name", mode)
+
+            override fun getDatabasePath(name: String) = java.io.File(directory, name)
+            override fun openOrCreateDatabase(
+                name: String,
+                mode: Int,
+                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?
+            ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
+                getDatabasePath(name), factory
+            )
+
+            override fun openOrCreateDatabase(
+                name: String,
+                mode: Int,
+                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?,
+                errorHandler: android.database.DatabaseErrorHandler?
+            ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
+                getDatabasePath(name).path, factory, errorHandler
+            )
+        }
+        val app = object : android.app.Application() { init {
+            attachBaseContext(isolated)
+        }
+        }
+        val store = androidx.lifecycle.ViewModelStore()
+        val now = System.currentTimeMillis()
+        val range = HistoryRangeState(now - 20_000, now - 1_000)
+        val source = now - 2_000
+        val rail = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "Fixture power rail")
+        val subsystem = PowerMonitorChannel(PowerMonitorChannel.TYPE_CONSUMER, "Fixture subsystem")
+        LogDatabase(isolated).apply {
+            try {
+                replaceAllLogs(
+                    listOf(
+                        LogRecord(203, 70, now - 10_000, 240, 4000), LogRecord(
+                            203, 71, now, 241, 4000, powerMonitors = listOf(
+                                PowerMonitorObservation(
+                                    rail, "fixture", 240_000, 4_000, source, 2_000, 240_000
+                                ), PowerMonitorObservation(
+                                    subsystem, "fixture", 180_000, 4_000, source
+                                )
+                            )
+                        )
+                    )
+                )
+            } finally {
+                close()
+            }
+        }
+        lateinit var model: HistoryViewModel
+        main {
+            model = HistoryViewModel(app)
+            store.put("history", model)
+            model.restore(
+                android.os.Bundle().apply { putInt("metric", HistoryMetric.TEMPERATURE.ordinal) })
+            model.range(range, "custom")
+        }
+        val scenario = ActivityScenario.launch(ComposeTestActivity::class.java)
+        try {
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalContext provides isolated,
+                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity
+                    ) {
+                        AppBatteryTheme { HistoryRoute(model, null, {}, { _, _, _ -> }) }
+                    }
+                }
+            }
+            val components = target.getString(R.string.history_components)
+            await { !model.state.value.loading && model.state.value.chart != null }
+            assertEquals(HistoryMetric.TEMPERATURE, model.state.value.metric)
+            if (android.os.Build.VERSION.SDK_INT < 35) {
+                assertTrue(model.state.value.componentChannels.isEmpty())
+                assertFalse(textVisible(components))
+                return
+            }
+            click(components)
+            await { textVisible(rail.name) }
+            assertFalse(textVisible(subsystem.name))
+            click(rail.name)
+            click(target.getString(R.string.cancel))
+            assertEquals(HistoryMetric.TEMPERATURE, model.state.value.metric)
+
+            click(components)
+            click(rail.name)
+            click(target.getString(R.string.history_component_apply))
+            val series = HistoryComponentSeries(rail, HistoryComponentQuantity.AVERAGE_POWER)
+            lateinit var parent: codes.swistak.batterymonitor.logs.HistoryKey
+            await {
+                val point = model.state.value.chart?.series?.get(series)?.points?.singleOrNull()
+                if (point == null) false else {
+                    assertEquals(120.0, point.value)
+                    assertEquals(source, point.sampleTime)
+                    assertEquals(now, point.key.time)
+                    parent = point.key
+                    true
+                }
+            }
+            main {
+                model.twoPane(true)
+                model.selectPoint(parent.id)
+            }
+            await { !model.state.value.loading && model.state.value.page.any { it.key == parent && it.componentCount == 2 } }
+            main { model.selectPoint(null) }
+            await { !model.state.value.loading && model.state.value.page.none { it.key == parent } }
+
+            lateinit var fullscreen: FullscreenChartViewModel
+            main {
+                fullscreen = FullscreenChartViewModel(app)
+                store.put("fullscreen", fullscreen)
+                fullscreen.initialize(series, range, "custom", null)
+            }
+            await { fullscreen.state.value?.charts?.get(series)?.points?.singleOrNull()?.key == parent }
+            main { fullscreen.comparison(HistoryMetric.LEVEL) }
+            await { fullscreen.state.value?.charts?.keys == setOf(series, HistoryMetric.LEVEL) }
+            main {
+                val restored = HistoryViewModel(app)
+                store.put("restored", restored)
+                restored.restore(model.save())
+                assertEquals(series, restored.state.value.metric)
+            }
+            main { model.range(HistoryRangeState(now - 20_000, now - 3_000), "custom") }
+            await {
+                !model.state.value.loading && model.state.value.metric == HistoryMetric.LEVEL && model.state.value.componentChannels.isEmpty()
+            }
+            assertFalse(textVisible(components))
+        } finally {
+            scenario.close()
+            main { store.clear() }
+            directory.deleteRecursively()
+        }
+    }
+
     @Test
     fun filters_cancel_and_back_leave_preferences_unchanged_and_ok_applies_once() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()

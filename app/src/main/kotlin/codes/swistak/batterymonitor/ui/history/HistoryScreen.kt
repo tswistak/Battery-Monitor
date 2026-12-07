@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -104,14 +105,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.common.DisplayStrings
 import codes.swistak.batterymonitor.devicebackup.LogImportMode
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryEvent
 import codes.swistak.batterymonitor.logs.HistoryExportRequest
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistoryPowerMonitorChannel
+import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.LogDatabase
 import codes.swistak.batterymonitor.logs.LogExport
 import codes.swistak.batterymonitor.logs.LogExportFormat
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.logs.historyFilterKeys
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.ui.components.MeasurementChart
@@ -206,7 +211,7 @@ internal fun HistoryRoute(
     viewModel: HistoryViewModel,
     requestedAction: String?,
     onActionHandled: () -> Unit,
-    onOpenFullscreen: (HistoryMetric, codes.swistak.batterymonitor.logs.HistoryRangeState, String) -> Unit,
+    onOpenFullscreen: (HistorySelection, codes.swistak.batterymonitor.logs.HistoryRangeState, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -392,6 +397,22 @@ internal fun HistoryRoute(
                             ),
                             label = { Text(metricLabel(metric)) })
                     }
+                    if (state.componentChannels.isNotEmpty()) {
+                        FilterChip(
+                            selected = state.metric is HistoryComponentSeries,
+                            onClick = { dialog = "components" },
+                            shape = RoundedCornerShape(11.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            label = { Text(stringResource(R.string.history_components)) },
+                            trailingIcon = {
+                                Icon(
+                                    painterResource(R.drawable.ui_down), null, Modifier.size(18.dp)
+                                )
+                            })
+                    }
                 }
             }
             item {
@@ -410,7 +431,7 @@ internal fun HistoryRoute(
                         ) {
                             Text(
                                 if (state.metric == HistoryMetric.LEVEL) stringResource(R.string.history_battery_level)
-                                else metricLabel(state.metric),
+                                else metricLabel(state.metric, state.componentChannels),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f)
                             )
@@ -431,7 +452,7 @@ internal fun HistoryRoute(
                                 )
                             }
                         }
-                        if (chart != null && chart.count > 0) {
+                        if (chart != null && (chart.count > 0 || state.metric is HistoryComponentSeries) && state.metric in chart.series) {
                             MeasurementChart(
                                 chart,
                                 state.metric,
@@ -457,11 +478,13 @@ internal fun HistoryRoute(
                     }
                 }
             }
-            state.chart?.takeIf { it.count > 0 }?.let { chart ->
+            state.chart?.takeIf {
+                (it.count > 0 || state.metric is HistoryComponentSeries) && state.metric in it.series
+            }?.let { chart ->
                 item {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val cardWidth =
-                            if (state.metric == HistoryMetric.CURRENT || state.metric == HistoryMetric.POWER || state.metric == HistoryMetric.REMAINING_CHARGE || LocalDensity.current.fontScale >= 1.3f) maxWidth
+                            if (state.metric is HistoryComponentSeries || state.metric == HistoryMetric.CURRENT || state.metric == HistoryMetric.POWER || state.metric == HistoryMetric.REMAINING_CHARGE || LocalDensity.current.fontScale >= 1.3f) maxWidth
                             else with(LocalDensity.current) {
                                 ((constraints.maxWidth - 12.dp.roundToPx()) / 2).toDp()
                             }
@@ -723,6 +746,17 @@ internal fun HistoryRoute(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                if (entry.componentCount > 0) {
+                                    Text(
+                                        pluralStringResource(
+                                            R.plurals.history_component_readings,
+                                            entry.componentCount,
+                                            entry.componentCount
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = secondary
+                                    )
+                                }
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
@@ -1119,6 +1153,16 @@ internal fun HistoryRoute(
                 dialog = null
             }) { Text(stringResource(R.string.cancel)) }
         })
+    if (dialog == "components" && dialogsAllowed && state.componentChannels.isNotEmpty()) {
+        HistoryComponentPicker(
+            state.componentChannels,
+            state.metric as? HistoryComponentSeries,
+            onDismiss = { dialog = null },
+            onApply = {
+                viewModel.metric(it)
+                dialog = null
+            })
+    }
     val detail = state.page.firstOrNull { it.id == detailsId && it.record.time == detailsTime }
     if (detail != null) {
         val duration by produceState<Long?>(null, detail, state.revision) {
@@ -1128,6 +1172,18 @@ internal fun HistoryRoute(
                 throw exception
             } catch (_: Exception) {
                 null
+            }
+        }
+        val components by produceState<List<PowerMonitorObservation>>(
+            emptyList(), detail, state.revision
+        ) {
+            value = emptyList()
+            value = try {
+                viewModel.componentDetails(detail)
+            } catch (exception: kotlinx.coroutines.CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                emptyList()
             }
         }
         if (dialogsAllowed) AlertDialog(
@@ -1169,6 +1225,10 @@ internal fun HistoryRoute(
                             )
                         )
                     }
+                    if (components.isNotEmpty()) {
+                        HorizontalDivider()
+                        for (component in components) HistoryComponentDetail(component, locale)
+                    }
                 }
             },
             confirmButton = {
@@ -1180,16 +1240,21 @@ internal fun HistoryRoute(
 }
 
 @Composable
-internal fun metricLabel(metric: HistoryMetric): String = stringResource(
-    when (metric) {
-        HistoryMetric.LEVEL -> R.string.history_level
-        HistoryMetric.TEMPERATURE -> R.string.current_temperature
-        HistoryMetric.VOLTAGE -> R.string.current_voltage
-        HistoryMetric.CURRENT -> R.string.pref_cat_battery_current_main
-        HistoryMetric.POWER -> R.string.battery_power
-        HistoryMetric.REMAINING_CHARGE -> R.string.remaining_charge
-    }
-)
+internal fun metricLabel(
+    metric: HistorySelection, channels: List<HistoryPowerMonitorChannel> = emptyList()
+): String = when (metric) {
+    HistoryMetric.LEVEL -> stringResource(R.string.history_level)
+    HistoryMetric.TEMPERATURE -> stringResource(R.string.current_temperature)
+    HistoryMetric.VOLTAGE -> stringResource(R.string.current_voltage)
+    HistoryMetric.CURRENT -> stringResource(R.string.pref_cat_battery_current_main)
+    HistoryMetric.POWER -> stringResource(R.string.battery_power)
+    HistoryMetric.REMAINING_CHARGE -> stringResource(R.string.remaining_charge)
+    is HistoryComponentSeries -> stringResource(
+        R.string.history_component_title,
+        componentName(metric.channel, channels),
+        componentQuantityLabel(metric.quantity)
+    )
+}
 
 private data class DialogChoice(
     val label: Int, val action: () -> Unit, val description: Int? = null

@@ -62,6 +62,7 @@ import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.logs.LogDatabase
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.logs.historyObservationValue
+import codes.swistak.batterymonitor.logs.savedName
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.addLogs
@@ -1419,8 +1420,7 @@ class FullscreenChartStateInstrumentedTest {
     }
 
     private fun withFullscreenChart(
-        model: FullscreenChartViewModel,
-        check: (ComposeTestActivity) -> Unit
+        model: FullscreenChartViewModel, check: (ComposeTestActivity) -> Unit
     ) {
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
             lateinit var activity: ComposeTestActivity
@@ -1521,7 +1521,10 @@ class FullscreenChartStateInstrumentedTest {
                             if (visible == HistoryMetric.LEVEL) R.string.history_level else R.string.current_voltage
                         )
                         val value = historyValue(
-                            historyObservationValue(visible, sample), visible, false, locale
+                            historyObservationValue(visible as HistoryMetric, sample),
+                            visible,
+                            false,
+                            locale
                         )
                         assertTrue(
                             "Missing selected reading: $label: $value", "$label: $value" in readouts
@@ -2068,7 +2071,7 @@ class FullscreenChartStateInstrumentedTest {
         val data = chart.data ?: return "Native chart data is unavailable"
         val sets = data.dataSets.filterIsInstance<LineDataSet<*>>()
         if (sets.size != data.dataSets.size) return "Native chart has unsupported dataset types"
-        val expectedMetrics = state.metrics.map { it.name }.toSet()
+        val expectedMetrics = state.metrics.map { it.savedName() }.toSet()
         val actualMetrics = sets.map { it.label }.toSet()
         if (expectedMetrics != actualMetrics) {
             return "Metric labels expected=$expectedMetrics actual=$actualMetrics"
@@ -2085,7 +2088,7 @@ class FullscreenChartStateInstrumentedTest {
             val model = state.charts[metric] ?: return "$metric model is unavailable"
             val segments =
                 model.points.filter { it.value != null }.groupBy { it.segment }.entries.toList()
-            val metricSets = sets.filter { it.label == metric.name }
+            val metricSets = sets.filter { it.label == metric.savedName() }
             if (segments.size != metricSets.size) {
                 val expectedKeys = segments.flatMap { it.value }.map { it.key }
                 val actualKeys = metricSets.flatMap { it.entries }.map { it.data }

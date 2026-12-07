@@ -61,7 +61,9 @@ class ProfileHistoryReceiver : BroadcastReceiver() {
                 val schema =
                     SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
                         .use { it.version }
-                check(schema == 7) { "Expected already-migrated schema 7, got $schema" }
+                check(schema == LogDatabase.DATABASE_VERSION) {
+                    "Expected already-migrated schema ${LogDatabase.DATABASE_VERSION}, got $schema"
+                }
                 val times = checkNotNull(intent.getLongArrayExtra("times"))
                 require(times.size in 1..8 && times.distinct().size == times.size)
                 val now = System.currentTimeMillis()

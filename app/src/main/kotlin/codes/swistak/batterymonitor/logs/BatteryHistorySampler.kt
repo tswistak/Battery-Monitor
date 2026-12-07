@@ -12,6 +12,11 @@
 */
 package codes.swistak.batterymonitor.logs
 
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBaseline
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
+
 internal const val HISTORY_SAMPLE_INTERVAL_MS = 120_000L
 internal const val HISTORY_MAINTENANCE_INTERVAL_MS = 3_600_000L
 
@@ -35,6 +40,16 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
 
     fun inserted(elapsed: Long) {
         lastRecordedElapsed = elapsed
+    }
+
+    fun powerMonitorReadings(
+        batch: PowerMonitorBatch,
+        segmentPrefix: String,
+        preceding: (String, Collection<PowerMonitorChannel>) -> List<PowerMonitorObservation>
+    ): List<PowerMonitorObservation> {
+        if (batch.samples.isEmpty()) return emptyList()
+        val previous = preceding(segmentPrefix, batch.samples.map { it.channel })
+        return PowerMonitorBaseline(previous, segmentPrefix).preview(batch)
     }
 
     fun nextUpdateDelay(elapsed: Long, observedElapsed: Long = elapsed): Long {

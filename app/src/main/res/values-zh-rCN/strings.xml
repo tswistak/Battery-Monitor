@@ -400,6 +400,9 @@
     <string name="history_status_not_charging" formatted="false">未充电</string>
     <string name="history_status_fully_charged" formatted="false">电池充满</string>
     <string name="history_periodic_measurement">电池测量</string>
+    <plurals name="history_component_readings">
+        <item quantity="other">%d 条组件读数</item>
+    </plurals>
     <string name="history_raw_observations">保存的观测值。详情显示可用读数及其时间。</string>
     <string name="history_export_selected">导出所选范围</string>
     <string name="history_import_json">从 JSON 备份导入记录</string>
@@ -438,6 +441,19 @@
     <string name="history_chart_y_auto">Y: 自动</string>
     <string name="history_chart_y_fixed">Y: 固定</string>
     <string name="history_chart_y_manual">Y: 手动</string>
+
+    <string name="history_components">组件</string>
+    <string name="history_component_average_power">平均功率</string>
+    <string name="history_component_energy">开机以来的能量</string>
+    <string name="history_component_subsystems">子系统</string>
+    <string name="history_component_rails">电源轨</string>
+    <string name="history_component_subsystem">子系统</string>
+    <string name="history_component_rail">电源轨</string>
+    <string name="history_component_filter">按名称筛选</string>
+    <string name="history_component_no_matching">没有匹配的监视器</string>
+    <string name="history_component_apply">应用</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s（%2$s 秒）</string>
 
     <string name="logs_empty" formatted="false">日志记录为空。</string>
     <string name="configure_log_filter" formatted="false">显示哪些日志项？</string>
@@ -601,6 +617,7 @@
     <string name="pref_use_root_help">在已获取 root 权限的设备上打开此开关，然后在 Magisk 或其他 root 管理工具中批准此应用的超级用户权限请求。</string>
     <string name="adb_help_battery_stats">BATTERY_STATS 可让应用读取生产日期和首次使用日期，在部分 Android 版本上还能读取电池健康度。这些数值必须由设备提供。</string>
     <string name="adb_help_dump">DUMP 允许 Battery Monitor 读取 Android 服务报告。根据设备的不同，报告可能显示电池温度、是否因温度过高而限制性能、充电限制、供电来源和低电量状态。</string>
+    <string name="adb_help_fine_power_monitors">在受支持的 Android 版本上，此权限可让 Battery Monitor 更频繁地读取组件的能耗。</string>
     <string name="adb_help_grant">在设备上启用 USB 调试，将其连接到安装了 Android SDK Platform Tools 的电脑，然后在设备上允许连接。针对您想授予的每项权限，执行对应的命令。</string>
     <string name="adb_help_persistence">重启设备或断开与电脑的连接后，权限仍然有效，也无需运行 Shizuku。请在“设置”→“高级”中开启“使用通过 ADB 授予的权限”，并在“监测运行”中查看各项授权状态。</string>
     <string name="adb_help_revoke">关闭 ADB 选项后，设备仍会保留已授予的权限。若要撤销某项权限，请重新连接并执行下方对应的命令。</string>
@@ -613,7 +630,7 @@
     <string name="diag_status_waiting_permission" formatted="false">正在等待 Shizuku 权限…</string>
     <string name="diag_status_no_stats" formatted="false">此设备当前没有可用的高级电池统计。</string>
     <string name="diag_value_not_available" formatted="false">不可用</string>
-    <string name="diag_help_overview" formatted="false">在“应用运行”、“电池”、“充电”与“原始数据”分页中整合监测可靠性、保存的预测数据与电池数据。Android 数据无需 root 即可取得。额外设备数据取决于设备与 Battery Monitor 可用的权限。\n
+    <string name="diag_help_overview" formatted="false">整合监测可靠性、保存的预测数据与电池数据。Android 数据无需 root 即可取得。额外设备数据取决于设备与 Battery Monitor 可用的权限。\n
     打开“诊断”时会自动收集可用的 Android 读数。点击数值可检查并复制其读数、来源与时间。设备原始键与数值可在“原始数据”中查看。通过 ADB 授予的权限、Shizuku 和 root 权限可以提供额外读数。</string>
     <string name="diag_section_counters" formatted="false">计数器</string>
     <string name="diag_help_counters" formatted="false">电池读数会以标签与格式显示：剩余电荷量为 mAh、电流为 mA、能量为 mWh、电压为 V、温度为所菜单位，功率为 W。电流倍率也适用于计算功率。平均电流与循环次数取决于设备支援。</string>
@@ -629,6 +646,7 @@
     <string name="diag_field_state_of_health" formatted="false">健康状态</string>
     <string name="diag_field_full_charge_capacity" formatted="false">满充容量</string>
     <string name="diag_field_design_capacity" formatted="false">设计容量</string>
+    <string name="diag_profile_capacity">标称容量（系统电源配置）</string>
     <string name="diag_field_estimated_health" formatted="false">估计健康度</string>
     <string name="diag_capacity_inconsistent">报告的满充容量超过设计容量。无法根据这些读数计算可靠的健康度估算。</string>
     <string name="diag_field_capacity_level" formatted="false">容量级别</string>
@@ -648,6 +666,28 @@
     <string name="diag_field_charging_state" formatted="false">充电状态</string>
     <string name="diag_charging_too_cold">温度过低，无法充电</string>
     <string name="diag_charging_too_hot">温度过高，无法充电</string>
+
+    <string name="diag_component_energy">组件能量</string>
+    <string name="diag_help_component_energy">每个计数器显示电源轨或子系统自开机以来消耗的能量。Android 直接测量电源轨的能量，并可能估算子系统的能量。平均功率根据两次采样之间的能量变化和经过的时间计算。Android 可能返回缓存中的样本。\n
+    整个设备的计数器涵盖使用电池和连接充电器时的运行。电源轨和子系统的测量范围可能重叠。</string>
+    <string name="diag_component_unavailable">暂时无法获取组件能量读数。</string>
+    <string name="diag_component_interval">测量间隔：%1$s</string>
+    <string name="diag_profile_title">系统电源配置</string>
+    <string name="diag_help_power_profile">设备制造商提供用于建立能耗模型的固定参数，以及电池标称容量等特性。</string>
+    <string name="diag_profile_cpu">处理器</string>
+    <string name="diag_profile_display">显示屏</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">蓝牙</string>
+    <string name="diag_profile_modem">调制解调器</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">音频</string>
+    <string name="diag_profile_video">视频</string>
+    <string name="diag_profile_camera">相机</string>
+    <string name="diag_profile_memory">内存</string>
+    <string name="diag_profile_other">其他组件</string>
+    <string name="diag_components_oem">制造商提供的组件读数</string>
+    <string name="diag_help_oem_components">部分设备会通过制造商专用接口提供额外的能量或功率读数。读数详情会注明来源、通道和该值是否已过时。</string>
+
     <string name="diag_section_service" formatted="false">Android 电池服务</string>
     <string name="diag_help_service" formatted="false">显示 Android 电池广播与可访问时的 dumpsys battery 原始名称及数值。内容可能包含充电来源、电池状态、温度、电压与其他电池服务状态。</string>
     <string name="diag_section_oem_battery">设备电池读数</string>
@@ -856,6 +896,9 @@
     <string name="diag_search_key">搜寻键</string>
     <string name="diag_no_keys">可用数据中没有相符的键</string>
     <string name="diag_raw_values">原始数值</string>
+    <string name="diag_profile_raw_resource">电源配置 — 系统框架资源</string>
+    <string name="diag_profile_raw_effective">电源配置 — 系统框架数值</string>
+    <string name="diag_profile_unconfirmed">系统框架返回了此数值，但未确认键是否存在。</string>
     <string name="diag_last_checked">上次检查：%1$s</string>
     <string name="diag_privileged_stale">当前显示先前通过特殊权限取得的读数。请刷新以再试一次。</string>
     <string name="diag_help_troubleshooting" formatted="false">“诊断”会自动收集 Android 数据。如需额外读数，请在“设置”→“高级”中开启所需的访问方式。root 或 Shizuku 可以读取仅凭 ADB 授权无法访问的字段。Shizuku 必须正在运行且已获得授权。缺少的字段会显示为无法获取。如果刷新失败，上一次的快照会标记为过期。</string>

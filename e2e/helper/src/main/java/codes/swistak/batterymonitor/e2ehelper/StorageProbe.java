@@ -75,7 +75,18 @@ public final class StorageProbe extends Probe {
                 break;
             case "seedBackupData":
                 seedBackupData(context);
+                if (arguments.containsKey("componentHistoryTime")) seedComponentHistory(context);
                 break;
+            case "seedComponentHistory":
+            case "appendComponentHistory":
+                seedComponentHistory(context);
+                break;
+            case "readComponentHistory":
+                result.putString("componentHistoryJson", componentHistorySnapshot(context).toString());
+                return;
+            case "runAutomaticAppend":
+                invoke(singleton(context, "logs.AutoLogExporter"), "export", new Class<?>[]{Context.class, boolean.class}, context, false);
+                return;
             case "settingsDefaults":
                 result.putString("defaultsJson", settingsDefaults(context).toString());
                 return;
@@ -255,8 +266,7 @@ public final class StorageProbe extends Probe {
     private JSONObject settingsDefaults(Context context) throws Exception {
         // The inventory comes from the app's settings definitions, independent of its backup schema.
         Class<?> function = context.getClassLoader().loadClass("kotlin.jvm.functions.Function1");
-        Object strings = Proxy.newProxyInstance(context.getClassLoader(), new Class<?>[]{function},
-                (proxy, method, args) -> context.getString((Integer) args[0]));
+        Object strings = Proxy.newProxyInstance(context.getClassLoader(), new Class<?>[]{function}, (proxy, method, args) -> context.getString((Integer) args[0]));
         Object definitions = singleton(context, "settings.SettingsDefinitions");
         JSONObject defaults = new JSONObject((java.util.Map<?, ?>) invoke(definitions, "defaultValues", function, strings));
 
@@ -278,11 +288,9 @@ public final class StorageProbe extends Probe {
     }
 
     private void seedPortableSettings(Context context) throws Exception {
-        JSONObject fixture = new JSONObject(new String(
-                Base64.decode(arguments.getString("fixture"), Base64.URL_SAFE), StandardCharsets.UTF_8));
+        JSONObject fixture = new JSONObject(new String(Base64.decode(arguments.getString("fixture"), Base64.URL_SAFE), StandardCharsets.UTF_8));
         stopCurrentMonitoring(context);
-        SharedPreferences.Editor editor = context.getSharedPreferences(SETTINGS, 0).edit()
-                .remove("battery_current_multiplier_detection_pending");
+        SharedPreferences.Editor editor = context.getSharedPreferences(SETTINGS, 0).edit().remove("battery_current_multiplier_detection_pending");
         for (Iterator<String> keys = fixture.keys(); keys.hasNext(); ) {
             String key = keys.next();
             Object value = fixture.get(key);
@@ -335,6 +343,51 @@ public final class StorageProbe extends Probe {
         } finally {
             invoke(database, "close");
         }
+    }
+
+    private void seedComponentHistory(Context context) throws Exception {
+        long time = Long.parseLong(arguments.getString("componentHistoryTime"));
+        Class<?> channelType = type(context, "monitoring.power.PowerMonitorChannel");
+        java.lang.reflect.Constructor<?> channel = channelType.getConstructor(int.class, String.class, String.class);
+        Object rail = channel.newInstance(1, "Fixture rail, \"GPU\"", null);
+        Object subsystem = channel.newInstance(0, "Fixture radio", null);
+        java.lang.reflect.Constructor<?> observation = type(context, "monitoring.power.PowerMonitorObservation").getConstructor(channelType, String.class, long.class, long.class, long.class, Long.class, Long.class);
+        long energy = 9_007_199_254_740_993L;
+        Object firstRail = observation.newInstance(rail, "fixture-rail", energy, 10_000L, time - 3_000, null, null);
+        Object firstSubsystem = observation.newInstance(subsystem, "fixture-radio", 0L, 10_000L, time - 3_000, null, null);
+        Object laterRail = observation.newInstance(rail, "fixture-rail", energy + 240_000L, 12_000L, time - 1_000, 2_000L, 240_000L);
+        java.lang.reflect.Constructor<?> record = type(context, "logs.LogRecord").getConstructor(int.class, Integer.class, long.class, Integer.class, Integer.class, Long.class, Long.class, List.class);
+        Object first = record.newInstance(3, 72, time, 287, 4011, -120000L, 2100000L, Arrays.asList(firstSubsystem, firstRail));
+        Object second = record.newInstance(3, 71, time, 291, 4007, -140000L, 2070000L, Collections.singletonList(laterRail));
+        Object database = construct(context, "logs.LogDatabase");
+        try {
+            if ("appendComponentHistory".equals(arguments.getString("phase"))) {
+                Class<?> sequence = context.getClassLoader().loadClass("kotlin.sequences.Sequence");
+                Object newRecord = Proxy.newProxyInstance(context.getClassLoader(), new Class<?>[]{sequence}, (proxy, method, args) -> Collections.singletonList(second).iterator());
+                invoke(database, "addLogs", sequence, newRecord);
+            } else {
+                List<?> records = arguments.containsKey("firstComponentRecordOnly") ? Collections.singletonList(first) : Arrays.asList(first, second);
+                invoke(database, "replaceAllLogs", List.class, records);
+            }
+        } finally {
+            invoke(database, "close");
+        }
+    }
+
+    private JSONArray componentHistorySnapshot(Context context) throws Exception {
+        JSONArray samples = new JSONArray();
+        File path = context.getDatabasePath("logs.db");
+        if (!path.isFile()) return samples;
+        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(path.getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = database.rawQuery("SELECT l.charge,p.monitor_type,p.monitor_name,p.discriminator,p.segment,p.energy_uj," + "p.source_elapsed_ms,p.source_time_ms,p.interval_ms,p.interval_uj " + "FROM power_monitor_observations p JOIN logs l ON p.log_id=l._id " + "ORDER BY l.time,l._id,p.monitor_type,p.monitor_name", null)) {
+            while (rows.moveToNext()) {
+                JSONObject sample = new JSONObject().put("logCharge", rows.getInt(0)).put("type", rows.getInt(1)).put("name", rows.getString(2)).put("segment", rows.getString(4)).put("energyMicroJoules", rows.getLong(5)).put("sourceElapsedMillis", rows.getLong(6)).put("sourceTimeMillis", rows.getLong(7));
+                if (!rows.isNull(3)) sample.put("discriminator", rows.getString(3));
+                if (!rows.isNull(8)) sample.put("intervalMillis", rows.getLong(8));
+                if (!rows.isNull(9)) sample.put("intervalMicroJoules", rows.getLong(9));
+                samples.put(sample);
+            }
+        }
+        return samples;
     }
 
     private void stopCurrentMonitoring(Context context) throws Exception {

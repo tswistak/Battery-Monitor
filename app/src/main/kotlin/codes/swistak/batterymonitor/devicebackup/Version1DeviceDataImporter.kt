@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.devicebackup
 
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.Predictor
+import java.math.BigDecimal
 
 internal object Version1DeviceDataImporter {
     const val VERSION = 1
@@ -71,22 +72,22 @@ internal object Version1DeviceDataImporter {
     private fun Map<String, Any?>.requiredTime(): Long {
         val key = KEY_LOG_TIME
         require(containsKey(key)) { "Missing log value '$key'" }
-        val value = get(key)
-        require(value is Number) { "Invalid log value for '$key'" }
-        val longValue = value.toLong()
-        require(value.toDouble().isFinite() && value.toDouble() == longValue.toDouble()) {
-            "Invalid log value for '$key'"
-        }
-        return longValue
+        return requireNotNull(get(key).backupTimestamp()) { "Invalid log value for '$key'" }
     }
 
     private fun integerValue(key: String, value: Any?): Int {
-        require(value is Number) { "Invalid log value for '$key'" }
-        val longValue = value.toLong()
-        require(
-            value.toDouble()
-                .isFinite() && value.toDouble() == longValue.toDouble() && longValue in Int.MIN_VALUE..Int.MAX_VALUE
-        ) { "Invalid log value for '$key'" }
+        val longValue = requireNotNull(value.backupTimestamp()) { "Invalid log value for '$key'" }
+        require(longValue in Int.MIN_VALUE..Int.MAX_VALUE) { "Invalid log value for '$key'" }
         return longValue.toInt()
     }
+}
+
+internal fun Any?.backupTimestamp(): Long? {
+    if (this is Long) return this
+    if (this is Int) return toLong()
+    if (this !is Number) return null
+    val value = toString().toBigDecimalOrNull() ?: return null
+    return if (value >= BigDecimal.valueOf(Long.MIN_VALUE) && value <= BigDecimal.valueOf(Long.MAX_VALUE) && value.stripTrailingZeros()
+            .scale() <= 0
+    ) value.toLong() else null
 }

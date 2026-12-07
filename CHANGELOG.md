@@ -5,6 +5,7 @@
 ### New
 
 - Privileged access using user-granted ADB permissions (#157).
+- Components power monitor and profile readings (#192, #217).
 
 ### Improved
 

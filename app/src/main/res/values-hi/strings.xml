@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">चार्ज नही हो रहा हैं</string>
     <string name="history_status_fully_charged" formatted="false">पूर्णतःउर्जित</string>
     <string name="history_periodic_measurement">बैटरी माप</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d घटक रीडिंग</item>
+        <item quantity="other">%d घटक रीडिंग</item>
+    </plurals>
     <string name="history_raw_observations">सहेजे गए अवलोकन। विवरण में उपलब्ध रीडिंग और उनका समय दिखता है।</string>
     <string name="history_export_selected">चुनी हुई अवधि निर्यात करें</string>
     <string name="history_import_json">JSON बैकअप से लॉग आयात करें</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: स्वचालित</string>
     <string name="history_chart_y_fixed">Y: निश्चित</string>
     <string name="history_chart_y_manual">Y: मैन्युअल</string>
+
+    <string name="history_components">घटक</string>
+    <string name="history_component_average_power">औसत शक्ति</string>
+    <string name="history_component_energy">बूट से अब तक की ऊर्जा</string>
+    <string name="history_component_subsystems">उपप्रणालियाँ</string>
+    <string name="history_component_rails">पावर रेल</string>
+    <string name="history_component_subsystem">उपप्रणाली</string>
+    <string name="history_component_rail">पावर रेल</string>
+    <string name="history_component_filter">नाम से फ़िल्टर करें</string>
+    <string name="history_component_no_matching">कोई मेल खाता मॉनिटर नहीं</string>
+    <string name="history_component_apply">लागू करें</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%2$s सेकंड में %1$s</string>
 
     <string name="logs_empty" formatted="false">लॉग खाली हैं।</string>
     <string name="configure_log_filter" formatted="false">कौन से लॉग आइटम दिखाएँ?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">रूट किए गए डिवाइस पर यह स्विच चालू करें और Magisk या अपने रूट मैनेजर में इस ऐप के सुपरयूज़र अनुरोध को मंज़ूरी दें।</string>
     <string name="adb_help_battery_stats">BATTERY_STATS से बैटरी के निर्माण और पहली बार इस्तेमाल की तारीख मिल सकती है। Android के कुछ वर्शन में इससे बैटरी का स्वास्थ्य भी पता चल सकता है। ये जानकारियाँ तभी मिलती हैं जब डिवाइस इन्हें उपलब्ध कराता है।</string>
     <string name="adb_help_dump">DUMP की मदद से Battery Monitor, Android की सेवाओं की रिपोर्ट पढ़ सकता है। डिवाइस के अनुसार, इन रिपोर्ट में बैटरी का तापमान, गर्मी के कारण प्रदर्शन पर लगी पाबंदी की स्थिति, चार्जिंग की सीमाएँ, बिजली का स्रोत और बैटरी कम होने की जानकारी मिल सकती है।</string>
+    <string name="adb_help_fine_power_monitors">Android के उन बिल्ड पर जो इसकी सुविधा देते हैं, इस अनुमति से Battery Monitor डिवाइस के घटकों की ऊर्जा खपत ज़्यादा बार पढ़ सकता है।</string>
     <string name="adb_help_grant">डिवाइस पर USB डीबगिंग चालू करें, उसे Android SDK Platform Tools वाले कंप्यूटर से कनेक्ट करें और कनेक्शन की मंज़ूरी दें। हर उस अनुमति के लिए संबंधित कमांड चलाएँ जिसे आप देना चाहते हैं।</string>
     <string name="adb_help_persistence">डिवाइस रीस्टार्ट करने और कंप्यूटर से डिस्कनेक्ट करने के बाद भी अनुमतियाँ बनी रहती हैं और Shizuku के बिना भी काम करती हैं। “सेटिंग” → “उन्नत” में “ADB से दी गई अनुमतियों का उपयोग करें” चालू करें। हर अनुमति की स्थिति “निगरानी संचालन” में देखें।</string>
     <string name="adb_help_revoke">ADB का स्विच बंद करने पर डिवाइस पर दी गई अनुमतियाँ बनी रहती हैं। किसी अनुमति को वापस लेने के लिए डिवाइस फिर से कनेक्ट करें और नीचे दिया गया उसका कमांड चलाएँ।</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Shizuku अनुमति की प्रतीक्षा हो रही है…</string>
     <string name="diag_status_no_stats" formatted="false">इस डिवाइस पर अभी कोई उन्नत बैटरी आँकड़े उपलब्ध नहीं हैं।</string>
     <string name="diag_value_not_available" formatted="false">उपलब्ध नहीं</string>
-    <string name="diag_help_overview" formatted="false">“ऐप संचालन”, “बैटरी”, “चार्जिंग” और “मूल डेटा” टैब पर निगरानी की विश्वसनीयता, सहेजा हुआ अनुमानक डेटा और बैटरी डेटा मिलता है। Android डेटा root के बिना उपलब्ध है। अतिरिक्त डिवाइस डेटा, डिवाइस और Battery Monitor को उपलब्ध अनुमतियों पर निर्भर है।\n
+    <string name="diag_help_overview" formatted="false">निगरानी की विश्वसनीयता, सहेजा हुआ अनुमानक डेटा और बैटरी डेटा मिलते हैं। Android डेटा root के बिना उपलब्ध है। अतिरिक्त डिवाइस डेटा, डिवाइस और Battery Monitor को उपलब्ध अनुमतियों पर निर्भर है।\n
     “निदान” खुला होने पर उपलब्ध Android रीडिंग अपने आप एकत्र होती हैं। रीडिंग, स्रोत और समय देखने और कॉपी करने के लिए किसी मान पर टैप करें। डिवाइस की मूल कुंजियाँ और मान “मूल डेटा” में उपलब्ध हैं। ADB से दी गई अनुमतियों, Shizuku और रूट ऐक्सेस की मदद से अतिरिक्त रीडिंग मिल सकती हैं।</string>
     <string name="diag_section_counters" formatted="false">काउंटर</string>
     <string name="diag_help_counters" formatted="false">बैटरी रीडिंग लेबल और फ़ॉर्मेट के साथ दिखाई जाती हैं: शेष चार्ज mAh में, करंट mA में, ऊर्जा mWh में, वोल्टेज V में, तापमान चुनी हुई इकाई में और पावर W में। करंट गुणक गणना की गई पावर पर भी लागू होता है। औसत करंट और साइकिल गिनती डिवाइस समर्थन पर निर्भर हैं।</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">स्वास्थ्य स्थिति</string>
     <string name="diag_field_full_charge_capacity" formatted="false">पूर्ण चार्ज क्षमता</string>
     <string name="diag_field_design_capacity" formatted="false">डिज़ाइन क्षमता</string>
+    <string name="diag_profile_capacity">नाममात्र क्षमता (सिस्टम पावर प्रोफ़ाइल)</string>
     <string name="diag_field_estimated_health" formatted="false">अनुमानित स्वास्थ्य</string>
     <string name="diag_capacity_inconsistent">बताई गई पूर्ण क्षमता डिज़ाइन क्षमता से अधिक है। इन रीडिंग से स्वास्थ्य का विश्वसनीय अनुमान नहीं निकाला जा सकता।</string>
     <string name="diag_field_capacity_level" formatted="false">क्षमता स्तर</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">चार्जिंग स्थिति</string>
     <string name="diag_charging_too_cold">चार्जिंग के लिए बहुत ठंडा</string>
     <string name="diag_charging_too_hot">चार्जिंग के लिए बहुत गर्म</string>
+
+    <string name="diag_component_energy">घटकों की ऊर्जा</string>
+    <string name="diag_help_component_energy">हर काउंटर दिखाता है कि किसी पावर रेल या सबसिस्टम ने डिवाइस चालू होने से अब तक कितनी ऊर्जा इस्तेमाल की है। Android पावर रेल की ऊर्जा सीधे मापता है और सबसिस्टम की ऊर्जा का अनुमान लगा सकता है। औसत पावर दो सैंपल के बीच ऊर्जा में हुए बदलाव और बीते समय से निकाली जाती है। Android कैश से सैंपल दे सकता है।\n
+    पूरे डिवाइस के काउंटर में बैटरी पर और चार्जर से जुड़े रहने के दौरान का इस्तेमाल शामिल है। पावर रेल और सबसिस्टम की रीडिंग में कुछ ऊर्जा साझा हो सकती है।</string>
+    <string name="diag_component_unavailable">घटकों की ऊर्जा की रीडिंग अभी उपलब्ध नहीं हैं।</string>
+    <string name="diag_component_interval">माप का अंतराल: %1$s</string>
+    <string name="diag_profile_title">सिस्टम पावर प्रोफ़ाइल</string>
+    <string name="diag_help_power_profile">डिवाइस निर्माता खपत का मॉडल बनाने के लिए तय पैरामीटर और बैटरी की नाममात्र क्षमता जैसी जानकारी देता है।</string>
+    <string name="diag_profile_cpu">सीपीयू</string>
+    <string name="diag_profile_display">डिसप्ले</string>
+    <string name="diag_profile_wifi">वाई-फ़ाई</string>
+    <string name="diag_profile_bluetooth">ब्लूटूथ</string>
+    <string name="diag_profile_modem">मॉडेम</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">ऑडियो</string>
+    <string name="diag_profile_video">वीडियो</string>
+    <string name="diag_profile_camera">कैमरा</string>
+    <string name="diag_profile_memory">मेमोरी</string>
+    <string name="diag_profile_other">अन्य घटक</string>
+    <string name="diag_components_oem">निर्माता से मिली घटकों की रीडिंग</string>
+    <string name="diag_help_oem_components">कुछ डिवाइस निर्माता के अपने इंटरफ़ेस से ऊर्जा या पावर की अतिरिक्त रीडिंग देते हैं। रीडिंग के विवरण में स्रोत, चैनल और रीडिंग पुरानी है या नहीं, इसकी जानकारी होती है।</string>
+
     <string name="diag_section_service" formatted="false">Android बैटरी सेवा</string>
     <string name="diag_help_service" formatted="false">Android बैटरी ब्रॉडकास्ट और उपलब्ध होने पर dumpsys battery के मूल नाम व मान होते हैं। इनमें चार्जिंग स्रोत, बैटरी स्थिति, तापमान, वोल्टेज और बैटरी सेवा की अन्य स्थितियाँ हो सकती हैं।</string>
     <string name="diag_section_oem_battery">डिवाइस की बैटरी की रीडिंग</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">कुंजियाँ खोजें</string>
     <string name="diag_no_keys">उपलब्ध डेटा में कोई मेल खाती कुंजी नहीं है</string>
     <string name="diag_raw_values">मूल मान</string>
+    <string name="diag_profile_raw_resource">पावर प्रोफ़ाइल — फ़्रेमवर्क संसाधन</string>
+    <string name="diag_profile_raw_effective">पावर प्रोफ़ाइल — फ़्रेमवर्क के मान</string>
+    <string name="diag_profile_unconfirmed">फ़्रेमवर्क ने इस कुंजी के मौजूद होने की पुष्टि किए बिना यह मान लौटाया।</string>
     <string name="diag_last_checked">पिछली जाँच: %1$s</string>
     <string name="diag_privileged_stale">पिछली विशेषाधिकार प्राप्त रीडिंग दिखाई जा रही हैं। फिर कोशिश करने के लिए रीफ़्रेश करें।</string>
     <string name="diag_help_troubleshooting" formatted="false">“निदान” में Android का डेटा अपने आप एकत्र होता है। अतिरिक्त रीडिंग के लिए “सेटिंग” → “उन्नत” में अपनी पसंद के ऐक्सेस के तरीके चालू करें। रूट या Shizuku से ऐसे फ़ील्ड भी पढ़े जा सकते हैं जिनके लिए अकेले ADB की अनुमतियाँ काफ़ी नहीं हैं। Shizuku चालू होना चाहिए और उसे अनुमति मिली होनी चाहिए। गायब फ़ील्ड उपलब्ध नहीं होते। रीफ़्रेश विफल होने पर पिछले स्नैपशॉट को पुराना दिखाया जाता है।</string>

@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Nincs töltés</string>
     <string name="history_status_fully_charged" formatted="false">Teljesen feltöltve</string>
     <string name="history_periodic_measurement">Akkumulátormérés</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d komponensmérés</item>
+        <item quantity="other">%d komponensmérés</item>
+    </plurals>
     <string name="history_raw_observations">Tárolt megfigyelések. A részletekben az elérhető mérések és időpontjuk látható.</string>
     <string name="history_export_selected">Kiválasztott tartomány exportálása</string>
     <string name="history_import_json">Naplók importálása JSON biztonsági mentésből</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Automatikus</string>
     <string name="history_chart_y_fixed">Y: Rögzített</string>
     <string name="history_chart_y_manual">Y: Kézi</string>
+
+    <string name="history_components">Komponensek</string>
+    <string name="history_component_average_power">Átlagteljesítmény</string>
+    <string name="history_component_energy">Energia a rendszerindítás óta</string>
+    <string name="history_component_subsystems">Alrendszerek</string>
+    <string name="history_component_rails">Tápvonalak</string>
+    <string name="history_component_subsystem">Alrendszer</string>
+    <string name="history_component_rail">Tápvonal</string>
+    <string name="history_component_filter">Szűrés név szerint</string>
+    <string name="history_component_no_matching">Nincs egyező mérő</string>
+    <string name="history_component_apply">Alkalmaz</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s (%2$s mp alatt)</string>
 
     <string name="logs_empty" formatted="false">A naplók üresek.</string>
     <string name="configure_log_filter" formatted="false">Milyen események legyenek naplózva?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">Rootolt készüléken kapcsold be ezt a kapcsolót, majd a Magiskban vagy a saját rootkezelődben hagyd jóvá az alkalmazás rendszergazdai hozzáférési kérelmét.</string>
     <string name="adb_help_battery_stats">A BATTERY_STATS engedély hozzáférést adhat a gyártás és az első használat dátumához, egyes Android-verziókon pedig az akkumulátor állapotához is. Ezek az adatok csak akkor érhetők el, ha az eszköz közli őket.</string>
     <string name="adb_help_dump">A DUMP engedéllyel a Battery Monitor olvashatja az Android szolgáltatásainak jelentéseit. Eszköztől függően ezek jelezhetik az akkumulátor hőmérsékletét, a hőmérséklet miatti teljesítménykorlátozás állapotát, a töltési határértékeket, az áramforrást és az alacsony töltöttségi szintet.</string>
+    <string name="adb_help_fine_power_monitors">A támogatott Android-kiadásokon ezzel az engedéllyel a Battery Monitor gyakrabban olvashatja le az összetevők energiafogyasztását.</string>
     <string name="adb_help_grant">Kapcsolja be az USB-hibakeresést az eszközön, csatlakoztassa egy olyan számítógéphez, amelyre telepítve van az Android SDK Platform Tools, majd hagyja jóvá a kapcsolatot. Futtassa a megfelelő parancsot minden megadni kívánt engedélyhez.</string>
     <string name="adb_help_persistence">Az engedélyek újraindítás és leválasztás után is érvényesek, Shizuku nélkül is. A „Beállítások” → „Speciális” menüben kapcsolja be az „ADB-n keresztül megadott engedélyek használata” lehetőséget. Az egyes engedélyek állapota a „Figyelés működése” alatt ellenőrizhető.</string>
     <string name="adb_help_revoke">Az ADB kapcsoló kikapcsolása után az engedélyek az eszközön maradnak. Egy engedély visszavonásához csatlakoztassa újra az eszközt, és futtassa az alábbi megfelelő parancsot.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Várakozás a Shizuku engedélyére…</string>
     <string name="diag_status_no_stats" formatted="false">Jelenleg nem érhetők el speciális akkumulátor-statisztikák ezen az eszközön.</string>
     <string name="diag_value_not_available" formatted="false">Nem érhető el</string>
-    <string name="diag_help_overview" formatted="false">A figyelés megbízhatóságát, a mentett előrejelzési adatokat és az akkumulátoradatokat az „Alkalmazás működése”, „Akkumulátor”, „Töltés” és „Nyers adatok” füleken egyesíti. Az Android-adatok root nélkül is elérhetők. A további adatok az eszköztől és a Battery Monitor engedélyeitől függnek.\n
+    <string name="diag_help_overview" formatted="false">A figyelés megbízhatóságát, a mentett előrejelzési adatokat és az akkumulátoradatokat egyesíti. Az Android-adatok root nélkül is elérhetők. A további adatok az eszköztől és a Battery Monitor engedélyeitől függnek.\n
     Az elérhető Android-mérések automatikusan gyűlnek, amíg a „Diagnosztika” nyitva van. Koppintson egy értékre a mérés, a forrás és az idő megtekintéséhez és másolásához. Az eredeti eszközkulcsok és értékek a „Nyers adatok” részben érhetők el. Az ADB-n keresztül megadott engedélyekkel, Shizukuval vagy root hozzáféréssel további mérési adatok érhetők el.</string>
     <string name="diag_section_counters" formatted="false">Számlálók</string>
     <string name="diag_help_counters" formatted="false">Az akkumulátormérések feliratozva és formázva jelennek meg: hátralévő töltés mAh-ban, áram mA-ben, energia mWh-ban, feszültség V-ban, hőmérséklet a kiválasztott egységben és teljesítmény W-ban. Az áramszorzó a számított teljesítményre is érvényes. Az átlagos áram és a ciklusszám eszköztámogatástól függ.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">Egészségi állapot</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Teljes töltési kapacitás</string>
     <string name="diag_field_design_capacity" formatted="false">Tervezett kapacitás</string>
+    <string name="diag_profile_capacity">Névleges kapacitás (rendszer-energiaprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Becsült állapot</string>
     <string name="diag_capacity_inconsistent">A jelentett teljes kapacitás meghaladja a tervezettet. Ezekből a mérésekből nem számítható megbízható állapotbecslés.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapacitásszint</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Töltési állapot</string>
     <string name="diag_charging_too_cold">Túl hideg a töltéshez</string>
     <string name="diag_charging_too_hot">Túl meleg a töltéshez</string>
+
+    <string name="diag_component_energy">Összetevők energiája</string>
+    <string name="diag_help_component_energy">Minden számláló az adott tápvonal vagy alrendszer által az indítás óta felhasznált energiát mutatja. Az Android a tápvonalak energiáját közvetlenül méri, az alrendszerekét becsülheti. Az átlagteljesítmény az energiaváltozásból és a két minta között eltelt időből számítható. Az Android gyorsítótárazott mintát is visszaadhat.\n
+    Az eszköz számlálói az akkumulátorról és a töltőre csatlakoztatva töltött üzemidőt is figyelembe veszik. A tápvonalak és az alrendszerek mérései átfedhetik egymást.</string>
+    <string name="diag_component_unavailable">Az összetevők energiaadatai átmenetileg nem érhetők el.</string>
+    <string name="diag_component_interval">Mért időköz: %1$s</string>
+    <string name="diag_profile_title">Rendszer-energiaprofil</string>
+    <string name="diag_help_power_profile">Az eszköz gyártója állandó paramétereket biztosít a fogyasztás modellezéséhez, valamint megad olyan jellemzőket, mint az akkumulátor névleges kapacitása.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Kijelző</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Hang</string>
+    <string name="diag_profile_video">Videó</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Memória</string>
+    <string name="diag_profile_other">Egyéb összetevők</string>
+    <string name="diag_components_oem">A gyártótól származó összetevőadatok</string>
+    <string name="diag_help_oem_components">Egyes eszközök gyártóspecifikus felületeken további energia- vagy teljesítményadatokat is szolgáltatnak. A részletek jelzik a forrást, a csatornát és azt, hogy az érték elavult-e.</string>
+
     <string name="diag_section_service" formatted="false">Android akkumulátorszolgáltatás</string>
     <string name="diag_help_service" formatted="false">Megjeleníti az Android akkumulátorüzeneteinek eredeti neveit és értékeit, valamint elérhetőség esetén a dumpsys battery adatait. Ezek között lehet a töltési forrás, akkumulátorállapot, hőmérséklet, feszültség és az akkumulátorszolgáltatás egyéb állapotadatai.</string>
     <string name="diag_section_oem_battery">Az eszköz akkumulátoradatai</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Kulcsok keresése</string>
     <string name="diag_no_keys">Nincs megfelelő kulcs az elérhető adatokban</string>
     <string name="diag_raw_values">Nyers értékek</string>
+    <string name="diag_profile_raw_resource">Energiaprofil — a keretrendszer erőforrása</string>
+    <string name="diag_profile_raw_effective">Energiaprofil — a keretrendszer értékei</string>
+    <string name="diag_profile_unconfirmed">A keretrendszer úgy adta vissza ezt az értéket, hogy nem erősítette meg a kulcs létezését.</string>
     <string name="diag_last_checked">Utolsó ellenőrzés: %1$s</string>
     <string name="diag_privileged_stale">A korábbi privilegizált hozzáférésű mérések láthatók. Új próbához frissítsen.</string>
     <string name="diag_help_troubleshooting" formatted="false">A „Diagnosztika” automatikusan gyűjti az Android adatait. További mérésekhez engedélyezze a kívánt hozzáférési módokat a „Beállítások” → „Speciális” menüben. A root vagy a Shizuku olyan mezőket is olvashat, amelyekhez az ADB-n megadott engedélyek önmagukban nem elegendők. A Shizukunak futnia kell és engedéllyel kell rendelkeznie. A hiányzó mezők továbbra sem érhetők el. Ha a frissítés sikertelen, az előző pillanatkép elavultként jelenik meg.</string>

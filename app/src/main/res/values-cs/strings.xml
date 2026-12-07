@@ -413,6 +413,12 @@
     <string name="history_status_not_charging" formatted="false">Nenabíjí</string>
     <string name="history_status_fully_charged" formatted="false">Plně nabito</string>
     <string name="history_periodic_measurement">Měření baterie</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d měření součásti</item>
+        <item quantity="few">%d měření součástí</item>
+        <item quantity="many">%d měření součástí</item>
+        <item quantity="other">%d měření součástí</item>
+    </plurals>
     <string name="history_raw_observations">Uložená pozorování. Podrobnosti ukazují dostupná měření a jejich čas.</string>
     <string name="history_export_selected">Exportovat vybraný rozsah</string>
     <string name="history_import_json">Importovat záznamy ze zálohy JSON</string>
@@ -451,6 +457,19 @@
     <string name="history_chart_y_auto">Y: Auto</string>
     <string name="history_chart_y_fixed">Y: Pevné</string>
     <string name="history_chart_y_manual">Y: Ruční</string>
+
+    <string name="history_components">Součásti</string>
+    <string name="history_component_average_power">Průměrný výkon</string>
+    <string name="history_component_energy">Energie od spuštění</string>
+    <string name="history_component_subsystems">Podsystémy</string>
+    <string name="history_component_rails">Napájecí větve</string>
+    <string name="history_component_subsystem">Podsystém</string>
+    <string name="history_component_rail">Napájecí větev</string>
+    <string name="history_component_filter">Filtrovat podle názvu</string>
+    <string name="history_component_no_matching">Žádné odpovídající monitory</string>
+    <string name="history_component_apply">Použít</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s za %2$s s</string>
 
     <string name="logs_empty" formatted="false">Záznamy jsou prázdné.</string>
     <string name="configure_log_filter" formatted="false">Zobrazit, které položky protokolu?</string>
@@ -614,6 +633,7 @@
     <string name="pref_use_root_help">Na zařízení s rootem zapněte tento přepínač a v Magisku nebo jiném správci rootu schvalte žádost této aplikace o oprávnění superuživatele.</string>
     <string name="adb_help_battery_stats">Oprávnění BATTERY_STATS může zpřístupnit datum výroby, datum prvního použití a na některých verzích Androidu také kondici baterie. Zařízení musí tyto údaje poskytovat.</string>
     <string name="adb_help_dump">Oprávnění DUMP umožňuje aplikaci Battery Monitor číst výpisy systémových služeb Androidu. Podle zařízení mohou obsahovat teplotu baterie, stav omezování výkonu kvůli teplotě, limity nabíjení, zdroj napájení a informaci o nízkém stavu baterie.</string>
+    <string name="adb_help_fine_power_monitors">V podporovaných sestaveních Androidu umožňuje toto oprávnění aplikaci Battery Monitor častěji číst údaje o spotřebě energie komponent.</string>
     <string name="adb_help_grant">Na zařízení povolte ladění přes USB, připojte je k počítači s nástroji Android SDK Platform Tools a potvrďte připojení. Pro každé oprávnění, které chcete udělit, spusťte odpovídající příkaz.</string>
     <string name="adb_help_persistence">Udělená oprávnění zůstanou platná po restartu i odpojení a fungují i bez Shizuku. V nabídce „Nastavení“ → „Pokročilé“ zapněte „Používat oprávnění udělená přes ADB“. Stav každého oprávnění najdete v části „Provoz sledování“.</string>
     <string name="adb_help_revoke">Vypnutím přepínače ADB se udělená oprávnění zachovají. Chcete-li oprávnění odebrat, znovu připojte zařízení a spusťte příslušný příkaz uvedený níže.</string>
@@ -626,7 +646,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Čekání na oprávnění Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Na tomto zařízení nyní nejsou k dispozici žádné pokročilé statistiky baterie.</string>
     <string name="diag_value_not_available" formatted="false">Není k dispozici</string>
-    <string name="diag_help_overview" formatted="false">Spojuje spolehlivost sledování, uložené údaje předpovědi a údaje baterie v kartách „Provoz aplikace“, „Baterie“, „Nabíjení“ a „Nezpracované údaje“. Údaje Androidu jsou dostupné bez rootu. Další údaje závisí na zařízení a oprávněních aplikace Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Spojuje spolehlivost sledování, uložené údaje předpovědi a údaje baterie. Údaje Androidu jsou dostupné bez rootu. Další údaje závisí na zařízení a oprávněních aplikace Battery Monitor.\n
     Dostupná měření Androidu se shromažďují automaticky, když je otevřená „Diagnostika“. Klepnutím na hodnotu zobrazíte a zkopírujete měření, zdroj a čas. Původní klíče a hodnoty zařízení jsou v „Nezpracované údaje“. Další údaje mohou být dostupné díky oprávněním uděleným přes ADB, Shizuku nebo přístupu root.</string>
     <string name="diag_section_counters" formatted="false">Počítadla</string>
     <string name="diag_help_counters" formatted="false">Měření baterie jsou označena a formátována jako zbývající náboj v mAh, proud v mA, energie v mWh, napětí ve V, teplota ve zvolené jednotce a výkon ve W. Násobitel proudu platí i pro vypočtený výkon. Průměrný proud a počet cyklů závisí na podpoře zařízení.</string>
@@ -642,6 +662,7 @@
     <string name="diag_field_state_of_health" formatted="false">Stav baterie</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Kapacita plného nabití</string>
     <string name="diag_field_design_capacity" formatted="false">Návrhová kapacita</string>
+    <string name="diag_profile_capacity">Jmenovitá kapacita (profil spotřeby systému)</string>
     <string name="diag_field_estimated_health" formatted="false">Odhadované zdraví</string>
     <string name="diag_capacity_inconsistent">Hlášená plná kapacita překračuje konstrukční kapacitu. Z těchto měření nelze vypočítat spolehlivý odhad zdraví baterie.</string>
     <string name="diag_field_capacity_level" formatted="false">Úroveň kapacity</string>
@@ -661,6 +682,28 @@
     <string name="diag_field_charging_state" formatted="false">Stav nabíjení</string>
     <string name="diag_charging_too_cold">Příliš chladno pro nabíjení</string>
     <string name="diag_charging_too_hot">Příliš horko pro nabíjení</string>
+
+    <string name="diag_component_energy">Energie komponent</string>
+    <string name="diag_help_component_energy">Každé počítadlo zobrazuje energii spotřebovanou napájecí větví nebo subsystémem od spuštění zařízení. Android měří energii napájecích větví přímo a energii subsystémů může odhadovat. Průměrný výkon se počítá ze změny energie a času mezi dvěma vzorky. Android může vrátit dříve uložený vzorek.\n
+    Počítadla celého zařízení zahrnují provoz na baterii i při připojení k nabíječce. Napájecí větve a subsystémy se mohou překrývat.</string>
+    <string name="diag_component_unavailable">Údaje o energii komponent jsou dočasně nedostupné.</string>
+    <string name="diag_component_interval">Interval měření: %1$s</string>
+    <string name="diag_profile_title">Profil spotřeby systému</string>
+    <string name="diag_help_power_profile">Výrobce zařízení dodává neměnné parametry pro modelování spotřeby a vlastnosti, jako je jmenovitá kapacita baterie.</string>
+    <string name="diag_profile_cpu">Procesor</string>
+    <string name="diag_profile_display">Displej</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Zvuk</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Fotoaparát</string>
+    <string name="diag_profile_memory">Paměť</string>
+    <string name="diag_profile_other">Ostatní komponenty</string>
+    <string name="diag_components_oem">Údaje o komponentách od výrobce</string>
+    <string name="diag_help_oem_components">Některá zařízení hlásí další údaje o energii nebo výkonu přes rozhraní výrobce. Podrobnosti odečtu uvádějí zdroj, kanál a to, zda hodnota pochází ze staršího odečtu.</string>
+
     <string name="diag_section_service" formatted="false">Služba baterie Androidu</string>
     <string name="diag_help_service" formatted="false">Zobrazuje původní názvy a hodnoty z hlášení baterie Androidu a, je-li dostupný, příkazu dumpsys battery. Mohou zahrnovat zdroj nabíjení, stav baterie, teplotu, napětí a další stav služby baterie.</string>
     <string name="diag_section_oem_battery">Údaje o baterii zařízení</string>
@@ -869,6 +912,9 @@
     <string name="diag_search_key">Hledat klíče</string>
     <string name="diag_no_keys">V dostupných údajích nejsou odpovídající klíče</string>
     <string name="diag_raw_values">Nezpracované hodnoty</string>
+    <string name="diag_profile_raw_resource">Profil spotřeby — prostředek frameworku</string>
+    <string name="diag_profile_raw_effective">Profil spotřeby — hodnoty frameworku</string>
+    <string name="diag_profile_unconfirmed">Framework vrátil tuto hodnotu, aniž potvrdil existenci klíče.</string>
     <string name="diag_last_checked">Poslední kontrola: %1$s</string>
     <string name="diag_privileged_stale">Jsou zobrazena předchozí privilegovaná měření. Obnovte pro další pokus.</string>
     <string name="diag_help_troubleshooting" formatted="false">Diagnostika shromažďuje údaje Androidu automaticky. Chcete-li získat další údaje, povolte požadované způsoby přístupu v nabídce „Nastavení“ → „Pokročilé“. Root nebo Shizuku umožňují číst i pole, ke kterým samotná oprávnění přes ADB nestačí. Shizuku musí být spuštěné a mít udělené oprávnění. Chybějící pole zůstanou nedostupná. Pokud se obnovení nezdaří, předchozí snímek se označí jako zastaralý.</string>

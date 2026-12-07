@@ -21,6 +21,10 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter
 import codes.swistak.batterymonitor.devicebackup.GeneralBackup
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
+import codes.swistak.batterymonitor.settings.SettingsContract
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -45,10 +49,27 @@ class CsvLogAppendTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val uri = Uri.parse("content://csv-append/document/history")
     private val legacyHeader = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage"
-    private val modernHeader = "$legacyHeader,Current (µA),Remaining charge (µAh),Power (W)\r\n"
-    private val oldRow = "date,time,Discharging,50,30,86,4.0"
+    private val measurementHeader = "$legacyHeader,Current (µA),Remaining charge (µAh),Power (W)"
+    private val modernHeader = "$measurementHeader,power_monitors_v1\r\n"
+
+    private val oldRow = "8/10/26,12:34:56,Discharging,50,30,86,4.0"
+
     private val original = "$legacyHeader\r\n$oldRow"
-    private val sample = LogRecord(200, 51, 200, 300, 4100, -165_000, 3_060_000)
+    private val reading = PowerMonitorObservation(
+        channel = PowerMonitorChannel(
+            PowerMonitorChannel.TYPE_MEASUREMENT, "DISPLAY, rail \"A\"\naux"
+        ),
+        segment = "test-segment",
+        energyMicroJoules = 9_223_372_036_854_775_000,
+        sourceElapsedMillis = 4_000,
+        sourceTimeMillis = 200,
+        intervalMillis = 2_000,
+        intervalMicroJoules = 240_000
+    )
+    private val sample = LogRecord(
+        200, 51, 200, 300, 4100, -165_000, 3_060_000, powerMonitors = listOf(reading)
+    )
+
     private lateinit var file: File
     private lateinit var provider: ExportProvider
 
@@ -62,11 +83,19 @@ class CsvLogAppendTest {
 
     @Test
     fun invalid_source_and_failed_open_leave_the_original_unmodified() {
-        val invalid = "$legacyHeader\r\ninsufficient,columns"
-        file.writeText(invalid)
-        assertThrows(IllegalArgumentException::class.java) { append() }
-        assertEquals(invalid, file.readText())
-        assertEquals(0, provider.writes)
+        val invalidTargets = listOf(
+            "$legacyHeader\r\ninsufficient,columns",
+            "$legacyHeader\r\ndate,time,Discharging,50,30,86,4.0",
+            "a,b,c,d,e,f,g\r\n$oldRow",
+            "$measurementHeader,power_monitors_v2\r\n",
+            "$modernHeader$oldRow,,,,invalid"
+        )
+        for (invalid in invalidTargets) {
+            file.writeText(invalid)
+            assertThrows(IllegalArgumentException::class.java) { append() }
+            assertEquals(invalid, file.readText())
+            assertEquals(0, provider.writes)
+        }
 
         file.writeText(original)
         provider.writeOverride = { throw FileNotFoundException("Storage unavailable") }
@@ -153,6 +182,97 @@ class CsvLogAppendTest {
         assertEquals(0, provider.writes)
     }
 
+    @Test
+    fun localized_legacy_history_migrates_once_without_pending_rows_or_watermark_changes() {
+        val header =
+            "data,godzina,stan,poziom_naładowania,stopnie_celsjusza,stopnie_fahrenheita,wolty"
+        val quoted = "10.08.2026,12:34:56.123,\"Ładowanie,\r\nUSB \"\"slow\"\"\",50,30,86,4.0"
+        val unquoted = "10.08.2026,12:34:56.124,Ładowanie, AC,75,31,87.8,4.125"
+        file.writeText("$header\r\n$quoted\n$unquoted")
+        val preferences = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+        val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+        val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+        preferences.edit().putLong(timeKey, 100).putLong(idKey, 29).commit()
+        val request = HistoryExportRequest(
+            100, 200, LogExportFormat.CSV, append = true, advanceWatermark = true
+        )
+
+        runBlocking { exportHistory(context, uri, request) }
+        val migrated = file.readBytes()
+        val rows = CsvLogImporter.parseCsv(migrated.toString(Charsets.UTF_8))
+        assertEquals(CsvLogImporter.parseCsv(header).single(), rows[0].take(7))
+        assertEquals("power_monitors_v1", rows[0].last())
+        assertEquals(
+            listOf(
+                CsvLogImporter.parseCsv(quoted).single(),
+                listOf("10.08.2026", "12:34:56.124", "Ładowanie, AC", "75", "31", "87.8", "4.125")
+            ).map { it + List(4) { "" } }, rows.drop(1)
+        )
+        assertEquals(1, provider.writes)
+        runBlocking { exportHistory(context, uri, request) }
+        assertEquals(1, provider.writes)
+        org.junit.Assert.assertArrayEquals(migrated, file.readBytes())
+        assertEquals(100L, preferences.getLong(timeKey, -1))
+        assertEquals(29L, preferences.getLong(idKey, -1))
+    }
+
+    @Test
+    fun measurement_history_preserves_signed_power_and_append_keeps_both_timestamp_ties() {
+        file.writeText("$measurementHeader\n$oldRow,-32,45,-0.000128")
+        val preferences = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+        val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+        val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+        val tied = sample.copy(charge = 49)
+        val database = LogDatabase(context)
+        val keys = try {
+            database.addLogs(sequenceOf(sample, tied))
+            database.readExportRecords(null, 200, null) { rows -> rows.map { it.key }.toList() }
+        } finally {
+            database.close()
+        }
+        val request = HistoryExportRequest(
+            null, 200, LogExportFormat.CSV, append = true, advanceWatermark = true
+        )
+        provider.writeOverride = { throw FileNotFoundException("Cannot replace destination") }
+        assertThrows(Exception::class.java) { runBlocking { exportHistory(context, uri, request) } }
+        assertEquals(-1L, preferences.getLong(timeKey, -1))
+        assertEquals(-1L, preferences.getLong(idKey, -1))
+        assertEquals("$measurementHeader\n$oldRow,-32,45,-0.000128", file.readText())
+
+        provider.writeOverride = null
+        runBlocking { exportHistory(context, uri, request) }
+        val appended = file.readText()
+        val rows = CsvLogImporter.parseCsv(appended)
+        assertEquals(CsvLogImporter.parseCsv(measurementHeader).single(), rows[0].take(10))
+        assertEquals(CsvLogImporter.parseCsv("$oldRow,-32,45,-0.000128").single() + "", rows[1])
+        assertEquals(
+            listOf(sample, tied),
+            CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> 200 }).toList()
+                .drop(1)
+        )
+        assertEquals(200L, preferences.getLong(timeKey, -1))
+        assertEquals(keys.last().id, preferences.getLong(idKey, -1))
+        runBlocking { exportHistory(context, uri, request.copy(after = 200)) }
+        assertEquals(appended, file.readText())
+    }
+
+    @Test
+    fun escaped_component_cell_round_trips_above_old_csv_record_limit() {
+        val readings = List(48) { index ->
+            reading.copy(channel = reading.channel.copy(name = "$index " + "\"".repeat(512)))
+        }
+        val record = sample.copy(powerMonitors = readings)
+        val output = java.io.ByteArrayOutputStream()
+        LogExport.writeCsv(context, output, sequenceOf(record), includeHeader = true)
+        val csv = output.toString(Charsets.UTF_8.name())
+        assertTrue(csv.length > 64 * 1024)
+        val restored = CsvLogImporter.decodeRecords(
+            CsvLogImporter.readCsvRows(csv.reader()),
+            { null },
+            { _, _ -> 200 }).single()
+        assertEquals(record, restored)
+    }
+
     private fun append(target: Uri = uri) = LogExport.appendCsv(context, target, sequenceOf(sample))
 
     private fun assertUpgradedAndAppended(target: Uri = uri) {
@@ -160,7 +280,8 @@ class CsvLogAppendTest {
         val csv = file.readText()
         val rows = CsvLogImporter.parseCsv(csv)
         assertTrue(LogExport.hasMeasurementCsvHeader(rows.first()))
-        assertEquals("$oldRow,,,", rows[1].joinToString(","))
+        assertEquals(11, rows.first().size)
+        assertEquals("$oldRow,,,,", rows[1].joinToString(","))
         assertEquals(
             sample,
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).last()

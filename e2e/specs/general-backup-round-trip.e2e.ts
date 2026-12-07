@@ -13,12 +13,15 @@
     You should have received a copy of the GNU General Public License
     along with this program. If not, see <https://www.gnu.org/licenses/>.
 */
-import { expect } from '@wdio/globals';
+import { browser, expect } from '@wdio/globals';
 import AdmZip from 'adm-zip';
+import { expectedComponentHistory, fixtureRail, parseExactJson } from '../support/component-history.js';
 import {
     cleanScenario,
     clearAppData,
     forceStopApp,
+    helperProbe,
+    shell,
     pullSharedFile,
     readState,
     seedBackupData,
@@ -29,6 +32,10 @@ import {
     chooseImportFile,
     chooseReplaceHistory,
     clickText,
+    completeOnboarding,
+    launchApplication,
+    requireText,
+    textSelector,
     confirmAllAvailableCategories,
     openBackupAndRestoreScreen,
     saveBackupThroughFilePicker,
@@ -39,7 +46,11 @@ describe('Complete general backup round trip', () => {
         await cleanScenario();
     });
 
-    it('restores independently expected settings, alarms, history and predictor data after clearing the app', async () => {
+        it('restores battery and component history, settings, alarms and predictor data after clearing the app', async () => {
+        const time = Number(await shell('date', ['+%s'])) * 1_000 - 3_600_000;
+        const expectedHistory = expectedComponentHistory(time);
+        const expectedComponents = expectedHistory.flatMap(row =>
+            row.powerMonitors.map(sample => ({logCharge: row.charge, ...sample})));
         const expectedSettings = {
             temperature_unit: 'fahrenheit',
             autostart: 'never',
@@ -55,18 +66,15 @@ describe('Complete general backup round trip', () => {
             { enabled: true, type: 'charge_rises', threshold: '83' },
             { enabled: false, type: 'charge_drops', threshold: '17' },
         ];
-        const expectedLogs = [
-            {
-                status: 3, charge: 72, time: 1_700_000_000_000,
-                temperature: 287, voltage: 4011, current: -120_000,
-                remaining_charge_uah: 2_100_000,
-            },
-            {
-                status: 3, charge: 71, time: 1_700_000_060_000,
-                temperature: 291, voltage: 4007, current: -140_000,
-                remaining_charge_uah: 2_070_000,
-            },
-        ];
+        const expectedLogs = expectedHistory.map(row => ({
+            status: row.status,
+            charge: row.charge,
+            time: row.time,
+            temperature: row.temperature,
+            voltage: row.voltage,
+            current: row.currentMicroAmps,
+            remaining_charge_uah: row.remainingChargeMicroampHours,
+        }));
         const expectedPredictor = {
             key_ave_discharge: 456_789,
             key_ave_recharge_ac: 123_456,
@@ -74,7 +82,7 @@ describe('Complete general backup round trip', () => {
             key_ave_recharge_usb: 345_678,
             key_predictor_state_version: 2,
         };
-        await seedBackupData();
+        await seedBackupData(time);
         await openBackupAndRestoreScreen();
 
         await clickText('Export general backup');
@@ -93,20 +101,9 @@ describe('Complete general backup round trip', () => {
         });
         await expect(JSON.parse(archive.readAsText('settings.json')).settings).toMatchObject(expectedSettings);
         await expect(JSON.parse(archive.readAsText('alarms.json')).alarms).toEqual(expectedAlarms);
-        const data = JSON.parse(archive.readAsText('device-specific.json'));
-        await expect(data.version).toBe(2);
-        await expect(data.logs).toEqual([
-            {
-                status: 3, charge: 72, time: 1_700_000_000_000,
-                temperature: 287, voltage: 4011, currentMicroAmps: -120_000,
-                remainingChargeMicroampHours: 2_100_000,
-            },
-            {
-                status: 3, charge: 71, time: 1_700_000_060_000,
-                temperature: 291, voltage: 4007, currentMicroAmps: -140_000,
-                remainingChargeMicroampHours: 2_070_000,
-            },
-        ]);
+        const data = parseExactJson(archive.readAsText('device-specific.json'));
+        await expect(data.version).toBe(3);
+        await expect(data.logs).toEqual(expectedHistory);
         await expect(data.predictor).toEqual({
             averageDischarge: 456_789,
             averageRechargeAc: 123_456,
@@ -140,5 +137,21 @@ describe('Complete general backup round trip', () => {
         await expect(restarted.alarms).toEqual(expectedAlarms);
         await expect(restarted.logs).toEqual(expectedLogs);
         await expect(restarted.predictor).toMatchObject(expectedPredictor);
+
+        const restoredComponents = await helperProbe('Storage', 'readComponentHistory');
+        expect(parseExactJson(restoredComponents.componentHistoryJson)).toEqual(expectedComponents);
+
+        await launchApplication('history');
+        await completeOnboarding();
+        await clickText('Charts');
+        await clickText('Components');
+        await clickText(fixtureRail);
+        await clickText('Cancel');
+        const chartTitle = `${fixtureRail} · Average power`;
+        await expect(browser.$(textSelector(chartTitle))).not.toBeDisplayed();
+        await clickText('Components');
+        await clickText(fixtureRail);
+        await clickText('Apply');
+        await requireText(chartTitle);
     });
 });

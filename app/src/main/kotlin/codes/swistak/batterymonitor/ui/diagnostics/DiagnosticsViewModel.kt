@@ -15,25 +15,39 @@ package codes.swistak.batterymonitor.ui.diagnostics
 import android.app.Application
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.AdvancedStatsUserService
 import codes.swistak.batterymonitor.common.RootExecutor
+import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileCache
+import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
+import codes.swistak.batterymonitor.diagnostics.powerProfileResourceId
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBaseline
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorReader
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.privileged.RootBatteryManager
 import codes.swistak.batterymonitor.privileged.ShizukuUserServiceConnection
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
+import kotlin.time.Duration.Companion.milliseconds
+
 
 internal data class DiagnosticsState(
     val basic: AdvancedBatterySnapshot? = null,
@@ -46,7 +60,11 @@ internal data class DiagnosticsState(
     val status: Int = 0,
     val loading: Boolean = false,
     val stale: Boolean = false,
-    val privilegedEnabled: Boolean = false
+    val privilegedEnabled: Boolean = false,
+    val powerProfile: SystemPowerProfileSnapshot? = null,
+    val powerProfileResourcePresent: Boolean = false,
+    val componentMonitor: ComponentMonitorState = ComponentMonitorState(),
+    val componentDiscoveryPending: Boolean = false
 ) {
     val privilegedAccessStatus: Int
         get() = when {
@@ -101,7 +119,18 @@ internal data class DiagnosticsState(
     }
 }
 
-internal class DiagnosticsViewModel(application: Application) : AndroidViewModel(application) {
+internal class DiagnosticsViewModel(
+    application: Application, private val profileCache: SystemPowerProfileCache
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(application, SystemPowerProfileCache(application))
+
+    private var selectedTab = DiagnosticsTab.DEFAULT
+    private var profileJob: Job? = null
+    private var profileNeedsLoad = true
+    private var monitorJob: Job? = null
+    private val powerMonitorBaseline = PowerMonitorBaseline()
+    private val powerMonitorReader by lazy { PowerMonitorReader.get(application) }
+
     companion object {
         private const val REQUEST_CODE_SHIZUKU = 7001
         private const val TAG = "Diagnostics"
@@ -125,10 +154,16 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
     private var rawGeneration = 0
 
     @Volatile
-    private var statsVisible = false
+    private var statsVisible = selectedTab != DiagnosticsTab.OVERVIEW
 
     private var rawWorker: Thread? = null
-    private val mutableState = MutableStateFlow(DiagnosticsState())
+    private val mutableState = MutableStateFlow(
+        DiagnosticsState(
+            powerProfileResourcePresent = powerProfileResourceId(application.resources) != 0,
+            componentDiscoveryPending = Build.VERSION.SDK_INT >= 35
+        )
+    )
+
     val state: StateFlow<DiagnosticsState> = mutableState
     private val preferences = application.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
     private var access = PrivilegedAccessSettings()
@@ -202,8 +237,11 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
             Shizuku.addBinderDeadListener(binderDeadListener)
             Shizuku.addRequestPermissionResultListener(permissionListener)
+            loadPowerProfile()
+            configurePowerMonitors()
             refreshStats()
         } else {
+            monitorJob?.cancel()
             preferences.unregisterOnSharedPreferenceChangeListener(accessListener)
             Shizuku.removeBinderReceivedListener(binderReceivedListener)
             Shizuku.removeBinderDeadListener(binderDeadListener)
@@ -217,9 +255,14 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
         }
     }
 
-    fun setTab(tab: Int) {
+    fun setTab(tab: DiagnosticsTab) {
+        if (selectedTab == tab) return
+        val monitorTabChanged = selectedTab.readsPowerMonitors || tab.readsPowerMonitors
+        selectedTab = tab
+        loadPowerProfile()
+        if (monitorTabChanged && active) configurePowerMonitors()
         val wasStatsVisible = statsVisible
-        statsVisible = tab != 0
+        statsVisible = tab != DiagnosticsTab.OVERVIEW
         if (statsVisible) {
             if (active && state.value.appRaw == null && !state.value.rawLoading) refreshRaw()
             if (!wasStatsVisible && active) refreshStats()
@@ -238,6 +281,85 @@ internal class DiagnosticsViewModel(application: Application) : AndroidViewModel
             }
         }
     }
+
+    fun refresh(refreshBatteryStats: Boolean = true) {
+        profileCache.invalidate()
+        profileNeedsLoad = true
+        profileJob?.cancel()
+        profileJob = null
+        if (active) {
+            loadPowerProfile()
+            configurePowerMonitors(retry = true)
+        }
+        if (refreshBatteryStats) refreshStats()
+    }
+
+    private fun loadPowerProfile() {
+        if (!active || !selectedTab.needsPowerProfile || profileJob?.isActive == true) return
+        if (!profileNeedsLoad) return
+        profileJob = viewModelScope.launch {
+            val profile = profileCache.load()
+            profileNeedsLoad = false
+            publish { copy(powerProfile = profile) }
+        }
+    }
+
+    private fun configurePowerMonitors(retry: Boolean = false) {
+        if (Build.VERSION.SDK_INT < 35) return
+        monitorJob?.cancel()
+        val tab = selectedTab
+        monitorJob = viewModelScope.launch {
+            val discovery = powerMonitorReader.discover(retry)
+            ensureActive()
+            publish {
+                val channels = discovery.channels.ifEmpty {
+                    if (discovery.available) emptyList() else componentMonitor.channels
+                }
+                copy(
+                    componentDiscoveryPending = false, componentMonitor = componentMonitor.copy(
+                        channels = channels,
+                        readings = componentMonitor.readings.filterKeys { it in channels },
+                        failed = !discovery.available,
+                        rawBatch = componentMonitor.rawBatch.takeIf { channels.isNotEmpty() },
+                        rawReadFailed = !discovery.available,
+                        checkedAtMillis = if (discovery.available) componentMonitor.checkedAtMillis
+                        else System.currentTimeMillis()
+                    )
+                )
+            }
+            if (!discovery.available || discovery.channels.isEmpty() || !tab.readsPowerMonitors) return@launch
+            val fine = tab == DiagnosticsTab.COMPONENTS && PowerMonitorReader.finePermissionDefined(
+                getApplication()
+            ) && PowerMonitorReader.finePermissionGranted(getApplication())
+            while (isActive) {
+                val batch = powerMonitorReader.read()
+                ensureActive()
+                val newReadings = batch?.let(powerMonitorBaseline::preview).orEmpty()
+                powerMonitorBaseline.commit(newReadings)
+                publish {
+                    val channels = batch?.channels ?: componentMonitor.channels
+                    copy(
+                        componentMonitor = componentMonitor.copy(
+                            channels = channels,
+                            readings = (componentMonitor.readings + newReadings.associateBy { it.channel }).filterKeys { it in channels },
+                            latestChannels = batch?.samples.orEmpty()
+                                .mapTo(mutableSetOf()) { it.channel },
+                            failed = batch == null || channels.isNotEmpty() && batch.samples.isEmpty(),
+                            rawBatch = batch ?: componentMonitor.rawBatch,
+                            rawReadFailed = batch == null,
+                            checkedAtMillis = batch?.collectedTimeMillis
+                                ?: System.currentTimeMillis()
+                        )
+                    )
+                }
+                if (tab == DiagnosticsTab.RAW || batch?.channels?.isEmpty() == true) return@launch
+                delay((if (fine) 1_000L else 20_000L).milliseconds)
+            }
+        }
+    }
+
+    private val DiagnosticsTab.readsPowerMonitors: Boolean
+        get() = this == DiagnosticsTab.COMPONENTS || this == DiagnosticsTab.RAW
 
     private fun canLoadPrivileged(generation: Int): Boolean =
         state.value.allowsPrivilegedCollection(active, statsVisible) && generation == loadGeneration

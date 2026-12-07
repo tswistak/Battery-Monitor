@@ -107,6 +107,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.DateFormat
+import java.text.NumberFormat
 import java.time.Instant
 import java.util.Date
 
@@ -165,6 +166,8 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
             putInt("valueLabel", it.valueLabel)
             putString("titleOverride", it.titleOverride)
             it.oem?.let { details -> putBundle("oem", details.toBundle()) }
+            it.intervalMillis?.let { interval -> putLong("intervalMillis", interval) }
+            putBoolean("unconfirmedKey", it.unconfirmedKey)
         }
     }
 }, restore = { saved ->
@@ -187,7 +190,10 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
         checkUnsupported = saved.getBoolean("checkUnsupported"),
         retained = saved.getBoolean("retained"),
         titleOverride = saved.getString("titleOverride"),
-        oem = saved.getBundle("oem")?.toOemDetails()
+        oem = saved.getBundle("oem")?.toOemDetails(),
+        intervalMillis = saved.getLong("intervalMillis")
+            .takeIf { saved.containsKey("intervalMillis") },
+        unconfirmedKey = saved.getBoolean("unconfirmedKey")
     )
 })
 
@@ -211,13 +217,14 @@ internal fun DiagnosticsRoute(
     monitoringStopped: Boolean
 ) {
     val context = LocalContext.current
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var savedTabId by rememberSaveable { mutableIntStateOf(DiagnosticsTab.DEFAULT.savedId) }
+    val tab = DiagnosticsTab.fromSavedId(savedTabId)
     var resumed by remember { mutableStateOf(false) }
     var predictorRevision by remember { mutableIntStateOf(0) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val monitor by monitoring.collectAsStateWithLifecycle()
     val livePredictor = monitor.availability == MonitoringAvailability.LIVE && !monitoringStopped
-    val needsPredictor = tab == 0 || tab == 3
+    val needsPredictor = tab.needsPredictor
     val savedPredictor by produceState(
         SavedPredictorDiagnostics(loading = needsPredictor && !livePredictor),
         resumed,
@@ -251,18 +258,16 @@ internal fun DiagnosticsRoute(
     DiagnosticsScreen(
         state,
         {
-            if (tab == 0) onRefreshAppOperation { predictorRevision++ }
-            else {
-                viewModel.refreshStats()
-                if (tab == 3) predictorRevision++
-            }
+            viewModel.refresh(refreshBatteryStats = tab != DiagnosticsTab.OVERVIEW)
+            if (tab == DiagnosticsTab.OVERVIEW) onRefreshAppOperation { predictorRevision++ }
+            if (tab == DiagnosticsTab.RAW) predictorRevision++
         },
         onMonitor,
         onChargingTools,
         onPrivilegedAccessSettings,
         { selected ->
             viewModel.setTab(selected)
-            tab = selected
+            savedTabId = selected.savedId
         },
         monitor.snapshot,
         monitorActions,
@@ -281,11 +286,11 @@ internal fun DiagnosticsScreen(
     onMonitor: () -> Unit,
     onChargingTools: () -> Unit,
     onPrivilegedAccessSettings: () -> Unit,
-    onTab: (Int) -> Unit = {},
+    onTab: (DiagnosticsTab) -> Unit = {},
     monitor: codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot? = null,
     monitorActions: Map<String, MonitorAction> = emptyMap(),
     monitorAvailability: MonitoringAvailability = if (monitor == null) MonitoringAvailability.WAITING else MonitoringAvailability.LIVE,
-    tab: Int = 0,
+    tab: DiagnosticsTab = DiagnosticsTab.DEFAULT,
     savedPredictor: SavedPredictorDiagnostics = SavedPredictorDiagnostics(),
     appOperationRefreshing: Boolean = false,
     monitoringStopped: Boolean = monitorActions["monitor_start"]?.isVisible == true
@@ -317,15 +322,47 @@ internal fun DiagnosticsScreen(
     val snapshots = remember(state.basic, state.appRaw, state.adb, state.advanced) {
         listOfNotNull(state.basic, state.appRaw, state.advanced, state.adb)
     }
-    val projections = remember { List(4) { mutableStateOf<List<DiagnosticGroup>?>(null) } }
+    val hasOemComponents = remember(snapshots) { hasOemComponentReadings(snapshots) }
+    val hasPowerProfile = state.powerProfile?.components?.isNotEmpty() == true
+    val liveComponents = state.componentMonitor.channels.isNotEmpty()
+    val componentsVisible =
+        liveComponents || hasOemComponents || hasPowerProfile || (state.powerProfile == null && state.powerProfileResourcePresent) || (tab == DiagnosticsTab.COMPONENTS && state.componentDiscoveryPending)
+    val visibleTabs = remember(componentsVisible) {
+        DiagnosticsTab.entries.filter { it != DiagnosticsTab.COMPONENTS || componentsVisible }
+    }
+    val visibleTab = tab.takeIf { it in visibleTabs } ?: DiagnosticsTab.DEFAULT
+    LaunchedEffect(tab, visibleTab) {
+        if (tab != visibleTab) onTab(visibleTab)
+    }
+    val projections = remember {
+        DiagnosticsTab.entries.associateWith { mutableStateOf<List<DiagnosticGroup>?>(null) }
+    }
     val projectionCache = remember { DiagnosticsProjectionCache() }
-    LaunchedEffect(snapshots, display, tab) {
-        if (tab != 0) {
-            projections[tab].value =
-                withContext(Dispatchers.Default) { projectionCache.groups(snapshots, display, tab) }
+    val rawTab = visibleTab == DiagnosticsTab.RAW
+    val rawMonitor = state.componentMonitor.takeIf { rawTab }
+    LaunchedEffect(snapshots, display, visibleTab, state.powerProfile, rawMonitor) {
+        if (visibleTab != DiagnosticsTab.OVERVIEW) {
+            projections.getValue(visibleTab).value = withContext(Dispatchers.Default) {
+                projectionCache.groups(
+                    snapshots,
+                    display,
+                    visibleTab,
+                    state.powerProfile,
+                    componentMonitor = rawMonitor
+                )
+            }
         }
     }
-    val needsPredictor = tab == 0 || tab == 3
+    val needsPredictor = visibleTab.needsPredictor
+    val overview = visibleTab == DiagnosticsTab.OVERVIEW
+    val componentsTab = visibleTab == DiagnosticsTab.COMPONENTS
+    val projectedGroups = projections.getValue(visibleTab).value
+    val liveGroups = remember(state.componentMonitor, locale, resources, componentsTab) {
+        if (componentsTab) componentMonitorGroups(
+            state.componentMonitor, locale, resources::getString
+        )
+        else emptyList()
+    }
     val livePredictor = monitorAvailability == MonitoringAvailability.LIVE && !monitoringStopped
     val storedPredictor = if (livePredictor) monitor?.predictorData else savedPredictor.data
     val recentPredictorState = if (monitoringStopped) null else monitor?.recentPredictorData
@@ -358,8 +395,9 @@ internal fun DiagnosticsScreen(
     }
     val predictor = predictorProjection?.stored
     val recentPredictor = predictorProjection?.recent
-    val raw = remember(tab == 3, projections[3].value, predictorProjection?.raw) {
-        if (tab == 3) projections[3].value.orEmpty() + listOfNotNull(predictorProjection?.raw) else emptyList()
+    val raw = remember(rawTab, projectedGroups, predictorProjection?.raw) {
+        if (rawTab) projectedGroups.orEmpty() + listOfNotNull(predictorProjection?.raw)
+        else emptyList()
     }
     var query by rememberSaveable { mutableStateOf("") }
     val dialogsAllowed = applicationDialogsAllowed()
@@ -380,24 +418,22 @@ internal fun DiagnosticsScreen(
         selectedRow = null
     }
 
-    val labels = listOf(
-        R.string.diag_overview,
-        R.string.nav_battery_group,
-        R.string.diag_section_charging,
-        R.string.diag_raw
-    )
-    val scrollStates = labels.map { rememberLazyListState() }
-    var previousTab by rememberSaveable { mutableIntStateOf(tab) }
-    LaunchedEffect(tab) {
-        if (tab == 3 && previousTab != tab) scrollStates[3].requestScrollToItem(0)
-        previousTab = tab
+    val scrollStates =
+        DiagnosticsTab.entries.sortedBy { it.savedId }.associateWith { rememberLazyListState() }
+    var previousTabId by rememberSaveable { mutableIntStateOf(visibleTab.savedId) }
+    LaunchedEffect(visibleTab) {
+        if (rawTab && previousTabId != visibleTab.savedId) {
+            scrollStates.getValue(DiagnosticsTab.RAW).requestScrollToItem(0)
+        }
+        previousTabId = visibleTab.savedId
     }
     val filteredRaw = remember(raw, query) { filterRawGroups(raw, query) }
-    val groups = when (tab) {
-        1, 2 -> projections[tab].value.orEmpty()
-        3 -> filteredRaw
-        else -> emptyList()
+    val groups = when (visibleTab) {
+        DiagnosticsTab.RAW -> filteredRaw
+        DiagnosticsTab.COMPONENTS -> liveGroups + projectedGroups.orEmpty()
+        else -> projectedGroups.orEmpty()
     }
+    val selectedIndex = visibleTabs.indexOf(visibleTab)
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -411,52 +447,55 @@ internal fun DiagnosticsScreen(
                 tint = MaterialTheme.colorScheme.primary
             )
             val sources =
-                (if (tab == 0) listOfNotNull(state.basic) else snapshots).filter { it.hasStats() }
+                (if (overview) listOfNotNull(state.basic) else snapshots).filter { it.hasStats() }
             Text(
                 stringResource(
-                R.string.current_detail_source, diagnosticSourceName(
-                    sources.joinToString(
-                        " · ", transform = ::diagnosticAccessName
-                    )
-                ).ifEmpty { "Android" }) + " · " + (sources.maxOfOrNull { it.capturedAtMillis }
-                ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"),
+                    R.string.current_detail_source, diagnosticSourceName(
+                        sources.joinToString(
+                            " · ", transform = ::diagnosticAccessName
+                        )
+                    ).ifEmpty { "Android" }) + " · " + (sources.maxOfOrNull { it.capturedAtMillis }
+                    ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         BoxWithConstraints {
             val tabs: @Composable () -> Unit = {
-                labels.forEachIndexed { index, label ->
-                    Tab(selected = tab == index, onClick = { onTab(index) }, text = {
-                        Text(
-                            stringResource(label),
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            fontWeight = if (tab == index) FontWeight.SemiBold else FontWeight.Normal
-                        )
-                    })
+                visibleTabs.forEach { destination ->
+                    Tab(
+                        selected = visibleTab == destination,
+                        onClick = { onTab(destination) },
+                        text = {
+                            Text(
+                                stringResource(destination.label),
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                fontWeight = if (visibleTab == destination) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        })
                 }
             }
-            if (maxWidth < 480.dp * LocalDensity.current.fontScale) {
+            if (maxWidth < (120 * visibleTabs.size).dp * LocalDensity.current.fontScale) {
                 SecondaryScrollableTabRow(
-                    selectedTabIndex = tab,
+                    selectedTabIndex = selectedIndex,
                     edgePadding = 12.dp,
                     containerColor = MaterialTheme.colorScheme.background,
                     tabs = tabs
                 )
             } else SecondaryTabRow(
-                selectedTabIndex = tab,
+                selectedTabIndex = selectedIndex,
                 containerColor = MaterialTheme.colorScheme.background,
                 indicator = {
                     TabRowDefaults.PrimaryIndicator(
                         Modifier.tabIndicatorOffset(
-                            tab, matchContentSize = false
+                            selectedIndex, matchContentSize = false
                         ), width = 46.dp
                     )
                 },
                 tabs = tabs
             )
         }
-        if (tab == 3) Row(
+        if (rawTab) Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 12.dp),
@@ -499,16 +538,19 @@ internal fun DiagnosticsScreen(
             Modifier.fillMaxWidth()
         )
         // Wait for real rows so a restored scroll position is not clamped to an empty projection.
-        if (tab == 0 || projections[tab].value != null && (tab != 3 || predictorReady)) LazyColumn(
+        if (overview || projectedGroups != null && (!rawTab || predictorReady)) LazyColumn(
             Modifier.weight(1f),
-            state = scrollStates[tab],
+            state = scrollStates.getValue(visibleTab),
             contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(if (tab == 3) 0.dp else 16.dp)
+            verticalArrangement = Arrangement.spacedBy(if (rawTab) 0.dp else 16.dp)
         ) {
-            if (tab == 3) item(key = "raw:start", contentType = "rawStart") {
+            if (rawTab) item(key = "raw:start", contentType = "rawStart") {
                 Spacer(Modifier.height(1.dp))
             }
-            if (tab == 0) {
+            if (componentsTab && liveComponents) item(key = "components:public") {
+                ComponentMonitorHeader(state.componentMonitor)
+            }
+            if (overview) {
                 item(key = "operation") {
                     DiagnosticCard(stringResource(R.string.diag_monitor_operation)) {
                         MonitorOperationValues(monitorActions)
@@ -542,14 +584,17 @@ internal fun DiagnosticsScreen(
                     )
                 }
             }
-            if (tab in 1..2 && state.status != 0 && state.status != R.string.currently_disabled) item {
+            if (visibleTab in setOf(
+                    DiagnosticsTab.BATTERY, DiagnosticsTab.CHARGING
+                ) && state.status != 0 && state.status != R.string.currently_disabled
+            ) item {
                 Text(
                     stringResource(state.status), color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (state.advanced != null && tab != 0) item {
+            if (state.advanced != null && !overview && (!componentsTab || hasOemComponents)) item {
                 Text(
-                    diagnosticSourceName(diagnosticAccessName(state.advanced)) + if (tab == 3) {
+                    diagnosticSourceName(diagnosticAccessName(state.advanced)) + if (rawTab) {
                         " · UID: ${state.advanced.remoteUid}" + if (state.advanced.shizukuVersion >= 0) " · Shizuku: ${state.advanced.shizukuVersion}" else ""
                     } else "",
                     style = MaterialTheme.typography.bodySmall,
@@ -567,19 +612,26 @@ internal fun DiagnosticsScreen(
                     color = MaterialTheme.colorScheme.error
                 )
             }
-            if (tab != 0 && state.rawStatus != 0 && (tab == 3 || state.appRaw != null)) item {
+            if (!overview && !componentsTab && state.rawStatus != 0 && (rawTab || state.appRaw != null)) item {
                 Text(
                     stringResource(state.rawStatus), color = MaterialTheme.colorScheme.error
                 )
             }
-            if (tab == 3 && groups.isEmpty() && !state.rawLoading) item {
+            if (rawTab && groups.isEmpty() && !state.rawLoading) item {
                 Text(
                     stringResource(R.string.diag_no_keys),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             groups.forEachIndexed { index, group ->
-                if (tab == 3) {
+                if (componentsTab && index == liveGroups.size && hasPowerProfile) item(key = "components:profile") {
+                    Text(
+                        stringResource(R.string.diag_profile_title),
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                if (rawTab) {
                     val groupKey = group.title.toString()
                     item(key = "raw:$groupKey:header", contentType = "rawHeader") {
                         if (index > 0) Spacer(Modifier.height(16.dp))
@@ -630,13 +682,10 @@ internal fun DiagnosticsScreen(
                                 )
                         ) {
                             DiagnosticValue(
-                                row.rawKey, when {
-                                    !row.retained && row.checkFailed -> stringResource(R.string.diag_check_failed)
-
-                                    !row.retained && row.checkUnsupported -> stringResource(R.string.diag_value_not_available)
-
-                                    else -> row.rawValue ?: row.oem?.status.orEmpty()
-                                }, onClick = { selectRow(row) }, raw = true
+                                row.rawKey,
+                                row.rawValue.orEmpty(),
+                                onClick = { selectRow(row) },
+                                raw = true
                             )
                             if (!last) HorizontalDivider(
                                 Modifier.padding(horizontal = 16.dp),
@@ -644,7 +693,7 @@ internal fun DiagnosticsScreen(
                             )
                         }
                     }
-                } else item(key = "${tab}:${index}:${group.title}") {
+                } else item(key = "${visibleTab.savedId}:$index:${group.title}") {
                     DiagnosticCard(stringResource(group.title)) {
                         if (group.title == R.string.diag_section_capacity && inconsistentCapacities(
                                 group
@@ -664,6 +713,12 @@ internal fun DiagnosticsScreen(
                                 formattedDiagnosticValue(row, resources::getString, locale)
                                     ?: stringResource(R.string.diag_value_not_available),
                                 onClick = { selectRow(row) })
+                            if (componentsTab && row.retained) Text(
+                                stringResource(R.string.diag_reading_retained),
+                                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             if (rowIndex < group.rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                         val readings = group.rows.filter { it.value != null || it.valueLabel != 0 }
@@ -677,19 +732,21 @@ internal fun DiagnosticsScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                stringResource(
-                                    R.string.current_detail_time,
-                                    diagnosticTime(checkNotNull(latestDiagnosticReading(readings)).observedAtMillis)
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            latestDiagnosticReading(readings)?.observedAtMillis?.takeIf { it > 0 }
+                                ?.let {
+                                    Text(
+                                        stringResource(
+                                            R.string.current_detail_time, diagnosticTime(it)
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                         }
                     }
                 }
             }
-            if (tab == 2) item {
+            if (visibleTab == DiagnosticsTab.CHARGING) item {
                 val chargingPrediction =
                     monitor?.configuredPrediction?.takeIf { monitor.plugged != 0 && it.targetPercent in 1..100 }
                 if (chargingPrediction != null) {
@@ -719,7 +776,7 @@ internal fun DiagnosticsScreen(
                     )
                 }
             }
-            if (tab == 3) item { Spacer(Modifier.height(16.dp)) }
+            if (rawTab) item { Spacer(Modifier.height(16.dp)) }
             item {
                 Text(
                     stringResource(R.string.diag_additional_sources),
@@ -745,8 +802,8 @@ internal fun DiagnosticsScreen(
                 }
             }
             item {
-                if (tab == 3) Spacer(Modifier.height(16.dp))
-                if (tab != 3) OutlinedButton(
+                if (rawTab) Spacer(Modifier.height(16.dp))
+                if (!rawTab) OutlinedButton(
                     onClick = onRefresh,
                     enabled = !state.loading && !state.rawLoading && !appOperationRefreshing && !savedPredictor.loading,
                     modifier = Modifier.fillMaxWidth()
@@ -787,6 +844,12 @@ internal fun DiagnosticsScreen(
                         Text(stringResource(R.string.diag_missing_reading))
                     }
                     if (explanation != 0) Text(stringResource(explanation))
+                    if (row.unconfirmedKey) Text(stringResource(R.string.diag_profile_unconfirmed))
+                    row.intervalMillis?.let { time ->
+                        val interval =
+                            NumberFormat.getIntegerInstance(locale).format(time) + "\u00A0ms"
+                        Text(stringResource(R.string.diag_component_interval, interval))
+                    }
                     if (row.source.isNotEmpty()) Text(
                         stringResource(
                             R.string.current_detail_source, source
@@ -828,12 +891,12 @@ internal fun DiagnosticsScreen(
                     }
                     if (row.retained && !missing) Text(stringResource(R.string.diag_reading_retained))
                     if (row.checkFailed) Text(stringResource(R.string.diag_check_failed))
-                    if (!missing) Text(
+                    if (!missing && row.observedAtMillis > 0) Text(
                         stringResource(
                             R.string.current_detail_time, diagnosticTime(row.observedAtMillis)
                         )
                     )
-                    Text(
+                    if (row.checkedAtMillis > 0) Text(
                         stringResource(
                             R.string.diag_last_checked, diagnosticTime(row.checkedAtMillis)
                         )
@@ -872,13 +935,25 @@ internal fun DiagnosticsScreen(
                     resources::getString,
                     storedPredictorTime
                 )
-                val readings = reportCache.groups(snapshots, display, tab = 1) + reportCache.groups(
-                    snapshots, display, tab = 2
+                val readings = reportCache.groups(
+                    snapshots, display, DiagnosticsTab.BATTERY, state.powerProfile
+                ) + reportCache.groups(snapshots, display, DiagnosticsTab.CHARGING)
+                val components = diagnosticReport(
+                    componentMonitorGroups(
+                        state.componentMonitor, locale, resources::getString
+                    ) + reportCache.groups(
+                        snapshots, display, DiagnosticsTab.COMPONENTS, state.powerProfile
+                    ), resources::getString, includeRaw, locale
                 )
                 val reportRaw = if (includeRaw) {
-                    mergedRawDiagnosticGroups(snapshots, includeOem = false) + listOfNotNull(
-                        reportPredictor.raw
-                    )
+                    reportCache.groups(
+                        snapshots,
+                        display,
+                        DiagnosticsTab.RAW,
+                        state.powerProfile,
+                        includeRawOem = false,
+                        componentMonitor = state.componentMonitor
+                    ) + listOfNotNull(reportPredictor.raw)
                 } else emptyList()
                 buildString {
                     append(
@@ -896,9 +971,14 @@ internal fun DiagnosticsScreen(
                     if (reportPredictor.combined != null && monitorAvailability != MonitoringAvailability.LIVE) {
                         appendLine(resources.getString(R.string.current_stale))
                     }
+                    append(diagnosticReport(readings, resources::getString, includeRaw, locale))
+                    if (components.isNotBlank()) {
+                        appendLine(resources.getString(R.string.history_components))
+                        append(components)
+                    }
                     append(
                         diagnosticReport(
-                            readings + listOfNotNull(reportPredictor.combined) + reportRaw,
+                            listOfNotNull(reportPredictor.combined) + reportRaw,
                             resources::getString,
                             includeRaw,
                             locale
@@ -910,6 +990,31 @@ internal fun DiagnosticsScreen(
             render
         }
         DiagnosticReportDialog(createReport, onDismiss = { dialog = null })
+    }
+}
+
+@Composable
+private fun ComponentMonitorHeader(state: ComponentMonitorState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.diag_component_energy),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium
+        )
+        if (state.failed) {
+            Text(
+                stringResource(R.string.diag_component_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+            state.readings.values.maxOfOrNull { it.sourceTimeMillis }?.let { lastRead ->
+                Text(
+                    stringResource(R.string.current_detail_time, diagnosticTime(lastRead)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

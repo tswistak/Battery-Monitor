@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Nicht ladend</string>
     <string name="history_status_fully_charged" formatted="false">Voll geladen</string>
     <string name="history_periodic_measurement">Akkumessung</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d Komponentenmesswert</item>
+        <item quantity="other">%d Komponentenmesswerte</item>
+    </plurals>
     <string name="history_raw_observations">Gespeicherte Beobachtungen. Die Details zeigen verfügbare Messwerte und ihren Zeitpunkt.</string>
     <string name="history_export_selected">Ausgewählten Zeitraum exportieren</string>
     <string name="history_import_json">Protokolle aus JSON-Sicherung importieren</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Auto</string>
     <string name="history_chart_y_fixed">Y: Fest</string>
     <string name="history_chart_y_manual">Y: Manuell</string>
+
+    <string name="history_components">Komponenten</string>
+    <string name="history_component_average_power">Durchschnittliche Leistung</string>
+    <string name="history_component_energy">Energie seit Systemstart</string>
+    <string name="history_component_subsystems">Subsysteme</string>
+    <string name="history_component_rails">Versorgungsschienen</string>
+    <string name="history_component_subsystem">Subsystem</string>
+    <string name="history_component_rail">Versorgungsschiene</string>
+    <string name="history_component_filter">Nach Name filtern</string>
+    <string name="history_component_no_matching">Keine passenden Monitore</string>
+    <string name="history_component_apply">Anwenden</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s über %2$s s</string>
 
     <string name="logs_empty" formatted="false">Protokoll ist leer.</string>
     <string name="configure_log_filter" formatted="false">Welche Elemente sollen angezeigt werden?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">Aktiviere diese Option auf einem gerooteten Gerät und bestätige die Superuser-Anfrage dieser App in Magisk oder deinem Root-Manager.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS kann das Herstellungsdatum, das Datum der ersten Verwendung und bei manchen Android-Versionen den Gesundheitszustand der Batterie zugänglich machen. Das Gerät muss diese Werte bereitstellen.</string>
     <string name="adb_help_dump">Mit DUMP kann Battery Monitor Berichte von Android-Systemdiensten lesen. Je nach Gerät können sie die Batterietemperatur, den Status der temperaturbedingten Drosselung, Ladegrenzen, die Stromquelle und einen niedrigen Ladestand anzeigen.</string>
+    <string name="adb_help_fine_power_monitors">Auf unterstützten Android-Versionen kann Battery Monitor mit dieser Berechtigung den Energieverbrauch der Komponenten häufiger auslesen.</string>
     <string name="adb_help_grant">Aktivieren Sie USB-Debugging auf dem Gerät, verbinden Sie es mit einem Computer mit installierten Android SDK Platform Tools und bestätigen Sie die Verbindung. Führen Sie für jede gewünschte Berechtigung den zugehörigen Befehl aus.</string>
     <string name="adb_help_persistence">Die Berechtigungen bleiben nach einem Neustart und nach dem Trennen der Verbindung auch ohne Shizuku wirksam. Aktivieren Sie unter „Einstellungen“ → „Erweitert“ die Option „Per ADB erteilte Berechtigungen verwenden“. Unter „Überwachungsbetrieb“ können Sie jede Berechtigung prüfen.</string>
     <string name="adb_help_revoke">Beim Ausschalten des ADB-Schalters bleiben die Berechtigungen auf dem Gerät erhalten. Um eine Berechtigung zu entziehen, verbinden Sie das Gerät erneut und führen Sie den entsprechenden Befehl unten aus.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Warte auf Shizuku-Berechtigung…</string>
     <string name="diag_status_no_stats" formatted="false">Auf diesem Gerät sind derzeit keine erweiterten Akkustatistiken verfügbar.</string>
     <string name="diag_value_not_available" formatted="false">Nicht verfügbar</string>
-    <string name="diag_help_overview" formatted="false">Vereint die Zuverlässigkeit der Überwachung, gespeicherte Vorhersagedaten und Akkudaten in den Reitern „App-Betrieb“, „Akku“, „Laden“ und „Rohdaten“. Android-Daten sind ohne Root verfügbar. Zusätzliche Gerätedaten hängen vom Gerät und den für Battery Monitor verfügbaren Berechtigungen ab.\n
+    <string name="diag_help_overview" formatted="false">Vereint die Zuverlässigkeit der Überwachung, gespeicherte Vorhersagedaten und Akkudaten. Android-Daten sind ohne Root verfügbar. Zusätzliche Gerätedaten hängen vom Gerät und den für Battery Monitor verfügbaren Berechtigungen ab.\n
     Verfügbare Android-Messwerte werden automatisch erfasst, solange die „Diagnose“ geöffnet ist. Tippen Sie auf einen Wert, um Messwert, Quelle und Zeitpunkt anzusehen und zu kopieren. Ursprüngliche Geräteschlüssel und -werte finden Sie unter „Rohdaten“. Per ADB erteilte Berechtigungen, Shizuku und Root-Zugriff können zusätzliche Messwerte liefern.</string>
     <string name="diag_section_counters" formatted="false">Zähler</string>
     <string name="diag_help_counters" formatted="false">Akkumesswerte werden als verbleibende Ladung in mAh, Strom in mA, Energie in mWh, Spannung in V, Temperatur in Ihrer gewählten Einheit und Leistung in W beschriftet und formatiert. Der Strommultiplikator gilt auch für die berechnete Leistung. Durchschnittsstrom und Zyklusanzahl hängen von der Geräteunterstützung ab.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">Gesundheitszustand</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Vollladekapazität</string>
     <string name="diag_field_design_capacity" formatted="false">Designkapazität</string>
+    <string name="diag_profile_capacity">Nennkapazität (Systemenergieprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschätzter Zustand</string>
     <string name="diag_capacity_inconsistent">Die gemeldete volle Kapazität übersteigt die Nennkapazität. Aus diesen Messwerten lässt sich kein zuverlässiger Akkuzustand schätzen.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapazitätsstufe</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Ladezustand</string>
     <string name="diag_charging_too_cold">Zu kalt zum Laden</string>
     <string name="diag_charging_too_hot">Zu heiß zum Laden</string>
+
+    <string name="diag_component_energy">Komponentenenergie</string>
+    <string name="diag_help_component_energy">Jeder Zähler zeigt den Energieverbrauch einer Versorgungsleitung oder eines Subsystems ab dem Systemstart. Android misst die Energie von Versorgungsleitungen direkt und kann die Energie von Subsystemen schätzen. Die mittlere Leistung ergibt sich aus der Energieänderung und der Zeit zwischen zwei Messwerten. Android kann einen zwischengespeicherten Messwert liefern.\n
+    Die Zähler für das gesamte Gerät erfassen den Betrieb im Akku- und Ladebetrieb. Messwerte von Versorgungsleitungen und Subsystemen können sich überschneiden.</string>
+    <string name="diag_component_unavailable">Messwerte zur Komponentenenergie sind vorübergehend nicht verfügbar.</string>
+    <string name="diag_component_interval">Erfasstes Intervall: %1$s</string>
+    <string name="diag_profile_title">Systemenergieprofil</string>
+    <string name="diag_help_power_profile">Der Gerätehersteller stellt feste Parameter zur Modellierung des Verbrauchs und Eigenschaften wie die Nennkapazität des Akkus bereit.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Display</string>
+    <string name="diag_profile_wifi">WLAN</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Audio</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Speicher</string>
+    <string name="diag_profile_other">Weitere Komponenten</string>
+    <string name="diag_components_oem">Komponentenmesswerte des Herstellers</string>
+    <string name="diag_help_oem_components">Einige Geräte liefern über herstellerspezifische Schnittstellen zusätzliche Energie- oder Leistungswerte. In den Details stehen Quelle, Kanal und ob der Wert veraltet ist.</string>
+
     <string name="diag_section_service" formatted="false">Android-Akkudienst</string>
     <string name="diag_help_service" formatted="false">Zeigt ursprüngliche Namen und Werte aus Android-Akkumeldungen und, wenn zugänglich, aus dumpsys battery. Dazu können Ladequelle, Akkustatus, Temperatur, Spannung und weitere Zustände des Akkudienstes gehören.</string>
     <string name="diag_section_oem_battery">Akkumesswerte des Geräts</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Schlüssel suchen</string>
     <string name="diag_no_keys">Keine passenden Schlüssel in den verfügbaren Daten</string>
     <string name="diag_raw_values">Rohwerte</string>
+    <string name="diag_profile_raw_resource">Energieprofil — Framework-Ressource</string>
+    <string name="diag_profile_raw_effective">Energieprofil — Framework-Werte</string>
+    <string name="diag_profile_unconfirmed">Das Framework hat diesen Wert zurückgegeben, ohne das Vorhandensein des Schlüssels zu bestätigen.</string>
     <string name="diag_last_checked">Zuletzt geprüft: %1$s</string>
     <string name="diag_privileged_stale">Die vorherigen privilegierten Messwerte werden angezeigt. Aktualisieren Sie, um es erneut zu versuchen.</string>
     <string name="diag_help_troubleshooting" formatted="false">Die Diagnose erfasst Android-Daten automatisch. Aktivieren Sie für weitere Messwerte die gewünschten Zugriffsarten unter „Einstellungen“ → „Erweitert“. Mit Root oder Shizuku lassen sich auch Felder lesen, für die ADB-Berechtigungen allein nicht ausreichen. Shizuku muss laufen und die Berechtigung haben. Fehlende Felder bleiben nicht verfügbar. Schlägt die Aktualisierung fehl, wird die vorherige Momentaufnahme als veraltet gekennzeichnet.</string>

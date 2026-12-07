@@ -22,16 +22,22 @@ import codes.swistak.batterymonitor.devicebackup.DeviceDataType
 import codes.swistak.batterymonitor.devicebackup.GeneralBackupRestoreException
 import codes.swistak.batterymonitor.devicebackup.LogImportMode
 import codes.swistak.batterymonitor.logs.HistoryChartModel
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryExportRequest
 import codes.swistak.batterymonitor.logs.HistoryKey
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistoryPowerMonitorChannel
 import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.logs.HistoryRecord
+import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.LogExportFormat
 import codes.swistak.batterymonitor.logs.LogExportRecoveryException
 import codes.swistak.batterymonitor.logs.LogsRepository
+import codes.swistak.batterymonitor.logs.containsSeries
 import codes.swistak.batterymonitor.logs.exportHistory
 import codes.swistak.batterymonitor.logs.historyFilterKeys
+import codes.swistak.batterymonitor.logs.savedHistorySelection
+import codes.swistak.batterymonitor.logs.savedName
 import codes.swistak.batterymonitor.settings.SettingsContract
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +54,8 @@ internal data class HistoryUiState(
     val range: HistoryRangeState = HistoryRangeState.lastHours(24),
     val rangeLabel: String = "24h",
     val tab: String = "charts",
-    val metric: HistoryMetric = HistoryMetric.LEVEL,
+    val metric: HistorySelection = HistoryMetric.LEVEL,
+    val componentChannels: List<HistoryPowerMonitorChannel> = emptyList(),
     val ascending: Boolean = false,
     val filters: Set<String> = historyFilterKeys.toSet(),
     val chart: HistoryChartModel? = null,
@@ -187,7 +194,8 @@ internal class HistoryViewModel(
             range = range,
             rangeLabel = bundle.getString("label", "custom"),
             tab = if (bundle.getString("tab") == "logs") "logs" else "charts",
-            metric = HistoryMetric.entries.getOrElse(bundle.getInt("metric")) { HistoryMetric.LEVEL },
+            metric = savedHistorySelection(bundle.getString("series"))
+                ?: HistoryMetric.entries.getOrElse(bundle.getInt("metric")) { HistoryMetric.LEVEL },
             ascending = bundle.getBoolean("ascending"),
             anchor = if (bundle.containsKey("anchorId")) HistoryKey(
                 bundle.getLong("anchorTime"), bundle.getLong("anchorId")
@@ -219,7 +227,7 @@ internal class HistoryViewModel(
         putLong("end", value.range.end)
         putString("label", value.rangeLabel)
         putString("tab", value.tab)
-        putInt("metric", value.metric.ordinal)
+        putString("series", value.metric.savedName())
         putBoolean("ascending", value.ascending)
         value.anchor?.let {
             putLong("anchorId", it.id)
@@ -287,7 +295,21 @@ internal class HistoryViewModel(
                         chart = value.chart.takeIf { retainedRange == value.range })
                     mutable.value = mutable.value.copy(range = retainedRange)
                 }
-                val revealedId = value.selectedPointId.takeIf { isTwoPane }
+                val chartVisible = value.tab == "charts" || isTwoPane
+                val gapMillis = repository.chartGapMillis
+                val loadChart =
+                    chartVisible && (forceChart || value.chart == null || appliedChartGapMillis != gapMillis)
+                val channels = if (loadChart) repository.componentChannels(value.range)
+                else value.componentChannels
+                val requestedMetric = mutable.value.metric
+                val chartMetric =
+                    if (requestedMetric is HistoryComponentSeries && loadChart && !channels.containsSeries(
+                            requestedMetric
+                        )
+                    ) HistoryMetric.LEVEL else requestedMetric
+                val revealedId =
+                    value.selectedPointId.takeIf { isTwoPane && chartMetric == requestedMetric }
+                val revealOutsideRange = revealedId != null && chartMetric is HistoryComponentSeries
                 var records = repository.page(
                     value.range,
                     value.filters,
@@ -295,12 +317,18 @@ internal class HistoryViewModel(
                     requestAnchor,
                     backwards,
                     requestIncludesAnchor,
-                    revealedId
+                    revealedId,
+                    revealOutsideRange
                 )
                 val resetPage = records.isEmpty() && requestAnchor != null
                 if (resetPage) {
                     records = repository.page(
-                        value.range, value.filters, value.ascending, null, revealedId = revealedId
+                        value.range,
+                        value.filters,
+                        value.ascending,
+                        null,
+                        revealedId = revealedId,
+                        revealOutsideRange = revealOutsideRange
                     )
                     scroll(0, 0)
                 }
@@ -310,26 +338,33 @@ internal class HistoryViewModel(
                 val page = records.take(128).let { if (pageBackwards) it.reversed() else it }
                 val hasPrevious = if (pageIncludesAnchor && pageAnchor != null) {
                     repository.hasRecordsBefore(
-                        value.range, value.filters, value.ascending, pageAnchor, revealedId
+                        value.range,
+                        value.filters,
+                        value.ascending,
+                        pageAnchor,
+                        revealedId,
+                        revealOutsideRange
                     )
                 } else if (pageBackwards) records.size > 128 else pageAnchor != null
-                val chartVisible = value.tab == "charts" || isTwoPane
-                val gapMillis = repository.chartGapMillis
-                val loadChart =
-                    chartVisible && (forceChart || value.chart == null || appliedChartGapMillis != gapMillis)
                 val chart = when {
                     loadChart -> repository.chart(
-                        value.range, selectedKey, gapThresholdMillis = gapMillis
+                        value.range,
+                        selectedKey,
+                        gapThresholdMillis = gapMillis,
+                        component = chartMetric as? HistoryComponentSeries
                     )
 
                     forceChart -> null
                     else -> value.chart
                 }
                 if (generation != queryGeneration) return@launch
+                val activeMetric = mutable.value.metric.let {
+                    if (it == requestedMetric) chartMetric else it
+                }
                 val latest = retainedSelection?.takeIf { it.id == mutable.value.selectedPointId }
                     ?: selectedKey?.takeIf { it.id == mutable.value.selectedPointId }
                 val selected = latest?.takeIf { key ->
-                    chart?.series?.get(mutable.value.metric)?.points?.any {
+                    chart?.series?.get(activeMetric)?.points?.any {
                         it.key == key && it.value != null
                     } == true
                 }
@@ -337,6 +372,8 @@ internal class HistoryViewModel(
                 if (forceChart || loadChart || chart == null) appliedRevision = revision
                 if (loadChart) appliedChartGapMillis = gapMillis
                 mutable.value = mutable.value.copy(
+                    metric = activeMetric,
+                    componentChannels = channels,
                     chart = chart,
                     page = page,
                     loading = false,
@@ -374,6 +411,7 @@ internal class HistoryViewModel(
             range = range,
             rangeLabel = label,
             chart = null,
+            componentChannels = emptyList(),
             page = emptyList(),
             selectedPointId = null,
             eventToReveal = null
@@ -394,11 +432,22 @@ internal class HistoryViewModel(
         refresh(forceChart = false)
     }
 
-    fun metric(metric: HistoryMetric) {
-        val hadSelection = mutable.value.selectedPointId != null
+    fun metric(metric: HistorySelection) {
+        if (metric == mutable.value.metric) return
+        if (metric is HistoryComponentSeries && !mutable.value.componentChannels.containsSeries(
+                metric
+            )
+        ) return
+        val before = mutable.value
+        val hadSelection = before.selectedPointId != null
         mutable.value =
             mutable.value.copy(metric = metric, selectedPointId = null, eventToReveal = null)
-        if (isTwoPane && hadSelection) refresh(forceChart = false)
+        retainedSelection = null
+        val loadSeries =
+            metric is HistoryComponentSeries && mutable.value.chart?.series?.get(metric) == null
+        if (before.page.any { !before.range.contains(it.record.time) }) {
+            refresh(null, false, forceChart = loadSeries, includeAnchor = false)
+        } else if (loadSeries || isTwoPane && hadSelection) refresh(forceChart = loadSeries)
     }
 
     fun selectPoint(id: Long?) {
@@ -411,6 +460,8 @@ internal class HistoryViewModel(
         if (isTwoPane && point != null && (current.loading || current.page.none { it.id == id })) {
             scroll(0, 0)
             refresh(point.key, backwards = false, forceChart = false, includeAnchor = true)
+        } else if (isTwoPane && current.page.any { it.id != id && !current.range.contains(it.record.time) }) {
+            refresh(null, false, forceChart = false, includeAnchor = false)
         } else if (point != null && current.loading && current.selectedPointId != id) {
             queryJob?.cancel()
             val selectionGeneration = ++queryGeneration
@@ -461,6 +512,7 @@ internal class HistoryViewModel(
     }
 
     suspend fun duration(record: HistoryRecord) = repository.duration(record)
+    suspend fun componentDetails(record: HistoryRecord) = repository.componentDetails(record)
 
     fun export(uri: Uri, onDone: (Boolean, String?) -> Unit) {
         val request = pendingExport ?: return

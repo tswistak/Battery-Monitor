@@ -22,7 +22,6 @@ import codes.swistak.batterymonitor.devicebackup.DeviceDataBackup
 import codes.swistak.batterymonitor.devicebackup.GeneralBackup
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 
 internal class LogExportRecoveryException(message: String, cause: Exception) :
@@ -46,38 +45,24 @@ internal fun exportRecoveryKey(uri: Uri): String {
 internal object JsonLogAppend {
     const val MAX_BYTES = GeneralBackup.MAX_ENTRY_BYTES
 
-    fun append(context: Context, uri: Uri, records: Sequence<LogRecord>) {
+    internal fun recover(context: Context, uri: Uri) {
+        val directory = File(context.filesDir, "export-recovery")
+        val key = exportRecoveryKey(uri)
+        AppendReplacement.recover(context, uri, File(directory, "$key.original"))
+        File(directory, "$key.uri").delete()
+    }
+
+    fun append(
+        context: Context, uri: Uri, records: Sequence<LogRecord>, watermark: () -> AppendWatermark?
+    ) {
         val directory = File(context.filesDir, "export-recovery").apply {
             check(isDirectory || mkdirs()) { "Could not create export recovery directory" }
         }
         val key = exportRecoveryKey(uri)
         val original = File(directory, "$key.original")
-        val journal = File(directory, "$key.uri")
         val reading = File(directory, "$key.read")
         val prepared = File(directory, "$key.prepared")
 
-        fun replace(source: File) {
-            context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
-                source.inputStream().use { it.copyTo(output) }
-            } ?: error("Could not replace JSON history")
-        }
-
-        fun recoveryFailure(failure: Exception): Nothing {
-            Log.e("LogExport", "Original JSON retained at $original for $uri", failure)
-            throw LogExportRecoveryException(
-                context.getString(R.string.log_export_recovery_required, original.name), failure
-            )
-        }
-
-        if (original.exists()) {
-            try {
-                replace(original)
-                check(original.delete()) { "Could not finish JSON history recovery" }
-                journal.delete()
-            } catch (failure: Exception) {
-                recoveryFailure(failure)
-            }
-        }
         try {
             val replacement = try {
                 val input = context.contentResolver.openInputStream(uri)
@@ -100,28 +85,7 @@ internal object JsonLogAppend {
                 )
             }
             if (!replacement) return
-            FileOutputStream(journal).use { output ->
-                output.write(uri.toString().toByteArray(StandardCharsets.UTF_8))
-                output.fd.sync()
-            }
-            check(reading.renameTo(original)) { "Could not preserve JSON history" }
-            try {
-                replace(prepared)
-            } catch (failure: Exception) {
-                try {
-                    replace(original)
-                    check(original.delete()) { "Could not finish JSON history recovery" }
-                    journal.delete()
-                } catch (restoreFailure: Exception) {
-                    failure.addSuppressed(restoreFailure)
-                    recoveryFailure(failure)
-                }
-                throw failure
-            }
-            if (!original.delete()) recoveryFailure(
-                IllegalStateException("Could not finish JSON history replacement")
-            )
-            journal.delete()
+            AppendReplacement.install(context, uri, reading, original, prepared, watermark())
         } finally {
             reading.delete()
             prepared.delete()

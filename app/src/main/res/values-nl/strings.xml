@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Niet opladen</string>
     <string name="history_status_fully_charged" formatted="false">Volledig opgeladen</string>
     <string name="history_periodic_measurement">Batterijmeting</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d componentmeting</item>
+        <item quantity="other">%d componentmetingen</item>
+    </plurals>
     <string name="history_raw_observations">Opgeslagen waarnemingen. Details tonen de beschikbare metingen en hun tijdstip.</string>
     <string name="history_export_selected">Geselecteerde periode exporteren</string>
     <string name="history_import_json">Logboeken uit JSON-back-up importeren</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Auto</string>
     <string name="history_chart_y_fixed">Y: Vast</string>
     <string name="history_chart_y_manual">Y: Handmatig</string>
+
+    <string name="history_components">Componenten</string>
+    <string name="history_component_average_power">Gemiddeld vermogen</string>
+    <string name="history_component_energy">Energie sinds opstarten</string>
+    <string name="history_component_subsystems">Subsystemen</string>
+    <string name="history_component_rails">Voedingsrails</string>
+    <string name="history_component_subsystem">Subsysteem</string>
+    <string name="history_component_rail">Voedingsrail</string>
+    <string name="history_component_filter">Filteren op naam</string>
+    <string name="history_component_no_matching">Geen overeenkomende monitors</string>
+    <string name="history_component_apply">Toepassen</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s over %2$s s</string>
 
     <string name="logs_empty" formatted="false">Logboeken zijn leeg.</string>
     <string name="configure_log_filter" formatted="false">Welke logitems laten zien?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">Zet deze schakelaar aan op een apparaat met roottoegang en keur het verzoek van deze app om superuserrechten goed in Magisk of je rootbeheerder.</string>
     <string name="adb_help_battery_stats">Met BATTERY_STATS kan Battery Monitor de productiedatum, de datum van het eerste gebruik en op sommige Android-versies de conditie van de batterij uitlezen. Het apparaat moet deze gegevens wel doorgeven.</string>
     <string name="adb_help_dump">Met DUMP kan Battery Monitor rapporten van Android-systeemdiensten lezen. Afhankelijk van het apparaat kunnen die de batterijtemperatuur, de laadlimieten en de voedingsbron tonen, en aangeven of de prestaties door warmte worden beperkt en of de batterij bijna leeg is.</string>
+    <string name="adb_help_fine_power_monitors">Op ondersteunde Android-versies kan Battery Monitor met deze toestemming het energieverbruik van onderdelen vaker uitlezen.</string>
     <string name="adb_help_grant">Schakel USB-foutopsporing in op je apparaat, sluit het aan op een computer met Android SDK Platform Tools en geef toestemming voor de verbinding. Voer voor elk recht dat je wilt verlenen de bijbehorende opdracht uit.</string>
     <string name="adb_help_persistence">De rechten blijven geldig na een herstart en na het loskoppelen, ook zonder Shizuku. Zet “Via ADB verleende rechten gebruiken” aan onder “Instellingen” → “Geavanceerd”. Bij “Werking van de bewaking” zie je welke rechten zijn verleend.</string>
     <string name="adb_help_revoke">Als je de ADB-schakelaar uitzet, blijven de rechten op het apparaat behouden. Sluit het apparaat opnieuw aan en voer de bijbehorende opdracht hieronder uit om een recht in te trekken.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Wachten op Shizuku-toestemming…</string>
     <string name="diag_status_no_stats" formatted="false">Er zijn momenteel geen geavanceerde batterijstatistieken beschikbaar op dit apparaat.</string>
     <string name="diag_value_not_available" formatted="false">Niet beschikbaar</string>
-    <string name="diag_help_overview" formatted="false">Combineert betrouwbaarheid van de bewaking, opgeslagen voorspellingsgegevens en batterijgegevens in de tabbladen “Appwerking”, “Batterij”, “Laden” en “Ruwe gegevens”. Android-gegevens zijn zonder root beschikbaar. Extra apparaatgegevens hangen af van het apparaat en de rechten die Battery Monitor heeft.\n
+    <string name="diag_help_overview" formatted="false">Combineert betrouwbaarheid van de bewaking, opgeslagen voorspellingsgegevens en batterijgegevens. Android-gegevens zijn zonder root beschikbaar. Extra apparaatgegevens hangen af van het apparaat en de rechten die Battery Monitor heeft.\n
     Beschikbare Android-metingen worden automatisch verzameld zolang “Diagnostiek” open is. Tik op een waarde om de meting, bron en tijd te bekijken en te kopiëren. Oorspronkelijke apparaatsleutels en -waarden staan onder “Ruwe gegevens”. Via ADB verleende rechten, Shizuku en roottoegang kunnen aanvullende metingen opleveren.</string>
     <string name="diag_section_counters" formatted="false">Tellers</string>
     <string name="diag_help_counters" formatted="false">Batterijmetingen worden gelabeld en opgemaakt als resterende lading in mAh, stroom in mA, energie in mWh, spanning in V, temperatuur in de gekozen eenheid en vermogen in W. De stroomfactor geldt ook voor berekend vermogen. Gemiddelde stroom en aantal cycli hangen af van apparaatondersteuning.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">Gezondheidstoestand</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Volledige laadcapaciteit</string>
     <string name="diag_field_design_capacity" formatted="false">Ontwerpcapaciteit</string>
+    <string name="diag_profile_capacity">Nominale capaciteit (systeemprofiel voor energieverbruik)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschatte gezondheid</string>
     <string name="diag_capacity_inconsistent">De gemelde volledige capaciteit is hoger dan de ontwerpcapaciteit. Met deze metingen kan geen betrouwbare schatting van de batterijgezondheid worden berekend.</string>
     <string name="diag_field_capacity_level" formatted="false">Capaciteitsniveau</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Laadstatus</string>
     <string name="diag_charging_too_cold">Te koud om op te laden</string>
     <string name="diag_charging_too_hot">Te heet om op te laden</string>
+
+    <string name="diag_component_energy">Energie van onderdelen</string>
+    <string name="diag_help_component_energy">Elke teller toont hoeveel energie een voedingslijn of subsysteem sinds het opstarten heeft verbruikt. Android meet de energie van voedingslijnen rechtstreeks en kan die van subsystemen schatten. Het gemiddelde vermogen wordt berekend aan de hand van de verandering in energie en de tijd tussen twee metingen. Android kan een eerder opgeslagen meting teruggeven.\n
+    De tellers voor het hele apparaat omvatten gebruik op de accu en aan de oplader. Voedingslijnen en subsystemen kunnen elkaar overlappen.</string>
+    <string name="diag_component_unavailable">Energiemetingen van onderdelen zijn tijdelijk niet beschikbaar.</string>
+    <string name="diag_component_interval">Gemeten interval: %1$s</string>
+    <string name="diag_profile_title">Systeemprofiel voor energieverbruik</string>
+    <string name="diag_help_power_profile">De fabrikant van het apparaat levert vaste parameters om het verbruik te modelleren, met eigenschappen zoals de nominale batterijcapaciteit.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Scherm</string>
+    <string name="diag_profile_wifi">Wifi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Audio</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Camera</string>
+    <string name="diag_profile_memory">Geheugen</string>
+    <string name="diag_profile_other">Andere onderdelen</string>
+    <string name="diag_components_oem">Onderdeelmetingen van de fabrikant</string>
+    <string name="diag_help_oem_components">Sommige apparaten leveren extra energie- of vermogensmetingen via interfaces van de fabrikant. De details tonen de bron, het kanaal en of de waarde verouderd is.</string>
+
     <string name="diag_section_service" formatted="false">Android-batterijservice</string>
     <string name="diag_help_service" formatted="false">Toont oorspronkelijke namen en waarden uit Android-batterijuitzendingen en, indien toegankelijk, dumpsys battery. Dit kan de laadbron, batterijstatus, temperatuur, spanning en andere batterijservicestatus omvatten.</string>
     <string name="diag_section_oem_battery">Batterijmetingen van het apparaat</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Sleutels zoeken</string>
     <string name="diag_no_keys">Geen overeenkomende sleutels in de beschikbare gegevens</string>
     <string name="diag_raw_values">Ruwe waarden</string>
+    <string name="diag_profile_raw_resource">Energieprofiel — frameworkbron</string>
+    <string name="diag_profile_raw_effective">Energieprofiel — frameworkwaarden</string>
+    <string name="diag_profile_unconfirmed">Het framework heeft deze waarde opgegeven zonder te bevestigen dat de sleutel bestaat.</string>
     <string name="diag_last_checked">Laatst gecontroleerd: %1$s</string>
     <string name="diag_privileged_stale">De vorige metingen met extra rechten worden getoond. Vernieuw om het opnieuw te proberen.</string>
     <string name="diag_help_troubleshooting" formatted="false">Schakel voor aanvullende metingen de gewenste toegangsmethoden in onder “Instellingen” → “Geavanceerd”. Met root of Shizuku kunnen velden beschikbaar zijn die met alleen ADB-rechten niet toegankelijk zijn. Shizuku moet actief zijn en toestemming hebben. Als vernieuwen mislukt, controleer dan de bron en het tijdstip van de laatste meting.</string>

@@ -53,10 +53,29 @@ internal data class DiagnosticRow(
     val retained: Boolean = false,
     val checkUnsupported: Boolean = false,
     val titleOverride: String? = null,
-    val oem: DiagnosticOemDetails? = null
+    val oem: DiagnosticOemDetails? = null,
+    val intervalMillis: Long? = null,
+    val unconfirmedKey: Boolean = false
 )
 
-internal enum class DiagnosticSection { BATTERY, CHARGING, RAW, PREDICTOR }
+internal enum class DiagnosticSection { BATTERY, CHARGING, COMPONENTS, RAW, PREDICTOR }
+
+internal enum class DiagnosticsTab(val savedId: Int, val label: Int) {
+    BATTERY(1, R.string.nav_battery_group), CHARGING(2, R.string.diag_section_charging), COMPONENTS(
+        4, R.string.history_components
+    ),
+    OVERVIEW(0, R.string.diag_overview), RAW(3, R.string.diag_raw);
+
+    val needsPredictor: Boolean get() = this == OVERVIEW || this == RAW
+    val needsPowerProfile: Boolean get() = this == BATTERY || this == COMPONENTS || this == RAW
+
+    companion object {
+        val DEFAULT = BATTERY
+
+        fun fromSavedId(id: Int): DiagnosticsTab =
+            entries.firstOrNull { it.savedId == id } ?: DEFAULT
+    }
+}
 
 internal data class DiagnosticGroup(
     val title: Int,
@@ -418,8 +437,9 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
     val access = diagnosticAccessName(snapshot)
     val batteryManagerPrefix = "BatteryManager / "
     val missingProperties = snapshot.checks.mapNotNull { (source, check) ->
-        source.takeIf { it.startsWith(batteryManagerPrefix) && (check.failed || check.unsupported) }
-            ?.removePrefix(batteryManagerPrefix)?.takeUnless { it in snapshot.metadataLabels }
+        source.takeIf {
+            it.startsWith(batteryManagerPrefix) && (check.failed || check.unsupported)
+        }?.removePrefix(batteryManagerPrefix)?.takeUnless { it in snapshot.metadataLabels }
     }
     return listOf(
         DiagnosticGroup(
@@ -456,17 +476,16 @@ internal fun mergedRawDiagnosticGroups(
 ): List<DiagnosticGroup> {
     val standard =
         snapshots.flatMap(::rawDiagnosticGroups).groupBy { it.title }.values.map { groups ->
-            groups.first().copy(rows = groups.flatMap { it.rows }
-                .groupBy { it.rawKey }.values.map { readings ->
-                    if (readings.first().source.startsWith("BatteryManager / ")) {
-                        mergeBatteryManagerReadings(readings)
-                    } else {
-                        (latestDiagnosticReading(readings)
-                            ?: readings.first()).withLatestSourceCheck(
-                            snapshots
-                        )
-                    }
-                })
+            val rows = groups.flatMap { it.rows }.groupBy { it.rawKey }.values.map { readings ->
+                if (readings.first().source.startsWith("BatteryManager / ")) {
+                    mergeBatteryManagerReadings(readings).withLatestSourceCheck(snapshots)
+                } else {
+                    (latestDiagnosticReading(readings) ?: readings.first()).withLatestSourceCheck(
+                        snapshots
+                    )
+                }
+            }
+            groups.first().copy(rows = rows.filter { it.rawValue != null })
         }
     return if (includeOem) standard + rawOemDiagnosticGroups(snapshots) else standard
 }
@@ -1093,6 +1112,11 @@ internal fun diagnosticReport(
             if (includeRaw && (row.oem == null || row.isRaw)) append("; raw=${row.rawValue}")
             append("; unit=${row.unit}")
             if (row.checkedAtMillis > 0) append("; checked_at=${row.checkedAtMillis}")
+            row.intervalMillis?.let { append("; interval_ms=$it") }
+            if (row.observedElapsedMillis != null && group.section == DiagnosticSection.COMPONENTS && row.oem == null) {
+                append("; source_elapsed_ms=${row.observedElapsedMillis}")
+            }
+            if (row.unconfirmedKey) append("; key_presence=unconfirmed")
             checkStatus?.let { append("; check=$it") }
             if (row.retained) append("; retained=true")
             row.oem?.let { details ->

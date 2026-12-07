@@ -9,6 +9,7 @@ package codes.swistak.batterymonitor.logs
 
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import java.time.LocalDate
 import java.time.ZoneId
@@ -41,7 +42,12 @@ internal data class HistoryRangeState(val start: Long, val end: Long) {
 internal data class HistoryKey(val time: Long, val id: Long)
 internal data class HistoryChanges(val revision: Long, val affectsRange: Boolean)
 
-internal data class HistoryRecord(val id: Long, val record: LogRecord) {
+internal data class HistoryRecord(
+    val id: Long,
+    val record: LogRecord,
+    val componentCount: Int = 0,
+    val componentReadings: List<PowerMonitorObservation> = emptyList()
+) {
     val key get() = HistoryKey(record.time, id)
 }
 
@@ -109,7 +115,7 @@ internal fun historyHasTimeGap(
 ): Boolean =
     gapThresholdMillis != null && previousTime != null && time - previousTime > gapThresholdMillis
 
-internal enum class HistoryMetric {
+internal enum class HistoryMetric : HistorySelection {
     LEVEL, TEMPERATURE, VOLTAGE, CURRENT, POWER, REMAINING_CHARGE;
 
     fun value(record: LogRecord): Double? = when (this) {
@@ -122,7 +128,10 @@ internal enum class HistoryMetric {
     }
 }
 
-internal data class HistoryPoint(val key: HistoryKey, val value: Double?, val segment: Long = 0)
+internal data class HistoryPoint(
+    val key: HistoryKey, val value: Double?, val segment: Long = 0, val sampleTime: Long = key.time
+)
+
 internal data class HistoryEvent(val first: Long, val last: Long, val count: Long, val code: Int) {
     companion object {
         const val CONNECTED = 2
@@ -150,7 +159,7 @@ internal data class HistorySeries(
 internal data class HistoryChartModel(
     val range: HistoryRangeState,
     val count: Long,
-    val series: Map<HistoryMetric, HistorySeries>,
+    val series: Map<HistorySelection, HistorySeries>,
     val events: List<HistoryEvent>
 )
 
@@ -159,7 +168,8 @@ internal fun historyChart(
     records: Sequence<HistoryRecord>,
     selectedKey: HistoryKey? = null,
     metrics: Collection<HistoryMetric> = HistoryMetric.entries,
-    gapThresholdMillis: Long? = DEFAULT_CHART_GAP_THRESHOLD_MS
+    gapThresholdMillis: Long? = DEFAULT_CHART_GAP_THRESHOLD_MS,
+    component: Pair<HistoryComponentSeries, Sequence<HistoryPoint>>? = null
 ): HistoryChartModel {
     class Bucket {
         var selected: HistoryPoint? = null
@@ -192,7 +202,14 @@ internal fun historyChart(
         ) + eventFirst.filterNotNull() + eventLast.filterNotNull()).distinctBy { it.key }
     }
 
-    val buckets = metrics.associateWith { Array(42) { Bucket() } }
+    val buckets = buildMap<HistorySelection, Array<Bucket>> {
+        for (metric in metrics) put(metric, Array(42) { Bucket() })
+        component?.first?.let { put(it, Array(42) { Bucket() }) }
+    }
+
+    fun bucketIndex(time: Long): Int =
+        (((time - range.start).toDouble() / (range.end - range.start)) * 42).toInt().coerceIn(0, 41)
+
     val events = mutableMapOf<Pair<Int, Int>, HistoryEvent>()
     val segments = LongArray(HistoryMetric.entries.size)
     var count = 0L
@@ -203,13 +220,12 @@ internal fun historyChart(
         val timeGap = historyHasTimeGap(previousTime, record.time, gapThresholdMillis)
         previousTime = record.time
         count++
-        val bucket =
-            (((record.time - range.start).toDouble() / (range.end - range.start)) * 42).toInt()
-                .coerceIn(0, 41)
+        val bucket = bucketIndex(record.time)
         val eventCode = historyEventCode(record.status)
         val event = HistoryEvent.indexFor(eventCode)
         val key = entry.key
         for ((metric, metricBuckets) in buckets) {
+            if (metric !is HistoryMetric) continue
             val value = historyObservationValue(metric, record)
             if (value == null || timeGap) segments[metric.ordinal]++
             val point = HistoryPoint(key, value, segments[metric.ordinal])
@@ -226,9 +242,19 @@ internal fun historyChart(
             )
         }
     }
+    if (component != null) {
+        val componentBuckets = buckets.getValue(component.first)
+        for (point in component.second) {
+            if (!range.contains(point.sampleTime)) continue
+            componentBuckets[bucketIndex(point.sampleTime)].apply {
+                add(point, event = null)
+                if (point.key == selectedKey) selected = point
+            }
+        }
+    }
     return HistoryChartModel(range, count, buckets.mapValues { (_, values) ->
         val points =
-            values.flatMap { it.points() }.sortedWith(compareBy({ it.key.time }, { it.key.id }))
+            values.flatMap { it.points() }.sortedWith(compareBy({ it.sampleTime }, { it.key.id }))
         HistorySeries(
             points,
             points.mapNotNull { it.value }.minOrNull(),
@@ -265,7 +291,8 @@ internal fun historyQuery(
     anchor: HistoryKey? = null,
     limit: Int? = null,
     includeAnchor: Boolean = false,
-    revealedId: Long? = null
+    revealedId: Long? = null,
+    revealOutsideRange: Boolean = false
 ): HistoryQuery {
     val clauses = listOf(
         "(status >= 0 AND status % 10 = 2 AND status < 100)",
@@ -282,7 +309,11 @@ internal fun historyQuery(
         historyFilterKeys.indices.filter { filters?.contains(historyFilterKeys[it]) == true }
             .map { clauses[it] }
     val args = mutableListOf(range.start.toString(), range.end.toString())
-    val where = mutableListOf("time >= ?", "time ${range.endOperator} ?")
+    val timeCondition = "time >= ? AND time ${range.endOperator} ?"
+    val where = if (revealOutsideRange && revealedId != null) {
+        args += revealedId.toString()
+        mutableListOf("(($timeCondition) OR _id = ?)")
+    } else mutableListOf(timeCondition)
     if (filters != null) {
         val selection = selected.joinToString(" OR ").ifEmpty { "0" }
         where += if (revealedId == null) "($selection)" else "($selection OR _id = ?)"
@@ -298,9 +329,9 @@ internal fun historyQuery(
     require(limit == null || limit in 1..129)
     return HistoryQuery(
         "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah FROM logs WHERE ${
-            where.joinToString(
-                " AND "
-            )
-        } ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
+        where.joinToString(
+            " AND "
+        )
+    } ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
         args.toTypedArray())
 }

@@ -87,6 +87,8 @@ import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannel
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels.CHAN_ID_LIVE_UPDATE
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels.CHAN_ID_MAIN
 import codes.swistak.batterymonitor.monitoring.notifications.RemainingTimeMessage
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorReader
 import codes.swistak.batterymonitor.monitoring.presentation.CurrentDemand
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringConnection
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
@@ -113,6 +115,7 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
@@ -311,6 +314,10 @@ class BatteryInfoService : Service() {
     private var historySampler: BatteryHistorySampler? = null
 
     private var historyBootCount = -1
+    private var historyPowerSegmentPrefix: String? = null
+    internal var readHistoryPowerMonitorBatch: suspend (Context) -> PowerMonitorBatch? = {
+        PowerMonitorReader.readForHistory(it)
+    }
     private var lastHistoryMaintenance: Long? = null
     private val historyMaintenance = Executors.newSingleThreadExecutor { task ->
         Thread(task, "HistoryMaintenance").apply { isDaemon = true }
@@ -1977,6 +1984,7 @@ class BatteryInfoService : Service() {
         monitoringPersistence.execute {
             var databaseHealthy = false
             try {
+                if (!settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) return@execute
                 val sampler = historySampler ?: BatteryHistorySampler(
                     BatteryHistorySampler.restoreElapsed(
                         spService.getLong("history_sample_elapsed", -1),
@@ -1986,8 +1994,37 @@ class BatteryInfoService : Service() {
                     )
                 ).also { historySampler = it }
                 val database = logDb ?: LogDatabase(context).also { logDb = it }
-                when (val result =
-                    database.logObservation(observation, elapsed, sampler, true, newStatus)) {
+                val powerMonitors =
+                    if (Build.VERSION.SDK_INT >= 35 && database.shouldCollectPowerMonitors(
+                            observation, elapsed, sampler, true, newStatus
+                        )
+                    ) {
+                        try {
+                            runBlocking { readHistoryPowerMonitorBatch(context) }?.let { batch ->
+                                sampler.powerMonitorReadings(
+                                    batch,
+                                    powerMonitorSegmentPrefix(),
+                                    database::readLatestPowerMonitorBaselines
+                                )
+                            }.orEmpty()
+                        } catch (error: Exception) {
+                            Log.w(
+                                LOG_TAG,
+                                "Component readings could not be collected for history",
+                                error
+                            )
+                            emptyList()
+                        }
+                    } else emptyList()
+
+                if (!settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) return@execute
+                when (val result = database.logObservation(
+                    observation.copy(powerMonitors = powerMonitors),
+                    elapsed,
+                    sampler,
+                    true,
+                    newStatus
+                )) {
                     LogResult.Inserted -> {
                         databaseHealthy = true
                         spService.edit {
@@ -2019,6 +2056,22 @@ class BatteryInfoService : Service() {
                 }
             }
         }
+    }
+
+    private fun powerMonitorSegmentPrefix(): String {
+        historyPowerSegmentPrefix?.let { return it }
+        val previousPrefix = if (historyBootCount >= 0 && spService.getInt(
+                "power_monitor_history_boot",
+                -1
+            ) == historyBootCount
+        ) spService.getString("power_monitor_history_prefix", null) else null
+        val prefix = previousPrefix ?: "${UUID.randomUUID()}:"
+        if (previousPrefix == null && historyBootCount >= 0) spService.edit(commit = true) {
+            putInt("power_monitor_history_boot", historyBootCount)
+            putString("power_monitor_history_prefix", prefix)
+        }
+        historyPowerSegmentPrefix = prefix
+        return prefix
     }
 
     private fun scheduleHistoryMaintenance(context: Context, elapsed: Long, maxAge: Int) {

@@ -223,8 +223,11 @@ export function buildArticles({ strings, readme, capabilities, commit, omitted }
                 : titleKeys.map(label).find(Boolean);
           const heading =
             title && title.toLowerCase() !== section.title.toLowerCase() ? `<h3>${title}</h3>` : '';
+          const command = details.command
+            ? `<pre><code>${escapeText(details.command)}</code></pre>`
+            : '';
           fragments.push(
-            `${heading}${location(details.navigation)}${paragraphs(strings.get(actual), context)}`,
+            `${heading}${location(details.navigation)}${paragraphs(strings.get(actual), context)}${command}`,
           );
           sources.push(actual);
         } catch {

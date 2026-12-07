@@ -408,6 +408,11 @@
     <string name="history_status_not_charging" formatted="false">Ne puni se</string>
     <string name="history_status_fully_charged" formatted="false">100% puno</string>
     <string name="history_periodic_measurement">Merenje baterije</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d очитавање компоненте</item>
+        <item quantity="few">%d очитавања компоненти</item>
+        <item quantity="other">%d очитавања компоненти</item>
+    </plurals>
     <string name="history_raw_observations">Sačuvana zapažanja. Detalji prikazuju dostupna očitavanja i njihovo vreme.</string>
     <string name="history_export_selected">Izvezi izabrani opseg</string>
     <string name="history_import_json">Uvezi evidencije iz JSON rezervne kopije</string>
@@ -446,6 +451,19 @@
     <string name="history_chart_y_auto">Y: Аутоматска</string>
     <string name="history_chart_y_fixed">Y: Фиксна</string>
     <string name="history_chart_y_manual">Y: Ручна</string>
+
+    <string name="history_components">Компоненте</string>
+    <string name="history_component_average_power">Просечна снага</string>
+    <string name="history_component_energy">Енергија од покретања</string>
+    <string name="history_component_subsystems">Подсистеми</string>
+    <string name="history_component_rails">Водови напајања</string>
+    <string name="history_component_subsystem">Подсистем</string>
+    <string name="history_component_rail">Вод напајања</string>
+    <string name="history_component_filter">Филтрирај по називу</string>
+    <string name="history_component_no_matching">Нема одговарајућих монитора</string>
+    <string name="history_component_apply">Примени</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s током %2$s s</string>
 
     <string name="logs_empty" formatted="false">Evidencija je prazna.</string>
     <string name="configure_log_filter" formatted="false">Odaberite unose u evidenciju koje želite da budu prikazani?</string>
@@ -609,6 +627,7 @@
     <string name="pref_use_root_help">Na uređaju sa root pristupom uključite ovaj prekidač i odobrite zahtev ove aplikacije za ovlašćenja superkorisnika u Magisku ili svom upravljaču root pristupom.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS može da omogući čitanje datuma proizvodnje, datuma prve upotrebe i, na nekim verzijama Androida, zdravlja baterije. Uređaj mora da prijavljuje te vrednosti.</string>
     <string name="adb_help_dump">DUMP omogućava aplikaciji Battery Monitor da čita izveštaje Android servisa. U zavisnosti od uređaja, oni mogu da prikažu temperaturu baterije, stanje termičkog ograničavanja performansi, ograničenja punjenja, izvor napajanja i da li je nivo baterije nizak.</string>
+    <string name="adb_help_fine_power_monitors">Na podržanim verzijama Androida ova dozvola omogućava aplikaciji Battery Monitor da češće očitava potrošnju energije komponenti.</string>
     <string name="adb_help_grant">Na uređaju uključite USB otklanjanje grešaka, povežite ga sa računarom na kome je instaliran paket Android SDK Platform Tools i odobrite vezu. Pokrenite po jednu komandu za svaku dozvolu koju želite da dodelite.</string>
     <string name="adb_help_persistence">Dozvole ostaju na snazi nakon ponovnog pokretanja i prekida veze sa računarom, čak i bez aplikacije Shizuku. U odeljku „Podešavanja“ → „Napredno“ uključite „Koristi dozvole dodeljene preko ADB-a“. Svaku dozvolu možete proveriti u odeljku „Rad praćenja“.</string>
     <string name="adb_help_revoke">Isključivanjem prekidača za ADB dozvole ostaju dodeljene. Da biste opozvali dozvolu, ponovo povežite uređaj i pokrenite odgovarajuću komandu ispod.</string>
@@ -621,7 +640,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Čeka se dozvola za Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Na ovom uređaju trenutno nema dostupne napredne statistike baterije.</string>
     <string name="diag_value_not_available" formatted="false">Nije dostupno</string>
-    <string name="diag_help_overview" formatted="false">Objedinjuje pouzdanost praćenja, sačuvane podatke predviđanja i podatke baterije u karticama „Rad aplikacije“, „Baterija“, „Punjenje“ i „Sirovi podaci“. Android podaci su dostupni bez root pristupa. Dodatni podaci zavise od uređaja i dozvola aplikacije Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Objedinjuje pouzdanost praćenja, sačuvane podatke predviđanja i podatke baterije. Android podaci su dostupni bez root pristupa. Dodatni podaci zavise od uređaja i dozvola aplikacije Battery Monitor.\n
     Dostupna Android očitavanja prikupljaju se automatski dok je „Dijagnostika“ otvorena. Dodirnite vrednost da pregledate i kopirate očitavanje, izvor i vreme. Izvorni ključevi i vrednosti uređaja dostupni su u odeljku „Sirovi podaci“. Dozvole dodeljene preko ADB-a, Shizuku i root mogu da omoguće dodatna očitavanja.</string>
     <string name="diag_section_counters" formatted="false">Brojači</string>
     <string name="diag_help_counters" formatted="false">Očitavanja baterije su označena i oblikovana kao preostali naboj u mAh, struja u mA, energija u mWh, napon u V, temperatura u izabranoj jedinici i snaga u W. Množilac struje važi i za izračunatu snagu. Prosečna struja i broj ciklusa zavise od podrške uređaja.</string>
@@ -637,6 +656,7 @@
     <string name="diag_field_state_of_health" formatted="false">Stanje zdravlja</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Kapacitet punog punjenja</string>
     <string name="diag_field_design_capacity" formatted="false">Projektovani kapacitet</string>
+    <string name="diag_profile_capacity">Nazivni kapacitet (sistemski profil potrošnje energije)</string>
     <string name="diag_field_estimated_health" formatted="false">Procenjeno stanje</string>
     <string name="diag_capacity_inconsistent">Prijavljeni puni kapacitet premašuje projektovani. Iz ovih očitavanja nije moguće izračunati pouzdanu procenu zdravlja baterije.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivo kapaciteta</string>
@@ -656,6 +676,28 @@
     <string name="diag_field_charging_state" formatted="false">Stanje punjenja</string>
     <string name="diag_charging_too_cold">Previše hladno za punjenje</string>
     <string name="diag_charging_too_hot">Previše toplo za punjenje</string>
+
+    <string name="diag_component_energy">Energija komponenti</string>
+    <string name="diag_help_component_energy">Svaki brojač prikazuje energiju koju je napojna linija ili podsistem potrošio od pokretanja uređaja. Android direktno meri energiju napojnih linija i može da procenjuje energiju podsistema. Prosečna snaga se računa na osnovu promene energije i vremena između dva uzorka. Android može da vrati uzorak iz keša.\n
+    Brojači celog uređaja obuhvataju rad na bateriji i rad s priključenim punjačem. Napojne linije i podsistemi mogu da se preklapaju.</string>
+    <string name="diag_component_unavailable">Očitavanja energije komponenti privremeno nisu dostupna.</string>
+    <string name="diag_component_interval">Interval merenja: %1$s</string>
+    <string name="diag_profile_title">Sistemski profil potrošnje energije</string>
+    <string name="diag_help_power_profile">Proizvođač uređaja daje stalne parametre za modelovanje potrošnje i podatke kao što je nazivni kapacitet baterije.</string>
+    <string name="diag_profile_cpu">Procesor</string>
+    <string name="diag_profile_display">Ekran</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Zvuk</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Memorija</string>
+    <string name="diag_profile_other">Ostale komponente</string>
+    <string name="diag_components_oem">Očitavanja komponenti od proizvođača</string>
+    <string name="diag_help_oem_components">Neki uređaji daju dodatna očitavanja energije ili snage putem interfejsa proizvođača. U detaljima se prikazuju izvor, kanal i podatak o tome da li je vrednost zastarela.</string>
+
     <string name="diag_section_service" formatted="false">Android servis baterije</string>
     <string name="diag_help_service" formatted="false">Prikazuje izvorne nazive i vrednosti iz Android obaveštenja o bateriji i, kada je dostupan, dumpsys battery. Mogu uključivati izvor punjenja, stanje baterije, temperaturu, napon i drugo stanje servisa baterije.</string>
     <string name="diag_section_oem_battery">Подаци о батерији уређаја</string>
@@ -864,6 +906,9 @@
     <string name="diag_search_key">Pretraži ključeve</string>
     <string name="diag_no_keys">Nema odgovarajućih ključeva u dostupnim podacima</string>
     <string name="diag_raw_values">Sirove vrednosti</string>
+    <string name="diag_profile_raw_resource">Profil potrošnje — sistemski resurs</string>
+    <string name="diag_profile_raw_effective">Profil potrošnje — sistemske vrednosti</string>
+    <string name="diag_profile_unconfirmed">Sistem je vratio ovu vrednost bez potvrde da ključ postoji.</string>
     <string name="diag_last_checked">Poslednja provera: %1$s</string>
     <string name="diag_privileged_stale">Prikazana su prethodna privilegovana očitavanja. Osvežite da pokušate ponovo.</string>
     <string name="diag_help_troubleshooting" formatted="false">Android podaci se automatski prikupljaju u odeljku „Dijagnostika“. Za dodatna očitavanja uključite željene načine pristupa u odeljku „Podešavanja“ → „Napredno“. Root i Shizuku mogu da čitaju i polja kojima dozvole dodeljene preko ADB-a ne daju pristup. Shizuku mora biti pokrenut i imati odobren pristup. Polja koja nedostaju ostaju nedostupna. Ako osvežavanje ne uspe, prethodni snimak se označava kao zastareo.</string>

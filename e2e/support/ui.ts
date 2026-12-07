@@ -264,7 +264,7 @@ function xpathLiteral(value: string) {
 const documentTitleSelector = (pickerPackage: string, title: string) =>
     `//android.widget.TextView[@text=${xpathLiteral(title)}][ancestor::*[@resource-id='${pickerPackage}:id/toolbar']]`;
 
-async function documentDirectory() {
+async function documentDirectory(forTree = false) {
     await browser.waitUntil(async () => pickerPackages.includes(await browser.getCurrentPackage()), {
         timeout,
         timeoutMsg: 'Android Storage Access Framework picker did not appear',
@@ -274,6 +274,25 @@ async function documentDirectory() {
     const model = (await shell('getprop', ['ro.product.model'])).trim();
     const drawer = resourceSelector(`${pickerPackage}:id/roots_list`);
     const storageTitle = documentTitleSelector(pickerPackage, model);
+
+        if (forTree) {
+        const breadcrumb = (name: string) =>
+            `${resourceSelector(`${pickerPackage}:id/breadcrumb_text`)}.text(${JSON.stringify(name)})`;
+        const downloadBreadcrumb = await browser.$(breadcrumb('Download'));
+        const fixtureTitle = await browser.$(documentTitleSelector(pickerPackage, 'battery-monitor-e2e'));
+        if (await fixtureTitle.isDisplayed() && await downloadBreadcrumb.isDisplayed()) return;
+
+        const internalStorage = await browser.$(breadcrumb(model));
+        if (await internalStorage.isDisplayed() || await browser.$(storageTitle).isDisplayed()) {
+            if (!await browser.$(storageTitle).isDisplayed()) {
+                await clickDocumentControl(breadcrumb(model));
+                await browser.$(storageTitle).waitForDisplayed({timeout});
+            }
+            await documentDirectoryRow('Download');
+            await documentDirectoryRow('battery-monitor-e2e');
+            return;
+        }
+    }
 
     await browser.waitUntil(async () => {
         await browser.execute('mobile: resetAccessibilityCache');
@@ -309,6 +328,20 @@ export async function chooseImportFile(action: string, filename: string) {
     await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
         timeout,
         timeoutMsg: `Application did not receive selected file ${filename}`,
+    });
+}
+
+export async function chooseAutomaticExportFolder() {
+    await documentDirectory(true);
+    const useFolder = await browser.$('android=new UiSelector().textMatches("(?i)Use this folder")');
+    await useFolder.waitForEnabled({timeout});
+    await useFolder.click();
+    const confirm = await browser.$('android=new UiSelector().textMatches("(?i)Allow")');
+    await confirm.waitForDisplayed({timeout});
+    await confirm.click();
+    await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
+        timeout,
+        timeoutMsg: 'Application did not receive automatic export folder',
     });
 }
 

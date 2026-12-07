@@ -152,7 +152,7 @@ internal object ProfileHistoryIoVerification {
         val schema = SQLiteDatabase.openDatabase(
             context.getDatabasePath("logs.db").path, null, SQLiteDatabase.OPEN_READONLY
         ).use { it.version }
-        check(schema == 7)
+        check(schema == LogDatabase.DATABASE_VERSION)
         check(!MonitoringDesiredState.read(context))
         val prepared = File.createTempFile("profile-restore-", ".logs", context.cacheDir)
         val records = try {

@@ -42,13 +42,11 @@ internal fun SharedPreferences.exportWatermarkId(
 
 @SuppressLint("UseKtx")
 internal fun SharedPreferences.saveExportWatermark(
-    timeKey: String, idKey: String, written: HistoryKey
+    timeKey: String, idKey: String, written: HistoryKey, retryEqual: Boolean = false
 ) {
     val previous = getLong(timeKey, Long.MIN_VALUE)
-    if (written.time < previous || written.time == previous && written.id <= getLong(
-            idKey, Long.MIN_VALUE
-        )
-    ) return
+    val previousId = getLong(idKey, Long.MIN_VALUE)
+    if (written.time < previous || written.time == previous && (written.id < previousId || written.id == previousId && !retryEqual)) return
     check(edit().putLong(timeKey, written.time).putLong(idKey, written.id).commit()) {
         "Could not save export watermark"
     }
@@ -57,27 +55,43 @@ internal fun SharedPreferences.saveExportWatermark(
 internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryExportRequest) =
     withContext(Dispatchers.IO) {
         LogExport.withDocumentLock(context) {
+            if (request.append) LogExport.recoverAppend(context, uri)
             val preferences = context.getSharedPreferences(
                 SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
             )
             val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
             val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+            val after =
+                if (request.append && request.advanceWatermark && preferences.contains(timeKey)) {
+                    val latest = preferences.getLong(timeKey, 0)
+                    maxOf(request.after ?: latest, latest)
+                } else request.after
             val afterId = if (request.advanceWatermark) preferences.exportWatermarkId(
-                request.after, timeKey, idKey
+                after, timeKey, idKey
             ) else null
             val database = LogDatabase(context.applicationContext)
             try {
                 completeHistoryExport(request, write = {
                     var lastWritten: HistoryKey? = null
-                    database.readExportRecords(request.after, request.through, afterId) { rows ->
+                    database.readExportRecords(after, request.through, afterId) { rows ->
                         val records = rows.map {
                             lastWritten = it.key
                             it.record
                         }
                         if (request.append) {
+                            val watermark = {
+                                lastWritten?.takeIf { request.advanceWatermark }?.let {
+                                    AppendWatermark(AppendWatermarkStore.MANUAL, it)
+                                }
+                            }
                             when (request.format) {
-                                LogExportFormat.CSV -> LogExport.appendCsv(context, uri, records)
-                                LogExportFormat.JSON -> LogExport.appendJson(context, uri, records)
+                                LogExportFormat.CSV -> LogExport.appendCsv(
+                                    context, uri, records, watermark
+                                )
+
+                                LogExportFormat.JSON -> LogExport.appendJson(
+                                    context, uri, records, watermark
+                                )
                             }
                         } else {
                             writeStagedBackupExport(context, { uri }) { output ->
@@ -96,7 +110,7 @@ internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryE
                             }
                         }
                     }
-                    lastWritten
+                    lastWritten.takeUnless { request.append }
                 }, saveWatermark = { lastWritten ->
                     LogExport.withWatermarkLock(context) {
                         preferences.saveExportWatermark(timeKey, idKey, lastWritten)

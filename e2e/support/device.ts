@@ -94,9 +94,10 @@ export async function clearAppData() {
     await browser.execute('mobile: clearApp', {appId});
 }
 
-export async function seedBackupData() {
+export async function seedBackupData(componentHistoryTime?: number) {
     await ensureCurrentInstalled();
-    await helperProbe('Storage', 'seedBackupData');
+    await helperProbe('Storage', 'seedBackupData',
+    componentHistoryTime === undefined ? {} : {componentHistoryTime});
 }
 
 export async function seedSentinelData() {
