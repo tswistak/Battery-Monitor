@@ -1581,7 +1581,8 @@ h2 {
   text-decoration: underline;
 }
 .prose pre {
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: 16px;
   background: #e8eff5;
   border-radius: 8px;
