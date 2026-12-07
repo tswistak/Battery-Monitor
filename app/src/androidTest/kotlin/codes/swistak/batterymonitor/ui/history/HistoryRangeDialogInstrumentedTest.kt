@@ -147,13 +147,14 @@ class HistoryRangeDialogInstrumentedTest {
             click(rail.name)
             click(target.getString(R.string.cancel))
             assertEquals(HistoryMetric.TEMPERATURE, model.state.value.metric)
+            await("Cancel must dismiss the component picker") { dialogs() == 0 }
 
             click(components)
             click(rail.name)
             click(target.getString(R.string.history_component_apply))
             val series = HistoryComponentSeries(rail, HistoryComponentQuantity.AVERAGE_POWER)
             lateinit var parent: codes.swistak.batterymonitor.logs.HistoryKey
-            await {
+            await("Applying the component must load its average-power series") {
                 val point = model.state.value.chart?.series?.get(series)?.points?.singleOrNull()
                 if (point == null) false else {
                     assertEquals(120.0, point.value)
@@ -644,7 +645,6 @@ class HistoryRangeDialogInstrumentedTest {
     }
 
     private fun click(text: String) {
-        var action: (() -> Boolean)? = null
         await("The active dialog must expose the exact control: $text") {
             main {
                 val nodes = windowSemanticsNodes(focusedOnly = true)
@@ -654,17 +654,19 @@ class HistoryRangeDialogInstrumentedTest {
                 }
                 while (node != null && !node.config.contains(SemanticsActions.OnClick)) node =
                     node.parent
-                action = node?.config?.getOrNull(SemanticsActions.OnClick)?.action
-                if (action == null) nodes.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) }?.config?.getOrNull(
-                    SemanticsActions.ScrollBy
-                )?.action?.invoke(0f, 200f)
+                val control = node
+                if (control == null) {
+                    nodes.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) }
+                        ?.config?.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, 200f)
+                    return@main false
+                }
+                if (control.config.contains(SemanticsProperties.Disabled)) return@main false
+                assertTrue(
+                    "Could not invoke the exact control: $text",
+                    control.config[SemanticsActions.OnClick].action?.invoke() == true
+                )
+                true
             }
-            action != null
-        }
-        main {
-            assertTrue(
-                "Could not invoke the exact control: $text", requireNotNull(action).invoke()
-            )
         }
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
     }

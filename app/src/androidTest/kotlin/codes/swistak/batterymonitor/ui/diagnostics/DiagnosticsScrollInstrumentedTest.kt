@@ -200,7 +200,8 @@ class DiagnosticsScrollInstrumentedTest {
         )
         var tab by mutableStateOf(DiagnosticsTab.OVERVIEW)
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
-            scenario.onActivity { activity ->
+            scenario.onActivity { testActivity ->
+                activity = testActivity
                 activity.setContent {
                     AppBatteryTheme {
                         DiagnosticsScreen(state, {}, {}, {}, {}, onTab = { tab = it }, tab = tab)
