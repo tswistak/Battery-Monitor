@@ -28,6 +28,7 @@ import codes.swistak.batterymonitor.app.PersistentFragment
 import codes.swistak.batterymonitor.logs.HistoryKey
 import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.logs.HistoryRangeState
+import codes.swistak.batterymonitor.logs.savedName
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.ui.current.CurrentStateViewModel
 import codes.swistak.batterymonitor.ui.history.FullscreenChartActivity
@@ -120,7 +121,7 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
             result.put(
                 "history",
                 JSONObject().put("range", range(state.range)).put("rangeLabel", state.rangeLabel)
-                    .put("tab", state.tab).put("metric", state.metric.name)
+                    .put("tab", state.tab).put("metric", state.metric.savedName())
                     .put("revision", state.revision).put("loading", state.loading)
                     .put("error", state.error).put("chartToken", token("history", chart))
                     .put("count", chart?.count ?: JSONObject.NULL)
@@ -166,9 +167,9 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
             result.put(
                 "fullscreen",
                 JSONObject().put("range", range(state.range)).put("viewport", range(state.viewport))
-                    .put("rangeLabel", state.rangeLabel).put("metric", state.metric.name)
+                    .put("rangeLabel", state.rangeLabel).put("metric", state.metric.savedName())
                     .put("style", state.style.name)
-                    .put("comparison", state.comparison?.name ?: JSONObject.NULL)
+                    .put("comparison", state.comparison?.savedName() ?: JSONObject.NULL)
                     .put("selectedKey", state.selectedKey?.let(::key) ?: JSONObject.NULL).put(
                         "selectedRecordKey",
                         state.selectedRecord?.key?.let(::key) ?: JSONObject.NULL,

@@ -20,14 +20,19 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.SystemClock;
+
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot;
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess;
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings;
+
 import java.util.List;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ShellCollectorProbe {
-    private ShellCollectorProbe() {}
+    private ShellCollectorProbe() {
+    }
 
     private static JSONObject bundleJson(Bundle bundle) throws Exception {
         JSONObject result = new JSONObject();
@@ -59,7 +64,7 @@ public final class ShellCollectorProbe {
 
         boolean complete = true;
         PrivilegedAccess access = PrivilegedAccess.INSTANCE;
-        access.setEnabled(true);
+        access.setEnabled(new PrivilegedAccessSettings(true, false, false));
         try {
             for (int iteration = 0; iteration < iterations; iteration++) {
                 long start = SystemClock.elapsedRealtimeNanos();
@@ -84,7 +89,7 @@ public final class ShellCollectorProbe {
                                                 : bundleJson(snapshot.toBundle())));
             }
         } finally {
-            access.setEnabled(false);
+            access.setEnabled(new PrivilegedAccessSettings());
         }
         System.out.println(new JSONObject().put("record", "end").put("complete", complete));
         if (!complete) System.exit(1);

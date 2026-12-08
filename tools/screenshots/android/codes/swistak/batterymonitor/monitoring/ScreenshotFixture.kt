@@ -217,7 +217,7 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         )
         AlarmDatabase(context).let { database ->
             try {
-                AlarmBackup.importFromJson(database, alarms.toString())
+                AlarmBackup.importFromJson(context, database, alarms.toString())
             } finally {
                 database.close()
             }
@@ -249,7 +249,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     val points = mutableListOf<Point>()
     // Seven distinct days join at midnight; two include a short top-up and two need no charge.
     val profiles = listOf(
-        listOf( // Overnight charge, then a full day away from power.
+        listOf(
+            // Overnight charge, then a full day away from power.
             0.0 to 35.0,
             1.0 to 33.0,
             1.6 to 58.0,
@@ -263,7 +264,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             18.0 to 40.0,
             21.0 to 32.0,
         ),
-        listOf( // Late morning charge after a low overnight level.
+        listOf(
+            // Late morning charge after a low overnight level.
             0.0 to 29.0,
             7.0 to 23.0,
             9.0 to 17.0,
@@ -276,7 +278,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             19.0 to 47.0,
             21.0 to 40.0,
         ),
-        listOf( // A short morning top-up and a partial evening charge.
+        listOf(
+            // A short morning top-up and a partial evening charge.
             0.0 to 36.0,
             7.0 to 29.0,
             10.0 to 20.0,
@@ -289,7 +292,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             18.2 to 63.0,
             21.0 to 51.0,
         ),
-        listOf( // Heavier use ends with one longer evening charge.
+        listOf(
+            // Heavier use ends with one longer evening charge.
             0.0 to 47.0,
             7.0 to 40.0,
             10.0 to 30.0,
@@ -302,7 +306,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             20.3 to 88.0,
             20.8 to 94.0,
         ),
-        listOf( // Lighter use, with no charger connection.
+        listOf(
+            // Lighter use, with no charger connection.
             0.0 to 89.0,
             7.0 to 83.0,
             9.0 to 76.0,
@@ -311,7 +316,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             18.0 to 51.0,
             21.0 to 43.0,
         ),
-        listOf( // A brief top-up before going out, then an evening charge.
+        listOf(
+            // A brief top-up before going out, then an evening charge.
             0.0 to 39.0,
             7.0 to 33.0,
             8.4 to 24.0,
@@ -326,7 +332,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             20.3 to 86.0,
             20.7 to 90.0,
         ),
-        listOf( // Another day on the previous evening's charge.
+        listOf(
+            // Another day on the previous evening's charge.
             0.0 to 84.0,
             7.0 to 78.0,
             10.0 to 64.0,
