@@ -1,0 +1,79 @@
+import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.DetektCreateBaselineTask
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.4.21'
+    }
+}
+
+plugins {
+    id 'com.diffplug.spotless' version '8.12.0'
+    id 'dev.detekt' version '2.0.0-alpha.7'
+}
+
+repositories {
+    mavenCentral()
+}
+
+def qualityDir = file('tools/code-quality')
+layout.buildDirectory.set(new File(qualityDir, 'build'))
+apply from: new File(qualityDir, 'sources.gradle')
+apply from: new File(qualityDir, 'spotless.gradle')
+
+dependencies {
+    detektPlugins 'io.nlopez.compose.rules:detekt:0.6.10'
+}
+
+detekt {
+    buildUponDefaultConfig.set(true)
+    autoCorrect.set(false)
+    config.from(new File(qualityDir, 'detekt/detekt.yml'))
+    basePath.set(repositoryRoot)
+    source.setFrom([])
+}
+
+kotlinSourceGroups.each { group, sources ->
+    def suffix = group.capitalize()
+    def baselineFile = new File(qualityDir, "detekt/${group}.xml")
+    def analyze = tasks.register("detekt${suffix}", Detekt) {
+        setSource(sources)
+        baseline.set(baselineFile)
+    }
+    def createBaseline = tasks.register("detektBaseline${suffix}", DetektCreateBaselineTask) {
+        setSource(sources)
+        baseline.set(baselineFile)
+    }
+    analyze.configure { mustRunAfter(createBaseline) }
+    tasks.named('detekt') { dependsOn(analyze) }
+    tasks.named('detektBaseline') { dependsOn(createBaseline) }
+}
+
+def exportAndroidClasspath = './gradlew -I tools/code-quality/detekt/android-classpath.init.gradle :app:exportDetektDebugClasspath'
+def androidDebugClasspath = providers.fileContents(layout.projectDirectory.file('app/build/detekt/debug-classpath.txt'))
+        .asText.orElse('').map { contents ->
+    def entries = contents.readLines().collect { new File(it) }
+    if (!entries.any { it.name == 'android.jar' } || !entries.every { it.isAbsolute() && it.exists() }) {
+        throw new GradleException("Refresh the Android debug classpath with ${exportAndroidClasspath}")
+    }
+    entries
+}
+def androidDebugSources = kotlinSourceGroups.app.matching { include 'app/src/main/**', 'app/src/debug/**' }
+def androidDebugBaseline = new File(qualityDir, 'detekt/androidDebug.xml')
+
+tasks.register('detektAndroidDebug', Detekt) {
+    setSource(androidDebugSources)
+    libraries.from(androidDebugClasspath)
+    jvmTarget.set('17')
+    baseline.set(androidDebugBaseline)
+    mustRunAfter('detektBaselineAndroidDebug')
+}
+tasks.register('detektBaselineAndroidDebug', DetektCreateBaselineTask) {
+    setSource(androidDebugSources)
+    classpath.from(androidDebugClasspath)
+    jvmTarget.set('17')
+    baseline.set(androidDebugBaseline)
+}

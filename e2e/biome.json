@@ -1,0 +1,82 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.2.2/schema.json",
+    "files": {
+        "includes": [
+            "*.{cts,cjs,js,json,jsonc,mjs,mts,ts}",
+            "{scripts,specs,support}/**/*.{cts,cjs,js,json,jsonc,mjs,mts,ts}",
+            "!**/node_modules",
+            "!**/build",
+            "!**/fixtures",
+            "!**/reports",
+            "!**/artifacts",
+            "!fixtures.json",
+            "!package-lock.json"
+        ]
+    },
+    "formatter": {
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 120,
+        "lineEnding": "lf"
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "single",
+            "semicolons": "always"
+        }
+    },
+    "linter": {
+        "rules": {
+            "recommended": true
+        }
+    },
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["specs/charging-limit-owner-recovery.e2e.ts"],
+            "linter": {
+                "rules": {
+                    "complexity": {
+                        "noAdjacentSpacesInRegex": "off"
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["specs/released-upgrade-{running,stopped}.e2e.ts"],
+            "linter": {
+                "rules": {
+                    "complexity": {
+                        "useArrowFunction": "off"
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["specs/manual-history-export.e2e.ts", "support/device.ts", "wdio.conf.ts"],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noNonNullAssertion": "off"
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["specs/imported-alarm-threshold-crossing.e2e.ts"],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "useTemplate": "off"
+                    }
+                }
+            }
+        }
+    ]
+}

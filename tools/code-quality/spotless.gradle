@@ -1,0 +1,47 @@
+def editorConfig = new File(repositoryRoot, '.editorconfig')
+def scriptLocations = [
+        '', 'app/', 'e2e/helper/', 'macrobenchmark/',
+        'tools/code-quality/', 'tools/code-quality/detekt/', 'tools/screenshots/',
+]
+def gradleScripts = { String extension ->
+    fileTree(dir: repositoryRoot, includes: scriptLocations.collect { "${it}*.${extension}".toString() })
+}
+
+spotless {
+    lineEndings = 'UNIX'
+
+    kotlin {
+        target kotlinSources
+        ktlint('1.8.0').setEditorConfigPath(editorConfig.absolutePath)
+
+        [
+                'app/src/androidTest/kotlin/codes/swistak/batterymonitor/app/StartupDialogsInstrumentedTest.kt',
+                'app/src/androidTest/kotlin/codes/swistak/batterymonitor/settings/SettingsBackupDialogStateInstrumentedTest.kt',
+                'app/src/androidTest/kotlin/codes/swistak/batterymonitor/ui/history/FullscreenChartStateInstrumentedTest.kt',
+                'app/src/main/kotlin/codes/swistak/batterymonitor/advancedstats/oem/providers/OplusSources.kt',
+                'app/src/test/kotlin/codes/swistak/batterymonitor/advancedstats/oem/OemTelemetryTest.kt',
+                'app/src/test/kotlin/codes/swistak/batterymonitor/devicebackup/CsvLogImporterTest.kt',
+        ].each { sourcePath ->
+            suppressLintsFor {
+                path = sourcePath
+                step = 'ktlint'
+                shortCode = 'standard:max-line-length'
+            }
+        }
+    }
+
+    kotlinGradle {
+        target gradleScripts('gradle.kts')
+        ktlint('1.8.0').setEditorConfigPath(editorConfig.absolutePath)
+    }
+
+    java {
+        target javaSources
+        googleJavaFormat('2.0.0').aosp().cleanup(false).formatJavadoc(false)
+    }
+
+    format 'gradleGroovy', {
+        target gradleScripts('gradle')
+        endWithNewline()
+    }
+}

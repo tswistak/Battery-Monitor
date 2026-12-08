@@ -82,6 +82,22 @@ test('a change to the manual IndexNow workflow alone triggers neither publicatio
   });
 });
 
+test('quality tool configuration and optional module sources run repository quality checks', () => {
+  for (const path of [
+    '.editorconfig',
+    '.github/workflows/pr-checks.yml',
+    'tools/code-quality/build.gradle',
+    'tools/code-quality/detekt/app.xml',
+    'tools/profiling/ruff.toml',
+    'tools/profiling/requirements-dev.txt',
+    'macrobenchmark/src/main/kotlin/Benchmark.kt',
+    'e2e/biome.json',
+    'e2e/helper/src/main/java/Helper.java',
+  ]) {
+    assert.deepEqual(classifyPaths([path]), { android: true, website: false }, path);
+  }
+});
+
 test('only a successful trusted APK tag run with a published stable asset authorizes deployment', async () => {
   assert.equal((await authorizeDeployment(context, services)).deploy, true);
   for (const override of [

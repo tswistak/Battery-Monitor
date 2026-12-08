@@ -1,0 +1,3 @@
+rootProject.name = 'battery-monitor-code-quality'
+rootProject.projectDir = settingsDir.parentFile.parentFile
+rootProject.buildFileName = 'tools/code-quality/build.gradle'

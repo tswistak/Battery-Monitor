@@ -1,0 +1,42 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ScreenshotFixture.kt:ScreenshotFixtureReceiver$private fun seed: Bundle</ID>
+    <ID>CyclomaticComplexMethod:ScreenshotFixture.kt:private fun demonstrationHistory: List&lt;LogRecord&gt;</ID>
+    <ID>LongMethod:ScreenshotFixture.kt:ScreenshotFixtureReceiver$private fun seed: Bundle</ID>
+    <ID>LongMethod:ScreenshotFixture.kt:private fun demonstrationHistory: List&lt;LogRecord&gt;</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:0.06</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:10</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:100</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:200</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:30</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:31.0</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:3300</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:400</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:4350</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:49.66666666666667</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:60</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:68.0</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:69.55555555555556</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:71.11111111111111</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:9</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:90</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$140_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$172_800_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$1_577_836_800_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$1_650_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$290</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$2_700_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$300_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$330</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$3_060_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$3_600_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$4000</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$600_000L</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$68</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotFixtureReceiver$80</ID>
+    <ID>MagicNumber:ScreenshotFixture.kt:ScreenshotInput$100</ID>
+    <ID>TooGenericExceptionCaught:ScreenshotFixture.kt:ScreenshotFixtureReceiver$error: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

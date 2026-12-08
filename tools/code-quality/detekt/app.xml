@@ -1,0 +1,1068 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$level != null &amp;&amp; scale != null &amp;&amp; scale &gt; 0 &amp;&amp; level in 0..scale</ID>
+    <ID>ComplexCondition:AlarmChargingTargetState.kt:AlarmChargingTargetState$key == null || key in PrivilegedAccessSettings.keys || key == SettingsContract.KEY_CHARGING_TARGET_MODE || key == SettingsContract.KEY_CUSTOM_CHARGING_TARGET</ID>
+    <ID>ComplexCondition:AlarmDraft.kt:decimal &gt;= 0 &amp;&amp; ( !temperature || text.length - decimal - 1 != 1 || !text.last() .isDigit() )</ID>
+    <ID>ComplexCondition:AlarmNotifications.kt:AlarmNotifications$rule == null || !rule.enabled || (thresholdId != null &amp;&amp; rule.threshold != triggerValue)</ID>
+    <ID>ComplexCondition:BackgroundHistorySampling.kt:BackgroundHistorySampling$mode == SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM &amp;&amp; (alarms == null || (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S &amp;&amp; !alarms.canScheduleExactAlarms()))</ID>
+    <ID>ComplexCondition:BatteryCurrent.kt:BatteryCurrent$millivolts == null || !BatteryVoltageValidator.isValidBroadcastMillivolts( millivolts, ) || milliAmps == null || !milliAmps.isFinite()</ID>
+    <ID>ComplexCondition:BatteryInfo.kt:level == null || scale == null || scale &lt;= 0 || level !in 0..scale</ID>
+    <ID>ComplexCondition:BatteryInfoActivity.kt:BatteryInfoActivity$!containerReady || supportFragmentManager.isStateSaved || (shown == owner &amp;&amp; shownDetail == detail)</ID>
+    <ID>ComplexCondition:BatteryInfoActivity.kt:BatteryInfoActivity$savedInstanceState == null &amp;&amp; ( intent.hasExtra(EXTRA_SECTION) || intent.hasExtra( BatteryInfoService.EXTRA_CURRENT_INFO, ) || intent.hasExtra(BatteryInfoService.EXTRA_EDIT_ALARMS) )</ID>
+    <ID>ComplexCondition:BatteryInfoService.kt:BatteryInfoService$SettingsContract.VITAL_SIGN_CURRENT in vitalSignsContent || SettingsContract.VITAL_SIGN_POWER in vitalSignsContent || (SettingsContract.CHIP_CONTENT_POWER in chipContent &amp;&amp; shouldRequestLiveUpdateChip())</ID>
+    <ID>ComplexCondition:BatteryInfoService.kt:BatteryInfoService$needsFallback &amp;&amp; PrivilegedAccess.isShellEnabled() &amp;&amp; (!currentPrivilegedInFlight || currentPrivilegedRevision != revision)</ID>
+    <ID>ComplexCondition:BatteryMeasurementTime.kt:first.wallMillis &lt;= 0 || second.wallMillis &lt;= 0 || firstElapsed &lt; 0 || secondElapsed &lt; 0</ID>
+    <ID>ComplexCondition:BatteryVoltageResolver.kt:!( Character.isLetterOrDigit( character, ) || character == '_' || character == '-' || character == '.' )</ID>
+    <ID>ComplexCondition:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$allNumeric.all { it != null } &amp;&amp; allNumeric.filterNotNull() .all { it in -32L..32L } &amp;&amp; normalizedValues.map { it.second } .distinct().size in 2..4 &amp;&amp; fixedPercentages.size &gt;= 2 &amp;&amp; fixedModeValues.size == 1 &amp;&amp; otherModeValues.any { it != fixedModeValues.single() }</ID>
+    <ID>ComplexCondition:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$fixedBooleans.size == fixedBooleanValues.size &amp;&amp; fixedBooleans.isNotEmpty() &amp;&amp; fixedBooleans.all { it } &amp;&amp; offBooleans.size == offBooleanValues.size &amp;&amp; offBooleans.isNotEmpty() &amp;&amp; offBooleans.none { it }</ID>
+    <ID>ComplexCondition:CurrentStateModel.kt:(charging &amp;&amp; target !in 1..100) || (!charging &amp;&amp; target !in 0..99)</ID>
+    <ID>ComplexCondition:CurrentStateScreen.kt:operatingSource != null &amp;&amp; !stale &amp;&amp; model.condition != CurrentCondition.TARGET_REACHED &amp;&amp; model.condition != CurrentCondition.BELOW_TARGET</ID>
+    <ID>ComplexCondition:DeviceDataBackup.kt:DeviceDataBackup$failure is MalformedJsonException || failure is EOFException || failure is CharacterCodingException || failure is IllegalStateException</ID>
+    <ID>ComplexCondition:DiagnosticsModel.kt:samsungHighVoltage &amp;&amp; ( !android || enabled != R.string.yes || service["status"]?.trim() != "2" || service["plugged"]?.trim() !in setOf( "1", "2", ) )</ID>
+    <ID>ComplexCondition:DiagnosticsScreen.kt:!overview &amp;&amp; !componentsTab &amp;&amp; state.rawStatus != 0 &amp;&amp; (rawTab || state.appRaw != null)</ID>
+    <ID>ComplexCondition:DiagnosticsScreen.kt:overview || (projectedGroups != null &amp;&amp; (!rawTab || predictorReady))</ID>
+    <ID>ComplexCondition:DiagnosticsScreen.kt:state.advanced != null &amp;&amp; !overview &amp;&amp; (!componentsTab || hasOemComponents)</ID>
+    <ID>ComplexCondition:DiagnosticsScreen.kt:state.loading || state.rawLoading || appOperationRefreshing || savedPredictor.loading</ID>
+    <ID>ComplexCondition:DiagnosticsViewModel.kt:DiagnosticsViewModel$snapshot != null &amp;&amp; executor.isValid &amp;&amp; (snapshot.hasStats() || !access.shizuku)</ID>
+    <ID>ComplexCondition:FullscreenChartScreen.kt:!logAvailable &amp;&amp; state.valueScale == ChartValueScale.LOGARITHMIC &amp;&amp; !state.loading &amp;&amp; metrics.all { it in state.boundsByMetric }</ID>
+    <ID>ComplexCondition:FullscreenChartScreen.kt:!motion.active &amp;&amp; motion.revision == restoringMotion &amp;&amp; appliedCommand == restoringCommand &amp;&amp; appliedCoordinates == coordinateRange &amp;&amp; appliedViewport == restoreTarget &amp;&amp; appliedRevision == restoringRevision &amp;&amp; appliedLineData === lineData &amp;&amp; appliedYBounds == yBounds</ID>
+    <ID>ComplexCondition:FullscreenChartScreen.kt:!motion.active &amp;&amp; next !== displayed &amp;&amp; next.coordinates == requestedCoordinates &amp;&amp; next.range == state.range &amp;&amp; next.metrics == metrics &amp;&amp; next.style == state.style &amp;&amp; next.valueScale == valueScale &amp;&amp; next.fahrenheit == fahrenheit &amp;&amp; next.currentMultiplier == currentMultiplier &amp;&amp; next.models == models &amp;&amp; ( (appliedCommand == state.viewportCommand &amp;&amp; appliedRevision == viewportRevision) || next.models.values.all { it.viewport == state.viewport } )</ID>
+    <ID>ComplexCondition:HistoryFiles.kt:after != null &amp;&amp; contains(timeKey) &amp;&amp; getLong(timeKey, 0) == after &amp;&amp; contains(idKey)</ID>
+    <ID>ComplexCondition:HistoryFiles.kt:written.time &lt; previous || (written.time == previous &amp;&amp; (written.id &lt; previousId || (written.id == previousId &amp;&amp; !retryEqual)))</ID>
+    <ID>ComplexCondition:HistoryScreen.kt:chart != null &amp;&amp; (chart.count &gt; 0 || state.metric is HistoryComponentSeries) &amp;&amp; state.metric in chart.series</ID>
+    <ID>ComplexCondition:HistoryScreen.kt:state.metric is HistoryComponentSeries || state.metric == HistoryMetric.CURRENT || state.metric == HistoryMetric.POWER || state.metric == HistoryMetric.REMAINING_CHARGE || LocalDensity.current.fontScale &gt;= 1.3f</ID>
+    <ID>ComplexCondition:HistoryScreen.kt:twoPane &amp;&amp; !state.loading &amp;&amp; id != null &amp;&amp; index != null</ID>
+    <ID>ComplexCondition:HistoryViewModel.kt:HistoryViewModel$changes.affectsRange || gapChanged || (rolling &amp;&amp; (activated || changes.revision != appliedRevision))</ID>
+    <ID>ComplexCondition:HistoryViewModel.kt:HistoryViewModel$failure is MalformedJsonException || failure is EOFException || failure is CharacterCodingException || failure is IllegalStateException</ID>
+    <ID>ComplexCondition:HistoryViewModel.kt:HistoryViewModel$isTwoPane &amp;&amp; point != null &amp;&amp; (current.loading || current.page.none { it.id == id })</ID>
+    <ID>ComplexCondition:LogExport.kt:LogExport$value.none { it == ',' || it == '"' || it == '\r' || it == '\n' }</ID>
+    <ID>ComplexCondition:MonitoringConnection.kt:MonitoringConnection$!accepts(generation) || processId == null || processId != expectedProcessId || sequence &lt; 0 || token != currentToken</ID>
+    <ID>ComplexCondition:MonitoringDesiredState.kt:MonitoringDesiredState$previous != null &amp;&amp; previous.bootCount == bootCount &amp;&amp; (bootCount &gt;= 0 || action != Intent.ACTION_BOOT_COMPLETED)</ID>
+    <ID>ComplexCondition:NotificationChannels.kt:NotificationChannels$registered.audioAttributes != attributes || registered.importance != importance || !soundMatches || (source != null &amp;&amp; registered.canBypassDnd() != source.canBypassDnd())</ID>
+    <ID>ComplexCondition:OemDataSource.kt:OemReading$previous == null || previous.raw.value == null || previous.raw.path.startsWith("logcat / ") || previous.raw.availability != OemAvailability.SUCCESS || latestAvailability !in setOf( OemAvailability.FAILED, OemAvailability.NOT_READY, )</ID>
+    <ID>ComplexCondition:OemDiagnosticProjection.kt:number == null || symbol == null || measurement.kind == OemKind.STATE || measurement.sensitivity == OemSensitivity.IDENTIFIER</ID>
+    <ID>ComplexCondition:OemTelemetry.kt:OemTelemetry$statistic in populated || measurement.scope != OemScope.BATTERY || !reading.isPublicInterpretation( measurement, ) || measurement.sourceTimestampMillis != null || measurement.kind !in setOf( OemKind.MEASUREMENT, OemKind.METADATA, OemKind.COUNTER, )</ID>
+    <ID>ComplexCondition:OtherHuawei.kt:OtherHuaweiKirin980Source$it.path == GAUGE_ROW &amp;&amp; headerValid &amp;&amp; it.availability == OemAvailability.SUCCESS &amp;&amp; parseHuaweiGauge( headerText, it.value, ) == null</ID>
+    <ID>ComplexCondition:OtherLegacy.kt:OtherLgSm8150Source$(it.path == "$LG/battery_age" &amp;&amp; it.successValue() == "0" &amp;&amp; !capacitiesKnown) || (it.path == "$LG/battery_cycle" &amp;&amp; it.successValue() == "0" &amp;&amp; bmsCycles != "0")</ID>
+    <ID>ComplexCondition:OtherLegacy.kt:OtherSonyToneSource$item.path.startsWith("$BMS/") &amp;&amp; field != "batt_aging" &amp;&amp; (gaugeReady == "0" || (gaugeReady == null &amp;&amp; value == "0"))</ID>
+    <ID>ComplexCondition:PowerMonitorCollector.kt:PowerMonitorCollector$read &amp;&amp; current.discovery.available &amp;&amp; recent != null &amp;&amp; recent in 0..&lt;reuseFreshMillis</ID>
+    <ID>ComplexCondition:PowerSupplyReadPolicy.kt:PowerSupplyReadPolicy$device.isBrand( "Nothing", "CMF", "CMF by Nothing", ) &amp;&amp; (property == "energy_now" || (supply == "mtk-gauge" &amp;&amp; property != "type"))</ID>
+    <ID>ComplexCondition:PredictorCore.kt:PredictorCore$(i == start &amp;&amp; usePartial) || (i + dirInc &gt; 100) || (i + dirInc &lt; 0)</ID>
+    <ID>ComplexCondition:PredictorCore.kt:PredictorCore$(info.status == BatteryInfo.STATUS_CHARGING &amp;&amp; info.percent &lt; lastLevel) || (info.status != BatteryInfo.STATUS_CHARGING &amp;&amp; info.percent &gt; lastLevel)</ID>
+    <ID>ComplexCondition:PredictorCore.kt:PredictorCore$info.status != lastStatus || info.plugged != lastPlugged || info.status == BatteryInfo.STATUS_FULLY_CHARGED || (info.status == BatteryInfo.STATUS_CHARGING &amp;&amp; info.percent &lt; tsHead) || ( isDischarging( info.status, ) &amp;&amp; info.percent &gt; tsHead )</ID>
+    <ID>ComplexCondition:PrivilegedBatteryReader.kt:PrivilegedBatteryReader$!refreshInFlight &amp;&amp; (mustResolve || lastRefresh == null || now - lastRefresh &gt;= REFRESH_INTERVAL_MS)</ID>
+    <ID>ComplexCondition:PrivilegedBatteryReader.kt:PrivilegedBatteryReader$cache == null || (!allowCached &amp;&amp; (refreshInFlight || refreshDue))</ID>
+    <ID>ComplexCondition:PrivilegedBatteryReader.kt:level != null &amp;&amp; scale != null &amp;&amp; scale &gt; 0 &amp;&amp; level in 0..scale</ID>
+    <ID>ComplexCondition:RootSessionOwner.kt:RootSessionOwner$!explicit &amp;&amp; (denied || failures &gt;= 3 || clock() &lt; retryAt)</ID>
+    <ID>ComplexCondition:StartupDialogViewModel.kt:StartupDialogViewModel$(!decision.pending &amp;&amp; presentation == StartupPresentation.CHANGELOG) || (decision.pending &amp;&amp; presentation != StartupPresentation.CHANGELOG)</ID>
+    <ID>ComplexCondition:SystemPowerProfile.kt:known.any { it.key == key &amp;&amp; it.presenceConfirmed &amp;&amp; ( it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE || ( it.value ?: 0.0 ) &gt; 0 ) }</ID>
+    <ID>ComplexCondition:WidgetConfigurationActivity.kt:WidgetConfigurationActivity$widgetId &lt;= 0 || providerInfo == null || family == null || ( savedInstanceState != null &amp;&amp; savedInstanceState.getInt( STATE_WIDGET_ID, widgetId, ) != widgetId )</ID>
+    <ID>ComplexCondition:WidgetConfigurationStore.kt:WidgetConfigurationStore$oldIds.size != newIds.size || oldIds.any { it &lt;= 0 } || newIds.any { it &lt;= 0 } || oldIds.distinct().size != oldIds.size || newIds.distinct().size != newIds.size</ID>
+    <ID>ComplexCondition:WidgetRenderer.kt:WidgetRenderer$(snapshot.status == BatteryInfo.STATUS_DISCHARGING || snapshot.status == BatteryInfo.STATUS_UNPLUGGED) &amp;&amp; snapshot.predictionTarget != null &amp;&amp; snapshot.levelPercent &lt; snapshot.predictionTarget</ID>
+    <ID>ComplexCondition:WidgetTrendChart.kt:WidgetTrendChart$point.time !in start..end || value == null || !value.isFinite() || (metric == HistoryMetric.LEVEL &amp;&amp; value !in 0.0..100.0)</ID>
+    <ID>ComplexCondition:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$!allIds &amp;&amp; !pendingHistoryChange &amp;&amp; pendingIds.isEmpty() &amp;&amp; completions.isEmpty()</ID>
+    <ID>ComplexCondition:WidgetUpdatePolicy.kt:WidgetUpdatePolicy$!force &amp;&amp; !important &amp;&amp; elapsedMillis &gt;= lastPublish &amp;&amp; elapsedMillis - lastPublish &lt; 60_000L</ID>
+    <ID>ComplexCondition:XiaomiSources.kt:XiaomiLegacyGaugeSource$it.availability == OemAvailability.SUCCESS &amp;&amp; ( it.successValue == "-22" || ( ready == "0" &amp;&amp; it.field in setOf( "charge_full", "charge_counter", "voltage_ocv", "soh", ) ) )</ID>
+    <ID>ComposableParamOrder:DiagnosticsScreen.kt:@Composable internal fun DiagnosticReportDialog</ID>
+    <ID>ComposableParamOrder:SettingsDialogs.kt:@Composable private fun SettingsAlert</ID>
+    <ID>ComposableParamOrder:SideNavigationShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SideNavigationShell</ID>
+    <ID>CompositionLocalAllowlist:BatteryTheme.kt:val LocalBatterySemanticColors = staticCompositionLocalOf { BatterySemanticColors( Color.Unspecified, ) }</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot$fun hasStats: Boolean</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot$fun retainFailedReadingsFrom: AdvancedBatterySnapshot</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot.Companion$fun fromBundle: AdvancedBatterySnapshot</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$@SuppressLint("InlinedApi") internal fun projectBatteryIntentFields</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$fun collectBasic: AdvancedBatterySnapshot</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$internal fun collectBatteryManagerReadings</ID>
+    <ID>CyclomaticComplexMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$internal fun projectCollectedFields</ID>
+    <ID>CyclomaticComplexMethod:AlarmDraft.kt:private fun parseThreshold: Int?</ID>
+    <ID>CyclomaticComplexMethod:AlarmEditorScreen.kt:@Composable internal fun ThresholdDialog</ID>
+    <ID>CyclomaticComplexMethod:AlarmNotifications.kt:AlarmNotifications$@Synchronized fun post</ID>
+    <ID>CyclomaticComplexMethod:AlarmNotifications.kt:AlarmNotifications$fun reconcileConfiguration</ID>
+    <ID>CyclomaticComplexMethod:AlarmSettingsDialog.kt:@Composable internal fun AlarmSettingsDialog</ID>
+    <ID>CyclomaticComplexMethod:AlarmsScreen.kt:@Composable internal fun AlarmsScreen</ID>
+    <ID>CyclomaticComplexMethod:AutoLogExportProvider.kt:AutoLogExportProvider$override fun call: Bundle</ID>
+    <ID>CyclomaticComplexMethod:BackgroundSettingsNavigator.kt:BackgroundSettingsNavigator$fun vendorFamily: VendorFamily?</ID>
+    <ID>CyclomaticComplexMethod:BackupZipInputStream.kt:BackupZipInputStream$fun validateDirectory</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfo.kt:BatteryInfo$fun load</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoActivity.kt:BatteryInfoActivity$override fun onCreate</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoActivity.kt:BatteryInfoActivity$private fun performRouteIntent</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoActivity.kt:BatteryInfoActivity$private fun showSection</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun chipContentText: String</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun completeBatteryUpdate</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun handleAlarms</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun recordHistory</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun refreshCurrent</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun updateResolved</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun updateWidgets</ID>
+    <ID>CyclomaticComplexMethod:BatteryInfoService.kt:BatteryInfoService$private fun vitalStatEntries: List&lt;Pair&lt;String, String&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$private fun classifyCandidate: String</ID>
+    <ID>CyclomaticComplexMethod:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$private fun collectPowerSupplyNodes: Map&lt;String, String&gt;</ID>
+    <ID>CyclomaticComplexMethod:ChargingLimitSnapshot.kt:ChargingLimitSnapshot$fun refresh: ChargingLimitReading</ID>
+    <ID>CyclomaticComplexMethod:ComponentQualcommSleepProviders.kt:ComponentRpmhProvider$private fun parse: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:CsvLogImporter.kt:CsvLogImporter$internal fun decodeRecords: Sequence&lt;LogRecord&gt;</ID>
+    <ID>CyclomaticComplexMethod:CsvLogImporter.kt:CsvLogImporter$internal fun readCsvRows: Sequence&lt;List&lt;String&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:CurrentStateModel.kt:internal fun currentStateModel: CurrentStateModel</ID>
+    <ID>CyclomaticComplexMethod:CurrentStateScreen.kt:@Composable internal fun CurrentStateRoute</ID>
+    <ID>CyclomaticComplexMethod:CurrentStateScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun CurrentStateScreen</ID>
+    <ID>CyclomaticComplexMethod:DesignComponents.kt:@Composable fun BatteryCellHero</ID>
+    <ID>CyclomaticComplexMethod:DeviceDataBackup.kt:DeviceDataBackup$internal fun prepareLogsAppend: Boolean</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsFragment.kt:DiagnosticsFragment$@Composable private fun MonitorReport</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsFragment.kt:DiagnosticsFragment$private fun refresh</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsFragment.kt:DiagnosticsFragment$private fun refreshMonitoringStatus</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:internal fun deviceDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:internal fun diagnosticReport: String</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:internal fun mergedDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:internal fun normalizedDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:private fun chargingStateLabel: Int</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsModel.kt:private fun rawRows</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsProjectionCache.kt:DiagnosticsProjectionCache$@Synchronized fun groups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsReport.kt:DiagnosticsReport$private fun exitReasonName: String</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsReport.kt:DiagnosticsReport$private fun summary: String</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsScreen.kt:@Composable internal fun DiagnosticReportDialog</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsScreen.kt:@Composable internal fun DiagnosticsScreen</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsViewModel.kt:DiagnosticsViewModel$private fun configurePowerMonitors</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticsViewModel.kt:DiagnosticsViewModel$private fun loadPrivileged</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartScale.kt:internal fun fullscreenLogAvailable: Boolean</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartScreen.kt:@Composable internal fun FullscreenChartScreen</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartViewModel.kt:FullscreenChartViewModel$private fun load</ID>
+    <ID>CyclomaticComplexMethod:GeneralBackup.kt:GeneralBackup$internal fun readArchive: GeneralBackupArchive</ID>
+    <ID>CyclomaticComplexMethod:HelpContent.kt:internal fun helpSections: List&lt;HelpSection&gt;</ID>
+    <ID>CyclomaticComplexMethod:HistoryEventMarkers.kt:internal fun forEachHistoryEventMarker</ID>
+    <ID>CyclomaticComplexMethod:HistoryModel.kt:internal fun historyChart: HistoryChartModel</ID>
+    <ID>CyclomaticComplexMethod:HistoryModel.kt:internal fun historyFilterKey: String?</ID>
+    <ID>CyclomaticComplexMethod:HistoryRangeControl.kt:@Composable internal fun HistoryRangeControl</ID>
+    <ID>CyclomaticComplexMethod:HistoryScreen.kt:@Composable internal fun HistoryRoute</ID>
+    <ID>CyclomaticComplexMethod:HistoryViewModel.kt:HistoryViewModel$fun import</ID>
+    <ID>CyclomaticComplexMethod:HistoryViewModel.kt:HistoryViewModel$fun refresh</ID>
+    <ID>CyclomaticComplexMethod:MeasurementChart.kt:@Composable internal fun MeasurementChart</ID>
+    <ID>CyclomaticComplexMethod:MonitorOperationScreen.kt:@Composable internal fun MonitorOperationScreen</ID>
+    <ID>CyclomaticComplexMethod:NotificationChannels.kt:NotificationChannels$fun restoreAlarms: Boolean</ID>
+    <ID>CyclomaticComplexMethod:NotificationChannels.kt:NotificationChannels$fun saveAlarmSettings</ID>
+    <ID>CyclomaticComplexMethod:NotificationChannels.kt:NotificationChannels$private fun createAlarmChannel: NotificationChannel</ID>
+    <ID>CyclomaticComplexMethod:NotificationChannels.kt:NotificationChannels$private fun syncManagedAlarms: Boolean</ID>
+    <ID>CyclomaticComplexMethod:OemBatteryLogSources.kt:private fun motorolaMeasurement: OemMeasurement?</ID>
+    <ID>CyclomaticComplexMethod:OemDiagnosticProjection.kt:private fun OemReading.toRow: DiagnosticRow</ID>
+    <ID>CyclomaticComplexMethod:OemDiagnosticProjection.kt:private fun formatOemValue: String</ID>
+    <ID>CyclomaticComplexMethod:OemDiagnosticProjection.kt:private fun oemMetricLabel: Int</ID>
+    <ID>CyclomaticComplexMethod:OemDiagnosticsReport.kt:internal fun StringBuilder.appendOemReadings</ID>
+    <ID>CyclomaticComplexMethod:OemTelemetry.kt:OemTelemetry$fun fillBatteryStatistics</ID>
+    <ID>CyclomaticComplexMethod:OplusSources.kt:OplusBatteryLogSource$override fun collect: List&lt;OemRaw&gt;</ID>
+    <ID>CyclomaticComplexMethod:OplusSources.kt:OplusConfigfsSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:OtherAsus.kt:OtherAsusRog7Source$override fun interpret</ID>
+    <ID>CyclomaticComplexMethod:OtherHuawei.kt:OtherHuaweiKirin980Source$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:OtherHuawei.kt:private fun gaugeMeasurement: OemMeasurement?</ID>
+    <ID>CyclomaticComplexMethod:OtherLegacy.kt:OtherLgSm8150Source$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:OtherLegacy.kt:OtherSonyToneSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:PixelBatterySources.kt:PixelBatterySource$private fun scalar: OemMeasurement?</ID>
+    <ID>CyclomaticComplexMethod:PixelChargingLimitAdapter.kt:PixelChargingLimitAdapter$override fun readState: ChargingLimitState</ID>
+    <ID>CyclomaticComplexMethod:PixelResidencySource.kt:PixelResidencySource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:PowerMonitorCollector.kt:PowerMonitorCollector$private suspend fun request: State&lt;T&gt;</ID>
+    <ID>CyclomaticComplexMethod:PowerSupplyReadPolicy.kt:PowerSupplyReadPolicy$fun allows: Boolean</ID>
+    <ID>CyclomaticComplexMethod:PredictorCore.kt:PredictorCore$private fun updatePredictionState</ID>
+    <ID>CyclomaticComplexMethod:PredictorDiagnosticsModel.kt:internal fun recentPredictorDiagnosticGroup: DiagnosticGroup</ID>
+    <ID>CyclomaticComplexMethod:PrivilegedAccess.kt:PrivilegedAccess$private fun ensureShizukuConnection: Boolean</ID>
+    <ID>CyclomaticComplexMethod:PrivilegedBatteryReader.kt:PrivilegedBatteryReader$private fun readInternal: PrivilegedBatteryReading?</ID>
+    <ID>CyclomaticComplexMethod:PrivilegedBatteryReader.kt:internal fun projectPrivilegedBatteryReading: PrivilegedBatteryReading</ID>
+    <ID>CyclomaticComplexMethod:PrivilegedProfilingProbe.kt:PrivilegedProfilingProbe$private fun measureEnabledRootMonitoring: Bundle</ID>
+    <ID>CyclomaticComplexMethod:ProfileFixtureReceiver.kt:ProfileFixtureReceiver$override fun onReceive</ID>
+    <ID>CyclomaticComplexMethod:ProfileHistoryObserver.kt:ProfileHistoryObserver$fun snapshot: Bundle</ID>
+    <ID>CyclomaticComplexMethod:ProfileHistoryReceiver.kt:ProfileHistoryReceiver$override fun onReceive</ID>
+    <ID>CyclomaticComplexMethod:ProfileJournalVerification.kt:ProfileJournalVerification$fun run: Bundle</ID>
+    <ID>CyclomaticComplexMethod:ProfileJournalVerification.kt:ProfileJournalVerification$private fun measureWriteCost</ID>
+    <ID>CyclomaticComplexMethod:ProfileJournalVerification.kt:ProfileJournalVerification$private fun verifyContract</ID>
+    <ID>CyclomaticComplexMethod:SamsungBatterySources.kt:SamsungBatterySource$override fun collect: List&lt;OemRaw&gt;</ID>
+    <ID>CyclomaticComplexMethod:SamsungBatterySources.kt:SamsungBatterySource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:SettingCatalog.kt:SettingCatalog$fun entries: List&lt;SettingDescriptor&gt;</ID>
+    <ID>CyclomaticComplexMethod:SettingsBackupValidation.kt:SettingsBackupValidation$fun validate</ID>
+    <ID>CyclomaticComplexMethod:SettingsDialogs.kt:@Composable internal fun SettingsDialogs</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun activateAction</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun activatePreference</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun changeSetting</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun handleOperationOutcome</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun readBackupImport</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun showAutoLogExportDialog</ID>
+    <ID>CyclomaticComplexMethod:SettingsFragment.kt:SettingsFragment$private fun showGeneralBackupImportDialog</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt:@Composable internal fun SettingsScreen</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt:@Composable private fun SettingItem</ID>
+    <ID>CyclomaticComplexMethod:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$fun measure: Bundle</ID>
+    <ID>CyclomaticComplexMethod:SideNavigationShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SideNavigationShell</ID>
+    <ID>CyclomaticComplexMethod:StartupDialogs.kt:@Composable internal fun StartupDialogs</ID>
+    <ID>CyclomaticComplexMethod:SystemPowerProfile.kt:@SuppressLint("PrivateApi", "SoonBlockedPrivateApi", "BlockedPrivateApi") internal fun readEffectivePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
+    <ID>CyclomaticComplexMethod:SystemPowerProfile.kt:internal fun collectPowerProfile: SystemPowerProfileSnapshot</ID>
+    <ID>CyclomaticComplexMethod:SystemPowerProfile.kt:internal fun parsePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
+    <ID>CyclomaticComplexMethod:TargetAlarmEvaluator.kt:TargetAlarmEvaluator$private fun evaluateCharging: Boolean</ID>
+    <ID>CyclomaticComplexMethod:ThresholdAlarmEvaluator.kt:AlarmRecoveryState$fun shouldDismiss: Boolean</ID>
+    <ID>CyclomaticComplexMethod:WidgetConfigurationActivity.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun WidgetConfigurationScreen</ID>
+    <ID>CyclomaticComplexMethod:WidgetRenderer.kt:WidgetRenderer$fun render: RemoteViews</ID>
+    <ID>CyclomaticComplexMethod:WidgetSnapshot.kt:WidgetSnapshotCodec$fun decode: WidgetSnapshot?</ID>
+    <ID>CyclomaticComplexMethod:WidgetTrendChart.kt:WidgetTrendChart$@Synchronized fun bitmap: Bitmap</ID>
+    <ID>CyclomaticComplexMethod:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$private fun render</ID>
+    <ID>CyclomaticComplexMethod:XiaomiSources.kt:XiaomiLegacyGaugeSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>CyclomaticComplexMethod:XiaomiSources.kt:XiaomiMtkGaugeSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DeviceDataBackup.kt:DeviceDataBackup$val (status, charge, time, temperature, voltage, current, remainingCharge) = record</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:LogDatabase.kt:LogDatabase$( channel, segment, energyMicroJoules, sourceElapsedMillis, sourceTimeMillis, intervalMillis, intervalMicroJoules, )</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:PowerMonitorBackup.kt:PowerMonitorBackup$( channel, segment, energyMicroJoules, sourceElapsedMillis, sourceTimeMillis, intervalMillis, intervalMicroJoules, )</ID>
+    <ID>EmptyFinallyBlock:ProfileJournalVerification.kt:ProfileJournalVerification${ }</ID>
+    <ID>ForEachOnRange:PredictorCore.kt:PredictorCore$0..&lt;levelDiff</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmsScreen.kt:onNoticeHandled: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmsScreen.kt:onRevealHandled: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CurrentStateScreen.kt:onCurrentDemand: (CurrentDemand?) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CurrentStateScreen.kt:onMeasurementHandled: () -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:DiagnosticsScreen.kt:onTab: (DiagnosticsTab) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:FullscreenChartScreen.kt:onValueScale: (ChartValueScale) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:HistoryScreen.kt:onActionHandled: () -&gt; Unit</ID>
+    <ID>LargeClass:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector</ID>
+    <ID>LargeClass:BatteryInfoActivity.kt:BatteryInfoActivity : AppCompatActivity</ID>
+    <ID>LargeClass:BatteryInfoService.kt:BatteryInfoService : Service</ID>
+    <ID>LargeClass:DiagnosticsFragment.kt:DiagnosticsFragment : FragmentOnSharedPreferenceChangeListener</ID>
+    <ID>LargeClass:LogDatabase.kt:LogDatabase</ID>
+    <ID>LargeClass:NotificationChannels.kt:NotificationChannels</ID>
+    <ID>LargeClass:ProfileJournalVerification.kt:ProfileJournalVerification</ID>
+    <ID>LargeClass:SettingsFragment.kt:SettingsFragment : FragmentOnSharedPreferenceChangeListener</ID>
+    <ID>LongMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot$fun retainFailedReadingsFrom: AdvancedBatterySnapshot</ID>
+    <ID>LongMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot$fun toBundle: Bundle</ID>
+    <ID>LongMethod:AdvancedBatterySnapshot.kt:AdvancedBatterySnapshot.Companion$fun fromBundle: AdvancedBatterySnapshot</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$internal fun collectBatteryManagerReadings</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$internal fun projectCollectedFields</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$private fun collectMonitoringFields: AdvancedBatterySnapshot</ID>
+    <ID>LongMethod:AlarmEditorScreen.kt:@Composable internal fun ThresholdDialog</ID>
+    <ID>LongMethod:AlarmNotifications.kt:AlarmNotifications$@Synchronized fun post</ID>
+    <ID>LongMethod:AlarmSettingsDialog.kt:@Composable internal fun AlarmSettingsDialog</ID>
+    <ID>LongMethod:AlarmsScreen.kt:@Composable internal fun AlarmsScreen</ID>
+    <ID>LongMethod:AlarmsScreen.kt:@Composable private fun AlarmTypeHeader</ID>
+    <ID>LongMethod:AlarmsScreen.kt:@Composable private fun ThresholdRow</ID>
+    <ID>LongMethod:AutoLogExport.kt:AutoLogExporter$internal fun exportInMainProcess</ID>
+    <ID>LongMethod:BackgroundSettingsNavigator.kt:BackgroundSettingsNavigator$private fun autoStartIntentsFor: List&lt;Intent&gt;</ID>
+    <ID>LongMethod:BackgroundSettingsNavigator.kt:BackgroundSettingsNavigator$private fun backgroundPowerIntentsFor: List&lt;Intent&gt;</ID>
+    <ID>LongMethod:BatteryCurrentPreferencesMigration.kt:BatteryCurrentPreferencesMigration$override fun migrate</ID>
+    <ID>LongMethod:BatteryInfoActivity.kt:BatteryInfoActivity$override fun onCreate</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$override fun onCreate</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$private fun completeBatteryUpdate</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$private fun handleAlarms</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$private fun recordHistory</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$private fun updateResolved</ID>
+    <ID>LongMethod:BatteryInfoService.kt:BatteryInfoService$private fun updateWidgets</ID>
+    <ID>LongMethod:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$private fun collectPowerSupplyNodes: Map&lt;String, String&gt;</ID>
+    <ID>LongMethod:ComponentQualcommSleepProviders.kt:ComponentRpmhProvider$private fun parse: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:CurrentStateScreen.kt:@Composable internal fun CurrentStateRoute</ID>
+    <ID>LongMethod:CurrentStateScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun CurrentStateScreen</ID>
+    <ID>LongMethod:DesignComponents.kt:@Composable fun BatteryCellHero</ID>
+    <ID>LongMethod:DesignComponents.kt:@Composable fun MetricGrid</ID>
+    <ID>LongMethod:DeviceDataBackup.kt:DeviceDataBackup$internal fun prepareLogsAppend: Boolean</ID>
+    <ID>LongMethod:DiagnosticsFragment.kt:DiagnosticsFragment$@Composable private fun MonitorReport</ID>
+    <ID>LongMethod:DiagnosticsFragment.kt:DiagnosticsFragment$@Composable private fun PresentDialog</ID>
+    <ID>LongMethod:DiagnosticsFragment.kt:DiagnosticsFragment$override fun onCreate</ID>
+    <ID>LongMethod:DiagnosticsFragment.kt:DiagnosticsFragment$private fun bindActions</ID>
+    <ID>LongMethod:DiagnosticsFragment.kt:DiagnosticsFragment$private fun refresh</ID>
+    <ID>LongMethod:DiagnosticsModel.kt:internal fun deviceDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>LongMethod:DiagnosticsModel.kt:internal fun mergedDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>LongMethod:DiagnosticsModel.kt:internal fun normalizedDiagnosticGroups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>LongMethod:DiagnosticsProjectionCache.kt:DiagnosticsProjectionCache$@Synchronized fun groups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>LongMethod:DiagnosticsReport.kt:DiagnosticsReport$private fun summary: String</ID>
+    <ID>LongMethod:DiagnosticsScreen.kt:@Composable internal fun DiagnosticReportDialog</ID>
+    <ID>LongMethod:DiagnosticsScreen.kt:@Composable internal fun DiagnosticsRoute</ID>
+    <ID>LongMethod:DiagnosticsScreen.kt:@Composable internal fun DiagnosticsScreen</ID>
+    <ID>LongMethod:FullscreenChartScreen.kt:@Composable internal fun FullscreenChartScreen</ID>
+    <ID>LongMethod:FullscreenChartViewModel.kt:FullscreenChartViewModel$private fun load</ID>
+    <ID>LongMethod:GeneralBackup.kt:GeneralBackup$internal fun readArchive: GeneralBackupArchive</ID>
+    <ID>LongMethod:HelpContent.kt:internal fun helpSections: List&lt;HelpSection&gt;</ID>
+    <ID>LongMethod:HelpScreen.kt:@Composable fun HelpScreen</ID>
+    <ID>LongMethod:HistoryComponents.kt:@Composable internal fun HistoryComponentPicker</ID>
+    <ID>LongMethod:HistoryFiles.kt:internal suspend fun exportHistory</ID>
+    <ID>LongMethod:HistoryModel.kt:internal fun historyChart: HistoryChartModel</ID>
+    <ID>LongMethod:HistoryRangeControl.kt:@Composable internal fun HistoryRangeControl</ID>
+    <ID>LongMethod:HistoryScreen.kt:@Composable internal fun HistoryRoute</ID>
+    <ID>LongMethod:HistoryViewModel.kt:HistoryViewModel$fun import</ID>
+    <ID>LongMethod:HistoryViewModel.kt:HistoryViewModel$fun refresh</ID>
+    <ID>LongMethod:LicenseScreen.kt:@Composable internal fun LicenseScreen</ID>
+    <ID>LongMethod:LogsRepository.kt:LogsRepository$suspend fun detailedCharts: Map&lt;HistorySelection, DetailedHistoryChartModel&gt;</ID>
+    <ID>LongMethod:MeasurementChart.kt:@Composable internal fun MeasurementChart</ID>
+    <ID>LongMethod:MonitorOperationScreen.kt:@Composable internal fun MonitorOperationScreen</ID>
+    <ID>LongMethod:NotificationChannels.kt:NotificationChannels$fun saveAlarmSettings</ID>
+    <ID>LongMethod:NotificationChannels.kt:NotificationChannels$private fun createAlarmChannel: NotificationChannel</ID>
+    <ID>LongMethod:OemBatteryLogSources.kt:private fun motorolaMeasurement: OemMeasurement?</ID>
+    <ID>LongMethod:OemDiagnosticProjection.kt:private fun oemMetricLabel: Int</ID>
+    <ID>LongMethod:OplusSources.kt:OplusBatteryLogSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:OplusSources.kt:OplusConfigfsSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:OtherAsus.kt:OtherAsusRog7Source$override fun interpret</ID>
+    <ID>LongMethod:OtherHuawei.kt:OtherHuaweiKirin980Source$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:OtherHuawei.kt:private fun bciMeasurement: OemMeasurement?</ID>
+    <ID>LongMethod:OtherHuawei.kt:private fun gaugeMeasurement: OemMeasurement?</ID>
+    <ID>LongMethod:OtherLegacy.kt:OtherLgSm8150Source$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:PixelBatterySources.kt:PixelBatterySource$private fun scalar: OemMeasurement?</ID>
+    <ID>LongMethod:PowerMonitorCollector.kt:PowerMonitorCollector$private suspend fun collect: State&lt;T&gt;</ID>
+    <ID>LongMethod:PowerSupplyReadPolicy.kt:PowerSupplyReadPolicy$fun allows: Boolean</ID>
+    <ID>LongMethod:PredictorCore.kt:PredictorCore$private fun updatePredictionState</ID>
+    <ID>LongMethod:PredictorDiagnosticsModel.kt:internal fun recentPredictorDiagnosticGroup: DiagnosticGroup</ID>
+    <ID>LongMethod:PrivilegedAccess.kt:PrivilegedAccess$private fun ensureShizukuConnection: Boolean</ID>
+    <ID>LongMethod:PrivilegedBatteryReader.kt:internal fun projectPrivilegedBatteryReading: PrivilegedBatteryReading</ID>
+    <ID>LongMethod:PrivilegedProfilingProbe.kt:PrivilegedProfilingProbe$private fun measureEnabledRootMonitoring: Bundle</ID>
+    <ID>LongMethod:ProfileFixtureReceiver.kt:ProfileFixtureReceiver$override fun onReceive</ID>
+    <ID>LongMethod:ProfileFixtureReceiver.kt:ProfileFixtureReceiver$private fun seed: Bundle</ID>
+    <ID>LongMethod:ProfileHistoryIoVerification.kt:ProfileHistoryIoVerification$fun restore: Bundle</ID>
+    <ID>LongMethod:ProfileHistoryIoVerification.kt:ProfileHistoryIoVerification$fun run: Bundle</ID>
+    <ID>LongMethod:ProfileHistoryObserver.kt:ProfileHistoryObserver$fun snapshot: Bundle</ID>
+    <ID>LongMethod:ProfileHistoryReceiver.kt:ProfileHistoryReceiver$override fun onReceive</ID>
+    <ID>LongMethod:ProfileJournalVerification.kt:ProfileJournalVerification$fun run: Bundle</ID>
+    <ID>LongMethod:ProfileJournalVerification.kt:ProfileJournalVerification$private fun measureWriteCost</ID>
+    <ID>LongMethod:ProfileJournalVerification.kt:ProfileJournalVerification$private fun verifyContract</ID>
+    <ID>LongMethod:SamsungBatterySources.kt:SamsungBatterySource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LongMethod:SettingCatalog.kt:SettingCatalog$fun entries: List&lt;SettingDescriptor&gt;</ID>
+    <ID>LongMethod:SettingsDialogs.kt:@Composable private fun AutoExportDialog</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun activateAction</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun handleDocumentResult</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun handleOperationOutcome</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun maybeDetectBatteryCurrentMultiplier</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun readBackupImport</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun resetSettingsToDefaults</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun showAutoLogExportDialog</ID>
+    <ID>LongMethod:SettingsFragment.kt:SettingsFragment$private fun showGeneralBackupImportDialog</ID>
+    <ID>LongMethod:SettingsScreen.kt:@Composable internal fun SettingsScreen</ID>
+    <ID>LongMethod:SettingsScreen.kt:@Composable private fun SettingItem</ID>
+    <ID>LongMethod:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$fun measure: Bundle</ID>
+    <ID>LongMethod:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$fun observation: JSONObject</ID>
+    <ID>LongMethod:SideMenuContent.kt:@Composable fun SideMenuContent</ID>
+    <ID>LongMethod:SideNavigationShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SideNavigationShell</ID>
+    <ID>LongMethod:StartupDialogs.kt:@Composable internal fun StartupDialogs</ID>
+    <ID>LongMethod:SystemPowerProfile.kt:@SuppressLint("PrivateApi", "SoonBlockedPrivateApi", "BlockedPrivateApi") internal fun readEffectivePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
+    <ID>LongMethod:SystemPowerProfile.kt:internal fun parsePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
+    <ID>LongMethod:WidgetConfigurationActivity.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun WidgetConfigurationScreen</ID>
+    <ID>LongMethod:WidgetConfigurationActivity.kt:WidgetConfigurationActivity$override fun onCreate</ID>
+    <ID>LongMethod:WidgetRenderer.kt:WidgetRenderer$fun render: RemoteViews</ID>
+    <ID>LongMethod:WidgetTrendChart.kt:WidgetTrendChart$@Synchronized fun bitmap: Bitmap</ID>
+    <ID>LongMethod:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$private fun render</ID>
+    <ID>LongMethod:XiaomiSources.kt:XiaomiMtkGaugeSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AlarmBackup.kt:AlarmBackup$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BatteryInfoService.kt:BatteryInfoService$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BatteryVoltageResolver.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:ComponentQualcommSleepProviders.kt:ComponentQcomSleepProvider$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ComponentQualcommSleepProviders.kt:ComponentRpmhProvider$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CsvLogImporter.kt:CsvLogImporter$while</ID>
+    <ID>LoopWithTooManyJumpStatements:HistoryEventMarkers.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:LegacyWidgetRenderer.kt:LegacyWidgetRenderer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:NotificationChannels.kt:NotificationChannels$for</ID>
+    <ID>LoopWithTooManyJumpStatements:OemDiagnosticsReport.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:OemTelemetry.kt:OemTelemetry$for</ID>
+    <ID>LoopWithTooManyJumpStatements:OtherLenovo.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:PowerMonitorBackup.kt:PowerMonitorBackup$while</ID>
+    <ID>LoopWithTooManyJumpStatements:PreparedDeviceDataBackup.kt:DeviceBackupReader$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$for</ID>
+    <ID>LoopWithTooManyJumpStatements:SystemPowerProfile.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:Version3AlarmImporter.kt:Version3AlarmImporter$for</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$100</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$100.0</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$1000</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$200.0</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$28</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$29</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$3</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$34</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$4</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$5</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$6</ID>
+    <ID>MagicNumber:AdvancedBatteryStatsCollector.kt:AndroidCycleCount$34</ID>
+    <ID>MagicNumber:AlarmDraft.kt:10.0</ID>
+    <ID>MagicNumber:AlarmDraft.kt:100</ID>
+    <ID>MagicNumber:AlarmDraft.kt:1000</ID>
+    <ID>MagicNumber:AlarmDraft.kt:212</ID>
+    <ID>MagicNumber:AlarmDraft.kt:32</ID>
+    <ID>MagicNumber:AlarmDraft.kt:50</ID>
+    <ID>MagicNumber:AlarmDraft.kt:50.0</ID>
+    <ID>MagicNumber:AlarmDraft.kt:500</ID>
+    <ID>MagicNumber:AlarmDraft.kt:58</ID>
+    <ID>MagicNumber:AlarmDraft.kt:9</ID>
+    <ID>MagicNumber:AlarmDraft.kt:9.0</ID>
+    <ID>MagicNumber:AlarmsScreen.kt:0.7f</ID>
+    <ID>MagicNumber:AlarmsViewModel.kt:AlarmsViewModel$28</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.FOUR_DAYS$96</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.FOUR_WEEKS$672</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.ONE_DAY$24</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.ONE_WEEK$168</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.THREE_WEEKS$504</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.TWO_DAYS$48</ID>
+    <ID>MagicNumber:AutoLogExport.kt:AutoLogExportFrequency.TWO_WEEKS$336</ID>
+    <ID>MagicNumber:BackupZipInputStream.kt:BackupZipInputStream$0xffff</ID>
+    <ID>MagicNumber:BackupZipInputStream.kt:BackupZipInputStream$20</ID>
+    <ID>MagicNumber:BackupZipInputStream.kt:BackupZipInputStream$34</ID>
+    <ID>MagicNumber:BackupZipInputStream.kt:BackupZipInputStream$4</ID>
+    <ID>MagicNumber:BackupZipInputStream.kt:BackupZipInputStream$8</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$1000.0</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$128</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$1_000_000.0</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$3</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$4</ID>
+    <ID>MagicNumber:BatteryCurrent.kt:BatteryCurrent$5</ID>
+    <ID>MagicNumber:BatteryHistoryObservation.kt:1000</ID>
+    <ID>MagicNumber:BatteryHistoryObservation.kt:2000</ID>
+    <ID>MagicNumber:BatteryInfo.kt:100</ID>
+    <ID>MagicNumber:BatteryInfo.kt:1000</ID>
+    <ID>MagicNumber:BatteryInfo.kt:2000</ID>
+    <ID>MagicNumber:BatteryInfo.kt:4</ID>
+    <ID>MagicNumber:BatteryInfo.kt:BatteryInfo$100</ID>
+    <ID>MagicNumber:BatteryInfo.kt:BatteryInfo.Companion$10</ID>
+    <ID>MagicNumber:BatteryInfo.kt:BatteryInfo.Companion$100</ID>
+    <ID>MagicNumber:BatteryInfo.kt:BatteryInfo.RelativeTime$24</ID>
+    <ID>MagicNumber:BatteryInfo.kt:BatteryInfo.RelativeTime$60</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$10</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$100</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$1000</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$1000L</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$150</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$20</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$27000</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$3000</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$32.0</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$5.0</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$60</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$9.0</ID>
+    <ID>MagicNumber:BatteryInfoService.kt:BatteryInfoService$9000</ID>
+    <ID>MagicNumber:BatteryTheme.kt:0xFF0B1015</ID>
+    <ID>MagicNumber:BatteryTheme.kt:0xFF10151B</ID>
+    <ID>MagicNumber:BatteryTheme.kt:0xFF1A242D</ID>
+    <ID>MagicNumber:BatteryTheme.kt:0xFF26343E</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:ChargingDiagnosticCondition.Companion$100</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$32L</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$4</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:ChargingDiagnosticStore$3</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$3</ID>
+    <ID>MagicNumber:ChargingLimitDiagnostics.kt:DiagnosticValueRedactor.Companion$0xff</ID>
+    <ID>MagicNumber:ChargingLimitSnapshot.kt:ChargingLimitSnapshot$100</ID>
+    <ID>MagicNumber:ChargingTargets.kt:100</ID>
+    <ID>MagicNumber:ChargingTargets.kt:ChargingTargetResolver$100</ID>
+    <ID>MagicNumber:ChargingTargets.kt:ChargingTargetResolver$99</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$0.07f</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$100.0f</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$160.0</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$360.0f</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$72</ID>
+    <ID>MagicNumber:CircleWidgetBackground.kt:CircleWidgetBackground$90.0f</ID>
+    <ID>MagicNumber:ComponentDiagnosticProjection.kt:9</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentPac1934Provider$4</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentPac1934Provider$5</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$16</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$205_000L</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$254</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$3</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$50_000L</ID>
+    <ID>MagicNumber:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$8</ID>
+    <ID>MagicNumber:ComponentSamsungProviders.kt:ComponentSamsungPmicProvider$64</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$10</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$10.0</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$1000.0</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$200</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$256</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$299</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$3</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$4</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$5</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$6</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$7</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$8</ID>
+    <ID>MagicNumber:CsvLogImporter.kt:CsvLogImporter$9</ID>
+    <ID>MagicNumber:CurrentStateModel.kt:100</ID>
+    <ID>MagicNumber:CurrentStateModel.kt:99</ID>
+    <ID>MagicNumber:CurrentStateScreen.kt:1.02f</ID>
+    <ID>MagicNumber:CurrentStateScreen.kt:3600</ID>
+    <ID>MagicNumber:DebugLogCollector.kt:DebugLogFiles$1024</ID>
+    <ID>MagicNumber:DebugLogCollector.kt:DebugLogFiles$5L</ID>
+    <ID>MagicNumber:DesignComponents.kt:100</ID>
+    <ID>MagicNumber:DesignComponents.kt:3</ID>
+    <ID>MagicNumber:DetailedHistoryModel.kt:DetailedHistoryTimeAxis$1000.0</ID>
+    <ID>MagicNumber:DeviceDataBackup.kt:1024</ID>
+    <ID>MagicNumber:DeviceDataBackup.kt:4096</ID>
+    <ID>MagicNumber:DeviceDataBackup.kt:64</ID>
+    <ID>MagicNumber:DiagnosticsDialogState.kt:DiagnosticsDialogState$4</ID>
+    <ID>MagicNumber:DiagnosticsFragment.kt:DiagnosticsFragment$5_000</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:100.0</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:1000.0</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:2000</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:99</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:DiagnosticsTab.COMPONENTS$4</ID>
+    <ID>MagicNumber:DiagnosticsModel.kt:DiagnosticsTab.RAW$3</ID>
+    <ID>MagicNumber:DiagnosticsReport.kt:DiagnosticsReport$300_000</ID>
+    <ID>MagicNumber:DiagnosticsScreen.kt:120</ID>
+    <ID>MagicNumber:DiagnosticsScreen.kt:180f</ID>
+    <ID>MagicNumber:DiagnosticsViewModel.kt:DiagnosticsViewModel$1_000L</ID>
+    <ID>MagicNumber:DiagnosticsViewModel.kt:DiagnosticsViewModel$20_000L</ID>
+    <ID>MagicNumber:DiagnosticsViewModel.kt:DiagnosticsViewModel$35</ID>
+    <ID>MagicNumber:DiagnosticsViewModel.kt:DiagnosticsViewModel$45_000</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$10.0</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$100</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$1000.0</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$3</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$32.0</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$5.0</ID>
+    <ID>MagicNumber:DisplayStrings.kt:DisplayStrings$9</ID>
+    <ID>MagicNumber:DurationFormatter.kt:DurationFormatter$24</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:1.8</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:100.0</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:25.0</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:32</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:32.0</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:4</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:50.0</ID>
+    <ID>MagicNumber:FullscreenChartScale.kt:75.0</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:0.0001f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:0.001f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:0.7f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:1.2f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:1.4f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:10</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:100f</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:4</ID>
+    <ID>MagicNumber:FullscreenChartScreen.kt:8</ID>
+    <ID>MagicNumber:GrapheneOsChargingLimitAdapter.kt:GrapheneOsChargingLimitAdapter$80</ID>
+    <ID>MagicNumber:HelpContent.kt:31</ID>
+    <ID>MagicNumber:HelpContent.kt:33</ID>
+    <ID>MagicNumber:HelpContent.kt:35</ID>
+    <ID>MagicNumber:HistoryComponentSelection.kt:5</ID>
+    <ID>MagicNumber:HistoryComponentSelection.kt:HistoryComponentQuantity$3_600_000.0</ID>
+    <ID>MagicNumber:HistoryComponents.kt:8</ID>
+    <ID>MagicNumber:HistoryModel.kt:129</ID>
+    <ID>MagicNumber:HistoryModel.kt:3</ID>
+    <ID>MagicNumber:HistoryModel.kt:4</ID>
+    <ID>MagicNumber:HistoryModel.kt:41</ID>
+    <ID>MagicNumber:HistoryModel.kt:42</ID>
+    <ID>MagicNumber:HistoryModel.kt:5</ID>
+    <ID>MagicNumber:HistoryModel.kt:60_000L</ID>
+    <ID>MagicNumber:HistoryModel.kt:HistoryMetric$10.0</ID>
+    <ID>MagicNumber:HistoryModel.kt:HistoryMetric$100</ID>
+    <ID>MagicNumber:HistoryModel.kt:HistoryMetric$1000.0</ID>
+    <ID>MagicNumber:HistoryModel.kt:HistoryRangeState.Companion$3_600_000L</ID>
+    <ID>MagicNumber:HistoryScreen.kt:1.1f</ID>
+    <ID>MagicNumber:HistoryScreen.kt:1000</ID>
+    <ID>MagicNumber:HistoryScreen.kt:60</ID>
+    <ID>MagicNumber:HistoryViewModel.kt:HistoryUiState$24</ID>
+    <ID>MagicNumber:HistoryViewModel.kt:HistoryViewModel$168</ID>
+    <ID>MagicNumber:HistoryViewModel.kt:HistoryViewModel$24</ID>
+    <ID>MagicNumber:HistoryViewModel.kt:HistoryViewModel$72</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$11</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$3</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$300</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$4</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$5</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$500</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$6</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$7</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase$8</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.Companion$10</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.Companion$100</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$3</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$4</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$5</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$6</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$7</ID>
+    <ID>MagicNumber:LogDatabase.kt:LogDatabase.SQLOpenHelper$8</ID>
+    <ID>MagicNumber:LogExport.kt:LogExport$1000.0</ID>
+    <ID>MagicNumber:LogExport.kt:LogExport$7</ID>
+    <ID>MagicNumber:LogExport.kt:LogExport$8</ID>
+    <ID>MagicNumber:LogExport.kt:LogExport$9</ID>
+    <ID>MagicNumber:LogsRepository.kt:LogsRepository$129</ID>
+    <ID>MagicNumber:LogsRepository.kt:LogsRepository$35</ID>
+    <ID>MagicNumber:MeasurementChart.kt:1.8</ID>
+    <ID>MagicNumber:MeasurementChart.kt:100.0</ID>
+    <ID>MagicNumber:MeasurementChart.kt:3</ID>
+    <ID>MagicNumber:MeasurementChart.kt:32</ID>
+    <ID>MagicNumber:MeasurementChart.kt:6</ID>
+    <ID>MagicNumber:MediaTekBatterySources.kt:MediaTekMt6375Source$100</ID>
+    <ID>MagicNumber:MonitoringBatteryCapabilities.kt:MonitoringBatteryCapabilities$1_000_000</ID>
+    <ID>MagicNumber:OemBatteryLogSources.kt:10.0</ID>
+    <ID>MagicNumber:OemBatteryLogSources.kt:100</ID>
+    <ID>MagicNumber:OemBatteryLogSources.kt:1000</ID>
+    <ID>MagicNumber:OemBatteryLogSources.kt:2000</ID>
+    <ID>MagicNumber:OemDataSource.kt:OemDevice.Companion$31</ID>
+    <ID>MagicNumber:OemDiagnosticProjection.kt:3</ID>
+    <ID>MagicNumber:OemDiagnosticProjection.kt:4</ID>
+    <ID>MagicNumber:OemDiagnosticProjection.kt:5</ID>
+    <ID>MagicNumber:OemDiagnosticProjection.kt:6</ID>
+    <ID>MagicNumber:OemDiagnosticsReport.kt:2000</ID>
+    <ID>MagicNumber:OemReadTransport.kt:OemReadTransport$1024</ID>
+    <ID>MagicNumber:OemReadTransport.kt:OemReadTransport$12</ID>
+    <ID>MagicNumber:OemReadTransport.kt:OemReadTransport$384</ID>
+    <ID>MagicNumber:OemReadTransport.kt:OemReadTransport$512</ID>
+    <ID>MagicNumber:OemTelemetry.kt:OemTelemetry$1000</ID>
+    <ID>MagicNumber:OemTelemetry.kt:OemTelemetry$8</ID>
+    <ID>MagicNumber:OplusChargingLimitAdapter.kt:OplusChargingLimitAdapter$80</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusBatteryLogSource$100</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusBatteryLogSource$100_000</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusBatteryLogSource$256</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$100</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$15</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$1500</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$17</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$5</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$5500</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$6</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusConfigfsSource$8</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusTermCoefficientSource$24</ID>
+    <ID>MagicNumber:OplusSources.kt:OplusTermCoefficientSource$3072</ID>
+    <ID>MagicNumber:OtherAsus.kt:100</ID>
+    <ID>MagicNumber:OtherAsus.kt:OtherAsusRog7Source$8</ID>
+    <ID>MagicNumber:OtherAsus.kt:OtherAsusZenfone9Source$100</ID>
+    <ID>MagicNumber:OtherHuawei.kt:100</ID>
+    <ID>MagicNumber:OtherHuawei.kt:OtherHuaweiKirin980Source$1_000</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherLgSm8150Source$100</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherLgSm8150Source$2_147_483_640</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherLgSm8150Source$3</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherLgSm8150Source$50</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherLgSm8150Source$80</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherSonyToneSource$100</ID>
+    <ID>MagicNumber:OtherLegacy.kt:OtherSonyToneSource$10_000</ID>
+    <ID>MagicNumber:OtherLenovo.kt:3</ID>
+    <ID>MagicNumber:OtherLenovo.kt:5</ID>
+    <ID>MagicNumber:PersistentFragment.kt:PersistentFragment$5_000L</ID>
+    <ID>MagicNumber:PixelBatterySources.kt:PixelBatteryLifecycleSource$4102444800L</ID>
+    <ID>MagicNumber:PixelBatterySources.kt:PixelBatteryLifecycleSource$946684800L</ID>
+    <ID>MagicNumber:PixelBatterySources.kt:PixelBatterySource$100L</ID>
+    <ID>MagicNumber:PixelChargingLimitAdapter.kt:PixelChargingLimitAdapter$80</ID>
+    <ID>MagicNumber:PixelOdpmSource.kt:PixelOdpmSource$8</ID>
+    <ID>MagicNumber:PixelResidencySource.kt:PixelResidencySource$16</ID>
+    <ID>MagicNumber:PixelResidencySource.kt:PixelResidencySource$24576uL</ID>
+    <ID>MagicNumber:PixelResidencySource.kt:PixelResidencySource$4096uL</ID>
+    <ID>MagicNumber:PowerMonitorProvider.kt:PowerMonitorProvider$35</ID>
+    <ID>MagicNumber:PowerMonitorReader.kt:AndroidPowerMonitorPlatform$35</ID>
+    <ID>MagicNumber:PowerMonitorReader.kt:PowerMonitorHost$35</ID>
+    <ID>MagicNumber:PowerMonitorReader.kt:PowerMonitorReader$35</ID>
+    <ID>MagicNumber:PowerMonitorReader.kt:PowerMonitorReader.Companion$35</ID>
+    <ID>MagicNumber:PredictorBackupReader.kt:PredictorBackupReader$1024</ID>
+    <ID>MagicNumber:PredictorBackupReader.kt:PredictorBackupReader$3</ID>
+    <ID>MagicNumber:PredictorBackupReader.kt:PredictorBackupReader$64</ID>
+    <ID>MagicNumber:PredictorCore.kt:PredictorCore$100</ID>
+    <ID>MagicNumber:PredictorCore.kt:PredictorCore$5.0</ID>
+    <ID>MagicNumber:PreparedDeviceDataBackup.kt:BoundedJsonTokens$1024</ID>
+    <ID>MagicNumber:PreparedDeviceDataBackup.kt:BoundedJsonTokens$64</ID>
+    <ID>MagicNumber:PreparedDeviceDataBackup.kt:DeviceBackupReader$16</ID>
+    <ID>MagicNumber:PreparedDeviceDataBackup.kt:DeviceBackupReader$4</ID>
+    <ID>MagicNumber:PreparedDeviceDataBackup.kt:DeviceBackupReader$8</ID>
+    <ID>MagicNumber:PrivilegedAccess.kt:1_000_000</ID>
+    <ID>MagicNumber:PrivilegedBatteryReader.kt:100</ID>
+    <ID>MagicNumber:PrivilegedBatteryReader.kt:1000</ID>
+    <ID>MagicNumber:PrivilegedBatteryReader.kt:2000</ID>
+    <ID>MagicNumber:PrivilegedMonitoringBackend.kt:PrivilegedMonitoringBackend$1_000_000</ID>
+    <ID>MagicNumber:PrivilegedProfilingProbe.kt:PrivilegedProfilingProbe$10L</ID>
+    <ID>MagicNumber:ProfileHistoryIoVerification.kt:ProfileHistoryIoVerification$16_777_216L</ID>
+    <ID>MagicNumber:ProfileHistoryObserver.kt:ProfileHistoryObserver$10</ID>
+    <ID>MagicNumber:ProfileHistoryObserver.kt:ProfileHistoryObserver$16</ID>
+    <ID>MagicNumber:ProfileHistoryObserver.kt:ProfileHistoryObserver$4096</ID>
+    <ID>MagicNumber:ProfileHistoryReceiver.kt:ProfileHistoryReceiver$1_577_836_800_000L</ID>
+    <ID>MagicNumber:ProfileHistoryReceiver.kt:ProfileHistoryReceiver$8</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$.95</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$10_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$10_001</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$120_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$120_000L</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$127</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$128</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$129</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$130</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$1_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$1_001</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$2_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$30_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$30_001</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$31_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$31_001</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$3_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$4</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$40_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$41_000</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$5</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$6</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$7</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$8</ID>
+    <ID>MagicNumber:ProfileJournalVerification.kt:ProfileJournalVerification$8_000</ID>
+    <ID>MagicNumber:RootSessionOwner.kt:RootSessionOwner$1_000_000</ID>
+    <ID>MagicNumber:RootSessionOwner.kt:RootSessionOwner$25</ID>
+    <ID>MagicNumber:RootShellSession.kt:RootShellProtocol$3</ID>
+    <ID>MagicNumber:RootShellSession.kt:RootShellSession$200</ID>
+    <ID>MagicNumber:RootShellSession.kt:RootShellSession$750</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$10.0</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$1000L</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$128</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$2000L</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$200L</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungBatterySource$300L</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungFrameworkSource$16</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungFrameworkSource$1970</ID>
+    <ID>MagicNumber:SamsungBatterySources.kt:SamsungFrameworkSource$8</ID>
+    <ID>MagicNumber:SettingCatalog.kt:SettingCatalog$36</ID>
+    <ID>MagicNumber:SettingsFragment.kt:SettingsFragment$3600</ID>
+    <ID>MagicNumber:SettingsFragment.kt:SettingsFragment$6</ID>
+    <ID>MagicNumber:SettingsScreen.kt:31</ID>
+    <ID>MagicNumber:SysfsAccessor.kt:DirectSysfsAccessor$512</ID>
+    <ID>MagicNumber:SystemPowerProfile.kt:3</ID>
+    <ID>MagicNumber:SystemPowerProfile.kt:4</ID>
+    <ID>MagicNumber:SystemPowerProfile.kt:64</ID>
+    <ID>MagicNumber:TargetAlarmEvaluator.kt:TargetAlarmEvaluator$100</ID>
+    <ID>MagicNumber:ThresholdAlarmEvaluator.kt:AlarmRecoveryState$100</ID>
+    <ID>MagicNumber:Version1AlarmImporter.kt:Version1AlarmImporter$100</ID>
+    <ID>MagicNumber:Version1AlarmImporter.kt:Version1AlarmImporter$1000</ID>
+    <ID>MagicNumber:Version1AlarmImporter.kt:Version1AlarmImporter$500</ID>
+    <ID>MagicNumber:WidgetActions.kt:WidgetActions$168</ID>
+    <ID>MagicNumber:WidgetActions.kt:WidgetActions$24</ID>
+    <ID>MagicNumber:WidgetActions.kt:WidgetActions$72</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:168</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:72</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration$100</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration$168</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration$24</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration$4</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration$72</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration.Companion$11</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration.Companion$12</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration.Companion$6</ID>
+    <ID>MagicNumber:WidgetConfiguration.kt:WidgetConfiguration.Companion$7</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:0xFF17232D</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:0xFFE1E8EF</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:100</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:168</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:24</ID>
+    <ID>MagicNumber:WidgetConfigurationActivity.kt:72</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:1.5f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:11f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:160f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:25f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:34.5f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:36</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:36f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:56.5f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:5f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:6f</ID>
+    <ID>MagicNumber:WidgetContentSizing.kt:8f</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$0.45f</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$0.46f</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$10</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$100</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$100.0</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$1000</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$112</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$140</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$148</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$155</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$255</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$3</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$34f</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$38f</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$54</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$78</ID>
+    <ID>MagicNumber:WidgetRenderer.kt:WidgetRenderer$82f</ID>
+    <ID>MagicNumber:WidgetSizes.kt:WidgetSizes$180</ID>
+    <ID>MagicNumber:WidgetSizes.kt:WidgetSizes$200</ID>
+    <ID>MagicNumber:WidgetSizes.kt:WidgetSizes$260</ID>
+    <ID>MagicNumber:WidgetSnapshot.kt:WidgetSnapshot$15</ID>
+    <ID>MagicNumber:WidgetSnapshot.kt:WidgetSnapshot$60_000L</ID>
+    <ID>MagicNumber:WidgetSnapshot.kt:WidgetSnapshotCodec$100</ID>
+    <ID>MagicNumber:WidgetSnapshot.kt:WidgetSnapshotCodec$128</ID>
+    <ID>MagicNumber:WidgetTrendChart.kt:WidgetTrendChart$100.0</ID>
+    <ID>MagicNumber:WidgetTrendChart.kt:WidgetTrendChart$16</ID>
+    <ID>MagicNumber:WidgetTrendChart.kt:WidgetTrendChart$4</ID>
+    <ID>MagicNumber:WidgetTrendChart.kt:WidgetTrendChart$4L</ID>
+    <ID>MagicNumber:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$15</ID>
+    <ID>MagicNumber:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$60_000L</ID>
+    <ID>MagicNumber:WidgetUpdatePolicy.kt:WidgetUpdatePolicy$60_000L</ID>
+    <ID>MagicNumber:XiaomiChargingLimitAdapter.kt:XiaomiChargingLimitAdapter$80</ID>
+    <ID>MagicNumber:XiaomiSources.kt:96</ID>
+    <ID>MagicNumber:XiaomiSources.kt:XiaomiMtkGaugeSource$10.0</ID>
+    <ID>MagicNumber:XiaomiSources.kt:XiaomiMtkGaugeSource$1000</ID>
+    <ID>MagicNumber:XiaomiSources.kt:XiaomiMtkGaugeSource$1500</ID>
+    <ID>MatchingDeclarationName:AlarmSettingsDialog.kt:AlarmChannelSaveAction</ID>
+    <ID>MatchingDeclarationName:ComponentDiagnosticProjection.kt:ComponentMonitorState</ID>
+    <ID>MatchingDeclarationName:ComponentSamsungProviders.kt:ComponentSamsungPmicProvider : OemDataSource</ID>
+    <ID>MatchingDeclarationName:DesignComponents.kt:MetricDisplay</ID>
+    <ID>MatchingDeclarationName:HistoryFiles.kt:HistoryExportRequest</ID>
+    <ID>MatchingDeclarationName:LicenseInventory.kt:LicenseComponent</ID>
+    <ID>MatchingDeclarationName:MonitorOperationScreen.kt:MonitorAction</ID>
+    <ID>MatchingDeclarationName:RemainingCharge.kt:RemainingChargeReader</ID>
+    <ID>MatchingDeclarationName:SideMenuContent.kt:MenuSection</ID>
+    <ID>ModifierMissing:HelpScreen.kt:@Composable fun HelpScreen</ID>
+    <ID>MultipleEmitters:FullscreenChartScreen.kt:@Composable private fun ChartSeriesRadioItems</ID>
+    <ID>MultipleEmitters:SettingsScreen.kt:@Composable private fun SettingItem</ID>
+    <ID>NestedBlockDepth:CsvLogImporter.kt:CsvLogImporter$@SuppressLint("AppBundleLocaleChanges") private fun timestampFormats: List&lt;DateFormat&gt;</ID>
+    <ID>NestedBlockDepth:DebugLogCollector.kt:DebugLogFiles$private inline fun readTail</ID>
+    <ID>NestedBlockDepth:JsonLogAppend.kt:JsonLogAppend$fun append</ID>
+    <ID>NestedBlockDepth:LogExport.kt:LogExport$internal fun documentMatches: Boolean</ID>
+    <ID>NestedBlockDepth:LogExport.kt:LogExport$private fun prepareCsvAppend: Boolean</ID>
+    <ID>NestedBlockDepth:PreparedDeviceDataBackup.kt:DeviceBackupReader$fun read: PreparedDeviceDataBackup</ID>
+    <ID>NestedBlockDepth:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$fun measure: Bundle</ID>
+    <ID>NestedBlockDepth:WidgetTrendChart.kt:WidgetTrendChart$@Synchronized fun bitmap: Bitmap</ID>
+    <ID>NestedBlockDepth:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$private fun render</ID>
+    <ID>ParameterNaming:AlarmsScreen.kt:onEnabled: (Boolean) -&gt; Unit</ID>
+    <ID>ParameterNaming:AlarmsScreen.kt:onEnabled: (String, LogicalAlarm?, Boolean) -&gt; Unit</ID>
+    <ID>ParameterNaming:AlarmsScreen.kt:onNoticeHandled: () -&gt; Unit</ID>
+    <ID>ParameterNaming:AlarmsScreen.kt:onRevealHandled: () -&gt; Unit</ID>
+    <ID>ParameterNaming:CurrentStateScreen.kt:onMeasurementHandled: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:FullscreenChartScreen.kt:onViewportObserved: (HistoryRangeState, Int, Long) -&gt; Unit</ID>
+    <ID>ParameterNaming:HistoryChangeEffect.kt:onActivated: () -&gt; Unit</ID>
+    <ID>ParameterNaming:HistoryChangeEffect.kt:onChanged: () -&gt; Unit</ID>
+    <ID>ParameterNaming:HistoryScreen.kt:onActionHandled: () -&gt; Unit</ID>
+    <ID>ReturnCount:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector$private fun readMonitoringFiles: Map&lt;String, String&gt;</ID>
+    <ID>ReturnCount:AdvancedStatsUserService.kt:AdvancedStatsUserService$@Throws(RemoteException::class) override fun onTransact: Boolean</ID>
+    <ID>ReturnCount:AlarmDraft.kt:private fun parseThreshold: Int?</ID>
+    <ID>ReturnCount:AlarmEditorNavigation.kt:AlarmEditorNavigation.Companion$fun restore: AlarmEditorNavigation?</ID>
+    <ID>ReturnCount:AlarmsViewModel.kt:AlarmsViewModel$fun beginDraft</ID>
+    <ID>ReturnCount:AppendReplacement.kt:AppendReplacement$private fun readMatchingReceipt: AppendWatermark?</ID>
+    <ID>ReturnCount:BackgroundHistorySampling.kt:BackgroundHistorySampling$private fun availableMode: String?</ID>
+    <ID>ReturnCount:BackgroundServiceWatchdog.kt:BackgroundServiceWatchdog.Companion$fun selfHealIfNeeded: Boolean</ID>
+    <ID>ReturnCount:BackgroundServiceWatchdog.kt:BackgroundServiceWatchdog.Companion$private fun arm</ID>
+    <ID>ReturnCount:BackgroundServiceWatchdog.kt:BackgroundServiceWatchdog.Companion$private fun staleReason: String?</ID>
+    <ID>ReturnCount:BatteryCurrent.kt:BatteryCurrent$internal fun readWithSource: BatteryCurrentReading?</ID>
+    <ID>ReturnCount:BatteryCurrent.kt:BatteryCurrent$private fun readFileSystem: BatteryCurrentReading?</ID>
+    <ID>ReturnCount:BatteryCurrent.kt:BatteryCurrent$private fun readLong: Long?</ID>
+    <ID>ReturnCount:BatteryCurrentMultiplierDetector.kt:BatteryCurrentMultiplierDetector$fun detect: Int?</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService$override fun onStartCommand: Int</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService$private fun setCurrentDemand</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService$private fun shouldRequestLiveUpdateChip: Boolean</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService$private fun startForegroundImmediately: Boolean</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService.&lt;no name provided&gt;$override fun run</ID>
+    <ID>ReturnCount:BatteryInfoService.kt:BatteryInfoService.Companion$private fun startServiceSafely: ServiceStartResult</ID>
+    <ID>ReturnCount:BatteryMeasurementTime.kt:internal fun oldestMeasurementTime: BatteryMeasurementTime?</ID>
+    <ID>ReturnCount:BatteryVoltageResolver.kt:BatteryVoltageResolver$private fun readDirectSysfs: BatteryVoltageReading?</ID>
+    <ID>ReturnCount:BatteryVoltageResolver.kt:internal fun discoverBatteryVoltage: Pair&lt;String, Int&gt;?</ID>
+    <ID>ReturnCount:BatteryVoltageResolver.kt:private fun isValidSupplyName: Boolean</ID>
+    <ID>ReturnCount:BatteryVoltageValidator.kt:BatteryVoltageValidator$fun normalizeSysfsVoltage: Int?</ID>
+    <ID>ReturnCount:ChargingLimitContentProvider.kt:ChargingLimitContentProvider.Companion$private fun fromBundle: ChargingLimitState</ID>
+    <ID>ReturnCount:ChargingLimitDetection.kt:ChargingLimitDetector$private fun ChargingLimitState.corroboratedByStandardThreshold: ChargingLimitState</ID>
+    <ID>ReturnCount:ChargingLimitDetection.kt:DeviceChargingLimitProvider$@Synchronized override fun readState: ChargingLimitState</ID>
+    <ID>ReturnCount:ChargingLimitDetection.kt:internal fun trustedLineageProvider: LineageProviderIdentity?</ID>
+    <ID>ReturnCount:ChargingLimitDiagnostics.kt:ChargingDiagnosticReport$private fun classifyCandidate: String</ID>
+    <ID>ReturnCount:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$private fun parseCommandWithStatus: ShellCommandRead?</ID>
+    <ID>ReturnCount:ChargingLimitDiagnostics.kt:internal fun isReviewedChargingReportNode: Boolean</ID>
+    <ID>ReturnCount:ChargingLimitReaders.kt:AndroidPowerSupplyReader$override fun read: ReadResult&lt;String&gt;</ID>
+    <ID>ReturnCount:ChargingLimitReaders.kt:internal fun parsePrivilegedSettingOutput: ReadResult&lt;String&gt;</ID>
+    <ID>ReturnCount:ChargingLimitReaders.kt:internal fun readTrustedLineageSetting: ReadResult&lt;String&gt;</ID>
+    <ID>ReturnCount:ComponentQualcommProviders.kt:ComponentPac1934Provider$private fun energy: Pair&lt;Long, List&lt;Pair&lt;String, String&gt;&gt;&gt;?</ID>
+    <ID>ReturnCount:ComponentQualcommProviders.kt:ComponentQtiEpmProvider$private fun sensorIndex: Int?</ID>
+    <ID>ReturnCount:ComponentQualcommSleepProviders.kt:ComponentQcomSleepProvider$private fun cpuCounter: OemMeasurement?</ID>
+    <ID>ReturnCount:CurrentSnapshot.kt:fun read: BatteryCurrentReading?</ID>
+    <ID>ReturnCount:CurrentStateModel.kt:internal fun MonitoringSnapshot.predictionSelectionContext: Pair&lt;Boolean, Int&gt;?</ID>
+    <ID>ReturnCount:DiagnosticsDialogState.kt:DiagnosticsDialogState$fun confirmCondition: ChargingDiagnosticCondition?</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:internal fun capacityHealth: Double?</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:internal fun formattedDiagnosticValue: String?</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:private fun DiagnosticRow.includeInReport: Boolean</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:private fun DiagnosticRow.withCurrentChargeState: DiagnosticRow</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:private fun chargingStateLabel: Int</ID>
+    <ID>ReturnCount:DiagnosticsModel.kt:private fun diagnosticVoltageMillivolts: Int?</ID>
+    <ID>ReturnCount:DiagnosticsProjectionCache.kt:DiagnosticsProjectionCache$@Synchronized fun groups: List&lt;DiagnosticGroup&gt;</ID>
+    <ID>ReturnCount:DiagnosticsReport.kt:DiagnosticsReport$private fun monitoringStatus: String</ID>
+    <ID>ReturnCount:DiagnosticsViewModel.kt:DiagnosticsViewModel$private fun continueViaShizuku</ID>
+    <ID>ReturnCount:DisplayStrings.kt:DisplayStrings$fun timeRemaining: Spanned?</ID>
+    <ID>ReturnCount:DisplayStrings.kt:DisplayStrings$fun untilWhat: String</ID>
+    <ID>ReturnCount:FullscreenChartActivity.kt:internal fun fullscreenChartRequest: FullscreenChartRequest?</ID>
+    <ID>ReturnCount:FullscreenChartScale.kt:internal fun fullscreenLogAvailable: Boolean</ID>
+    <ID>ReturnCount:FullscreenChartScale.kt:internal fun fullscreenYBounds: HistoryChartScale</ID>
+    <ID>ReturnCount:FullscreenChartScreen.kt:&lt;no name provided&gt;$override fun onValueSelected</ID>
+    <ID>ReturnCount:FullscreenChartScreen.kt:FullscreenEventRenderer$override fun renderLimitLines</ID>
+    <ID>ReturnCount:FullscreenChartScreen.kt:fun currentNativeViewport: HistoryRangeState?</ID>
+    <ID>ReturnCount:FullscreenChartScreen.kt:fun panWindow: Boolean</ID>
+    <ID>ReturnCount:FullscreenChartScreen.kt:fun reading: Double?</ID>
+    <ID>ReturnCount:FullscreenChartViewModel.kt:FullscreenChartViewModel$fun comparison</ID>
+    <ID>ReturnCount:FullscreenChartViewModel.kt:FullscreenChartViewModel$fun metric</ID>
+    <ID>ReturnCount:GeneralBackup.kt:GeneralBackup$fun alarmRestoreMayReplaceChannels: Boolean</ID>
+    <ID>ReturnCount:HistoryComponentSelection.kt:internal fun savedHistorySelection: HistorySelection?</ID>
+    <ID>ReturnCount:HistoryComponents.kt:internal fun componentName: String</ID>
+    <ID>ReturnCount:HistoryModel.kt:internal fun historyObservationValue: Double?</ID>
+    <ID>ReturnCount:HistoryRangeControl.kt:internal fun historyDraftRange: HistoryRangeDraft</ID>
+    <ID>ReturnCount:LineageOsChargingLimitAdapter.kt:LineageOsChargingLimitAdapter$override fun readState: ChargingLimitState</ID>
+    <ID>ReturnCount:LogDatabase.kt:LogDatabase$fun historyDuration: Long?</ID>
+    <ID>ReturnCount:LogDatabase.kt:LogDatabase$fun shouldCollectPowerMonitors: Boolean</ID>
+    <ID>ReturnCount:LogDatabase.kt:LogDatabase$private inline fun writeWithRetry: LogResult</ID>
+    <ID>ReturnCount:LogExport.kt:LogExport$internal fun documentMatches: Boolean</ID>
+    <ID>ReturnCount:MeasurementChart.kt:internal fun historyRangeValue: String</ID>
+    <ID>ReturnCount:MediaTekBatterySources.kt:MediaTekMt6878SwpmSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>ReturnCount:MediaTekBatterySources.kt:MediaTekMt6878SwpmSource$private fun modelValues: Pair&lt;Int, Int&gt;?</ID>
+    <ID>ReturnCount:MediaTekBatterySources.kt:MediaTekMt6895SwpmSource$private fun currents: List&lt;Long&gt;?</ID>
+    <ID>ReturnCount:MonitoringConnection.kt:MonitoringConnection$fun onSnapshot: Boolean</ID>
+    <ID>ReturnCount:MonitoringConnection.kt:MonitoringConnection$internal fun publishCurrent: Boolean</ID>
+    <ID>ReturnCount:MonitoringDesiredState.kt:MonitoringDesiredState$internal fun decode: Session?</ID>
+    <ID>ReturnCount:MonitoringHealthStore.kt:MonitoringHealthStore$private fun readFile: MonitoringHealthState?</ID>
+    <ID>ReturnCount:NotificationChannels.kt:NotificationChannels$private fun shouldChangeAlarmChannel: Boolean</ID>
+    <ID>ReturnCount:NumericValueEditor.kt:fun parseLocalizedInt: NumericInputResult</ID>
+    <ID>ReturnCount:OemBatteryLogSources.kt:BatteryLogSource$override fun collect: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OemBatteryLogSources.kt:private fun motorolaFields: LogFields?</ID>
+    <ID>ReturnCount:OemBatteryLogSources.kt:private fun oplusMeasurement: OemMeasurement?</ID>
+    <ID>ReturnCount:OemBundle.kt:private fun measurementFromBundle: OemMeasurement?</ID>
+    <ID>ReturnCount:OemDiagnosticProjection.kt:private fun formatOemValue: String</ID>
+    <ID>ReturnCount:OemReadTransport.kt:OemReadTransport$override fun batteryExtras: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OemReadTransport.kt:OemReadTransport$private fun fileAllowed: Boolean</ID>
+    <ID>ReturnCount:OemReadTransport.kt:OemReadTransport$private fun readFiles: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OemTelemetry.kt:OemTelemetry$private fun collectProvider: List&lt;OemReading&gt;</ID>
+    <ID>ReturnCount:OplusChargingLimitAdapter.kt:OplusChargingLimitAdapter$override fun readState: ChargingLimitState</ID>
+    <ID>ReturnCount:OplusSources.kt:OplusBatteryLogSource$override fun collect: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OplusSources.kt:OplusBatteryLogSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>ReturnCount:OplusSources.kt:OplusBatteryLogSource$private fun parse: Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:OplusSources.kt:OplusBatteryLogSource$private fun parseHeader: List&lt;String&gt;?</ID>
+    <ID>ReturnCount:OplusSources.kt:OplusTermCoefficientSource$private fun decode: List&lt;Int&gt;?</ID>
+    <ID>ReturnCount:OtherAsus.kt:internal fun parseRogCellPair: Pair&lt;Int, Int&gt;?</ID>
+    <ID>ReturnCount:OtherHuawei.kt:OtherHuaweiDpmSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>ReturnCount:OtherHuawei.kt:internal fun parseHuaweiGauge: Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:OtherHuawei.kt:private fun bciMeasurement: OemMeasurement?</ID>
+    <ID>ReturnCount:OtherLegacy.kt:OtherLgSm8150Source$private fun lgPercent: Long?</ID>
+    <ID>ReturnCount:OtherLenovo.kt:@SuppressLint("PrivateApi") private fun readLenovoBinder: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OtherLenovo.kt:LenovoGetter$fun measurement: OemMeasurement?</ID>
+    <ID>ReturnCount:OtherLenovo.kt:OtherLenovoSource$fun readFrom: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:OtherLenovo.kt:private fun decodeLenovoRecord: OemRaw?</ID>
+    <ID>ReturnCount:OtherLenovo.kt:private fun readLenovoWithTimeout: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:PersistentFragment.kt:PersistentFragment$fun sendServiceMessage: Boolean</ID>
+    <ID>ReturnCount:PersistentFragment.kt:PersistentFragment.MessageHandler$override fun handleMessage</ID>
+    <ID>ReturnCount:PixelBatterySources.kt:PixelBatterySource$private fun classify: OemRaw</ID>
+    <ID>ReturnCount:PixelChargingLimitAdapter.kt:PixelChargingLimitAdapter$override fun readState: ChargingLimitState</ID>
+    <ID>ReturnCount:PowerMonitorCollector.kt:PowerMonitorCollector$private suspend fun collect: State&lt;T&gt;</ID>
+    <ID>ReturnCount:PowerMonitorCollector.kt:PowerMonitorCollector$private suspend fun request: State&lt;T&gt;</ID>
+    <ID>ReturnCount:PowerMonitorReader.kt:PowerMonitorReader$suspend fun read: PowerMonitorBatch?</ID>
+    <ID>ReturnCount:PowerSupplyReadPolicy.kt:PowerSupplyReadPolicy$fun allows: Boolean</ID>
+    <ID>ReturnCount:PredictorCore.kt:PredictorCore$fun recentState: PredictorRecentState?</ID>
+    <ID>ReturnCount:PredictorCore.kt:PredictorCore$fun setPredictionType</ID>
+    <ID>ReturnCount:PredictorCore.kt:PredictorCore$private fun shouldUsePartial: Boolean</ID>
+    <ID>ReturnCount:PredictorCore.kt:PredictorCore$private fun updatePredictionState</ID>
+    <ID>ReturnCount:PreparedDeviceDataBackup.kt:BoundedJsonTokens$private fun scan</ID>
+    <ID>ReturnCount:PreparedDeviceDataBackup.kt:DeviceBackupReader$private fun readLogs: Result&lt;PreparedBackupLogs&gt;</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:PrivilegedAccess$fun readBatterySnapshot: AdvancedBatterySnapshot?</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:PrivilegedAccess$fun runShizukuCommand: String?</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:PrivilegedAccess$fun runWithBackend: CommandResult?</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:PrivilegedAccess$private fun awaitShizukuService: IBinder?</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:PrivilegedAccess$private fun ensureShizukuConnection: Boolean</ID>
+    <ID>ReturnCount:PrivilegedAccess.kt:internal fun awaitShizukuConnection: Boolean</ID>
+    <ID>ReturnCount:PrivilegedCommandUserService.kt:PrivilegedCommandUserService$@Throws(RemoteException::class) override fun onTransact: Boolean</ID>
+    <ID>ReturnCount:PrivilegedMonitoringBackend.kt:PrivilegedMonitoringBackend$@Synchronized fun read: AdvancedBatterySnapshot?</ID>
+    <ID>ReturnCount:PrivilegedMonitoringBackend.kt:PrivilegedMonitoringBackend$private fun rootAvailable: Boolean</ID>
+    <ID>ReturnCount:ProfileHistoryObserver.kt:ProfileHistoryObserver$private fun token: Any</ID>
+    <ID>ReturnCount:RootSessionOwner.kt:RootSessionOwner$fun requestAccess: Boolean</ID>
+    <ID>ReturnCount:RootSessionOwner.kt:RootSessionOwner$fun run: String?</ID>
+    <ID>ReturnCount:RootSessionOwner.kt:RootSessionOwner$private fun &lt;T&gt; await: T?</ID>
+    <ID>ReturnCount:RootSessionOwner.kt:RootSessionOwner$private fun acquire: RootSession?</ID>
+    <ID>ReturnCount:RootSessionOwner.kt:RootSessionOwner$private fun enter: Boolean</ID>
+    <ID>ReturnCount:RootShellSession.kt:RootShellSession$override fun acquire: Boolean</ID>
+    <ID>ReturnCount:SamsungBatterySources.kt:SamsungBatterySource$private fun bucketCounts: Map&lt;String, Long&gt;?</ID>
+    <ID>ReturnCount:SectionNavigator.kt:SectionNavigator$fun back: Boolean</ID>
+    <ID>ReturnCount:SettingCatalog.kt:SettingCatalog$fun notificationDisabledReason: Int?</ID>
+    <ID>ReturnCount:SettingsFragment.kt:SettingsFragment$private fun autoLogExportSummary: String?</ID>
+    <ID>ReturnCount:SettingsFragment.kt:SettingsFragment$private fun backupFailureMessage: String</ID>
+    <ID>ReturnCount:SettingsFragment.kt:SettingsFragment$private fun changeSetting</ID>
+    <ID>ReturnCount:SettingsFragment.kt:SettingsFragment$private fun handleDocumentResult</ID>
+    <ID>ReturnCount:SettingsFragment.kt:SettingsFragment$private fun requestPrivilegedShizukuPermission</ID>
+    <ID>ReturnCount:ShellCommandExecutor.kt:private fun runCommand: String?</ID>
+    <ID>ReturnCount:TargetAlarmEvaluator.kt:TargetAlarmEvaluator$private fun evaluateCharging: Boolean</ID>
+    <ID>ReturnCount:Version1AlarmImporter.kt:Version1AlarmImporter$override fun restore: AlarmRecord?</ID>
+    <ID>ReturnCount:Version1AlarmImporter.kt:Version1AlarmImporter$private fun validThreshold: String?</ID>
+    <ID>ReturnCount:Version1DeviceDataImporter.kt:internal fun Any?.backupTimestamp: Long?</ID>
+    <ID>ReturnCount:Version2AlarmImporter.kt:Version2AlarmImporter$override fun restore: AlarmRecord?</ID>
+    <ID>ReturnCount:WidgetConfigurationActivity.kt:WidgetConfigurationActivity$private fun familyForWidget: WidgetFamily?</ID>
+    <ID>ReturnCount:WidgetSizes.kt:WidgetSizes$fun remoteViews: RemoteViews</ID>
+    <ID>ReturnCount:XiaomiSources.kt:XiaomiMtkGaugeSource$override fun collect: List&lt;OemRaw&gt;</ID>
+    <ID>ReturnCount:XiaomiSources.kt:XiaomiMtkGaugeSource$override fun interpret: List&lt;OemMeasurement&gt;</ID>
+    <ID>SerialVersionUIDInSerializableClass:SettingsDialogs.kt:SettingsOrderItem : Serializable</ID>
+    <ID>StringShouldBeRawString:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$$$"; do printf '%s\\t' \"$f\"; "</ID>
+    <ID>StringShouldBeRawString:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$$$"code=$?; if [ \"$code\" -eq 0 ] &amp;&amp; [ \"${#value}\" -le 512 ]; then "</ID>
+    <ID>StringShouldBeRawString:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$$$"if [ -f \"$f\" ] &amp;&amp; [ -r \"$f\" ]; then value=$(head -c 513 \"$f\" 2&gt;/dev/null); "</ID>
+    <ID>StringShouldBeRawString:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$$$"printf 'OK\\t%s\\n' \"$value\"; else printf 'FAILED\\n'; fi; "</ID>
+    <ID>StringShouldBeRawString:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics$$$"{ $$command; }; code=$?; printf '\\n$$COMMAND_EXIT_MARKER%s\\n' \"$code\""</ID>
+    <ID>StringShouldBeRawString:ComponentQualcommSleepProviders.kt:ComponentQcomSleepProvider$"Freq (\\d+)Mhz:\\s+CP IDX:(\\d+)\\s+Duration \\(ticks\\):(\\d+)\\s+.*"</ID>
+    <ID>StringShouldBeRawString:ComponentQualcommSleepProviders.kt:ComponentQcomSleepProvider$"LPM (\\d+):\\s+Name:0x([0-9a-f]+)\\s+count:(\\d+)\\s+Duration \\(ticks\\):(\\d+)\\s+.*"</ID>
+    <ID>StringShouldBeRawString:ComponentSamsungProviders.kt:ComponentSamsungPmicProvider$"ADC enable\\s?\\(0x[0-9a-fA-F]{2}\\)"</ID>
+    <ID>StringShouldBeRawString:DisplayStrings.kt:DisplayStrings$"&lt;font color=\"#6fc14b\"&gt;" + String.format( res.getString(R.string.unit_days), days, ) + "&lt;/font&gt; " + "&lt;font color=\"#33b5e5\"&gt;&lt;small&gt;" + String.format( res.getString(R.string.unit_hours), hours, ) + "&lt;/small&gt;&lt;/font&gt;"</ID>
+    <ID>StringShouldBeRawString:DisplayStrings.kt:DisplayStrings$"&lt;font color=\"#6fc14b\"&gt;" + String.format( res.getString(R.string.unit_hours), hours, ) + "&lt;/font&gt; " + "&lt;font color=\"#33b5e5\"&gt;&lt;small&gt;" + String.format( res.getString(R.string.unit_minutes), predicted.minutes, ) + "&lt;/small&gt;&lt;/font&gt;"</ID>
+    <ID>StringShouldBeRawString:LogExport.kt:LogExport$"\"${value.replace("\"", "\"\"")}\""</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$"__bm_group=$$\n" + $$"(sleep 10; kill -KILL -- -\"$__bm_group\") &lt;/dev/null &gt;/dev/null 2&gt;&amp;1 &amp;\n" + "sh -c ${ quote(command) } &lt;/dev/null 2&gt;&amp;1\n" + "__bm_status=$?\n" + $$"printf '\\000BM_$${token}_END:%s\\000' \"$__bm_status\"\n" + $$"kill -KILL -- -\"$__bm_group\""</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$"if command -v setsid &gt;/dev/null 2&gt;&amp;1; then printf '\\000$token:0\\000'; else printf '\\000$token:1\\000'; fi\n"</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$"set +m\n__bm_job=\n__bm_token=\ntrap '$STOP_JOB' EXIT\n"</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$$$"__bm_token=$${quote(token)}\nsetsid sh -c $${quote(supervisor)} &lt;/dev/null 2&gt;&amp;1 &amp;\n__bm_job=$!\n"</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$$$"if [ -n \"$__bm_job\" ]; then kill -KILL \"$__bm_job\" 2&gt;/dev/null; kill -KILL -- -\"$__bm_job\" 2&gt;/dev/null; fi"</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$$$"if [ \"$__bm_token\" = $${quote( token, )} ]; then wait \"$__bm_job\" 2&gt;/dev/null; __bm_job=; __bm_token=; printf '\\000BM_$${token}_ACK\\000'; fi\n"</ID>
+    <ID>StringShouldBeRawString:RootShellSession.kt:RootShellProtocol$$$"if [ \"$__bm_token\" = $${quote(token)} ]; then $$STOP_JOB; fi\nexit\n"</ID>
+    <ID>ThrowsCount:CsvLogImporter.kt:CsvLogImporter$internal fun decodeRecords: Sequence&lt;LogRecord&gt;</ID>
+    <ID>ThrowsCount:HistoryViewModel.kt:HistoryViewModel$fun import</ID>
+    <ID>ThrowsCount:NotificationChannels.kt:NotificationChannels$private fun createAlarmChannel: NotificationChannel</ID>
+    <ID>ThrowsCount:PowerMonitorBackup.kt:PowerMonitorBackup$fun read: List&lt;PowerMonitorObservation&gt;</ID>
+    <ID>ThrowsCount:RootShellSession.kt:RootShellSession$override fun acquire: Boolean</ID>
+    <ID>TooGenericExceptionCaught:AlarmNotifications.kt:AlarmNotifications$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:AlarmsViewModel.kt:AlarmsViewModel$failure: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:AppendReplacement.kt:AppendReplacement$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:AppendReplacement.kt:AppendReplacement$recoveryFailure: Exception</ID>
+    <ID>TooGenericExceptionCaught:AutoLogExport.kt:AutoLogExportReceiver$exception: Exception</ID>
+    <ID>TooGenericExceptionCaught:AutoLogExport.kt:AutoLogExporter$exception: Exception</ID>
+    <ID>TooGenericExceptionCaught:AutoLogExportProvider.kt:AutoLogExportProvider$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:BackgroundHistorySampling.kt:BackgroundHistorySampling$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BackgroundServiceWatchdog.kt:BackgroundServiceWatchdog.Companion$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BackupJsonReader.kt:failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:BatteryCurrent.kt:BatteryCurrent$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BatteryCurrent.kt:BatteryCurrent$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BatteryInfoService.kt:BatteryInfoService$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:BatteryInfoService.kt:BatteryInfoService$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BatteryInfoService.kt:BatteryInfoService$retryError: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BatteryInfoService.kt:BatteryInfoService.Companion$fallbackError: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BatteryInfoService.kt:BatteryInfoService.Companion$foregroundError: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:BootCompletedReceiver.kt:BootCompletedReceiver$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ChargingLimitDetection.kt:ChargingLimitDetector$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DebugLogCollector.kt:DebugLogCollector$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:DeviceDataBackup.kt:DeviceDataBackup$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:DeviceDataBackup.kt:DeviceDataBackup$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:DiagnosticsViewModel.kt:DiagnosticsViewModel$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:GeneralBackup.kt:GeneralBackup$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:GeneralBackup.kt:GeneralBackup$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:HistoryViewModel.kt:HistoryViewModel$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:JsonLogAppend.kt:JsonLogAppend$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:LegacyWidgetRenderer.kt:LegacyWidgetRenderer$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:LogDatabase.kt:LogDatabase$e: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:LogDatabase.kt:LogDatabase$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:MonitoringDesiredState.kt:MonitoringDesiredState$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:MonitoringDesiredState.kt:MonitoringDesiredState$error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:NotificationChannels.kt:NotificationChannels$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:NotificationChannels.kt:NotificationChannels$failure: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:OtherLenovo.kt:failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:PredictorBackupReader.kt:PredictorBackupReader$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PreparedDeviceDataBackup.kt:DeviceBackupReader$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:PrivilegedAccess.kt:PrivilegedAccess$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PrivilegedAccess.kt:PrivilegedAccess$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:PrivilegedMonitoringBackend.kt:PrivilegedMonitoringBackend$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:PrivilegedProfilingProbe.kt:PrivilegedProfilingProbe$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileFixtureReceiver.kt:ProfileFixtureReceiver$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileHistoryIoVerification.kt:ProfileHistoryIoVerification$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileHistoryReceiver.kt:ProfileHistoryReceiver$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileJournalVerification.kt:ProfileJournalVerification$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileJournalVerification.kt:ProfileJournalVerification$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:RemainingCharge.kt:RemainingChargeReader$exception: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:RootShellSession.kt:RootShellSession$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:RootShellSession.kt:RootShellSession.&lt;no name provided&gt;$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:SettingsFragment.kt:SettingsFragment$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:ShizukuProfilingProbe.kt:ShizukuProfilingProbe$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:WidgetSnapshot.kt:WidgetSnapshotStore$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:WidgetUpdateDispatcher.kt:WidgetUpdateDispatcher$error: Exception</ID>
+    <ID>TooManyFunctions:AdvancedBatteryStatsCollector.kt:AdvancedBatteryStatsCollector</ID>
+    <ID>TooManyFunctions:AlarmDatabase.kt:AlarmDatabase</ID>
+    <ID>TooManyFunctions:AlarmsViewModel.kt:AlarmsViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:AutoLogExport.kt:AutoLogExportScheduler</ID>
+    <ID>TooManyFunctions:BackgroundSettingsNavigator.kt:BackgroundSettingsNavigator</ID>
+    <ID>TooManyFunctions:BatteryCurrent.kt:BatteryCurrent</ID>
+    <ID>TooManyFunctions:BatteryInfoActivity.kt:BatteryInfoActivity : AppCompatActivity</ID>
+    <ID>TooManyFunctions:BatteryInfoService.kt:BatteryInfoService : Service</ID>
+    <ID>TooManyFunctions:ChargingLimitDiagnostics.kt:ChargingLimitDiagnostics</ID>
+    <ID>TooManyFunctions:CsvLogImporter.kt:CsvLogImporter</ID>
+    <ID>TooManyFunctions:DeviceDataBackup.kt:DeviceDataBackup</ID>
+    <ID>TooManyFunctions:DiagnosticsFragment.kt:DiagnosticsFragment : FragmentOnSharedPreferenceChangeListener</ID>
+    <ID>TooManyFunctions:DiagnosticsModel.kt:codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsModel.kt</ID>
+    <ID>TooManyFunctions:DiagnosticsScreen.kt:codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsScreen.kt</ID>
+    <ID>TooManyFunctions:DiagnosticsViewModel.kt:DiagnosticsViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:DisplayStrings.kt:DisplayStrings</ID>
+    <ID>TooManyFunctions:FullscreenChartScreen.kt:codes.swistak.batterymonitor.ui.history.FullscreenChartScreen.kt</ID>
+    <ID>TooManyFunctions:FullscreenChartViewModel.kt:FullscreenChartViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:HistoryViewModel.kt:HistoryViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:LogDatabase.kt:LogDatabase</ID>
+    <ID>TooManyFunctions:LogExport.kt:LogExport</ID>
+    <ID>TooManyFunctions:LogsRepository.kt:LogsRepository</ID>
+    <ID>TooManyFunctions:MonitoringConnection.kt:MonitoringConnection</ID>
+    <ID>TooManyFunctions:MonitoringDesiredState.kt:MonitoringDesiredState</ID>
+    <ID>TooManyFunctions:NotificationChannels.kt:NotificationChannels</ID>
+    <ID>TooManyFunctions:OemReadTransport.kt:OemReadTransport : OemReadAccess</ID>
+    <ID>TooManyFunctions:PersistentFragment.kt:PersistentFragment : Fragment</ID>
+    <ID>TooManyFunctions:PixelResidencySource.kt:PixelResidencySource : OemDataSource</ID>
+    <ID>TooManyFunctions:PredictorCore.kt:PredictorCore</ID>
+    <ID>TooManyFunctions:PrivilegedAccess.kt:PrivilegedAccess : CommandExecutor</ID>
+    <ID>TooManyFunctions:ProfileHistoryObserver.kt:ProfileHistoryObserver : ActivityLifecycleCallbacks</ID>
+    <ID>TooManyFunctions:ProfileJournalVerification.kt:ProfileJournalVerification</ID>
+    <ID>TooManyFunctions:SettingsFragment.kt:SettingsFragment : FragmentOnSharedPreferenceChangeListener</ID>
+    <ID>TooManyFunctions:StartupDialogViewModel.kt:StartupDialogViewModel : AndroidViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

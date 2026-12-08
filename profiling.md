@@ -40,6 +40,8 @@ BENCHMARK_APK="macrobenchmark/build/outputs/apk/profile/macrobenchmark-profile.a
 
 `-Pprofiling` enables the build targets and local signing. Use both APKs from this build: the target must be non-debuggable, have an isolated UID/process and share the profiling signature permission with the harness. If the device refuses ADB installation, install these same APKs through an allowed device UI. Do not bypass its security restrictions or uninstall/clear a personal application to resolve an installation failure.
 
+Run `./gradlew -Pprofiling :app:lintProfile` to lint the profiling app. The macrobenchmark sources use the [JVM quality checks](README.md#code-quality). Both run without a device.
+
 ## Run a benchmark
 
 Choose a new run name for every attempt. Create fresh local and device output directories; if directory creation fails, stop and choose an unused name. Save the fixture anchor once, using the device clock:
@@ -183,6 +185,22 @@ python3 -B -m unittest discover -s tools/profiling -p 'test_*.py'
 ```
 
 Set `PROFILING_TRACE_PROCESSOR` to an existing native Perfetto `trace_processor_shell` binary to include the otherwise-skipped synthetic parser integration check. The binary must support `query TRACE SQL`; helpers never download it.
+
+### Python formatting and linting
+
+Install the project's pinned Ruff 0.16.6 in a development environment from the repository root.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tools/profiling/requirements-dev.txt
+```
+
+Run `ruff format tools/profiling` or pass one file. `ruff check --fix tools/profiling` organizes imports. CI runs the formatting check and lint against the Python 3.10 configuration.
+
+In PyCharm, select the virtual environment under **Settings > Python > Tools > Ruff**. Enable Ruff formatting and whole-file **Reformat code** under **Tools > Actions on Save**. [PyCharm Ruff setup](https://www.jetbrains.com/help/pycharm/lsp-tools.html#ruff)
+
+### Analyze profiling runs
 
 Use the actual generated JSON filename under the pulled `benchmark/` directory:
 

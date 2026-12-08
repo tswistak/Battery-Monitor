@@ -1,0 +1,94 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:OtherLenovoSourceTest.kt:FakeLenovoBinder$override fun onTransact: Boolean</ID>
+    <ID>CyclomaticComplexMethod:SettingsMigrationManagerTest.kt:SettingsMigrationManagerTest.FakeSharedPreferences$override fun invoke: Any?</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DiagnosticsModelTest.kt:DiagnosticsModelTest$( _, _, _, rawValue, _, source1, observedAtMillis, accessMethod, _, _, checkedAtMillis, checkedElapsedMillis, checkFailed, retained, checkUnsupported, )</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DiagnosticsModelTest.kt:DiagnosticsModelTest$(_, _, _, _, _, _, _, _, _, _, checkedAtMillis, _, checkFailed, retained)</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:FullscreenChartStateTest.kt:FullscreenChartStateTest$(range1, rangeLabel, _, _, viewport, scaleMode, selectedKey, charts, boundsByMetric)</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:LicenseInventoryTest.kt:LicenseInventoryTest$(id, name, _, _, license, attribution, sources, files)</ID>
+    <ID>LargeClass:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest</ID>
+    <ID>LargeClass:DiagnosticsModelTest.kt:DiagnosticsModelTest</ID>
+    <ID>LargeClass:FullscreenChartStateTest.kt:FullscreenChartStateTest</ID>
+    <ID>LargeClass:HistoryModelTest.kt:HistoryModelTest</ID>
+    <ID>LargeClass:JsonLogAppendTest.kt:JsonLogAppendTest</ID>
+    <ID>LargeClass:NotificationChannelsTest.kt:NotificationChannelsTest</ID>
+    <ID>LargeClass:PrivilegedBatteryReaderTest.kt:PrivilegedBatteryReaderTest</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `collected battery files fill normalized fields and matching capacities without using charger nodes or modifying raw values`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `monitoring collection batches only standard battery fields preserves separate currents and excludes charger and private readings`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `projection preserves existing API values and sources while using only valid standard fallbacks`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `public battery counters are collected once with exact raw values and fill missing fields without replacing command readings`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `public battery estimates preserve unsupported raw returns query each field once and allow independent fallbacks`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `public intent readings fill normalized fields without replacing API values or modifying raw values`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `standard battery energy health and charge time fallbacks use documented units reject overflow and preserve raw readings and API precedence`</ID>
+    <ID>LongMethod:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$@Test fun `unsupported dumpsys charging readings stay raw and allow genuine fallbacks while reported zero stays available`</ID>
+    <ID>LongMethod:AlarmChannelRestoreTest.kt:AlarmChannelRestoreTest$@Test fun `restore verifies missing retained channels before committing and respects the destination sound on retry`</ID>
+    <ID>LongMethod:BatteryCurrentTest.kt:BatteryCurrentTest$@Test fun `privileged current source stays paired with instantaneous or average value`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `BatteryManager attempts distinguish unavailable and failed values from missing checks`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `Raw omits missing BatteryManager values and keeps returned values and stale readings`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `Samsung high voltage broadcast confirms active wired fast charging with its original source`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `charge counter keeps verified zeros and positive fallbacks and uses the newest explicit app API result`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `device tabs use friendly labels and verified units while unknown OEM readings stay raw`</ID>
+    <ID>LongMethod:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `invalid service voltage falls back to battery readings with original units and never masks valid merged readings`</ID>
+    <ID>LongMethod:DiagnosticsProjectionCacheTest.kt:DiagnosticsProjectionCacheTest$@Test fun `raw sections merge all collector fields once using each fields latest acquisition`</ID>
+    <ID>LongMethod:DiagnosticsReportTest.kt:DiagnosticsReportTest$@Test fun `OEM formatting uses captured readings and gates raw and identifiers independently of debug logs`</ID>
+    <ID>LongMethod:FullscreenChartStateTest.kt:FullscreenChartStateTest$@Test fun `fresh positive bounds do not admit stale nonpositive chart data during refresh`</ID>
+    <ID>LongMethod:JsonLogAppendTest.kt:JsonLogAppendTest$@Test fun manual_and_automatic_append_share_json_validation_and_keep_separate_watermarks</ID>
+    <ID>LongMethod:NotificationChannelsTest.kt:NotificationChannelsTest$@Test @Config(sdk = [26, 36]) fun `dedicated channels follow a logical threshold through rename localization and removal`</ID>
+    <ID>LongMethod:NotificationChannelsTest.kt:NotificationChannelsTest$@Test @Config(sdk = [26, 36]) fun `playback keeps an existing channel and category changes clone its readable native settings`</ID>
+    <ID>LongMethod:NotificationChannelsTest.kt:NotificationChannelsTest$@Test fun `a failed recovery allows an independently audible threshold to recover under a blocked silent parent`</ID>
+    <ID>LongMethod:NotificationChannelsTest.kt:NotificationChannelsTest$@Test fun `refresh follows the current locale while preserving all existing channel settings`</ID>
+    <ID>LongMethod:OplusXiaomiSourcesTest.kt:OplusXiaomiSourcesTest$@Test fun `Xiaomi MTK gauge reports vendor pack proxy and does not apply the kernel scale twice`</ID>
+    <ID>LongMethod:PredictorCoreTest.kt:PredictorCoreTest$private fun replayChargingLimitScenario</ID>
+    <ID>LongMethod:PrivilegedMonitoringBackendTest.kt:PrivilegedMonitoringBackendTest$@Test fun `fresh monitoring values and source times share one root session across access revisions`</ID>
+    <ID>LongMethod:WidgetActionsTest.kt:WidgetActionsTest$@Test @Config(sdk = [26, 36]) fun `applied measurement cells keep their own actions after reorder resize and reapply`</ID>
+    <ID>ReturnCount:JsonLogAppendTest.kt:JsonLogAppendTest.ExportProvider$override fun openFile: ParcelFileDescriptor?</ID>
+    <ID>ReturnCount:OtherLenovoSourceTest.kt:FakeLenovoBinder$override fun onTransact: Boolean</ID>
+    <ID>StringShouldBeRawString:AdbBatteryCollectorTest.kt:AdbBatteryCollectorTest.&lt;no name provided&gt;$"Current Battery Service state:\n Charge counter: 825000\n level: 55\n scale: 100"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatterySourceTimeTest.kt:AdvancedBatterySourceTimeTest$"dumpsys battery" to "Current Battery Service state:\n Charge counter: 1000\n level: 3\n scale: 10\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatterySourceTimeTest.kt:AdvancedBatterySourceTimeTest$"ls /sys/class/power_supply/battery 2&gt;/dev/null" to "type\ncurrent_avg\nempty\nmissing"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatterySourceTimeTest.kt:AdvancedBatterySourceTimeTest.&lt;no name provided&gt;$"Current Battery Service state:\n level: 50\n scale: 100\n voltage: 4000\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatterySourceTimeTest.kt:AdvancedBatterySourceTimeTest.&lt;no name provided&gt;$"\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/pack/type\nBattery\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$" first line\n" + "a".repeat(2000) + "\nlast line \n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$"Current Battery Service state:\n Charge counter: 2345000\n Max charging voltage: 5000000\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$"\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/$key\n$value\n\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$"ls /sys/class/power_supply/battery 2&gt;/dev/null" to "status\ncapacity_level\ncycle_count\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest$"ls /sys/class/power_supply/battery 2&gt;/dev/null" to "status\ntechnology\ncisd_data_d_json\nbatt_safety\ncustom_field\nuevent\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest.&lt;no name provided&gt;$"Current Battery Service state:\n Charge counter: 0\n status: 4\n"</ID>
+    <ID>StringShouldBeRawString:AdvancedBatteryStatsCollectorTest.kt:AdvancedBatteryStatsCollectorTest.&lt;no name provided&gt;$"battery\npack\nbms\nusb"</ID>
+    <ID>StringShouldBeRawString:ComponentPmicAndQualcommTest.kt:ComponentPmicAndQualcommTest$"$cpu/stats" to "pcpu1: C1_count: 21\npcpu2: C2_residency: 0\nD4_count: 7\nother: D1_count: 9"</ID>
+    <ID>StringShouldBeRawString:ComponentPmicAndQualcommTest.kt:ComponentPmicAndQualcommTest$"$first/energy_value" to "1234\nvdd_cpu, 0\nvdd_gpu, 8000000\nbroken line"</ID>
+    <ID>StringShouldBeRawString:ComponentPmicAndQualcommTest.kt:ComponentPmicAndQualcommTest$"$soc/aosd" to "Count = 0\nLast Entered At = 10\nLast Exited At = 34\nAccumulated Duration = 123"</ID>
+    <ID>StringShouldBeRawString:ComponentPmicAndQualcommTest.kt:ComponentPmicAndQualcommTest$"$soc/ddr_stats" to "LPM 1:\tName:0xab\tcount:2\tDuration (ticks):58 (~5%)\n" + "Freq 451Mhz:\tCP IDX:1\tDuration (ticks):172 (~95%)"</ID>
+    <ID>StringShouldBeRawString:ComponentPmicAndQualcommTest.kt:ComponentPmicAndQualcommTest.&lt;no name provided&gt;$"\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n 00 01 02 03\n"</ID>
+    <ID>StringShouldBeRawString:CsvLogAppendTest.kt:CsvLogAppendTest$"10.08.2026,12:34:56.123,\"Ładowanie,\r\nUSB \"\"slow\"\"\",50,30,86,4.0"</ID>
+    <ID>StringShouldBeRawString:CsvLogAppendTest.kt:CsvLogAppendTest$"DISPLAY, rail \"A\"\naux"</ID>
+    <ID>StringShouldBeRawString:CsvLogImporterTest.kt:CsvLogImporterTest$"Charging,\r\nUSB \"slow\""</ID>
+    <ID>StringShouldBeRawString:CsvLogImporterTest.kt:CsvLogImporterTest$"Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA),Remaining charge (µAh),Battery power (W)\n" + "date,time,Discharging,50,30,86,4.0,-250125,2500125,-1.0005\n" + "date,time,Charging,50,30,86,,0,0,\n" + "date,time,Boot Completed,0,0,32,0,,,\n"</ID>
+    <ID>StringShouldBeRawString:CsvLogImporterTest.kt:CsvLogImporterTest$"Date,Time,Status,Charge,Temperature,Temperature F,Voltage\r\n" + "date,time,\"Charging,\r\nUSB \"\"slow\"\"\",50,30,86,4.0\n" + "date,time,Charging, AC,75,31.5,88.7,4.125"</ID>
+    <ID>StringShouldBeRawString:GeneralBackupArchiveTest.kt:GeneralBackupArchiveTest$complete + ",\"future\":\"" + "a".repeat(64 * 1024 + 1) + "\"}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"CPU, \"big\"\nrail"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"\"data\":18446744073709551617,\"version\":$version"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":2,\"logs\":[],\"metadata\":{\"x\":1,\"x\":2}}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":2,\"logs\":[{\"status\":100,\"time\":\"bad\"}]}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":2,\"logs\":null}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":2.5,\"logs\":[]}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":3,\"logs\":[{\"status\":100,\"time\":1,\"powerMonitors\":[{}]}]}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":4,\"logs\":[]}"</ID>
+    <ID>StringShouldBeRawString:JsonLogAppendTest.kt:JsonLogAppendTest$"{\"version\":\"2\",\"logs\":[]}"</ID>
+    <ID>StringShouldBeRawString:MonitoringBatteryCapabilitiesTest.kt:MonitoringBatteryCapabilitiesTest.Fixture$"Current Battery Service state:\n level: $level\n scale: 100\n status: 2"</ID>
+    <ID>StringShouldBeRawString:MonitoringBatteryCapabilitiesTest.kt:MonitoringBatteryCapabilitiesTest.Fixture$"\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/$path\n$it\n"</ID>
+    <ID>StringShouldBeRawString:OemTelemetryTest.kt:OemTelemetryTest.&lt;no name provided&gt;$"\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0, -89\nsecond line\n\n__BATTERY_MONITOR_OEM_FILE__$path-absent\nMISSING\n\n__BATTERY_MONITOR_OEM_FILE__$path-denied\nINACCESSIBLE\n" + "\n__BATTERY_MONITOR_OEM_FILE__$path-overflow\nSUCCESS\n${ "1".repeat( 8193, ) }\n"</ID>
+    <ID>StringShouldBeRawString:OemTelemetryTest.kt:OemTelemetryTest.&lt;no name provided&gt;$"\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0\n"</ID>
+    <ID>StringShouldBeRawString:OtherOemProvidersTest.kt:OtherOemProvidersTest$"g_dpm_report_enabled : 1\nDSS : 50\nGPU : 18446744073709551615\nNPU : 0\n"</ID>
+    <ID>StringShouldBeRawString:PredictorBackupReaderTest.kt:PredictorBackupReaderTest$"&lt;map&gt;&lt;float name=\"key_ave_discharge\" value=\"12.0\" /&gt;&lt;/map&gt;"</ID>
+    <ID>StringShouldBeRawString:PredictorBackupReaderTest.kt:PredictorBackupReaderTest$"&lt;map&gt;&lt;float name=\"key_ave_discharge\" value=\"75.0\" /&gt;&lt;/map&gt;"</ID>
+    <ID>StringShouldBeRawString:PredictorBackupReaderTest.kt:PredictorBackupReaderTest$"&lt;map&gt;&lt;float name=\"key_ave_discharge\" value=\"NaN\" /&gt;&lt;/map&gt;"</ID>
+    <ID>StringShouldBeRawString:PrivilegedMonitoringBackendTest.kt:PrivilegedMonitoringBackendTest.Fixture.&lt;no name provided&gt;$"\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/pack/$key\n$value\n"</ID>
+    <ID>StringShouldBeRawString:RootShellProtocolTest.kt:RootShellProtocolTest$"""printf ' Zażółć "quoted"\r\n'""" to " Zażółć \"quoted\"\r\n"</ID>
+    <ID>StringShouldBeRawString:RootShellProtocolTest.kt:RootShellProtocolTest$"printf '%s' ' Zażółć 😀\r\n\t'" to " Zażółć 😀\r\n\t"</ID>
+    <ID>StringShouldBeRawString:RootShellProtocolTest.kt:RootShellProtocolTest$$$"setsid() { printf '%s' \"$3\"; }\n" + RootShellProtocol.command( command, token, ) + "wait\n"</ID>
+    <ID>ThrowsCount:DiagnosticsModelTest.kt:DiagnosticsModelTest$@Test fun `Raw omits missing BatteryManager values and keeps returned values and stale readings`</ID>
+  </CurrentIssues>
+</SmellBaseline>
