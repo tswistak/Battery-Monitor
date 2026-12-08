@@ -18,29 +18,28 @@ import java.io.File
 
 class WidgetSnapshotInstrumentedTest {
     @Test
-    fun no_installed_widgets_keeps_latest_measurement_for_preview_without_writing_a_snapshot() =
-        runBlocking {
-            val target = InstrumentationRegistry.getInstrumentation().targetContext
-            val directory = File(target.cacheDir, "widget-snapshot-${System.nanoTime()}").apply {
-                mkdirs()
-            }
-            val context = object : ContextWrapper(target) {
-                override fun getApplicationContext(): Context = this
-                override fun getPackageName(): String = "${target.packageName}.snapshot_test"
-                override fun getFilesDir(): File = directory
-                override fun getNoBackupFilesDir(): File = directory
-            }
-            val initial = WidgetSnapshot(
-                72, 2, 316, 4080, -420_000, 3_020_000, 580, 80, false, 1_000_000
-            )
-            val latest = initial.copy(currentMicroAmps = -430_000, observedAtMillis = 1_001_000)
-            try {
-                WidgetUpdateDispatcher.publish(context, initial, force = true)
-                WidgetUpdateDispatcher.publish(context, latest)
-                assertEquals(latest, WidgetUpdateDispatcher.previewData(context, null).snapshot)
-                assertNull(WidgetSnapshotStore.read(context))
-            } finally {
-                directory.deleteRecursively()
-            }
+    fun no_installed_widgets_keeps_latest_measurement_for_preview_without_writing_a_snapshot() = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(target.cacheDir, "widget-snapshot-${System.nanoTime()}").apply {
+            mkdirs()
         }
+        val context = object : ContextWrapper(target) {
+            override fun getApplicationContext(): Context = this
+            override fun getPackageName(): String = "${target.packageName}.snapshot_test"
+            override fun getFilesDir(): File = directory
+            override fun getNoBackupFilesDir(): File = directory
+        }
+        val initial = WidgetSnapshot(
+            72, 2, 316, 4080, -420_000, 3_020_000, 580, 80, false, 1_000_000,
+        )
+        val latest = initial.copy(currentMicroAmps = -430_000, observedAtMillis = 1_001_000)
+        try {
+            WidgetUpdateDispatcher.publish(context, initial, force = true)
+            WidgetUpdateDispatcher.publish(context, latest)
+            assertEquals(latest, WidgetUpdateDispatcher.previewData(context, null).snapshot)
+            assertNull(WidgetSnapshotStore.read(context))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
 }

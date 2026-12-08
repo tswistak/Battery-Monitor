@@ -70,7 +70,11 @@ internal class RootShellSession : RootSession {
             Shell.Builder.create().setTimeout(10).build(created)
         } catch (error: Exception) {
             checkOpen()
-            if (generateSequence<Throwable>(error) { it.cause }.any { it.message?.contains("Shell check timeout") == true }) {
+            if (generateSequence<Throwable>(error) { it.cause }.any {
+                    it.message?.contains("Shell check timeout") ==
+                        true
+                }
+            ) {
                 throw IOException("Root shell initialization timed out", error)
             }
             if (exitedAfterFailure(created)) return false
@@ -122,7 +126,8 @@ internal class RootShellSession : RootSession {
         })
         failure?.let { throw it }
         checkOpen()
-        @Suppress("UNCHECKED_CAST") return value as T
+        @Suppress("UNCHECKED_CAST")
+        return value as T
     }
 
     private fun write(stream: OutputStream, text: String) = writeLock.withLock {
@@ -157,7 +162,7 @@ internal class RootShellSession : RootSession {
                 if (writeLock.tryLock(100, TimeUnit.MILLISECONDS)) {
                     try {
                         current.outputStream.write(
-                            RootShellProtocol.stop(token).toByteArray(Charsets.UTF_8)
+                            RootShellProtocol.stop(token).toByteArray(Charsets.UTF_8),
                         )
                         current.outputStream.flush()
                         current.outputStream.close()
@@ -174,7 +179,10 @@ internal class RootShellSession : RootSession {
                 runCatching { current.inputStream.close() }
                 runCatching { current.errorStream.close() }
             }
-        }, "battery-root-close").apply { isDaemon = true; start() }
+        }, "battery-root-close").apply {
+            isDaemon = true
+            start()
+        }
         try {
             closer.join(750)
         } catch (_: InterruptedException) {
@@ -196,17 +204,20 @@ internal object RootShellProtocol {
 
     fun command(command: String, token: String): String {
         val supervisor =
-            "__bm_group=$$\n" + $$"(sleep 10; kill -KILL -- -\"$__bm_group\") </dev/null >/dev/null 2>&1 &\n" + "sh -c ${
-                quote(command)
-            } </dev/null 2>&1\n" + "__bm_status=$?\n" + $$"printf '\\000BM_$${token}_END:%s\\000' \"$__bm_status\"\n" + $$"kill -KILL -- -\"$__bm_group\""
+            "__bm_group=$$\n" + $$"(sleep 10; kill -KILL -- -\"$__bm_group\") </dev/null >/dev/null 2>&1 &\n" +
+                "sh -c ${
+                    quote(command)
+                } </dev/null 2>&1\n" + "__bm_status=$?\n" +
+                $$"printf '\\000BM_$${token}_END:%s\\000' \"$__bm_status\"\n" +
+                $$"kill -KILL -- -\"$__bm_group\""
         return $$"__bm_token=$${quote(token)}\nsetsid sh -c $${quote(supervisor)} </dev/null 2>&1 &\n__bm_job=$!\n"
     }
 
-    fun acknowledge(token: String): String =
-        $$"if [ \"$__bm_token\" = $${quote(token)} ]; then wait \"$__bm_job\" 2>/dev/null; __bm_job=; __bm_token=; printf '\\000BM_$${token}_ACK\\000'; fi\n"
+    fun acknowledge(token: String): String = $$"if [ \"$__bm_token\" = $${quote(
+        token,
+    )} ]; then wait \"$__bm_job\" 2>/dev/null; __bm_job=; __bm_token=; printf '\\000BM_$${token}_ACK\\000'; fi\n"
 
-    fun stop(token: String): String =
-        $$"if [ \"$__bm_token\" = $${quote(token)} ]; then $$STOP_JOB; fi\nexit\n"
+    fun stop(token: String): String = $$"if [ \"$__bm_token\" = $${quote(token)} ]; then $$STOP_JOB; fi\nexit\n"
 
     fun endMarker(token: String) = "\u0000BM_${token}_END:".toByteArray(Charsets.UTF_8)
     fun ackMarker(token: String) = "\u0000BM_${token}_ACK\u0000".toByteArray(Charsets.UTF_8)

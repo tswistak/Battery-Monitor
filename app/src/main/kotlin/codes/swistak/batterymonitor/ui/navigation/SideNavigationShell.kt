@@ -89,7 +89,7 @@ internal fun SideNavigationShell(
     onUp: () -> Unit = {},
     onSettings: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
-    content: @Composable (Modifier) -> Unit
+    content: @Composable (Modifier) -> Unit,
 ) {
     AppBatteryTheme {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -144,12 +144,12 @@ internal fun SideNavigationShell(
         Surface(
             Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground
+            contentColor = MaterialTheme.colorScheme.onBackground,
         ) {
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding()
+                    .safeDrawingPadding(),
             ) {
                 val persistent =
                     maxWidth >= 840.dp * density.fontScale && maxHeight >= 480.dp && hinge == null
@@ -159,7 +159,7 @@ internal fun SideNavigationShell(
                             maxWidth,
                             it.left.toDp() - safeLeft,
                             it.right.toDp() - safeLeft,
-                            layoutDirection
+                            layoutDirection,
                         )
                     }
                 } ?: maxWidth
@@ -169,7 +169,7 @@ internal fun SideNavigationShell(
                         detailTitle != null -> R.string.nav_up
                         persistent -> R.string.nav_focus_menu
                         else -> R.string.nav_open_menu
-                    }
+                    },
                 )
                 LaunchedEffect(persistent) {
                     if (persistent) {
@@ -201,8 +201,9 @@ internal fun SideNavigationShell(
                             modifier = Modifier
                                 .widthIn(
                                     max = minOf(
-                                        360.dp, contentWidth
-                                    )
+                                        360.dp,
+                                        contentWidth,
+                                    ),
                                 )
                                 .focusProperties {
                                     onEnter = {
@@ -219,7 +220,8 @@ internal fun SideNavigationShell(
                                 }
                                 .fillMaxHeight(),
                             drawerShape = RoundedCornerShape(topEnd = 26.dp, bottomEnd = 26.dp),
-                            windowInsets = WindowInsets(0, 0, 0, 0)) {
+                            windowInsets = WindowInsets(0, 0, 0, 0),
+                        ) {
                             SideMenuContent(
                                 appName = stringResource(R.string.app_full_name),
                                 closeLabel = stringResource(R.string.nav_close_menu),
@@ -234,7 +236,8 @@ internal fun SideNavigationShell(
                                     focusHeadingOnClose = owner != selected
                                     pendingNavigation.select(owner)
                                 },
-                                onClose = { scope.launch { drawerState.close() } })
+                                onClose = { scope.launch { drawerState.close() } },
+                            )
                         }
                     },
                     modifier = Modifier
@@ -246,7 +249,8 @@ internal fun SideNavigationShell(
                                 if (it.type == KeyEventType.KeyUp) scope.launch { drawerState.close() }
                                 true
                             } else false
-                        }) {
+                        },
+                ) {
                     Row(
                         Modifier
                             .fillMaxSize()
@@ -254,14 +258,15 @@ internal fun SideNavigationShell(
                                 onEnter = { if (modalOpen) cancelFocusChange() }
                             }
                             .focusGroup()
-                            .semantics { if (modalOpen) hideFromAccessibility() }) {
+                            .semantics { if (modalOpen) hideFromAccessibility() },
+                    ) {
                         if (persistent) PermanentDrawerSheet(
                             modifier = Modifier
                                 .width(280.dp)
                                 .fillMaxHeight(),
                             drawerShape = RectangleShape,
                             drawerContainerColor = MaterialTheme.colorScheme.surface,
-                            windowInsets = WindowInsets(0, 0, 0, 0)
+                            windowInsets = WindowInsets(0, 0, 0, 0),
                         ) {
                             SideMenuContent(
                                 appName = stringResource(R.string.app_full_name),
@@ -274,68 +279,77 @@ internal fun SideNavigationShell(
                                 onSelect = { route -> onSelect(SectionRegistry.owner(route)) },
                                 onClose = { if (keyboardNavigation) menuFocus.requestFocus() },
                                 showCloseButton = false,
-                                firstItemFocusRequester = panelFocus
+                                firstItemFocusRequester = panelFocus,
                             )
                         }
                         if (persistent) Spacer(
                             Modifier
                                 .width(1.dp)
                                 .fillMaxHeight()
-                                .background(MaterialTheme.colorScheme.outlineVariant)
+                                .background(MaterialTheme.colorScheme.outlineVariant),
                         )
                         Column(
                             Modifier
                                 .then(
                                     if (hinge != null) Modifier.width(contentWidth) else Modifier.weight(
-                                        1f
-                                    )
+                                        1f,
+                                    ),
                                 )
-                                .fillMaxHeight()
+                                .fillMaxHeight(),
                         ) {
                             TopAppBar(
                                 windowInsets = WindowInsets(0, 0, 0, 0),
                                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                                    containerColor = MaterialTheme.colorScheme.background
+                                    containerColor = MaterialTheme.colorScheme.background,
                                 ),
                                 title = {
                                     Text(
                                         detailTitle ?: label,
                                         modifier = Modifier
                                             .focusRequester(headingFocus)
-                                            .focusable()
+                                            .focusable(),
                                     )
                                 },
                                 navigationIcon = {
                                     TooltipIconButton(
-                                        label = navigationLabel, onClick = {
+                                        label = navigationLabel,
+                                        onClick = {
                                             if (detailTitle != null) onUp()
                                             else if (persistent) {
                                                 if (keyboardNavigation) panelFocus.requestFocus()
                                             } else scope.launch { drawerState.open() }
-                                        }, modifier = Modifier
+                                        },
+                                        modifier = Modifier
                                             .focusRequester(menuFocus)
                                             .semantics {
                                                 contentDescription = navigationLabel
-                                            }) {
+                                            },
+                                    ) {
                                         Icon(
-                                            painterResource(if (detailTitle == null) R.drawable.ui_menu else R.drawable.ui_back),
+                                            painterResource(
+                                                if (detailTitle ==
+                                                    null
+                                                ) R.drawable.ui_menu else R.drawable.ui_back,
+                                            ),
                                             contentDescription = null,
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(24.dp),
                                         )
                                     }
                                 },
                                 actions = {
                                     if (onSettings != null) TooltipIconButton(
-                                        label = settingsLabel, onClick = onSettings
+                                        label = settingsLabel,
+                                        onClick = onSettings,
                                     ) {
                                         Icon(
                                             painterResource(R.drawable.ui_settings),
                                             contentDescription = settingsLabel,
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(24.dp),
                                         )
                                     }
                                     actions()
-                                })
+                                },
+                            )
                             val maximumContentWidth = when (selected) {
                                 SectionOwner.CURRENT -> 1120.dp
                                 SectionOwner.HISTORY -> 1120.dp
@@ -345,7 +359,7 @@ internal fun SideNavigationShell(
                                 Box(
                                     Modifier
                                         .widthIn(max = minOf(maximumContentWidth, contentWidth))
-                                        .fillMaxSize()
+                                        .fillMaxSize(),
                                 ) {
                                     content(Modifier.fillMaxSize())
                                 }
@@ -358,8 +372,8 @@ internal fun SideNavigationShell(
     }
 }
 
-internal fun startPaneWidth(
-    availableWidth: Dp, hingeLeft: Dp, hingeRight: Dp, direction: LayoutDirection
-): Dp = (if (direction == LayoutDirection.Rtl) availableWidth - hingeRight else hingeLeft).coerceIn(
-    0.dp, availableWidth
-)
+internal fun startPaneWidth(availableWidth: Dp, hingeLeft: Dp, hingeRight: Dp, direction: LayoutDirection): Dp =
+    (if (direction == LayoutDirection.Rtl) availableWidth - hingeRight else hingeLeft).coerceIn(
+        0.dp,
+        availableWidth,
+    )

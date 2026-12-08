@@ -27,11 +27,11 @@ class WidgetSettingsReceiver : BroadcastReceiver() {
         if (snapshot != null && !applyMonitoringSnapshot(
                 context,
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE),
-                snapshot
+                snapshot,
             )
         ) return
         if (!BackgroundServiceWatchdog.isServiceDesired(context)) LegacyWidgetRenderer.renderStopped(
-            context
+            context,
         )
         val pending = goAsync()
         WidgetUpdateDispatcher.refresh(context) { pending.finish() }
@@ -43,9 +43,11 @@ class WidgetSettingsReceiver : BroadcastReceiver() {
             "codes.swistak.batterymonitor.WIDGET_HISTORY_CHANGED"
 
         internal fun historyChanged(context: Context) {
-            context.sendBroadcast(Intent(context, WidgetSettingsReceiver::class.java).apply {
-                action = ACTION_HISTORY_CHANGED
-            })
+            context.sendBroadcast(
+                Intent(context, WidgetSettingsReceiver::class.java).apply {
+                    action = ACTION_HISTORY_CHANGED
+                },
+            )
         }
 
         internal fun refresh(context: Context) {
@@ -55,8 +57,9 @@ class WidgetSettingsReceiver : BroadcastReceiver() {
         internal fun synchronize(context: Context, settings: SharedPreferences) {
             context.sendBroadcast(
                 Intent(context, WidgetSettingsReceiver::class.java).putExtra(
-                    EXTRA_SETTINGS, SettingsSnapshot.capture(settings)
-                )
+                    EXTRA_SETTINGS,
+                    SettingsSnapshot.capture(settings),
+                ),
             )
         }
     }

@@ -30,6 +30,7 @@ internal class LogExportRecoveryException(message: String, cause: Exception) :
 internal fun exportRecoveryKey(uri: Uri): String {
     val identity = when (uri.scheme) {
         "file" -> File(requireNotNull(uri.path)).canonicalPath
+
         "content" -> try {
             "${uri.authority}:${DocumentsContract.getDocumentId(uri)}"
         } catch (_: IllegalArgumentException) {
@@ -52,9 +53,7 @@ internal object JsonLogAppend {
         File(directory, "$key.uri").delete()
     }
 
-    fun append(
-        context: Context, uri: Uri, records: Sequence<LogRecord>, watermark: () -> AppendWatermark?
-    ) {
+    fun append(context: Context, uri: Uri, records: Sequence<LogRecord>, watermark: () -> AppendWatermark?) {
         val directory = File(context.filesDir, "export-recovery").apply {
             check(isDirectory || mkdirs()) { "Could not create export recovery directory" }
         }
@@ -81,7 +80,8 @@ internal object JsonLogAppend {
             } catch (failure: Exception) {
                 Log.w("LogExport", "Rejected JSON append destination $uri", failure)
                 throw IllegalArgumentException(
-                    context.getString(R.string.log_json_append_invalid), failure
+                    context.getString(R.string.log_json_append_invalid),
+                    failure,
                 )
             }
             if (!replacement) return

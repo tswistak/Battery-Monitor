@@ -14,34 +14,43 @@ import android.provider.Settings
 import androidx.core.net.toUri
 
 internal object NotificationSettingsNavigator {
-    fun openLiveUpdates(context: Context): Boolean =
-        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && openFirstAvailable(
-            context, Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(
-                Settings.EXTRA_APP_PACKAGE, context.packageName
-            )
-        )) || openNotifications(context)
+    fun openLiveUpdates(context: Context): Boolean = (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && openFirstAvailable(
+            context,
+            Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(
+                Settings.EXTRA_APP_PACKAGE,
+                context.packageName,
+            ),
+        )
+        ) || openNotifications(context)
 
     fun openNotifications(context: Context): Boolean = openFirstAvailable(
-        context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
-            Settings.EXTRA_APP_PACKAGE, context.packageName
-        ), appDetailsIntent(context)
+        context,
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
+            Settings.EXTRA_APP_PACKAGE,
+            context.packageName,
+        ),
+        appDetailsIntent(context),
     )
 
     fun openNotificationChannel(context: Context, channelId: String): Boolean = openFirstAvailable(
         context,
         Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(
-            Settings.EXTRA_APP_PACKAGE, context.packageName
+            Settings.EXTRA_APP_PACKAGE,
+            context.packageName,
         ).putExtra(Settings.EXTRA_CHANNEL_ID, channelId),
         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
-            Settings.EXTRA_APP_PACKAGE, context.packageName
+            Settings.EXTRA_APP_PACKAGE,
+            context.packageName,
         ),
-        appDetailsIntent(context)
+        appDetailsIntent(context),
     )
 
     private fun openFirstAvailable(context: Context, vararg intents: Intent): Boolean =
         intents.any { intent -> runCatching { context.startActivity(intent) }.isSuccess }
 
     private fun appDetailsIntent(context: Context): Intent = Intent(
-        Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        "package:${context.packageName}".toUri(),
     )
 }

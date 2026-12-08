@@ -24,23 +24,25 @@ internal object VitalSignsContentMigration : SettingsMigration {
         SettingsContract.VITAL_SIGN_VOLTAGE,
         SettingsContract.VITAL_SIGN_CURRENT,
         SettingsContract.VITAL_SIGN_CHARGE,
-        SettingsContract.VITAL_SIGN_STATUS_DURATION
+        SettingsContract.VITAL_SIGN_STATUS_DURATION,
     )
 
-    override fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    ) {
+    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
         val existing = if (preferences.contains(SettingsContract.KEY_VITAL_SIGNS_CONTENT)) {
             preferences.getStringSet(SettingsContract.KEY_VITAL_SIGNS_CONTENT, emptySet())
         } else {
             null
         }
         val content = migratedContent(
-            existing = existing, displayCurrent = preferences.getBoolean(
-                SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION, false
-            ), displayStatusDuration = preferences.getBoolean(
-                SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS, false
-            )
+            existing = existing,
+            displayCurrent = preferences.getBoolean(
+                SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION,
+                false,
+            ),
+            displayStatusDuration = preferences.getBoolean(
+                SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS,
+                false,
+            ),
         )
 
         editor.putStringSet(SettingsContract.KEY_VITAL_SIGNS_CONTENT, content)
@@ -48,19 +50,19 @@ internal object VitalSignsContentMigration : SettingsMigration {
         editor.remove(SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS)
     }
 
-    fun restoreImportedSettings(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) {
+    fun restoreImportedSettings(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         val existing =
             (settings[SettingsContract.KEY_VITAL_SIGNS_CONTENT] as? Set<*>)?.filterIsInstance<String>()
                 ?.toSet()
         val content = migratedContent(
             existing = existing,
-            displayCurrent = (settings[SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION]
-                ?: settings[SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS]) as? Boolean
+            displayCurrent = (
+                settings[SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION]
+                    ?: settings[SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS]
+                ) as? Boolean
                 ?: false,
             displayStatusDuration = settings[SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS] as? Boolean
-                ?: false
+                ?: false,
         )
 
         editor.putStringSet(SettingsContract.KEY_VITAL_SIGNS_CONTENT, content)
@@ -69,10 +71,12 @@ internal object VitalSignsContentMigration : SettingsMigration {
     }
 
     internal fun migratedContent(
-        existing: Set<String>?, displayCurrent: Boolean, displayStatusDuration: Boolean
+        existing: Set<String>?,
+        displayCurrent: Boolean,
+        displayStatusDuration: Boolean,
     ): Set<String> {
         val content = (existing ?: SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT).filterTo(
-            linkedSetOf()
+            linkedSetOf(),
         ) { it in allowedValues }
         if (displayCurrent) content += SettingsContract.VITAL_SIGN_CURRENT
         if (displayStatusDuration) content += SettingsContract.VITAL_SIGN_STATUS_DURATION

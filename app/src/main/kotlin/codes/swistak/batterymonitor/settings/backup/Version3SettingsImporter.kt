@@ -38,7 +38,6 @@ internal object Version3SettingsImporter : SettingsImporter {
         }
     }
 
-    override fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) = SettingsBackupCodec.restore(editor, settings)
+    override fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) =
+        SettingsBackupCodec.restore(editor, settings)
 }

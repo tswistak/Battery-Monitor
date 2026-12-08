@@ -16,12 +16,7 @@
 
 import { expect } from '@wdio/globals';
 import { cleanScenario, readState, seedSentinelData } from '../support/device.js';
-import {
-    acknowledgeMessage,
-    chooseImportFile,
-    clickText,
-    openBackupAndRestoreScreen,
-} from '../support/ui.js';
+import { acknowledgeMessage, chooseImportFile, clickText, openBackupAndRestoreScreen } from '../support/ui.js';
 
 describe('Historical CSV add import', () => {
     it('adds legacy records while preserving existing history and other data', async () => {
@@ -65,9 +60,7 @@ describe('Historical CSV add import', () => {
                 remaining_charge_uah: null,
             },
         ]);
-        expect(state.alarms).toEqual([
-            { enabled: false, type: 'temp_rises', threshold: '444' },
-        ]);
+        expect(state.alarms).toEqual([{ enabled: false, type: 'temp_rises', threshold: '444' }]);
         expect(state.settings.temperature_unit).toBe('celsius');
         expect(state.predictor.key_ave_recharge_ac).toBe(999_999);
     });

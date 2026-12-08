@@ -25,7 +25,7 @@ internal data class ComponentMonitorState(
     val failed: Boolean = false,
     val checkedAtMillis: Long = 0,
     val rawBatch: PowerMonitorBatch? = null,
-    val rawReadFailed: Boolean = false
+    val rawReadFailed: Boolean = false,
 )
 
 private const val POWER_MONITOR_SOURCE = "Android Power Monitor"
@@ -34,7 +34,8 @@ private val channelOrder = compareBy<PowerMonitorChannel>(
     { it.type },
     { it.name.lowercase(Locale.ROOT) },
     { it.name },
-    { it.discriminator })
+    { it.discriminator },
+)
 
 private fun List<PowerMonitorChannel>.duplicateChannelOrdinals(): Map<PowerMonitorChannel, Int> =
     groupBy { it.type to it.name }.values.filter { it.size > 1 }
@@ -52,7 +53,9 @@ private fun PowerMonitorChannel.diagnosticKey(duplicate: Int?): String {
 }
 
 internal fun componentMonitorGroups(
-    state: ComponentMonitorState, locale: Locale, label: (Int) -> String
+    state: ComponentMonitorState,
+    locale: Locale,
+    label: (Int) -> String,
 ): List<DiagnosticGroup> {
     val format = diagnosticNumberFormat(locale)
     return state.channels.sortedWith(channelOrder).groupBy { it.type }.map { (type, channels) ->
@@ -60,8 +63,7 @@ internal fun componentMonitorGroups(
         val rows = channels.flatMap { channel ->
             val observation = state.readings[channel]
             val available = channel in state.latestChannels && !state.failed
-            val name = listOfNotNull(
-                channel.name, duplicateNames[channel]?.let { "#$it" }).joinToString(" ")
+            val name = listOfNotNull(channel.name, duplicateNames[channel]?.let { "#$it" }).joinToString(" ")
             val prefix = channel.diagnosticKey(duplicateNames[channel])
             val energy = observation?.energyMicroJoules
             val power = observation?.averagePowerMilliwatts
@@ -78,18 +80,21 @@ internal fun componentMonitorGroups(
                 checkedAtMillis = state.checkedAtMillis,
                 checkFailed = state.failed,
                 retained = observation != null && !available,
-                titleOverride = name
+                titleOverride = name,
             )
-            listOfNotNull(row, power?.let {
-                row.copy(
-                    rawKey = "$prefix/average_power",
-                    value = "${format.format(it)}\u00A0mW",
-                    rawValue = it.toString(),
-                    unit = "mW",
-                    titleOverride = "$name · ${label(R.string.history_component_average_power)}",
-                    intervalMillis = observation.intervalMillis
-                )
-            })
+            listOfNotNull(
+                row,
+                power?.let {
+                    row.copy(
+                        rawKey = "$prefix/average_power",
+                        value = "${format.format(it)}\u00A0mW",
+                        rawValue = it.toString(),
+                        unit = "mW",
+                        titleOverride = "$name · ${label(R.string.history_component_average_power)}",
+                        intervalMillis = observation.intervalMillis,
+                    )
+                },
+            )
         }
         val heading =
             if (type == PowerMonitorChannel.TYPE_MEASUREMENT) R.string.history_component_rails
@@ -120,15 +125,16 @@ internal fun rawComponentMonitorGroups(state: ComponentMonitorState): List<Diagn
             observedElapsedMillis = sample.sourceElapsedMillis,
             checkedAtMillis = state.checkedAtMillis,
             checkFailed = state.rawReadFailed,
-            retained = state.rawReadFailed
+            retained = state.rawReadFailed,
         )
         listOf(
-            energyRow, energyRow.copy(
+            energyRow,
+            energyRow.copy(
                 rawKey = "$prefix/timestamp_elapsed_ms",
                 value = timestamp,
                 rawValue = timestamp,
-                unit = "ms"
-            )
+                unit = "ms",
+            ),
         )
     }
     return if (rows.isEmpty()) emptyList()
@@ -136,7 +142,9 @@ internal fun rawComponentMonitorGroups(state: ComponentMonitorState): List<Diagn
 }
 
 internal fun withNominalCapacity(
-    groups: List<DiagnosticGroup>, profile: SystemPowerProfileSnapshot?, locale: Locale
+    groups: List<DiagnosticGroup>,
+    profile: SystemPowerProfileSnapshot?,
+    locale: Locale,
 ): List<DiagnosticGroup> {
     val capacity = profile?.nominalCapacityMah ?: return groups
     val row = DiagnosticRow(
@@ -147,39 +155,41 @@ internal fun withNominalCapacity(
         "mAh",
         "Android PowerProfile",
         0L,
-        "Android"
+        "Android",
     )
     return if (groups.any { it.title == R.string.diag_section_capacity }) {
         groups.map { if (it.title == R.string.diag_section_capacity) it.copy(rows = it.rows + row) else it }
     } else listOf(DiagnosticGroup(R.string.diag_section_capacity, listOf(row))) + groups
 }
 
-internal fun profileComponentGroups(
-    profile: SystemPowerProfileSnapshot?, locale: Locale
-): List<DiagnosticGroup> {
+internal fun profileComponentGroups(profile: SystemPowerProfileSnapshot?, locale: Locale): List<DiagnosticGroup> {
     val format = diagnosticNumberFormat(locale)
     return profile?.components.orEmpty().groupBy { it.component }.map { (component, parameters) ->
-        DiagnosticGroup(component.title, parameters.map { parameter ->
-            val key = indexedProfileKey(parameter.key, parameter.index)
-            val unit = when (parameter.unit) {
-                PowerProfileUnit.MILLIAMPS -> "mA"
-                PowerProfileUnit.MILLIVOLTS -> "mV"
-                PowerProfileUnit.KILOHERTZ -> "kHz"
-                PowerProfileUnit.COUNT, PowerProfileUnit.UNITLESS -> ""
-            }
-            val value = format.format(parameter.value)
-            DiagnosticRow(
-                0,
-                key,
-                if (unit.isEmpty()) value else "$value\u00A0$unit",
-                parameter.value.toString(),
-                unit,
-                "Android PowerProfile",
-                0L,
-                "Android",
-                titleOverride = key
-            )
-        }, DiagnosticSection.COMPONENTS)
+        DiagnosticGroup(
+            component.title,
+            parameters.map { parameter ->
+                val key = indexedProfileKey(parameter.key, parameter.index)
+                val unit = when (parameter.unit) {
+                    PowerProfileUnit.MILLIAMPS -> "mA"
+                    PowerProfileUnit.MILLIVOLTS -> "mV"
+                    PowerProfileUnit.KILOHERTZ -> "kHz"
+                    PowerProfileUnit.COUNT, PowerProfileUnit.UNITLESS -> ""
+                }
+                val value = format.format(parameter.value)
+                DiagnosticRow(
+                    0,
+                    key,
+                    if (unit.isEmpty()) value else "$value\u00A0$unit",
+                    parameter.value.toString(),
+                    unit,
+                    "Android PowerProfile",
+                    0L,
+                    "Android",
+                    titleOverride = key,
+                )
+            },
+            DiagnosticSection.COMPONENTS,
+        )
     }
 }
 
@@ -188,23 +198,27 @@ internal fun profileRawGroups(profile: SystemPowerProfileSnapshot?): List<Diagno
         val resource = source == PowerProfileSource.FRAMEWORK_RESOURCE
         val title =
             if (resource) R.string.diag_profile_raw_resource else R.string.diag_profile_raw_effective
-        DiagnosticGroup(title, observations.map { observation ->
-            val key = indexedProfileKey(observation.key, observation.index)
-            val provenance = observation.originKey
-                ?: if (resource) "android:xml/power_profile" else "Android PowerProfile"
-            val value = observation.value?.toString() ?: "[]"
-            DiagnosticRow(
-                0,
-                key,
-                value,
-                value,
-                "",
-                provenance,
-                0L,
-                "Android",
-                unconfirmedKey = !observation.presenceConfirmed
-            )
-        }, DiagnosticSection.RAW)
+        DiagnosticGroup(
+            title,
+            observations.map { observation ->
+                val key = indexedProfileKey(observation.key, observation.index)
+                val provenance = observation.originKey
+                    ?: if (resource) "android:xml/power_profile" else "Android PowerProfile"
+                val value = observation.value?.toString() ?: "[]"
+                DiagnosticRow(
+                    0,
+                    key,
+                    value,
+                    value,
+                    "",
+                    provenance,
+                    0L,
+                    "Android",
+                    unconfirmedKey = !observation.presenceConfirmed,
+                )
+            },
+            DiagnosticSection.RAW,
+        )
     }
 
 private val PowerProfileComponent.title: Int
@@ -222,10 +236,8 @@ private val PowerProfileComponent.title: Int
         PowerProfileComponent.OTHER -> R.string.diag_profile_other
     }
 
-private fun indexedProfileKey(key: String, index: Int?): String =
-    if (index == null) key else "$key[$index]"
+private fun indexedProfileKey(key: String, index: Int?): String = if (index == null) key else "$key[$index]"
 
-private fun diagnosticNumberFormat(locale: Locale): NumberFormat =
-    NumberFormat.getNumberInstance(locale).apply {
-        maximumFractionDigits = 9
-    }
+private fun diagnosticNumberFormat(locale: Locale): NumberFormat = NumberFormat.getNumberInstance(locale).apply {
+    maximumFractionDigits = 9
+}

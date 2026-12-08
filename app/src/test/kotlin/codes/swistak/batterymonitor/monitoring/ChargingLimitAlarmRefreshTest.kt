@@ -85,73 +85,69 @@ class ChargingLimitAlarmRefreshTest {
     }
 
     @Test
-    fun `a higher limit confirmed before the next sample can alarm after the lower limit fired`() =
-        with(Session()) {
-            primeAt(79)
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
+    fun `a higher limit confirmed before the next sample can alarm after the lower limit fired`() = with(Session()) {
+        primeAt(79)
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
 
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(85)
-            refreshLimit()
-            completeRead(processUpdate = false)
-            observe(85)
-            observe(85)
-            assertEquals(listOf(80, 85), chargingAlarms)
-        }
-
-    @Test
-    fun `a higher limit can confirm a crossing while the previous limit was still cached`() =
-        with(Session()) {
-            primeAt(79)
-            observe(80)
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(85)
-            observe(85)
-            assertEquals(80, predictionTarget)
-            assertEquals(listOf(80), chargingAlarms)
-
-            completeRead()
-            assertEquals(85, predictionTarget)
-            observe(85)
-            assertEquals(listOf(80, 85), chargingAlarms)
-        }
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(85)
+        refreshLimit()
+        completeRead(processUpdate = false)
+        observe(85)
+        observe(85)
+        assertEquals(listOf(80, 85), chargingAlarms)
+    }
 
     @Test
-    fun `a cached crossing alarms immediately and an unchanged refresh cannot repeat it`() =
-        with(Session()) {
-            primeAt(79)
-            clock += CHARGING_LIMIT_CACHE_MS
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
+    fun `a higher limit can confirm a crossing while the previous limit was still cached`() = with(Session()) {
+        primeAt(79)
+        observe(80)
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(85)
+        observe(85)
+        assertEquals(80, predictionTarget)
+        assertEquals(listOf(80), chargingAlarms)
 
-            completeRead(processUpdate = false)
-            assertFalse(updateScheduled)
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
-        }
+        completeRead()
+        assertEquals(85, predictionTarget)
+        observe(85)
+        assertEquals(listOf(80, 85), chargingAlarms)
+    }
 
     @Test
-    fun `a cached no-limit result still tracks a crossing for a newly enabled limit`() =
-        with(Session()) {
-            readResult = ChargingLimitState.NoFixedLimit(
-                NoFixedLimitKind.DISABLED,
-                chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING)
-            )
-            observe(79)
-            completeRead()
-            assertEquals(100, predictionTarget)
+    fun `a cached crossing alarms immediately and an unchanged refresh cannot repeat it`() = with(Session()) {
+        primeAt(79)
+        clock += CHARGING_LIMIT_CACHE_MS
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
 
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(80)
-            observe(80)
-            assertEquals(100, predictionTarget)
-            assertTrue(chargingAlarms.isEmpty())
+        completeRead(processUpdate = false)
+        assertFalse(updateScheduled)
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
+    }
 
-            completeRead()
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
-        }
+    @Test
+    fun `a cached no-limit result still tracks a crossing for a newly enabled limit`() = with(Session()) {
+        readResult = ChargingLimitState.NoFixedLimit(
+            NoFixedLimitKind.DISABLED,
+            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING),
+        )
+        observe(79)
+        completeRead()
+        assertEquals(100, predictionTarget)
+
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(80)
+        observe(80)
+        assertEquals(100, predictionTarget)
+        assertTrue(chargingAlarms.isEmpty())
+
+        completeRead()
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
+    }
 
     @Test
     fun `a sample consumes the matching completion before tracking a new read`() = with(Session()) {
@@ -171,87 +167,90 @@ class ChargingLimitAlarmRefreshTest {
     }
 
     @Test
-    fun `a newer result cannot confirm a crossing recorded for an earlier read`() =
-        with(Session()) {
-            primeAt(79)
-            observe(80)
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(85)
-            observe(90)
-            completeRead(processUpdate = false)
+    fun `a newer result cannot confirm a crossing recorded for an earlier read`() = with(Session()) {
+        primeAt(79)
+        observe(80)
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(85)
+        observe(90)
+        completeRead(processUpdate = false)
 
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(90)
-            refreshLimit()
-            completeRead(processUpdate = false)
-            observe(90)
-            assertEquals(listOf(80), chargingAlarms)
-        }
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(90)
+        refreshLimit()
+        completeRead(processUpdate = false)
+        observe(90)
+        assertEquals(listOf(80), chargingAlarms)
+    }
 
     @Test
     fun `revocation and owner changes discard in-flight data and pre-change crossings`() {
-        for (revoke in listOf(true, false)) with(Session()) {
-            primeAt(79)
-            clock += CHARGING_LIMIT_MAX_AGE_MS
-            observe(80)
-            work.removeFirst().run()
-            access = if (revoke) access.copy(privileged = false, revision = 2)
-            else access.copy(providerEpoch = 2)
-            observe(80)
-            deliveries.removeFirst().invoke()
-            assertEquals(100, predictionTarget)
-            assertTrue(chargingAlarms.isEmpty())
-            completeRead()
-            assertEquals(80, predictionTarget)
-            assertTrue(chargingAlarms.isEmpty())
-            observe(79)
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
+        for (revoke in listOf(true, false)) {
+            with(Session()) {
+                primeAt(79)
+                clock += CHARGING_LIMIT_MAX_AGE_MS
+                observe(80)
+                work.removeFirst().run()
+                access = if (revoke) access.copy(privileged = false, revision = 2)
+                else access.copy(providerEpoch = 2)
+                observe(80)
+                deliveries.removeFirst().invoke()
+                assertEquals(100, predictionTarget)
+                assertTrue(chargingAlarms.isEmpty())
+                completeRead()
+                assertEquals(80, predictionTarget)
+                assertTrue(chargingAlarms.isEmpty())
+                observe(79)
+                observe(80)
+                assertEquals(listOf(80), chargingAlarms)
+            }
         }
     }
 
     @Test
     fun `a failed read or confirmed no limit cannot replay crossings on retry`() {
         for (outcome in listOf(
-            null, ChargingLimitState.NoFixedLimit(
+            null,
+            ChargingLimitState.NoFixedLimit(
                 NoFixedLimitKind.DISABLED,
-                chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING)
-            )
-        )) with(Session()) {
-            primeAt(79)
-            clock += CHARGING_LIMIT_MAX_AGE_MS
-            readResult = outcome
-            observe(80)
-            // The service can be busy processing another sample when the refresh finishes.
-            completeRead(processUpdate = false)
-            clock += CHARGING_LIMIT_CACHE_MS
-            readResult = fixed(80)
-            observe(80)
-            completeRead()
-            assertTrue(chargingAlarms.isEmpty())
-            observe(79)
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
+                chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING),
+            ),
+        )) {
+            with(Session()) {
+                primeAt(79)
+                clock += CHARGING_LIMIT_MAX_AGE_MS
+                readResult = outcome
+                observe(80)
+                // The service can be busy processing another sample when the refresh finishes.
+                completeRead(processUpdate = false)
+                clock += CHARGING_LIMIT_CACHE_MS
+                readResult = fixed(80)
+                observe(80)
+                completeRead()
+                assertTrue(chargingAlarms.isEmpty())
+                observe(79)
+                observe(80)
+                assertEquals(listOf(80), chargingAlarms)
+            }
         }
     }
 
     @Test
-    fun `unplug clears deferred crossings while a discharging alarm still fires`() =
-        with(Session()) {
-            preferences.edit { putInt(SettingsContract.KEY_DISCHARGING_TARGET, 79) }
-            primeAt(79)
-            clock += CHARGING_LIMIT_MAX_AGE_MS
-            observe(80)
-            observe(80, pluggedIn = false)
-            observe(79, pluggedIn = false)
-            observe(80)
-            completeRead()
-            assertTrue(chargingAlarms.isEmpty())
-            assertEquals(listOf(79), dischargingAlarms)
-            observe(79)
-            observe(80)
-            assertEquals(listOf(80), chargingAlarms)
-        }
+    fun `unplug clears deferred crossings while a discharging alarm still fires`() = with(Session()) {
+        preferences.edit { putInt(SettingsContract.KEY_DISCHARGING_TARGET, 79) }
+        primeAt(79)
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        observe(80)
+        observe(80, pluggedIn = false)
+        observe(79, pluggedIn = false)
+        observe(80)
+        completeRead()
+        assertTrue(chargingAlarms.isEmpty())
+        assertEquals(listOf(79), dischargingAlarms)
+        observe(79)
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
+    }
 
     @Test
     fun `custom target keeps working while an obsolete OEM read completes`() = with(Session()) {
@@ -262,7 +261,7 @@ class ChargingLimitAlarmRefreshTest {
         preferences.edit {
             putString(
                 SettingsContract.KEY_CHARGING_TARGET_MODE,
-                SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+                SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
             )
             putInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 85)
         }
@@ -296,7 +295,8 @@ class ChargingLimitAlarmRefreshTest {
             clock = { clock },
             currentAccess = { access.takeUnless { customMode() } },
             read = { requireNotNull(readResult) },
-            onTargetChanged = { updateScheduled = true })
+            onTargetChanged = { updateScheduled = true },
+        )
 
         init {
             preferences.edit { clear() }
@@ -304,7 +304,7 @@ class ChargingLimitAlarmRefreshTest {
 
         private fun customMode(): Boolean = preferences.getString(
             SettingsContract.KEY_CHARGING_TARGET_MODE,
-            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
         ) == SettingsContract.CHARGING_TARGET_MODE_CUSTOM
 
         fun primeAt(percent: Int) {
@@ -348,7 +348,8 @@ class ChargingLimitAlarmRefreshTest {
 
     private companion object {
         fun fixed(percent: Int) = ChargingLimitState.Fixed(
-            percent, evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING)
+            percent,
+            evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING),
         )
     }
 }

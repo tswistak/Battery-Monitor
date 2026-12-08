@@ -35,12 +35,13 @@ class OtherLenovoSourceTest {
         val wrongDescriptor = FakeLenovoBinder("other.iface")
         val wrongVersion = FakeLenovoBinder(version = 4)
         val wrongHash = FakeLenovoBinder(hash = "unknown")
-        assertTrue(listOf(wrongDescriptor, wrongVersion, wrongHash).all {
-            readLenovoService(it).last().availability == OemAvailability.UNSUPPORTED
-        })
+        assertTrue(
+            listOf(wrongDescriptor, wrongVersion, wrongHash).all {
+                readLenovoService(it).last().availability == OemAvailability.UNSUPPORTED
+            },
+        )
         assertTrue(wrongDescriptor.transactions.isEmpty())
-        assertEquals(
-            listOf(IBinder.LAST_CALL_TRANSACTION), wrongVersion.transactions.map { it.first })
+        assertEquals(listOf(IBinder.LAST_CALL_TRANSACTION), wrongVersion.transactions.map { it.first })
         assertEquals(2, wrongHash.transactions.size)
     }
 
@@ -49,31 +50,37 @@ class OtherLenovoSourceTest {
         val service = FakeLenovoBinder()
         val raw = readLenovoService(service)
         assertTrue(service.transactions.containsAll(listOf(36 to 1, 36 to 2, 20 to 1, 20 to 2)))
-        assertFalse(service.transactions.any {
-            it.first in setOf(
-                4, 5, 6, 7, 8, 9, 12, 14, 16, 25, 30, 40, 42, 45, 46, 47
-            )
-        })
+        assertFalse(
+            service.transactions.any {
+                it.first in setOf(
+                    4, 5, 6, 7, 8, 9, 12, 14, 16, 25, 30, 40, 42, 45, 46, 47,
+                )
+            },
+        )
         assertEquals(
             OemAvailability.INACCESSIBLE,
-            raw.single { it.path.endsWith("getBatteryChargeFullDesign") }.availability
+            raw.single { it.path.endsWith("getBatteryChargeFullDesign") }.availability,
         )
         assertEquals(
             OemAvailability.UNSUPPORTED,
-            raw.single { it.path.endsWith("getBatteryTimeToEmptyNow") }.availability
+            raw.single { it.path.endsWith("getBatteryTimeToEmptyNow") }.availability,
         )
         val values = OtherLenovoSource.interpret(raw)
         assertFalse(values.any { it.metric == "getBatterySOH" })
         assertEquals("-125000", values.single { it.metric == "current_now" }.value)
         assertEquals("25.3", values.single { it.metric == "temperature" }.value)
         assertEquals(
-            "Pack #2", values.single { it.metric == "pack_manufacturer" && it.channel == "2" }.value
+            "Pack #2",
+            values.single { it.metric == "pack_manufacturer" && it.channel == "2" }.value,
         )
         assertEquals(
             listOf("1", "2"),
-            values.filter { it.metric == "pack_voltage" }.map { it.channel })
-        assertTrue(values.filter { it.metric == "pack_voltage" }
-            .all { it.unit == OemUnit.UNKNOWN && it.scope == OemScope.PACK })
+            values.filter { it.metric == "pack_voltage" }.map { it.channel },
+        )
+        assertTrue(
+            values.filter { it.metric == "pack_voltage" }
+                .all { it.unit == OemUnit.UNKNOWN && it.scope == OemScope.PACK },
+        )
         assertEquals("0", values.single { it.metric == "input_voltage" && it.channel == "2" }.value)
         assertEquals("1800", values.single { it.metric == "time_to_full" }.value)
     }
@@ -82,7 +89,7 @@ class OtherLenovoSourceTest {
 private class FakeLenovoBinder(
     descriptor: String = "vendor.lenovo.hardware.battery.IBattery",
     private val version: Int = 5,
-    private val hash: String = "7ecc7f65d867ea475e72a3598c065dd7e5c303dc"
+    private val hash: String = "7ecc7f65d867ea475e72a3598c065dd7e5c303dc",
 ) : Binder() {
     private val expectedDescriptor = descriptor
     val transactions = mutableListOf<Pair<Int, Int?>>()

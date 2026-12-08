@@ -19,9 +19,11 @@ import codes.swistak.batterymonitor.ui.theme.ColorSource
 import java.util.Collections
 
 internal enum class WidgetFamily(val providerName: String) {
-    STATUS("codes.swistak.batterymonitor.widgets.StatusWidgetProvider"), MEASUREMENTS("codes.swistak.batterymonitor.widgets.MeasurementsWidgetProvider"), TREND(
-        "codes.swistak.batterymonitor.widgets.TrendWidgetProvider"
-    )
+    STATUS("codes.swistak.batterymonitor.widgets.StatusWidgetProvider"),
+    MEASUREMENTS("codes.swistak.batterymonitor.widgets.MeasurementsWidgetProvider"),
+    TREND(
+        "codes.swistak.batterymonitor.widgets.TrendWidgetProvider",
+    ),
 }
 
 internal enum class WidgetMetric { TEMPERATURE, VOLTAGE, CURRENT, REMAINING_CHARGE }
@@ -54,7 +56,7 @@ internal data class WidgetConfiguration(
     val tapAction: WidgetTapAction = WidgetTapAction.CURRENT_STATE,
     val trendHours: Int = 24,
     val showYAxisLabels: Boolean = true,
-    val trendMetric: HistoryMetric = HistoryMetric.LEVEL
+    val trendMetric: HistoryMetric = HistoryMetric.LEVEL,
 ) {
     val metrics: List<WidgetMetric> get() = metricOrder.filter(selectedMetrics::contains)
 
@@ -71,15 +73,18 @@ internal data class WidgetConfiguration(
         val from = metricOrder.indexOf(metric)
         val to = from + offset
         if (from !in metricOrder.indices || to !in metricOrder.indices) return this
-        return copy(
-            metricOrder = metricOrder.toMutableList().apply { Collections.swap(this, from, to) })
+        return copy(metricOrder = metricOrder.toMutableList().apply { Collections.swap(this, from, to) })
     }
 
     fun isValid(): Boolean = backgroundOpacityPercent in 0..100 && temperatureUnit in listOf(
-        null, TEMPERATURE_CELSIUS, TEMPERATURE_FAHRENHEIT
+        null,
+        TEMPERATURE_CELSIUS,
+        TEMPERATURE_FAHRENHEIT,
     ) && selectedMetrics.size in 2..4 && metricOrder.size == WidgetMetric.entries.size && metricOrder.toSet()
         .containsAll(WidgetMetric.entries) && trendHours in listOf(
-        24, 72, 168
+        24,
+        72,
+        168,
     )
 
     internal fun encode(): String = listOf(
@@ -94,7 +99,7 @@ internal data class WidgetConfiguration(
         trendHours.toString(),
         showYAxisLabels.toString(),
         metricOrder.joinToString(",") { it.name },
-        trendMetric.name
+        trendMetric.name,
     ).joinToString("|")
 
     companion object {
@@ -107,7 +112,7 @@ internal data class WidgetConfiguration(
                 WidgetFamily.STATUS -> WidgetTapAction.CURRENT_STATE
                 WidgetFamily.MEASUREMENTS -> WidgetTapAction.MEASUREMENT
                 WidgetFamily.TREND -> WidgetTapAction.HISTORY
-            }
+            },
         )
 
         internal fun decode(value: String): WidgetConfiguration? = runCatching {
@@ -127,7 +132,7 @@ internal data class WidgetConfiguration(
                 tapAction = WidgetTapAction.valueOf(parts[7]),
                 trendHours = parts[8].toInt(),
                 showYAxisLabels = parts[9].toBooleanStrict(),
-                trendMetric = HistoryMetric.valueOf(parts[11])
+                trendMetric = HistoryMetric.valueOf(parts[11]),
             ).takeIf(WidgetConfiguration::isValid)
         }.getOrNull()
     }

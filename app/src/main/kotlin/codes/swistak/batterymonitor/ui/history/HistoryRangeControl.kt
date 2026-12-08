@@ -77,35 +77,40 @@ internal fun historyDatePickerDate(millis: Long): LocalDate =
 internal data class HistoryRangeDraft(
     val range: HistoryRangeState?,
     val invalidMonth: Boolean = false,
-    val invalidYear: Boolean = false
+    val invalidYear: Boolean = false,
 )
 
 internal fun historyDraftRange(
-    mode: String, first: String, last: String, month: String, year: String, zone: ZoneId
+    mode: String,
+    first: String,
+    last: String,
+    month: String,
+    year: String,
+    zone: ZoneId,
 ): HistoryRangeDraft {
     if (mode != "month" && mode != "year") return HistoryRangeDraft(
         range = runCatching {
             HistoryRangeState.days(LocalDate.parse(first), LocalDate.parse(last), zone)
-        }.getOrNull()
+        }.getOrNull(),
     )
 
     val selectedMonth = if (mode == "month") month.toIntOrNull()?.takeIf { it in 1..12 } else 1
     val selectedYear = year.toIntOrNull()?.takeIf { it in 1970..9999 }
     if (selectedMonth == null || selectedYear == null) return HistoryRangeDraft(
-        range = null, invalidMonth = selectedMonth == null, invalidYear = selectedYear == null
+        range = null,
+        invalidMonth = selectedMonth == null,
+        invalidYear = selectedYear == null,
     )
     return HistoryRangeDraft(
         range = runCatching {
             val firstMonth = YearMonth.of(selectedYear, selectedMonth)
             val lastMonth = if (mode == "month") firstMonth else YearMonth.of(selectedYear, 12)
             HistoryRangeState.days(firstMonth.atDay(1), lastMonth.atEndOfMonth(), zone)
-        }.getOrNull()
+        }.getOrNull(),
     )
 }
 
-internal fun historyCalendarRangeTitle(
-    range: HistoryRangeState, label: String, locale: Locale, zone: ZoneId
-): String {
+internal fun historyCalendarRangeTitle(range: HistoryRangeState, label: String, locale: Locale, zone: ZoneId): String {
     val pattern = if (label == "month") DateFormat.getBestDateTimePattern(locale, "MMy") else "uuuu"
     val start = Instant.ofEpochMilli(range.start).atZone(zone).toLocalDate()
     return DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale))
@@ -117,7 +122,7 @@ internal fun HistoryRangeControl(
     state: HistoryUiState,
     onRange: (HistoryRangeState, String) -> Unit,
     zone: ZoneId,
-    compact: Boolean = false
+    compact: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
@@ -132,24 +137,31 @@ internal fun HistoryRangeControl(
     var mode by rememberSaveable { mutableStateOf<String?>(null) }
     var first by rememberSaveable {
         mutableStateOf(
-            Instant.ofEpochMilli(state.range.start).atZone(zone).toLocalDate().toString()
+            Instant.ofEpochMilli(state.range.start).atZone(zone).toLocalDate().toString(),
         )
     }
     var last by rememberSaveable {
         mutableStateOf(
-            Instant.ofEpochMilli(state.range.end - 1).atZone(zone).toLocalDate().toString()
+            Instant.ofEpochMilli(state.range.end - 1).atZone(zone).toLocalDate().toString(),
         )
     }
     var month by rememberSaveable { mutableStateOf(LocalDate.now(zone).monthValue.toString()) }
     var year by rememberSaveable { mutableStateOf(LocalDate.now(zone).year.toString()) }
     val title = when (state.rangeLabel) {
         "1h" -> stringResource(R.string.history_chart_1h)
+
         "6h" -> stringResource(R.string.history_chart_6h)
+
         "24h" -> stringResource(R.string.history_last_24h)
+
         "72h" -> stringResource(R.string.history_last_3d)
+
         "7d" -> stringResource(R.string.history_last_7d)
+
         "all" -> stringResource(R.string.history_all_history)
+
         "custom" -> stringResource(R.string.history_custom_range)
+
         "month", "year" -> remember(state.range, state.rangeLabel, locale, zone) {
             historyCalendarRangeTitle(state.range, state.rangeLabel, locale, zone)
         }
@@ -168,20 +180,22 @@ internal fun HistoryRangeControl(
         },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Row(
             Modifier
                 .heightIn(min = 48.dp)
                 .padding(
                     horizontal = if (compact) 8.dp else 15.dp,
-                    vertical = if (compact) 4.dp else 12.dp
+                    vertical = if (compact) 4.dp else 12.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                painterResource(R.drawable.ui_calendar), null, Modifier.size(20.dp)
+                painterResource(R.drawable.ui_calendar),
+                null,
+                Modifier.size(20.dp),
             )
             Column(Modifier.weight(1f)) {
                 Text(
@@ -193,25 +207,27 @@ internal fun HistoryRangeControl(
                         state.rangeLabel == "custom" -> 2
                         else -> 1
                     },
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (!compact && state.rangeLabel !in setOf("24h", "72h", "7d")) Text(
                     "${format.format(Instant.ofEpochMilli(state.range.start))} – ${
                         format.format(
-                            Instant.ofEpochMilli(state.range.end - 1)
+                            Instant.ofEpochMilli(state.range.end - 1),
                         )
                     }",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (!compact) Text(
                 stringResource(R.string.history_change_range),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Icon(
-                painterResource(R.drawable.ui_chev), null, Modifier.size(20.dp)
+                painterResource(R.drawable.ui_chev),
+                null,
+                Modifier.size(20.dp),
             )
         }
     }
@@ -226,7 +242,7 @@ internal fun HistoryRangeControl(
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .selectableGroup()
+                    .selectableGroup(),
             ) {
                 val options = buildList {
                     if (compact) {
@@ -250,7 +266,8 @@ internal fun HistoryRangeControl(
                             }
                             .padding(horizontal = 8.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         RadioButton(selection == value, onClick = null)
                         Text(stringResource(label), Modifier.weight(1f))
                     }
@@ -262,6 +279,7 @@ internal fun HistoryRangeControl(
                     handled = true
                     when (selection) {
                         "custom", "month", "year" -> mode = selection
+
                         else -> {
                             val range = when (selection) {
                                 "1h" -> HistoryRangeState.lastHours(1)
@@ -291,13 +309,16 @@ internal fun HistoryRangeControl(
         val pickerState = rememberDatePickerState(
             initialSelectedDateMillis = historyDatePickerMillis(
                 LocalDate.parse(if (pickerMode == "startDate") first else last).coerceIn(
-                    LocalDate.of(1900, 1, 1), LocalDate.of(9999, 12, 31)
-                )
-            ), yearRange = 1900..9999, initialDisplayMode = if (windowHeight < 480.dp) {
+                    LocalDate.of(1900, 1, 1),
+                    LocalDate.of(9999, 12, 31),
+                ),
+            ),
+            yearRange = 1900..9999,
+            initialDisplayMode = if (windowHeight < 480.dp) {
                 DisplayMode.Input
             } else {
                 DisplayMode.Picker
-            }
+            },
         )
         if (dialogsAllowed) DatePickerDialog(onDismissRequest = {
             if (!handled && mode == pickerMode) {
@@ -313,7 +334,8 @@ internal fun HistoryRangeControl(
                         if (pickerMode == "startDate") first = selected else last = selected
                         mode = "custom"
                     }
-                }, enabled = pickerState.selectedDateMillis != null
+                },
+                enabled = pickerState.selectedDateMillis != null,
             ) { Text(stringResource(R.string.okay)) }
         }, dismissButton = {
             TextButton(onClick = {
@@ -344,17 +366,17 @@ internal fun HistoryRangeControl(
         }
         if (dialogsAllowed) AlertDialog(
             onDismissRequest = {
-            if (!handled && mode == editorMode) {
-                handled = true
-                mode = null
-            }
-        },
+                if (!handled && mode == editorMode) {
+                    handled = true
+                    mode = null
+                }
+            },
             modifier = Modifier.imePadding(),
             title = { Text(stringResource(R.string.history_range)) },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (editorMode == "custom") {
                         OutlinedButton(onClick = {
@@ -365,8 +387,9 @@ internal fun HistoryRangeControl(
                         }) {
                             Text(
                                 stringResource(
-                                    R.string.history_from, dateFormat.format(LocalDate.parse(first))
-                                )
+                                    R.string.history_from,
+                                    dateFormat.format(LocalDate.parse(first)),
+                                ),
                             )
                         }
                         OutlinedButton(onClick = {
@@ -378,17 +401,17 @@ internal fun HistoryRangeControl(
                             Text(
                                 stringResource(
                                     R.string.history_through,
-                                    dateFormat.format(LocalDate.parse(last))
-                                )
+                                    dateFormat.format(LocalDate.parse(last)),
+                                ),
                             )
                         }
                         Text(
                             stringResource(R.string.history_calendar_days),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         if (range == null) Text(
                             stringResource(R.string.history_invalid_range),
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
                         )
                     } else {
                         val monthEditor = editorMode == "month"
@@ -400,7 +423,7 @@ internal fun HistoryRangeControl(
                                 stringResource(R.string.history_invalid_year)
                             } else null,
                             imeAction = if (monthEditor) ImeAction.Next else ImeAction.Done,
-                            onDone = confirm
+                            onDone = confirm,
                         )
                         if (monthEditor) CalendarNumberField(
                             value = month,
@@ -410,11 +433,11 @@ internal fun HistoryRangeControl(
                                 stringResource(R.string.history_invalid_month)
                             } else null,
                             imeAction = ImeAction.Done,
-                            onDone = confirm
+                            onDone = confirm,
                         )
                         if (range == null && !draft.invalidYear && !draft.invalidMonth) Text(
                             stringResource(R.string.history_calendar_period_unavailable),
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
@@ -431,7 +454,8 @@ internal fun HistoryRangeControl(
                         mode = null
                     }
                 }) { Text(stringResource(R.string.cancel)) }
-            })
+            },
+        )
     }
 }
 
@@ -442,7 +466,7 @@ private fun CalendarNumberField(
     label: String,
     errorText: String?,
     imeAction: ImeAction,
-    onDone: () -> Unit
+    onDone: () -> Unit,
 ) {
     OutlinedTextField(
         value = value,
@@ -452,9 +476,10 @@ private fun CalendarNumberField(
         supportingText = if (errorText != null) ({ Text(errorText) }) else null,
         isError = errorText != null,
         keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number, imeAction = imeAction
+            keyboardType = KeyboardType.Number,
+            imeAction = imeAction,
         ),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
-        singleLine = true
+        singleLine = true,
     )
 }

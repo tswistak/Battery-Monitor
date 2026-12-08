@@ -59,21 +59,25 @@ internal object PowerSupplyReadPolicy {
         "charge_control_limit",
         "charge_control_limit_max",
         "charge_behaviour",
-        "usb_type"
+        "usb_type",
     )
 
     fun allows(supply: String, property: String, device: OemDevice): Boolean {
         if (property !in diagnosticProperties) return false
         if (device.isBrand("Xiaomi", "Redmi", "POCO")) {
             if (supply.equals("bms", true) && property in setOf(
-                    "capacity", "charge_full", "charge_full_design"
+                    "capacity",
+                    "charge_full",
+                    "charge_full_design",
                 )
             ) return false
             if (supply.equals("usb", true) && property == "charge_full") return false
         }
         if (device.isBrand(
-                "Nothing", "CMF", "CMF by Nothing"
-            ) && (property == "energy_now" || supply == "mtk-gauge" && property != "type")
+                "Nothing",
+                "CMF",
+                "CMF by Nothing",
+            ) && (property == "energy_now" || (supply == "mtk-gauge" && property != "type"))
         ) return false
         if (device.isBrand("Google") && supply.equals("maxfg", true) && property in setOf(
                 "status",
@@ -85,23 +89,29 @@ internal object PowerSupplyReadPolicy {
                 "voltage_avg",
                 "voltage_max",
                 "charge_full",
-                "charge_full_design"
+                "charge_full_design",
             )
         ) return false
         // SEC battery currents use mA. The MAX77705 average/voltage and SOC reads can change gauge state.
         if (supply.equals(
-                "battery", true
+                "battery",
+                true,
             ) && SamsungBatterySource.matches(device) && property in setOf(
-                "current_now", "current_avg", "charge_now", "charge_full"
+                "current_now",
+                "current_avg",
+                "charge_now",
+                "charge_full",
             )
         ) return false
         if (supply.equals("max77705-fuelgauge", true) && property != "type") return false
         if (device.matchesHardware(
-                "SM-X200", "SM-X205"
+                "SM-X200",
+                "SM-X205",
             ) && property == "energy_full_design"
         ) return false
         if (supply.equals("sc27xx-fgu", true) && property in setOf(
-                "energy_now", "energy_full_design"
+                "energy_now",
+                "energy_full_design",
             )
         ) return false
         if (OtherHuaweiKirin980Source.matches(device) && property in setOf(
@@ -111,7 +121,7 @@ internal object PowerSupplyReadPolicy {
                 "current_now",
                 "current_avg",
                 "charge_counter",
-                "voltage_max"
+                "voltage_max",
             )
         ) return false
         return true

@@ -23,12 +23,12 @@ class SettingsHelpActivity : AppCompatActivity() {
         startActivity(
             Intent(
                 this,
-                BatteryInfoActivity::class.java
+                BatteryInfoActivity::class.java,
             ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(BatteryInfoActivity.EXTRA_SECTION, "help").putExtra(
                     BatteryInfoActivity.EXTRA_DETAIL,
-                    "help:${intent.getStringExtra(SettingsContract.EXTRA_SCREEN) ?: "settings"}"
-                )
+                    "help:${intent.getStringExtra(SettingsContract.EXTRA_SCREEN) ?: "settings"}",
+                ),
         )
         finish()
     }

@@ -20,7 +20,7 @@ import android.content.SharedPreferences
 @SuppressLint("UseKtx")
 internal class WidgetConfigurationStore(private val preferences: SharedPreferences) {
     constructor(context: Context) : this(
-        context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+        context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE),
     )
 
     fun load(widgetId: Int, family: WidgetFamily): WidgetConfiguration {
@@ -41,7 +41,10 @@ internal class WidgetConfigurationStore(private val preferences: SharedPreferenc
     }
 
     fun remap(oldIds: IntArray, newIds: IntArray): Boolean {
-        if (oldIds.size != newIds.size || oldIds.any { it <= 0 } || newIds.any { it <= 0 } || oldIds.distinct().size != oldIds.size || newIds.distinct().size != newIds.size) return false
+        if (oldIds.size != newIds.size || oldIds.any { it <= 0 } || newIds.any { it <= 0 } ||
+            oldIds.distinct().size != oldIds.size ||
+            newIds.distinct().size != newIds.size
+        ) return false
         val records = oldIds.map { preferences.getString(key(it), null) }
         val editor = preferences.edit()
         oldIds.forEach { editor.remove(key(it)) }

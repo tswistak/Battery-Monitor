@@ -36,7 +36,9 @@ internal object WidgetSizes {
     }
 
     fun remoteViews(
-        family: WidgetFamily, options: Bundle, render: (WidgetSize, List<WidgetSize>) -> RemoteViews
+        family: WidgetFamily,
+        options: Bundle,
+        render: (WidgetSize, List<WidgetSize>) -> RemoteViews,
     ): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val sizes = exact(options)
@@ -51,7 +53,8 @@ internal object WidgetSizes {
         val dimensions = listOf(portrait, landscape).distinct()
         val portraitView = render(portrait, dimensions)
         return if (landscape == portrait) portraitView else RemoteViews(
-            render(landscape, dimensions), portraitView
+            render(landscape, dimensions),
+            portraitView,
         )
     }
 
@@ -59,7 +62,9 @@ internal object WidgetSizes {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return emptyList()
         val sizes = try {
             BundleCompat.getParcelableArrayList(
-                options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java
+                options,
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                SizeF::class.java,
             )
         } catch (_: BadParcelableException) {
             null
@@ -74,7 +79,8 @@ internal object WidgetSizes {
             SizeF(sizes.minOf { it.width }, sizes.minOf { it.height }),
             closestForOrientation(sizes, landscape = false),
             closestForOrientation(sizes, landscape = true),
-            sizes.maxBy { it.width.toDouble() * it.height }).distinct()
+            sizes.maxBy { it.width.toDouble() * it.height },
+        ).distinct()
     }
 
     private fun closestForOrientation(sizes: List<SizeF>, landscape: Boolean): SizeF {
@@ -94,10 +100,12 @@ internal object WidgetSizes {
         val minHeight = options.positiveInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         val maxHeight = options.positiveInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
         val portrait = WidgetSize(
-            minWidth ?: maxWidth ?: default.widthDp, maxHeight ?: minHeight ?: default.heightDp
+            minWidth ?: maxWidth ?: default.widthDp,
+            maxHeight ?: minHeight ?: default.heightDp,
         )
         val landscape = WidgetSize(
-            maxWidth ?: minWidth ?: default.widthDp, minHeight ?: maxHeight ?: default.heightDp
+            maxWidth ?: minWidth ?: default.widthDp,
+            minHeight ?: maxHeight ?: default.heightDp,
         )
         return portrait to landscape
     }
@@ -109,6 +117,7 @@ internal object WidgetSizes {
     }
 
     private fun SizeF.asDp(): WidgetSize = WidgetSize(
-        width.toInt().coerceAtMost(MAX_DIMENSION_DP), height.toInt().coerceAtMost(MAX_DIMENSION_DP)
+        width.toInt().coerceAtMost(MAX_DIMENSION_DP),
+        height.toInt().coerceAtMost(MAX_DIMENSION_DP),
     )
 }

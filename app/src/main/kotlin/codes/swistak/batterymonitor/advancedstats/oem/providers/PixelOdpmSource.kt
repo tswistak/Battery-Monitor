@@ -45,8 +45,13 @@ internal object PixelOdpmSource : OemDataSource {
     private val stoppedRail = Regex("""($RAIL)\(($RAIL)\)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)""")
     private val samplingRate = Regex("""\d{1,8}\.\d{6}""")
     private val snapshotFields = listOf(
-        "energy_value", "available_rails", "enabled_rails", "sampling_rate", "ext_sampling_rate",
-        "measurement_start", "measurement_stop",
+        "energy_value",
+        "available_rails",
+        "enabled_rails",
+        "sampling_rate",
+        "ext_sampling_rate",
+        "measurement_start",
+        "measurement_stop",
     )
 
     override fun matches(device: OemDevice) = true
@@ -62,7 +67,7 @@ internal object PixelOdpmSource : OemDataSource {
                 val readings = access.files(snapshotFields.map { "$base/$it" }, multiline = true)
                     .map { reading ->
                         if (reading.availability == OemAvailability.SUCCESS && reading.path.endsWith(
-                                "/energy_value"
+                                "/energy_value",
                             )
                         ) {
                             classifyCounter(reading)
@@ -83,7 +88,9 @@ internal object PixelOdpmSource : OemDataSource {
         val sourceTimestamp = counterTimestamp(text)
         val availability = when {
             sourceTimestamp == null -> OemAvailability.MALFORMED
+
             sourceTimestamp == 0L -> OemAvailability.NOT_READY
+
             text.lineSequence().drop(1)
                 .none { counter.matches(it.trim()) } -> OemAvailability.MALFORMED
 
@@ -92,7 +99,7 @@ internal object PixelOdpmSource : OemDataSource {
         return reading.copy(
             availability = availability,
             sourceTimestampMillis = sourceTimestamp,
-            sourceClock = OemClock.BOOT
+            sourceClock = OemClock.BOOT,
         )
     }
 
@@ -117,9 +124,13 @@ internal object PixelOdpmSource : OemDataSource {
                 val value = reading.value?.trim() ?: return@record emptyList()
                 when (val field = reading.path.substringAfterLast('/')) {
                     "energy_value" -> energy(reading.path, value, enabled, startByChannel)
+
                     "enabled_rails" -> enabledRails(reading.path, value)
+
                     "measurement_start" -> starts
+
                     "measurement_stop" -> stoppedEnergy(reading.path, value)
+
                     "sampling_rate", "ext_sampling_rate" -> if (samplingRate.matches(value)) {
                         listOf(
                             OemMeasurement(
@@ -129,7 +140,7 @@ internal object PixelOdpmSource : OemDataSource {
                                 OemUnit.HERTZ,
                                 OemKind.METADATA,
                                 OemScope.RAIL,
-                            )
+                            ),
                         )
                     } else emptyList()
 
@@ -139,7 +150,10 @@ internal object PixelOdpmSource : OemDataSource {
         }
 
     private fun energy(
-        path: String, value: String, enabled: Set<String>, startByChannel: Map<String?, Long?>
+        path: String,
+        value: String,
+        enabled: Set<String>,
+        startByChannel: Map<String?, Long?>,
     ): List<OemMeasurement> {
         val time = counterTimestamp(value)?.takeIf { it > 0 } ?: return emptyList()
         val rows = value.lineSequence().drop(1).mapNotNull { counter.matchEntire(it.trim()) }
@@ -182,7 +196,7 @@ internal object PixelOdpmSource : OemDataSource {
                 OemUnit.NONE,
                 OemKind.METADATA,
                 OemScope.RAIL,
-                channel = "CH$index $rail"
+                channel = "CH$index $rail",
             )
         }.distinctBy { it.channel }.toList()
 
@@ -200,7 +214,7 @@ internal object PixelOdpmSource : OemDataSource {
                 channel = "CH$index $rail",
                 counterEpochMillis = start,
                 note = "Milliseconds since boot.",
-                sourceClock = OemClock.BOOT
+                sourceClock = OemClock.BOOT,
             )
         }.distinctBy { it.channel }.toList()
 
@@ -223,7 +237,7 @@ internal object PixelOdpmSource : OemDataSource {
                     durationMillis = stop - start,
                     counterEpochMillis = start,
                     note = "Historical rail total for a closed measurement window.",
-                    sourceClock = OemClock.BOOT
+                    sourceClock = OemClock.BOOT,
                 )
             }.distinctBy { it.channel }.toList()
 }

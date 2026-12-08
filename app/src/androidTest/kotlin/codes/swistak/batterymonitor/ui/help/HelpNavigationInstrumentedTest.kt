@@ -26,16 +26,15 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.StartupDialogViewModel
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.testsupport.awaitCondition
+import codes.swistak.batterymonitor.testsupport.composeNodes
 import codes.swistak.batterymonitor.ui.navigation.SectionNavigator
 import codes.swistak.batterymonitor.ui.navigation.SectionOwner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
-import codes.swistak.batterymonitor.testsupport.awaitCondition
-import codes.swistak.batterymonitor.testsupport.composeNodes
 import codes.swistak.batterymonitor.testsupport.runOnMain as main
-
 
 class HelpNavigationInstrumentedTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -46,7 +45,10 @@ class HelpNavigationInstrumentedTest {
     fun detail_toolbar_help_and_back_follow_the_destination_including_search_highlights() {
         assumeTrue(
             "Use an already authorized device; this test must not change notification permission",
-            Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            Build.VERSION.SDK_INT < 33 ||
+                context.checkSelfPermission(
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED,
         )
         val preferences =
             context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE)
@@ -54,42 +56,48 @@ class HelpNavigationInstrumentedTest {
         val acknowledged = preferences.all[StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION]
         val installedVersion = PackageInfoCompat.getLongVersionCode(
             context.packageManager.getPackageInfo(
-                context.packageName, 0
-            )
+                context.packageName,
+                0,
+            ),
         )
         try {
             assertTrue(
                 preferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, installedVersion)
-                    .commit()
+                    .commit(),
             )
             for ((section, detail, expectedTopic) in listOf(
                 Triple(SectionOwner.DIAGNOSTICS, "monitor", MONITORING_HELP_TOPIC),
                 Triple(
-                    SectionOwner.DIAGNOSTICS, "monitor:diagnostics_export", MONITORING_HELP_TOPIC
+                    SectionOwner.DIAGNOSTICS,
+                    "monitor:diagnostics_export",
+                    MONITORING_HELP_TOPIC,
                 ),
                 Triple(SectionOwner.DIAGNOSTICS, "monitor:diagnostics_root", MONITORING_HELP_TOPIC),
                 Triple(
-                    SectionOwner.DIAGNOSTICS, "monitor:diagnostics_shizuku", MONITORING_HELP_TOPIC
+                    SectionOwner.DIAGNOSTICS,
+                    "monitor:diagnostics_shizuku",
+                    MONITORING_HELP_TOPIC,
                 ),
                 Triple(SectionOwner.DIAGNOSTICS, "charging-tools", CHARGING_TOOLS_HELP_TOPIC),
                 Triple(
                     SectionOwner.DIAGNOSTICS,
                     "charging-tools:charging_diagnostics_capture",
-                    CHARGING_TOOLS_HELP_TOPIC
+                    CHARGING_TOOLS_HELP_TOPIC,
                 ),
                 Triple(
                     SectionOwner.SETTINGS,
                     "settings:advanced",
-                    SettingsContract.KEY_ADVANCED_SETTINGS
-                )
+                    SettingsContract.KEY_ADVANCED_SETTINGS,
+                ),
             )) {
                 ActivityScenario.launch<BatteryInfoActivity>(
                     Intent(
-                        context, BatteryInfoActivity::class.java
+                        context,
+                        BatteryInfoActivity::class.java,
                     ).putExtra(BatteryInfoActivity.EXTRA_SECTION, section.route)
                         .putExtra(BatteryInfoActivity.EXTRA_DETAIL, detail)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
                 ).use { scenario ->
                     scenario.onActivity { launched ->
                         activity = launched
@@ -98,7 +106,7 @@ class HelpNavigationInstrumentedTest {
                     await { helpButton() != null }
                     main {
                         assertTrue(
-                            requireNotNull(helpButton()).config[SemanticsActions.OnClick].action?.invoke() == true
+                            requireNotNull(helpButton()).config[SemanticsActions.OnClick].action?.invoke() == true,
                         )
                     }
                     assertSavedNavigation(scenario, SectionOwner.HELP, "help:$expectedTopic")
@@ -111,7 +119,8 @@ class HelpNavigationInstrumentedTest {
             if (firstRun is Boolean) restore.putBoolean(SettingsContract.KEY_FIRST_RUN, firstRun)
             else restore.remove(SettingsContract.KEY_FIRST_RUN)
             if (acknowledged is Long) restore.putLong(
-                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, acknowledged
+                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION,
+                acknowledged,
             )
             else restore.remove(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION)
             assertTrue("Restore the startup flags", restore.commit())
@@ -120,12 +129,14 @@ class HelpNavigationInstrumentedTest {
 
     private fun helpButton(): SemanticsNode? = nodes().firstOrNull {
         !hidden(it) && it.config.contains(SemanticsActions.OnClick) && it.config.getOrNull(
-            SemanticsProperties.ContentDescription
+            SemanticsProperties.ContentDescription,
         )?.contains(activity.getString(R.string.menu_help)) == true
     }
 
     private fun assertSavedNavigation(
-        scenario: ActivityScenario<BatteryInfoActivity>, owner: SectionOwner, detail: String
+        scenario: ActivityScenario<BatteryInfoActivity>,
+        owner: SectionOwner,
+        detail: String,
     ) {
         val saved = Bundle()
         scenario.moveToState(Lifecycle.State.CREATED)

@@ -29,7 +29,8 @@ internal interface CommandExecutor {
 }
 
 internal class RootExecutor(
-    private val allowed: () -> Boolean = { true }, private val owner: RootSessionOwner = sharedOwner
+    private val allowed: () -> Boolean = { true },
+    private val owner: RootSessionOwner = sharedOwner,
 ) : CommandExecutor {
     private val generation = owner.generation
 
@@ -43,27 +44,24 @@ internal class RootExecutor(
     companion object {
         private val sharedOwner = RootSessionOwner(
             factory = { RootShellSession() },
-            isMainThread = { Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper() })
+            isMainThread = { Looper.myLooper() != null && Looper.myLooper() == Looper.getMainLooper() },
+        )
 
         // The profile source set records session reuse; the debug variant has no caller.
         @Suppress("unused")
         val sessionOpenCount: Long get() = RootShellSession.openCount.get()
 
-        fun setEnabled(enabled: Boolean, onChanged: () -> Unit = {}) =
-            sharedOwner.setEnabled(enabled, onChanged)
+        fun setEnabled(enabled: Boolean, onChanged: () -> Unit = {}) = sharedOwner.setEnabled(enabled, onChanged)
 
-        fun requestAccess(
-            allowed: () -> Boolean = { true }, onGranted: () -> Unit = {}
-        ): Boolean = sharedOwner.requestAccess(allowed, onGranted)
+        fun requestAccess(allowed: () -> Boolean = { true }, onGranted: () -> Unit = {}): Boolean =
+            sharedOwner.requestAccess(allowed, onGranted)
     }
 }
 
 internal class PrivilegedShellExecutor : CommandExecutor {
     override fun run(command: String): String? = runCommand(arrayOf("sh", "-c", command))
-    override fun runRaw(command: String): String? =
-        runCommand(arrayOf("sh", "-c", command), trimOutput = false)
+    override fun runRaw(command: String): String? = runCommand(arrayOf("sh", "-c", command), trimOutput = false)
 }
-
 
 private fun runCommand(command: Array<String>, trimOutput: Boolean = true): String? {
     if (Thread.currentThread().isInterrupted) return null
@@ -99,7 +97,6 @@ private fun runCommand(command: Array<String>, trimOutput: Boolean = true): Stri
         reader?.interrupt()
     }
 }
-
 
 @Throws(Exception::class)
 private fun readFully(inputStream: InputStream): String? {

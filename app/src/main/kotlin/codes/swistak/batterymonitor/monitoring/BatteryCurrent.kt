@@ -35,7 +35,9 @@ import kotlin.math.floor
 import kotlin.math.log10
 
 internal data class BatteryCurrentReading(
-    val microAmps: Long, val source: String?, val acquiredAt: BatteryMeasurementTime? = null
+    val microAmps: Long,
+    val source: String?,
+    val acquiredAt: BatteryMeasurementTime? = null,
 )
 
 private val powerSupplyDevice by lazy { OemDevice.current() }
@@ -56,7 +58,7 @@ internal object BatteryCurrent {
 
     private val huaweiGaugeVisible by lazy {
         runCatching { File(OtherHuaweiKirin980Source.GAUGE_IDENTITY_PATH).isFile }.getOrDefault(
-            false
+            false,
         )
     }
 
@@ -76,7 +78,7 @@ internal object BatteryCurrent {
         readPrivileged: () -> PrivilegedBatteryReading? = {
             if (PrivilegedAccess.isShellEnabled()) PrivilegedBatteryReader.shared.read() else null
         },
-        readTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
+        readTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
     ): BatteryCurrentReading? {
         val acquiredAt = readTime()
         readAndroid(average)?.let {
@@ -90,7 +92,9 @@ internal object BatteryCurrent {
         val key = if (average) "current_average" else "current_now"
         return value?.let {
             BatteryCurrentReading(
-                it, privileged.fieldSources[key], privileged.fieldMeasurementTimes[key]
+                it,
+                privileged.fieldSources[key],
+                privileged.fieldMeasurementTimes[key],
             )
         }
     }
@@ -101,7 +105,7 @@ internal object BatteryCurrent {
             readWithSource(average, readPrivileged = privileged)
         },
         readPrivileged: () -> PrivilegedBatteryReading? = { PrivilegedBatteryReader.shared.read() },
-        privilegedEnabled: () -> Boolean = PrivilegedAccess::isShellEnabled
+        privilegedEnabled: () -> Boolean = PrivilegedAccess::isShellEnabled,
     ): BatteryCurrentReading? {
         val context = currentCoroutineContext()
         val privileged = {
@@ -160,7 +164,8 @@ internal object BatteryCurrent {
     }
 
     internal fun readCurrentFile(
-        file: File, readTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
+        file: File,
+        readTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
     ): BatteryCurrentReading? {
         val acquiredAt = readTime()
         return readLong(file)?.let { BatteryCurrentReading(it, file.path, acquiredAt) }
@@ -189,7 +194,8 @@ internal object BatteryCurrent {
         val supplyName = name.lowercase(Locale.ROOT)
         val hasBatteryType = declaredType.equals("Battery", ignoreCase = true)
         val hasFuelGaugeType = declaredType.equals("BMS", ignoreCase = true) || declaredType.equals(
-            "Unknown", ignoreCase = true
+            "Unknown",
+            ignoreCase = true,
         )
         if (declaredType != null && !hasBatteryType && !hasFuelGaugeType) return null
 
@@ -216,7 +222,8 @@ internal object BatteryCurrent {
     private fun readLong(file: File): Long? {
         return try {
             val legacyHuaweiCurrent =
-                (file.path == "$SYSFS_ROOT/battery/current_now" || file.path == "$SYSFS_ROOT/Battery/current_now") && isHuaweiKirin980Battery
+                (file.path == "$SYSFS_ROOT/battery/current_now" || file.path == "$SYSFS_ROOT/Battery/current_now") &&
+                    isHuaweiKirin980Battery
             if (legacyHuaweiCurrent && !huaweiGaugeVisible) return null
             if (!legacyHuaweiCurrent && file.path.startsWith("$SYSFS_ROOT/")) {
                 val supply = file.parentFile?.name ?: return null
@@ -232,17 +239,18 @@ internal object BatteryCurrent {
         }
     }
 
-    internal fun isValidMicroAmps(value: Long): Boolean =
-        value != Int.MIN_VALUE.toLong() && value != Long.MIN_VALUE
+    internal fun isValidMicroAmps(value: Long): Boolean = value != Int.MIN_VALUE.toLong() && value != Long.MIN_VALUE
 
-    internal fun scaleMicroAmps(
-        microAmps: Long, appliedMultiplier: Int = multiplier
-    ): Double {
+    internal fun scaleMicroAmps(microAmps: Long, appliedMultiplier: Int = multiplier): Double {
         return microAmps.toDouble() * appliedMultiplier.toDouble() / 1000.0
     }
 
     internal fun powerWatts(millivolts: Int?, milliAmps: Double?): Double? {
-        if (millivolts == null || !BatteryVoltageValidator.isValidBroadcastMillivolts(millivolts) || milliAmps == null || !milliAmps.isFinite()) return null
+        if (millivolts == null || !BatteryVoltageValidator.isValidBroadcastMillivolts(
+                millivolts,
+            ) || milliAmps == null ||
+            !milliAmps.isFinite()
+        ) return null
         return (millivolts.toDouble() * milliAmps / 1_000_000.0).takeIf { it.isFinite() }
     }
 
@@ -252,9 +260,7 @@ internal object BatteryCurrent {
         return sign + String.format(locale, format, if (watts == 0.0) 0.0 else watts)
     }
 
-    internal fun formatMilliAmps(
-        milliAmps: Double, locale: Locale = Locale.getDefault()
-    ): String {
+    internal fun formatMilliAmps(milliAmps: Double, locale: Locale = Locale.getDefault()): String {
         val absoluteValue = abs(milliAmps)
         val integerDigits = if (absoluteValue < 1.0) 1 else floor(log10(absoluteValue)).toInt() + 1
         val decimalPlaces = (MAX_DISPLAY_DIGITS - integerDigits).coerceIn(0, MAX_DECIMAL_PLACES)
@@ -266,7 +272,5 @@ internal object BatteryCurrent {
         }.format(if (milliAmps == 0.0) 0.0 else milliAmps)
     }
 
-    private data class RankedCurrentFile(
-        val file: File, val rank: Int, val supplyName: String
-    )
+    private data class RankedCurrentFile(val file: File, val rank: Int, val supplyName: String)
 }

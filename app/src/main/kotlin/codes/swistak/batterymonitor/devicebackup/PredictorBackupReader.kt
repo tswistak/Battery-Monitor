@@ -23,9 +23,7 @@ import java.io.StringReader
 import javax.xml.parsers.DocumentBuilderFactory
 
 internal object PredictorBackupReader {
-    fun state(
-        snapshot: PredictorStoredState?, persisted: () -> PredictorStoredState
-    ): PredictorStoredState =
+    fun state(snapshot: PredictorStoredState?, persisted: () -> PredictorStoredState): PredictorStoredState =
         snapshot?.let { it.copy(averages = it.averages.toMap()) } ?: persisted()
 
     fun read(dataDirectory: File): PredictorStoredState {
@@ -37,7 +35,8 @@ internal object PredictorBackupReader {
             val source = if (backup.exists()) backup else file
             if (!source.exists()) {
                 if (!file.exists() && !backup.exists()) return PredictorStoredState(
-                    emptyMap(), null
+                    emptyMap(),
+                    null,
                 )
             } else {
                 try {

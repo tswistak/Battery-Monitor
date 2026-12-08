@@ -61,9 +61,7 @@ internal object OemTelemetry {
     private const val MAX_PAYLOAD_CHARS = 100_000
     private const val STATIC_TTL_MS = 10 * 60 * 1000L
 
-    private data class StaticKey(
-        val device: OemDevice, val uid: Int?, val id: String, val schema: String
-    )
+    private data class StaticKey(val device: OemDevice, val uid: Int?, val id: String, val schema: String)
 
     private data class Cached(val saved: Long, val rows: List<OemReading>)
 
@@ -73,7 +71,7 @@ internal object OemTelemetry {
         snapshot: AdvancedBatterySnapshot,
         access: OemReadTransport,
         providers: List<OemDataSource> = oemSources,
-        frameworkOnly: Boolean = false
+        frameworkOnly: Boolean = false,
     ) {
         val readings = mutableListOf<OemReading>()
         var chars = 0
@@ -81,24 +79,34 @@ internal object OemTelemetry {
         val backend = snapshot.accessMethod
         for (provider in providers.filter {
             (!frameworkOnly || it.frameworkDump) && it.matches(
-                access.device
+                access.device,
             )
         }) {
             if (!access.active) {
                 readings += collectionOutcome(
-                    provider, backend, uid, access.nowMillis, OemAvailability.TRUNCATED
+                    provider,
+                    backend,
+                    uid,
+                    access.nowMillis,
+                    OemAvailability.TRUNCATED,
                 )
                 break
             }
             val rows = collectProvider(provider, access, backend, uid)
             for (row in rows) {
-                chars += row.raw.path.length + (row.raw.value?.length
-                    ?: 0) + row.measurements.sumOf {
+                chars += row.raw.path.length + (
+                    row.raw.value?.length
+                        ?: 0
+                    ) + row.measurements.sumOf {
                     it.metric.length + it.value.length + (it.note?.length ?: 0)
                 }
                 if (readings.size >= MAX_READINGS || chars > MAX_PAYLOAD_CHARS) {
                     readings += collectionOutcome(
-                        provider, backend, uid, access.nowMillis, OemAvailability.TRUNCATED
+                        provider,
+                        backend,
+                        uid,
+                        access.nowMillis,
+                        OemAvailability.TRUNCATED,
                     )
                     snapshot.oemReadings = readings
                     return
@@ -110,7 +118,10 @@ internal object OemTelemetry {
     }
 
     private fun collectProvider(
-        provider: OemDataSource, access: OemReadTransport, backend: String?, uid: Int?
+        provider: OemDataSource,
+        access: OemReadTransport,
+        backend: String?,
+        uid: Int?,
     ): List<OemReading> {
         val key = StaticKey(access.device, uid, provider.id, provider.schema)
         val now = access.nowMillis
@@ -133,7 +144,13 @@ internal object OemTelemetry {
                     entry.copy(availability = OemAvailability.MALFORMED)
                 } else entry
                 OemReading(
-                    provider.id, provider.schema, value, emptyList(), backend, uid, entry.time
+                    provider.id,
+                    provider.schema,
+                    value,
+                    emptyList(),
+                    backend,
+                    uid,
+                    entry.time,
                 )
             }
         }
@@ -145,14 +162,17 @@ internal object OemTelemetry {
                 parsed[entry.path].orEmpty(),
                 backend,
                 uid,
-                entry.time
+                entry.time,
             )
         }
         if (canCache && rows.any { it.raw.availability == OemAvailability.SUCCESS } && rows.all {
                 it.raw.availability in setOf(
-                    OemAvailability.SUCCESS, OemAvailability.MISSING, OemAvailability.UNSUPPORTED
+                    OemAvailability.SUCCESS,
+                    OemAvailability.MISSING,
+                    OemAvailability.UNSUPPORTED,
                 )
-            }) {
+            }
+        ) {
             synchronized(appMetadata) {
                 if (appMetadata.size >= 8) appMetadata.remove(appMetadata.keys.first())
                 appMetadata[key] = Cached(now, rows)
@@ -162,7 +182,11 @@ internal object OemTelemetry {
     }
 
     private fun collectionOutcome(
-        provider: OemDataSource, backend: String?, uid: Int?, now: Long, status: OemAvailability
+        provider: OemDataSource,
+        backend: String?,
+        uid: Int?,
+        now: Long,
+        status: OemAvailability,
     ): OemReading {
         val time = BatteryMeasurementTime(now)
         val raw = OemRaw("collection / ${provider.id}", availability = status, time = time)
@@ -172,14 +196,18 @@ internal object OemTelemetry {
     fun fillBatteryStatistics(snapshot: AdvancedBatterySnapshot) {
         val populated = mutableSetOf<OemBatteryStatistic>()
         for (reading in snapshot.oemReadings) {
-            if (reading.retained || reading.raw.availability != OemAvailability.SUCCESS || reading.raw.sourceTimestampMillis != null) continue
+            if (reading.retained || reading.raw.availability != OemAvailability.SUCCESS ||
+                reading.raw.sourceTimestampMillis != null
+            ) continue
             val time = reading.raw.time ?: continue
             for (measurement in reading.measurements) {
                 val statistic = measurement.batteryStatistic ?: continue
                 if (statistic in populated || measurement.scope != OemScope.BATTERY || !reading.isPublicInterpretation(
-                        measurement
+                        measurement,
                     ) || measurement.sourceTimestampMillis != null || measurement.kind !in setOf(
-                        OemKind.MEASUREMENT, OemKind.METADATA, OemKind.COUNTER
+                        OemKind.MEASUREMENT,
+                        OemKind.METADATA,
+                        OemKind.COUNTER,
                     )
                 ) continue
                 val value = measurement.value.toLongOrNull() ?: continue
@@ -205,7 +233,9 @@ internal object OemTelemetry {
                     }
 
                     OemBatteryStatistic.STATE_OF_HEALTH -> {
-                        if (snapshot.stateOfHealthPercent != null || value !in 0..100 || measurement.unit != OemUnit.PERCENT) continue
+                        if (snapshot.stateOfHealthPercent != null || value !in 0..100 ||
+                            measurement.unit != OemUnit.PERCENT
+                        ) continue
                         snapshot.stateOfHealthPercent = value.toInt()
                         "state_of_health"
                     }
@@ -267,6 +297,6 @@ internal object OemTelemetry {
         ComponentSamsungPmicProvider,
         MediaTekMt6878SwpmSource,
         MediaTekMt6895SwpmSource,
-        OtherHuaweiDpmSource
+        OtherHuaweiDpmSource,
     )
 }

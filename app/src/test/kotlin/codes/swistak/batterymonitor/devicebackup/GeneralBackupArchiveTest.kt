@@ -56,33 +56,36 @@ class GeneralBackupArchiveTest {
             zip(
                 mapOf(
                     "metadata.json" to metadata(listOf("settings.json", "settings.json")),
-                    "settings.json" to settings
-                )
+                    "settings.json" to settings,
+                ),
             ),
             zip(
                 mapOf(
                     "metadata.json" to metadata,
                     "settings.json" to settings,
-                    "../escape.json" to "{}"
-                )
+                    "../escape.json" to "{}",
+                ),
             ),
             zip(
                 mapOf(
                     "metadata.json" to metadata,
                     "settings.json" to settings,
-                    "nested\\file.json" to "{}"
-                )
+                    "nested\\file.json" to "{}",
+                ),
             ),
             zip(
                 mapOf(
-                    "metadata.json" to metadata, "settings.json" to settings, "directory/" to ""
-                )
+                    "metadata.json" to metadata,
+                    "settings.json" to settings,
+                    "directory/" to "",
+                ),
             ),
-            duplicateEntryArchive(metadata)
+            duplicateEntryArchive(metadata),
         )
         for ((index, archive) in invalidArchives.withIndex()) {
             assertThrows(
-                "Archive $index should be rejected", Exception::class.java
+                "Archive $index should be rejected",
+                Exception::class.java,
             ) { read(archive) }
         }
     }
@@ -95,9 +98,9 @@ class GeneralBackupArchiveTest {
                     zip(
                         mapOf(
                             "metadata.json" to metadata(listOf("settings.json"), version),
-                            "settings.json" to """{"version":4,"settings":{}}"""
-                        )
-                    )
+                            "settings.json" to """{"version":4,"settings":{}}""",
+                        ),
+                    ),
                 )
             }
         }
@@ -105,16 +108,17 @@ class GeneralBackupArchiveTest {
             read(
                 zip(
                     mapOf(
-                        "metadata.json" to metadata(listOf("future.json")), "future.json" to "{}"
-                    )
-                )
+                        "metadata.json" to metadata(listOf("future.json")),
+                        "future.json" to "{}",
+                    ),
+                ),
             )
         }
         val entries = mapOf(
             "metadata.json" to metadata(Version1GeneralBackupSchema.expectedFiles),
             "settings.json" to """{"version":4,"settings":{}}""",
             "alarms.json" to """{"version":2,"alarms":[]}""",
-            "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":2}}"""
+            "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":2}}""",
         )
         val newerVersions = entries.map { (file, contents) ->
             file to JSONObject(contents).put("version", 999).toString()
@@ -122,10 +126,12 @@ class GeneralBackupArchiveTest {
         for ((file, contents) in newerVersions) {
             val newer = read(zip(entries + (file to contents)))
             assertTrue(
-                "Newer $file schema was not reported", GeneralBackup.containsNewerSchema(newer)
+                "Newer $file schema was not reported",
+                GeneralBackup.containsNewerSchema(newer),
             )
             assertEquals(
-                GeneralBackupDataType.entries.toSet(), GeneralBackup.getAvailableData(newer)
+                GeneralBackupDataType.entries.toSet(),
+                GeneralBackup.getAvailableData(newer),
             )
         }
     }
@@ -135,7 +141,7 @@ class GeneralBackupArchiveTest {
         val entries = mapOf(
             "metadata.json" to metadata(listOf("settings.json")),
             "settings.json" to """{"version":4,"settings":{}}""",
-            "future.json" to "ą".repeat(512)
+            "future.json" to "ą".repeat(512),
         )
         val compressed = zip(entries)
         val total = entries.values.sumOf { it.toByteArray(Charsets.UTF_8).size }
@@ -158,7 +164,7 @@ class GeneralBackupArchiveTest {
     fun empty_entries_and_UTF8_entry_names_are_bounded() {
         val base = mapOf(
             "metadata.json" to metadata(listOf("settings.json")),
-            "settings.json" to """{"version":4,"settings":{}}"""
+            "settings.json" to """{"version":4,"settings":{}}""",
         )
         val manyEmptyEntries = (1..GeneralBackup.MAX_ENTRIES).associate { "unknown-$it" to "" }
         assertThrows(IllegalArgumentException::class.java) { read(zip(base + manyEmptyEntries)) }
@@ -182,20 +188,23 @@ class GeneralBackupArchiveTest {
         val complete = zip(
             mapOf(
                 "metadata.json" to metadata(listOf("settings.json")),
-                "settings.json" to """{"version":4,"settings":{}}"""
-            )
+                "settings.json" to """{"version":4,"settings":{}}""",
+            ),
         )
         assertThrows(IllegalArgumentException::class.java) {
             read(complete.copyOf(complete.size - 22))
         }
         val badName = complete.copyOf()
         val centralStart = badName.indices.first { index ->
-            badName[index] == 0x50.toByte() && badName[index + 1] == 0x4b.toByte() && badName[index + 2] == 1.toByte() && badName[index + 3] == 2.toByte()
+            badName[index] == 0x50.toByte() && badName[index + 1] == 0x4b
+                .toByte() && badName[index + 2] == 1.toByte() &&
+                badName[index + 3] == 2.toByte()
         }
         badName[centralStart + 46] = 'x'.code.toByte()
         assertThrows(IllegalArgumentException::class.java) { read(badName) }
         assertEquals(
-            setOf(GeneralBackupDataType.SETTINGS), GeneralBackup.getAvailableData(read(complete))
+            setOf(GeneralBackupDataType.SETTINGS),
+            GeneralBackup.getAvailableData(read(complete)),
         )
     }
 
@@ -210,9 +219,9 @@ class GeneralBackupArchiveTest {
                 zip(
                     mapOf(
                         "metadata.json" to malformedManifest,
-                        "settings.json" to """{"version":4,"settings":{}}"""
-                    )
-                )
+                        "settings.json" to """{"version":4,"settings":{}}""",
+                    ),
+                ),
             )
         }
     }
@@ -242,12 +251,14 @@ class GeneralBackupArchiveTest {
             temperature = null,
             voltage = null,
             currentMicroAmps = if (index % 2 == 0) Long.MIN_VALUE else null,
-            remainingChargeMicroampHours = if (index % 2 == 0) Long.MAX_VALUE else null
+            remainingChargeMicroampHours = if (index % 2 == 0) Long.MAX_VALUE else null,
         )
         for (count in listOf(0, 25_000)) {
             export.outputStream().use {
                 DeviceDataBackup.writeHistory(
-                    context, it, (0 until count).asSequence().map(::record)
+                    context,
+                    it,
+                    (0 until count).asSequence().map(::record),
                 )
             }
             val backup = export.inputStream().use { DeviceDataBackup.read(it, logsFile) }
@@ -267,12 +278,13 @@ class GeneralBackupArchiveTest {
         val invalidInputs = listOf(
             complete,
             complete + ",\"future\":" + "[".repeat(65) + "]".repeat(65) + "}",
-            complete + ",\"future\":\"" + "a".repeat(64 * 1024 + 1) + "\"}"
+            complete + ",\"future\":\"" + "a".repeat(64 * 1024 + 1) + "\"}",
         )
         for (invalid in invalidInputs) {
             assertThrows(Exception::class.java) {
                 DeviceDataBackup.read(
-                    invalid.byteInputStream(), logsFile
+                    invalid.byteInputStream(),
+                    logsFile,
                 )
             }
             assertTrue("Rejected import left staged log data", !logsFile.exists())
@@ -302,8 +314,8 @@ class GeneralBackupArchiveTest {
             mapOf(
                 "metadata.json" to metadata,
                 "settings.json" to settings,
-                "settings2json" to settings
-            )
+                "settings2json" to settings,
+            ),
         )
         var replacements = 0
         for (index in 0..bytes.size - duplicateName.size) {

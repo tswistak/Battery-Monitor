@@ -78,17 +78,18 @@ class SettingsBackupDialogStateInstrumentedTest {
                 target.deleteSharedPreferences("${directory.name}-$name")
 
             override fun getDatabasePath(name: String) = File(directory, name)
-            override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
-            ) = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
+            override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?) =
+                SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: DatabaseErrorHandler?
+                errorHandler: DatabaseErrorHandler?,
             ) = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
 
             override fun sendBroadcast(intent: Intent) = Unit
@@ -161,11 +162,15 @@ class SettingsBackupDialogStateInstrumentedTest {
             assertTrue(database.replaceAllAlarms(listOf(oldAlarm)))
             val entries = listOf(
                 Triple(
-                    2, SettingsBackup.MAX_IMPORT_BYTES, R.string.invalid_settings_file
+                    2,
+                    SettingsBackup.MAX_IMPORT_BYTES,
+                    R.string.invalid_settings_file,
                 ) to """{"version":${SettingsBackup.SCHEMA_VERSION + 1},"settings":{"enable_logging":false}}""",
                 Triple(
-                    4, AlarmBackup.MAX_IMPORT_BYTES, R.string.invalid_alarms_file
-                ) to """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[]}"""
+                    4,
+                    AlarmBackup.MAX_IMPORT_BYTES,
+                    R.string.invalid_alarms_file,
+                ) to """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[]}""",
             )
             for ((entry, json) in entries) {
                 val (code, limit, error) = entry
@@ -176,13 +181,14 @@ class SettingsBackupDialogStateInstrumentedTest {
                 read(rejected, request(code), Uri.fromFile(source))
                 val outcome = complete(rejected)
                 assertEquals(
-                    "Backup source is too large", outcome.result.exceptionOrNull()?.message
+                    "Backup source is too large",
+                    outcome.result.exceptionOrNull()?.message,
                 )
                 assertEquals(
-                    context.getString(error), (dialog(rejected) as SettingsDialog.Message).message
+                    context.getString(error),
+                    (dialog(rejected) as SettingsDialog.Message).message,
                 )
-                assertFalse(
-                    directory.listFiles().orEmpty().any { it.name.startsWith("settings-import-") })
+                assertFalse(directory.listFiles().orEmpty().any { it.name.startsWith("settings-import-") })
 
                 source.writeText(exact)
                 val first = fragment()
@@ -191,7 +197,8 @@ class SettingsBackupDialogStateInstrumentedTest {
                 assertTrue(dialog(first) is SettingsDialog.Confirm)
                 val saved = save(first)
                 val cache = File(
-                    directory, saved.getBundle("settings_backup_dialog")!!.getString("cache")!!
+                    directory,
+                    saved.getBundle("settings_backup_dialog")!!.getString("cache")!!,
                 )
                 val reopened = restore(saved)
                 complete(reopened)
@@ -202,7 +209,7 @@ class SettingsBackupDialogStateInstrumentedTest {
                 complete(rejectedAfterRecreation)
                 assertEquals(
                     context.getString(error),
-                    (dialog(rejectedAfterRecreation) as SettingsDialog.Message).message
+                    (dialog(rejectedAfterRecreation) as SettingsDialog.Message).message,
                 )
                 assertFalse(cache.exists())
             }
@@ -229,14 +236,14 @@ class SettingsBackupDialogStateInstrumentedTest {
         val saved = save(first)
         assertEquals(
             listOf("LOGS"),
-            saved.getBundle("settings_backup_dialog")!!.getStringArrayList("selected")
+            saved.getBundle("settings_backup_dialog")!!.getStringArrayList("selected"),
         )
         val restored = restore(saved)
         complete(restored)
         assertEquals(context.getString(R.string.log_import_mode_title), choices(restored).title)
         assertEquals(
             listOf("LOGS"),
-            save(restored).getBundle("settings_backup_dialog")!!.getStringArrayList("selected")
+            save(restored).getBundle("settings_backup_dialog")!!.getStringArrayList("selected"),
         )
         cancel(restored)
         assertNull(models.getValue(restored).outcome)
@@ -270,13 +277,14 @@ class SettingsBackupDialogStateInstrumentedTest {
         complete(fragment)
         assertEquals(
             context.getString(R.string.device_data_imported_dialog),
-            (dialog(fragment) as SettingsDialog.Message).message
+            (dialog(fragment) as SettingsDialog.Message).message,
         )
         val database = LogDatabase(context)
         try {
             assertEquals(
                 listOf(LogRecord(3, 72, 1_700_000_000_000L, null, null)),
-                database.readLogRecords { it.toList() })
+                database.readLogRecords { it.toList() },
+            )
         } finally {
             database.close()
         }
@@ -289,7 +297,7 @@ class SettingsBackupDialogStateInstrumentedTest {
         ZipOutputStream(source.outputStream()).use { output ->
             for ((name, body) in mapOf(
                 "metadata.json" to """{"version":1,"files":["device-specific.json"]}""",
-                "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":2}}"""
+                "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":2}}""",
             )) {
                 output.putNextEntry(ZipEntry(name))
                 output.write(body.toByteArray(Charsets.UTF_8))
@@ -309,7 +317,7 @@ class SettingsBackupDialogStateInstrumentedTest {
         assertEquals(context.getString(R.string.log_import_mode_title), choices(restored).title)
         assertEquals(
             listOf("LOGS"),
-            save(restored).getBundle("settings_backup_dialog")!!.getStringArrayList("selected")
+            save(restored).getBundle("settings_backup_dialog")!!.getStringArrayList("selected"),
         )
         cancel(restored)
     }
@@ -331,7 +339,7 @@ class SettingsBackupDialogStateInstrumentedTest {
         for (brokenIndex in listOf(0, 1)) {
             assertTrue(
                 settings.edit().putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
-                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true).commit()
+                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true).commit(),
             )
             val database = AlarmDatabase(context)
             try {
@@ -340,8 +348,14 @@ class SettingsBackupDialogStateInstrumentedTest {
                 database.close()
             }
             val source = generalBackupSource(
-                settings = if (brokenIndex == 0) "invalid JSON" else """{"version":${SettingsBackup.SCHEMA_VERSION + 1},"settings":{"enable_logging":false}}""",
-                alarms = if (brokenIndex == 1) "invalid JSON" else """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[{"enabled":false,"type":"charge_drops","threshold":"17"}]}"""
+                settings = if (brokenIndex ==
+                    0
+                ) "invalid JSON"
+                else """{"version":${SettingsBackup.SCHEMA_VERSION + 1},"settings":{"enable_logging":false}}""",
+                alarms = if (brokenIndex ==
+                    1
+                ) "invalid JSON"
+                else """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[{"enabled":false,"type":"charge_drops","threshold":"17"}]}""",
             )
 
             val invalidSelection = fragment()
@@ -351,12 +365,13 @@ class SettingsBackupDialogStateInstrumentedTest {
             assertEquals(
                 listOf(
                     context.getString(R.string.settings_activity_subtitle),
-                    context.getString(R.string.alarm_settings)
-                ), invalidPreview.options
+                    context.getString(R.string.alarm_settings),
+                ),
+                invalidPreview.options,
             )
             assertTrue(
                 invalidPreview.message.orEmpty()
-                    .contains(context.getString(R.string.settings_file_version_warning))
+                    .contains(context.getString(R.string.settings_file_version_warning)),
             )
             main {
                 closeForConfirmation(invalidSelection)
@@ -365,7 +380,7 @@ class SettingsBackupDialogStateInstrumentedTest {
             complete(invalidSelection)
             assertEquals(
                 context.getString(R.string.invalid_general_backup_file),
-                (dialog(invalidSelection) as SettingsDialog.Message).message
+                (dialog(invalidSelection) as SettingsDialog.Message).message,
             )
             assertTrue(settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, false))
             assertEquals(listOf(oldAlarm), alarms())
@@ -385,13 +400,15 @@ class SettingsBackupDialogStateInstrumentedTest {
             complete(restored)
             assertEquals(
                 context.getString(R.string.general_backup_imported),
-                (dialog(restored) as SettingsDialog.Message).message
+                (dialog(restored) as SettingsDialog.Message).message,
             )
             assertEquals(
-                brokenIndex == 0, settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
+                brokenIndex == 0,
+                settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
             )
             assertEquals(
-                listOf(if (brokenIndex == 0) importedAlarm else oldAlarm), alarms()
+                listOf(if (brokenIndex == 0) importedAlarm else oldAlarm),
+                alarms(),
             )
             assertNoImportCache()
         }
@@ -404,7 +421,8 @@ class SettingsBackupDialogStateInstrumentedTest {
         val incomplete = generalBackupSource(validSettings, validAlarms)
         RandomAccessFile(incomplete, "rw").use { it.setLength(it.length() - 22L) }
         val oversized = generalBackupSource(
-            validSettings + " ".repeat(SettingsBackup.MAX_IMPORT_BYTES), validAlarms
+            validSettings + " ".repeat(SettingsBackup.MAX_IMPORT_BYTES),
+            validAlarms,
         )
         for (source in listOf(incomplete, oversized)) {
             val fragment = fragment()
@@ -412,7 +430,7 @@ class SettingsBackupDialogStateInstrumentedTest {
             complete(fragment)
             assertEquals(
                 context.getString(R.string.invalid_general_backup_file),
-                (dialog(fragment) as SettingsDialog.Message).message
+                (dialog(fragment) as SettingsDialog.Message).message,
             )
             assertNull(save(fragment).getBundle("settings_backup_dialog"))
             assertNoImportCache()
@@ -425,7 +443,7 @@ class SettingsBackupDialogStateInstrumentedTest {
                 for ((name, body) in mapOf(
                     "metadata.json" to """{"version":1,"files":["settings.json","alarms.json"]}""",
                     "settings.json" to settings,
-                    "alarms.json" to alarms
+                    "alarms.json" to alarms,
                 )) {
                     output.putNextEntry(ZipEntry(name))
                     output.write(body.toByteArray(Charsets.UTF_8))
@@ -441,9 +459,11 @@ class SettingsBackupDialogStateInstrumentedTest {
     @Test
     fun csv_mode_and_newer_schema_warnings_restore_and_missing_cache_fails_safely() {
         for ((code, body) in listOf(
-            7 to "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" + "8/10/26,1:00:00 PM,Discharging,50,30.0,86.0,4.0\n",
+            7 to
+                "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" +
+                "8/10/26,1:00:00 PM,Discharging,50,30.0,86.0,4.0\n",
             2 to """{"version":${SettingsBackup.SCHEMA_VERSION + 1},"settings":{}}""",
-            4 to """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[]}"""
+            4 to """{"version":${AlarmBackup.SCHEMA_VERSION + 1},"alarms":[]}""",
         )) {
             val source = File(directory, "source-$code").apply { writeText(body) }
             val first = fragment()
@@ -453,7 +473,8 @@ class SettingsBackupDialogStateInstrumentedTest {
             val restored = restore(saved)
             complete(restored)
             if (code == 7) assertEquals(
-                context.getString(R.string.log_import_mode_title), choices(restored).title
+                context.getString(R.string.log_import_mode_title),
+                choices(restored).title,
             )
             else assertTrue(dialog(restored) is SettingsDialog.Confirm)
             val cacheName = saved.getBundle("settings_backup_dialog")!!.getString("cache")!!
@@ -478,7 +499,9 @@ class SettingsBackupDialogStateInstrumentedTest {
         main {
             pending.setInt(restored, saved.getInt("document_request"))
             SettingsFragment::class.java.getDeclaredMethod(
-                "handleDocumentResult", Int::class.javaPrimitiveType, Intent::class.java
+                "handleDocumentResult",
+                Int::class.javaPrimitiveType,
+                Intent::class.java,
             ).apply { isAccessible = true }.invoke(restored, Activity.RESULT_CANCELED, null)
         }
         assertEquals(0, save(restored).getInt("document_request"))
@@ -493,12 +516,16 @@ class SettingsBackupDialogStateInstrumentedTest {
             SettingsFragment::class.java.getDeclaredField("mSharedPreferences")
                 .apply { isAccessible = true }.set(
                     restored,
-                    context.getSharedPreferences("picker-result-test", Context.MODE_PRIVATE)
+                    context.getSharedPreferences("picker-result-test", Context.MODE_PRIVATE),
                 )
             SettingsFragment::class.java.getDeclaredMethod(
-                "handleDocumentResult", Int::class.javaPrimitiveType, Intent::class.java
+                "handleDocumentResult",
+                Int::class.javaPrimitiveType,
+                Intent::class.java,
             ).apply { isAccessible = true }.invoke(
-                restored, Activity.RESULT_OK, Intent().setData(Uri.fromFile(source))
+                restored,
+                Activity.RESULT_OK,
+                Intent().setData(Uri.fromFile(source)),
             )
         }
         complete(restored)
@@ -514,20 +541,22 @@ class SettingsBackupDialogStateInstrumentedTest {
         val unreadable = File(directory, "missing-device.json")
         for ((source, expected) in listOf(
             malformed to R.string.invalid_device_data_file,
-            unreadable to R.string.history_operation_failed
+            unreadable to R.string.history_operation_failed,
         )) {
             val original = fragment()
             read(original, request(6), Uri.fromFile(source))
             complete(original)
             assertEquals(
-                context.getString(expected), (dialog(original) as SettingsDialog.Message).message
+                context.getString(expected),
+                (dialog(original) as SettingsDialog.Message).message,
             )
             assertNull(models.getValue(original).outcome)
             assertNull(save(original).getBundle("settings_backup_dialog"))
 
             val restored = restore(save(original))
             assertEquals(
-                context.getString(expected), (dialog(restored) as SettingsDialog.Message).message
+                context.getString(expected),
+                (dialog(restored) as SettingsDialog.Message).message,
             )
             cancel(restored)
             assertNull(save(restored).getBundle("settings_dialog"))
@@ -545,14 +574,15 @@ class SettingsBackupDialogStateInstrumentedTest {
         complete(empty)
         assertEquals(
             context.getString(R.string.device_data_file_empty),
-            (dialog(empty) as SettingsDialog.Message).message
+            (dialog(empty) as SettingsDialog.Message).message,
         )
         assertNull(save(empty).getBundle("settings_backup_dialog"))
 
         val cancelled = fragment()
         main {
             models.getValue(cancelled).start(
-                SettingsOperationAction.ReadDeviceData, R.string.invalid_device_data_file
+                SettingsOperationAction.ReadDeviceData,
+                R.string.invalid_device_data_file,
             ) { throw CancellationException("Test cancellation") }
         }
         complete(cancelled)
@@ -623,9 +653,11 @@ class SettingsBackupDialogStateInstrumentedTest {
                 .apply { isAccessible = true }.set(result, model)
             SettingsFragment::class.java.getDeclaredField("mSharedPreferences")
                 .apply { isAccessible = true }.set(
-                    result, context.getSharedPreferences(
-                        SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
-                    )
+                    result,
+                    context.getSharedPreferences(
+                        SettingsContract.SETTINGS_FILE,
+                        Context.MODE_PRIVATE,
+                    ),
                 )
             models[result] = model
             store.put("backup-${models.size}", model)
@@ -643,7 +675,9 @@ class SettingsBackupDialogStateInstrumentedTest {
     private fun read(fragment: SettingsFragment, request: Bundle, source: Uri?) {
         main {
             SettingsFragment::class.java.getDeclaredMethod(
-                "readBackupImport", Bundle::class.java, Uri::class.java
+                "readBackupImport",
+                Bundle::class.java,
+                Uri::class.java,
             ).apply { isAccessible = true }.invoke(fragment, request, source)
         }
     }
@@ -657,7 +691,8 @@ class SettingsBackupDialogStateInstrumentedTest {
         main {
             outcome = requireNotNull(model.takeOutcome())
             SettingsFragment::class.java.getDeclaredMethod(
-                "handleOperationOutcome", SettingsOperationOutcome::class.java
+                "handleOperationOutcome",
+                SettingsOperationOutcome::class.java,
             ).apply { isAccessible = true }.invoke(fragment, outcome)
         }
         return outcome

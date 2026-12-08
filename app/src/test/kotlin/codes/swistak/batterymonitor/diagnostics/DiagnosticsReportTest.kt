@@ -46,7 +46,7 @@ class DiagnosticsReportTest {
             activityManager.addApplicationExitInfo(
                 ApplicationExitInfoBuilder.newBuilder()
                     .setProcessName(if (index == 0) "old-process" else context.packageName)
-                    .setPid(300 + index).setReason(ApplicationExitInfo.REASON_CRASH).build()
+                    .setPid(300 + index).setReason(ApplicationExitInfo.REASON_CRASH).build(),
             )
         }
         val description = "stop codes.swistak.batterymonitor due to test"
@@ -58,7 +58,7 @@ class DiagnosticsReportTest {
                 .setReason(ApplicationExitInfo.REASON_USER_REQUESTED)
                 .setDescription("$description\n$continuation")
                 .setTimestamp(timestamp.toEpochMilli()).setTraceInputStream(trace.byteInputStream())
-                .build()
+                .build(),
         )
 
         val captured = capture()
@@ -69,7 +69,7 @@ class DiagnosticsReportTest {
         assertFalse(standard.contains(description))
 
         activityManager.addApplicationExitInfo(
-            ApplicationExitInfoBuilder.newBuilder().setProcessName("exit-after-capture").build()
+            ApplicationExitInfoBuilder.newBuilder().setProcessName("exit-after-capture").build(),
         )
         val detailed = DiagnosticsReport.create(captured, includeDebugLogs = true)
         assertFalse(detailed.contains("exit-after-capture"))
@@ -106,15 +106,16 @@ class DiagnosticsReportTest {
                             OemScope.RAIL,
                             channel = "rail0",
                             sourceTimestampMillis = 351_226L,
-                            sourceClock = OemClock.BOOT
-                        )
+                            sourceClock = OemClock.BOOT,
+                        ),
                     ),
                     "shizuku",
                     2000,
                     attempted,
                     retained = true,
-                    latestAvailability = OemAvailability.FAILED
-                ), OemReading(
+                    latestAvailability = OemAvailability.FAILED,
+                ),
+                OemReading(
                     "test-gauge",
                     "1",
                     OemRaw(serialPath, "73469821", sensitivity = OemSensitivity.IDENTIFIER),
@@ -123,13 +124,13 @@ class DiagnosticsReportTest {
                             "serial_number",
                             serialPath,
                             "73469821",
-                            sensitivity = OemSensitivity.IDENTIFIER
-                        )
+                            sensitivity = OemSensitivity.IDENTIFIER,
+                        ),
                     ),
                     "root",
                     0,
-                    attempted
-                )
+                    attempted,
+                ),
             )
         }
         val captured = capture(listOf(snapshot))
@@ -153,11 +154,14 @@ class DiagnosticsReportTest {
         assertTrue(detailed.contains("73469821"))
         assertEquals(
             standard.lineSequence().first { it.startsWith("Generated:") },
-            detailed.lineSequence().first { it.startsWith("Generated:") })
+            detailed.lineSequence().first { it.startsWith("Generated:") },
+        )
     }
 
-    private fun capture(oemSnapshots: List<AdvancedBatterySnapshot> = emptyList()) =
-        DiagnosticsReport.capture(
-            context, null, DiagnosticsReport.ShizukuStatus.NOT_RUNNING, oemSnapshots
-        )
+    private fun capture(oemSnapshots: List<AdvancedBatterySnapshot> = emptyList()) = DiagnosticsReport.capture(
+        context,
+        null,
+        DiagnosticsReport.ShizukuStatus.NOT_RUNNING,
+        oemSnapshots,
+    )
 }

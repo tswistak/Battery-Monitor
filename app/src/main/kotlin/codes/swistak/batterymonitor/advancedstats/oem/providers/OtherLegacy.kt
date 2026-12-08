@@ -50,26 +50,36 @@ internal object OtherLgSm8150Source : OemDataSource {
         "thermald_iusb",
         "thermald_ibat",
         "thermald_idc",
-        "thermald_vdc"
+        "thermald_vdc",
     )
 
     override fun matches(device: OemDevice) = device.isBrand("lg", "lge") && device.matchesHardware(
-        "msmnile", "sm8150", "alphalm", "flashlm", "flashlmdd", "mh2lm"
+        "msmnile",
+        "sm8150",
+        "alphalm",
+        "flashlm",
+        "flashlmdd",
+        "mh2lm",
     )
 
-    override fun collect(access: OemReadAccess): List<OemRaw> =
-        access.files(fields.map { "$LG/$it" } + listOf(
-            "$BMS/charge_full", "$BMS/charge_full_design", "$BMS/cycle_count"
-        )).let { readings ->
-            val bmsCycles = readings.firstOrNull { it.path == "$BMS/cycle_count" }?.successValue()
-            val capacitiesKnown = lgPercent(readings) != null
-            readings.map {
-                if ((it.path == "$LG/battery_age" && it.successValue() == "0" && !capacitiesKnown) || (it.path == "$LG/battery_cycle" && it.successValue() == "0" && bmsCycles != "0")) it.copy(
-                    availability = OemAvailability.NOT_READY
-                )
-                else it
-            }
+    override fun collect(access: OemReadAccess): List<OemRaw> = access.files(
+        fields.map { "$LG/$it" } + listOf(
+            "$BMS/charge_full",
+            "$BMS/charge_full_design",
+            "$BMS/cycle_count",
+        ),
+    ).let { readings ->
+        val bmsCycles = readings.firstOrNull { it.path == "$BMS/cycle_count" }?.successValue()
+        val capacitiesKnown = lgPercent(readings) != null
+        readings.map {
+            if ((it.path == "$LG/battery_age" && it.successValue() == "0" && !capacitiesKnown) ||
+                (it.path == "$LG/battery_cycle" && it.successValue() == "0" && bmsCycles != "0")
+            ) it.copy(
+                availability = OemAvailability.NOT_READY,
+            )
+            else it
         }
+    }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> {
         val verifiedAge = lgPercent(raw)
@@ -85,26 +95,30 @@ internal object OtherLgSm8150Source : OemDataSource {
                         value,
                         OemUnit.PERCENT,
                         OemKind.ESTIMATE,
-                        note = "Learned full charge divided by design charge, capped at 100%."
+                        note = "Learned full charge divided by design charge, capped at 100%.",
                     )
                 }
 
                 "$LG/battery_condition" -> verifiedAge?.let(::lgCondition)
                     ?.takeIf { it.toString() == value }?.let {
                         OemMeasurement(
-                            "lg_battery_condition", item.path, value, OemUnit.NONE, OemKind.STATE
+                            "lg_battery_condition",
+                            item.path,
+                            value,
+                            OemUnit.NONE,
+                            OemKind.STATE,
                         )
                     }
 
                 "$LG/battery_cycle" -> value.toLongOrNull()
-                    ?.takeIf { it > 0L || it == 0L && confirmedCycles == 0L }?.let {
+                    ?.takeIf { it > 0L || (it == 0L && confirmedCycles == 0L) }?.let {
                         OemMeasurement(
                             "cycle_count",
                             item.path,
                             it.toString(),
                             OemUnit.COUNT,
                             OemKind.COUNTER,
-                            batteryStatistic = OemBatteryStatistic.CYCLE_COUNT
+                            batteryStatistic = OemBatteryStatistic.CYCLE_COUNT,
                         )
                     }
 
@@ -114,7 +128,7 @@ internal object OtherLgSm8150Source : OemDataSource {
                     value,
                     OemUnit.NONE,
                     OemKind.METADATA,
-                    OemScope.CHARGER
+                    OemScope.CHARGER,
                 )
 
                 "$LG/charging_step" -> OemMeasurement(
@@ -124,26 +138,41 @@ internal object OtherLgSm8150Source : OemDataSource {
                     OemUnit.NONE,
                     OemKind.STATE,
                     OemScope.CHARGER,
-                    note = "Cached LG charging policy state."
+                    note = "Cached LG charging policy state.",
                 )
 
                 "$LG/charging_completed" -> legacyFlag(
-                    item.path, value, "charging_complete", invert = true
+                    item.path,
+                    value,
+                    "charging_complete",
+                    invert = true,
                 )
 
                 "$LG/charger_highspeed" -> legacyFlag(item.path, value, "charger_highspeed")
+
                 "$LG/charger_incompatible" -> legacyFlag(item.path, value, "charger_incompatible")
+
                 "$LG/charging_enable" -> legacyFlag(item.path, value, "charging_enabled")
+
                 "$LG/thermald_iusb" -> lgVotedLimit(
-                    item.path, value, "usb_input_current_limit", "usb"
+                    item.path,
+                    value,
+                    "usb_input_current_limit",
+                    "usb",
                 )
 
                 "$LG/thermald_ibat" -> lgVotedLimit(
-                    item.path, value, "battery_charge_current_limit", "battery"
+                    item.path,
+                    value,
+                    "battery_charge_current_limit",
+                    "battery",
                 )
 
                 "$LG/thermald_idc" -> lgVotedLimit(
-                    item.path, value, "wireless_input_current_limit", "wireless"
+                    item.path,
+                    value,
+                    "wireless_input_current_limit",
+                    "wireless",
                 )
 
                 else -> null
@@ -167,16 +196,26 @@ internal object OtherLgSm8150Source : OemDataSource {
         else -> 3
     }
 
-    private fun lgVotedLimit(
-        path: String, raw: String, metric: String, channel: String
-    ): OemMeasurement? {
+    private fun lgVotedLimit(path: String, raw: String, metric: String, channel: String): OemMeasurement? {
         val value = raw.toIntOrNull()?.takeIf { it >= 0 } ?: return null
         val scope = if (channel == "battery") OemScope.CHARGER else OemScope.INPUT_PORT
         // veneer-primitives.h rounds INT_MAX down to a multiple of ten for a released vote.
         return if (value == 2_147_483_640) OemMeasurement(
-            "${metric}_vote", path, "released", OemUnit.NONE, OemKind.STATE, scope, channel
+            "${metric}_vote",
+            path,
+            "released",
+            OemUnit.NONE,
+            OemKind.STATE,
+            scope,
+            channel,
         ) else OemMeasurement(
-            metric, path, value.toString(), OemUnit.MA, OemKind.LIMIT, scope, channel
+            metric,
+            path,
+            value.toString(),
+            OemUnit.MA,
+            OemKind.LIMIT,
+            scope,
+            channel,
         )
     }
 }
@@ -190,7 +229,7 @@ internal object OtherSonyHealthSource : OemDataSource {
         val fallback = live.filter { it.availability != OemAvailability.SUCCESS }
             .map { "$BMS/${it.path.substringAfterLast('/')}" }
         return live + access.files(fallback) + access.files(
-            listOf("$SONY_PERSIST/battery_charge_full", "$SONY_PERSIST/battery_cycle_count")
+            listOf("$SONY_PERSIST/battery_charge_full", "$SONY_PERSIST/battery_cycle_count"),
         )
     }
 
@@ -204,7 +243,7 @@ internal object OtherSonyHealthSource : OemDataSource {
                     it.toString(),
                     OemUnit.UAh,
                     OemKind.ESTIMATE,
-                    batteryStatistic = OemBatteryStatistic.FULL_CHARGE
+                    batteryStatistic = OemBatteryStatistic.FULL_CHARGE,
                 )
             }
 
@@ -215,7 +254,7 @@ internal object OtherSonyHealthSource : OemDataSource {
                     it.toString(),
                     OemUnit.COUNT,
                     OemKind.COUNTER,
-                    batteryStatistic = OemBatteryStatistic.CYCLE_COUNT
+                    batteryStatistic = OemBatteryStatistic.CYCLE_COUNT,
                 )
             }
 
@@ -226,7 +265,7 @@ internal object OtherSonyHealthSource : OemDataSource {
                     it.toString(),
                     OemUnit.UAh,
                     OemKind.METADATA,
-                    note = "Persistent backup. Sample age is unknown."
+                    note = "Persistent backup. Sample age is unknown.",
                 )
             }
 
@@ -237,7 +276,7 @@ internal object OtherSonyHealthSource : OemDataSource {
                     it.toString(),
                     OemUnit.COUNT,
                     OemKind.METADATA,
-                    note = "Persistent backup. Sample age is unknown."
+                    note = "Persistent backup. Sample age is unknown.",
                 )
             }
 
@@ -248,34 +287,39 @@ internal object OtherSonyHealthSource : OemDataSource {
 
 internal object OtherSonyToneSource : OemDataSource {
     override val id = "sony_tone"
-    override fun matches(device: OemDevice) =
-        device.isBrand("sony", "sonyericsson") && device.matchesHardware(
-            "tone", "kagura", "F8331", "F8332"
-        )
+    override fun matches(device: OemDevice) = device.isBrand("sony", "sonyericsson") && device.matchesHardware(
+        "tone",
+        "kagura",
+        "F8331",
+        "F8332",
+    )
 
     override fun collect(access: OemReadAccess) = access.files(
         listOf(
-        "batt_aging",
-        "capacity_raw",
-        "charge_now_raw",
-        "resistance",
-        "voltage_ocv",
-        "soc_reporting_ready"
-    ).map { "$BMS/$it" } + listOf(
-        "lrc_enable",
-        "lrc_socmax",
-        "lrc_socmin",
-        "smart_charging_activation",
-        "smart_charging_interruption",
-        "smart_charging_status"
-    ).map { "$BATTERY/$it" })
+            "batt_aging",
+            "capacity_raw",
+            "charge_now_raw",
+            "resistance",
+            "voltage_ocv",
+            "soc_reporting_ready",
+        ).map { "$BMS/$it" } + listOf(
+            "lrc_enable",
+            "lrc_socmax",
+            "lrc_socmin",
+            "smart_charging_activation",
+            "smart_charging_interruption",
+            "smart_charging_status",
+        ).map { "$BATTERY/$it" },
+    )
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> {
         val gaugeReady = raw.firstOrNull { it.path == "$BMS/soc_reporting_ready" }?.successValue()
         return raw.mapNotNull { item ->
             val value = item.successValue() ?: return@mapNotNull null
             val field = item.path.substringAfterLast('/')
-            if (item.path.startsWith("$BMS/") && field != "batt_aging" && (gaugeReady == "0" || gaugeReady == null && value == "0")) return@mapNotNull null
+            if (item.path.startsWith("$BMS/") && field != "batt_aging" &&
+                (gaugeReady == "0" || (gaugeReady == null && value == "0"))
+            ) return@mapNotNull null
             when (item.path) {
                 "$BMS/batt_aging" -> value.takeIf { it == "0" || it == "1" }?.let {
                     OemMeasurement("battery_aging_mode", item.path, it, OemUnit.NONE, OemKind.STATE)
@@ -287,7 +331,7 @@ internal object OtherSonyToneSource : OemDataSource {
                         item.path,
                         it.toBigDecimal().movePointLeft(2).toPlainString(),
                         OemUnit.PERCENT,
-                        OemKind.ESTIMATE
+                        OemKind.ESTIMATE,
                     )
                 }
 
@@ -297,7 +341,7 @@ internal object OtherSonyToneSource : OemDataSource {
                         item.path,
                         it.toString(),
                         OemUnit.UAh,
-                        OemKind.COUNTER
+                        OemKind.COUNTER,
                     )
                 }
 
@@ -309,8 +353,12 @@ internal object OtherSonyToneSource : OemDataSource {
                     OemMeasurement("open_circuit_voltage", item.path, it.toString(), OemUnit.UV)
                 }
 
-                "$BATTERY/lrc_enable", "$BATTERY/smart_charging_activation", "$BATTERY/smart_charging_interruption", "$BATTERY/smart_charging_status" -> legacyFlag(
-                    item.path, value, field
+                "$BATTERY/lrc_enable", "$BATTERY/smart_charging_activation",
+                "$BATTERY/smart_charging_interruption", "$BATTERY/smart_charging_status",
+                -> legacyFlag(
+                    item.path,
+                    value,
+                    field,
                 )
 
                 "$BATTERY/lrc_socmin", "$BATTERY/lrc_socmax" -> value.toIntOrNull()
@@ -321,7 +369,7 @@ internal object OtherSonyToneSource : OemDataSource {
                             it.toString(),
                             OemUnit.PERCENT,
                             OemKind.LIMIT,
-                            OemScope.CHARGER
+                            OemScope.CHARGER,
                         )
                     }
 
@@ -336,20 +384,29 @@ internal object OtherNubiaNx679sSource : OemDataSource {
     private val adapterTypes =
         setOf("nubia_none", "nubia_30w", "nubia_65w", "nubia_120w", "nubia_165w", "disconnect")
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("nubia", "redmagic") && device.matchesHardware("NX679S")
+    override fun matches(device: OemDevice) = device.isBrand("nubia", "redmagic") && device.matchesHardware("NX679S")
 
     override fun collect(access: OemReadAccess) = access.files(
         listOf(
-        "soh", "resistance", "usb_real_type", "charger_vdm", "float_capacity"
-    ).map { "$QCOM_BATTERY/$it" } + listOf("$NUBIA/charger_bypass", "$NUBIA/charge_lcdstatus"))
+            "soh",
+            "resistance",
+            "usb_real_type",
+            "charger_vdm",
+            "float_capacity",
+        ).map { "$QCOM_BATTERY/$it" } + listOf("$NUBIA/charger_bypass", "$NUBIA/charge_lcdstatus"),
+    )
 
     override fun interpret(raw: List<OemRaw>) = raw.mapNotNull { item ->
         val value = item.successValue() ?: return@mapNotNull null
         when (item.path) {
             "$QCOM_BATTERY/usb_real_type" -> value.takeUnless { it.equals("unknown", true) }?.let {
                 OemMeasurement(
-                    "usb_protocol", item.path, it, OemUnit.NONE, OemKind.STATE, OemScope.INPUT_PORT
+                    "usb_protocol",
+                    item.path,
+                    it,
+                    OemUnit.NONE,
+                    OemKind.STATE,
+                    OemScope.INPUT_PORT,
                 )
             }
 
@@ -361,17 +418,23 @@ internal object OtherNubiaNx679sSource : OemDataSource {
                     OemUnit.NONE,
                     OemKind.METADATA,
                     OemScope.CHARGER,
-                    note = "Nubia adapter identification class."
+                    note = "Nubia adapter identification class.",
                 )
             }
 
             "$NUBIA/charger_bypass" -> value.takeIf { it == "on" || it == "off" }?.let {
                 OemMeasurement(
-                    "charging_bypass", item.path, it, OemUnit.NONE, OemKind.STATE, OemScope.CHARGER
+                    "charging_bypass",
+                    item.path,
+                    it,
+                    OemUnit.NONE,
+                    OemKind.STATE,
+                    OemScope.CHARGER,
                 )
             }
 
             "$NUBIA/charge_lcdstatus" -> legacyFlag(item.path, value, "charging_lcd_state")
+
             else -> null
         }
     }
@@ -379,15 +442,21 @@ internal object OtherNubiaNx679sSource : OemDataSource {
 
 internal object OtherFairphone5Source : OemDataSource {
     override val id = "fairphone5_qcom_battmgr"
-    override fun matches(device: OemDevice) =
-        device.isBrand("fairphone") && (device.matchesHardware("FP5") || device.model.equals(
-            "Fairphone 5", true
-        ))
+    override fun matches(device: OemDevice) = device.isBrand("fairphone") && (
+        device.matchesHardware("FP5") || device.model.equals(
+            "Fairphone 5",
+            true,
+        )
+        )
 
     override fun collect(access: OemReadAccess) = access.files(
         listOf(
-            "charge_full", "charge_full_design", "charge_counter", "charge_now"
-        ).map { "$FA5/$it" })
+            "charge_full",
+            "charge_full_design",
+            "charge_counter",
+            "charge_now",
+        ).map { "$FA5/$it" },
+    )
 
     override fun interpret(raw: List<OemRaw>) = raw.mapNotNull { item ->
         val value = item.successValue()?.toLongOrNull() ?: return@mapNotNull null
@@ -400,7 +469,7 @@ internal object OtherFairphone5Source : OemDataSource {
                     it.toString(),
                     OemUnit.UAh,
                     OemKind.ESTIMATE,
-                    batteryStatistic = OemBatteryStatistic.FULL_CHARGE
+                    batteryStatistic = OemBatteryStatistic.FULL_CHARGE,
                 )
             }
 
@@ -411,13 +480,17 @@ internal object OtherFairphone5Source : OemDataSource {
                     it.toString(),
                     OemUnit.UAh,
                     OemKind.METADATA,
-                    batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE
+                    batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE,
                 )
             }
 
             "$FA5/charge_counter", "$FA5/charge_now" -> value.takeIf { it >= 0 }?.let {
                 OemMeasurement(
-                    "charge_remaining", item.path, it.toString(), OemUnit.UAh, OemKind.ESTIMATE
+                    "charge_remaining",
+                    item.path,
+                    it.toString(),
+                    OemUnit.UAh,
+                    OemKind.ESTIMATE,
                 )
             }
 
@@ -426,9 +499,8 @@ internal object OtherFairphone5Source : OemDataSource {
     }
 }
 
-private fun legacyFlag(
-    path: String, value: String, metric: String, invert: Boolean = false
-): OemMeasurement? = value.takeIf { it == "0" || it == "1" }?.let {
-    val state = if (invert) if (it == "0") "1" else "0" else it
-    OemMeasurement(metric, path, state, OemUnit.NONE, OemKind.STATE, OemScope.CHARGER)
-}
+private fun legacyFlag(path: String, value: String, metric: String, invert: Boolean = false): OemMeasurement? =
+    value.takeIf { it == "0" || it == "1" }?.let {
+        val state = if (invert) if (it == "0") "1" else "0" else it
+        OemMeasurement(metric, path, state, OemUnit.NONE, OemKind.STATE, OemScope.CHARGER)
+    }

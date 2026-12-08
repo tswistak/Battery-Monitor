@@ -45,7 +45,7 @@ private val bciFields = listOf(
     "brand",
     "capacity_dec",
     "fcp_status",
-    "scp_status"
+    "scp_status",
 )
 
 internal object OtherHuaweiKirin980Source : OemDataSource {
@@ -55,23 +55,32 @@ internal object OtherHuaweiKirin980Source : OemDataSource {
     fun currentMicroAmps(milliAmps: Long): Long? =
         milliAmps.takeIf { it in (Int.MIN_VALUE.toLong() + 1)..Int.MAX_VALUE }?.times(1_000)
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("huawei", "honor") && (device.matchesHardware(
-            "kirin980", "hi3680", "hisi_kirin980", "kirin980-hikey"
+    override fun matches(device: OemDevice) = device.isBrand("huawei", "honor") && (
+        device.matchesHardware(
+            "kirin980",
+            "hi3680",
+            "hisi_kirin980",
+            "kirin980-hikey",
         ) || listOf(device.model, device.device, device.product).any {
             it.equals("EVR", ignoreCase = true) || it.startsWith(
-                "EVR-", ignoreCase = true
+                "EVR-",
+                ignoreCase = true,
             )
-        })
+        }
+        )
 
     override fun collect(access: OemReadAccess): List<OemRaw> = buildList {
         val header = access.files(listOf(GAUGE_HEADER))
         val headerText = header.firstOrNull()?.successValue()
         val headerValid = huaweiGaugeColumns(headerText) != null
-        addAll(header.map {
-            if (it.availability == OemAvailability.SUCCESS && !headerValid) it.copy(availability = OemAvailability.MALFORMED)
-            else it
-        })
+        addAll(
+            header.map {
+                if (it.availability == OemAvailability.SUCCESS &&
+                    !headerValid
+                ) it.copy(availability = OemAvailability.MALFORMED)
+                else it
+            },
+        )
         val gauge = access.files(
             listOf(
                 GAUGE_ROW,
@@ -79,16 +88,20 @@ internal object OtherHuaweiKirin980Source : OemDataSource {
                 "$COUL/rbatt",
                 "$COUL/battery_brand_name",
                 "$COUL/battery_id_voltage",
-                "$COUL/abs_cc"
-            )
+                "$COUL/abs_cc",
+            ),
         )
-        addAll(gauge.map {
-            if (it.path == GAUGE_ROW && headerValid && it.availability == OemAvailability.SUCCESS && parseHuaweiGauge(
-                    headerText, it.value
-                ) == null
-            ) it.copy(availability = OemAvailability.MALFORMED)
-            else it
-        })
+        addAll(
+            gauge.map {
+                if (it.path == GAUGE_ROW && headerValid && it.availability == OemAvailability.SUCCESS &&
+                    parseHuaweiGauge(
+                        headerText,
+                        it.value,
+                    ) == null
+                ) it.copy(availability = OemAvailability.MALFORMED)
+                else it
+            },
+        )
         val supplyNames = access.entries(POWER_SUPPLY)
         val batteryNames =
             listOf("Battery", "battery").filter { supplyNames.isEmpty() || it in supplyNames }
@@ -111,11 +124,18 @@ internal object OtherHuaweiKirin980Source : OemDataSource {
         raw.forEach { item ->
             val value = item.successValue() ?: return@forEach
             val measurement = if (item.path.startsWith("$POWER_SUPPLY/")) bciMeasurement(
-                item.path, value, present
+                item.path,
+                value,
+                present,
             )
             else when (item.path) {
                 "$COUL/real_soc" -> if (!batteryAbsent) huaweiNumber(
-                    item.path, value, "gauge_raw_soc", OemUnit.PERCENT, OemKind.ESTIMATE, 0L..100
+                    item.path,
+                    value,
+                    "gauge_raw_soc",
+                    OemUnit.PERCENT,
+                    OemKind.ESTIMATE,
+                    0L..100,
                 ) else null
 
                 "$COUL/rbatt" -> huaweiNumber(
@@ -124,7 +144,7 @@ internal object OtherHuaweiKirin980Source : OemDataSource {
                     "modeled_battery_resistance",
                     OemUnit.MILLI_OHM,
                     OemKind.MODEL,
-                    1L..Int.MAX_VALUE
+                    1L..Int.MAX_VALUE,
                 )
 
                 "$COUL/battery_id_voltage" -> huaweiNumber(
@@ -133,15 +153,23 @@ internal object OtherHuaweiKirin980Source : OemDataSource {
                     "battery_id_voltage",
                     OemUnit.MV,
                     OemKind.METADATA,
-                    1L..Int.MAX_VALUE
+                    1L..Int.MAX_VALUE,
                 )
 
                 "$COUL/abs_cc" -> huaweiNumber(
-                    item.path, value, "accumulated_charge", OemUnit.MAh, OemKind.COUNTER
+                    item.path,
+                    value,
+                    "accumulated_charge",
+                    OemUnit.MAh,
+                    OemKind.COUNTER,
                 )
 
                 "$COUL/battery_brand_name" -> OemMeasurement(
-                    "battery_brand", item.path, value, OemUnit.NONE, OemKind.METADATA
+                    "battery_brand",
+                    item.path,
+                    value,
+                    OemUnit.NONE,
+                    OemKind.METADATA,
                 )
 
                 else -> null
@@ -156,7 +184,7 @@ private fun huaweiGaugeColumns(header: String?): List<String>? {
     val columns = header.trim().split(whitespace)
     return columns.takeIf {
         columns.size == columns.toSet().size && columns.containsAll(
-            gaugeContract
+            gaugeContract,
         )
     }
 }
@@ -172,43 +200,86 @@ internal fun parseHuaweiGauge(header: String?, row: String?): Map<String, String
 
 private fun gaugeMeasurement(field: String, value: String): OemMeasurement? = when (field) {
     "ss_VOL" -> huaweiNumber(GAUGE_ROW, value, "voltage", OemUnit.MV, range = 1L..Int.MAX_VALUE)
+
     "ss_CUR" -> value.toLongOrNull()?.let(OtherHuaweiKirin980Source::currentMicroAmps)?.let {
         OemMeasurement("current_now", GAUGE_ROW, it.toString(), OemUnit.UA)
     }
 
     "Temp" -> huaweiNumber(GAUGE_ROW, value, "temperature", OemUnit.CELSIUS)
+
     "ss_ufSOC" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_unfiltered_soc", OemUnit.PERCENT, OemKind.ESTIMATE, 0L..100
+        GAUGE_ROW,
+        value,
+        "gauge_unfiltered_soc",
+        OemUnit.PERCENT,
+        OemKind.ESTIMATE,
+        0L..100,
     )
 
     "ss_SOC" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_soc", OemUnit.PERCENT, OemKind.ESTIMATE, 0L..100
+        GAUGE_ROW,
+        value,
+        "gauge_soc",
+        OemUnit.PERCENT,
+        OemKind.ESTIMATE,
+        0L..100,
     )
 
     "SOC" -> huaweiNumber(
-        GAUGE_ROW, value, "filtered_soc", OemUnit.PERCENT, OemKind.ESTIMATE, 0L..100
+        GAUGE_ROW,
+        value,
+        "filtered_soc",
+        OemUnit.PERCENT,
+        OemKind.ESTIMATE,
+        0L..100,
     )
 
     "ss_RM" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_remaining_charge", OemUnit.MAh, OemKind.ESTIMATE, 0L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "gauge_remaining_charge",
+        OemUnit.MAh,
+        OemKind.ESTIMATE,
+        0L..Int.MAX_VALUE,
     )
 
     "ss_FCC" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_full_charge", OemUnit.MAh, OemKind.ESTIMATE, 1L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "gauge_full_charge",
+        OemUnit.MAh,
+        OemKind.ESTIMATE,
+        1L..Int.MAX_VALUE,
     )
 
     "Qmax" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_qmax", OemUnit.MAh, OemKind.ESTIMATE, 1L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "gauge_qmax",
+        OemUnit.MAh,
+        OemKind.ESTIMATE,
+        1L..Int.MAX_VALUE,
     )
 
     "ss_UUC" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_unusable_charge", OemUnit.MAh, OemKind.ESTIMATE, 0L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "gauge_unusable_charge",
+        OemUnit.MAh,
+        OemKind.ESTIMATE,
+        0L..Int.MAX_VALUE,
     )
 
     "ss_CC" -> huaweiNumber(GAUGE_ROW, value, "gauge_coulomb_counter", OemUnit.MAh, OemKind.COUNTER)
+
     "ss_dRC" -> huaweiNumber(GAUGE_ROW, value, "gauge_delta_charge", OemUnit.MAh, OemKind.MODEL)
+
     "ss_OCV" -> huaweiNumber(
-        GAUGE_ROW, value, "open_circuit_voltage", OemUnit.UV, range = 1L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "open_circuit_voltage",
+        OemUnit.UV,
+        range = 1L..Int.MAX_VALUE,
     )
 
     "rbatt" -> huaweiNumber(
@@ -217,11 +288,16 @@ private fun gaugeMeasurement(field: String, value: String): OemMeasurement? = wh
         "modeled_battery_resistance",
         OemUnit.MILLI_OHM,
         OemKind.MODEL,
-        1L..Int.MAX_VALUE
+        1L..Int.MAX_VALUE,
     )
 
     "fcc" -> huaweiNumber(
-        GAUGE_ROW, value, "gauge_full_charge_limit", OemUnit.MAh, OemKind.LIMIT, 1L..Int.MAX_VALUE
+        GAUGE_ROW,
+        value,
+        "gauge_full_charge_limit",
+        OemUnit.MAh,
+        OemKind.LIMIT,
+        1L..Int.MAX_VALUE,
     )
 
     else -> null
@@ -230,36 +306,73 @@ private fun gaugeMeasurement(field: String, value: String): OemMeasurement? = wh
 private fun bciMeasurement(path: String, value: String, present: String?): OemMeasurement? {
     val field = path.substringAfterLast('/')
     if (field == "fcp_status" || field == "scp_status") return huaweiNumber(
-        path, value, field, OemUnit.NONE, OemKind.STATE, 0L..1, OemScope.CHARGER
+        path,
+        value,
+        field,
+        OemUnit.NONE,
+        OemKind.STATE,
+        0L..1,
+        OemScope.CHARGER,
     )
     if (present == "0") return null
     return when (field) {
         "cycle_count" -> huaweiNumber(
-            path, value, field, OemUnit.COUNT, OemKind.COUNTER, 0L..Int.MAX_VALUE
+            path,
+            value,
+            field,
+            OemUnit.COUNT,
+            OemKind.COUNTER,
+            0L..Int.MAX_VALUE,
         )?.takeIf { it.value != "0" || present == "1" }
             ?.copy(batteryStatistic = OemBatteryStatistic.CYCLE_COUNT)
 
         "charge_full" -> huaweiNumber(
-            path, value, field, OemUnit.MAh, OemKind.ESTIMATE, 1L..Int.MAX_VALUE
+            path,
+            value,
+            field,
+            OemUnit.MAh,
+            OemKind.ESTIMATE,
+            1L..Int.MAX_VALUE,
         )?.copy(batteryStatistic = OemBatteryStatistic.FULL_CHARGE)
 
         "charge_full_design" -> huaweiNumber(
-            path, value, field, OemUnit.MAh, OemKind.METADATA, 1L..Int.MAX_VALUE
+            path,
+            value,
+            field,
+            OemUnit.MAh,
+            OemKind.METADATA,
+            1L..Int.MAX_VALUE,
         )?.copy(batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE)
 
         "charge_now" -> huaweiNumber(
-            path, value, "charge_remaining", OemUnit.MAh, OemKind.ESTIMATE, 0L..Int.MAX_VALUE
+            path,
+            value,
+            "charge_remaining",
+            OemUnit.MAh,
+            OemKind.ESTIMATE,
+            0L..Int.MAX_VALUE,
         )?.takeIf { it.value != "0" || present == "1" }
 
         "limit_fcc" -> huaweiNumber(
-            path, value, "gauge_full_charge_limit", OemUnit.MAh, OemKind.LIMIT, 1L..Int.MAX_VALUE
+            path,
+            value,
+            "gauge_full_charge_limit",
+            OemUnit.MAh,
+            OemKind.LIMIT,
+            1L..Int.MAX_VALUE,
         )
 
         "bat_qmax" -> huaweiNumber(
-            path, value, "gauge_qmax_candidate", OemUnit.MAh, OemKind.ESTIMATE, 1L..Int.MAX_VALUE
+            path,
+            value,
+            "gauge_qmax_candidate",
+            OemUnit.MAh,
+            OemKind.ESTIMATE,
+            1L..Int.MAX_VALUE,
         )?.copy(note = "The driver can substitute nominal capacity before learning Qmax.")
 
         "brand" -> OemMeasurement("battery_brand", path, value, OemUnit.NONE, OemKind.METADATA)
+
         else -> null
     }
 }
@@ -271,7 +384,7 @@ private fun huaweiNumber(
     unit: OemUnit,
     kind: OemKind = OemKind.MEASUREMENT,
     range: LongRange = Int.MIN_VALUE.toLong()..Int.MAX_VALUE,
-    scope: OemScope = OemScope.BATTERY
+    scope: OemScope = OemScope.BATTERY,
 ): OemMeasurement? = value.toLongOrNull()?.takeIf { it in range }?.let {
     OemMeasurement(metric, path, it.toString(), unit, kind, scope)
 }
@@ -280,14 +393,18 @@ internal object OtherHuaweiDpmSource : OemDataSource {
     override val id = "huawei_kirin9000_dpm"
     private val counters = setOf("DSS", "VDEC", "VENC", "ISP", "DMSS", "GPU", "NPU")
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("huawei", "honor") && (device.matchesHardware(
-            "kirin9000", "hi3690", "baltimore"
+    override fun matches(device: OemDevice) = device.isBrand("huawei", "honor") && (
+        device.matchesHardware(
+            "kirin9000",
+            "hi3690",
+            "baltimore",
         ) || listOf(device.model, device.device, device.product).any {
             it.equals(
-                "NOH-AN00", true
+                "NOH-AN00",
+                true,
             )
-        })
+        }
+        )
 
     override fun collect(access: OemReadAccess) = access.files(listOf(DPM), multiline = true)
 
@@ -311,7 +428,7 @@ internal object OtherHuaweiDpmSource : OemDataSource {
                     OemKind.COUNTER,
                     OemScope.COMPONENT,
                     component,
-                    "Hardware accumulator scale and epoch are unconfirmed."
+                    "Hardware accumulator scale and epoch are unconfirmed.",
                 )
             }
     }

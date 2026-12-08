@@ -36,7 +36,7 @@ internal data class AlarmBackupImportPreview(
     val version: Int,
     val alarms: List<AlarmRecord>,
     val shared: Map<String, AlarmSoundSettings>,
-    val custom: Map<AlarmThresholdKey, AlarmSoundSettings>
+    val custom: Map<AlarmThresholdKey, AlarmSoundSettings>,
 )
 
 internal object AlarmBackup {
@@ -53,7 +53,7 @@ internal object AlarmBackup {
             alarms.put(
                 JSONObject().put(Version1AlarmImporter.KEY_ENABLED, enabled)
                     .put(Version1AlarmImporter.KEY_TYPE, type)
-                    .put(Version1AlarmImporter.KEY_THRESHOLD, threshold)
+                    .put(Version1AlarmImporter.KEY_THRESHOLD, threshold),
             )
         }
         val shared = JSONObject()
@@ -67,8 +67,9 @@ internal object AlarmBackup {
                 val configuration = snapshot.custom[alarm.id] ?: continue
                 custom.put(
                     soundSettingsToJson(configuration.sound).put(
-                        Version1AlarmImporter.KEY_TYPE, key.type
-                    ).put(Version1AlarmImporter.KEY_THRESHOLD, key.threshold)
+                        Version1AlarmImporter.KEY_TYPE,
+                        key.type,
+                    ).put(Version1AlarmImporter.KEY_THRESHOLD, key.threshold),
                 )
             }
         }
@@ -81,7 +82,7 @@ internal object AlarmBackup {
         context: Context,
         database: AlarmDatabase,
         jsonString: String,
-        allowChannelChanges: Boolean = false
+        allowChannelChanges: Boolean = false,
     ): Int {
         require(jsonString.length <= MAX_IMPORT_BYTES) { "Alarm backup is too large" }
         val input = BackupImportInputStream(jsonString.byteInputStream(), MAX_IMPORT_BYTES)
@@ -92,7 +93,7 @@ internal object AlarmBackup {
         context: Context,
         database: AlarmDatabase,
         restored: AlarmBackupImportPreview,
-        allowChannelChanges: Boolean = false
+        allowChannelChanges: Boolean = false,
     ): Int {
         check(
             NotificationChannels.restoreAlarms(
@@ -101,8 +102,8 @@ internal object AlarmBackup {
                 restored.alarms,
                 restored.shared,
                 restored.custom,
-                allowChannelChanges
-            )
+                allowChannelChanges,
+            ),
         ) { "Could not restore alarms" }
         return restored.alarms.size
     }
@@ -111,7 +112,10 @@ internal object AlarmBackup {
         val database = AlarmDatabase(context)
         try {
             return NotificationChannels.alarmRestoreMayReplaceChannels(
-                context, database, restored.shared, restored.custom
+                context,
+                database,
+                restored.shared,
+                restored.custom,
             )
         } finally {
             database.close()
@@ -128,8 +132,7 @@ internal object AlarmBackup {
             .put(KEY_VOLUME_CATEGORY, settings.volumeCategory.name)
 
     @Throws(IOException::class)
-    fun writeToUri(context: Context, uri: Uri, json: JSONObject) =
-        writeBackupJson(context, uri, json, MAX_IMPORT_BYTES)
+    fun writeToUri(context: Context, uri: Uri, json: JSONObject) = writeBackupJson(context, uri, json, MAX_IMPORT_BYTES)
 
     @Throws(IOException::class)
     fun readFromUri(context: Context, uri: Uri): AlarmBackupImportPreview =

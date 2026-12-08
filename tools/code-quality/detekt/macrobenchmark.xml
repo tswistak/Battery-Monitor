@@ -1,0 +1,62 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$@Before fun configure</ID>
+    <ID>CyclomaticComplexMethod:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$@Test fun processBoundarySynchronization</ID>
+    <ID>CyclomaticComplexMethod:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$fun measure</ID>
+    <ID>CyclomaticComplexMethod:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$private fun command: String</ID>
+    <ID>LargeClass:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark</ID>
+    <ID>LargeClass:HistorySynchronizationVerification.kt:HistorySynchronizationVerification</ID>
+    <ID>LargeClass:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark</ID>
+    <ID>LongMethod:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$@Before fun configure</ID>
+    <ID>LongMethod:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$@Test fun processBoundarySynchronization</ID>
+    <ID>LongMethod:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$fun measure</ID>
+    <ID>LongMethod:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$private fun command: String</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$100</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$20</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$29</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$3</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$30</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$33</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$4</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$5</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$50</ID>
+    <ID>MagicNumber:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$6</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$128</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$150</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$1_000</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$20</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$3</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$4</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$471</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$50</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$6</ID>
+    <ID>MagicNumber:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$9</ID>
+    <ID>MagicNumber:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$100</ID>
+    <ID>MagicNumber:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$131072</ID>
+    <ID>MagicNumber:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$25</ID>
+    <ID>MagicNumber:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$31</ID>
+    <ID>ReturnCount:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark$@Suppress("DEPRECATION") private fun findAccessibilityNode: AccessibilityNodeInfo?</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"${ownerCheck(session)}\necho ${session.buffer} &gt; $TRACE_ROOT/buffer_size_kb\n" + "echo ${session.clock} &gt; $TRACE_ROOT/trace_clock\n" + "echo ${session.overwrite} &gt; $TRACE_ROOT/options/overwrite\necho $bit &gt; $TRACE_ROOT/tracing_on"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"${ownerCheck(session)}\necho 0 &gt; $TRACE_ROOT/tracing_on\n" + "atrace --async_start -b $bufferSizeKb -a ${ quote( apps, ) } ${ categories.joinToString( " ", ) }\n" + "test \"$(cat $TRACE_ROOT/tracing_on)\" = 1\n" + "printf '\\nbuffer_size_kb:'; cat $TRACE_ROOT/buffer_size_kb\n" + "printf 'buffer_total_size_kb:'; cat $TRACE_ROOT/buffer_total_size_kb"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"(?m)^LaunchState:\\s*(\\S+)\\s*$"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"(?m)^\\s*([a-z_]+)\\s+-\\s+"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"(?m)^\\s*Tracing sessions:\\s*0\\s+\\(started:\\s*\\d+\\)\\s*$"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"Flags,IntendedVsync,FrameCompleted\n0,100,150\n1,100,200\n0,100,9223372036854775807\n0,100,99\n0,0,50\n"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"^(\\d+)(?: \\(expanded: \\d+\\))?$"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"capturing trace...\nbuffer_size_kb:16384\nbuffer_total_size_kb:131072\n"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"complete\n\n${EXIT_MARKER}0\n"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"echo ${quote(path)}\nif [ -e $TRACE_ROOT/$path ]; then\n" + $$"test -r $$TRACE_ROOT/$$path\nvalue=$(tr '\\n' '\\t' &lt; $$TRACE_ROOT/$$path)\n" + $$"echo \"1:$value\"\nelse\necho '0:'\nfi"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"exec 2&gt; ${quote(stderr.absolutePath)}\n(\nset -eu\n$script\n)\n" + $$"status=$?\necho\necho $${ quote( EXIT_MARKER, ) }$status\n"</ID>
+    <ID>StringShouldBeRawString:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$"{\n" + $$"if ticks=$(getconf CLK_TCK); then echo \"clockTicksPerSecond:$ticks\"; " + "else echo 'clockTicksPerSecond:unavailable'; fi\n" + $$"if uptime=$(cat /proc/uptime); then echo \"snapshotUptime:$uptime\"; " + "else echo 'snapshotUptime:unavailable'; fi\n" + "for name in ${ quote(packageName) } ${quote("$packageName:BIS")}; do\n" + $$"echo \"process:$name\"\n" + $$"for pid in $(pidof \"$name\" || true); do\n" + $$"case \"$pid\" in ''|*[!0-9]*) echo 'Invalid pidof result' &gt;&amp;2; exit 1;; esac\n" + $$"echo \"pid:$pid\"\n" + $$"if stamp=$(cat /proc/uptime); then echo \"statReadStartUptime:$stamp\"; " + "else echo 'statReadStartUptime:unavailable'; fi\n" + $$"if stat=$(cat /proc/$pid/stat); then echo \"stat:$stat\"; " + "else echo 'stat:unavailable'; fi\n" + $$"if stamp=$(cat /proc/uptime); then echo \"statReadEndUptime:$stamp\"; " + "else echo 'statReadEndUptime:unavailable'; fi\n" + "done\ndone\n} &gt; ${ quote( cpuSnapshot.absolutePath, ) }"</ID>
+    <ID>ThrowingExceptionFromFinally:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$throw error</ID>
+    <ID>ThrowsCount:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$fun measure</ID>
+    <ID>TooGenericExceptionCaught:HistorySynchronizationVerification.kt:HistorySynchronizationVerification$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$cleanup: Throwable</ID>
+    <ID>TooGenericExceptionCaught:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark$error: Throwable</ID>
+    <ID>TooManyFunctions:BatteryPerformanceBenchmark.kt:BatteryPerformanceBenchmark</ID>
+    <ID>TooManyFunctions:HistorySynchronizationVerification.kt:HistorySynchronizationVerification</ID>
+    <ID>TooManyFunctions:LegacyAtraceBenchmark.kt:LegacyAtraceBenchmark</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -40,8 +40,10 @@ class WidgetActionsTest {
     fun `status widgets open the current state parent without a measurement or history override`() {
         assertEquals(
             WidgetActions.destination(
-                WidgetFamily.STATUS, WidgetConfiguration.defaults(WidgetFamily.STATUS)
-            ), WidgetDestination(SectionOwner.CURRENT)
+                WidgetFamily.STATUS,
+                WidgetConfiguration.defaults(WidgetFamily.STATUS),
+            ),
+            WidgetDestination(SectionOwner.CURRENT),
         )
     }
 
@@ -54,7 +56,7 @@ class WidgetActionsTest {
             HistoryMetric.VOLTAGE to "voltage",
             HistoryMetric.CURRENT to "current",
             HistoryMetric.POWER to "power",
-            HistoryMetric.REMAINING_CHARGE to "remaining-charge"
+            HistoryMetric.REMAINING_CHARGE to "remaining-charge",
         )
         expected.forEach { (metric, route) ->
             val action = WidgetActions.open(
@@ -62,15 +64,18 @@ class WidgetActionsTest {
                 41,
                 WidgetFamily.TREND,
                 WidgetConfiguration.defaults(WidgetFamily.TREND).copy(
-                    tapAction = WidgetTapAction.MEASUREMENT, trendMetric = metric
-                )
+                    tapAction = WidgetTapAction.MEASUREMENT,
+                    trendMetric = metric,
+                ),
             )
             val intent = shadowOf(action).savedIntent
             assertEquals(
-                SectionOwner.CURRENT.route, intent.getStringExtra(BatteryInfoActivity.EXTRA_SECTION)
+                SectionOwner.CURRENT.route,
+                intent.getStringExtra(BatteryInfoActivity.EXTRA_SECTION),
             )
             assertEquals(
-                "measurement:$route", intent.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL)
+                "measurement:$route",
+                intent.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL),
             )
             assertTrue(CurrentMeasurement.fromRoute(route) != null)
             assertNull(intent.getStringExtra(BatteryInfoActivity.EXTRA_HISTORY_METRIC))
@@ -82,21 +87,29 @@ class WidgetActionsTest {
         val context = RuntimeEnvironment.getApplication()
         val defaults = WidgetConfiguration.defaults(WidgetFamily.TREND)
         for ((hours, metric) in listOf(
-            24 to HistoryMetric.LEVEL, 72 to HistoryMetric.VOLTAGE, 168 to HistoryMetric.CURRENT
+            24 to HistoryMetric.LEVEL,
+            72 to HistoryMetric.VOLTAGE,
+            168 to HistoryMetric.CURRENT,
         )) {
             val action = WidgetActions.open(
-                context, 41, WidgetFamily.TREND, defaults.copy(
-                    trendHours = hours, trendMetric = metric
-                )
+                context,
+                41,
+                WidgetFamily.TREND,
+                defaults.copy(
+                    trendHours = hours,
+                    trendMetric = metric,
+                ),
             )
             val intent = shadowOf(action).savedIntent
             assertEquals(
-                SectionOwner.HISTORY.route, intent.getStringExtra(BatteryInfoActivity.EXTRA_SECTION)
+                SectionOwner.HISTORY.route,
+                intent.getStringExtra(BatteryInfoActivity.EXTRA_SECTION),
             )
             assertNull(intent.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL))
             assertEquals(hours, intent.getIntExtra(BatteryInfoActivity.EXTRA_HISTORY_HOURS, -1))
             assertEquals(
-                metric.name, intent.getStringExtra(BatteryInfoActivity.EXTRA_HISTORY_METRIC)
+                metric.name,
+                intent.getStringExtra(BatteryInfoActivity.EXTRA_HISTORY_METRIC),
             )
         }
     }
@@ -105,11 +118,14 @@ class WidgetActionsTest {
     fun `invalid widget ranges fall back to twenty four hours instead of querying an arbitrary period`() {
         listOf(Int.MIN_VALUE, -1, 0, 1, 73, Int.MAX_VALUE).forEach { hours ->
             assertEquals(
-                24, WidgetActions.destination(
-                    WidgetFamily.TREND, WidgetConfiguration.defaults(WidgetFamily.TREND).copy(
-                        trendHours = hours, tapAction = WidgetTapAction.HISTORY
-                    )
-                ).historyHours
+                24,
+                WidgetActions.destination(
+                    WidgetFamily.TREND,
+                    WidgetConfiguration.defaults(WidgetFamily.TREND).copy(
+                        trendHours = hours,
+                        tapAction = WidgetTapAction.HISTORY,
+                    ),
+                ).historyHours,
             )
         }
     }
@@ -134,22 +150,22 @@ class WidgetActionsTest {
                 WidgetMetric.REMAINING_CHARGE,
                 WidgetMetric.TEMPERATURE,
                 WidgetMetric.VOLTAGE,
-                WidgetMetric.CURRENT
-            ), selectedMetrics = setOf(WidgetMetric.REMAINING_CHARGE, WidgetMetric.TEMPERATURE)
+                WidgetMetric.CURRENT,
+            ),
+            selectedMetrics = setOf(WidgetMetric.REMAINING_CHARGE, WidgetMetric.TEMPERATURE),
         )
 
-        fun render(id: Int, config: WidgetConfiguration, width: Int, height: Int) =
-            WidgetRenderer.render(
-                context,
-                id,
-                WidgetFamily.MEASUREMENTS,
-                config,
-                snapshot = null,
-                widthDp = width,
-                heightDp = height,
-                trend = null,
-                monitoringEnabled = false
-            )
+        fun render(id: Int, config: WidgetConfiguration, width: Int, height: Int) = WidgetRenderer.render(
+            context,
+            id,
+            WidgetFamily.MEASUREMENTS,
+            config,
+            snapshot = null,
+            widthDp = width,
+            heightDp = height,
+            trend = null,
+            monitoringEnabled = false,
+        )
 
         val first = render(firstId, firstConfig, 180, 150).apply(context, host)
         val second = render(secondId, secondConfig, 340, 240).apply(context, host)
@@ -163,19 +179,23 @@ class WidgetActionsTest {
                 assertEquals(BatteryInfoActivity::class.java.name, opened.component?.className)
                 assertEquals(
                     SectionOwner.CURRENT.route,
-                    opened.getStringExtra(BatteryInfoActivity.EXTRA_SECTION)
+                    opened.getStringExtra(BatteryInfoActivity.EXTRA_SECTION),
                 )
                 assertEquals(
-                    "measurement:$route", opened.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL)
+                    "measurement:$route",
+                    opened.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL),
                 )
                 assertEquals(
-                    "batterymonitor://widget/$widgetId/measurement/$route", opened.dataString
+                    "batterymonitor://widget/$widgetId/measurement/$route",
+                    opened.dataString,
                 )
             }
         }
 
         assertRoutes(
-            first, firstId, listOf("temperature", "voltage", "current", "remaining-charge")
+            first,
+            firstId,
+            listOf("temperature", "voltage", "current", "remaining-charge"),
         )
         assertRoutes(second, secondId, listOf("remaining-charge", "temperature"))
 
@@ -184,8 +204,9 @@ class WidgetActionsTest {
                 WidgetMetric.CURRENT,
                 WidgetMetric.REMAINING_CHARGE,
                 WidgetMetric.TEMPERATURE,
-                WidgetMetric.VOLTAGE
-            ), selectedMetrics = firstConfig.selectedMetrics - WidgetMetric.TEMPERATURE
+                WidgetMetric.VOLTAGE,
+            ),
+            selectedMetrics = firstConfig.selectedMetrics - WidgetMetric.TEMPERATURE,
         )
         render(firstId, reordered, 360, 150).reapply(context, first)
         assertRoutes(first, firstId, listOf("current", "remaining-charge", "voltage"))
@@ -194,14 +215,16 @@ class WidgetActionsTest {
         assertTrue(first.performClick())
         val rootIntent = requireNotNull(shadow.nextStartedActivity)
         assertEquals(
-            "measurement:current", rootIntent.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL)
+            "measurement:current",
+            rootIntent.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL),
         )
         assertEquals("batterymonitor://widget/$firstId/open", rootIntent.dataString)
 
         assertTrue(first.findViewById<View>(R.id.widget_customize).performClick())
         val configureIntent = requireNotNull(shadow.nextStartedActivity)
         assertEquals(
-            WidgetConfigurationActivity::class.java.name, configureIntent.component?.className
+            WidgetConfigurationActivity::class.java.name,
+            configureIntent.component?.className,
         )
         assertEquals(firstId, configureIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
 
@@ -213,7 +236,8 @@ class WidgetActionsTest {
             val section = if (action == WidgetTapAction.HISTORY) SectionOwner.HISTORY
             else SectionOwner.CURRENT
             assertEquals(
-                section.route, destination.getStringExtra(BatteryInfoActivity.EXTRA_SECTION)
+                section.route,
+                destination.getStringExtra(BatteryInfoActivity.EXTRA_SECTION),
             )
             assertNull(destination.getStringExtra(BatteryInfoActivity.EXTRA_DETAIL))
         }
@@ -231,7 +255,8 @@ class WidgetActionsTest {
         assertEquals(cells.size + 2, (cells + root + configure).toSet().size)
         assertTrue(cells.all { it.isImmutable })
         assertEquals(
-            WidgetActions.openMeasurement(context, 41, WidgetMetric.TEMPERATURE), cells.first()
+            WidgetActions.openMeasurement(context, 41, WidgetMetric.TEMPERATURE),
+            cells.first(),
         )
     }
 

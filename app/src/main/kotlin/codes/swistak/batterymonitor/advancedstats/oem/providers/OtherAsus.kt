@@ -30,17 +30,20 @@ private val cycleLine = Regex("""cycle count:\s*(\d+)""")
 private val cellPair = Regex("""cell1 voltage=(-?\d+),\s*cell2 voltage=(-?\d+)""")
 private val commonAsusFields = listOf("get_usb_type", "charger_limit_en", "charger_limit_cap")
 
-private fun OemDevice.matchesAsus(code: String, marketedModel: String) =
-    isBrand("asus") && (matchesHardware(code, "ASUS_$code") || model.equals(
-        marketedModel, ignoreCase = true
-    ))
+private fun OemDevice.matchesAsus(code: String, marketedModel: String) = isBrand("asus") && (
+    matchesHardware(code, "ASUS_$code") || model.equals(
+        marketedModel,
+        ignoreCase = true,
+    )
+    )
 
 private fun collectAsus(access: OemReadAccess, fields: List<String>): List<OemRaw> =
     access.files((commonAsusFields + fields).map { "$ASUSLIB/$it" }) + access.files(
-        listOf(CYCLES), multiline = true
+        listOf(CYCLES),
+        multiline = true,
     ).map {
         if (it.availability == OemAvailability.SUCCESS && parseAsusCycles(it.value) == null) it.copy(
-            availability = OemAvailability.MALFORMED
+            availability = OemAvailability.MALFORMED,
         )
         else it
     }
@@ -56,9 +59,7 @@ internal fun parseRogCellPair(value: String?): Pair<Int, Int>? {
     return first to second
 }
 
-private fun commonAsusMeasurement(
-    reading: OemRaw, value: String
-): OemMeasurement? = when (reading.path) {
+private fun commonAsusMeasurement(reading: OemRaw, value: String): OemMeasurement? = when (reading.path) {
     CYCLES -> parseAsusCycles(value)?.let {
         OemMeasurement(
             "cycle_count",
@@ -66,13 +67,18 @@ private fun commonAsusMeasurement(
             it.toString(),
             OemUnit.COUNT,
             OemKind.COUNTER,
-            batteryStatistic = OemBatteryStatistic.CYCLE_COUNT
+            batteryStatistic = OemBatteryStatistic.CYCLE_COUNT,
         )
     }
 
     "$ASUSLIB/get_usb_type" -> value.takeUnless { it.equals("unknown", true) }?.let {
         OemMeasurement(
-            "usb_protocol", reading.path, it, OemUnit.NONE, OemKind.STATE, OemScope.INPUT_PORT
+            "usb_protocol",
+            reading.path,
+            it,
+            OemUnit.NONE,
+            OemKind.STATE,
+            OemScope.INPUT_PORT,
         )
     }
 
@@ -83,11 +89,12 @@ private fun commonAsusMeasurement(
             it.toString(),
             OemUnit.PERCENT,
             OemKind.LIMIT,
-            OemScope.CHARGER
+            OemScope.CHARGER,
         )
     }
 
     "$ASUSLIB/charger_limit_en" -> asusFlag(reading, value, "charge_limit_enabled")
+
     else -> null
 }
 
@@ -101,13 +108,14 @@ internal object OtherAsusZenfone9Source : OemDataSource {
     override fun matches(device: OemDevice) = device.matchesAsus("AI2202", "Zenfone 9")
 
     override fun collect(access: OemReadAccess) = collectAsus(
-        access, listOf(
+        access,
+        listOf(
             "asus_get_FG_SoC",
             "asus_get_BattID",
             "batt_FCC",
             "charging_suspend_en",
-            "usbin_suspend_en"
-        )
+            "usbin_suspend_en",
+        ),
     )
 
     override fun interpret(raw: List<OemRaw>) = raw.mapNotNull { reading ->
@@ -116,12 +124,18 @@ internal object OtherAsusZenfone9Source : OemDataSource {
             "$ASUSLIB/asus_get_FG_SoC" -> value.toIntOrNull()?.takeIf { it in 0..100 }?.let {
                 // This driver already rounds the firmware value to integer percent.
                 OemMeasurement(
-                    "gauge_soc", reading.path, it.toString(), OemUnit.PERCENT, OemKind.ESTIMATE
+                    "gauge_soc",
+                    reading.path,
+                    it.toString(),
+                    OemUnit.PERCENT,
+                    OemKind.ESTIMATE,
                 )
             }
 
             "$ASUSLIB/charging_suspend_en" -> asusFlag(reading, value, "charging_suspended")
+
             "$ASUSLIB/usbin_suspend_en" -> asusFlag(reading, value, "usb_input_suspended")
+
             else -> null
         }
     }
@@ -132,7 +146,8 @@ internal object OtherAsusRog7Source : OemDataSource {
     override fun matches(device: OemDevice) = device.matchesAsus("AI2205", "ROG Phone 7")
 
     override fun collect(access: OemReadAccess) = collectAsus(
-        access, listOf(
+        access,
+        listOf(
             "asus_get_cell_voltage",
             "asus_get_TFCC",
             "asus_get_TRM",
@@ -142,11 +157,12 @@ internal object OtherAsusRog7Source : OemDataSource {
             "get_charging_source_type",
             "asus_get_FG_SoC",
             "asus_get_batt_temp",
-            "bypass_stop_charging"
-        )
+            "bypass_stop_charging",
+        ),
     ).map {
-        if (it.path == "$ASUSLIB/asus_get_cell_voltage" && it.availability == OemAvailability.SUCCESS && parseRogCellPair(
-                it.value
+        if (it.path == "$ASUSLIB/asus_get_cell_voltage" && it.availability == OemAvailability.SUCCESS &&
+            parseRogCellPair(
+                it.value,
             ) == null
         ) it.copy(availability = OemAvailability.MALFORMED)
         else it
@@ -165,7 +181,7 @@ internal object OtherAsusRog7Source : OemDataSource {
                         scope = OemScope.CELL,
                         channel = (index + 1).toString(),
                         note = "Firmware unit is unconfirmed.",
-                        sensitivity = OemSensitivity.RAW
+                        sensitivity = OemSensitivity.RAW,
                     )
                 }.orEmpty()
 
@@ -182,44 +198,50 @@ internal object OtherAsusRog7Source : OemDataSource {
                         it,
                         OemUnit.NONE,
                         OemKind.STATE,
-                        OemScope.INPUT_PORT
+                        OemScope.INPUT_PORT,
                     )
-                })
+                },
+            )
 
-            "$ASUSLIB/get_emark_cable" -> listOfNotNull(value.takeIf { it == "0" || it == "1" }
-                ?.let {
-                    OemMeasurement(
-                        "cable_e_marker",
-                        reading.path,
-                        it,
-                        OemUnit.NONE,
-                        OemKind.METADATA,
-                        OemScope.INPUT_PORT
-                    )
-                })
+            "$ASUSLIB/get_emark_cable" -> listOfNotNull(
+                value.takeIf { it == "0" || it == "1" }
+                    ?.let {
+                        OemMeasurement(
+                            "cable_e_marker",
+                            reading.path,
+                            it,
+                            OemUnit.NONE,
+                            OemKind.METADATA,
+                            OemScope.INPUT_PORT,
+                        )
+                    },
+            )
 
             "$ASUSLIB/get_adapter_vid" -> listOfNotNull(
-                asusFlag(reading, value, "asus_adapter_detected")
+                asusFlag(reading, value, "asus_adapter_detected"),
             )
 
             "$ASUSLIB/get_charging_source_type" -> listOfNotNull(
                 value.toIntOrNull()
-                ?.takeIf { it in 0..8 }?.let {
-                    OemMeasurement(
-                        "adapter_class",
-                        reading.path,
-                        it.toString(),
-                        OemUnit.NONE,
-                        OemKind.METADATA,
-                        OemScope.CHARGER,
-                        note = "ASUS adapter and rating class."
-                    )
-                })
+                    ?.takeIf { it in 0..8 }?.let {
+                        OemMeasurement(
+                            "adapter_class",
+                            reading.path,
+                            it.toString(),
+                            OemUnit.NONE,
+                            OemKind.METADATA,
+                            OemScope.CHARGER,
+                            note = "ASUS adapter and rating class.",
+                        )
+                    },
+            )
 
             "$ASUSLIB/bypass_stop_charging" -> listOfNotNull(
                 asusFlag(
-                    reading, value, "bypass_stop_charging"
-                )
+                    reading,
+                    value,
+                    "bypass_stop_charging",
+                ),
             )
 
             else -> emptyList()

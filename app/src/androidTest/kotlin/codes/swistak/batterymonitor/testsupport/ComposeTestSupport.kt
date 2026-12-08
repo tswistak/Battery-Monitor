@@ -48,11 +48,10 @@ internal fun composeNodes(root: View, shownOnly: Boolean = false): List<Semantic
 }
 
 @SuppressLint("RestrictedApi")
-internal fun composeWindowNodes(includeWindow: (View) -> Boolean = { true }): List<SemanticsNode> =
-    runOnMain {
-        WindowInspectorCompat.getGlobalWindowViews().filter(includeWindow)
-            .flatMap { composeNodes(it) }
-    }
+internal fun composeWindowNodes(includeWindow: (View) -> Boolean = { true }): List<SemanticsNode> = runOnMain {
+    WindowInspectorCompat.getGlobalWindowViews().filter(includeWindow)
+        .flatMap { composeNodes(it) }
+}
 
 @SuppressLint("RestrictedApi")
 internal fun dispatchComposeDialogBack() {
@@ -73,7 +72,7 @@ internal fun dispatchComposeDialogBack() {
 internal fun SemanticsNode.clickSemantics() {
     assertTrue(
         "The Compose click action must be handled",
-        config[SemanticsActions.OnClick].action?.invoke() == true
+        config[SemanticsActions.OnClick].action?.invoke() == true,
     )
 }
 

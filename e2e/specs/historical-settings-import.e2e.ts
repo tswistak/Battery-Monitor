@@ -16,11 +16,7 @@
 
 import { expect } from '@wdio/globals';
 import { cleanScenario, readState, seedSentinelData, stopMonitoring } from '../support/device.js';
-import {
-    acknowledgeMessage,
-    chooseImportFile,
-    openBackupAndRestoreScreen,
-} from '../support/ui.js';
+import { acknowledgeMessage, chooseImportFile, openBackupAndRestoreScreen } from '../support/ui.js';
 
 describe('Historical settings import', () => {
     it('restores legacy portable settings while preserving alarms and history', async () => {
@@ -40,9 +36,7 @@ describe('Historical settings import', () => {
             icon_content: 'temperature',
             show_icon_unit: true,
         });
-        expect(state.alarms).toEqual([
-            { enabled: false, type: 'temp_rises', threshold: '444' },
-        ]);
+        expect(state.alarms).toEqual([{ enabled: false, type: 'temp_rises', threshold: '444' }]);
         expect(state.logs).toEqual([
             {
                 status: 3,

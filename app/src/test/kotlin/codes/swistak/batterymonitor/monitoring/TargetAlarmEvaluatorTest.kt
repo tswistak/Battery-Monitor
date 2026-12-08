@@ -280,17 +280,20 @@ class TargetAlarmEvaluatorTest {
     }
 
     private fun charging(
-        evaluator: TargetAlarmEvaluator, percent: Int, target: Int = 80, pluggedValue: Int = plugged
+        evaluator: TargetAlarmEvaluator,
+        percent: Int,
+        target: Int = 80,
+        pluggedValue: Int = plugged,
     ): TargetAlarmResult = evaluator.evaluate(
-        TargetAlarmUpdate(percent, pluggedValue, target, 0)
+        TargetAlarmUpdate(percent, pluggedValue, target, 0),
     )
 
     private fun discharging(
         evaluator: TargetAlarmEvaluator,
         percent: Int,
         target: Int = 20,
-        pluggedValue: Int = unplugged
+        pluggedValue: Int = unplugged,
     ): TargetAlarmResult = evaluator.evaluate(
-        TargetAlarmUpdate(percent, pluggedValue, 100, target)
+        TargetAlarmUpdate(percent, pluggedValue, 100, target),
     )
 }

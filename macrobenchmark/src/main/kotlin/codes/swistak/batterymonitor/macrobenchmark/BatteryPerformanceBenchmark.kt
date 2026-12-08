@@ -99,8 +99,10 @@ class BatteryPerformanceBenchmark {
     fun configure() {
         val arguments = InstrumentationRegistry.getArguments()
         require(
-            (arguments.getString("measurementBackend")
-                ?: "macrobenchmark") in setOf("macrobenchmark", "legacyAtrace")
+            (
+                arguments.getString("measurementBackend")
+                    ?: "macrobenchmark"
+                ) in setOf("macrobenchmark", "legacyAtrace"),
         )
         val interaction = arguments.getString("interactionMethod")
             ?: if (Build.VERSION.SDK_INT == 29) "accessibility" else "gestures"
@@ -133,61 +135,78 @@ class BatteryPerformanceBenchmark {
         assertEquals(TARGET, application.processName)
         assertFalse(application.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         assertEquals(
-            setOf(TARGET), context.packageManager.getPackagesForUid(application.uid)?.toSet()
+            setOf(TARGET),
+            context.packageManager.getPackagesForUid(application.uid)?.toSet(),
         )
         val shizukuPhase = arguments.getString("shizukuPhase")
         if (Build.VERSION.SDK_INT >= 33 && shizukuPhase == null) {
             instrumentation.uiAutomation.grantRuntimePermission(
-                TARGET, Manifest.permission.POST_NOTIFICATIONS
+                TARGET,
+                Manifest.permission.POST_NOTIFICATIONS,
             )
         }
         val battery = context.registerReceiver(
-            null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            null,
+            android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED),
         )
-        report("conditions", Bundle().apply {
-            putString("model", Build.MODEL)
-            putInt("api", Build.VERSION.SDK_INT)
-            putString("locale", resources.configuration.locales.toLanguageTags())
-            putFloat("fontScale", resources.configuration.fontScale)
-            putLong("anchorMillis", anchor)
-            putInt("iterations", iterations)
-            putBoolean("privileged", privileged)
-            putBoolean("monitoring", monitoring)
-            putBoolean("notificationGrantSkippedForShizukuPhase", shizukuPhase != null)
-            putBoolean(
-                "notificationPermissionGranted", context.packageManager.checkPermission(
-                    Manifest.permission.POST_NOTIFICATIONS, TARGET
-                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            )
-            putString("interactionMethod", interaction)
-            putString("measurementBackend", if (legacyAtrace) "legacyAtrace" else "macrobenchmark")
-            putBoolean("compositionTracingSupported", !legacyAtrace && Build.VERSION.SDK_INT >= 30)
-            putString(
-                "fullTracingRequested",
-                arguments.getString("androidx.benchmark.fullTracing.enable") ?: "false"
-            )
-            putInt("plugged", battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1) ?: -1)
-            putInt(
-                "temperatureTenthsC",
-                battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
-            )
-            putString("compilationMode", "Ignore; record actual ART state separately")
-            putFloat(
-                "animatorScale", Settings.Global.getFloat(
-                    context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        report(
+            "conditions",
+            Bundle().apply {
+                putString("model", Build.MODEL)
+                putInt("api", Build.VERSION.SDK_INT)
+                putString("locale", resources.configuration.locales.toLanguageTags())
+                putFloat("fontScale", resources.configuration.fontScale)
+                putLong("anchorMillis", anchor)
+                putInt("iterations", iterations)
+                putBoolean("privileged", privileged)
+                putBoolean("monitoring", monitoring)
+                putBoolean("notificationGrantSkippedForShizukuPhase", shizukuPhase != null)
+                putBoolean(
+                    "notificationPermissionGranted",
+                    context.packageManager.checkPermission(
+                        Manifest.permission.POST_NOTIFICATIONS,
+                        TARGET,
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED,
                 )
-            )
-            putFloat(
-                "transitionScale", Settings.Global.getFloat(
-                    context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f
+                putString("interactionMethod", interaction)
+                putString("measurementBackend", if (legacyAtrace) "legacyAtrace" else "macrobenchmark")
+                putBoolean("compositionTracingSupported", !legacyAtrace && Build.VERSION.SDK_INT >= 30)
+                putString(
+                    "fullTracingRequested",
+                    arguments.getString("androidx.benchmark.fullTracing.enable") ?: "false",
                 )
-            )
-            putFloat(
-                "windowScale", Settings.Global.getFloat(
-                    context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, 1f
+                putInt("plugged", battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1) ?: -1)
+                putInt(
+                    "temperatureTenthsC",
+                    battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1,
                 )
-            )
-        })
+                putString("compilationMode", "Ignore; record actual ART state separately")
+                putFloat(
+                    "animatorScale",
+                    Settings.Global.getFloat(
+                        context.contentResolver,
+                        Settings.Global.ANIMATOR_DURATION_SCALE,
+                        1f,
+                    ),
+                )
+                putFloat(
+                    "transitionScale",
+                    Settings.Global.getFloat(
+                        context.contentResolver,
+                        Settings.Global.TRANSITION_ANIMATION_SCALE,
+                        1f,
+                    ),
+                )
+                putFloat(
+                    "windowScale",
+                    Settings.Global.getFloat(
+                        context.contentResolver,
+                        Settings.Global.WINDOW_ANIMATION_SCALE,
+                        1f,
+                    ),
+                )
+            },
+        )
     }
 
     @Test
@@ -200,41 +219,45 @@ class BatteryPerformanceBenchmark {
         val measurements = details.getJSONArray("measurements")
         val complete =
             result.getBoolean("rootAvailable") && result.getInt("completedRepetitions") == 5 && !details.optBoolean(
-                "timedOut"
+                "timedOut",
             ) && measurements.length() == 5 && (0 until measurements.length()).all { index ->
                 val measurement = measurements.getJSONObject(index)
                 measurement.getBoolean("rootAvailable") && measurement.isNull("failure") && measurement.optJSONObject(
-                    "snapshot"
+                    "snapshot",
                 )?.optBoolean("hasStats") == true
             }
         val directory = File(
             requireNotNull(
-                InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
+                InstrumentationRegistry.getArguments().getString("additionalTestOutputDir"),
             ) {
                 "Set additionalTestOutputDir to retain the privileged acquisition report"
-            })
+            },
+        )
         check(directory.isDirectory || directory.mkdirs())
         val output = File(directory, "privileged-acquisition.json")
         check(!output.exists()) { "Preserve the previous probe report and use a fresh output directory" }
         output.writeText(reportJson)
-        report("privileged_acquisition", Bundle(result).apply {
-            remove("reportJson")
-            putString("benchmarkOutputPath", output.absolutePath)
-            putBoolean("realRootMeasurementsComplete", complete)
-            putBoolean("syntheticSelfCheckPassed", result.getBoolean("selfCheckPassed"))
-        })
+        report(
+            "privileged_acquisition",
+            Bundle(result).apply {
+                remove("reportJson")
+                putString("benchmarkOutputPath", output.absolutePath)
+                putBoolean("realRootMeasurementsComplete", complete)
+                putBoolean("syntheticSelfCheckPassed", result.getBoolean("selfCheckPassed"))
+            },
+        )
         assertTrue(
             "Synthetic unavailable-source assertions failed; see the separate self-check report",
-            result.getBoolean("selfCheckPassed")
+            result.getBoolean("selfCheckPassed"),
         )
         assertTrue(
             "Root acquisition measurements are incomplete or unavailable; retained report describes the failure",
-            complete
+            complete,
         )
         assertEquals(
             "Five root acquisitions must share one session",
             1L,
-            details.getLong("rootSessionOpenCount")
+            details.getLong("rootSessionOpenCount"),
         )
     }
 
@@ -242,7 +265,7 @@ class BatteryPerformanceBenchmark {
     fun shizukuStatus() {
         assumeTrue(
             "Shizuku probes require an explicit phase",
-            InstrumentationRegistry.getArguments().getString("shizukuPhase") != null
+            InstrumentationRegistry.getArguments().getString("shizukuPhase") != null,
         )
         retainShizukuResult("SHIZUKU_STATUS", "status")
     }
@@ -251,13 +274,13 @@ class BatteryPerformanceBenchmark {
     fun shizukuMonitoringAcquisition() {
         assumeTrue(
             "Shizuku probes require an explicit phase",
-            InstrumentationRegistry.getArguments().getString("shizukuPhase") != null
+            InstrumentationRegistry.getArguments().getString("shizukuPhase") != null,
         )
         check(privileged) { "Shizuku acquisition requires explicit privileged=true" }
         val result = retainShizukuResult("MEASURE_SHIZUKU", "measurement")
         assertTrue(
             "Actual Shizuku monitoring/reader checks are incomplete; see retained report",
-            result.getBoolean("complete")
+            result.getBoolean("complete"),
         )
     }
 
@@ -272,19 +295,23 @@ class BatteryPerformanceBenchmark {
         val output = File(directory, "shizuku-$phase-$action.json")
         check(!output.exists()) { "Preserve previous Shizuku reports and use a fresh output directory" }
         output.writeText(requireNotNull(result.getString("reportJson")))
-        report("shizuku_probe", Bundle(result).apply {
-            remove("reportJson")
-            putString("phase", phase)
-            putString("action", action)
-            putString("benchmarkOutputPath", output.absolutePath)
-        })
+        report(
+            "shizuku_probe",
+            Bundle(result).apply {
+                remove("reportJson")
+                putString("phase", phase)
+                putString("action", action)
+                putString("benchmarkOutputPath", output.absolutePath)
+            },
+        )
         return result
     }
 
     @Test
     fun smokeAccessibility() {
         assumeTrue(
-            "Accessibility smoke applies to accessibility interaction mode", accessibilityActions
+            "Accessibility smoke applies to accessibility interaction mode",
+            accessibilityActions,
         )
         resetFixture()
         context.startActivity(sectionIntent("current"))
@@ -293,8 +320,7 @@ class BatteryPerformanceBenchmark {
         awaitDescription("nav_close_menu")
         goBack()
         assertTrue(device.wait(Until.gone(By.pkg(TARGET).desc(text("nav_close_menu"))), UI_TIMEOUT))
-        report(
-            "accessibility_smoke", Bundle().apply { putBoolean("drawerClickAndGlobalBack", true) })
+        report("accessibility_smoke", Bundle().apply { putBoolean("drawerClickAndGlobalBack", true) })
     }
 
     @Test
@@ -329,7 +355,8 @@ class BatteryPerformanceBenchmark {
                         if (mode != StartupMode.COLD) launch()
                         goHome()
                     }
-                }) {
+                },
+            ) {
                 val scope = this
                 withLauncher({ scope.startActivityAndWait(it) }) { launch() }
             }
@@ -340,7 +367,12 @@ class BatteryPerformanceBenchmark {
     fun drawerFirstAndRepeatedNavigation() = frames {
         repeat(2) {
             listOf(
-                "history", "diagnostics", "settings", "alarms", "help", "current"
+                "history",
+                "diagnostics",
+                "settings",
+                "alarms",
+                "help",
+                "current",
             ).forEach { route ->
                 selectSection(route)
             }
@@ -368,13 +400,17 @@ class BatteryPerformanceBenchmark {
     @Test
     fun currentIdleUpdates() = frames {
         SystemClock.sleep(IDLE_WINDOW_MILLIS)
-        report("current_idle_scope", Bundle().apply {
-            putString("standardBackendMetric", "FrameTimingMetric")
-            putString("visibleUpdatesObserved", "unavailable")
-            putString(
-                "scope", "Current State idle rendering; no frames is not performance evidence"
-            )
-        })
+        report(
+            "current_idle_scope",
+            Bundle().apply {
+                putString("standardBackendMetric", "FrameTimingMetric")
+                putString("visibleUpdatesObserved", "unavailable")
+                putString(
+                    "scope",
+                    "Current State idle rendering; no frames is not performance evidence",
+                )
+            },
+        )
     }
 
     @Test
@@ -404,11 +440,13 @@ class BatteryPerformanceBenchmark {
         clickText("diag_raw")
         device.wait(
             Until.findObject(
-                By.pkg(TARGET).desc(text("diag_action_refresh")).enabled(true)
-            ), LOAD_TIMEOUT
+                By.pkg(TARGET).desc(text("diag_action_refresh")).enabled(true),
+            ),
+            LOAD_TIMEOUT,
         ) ?: error("Diagnostics collection did not settle")
         val search = device.wait(
-            Until.findObject(By.pkg(TARGET).clazz("android.widget.EditText")), UI_TIMEOUT
+            Until.findObject(By.pkg(TARGET).clazz("android.widget.EditText")),
+            UI_TIMEOUT,
         ) ?: error("Raw diagnostics search unavailable")
         listOf("c", "cu", "cur", "current").forEach { query -> setText(search, query) }
         setText(search, "")
@@ -418,8 +456,9 @@ class BatteryPerformanceBenchmark {
         clickDescription("diag_action_refresh")
         device.wait(
             Until.findObject(
-                By.pkg(TARGET).desc(text("diag_action_refresh")).enabled(true)
-            ), LOAD_TIMEOUT
+                By.pkg(TARGET).desc(text("diag_action_refresh")).enabled(true),
+            ),
+            LOAD_TIMEOUT,
         ) ?: error("Diagnostics refresh timed out")
         clickText("diag_overview")
     }
@@ -448,7 +487,7 @@ class BatteryPerformanceBenchmark {
     fun fullscreenChartPanZoomAndSettings() {
         assumeFalse(
             "Raw chart panning requires input injection; accessibility controls are benchmarked separately",
-            accessibilityActions
+            accessibilityActions,
         )
         fullscreenChartFrames(pan = true)
     }
@@ -458,7 +497,8 @@ class BatteryPerformanceBenchmark {
 
     private fun fullscreenChartFrames(pan: Boolean) = frames(
         section = "history",
-        beforeLaunch = { fixture("HISTORY_WATCH") }) { fullscreenChartInteractions(pan) }
+        beforeLaunch = { fixture("HISTORY_WATCH") },
+    ) { fullscreenChartInteractions(pan) }
 
     private fun fullscreenChartInteractions(pan: Boolean) {
         clickDescription("history_open_fullscreen")
@@ -498,12 +538,14 @@ class BatteryPerformanceBenchmark {
         selectSection("alarms")
         val add = device.wait(
             Until.findObject(
-                By.pkg(TARGET).text(text("alarms_add_threshold")).enabled(true)
-            ), LOAD_TIMEOUT
+                By.pkg(TARGET).text(text("alarms_add_threshold")).enabled(true),
+            ),
+            LOAD_TIMEOUT,
         ) ?: error("Alarm rules did not become editable")
         click(add)
         val input = device.wait(
-            Until.findObject(By.pkg(TARGET).clazz("android.widget.EditText")), UI_TIMEOUT
+            Until.findObject(By.pkg(TARGET).clazz("android.widget.EditText")),
+            UI_TIMEOUT,
         ) ?: error("Alarm draft missing")
         setText(input, "47")
         dismissKeyboard()
@@ -513,7 +555,7 @@ class BatteryPerformanceBenchmark {
         clickText("cancel")
         val restoredInput = device.wait(
             Until.findObject(By.pkg(TARGET).clazz("android.widget.EditText").enabled(true)),
-            UI_TIMEOUT
+            UI_TIMEOUT,
         ) ?: error("Alarm draft did not return after canceling discard")
         assertEquals("47", restoredInput.text)
         dismissKeyboard()
@@ -523,8 +565,9 @@ class BatteryPerformanceBenchmark {
         clickText("alarms_discard")
         check(
             device.wait(
-                Until.gone(By.pkg(TARGET).clazz("android.widget.EditText")), UI_TIMEOUT
-            )
+                Until.gone(By.pkg(TARGET).clazz("android.widget.EditText")),
+                UI_TIMEOUT,
+            ),
         ) { "Alarm editor stayed open after discarding its draft" }
         awaitText("alarms_add_threshold")
         selectSection("current")
@@ -541,9 +584,11 @@ class BatteryPerformanceBenchmark {
             instrumentation.uiAutomation.adoptShellPermissionIdentity(Manifest.permission.BIND_APPWIDGET)
             val bound = try {
                 AppWidgetManager.getInstance(context).bindAppWidgetIdIfAllowed(
-                    widgetId, ComponentName(
-                        TARGET, "codes.swistak.batterymonitor.widgets.StatusWidgetProvider"
-                    )
+                    widgetId,
+                    ComponentName(
+                        TARGET,
+                        "codes.swistak.batterymonitor.widgets.StatusWidgetProvider",
+                    ),
                 )
             } finally {
                 instrumentation.uiAutomation.dropShellPermissionIdentity()
@@ -552,7 +597,7 @@ class BatteryPerformanceBenchmark {
             frames {
                 startActivityAndWait(
                     Intent().setComponent(ComponentName(TARGET, WIDGET_CONFIGURATION))
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
                 )
                 awaitText("widget_configure_title")
                 awaitText("widget_preview_note")
@@ -565,9 +610,10 @@ class BatteryPerformanceBenchmark {
                     check(
                         device.wait(
                             Until.hasObject(
-                                By.pkg(TARGET).text(text("charging_diagnostics_save")).enabled(true)
-                            ), UI_TIMEOUT
-                        )
+                                By.pkg(TARGET).text(text("charging_diagnostics_save")).enabled(true),
+                            ),
+                            UI_TIMEOUT,
+                        ),
                     ) { "Widget configuration save action did not become ready" }
                     awaitDescription("cancel")
                 }
@@ -580,9 +626,7 @@ class BatteryPerformanceBenchmark {
         }
     }
 
-    private fun frames(
-        section: String = "current", beforeLaunch: () -> Unit = {}, interaction: () -> Unit
-    ) {
+    private fun frames(section: String = "current", beforeLaunch: () -> Unit = {}, interaction: () -> Unit) {
         fun prepare() {
             resetFixture()
             beforeLaunch()
@@ -591,7 +635,10 @@ class BatteryPerformanceBenchmark {
         if (legacyAtrace) {
             withLauncher(legacy::launch) {
                 legacy.measure(
-                    testName.methodName, iterations, setup = ::prepare, action = interaction
+                    testName.methodName,
+                    iterations,
+                    setup = ::prepare,
+                    action = interaction,
                 )
             }
         } else {
@@ -607,7 +654,8 @@ class BatteryPerformanceBenchmark {
                 measureBlock = {
                     val scope = this
                     withLauncher({ scope.startActivityAndWait(it) }, interaction)
-                })
+                },
+            )
         }
     }
 
@@ -630,7 +678,8 @@ class BatteryPerformanceBenchmark {
 
     private fun settleLaunch(waitForMonitoring: Boolean = true) {
         if (device.wait(
-                Until.hasObject(By.pkg(TARGET).text(text("battery_optimized"))), PROMPT_TIMEOUT
+                Until.hasObject(By.pkg(TARGET).text(text("battery_optimized"))),
+                PROMPT_TIMEOUT,
             )
         ) {
             clickText("cancel")
@@ -657,12 +706,15 @@ class BatteryPerformanceBenchmark {
         report("fixture", seeded)
         device.executeShellCommand("am force-stop $TARGET")
         if (Build.VERSION.SDK_INT >= 29) {
-            report("thermal", Bundle().apply {
-                putInt(
-                    "status",
-                    context.getSystemService(PowerManager::class.java).currentThermalStatus
-                )
-            })
+            report(
+                "thermal",
+                Bundle().apply {
+                    putInt(
+                        "status",
+                        context.getSystemService(PowerManager::class.java).currentThermalStatus,
+                    )
+                },
+            )
         }
     }
 
@@ -678,44 +730,55 @@ class BatteryPerformanceBenchmark {
                         val arguments = InstrumentationRegistry.getArguments()
                         putExtra(
                             "enable",
-                            arguments.getString("shizukuEnable")?.toBooleanStrict() ?: false
+                            arguments.getString("shizukuEnable")?.toBooleanStrict() ?: false,
                         )
                         putExtra(
                             "readerChecks",
-                            arguments.getString("shizukuReaderChecks")?.toBooleanStrict() ?: false
+                            arguments.getString("shizukuReaderChecks")?.toBooleanStrict() ?: false,
                         )
                     }
                 }.putExtra("monitoring", monitoring)
-        context.sendOrderedBroadcast(request, null, object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                result.set(requireNotNull(getResultExtras(true)).apply {
-                    putInt(
-                        "resultCode", resultCode
+        context.sendOrderedBroadcast(
+            request,
+            null,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    result.set(
+                        requireNotNull(getResultExtras(true)).apply {
+                            putInt(
+                                "resultCode",
+                                resultCode,
+                            )
+                        },
                     )
-                })
-                completion.countDown()
-            }
-        }, null, Activity.RESULT_CANCELED, null, null)
+                    completion.countDown()
+                }
+            },
+            null,
+            Activity.RESULT_CANCELED,
+            null,
+            null,
+        )
         check(
             completion.await(
-                LOAD_TIMEOUT, TimeUnit.MILLISECONDS
-            )
+                LOAD_TIMEOUT,
+                TimeUnit.MILLISECONDS,
+            ),
         ) { "Fixture $command timed out" }
         return checkNotNull(result.get()).also {
             check(it.getInt("resultCode") == Activity.RESULT_OK) {
                 "Fixture $command failed: ${
                     it.getString(
-                        "error"
+                        "error",
                     )
                 }"
             }
         }
     }
 
-    private fun sectionIntent(route: String) =
-        Intent().setComponent(ComponentName(TARGET, MAIN_ACTIVITY))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .putExtra(EXTRA_SECTION, route)
+    private fun sectionIntent(route: String) = Intent().setComponent(ComponentName(TARGET, MAIN_ACTIVITY))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra(EXTRA_SECTION, route)
 
     private fun selectSection(route: String) {
         clickDescription("nav_open_menu")
@@ -741,34 +804,39 @@ class BatteryPerformanceBenchmark {
         assertEquals(
             "Fullscreen chart did not apply the confirmed display style",
             expected,
-            snapshot.getJSONObject("fullscreen").getString("style")
+            snapshot.getJSONObject("fullscreen").getString("style"),
         )
     }
 
     private fun awaitChartSettingsClosed() {
         check(
             device.wait(
-                Until.gone(By.pkg(TARGET).text(text("history_chart_display_style"))), UI_TIMEOUT
-            )
+                Until.gone(By.pkg(TARGET).text(text("history_chart_display_style"))),
+                UI_TIMEOUT,
+            ),
         ) { "Fullscreen chart settings dialog stayed open" }
     }
 
     private fun chartAction(label: String) {
         val actionDescription = text(label)
         val overflowDescription = text("history_chart_more")
+
         // Wait through fullscreen Activity creation before choosing its responsive toolbar variant.
         // Runtime action and overflow descriptions are distinct, although both are unknown to the IDE.
-        @Suppress("RegExpDuplicateAlternationBranch") val descriptions = Pattern.compile(
-            "${Pattern.quote(actionDescription)}|${Pattern.quote(overflowDescription)}"
+        @Suppress("RegExpDuplicateAlternationBranch")
+        val descriptions = Pattern.compile(
+            "${Pattern.quote(actionDescription)}|${Pattern.quote(overflowDescription)}",
         )
         val control = device.wait(
-            Until.findObject(By.pkg(TARGET).desc(descriptions).enabled(true)), LOAD_TIMEOUT
+            Until.findObject(By.pkg(TARGET).desc(descriptions).enabled(true)),
+            LOAD_TIMEOUT,
         ) ?: error("Fullscreen chart action did not become ready: $label")
         val fromOverflow = control.contentDescription == overflowDescription
         click(control)
         if (fromOverflow) {
             val menuAction = device.wait(
-                Until.findObject(By.pkg(TARGET).text(actionDescription).enabled(true)), LOAD_TIMEOUT
+                Until.findObject(By.pkg(TARGET).text(actionDescription).enabled(true)),
+                LOAD_TIMEOUT,
             ) ?: error("Fullscreen chart menu action did not become ready: $label")
             click(menuAction)
         }
@@ -812,17 +880,20 @@ class BatteryPerformanceBenchmark {
 
     private fun setText(target: UiObject2, value: String) {
         if (accessibilityActions) accessibilityAction(
-            target, AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+            target,
+            AccessibilityNodeInfo.ACTION_SET_TEXT,
+            Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
-            })
+            },
+        )
         else target.text = value
     }
 
     private fun goBack() {
         if (accessibilityActions) check(
             instrumentation.uiAutomation.performGlobalAction(
-                AccessibilityService.GLOBAL_ACTION_BACK
-            )
+                AccessibilityService.GLOBAL_ACTION_BACK,
+            ),
         ) {
             "Accessibility global Back unavailable"
         }
@@ -832,8 +903,8 @@ class BatteryPerformanceBenchmark {
     private fun goHome() {
         if (accessibilityActions) check(
             instrumentation.uiAutomation.performGlobalAction(
-                AccessibilityService.GLOBAL_ACTION_HOME
-            )
+                AccessibilityService.GLOBAL_ACTION_HOME,
+            ),
         ) {
             "Accessibility global Home unavailable"
         }
@@ -857,18 +928,23 @@ class BatteryPerformanceBenchmark {
         val description = target.contentDescription
         val className = target.className
         val scrolling =
-            action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD ||
+                action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
         val root =
             checkNotNull(instrumentation.uiAutomation.rootInActiveWindow) { "Accessibility window unavailable" }
         val matched = try {
             findAccessibilityNode(root) { node ->
                 val candidateBounds = Rect()
                 node.getBoundsInScreen(candidateBounds)
-                node.packageName?.toString() == TARGET && node.isVisibleToUser && node.className?.toString() == className && node.text?.toString()
-                    .orEmpty() == label.orEmpty() && node.contentDescription?.toString()
-                    .orEmpty() == description.orEmpty() && (!scrolling || node.isScrollable) && candidateBounds.contains(
-                    bounds.centerX(), bounds.centerY()
-                )
+                node.packageName?.toString() == TARGET && node.isVisibleToUser &&
+                    node.className?.toString() == className &&
+                    node.text?.toString()
+                        .orEmpty() == label.orEmpty() && node.contentDescription?.toString()
+                        .orEmpty() == description.orEmpty() && (!scrolling || node.isScrollable) &&
+                    candidateBounds.contains(
+                        bounds.centerX(),
+                        bounds.centerY(),
+                    )
             }
         } finally {
             root.recycle()
@@ -885,8 +961,9 @@ class BatteryPerformanceBenchmark {
             }
             check(
                 node.performAction(
-                    action, arguments
-                )
+                    action,
+                    arguments,
+                ),
             ) { "Accessibility action $action unavailable: $label / $description" }
         } finally {
             node.recycle()
@@ -896,7 +973,8 @@ class BatteryPerformanceBenchmark {
     // The copy constructor requires API 30; pooled nodes also need recycling before API 33.
     @Suppress("DEPRECATION")
     private fun findAccessibilityNode(
-        node: AccessibilityNodeInfo, matches: (AccessibilityNodeInfo) -> Boolean
+        node: AccessibilityNodeInfo,
+        matches: (AccessibilityNodeInfo) -> Boolean,
     ): AccessibilityNodeInfo? {
         if (matches(node)) return AccessibilityNodeInfo.obtain(node)
         for (index in 0 until node.childCount) {
@@ -921,15 +999,18 @@ class BatteryPerformanceBenchmark {
         return resources.getString(id)
     }
 
-    private fun reportVisibleText(name: String) = report(name, Bundle().apply {
-        putStringArrayList(
-            "text",
-            ArrayList(
-                device.findObjects(By.pkg(TARGET).textStartsWith("")).mapNotNull { it.text }
-                .filter { it.isNotBlank() }.distinct()
+    private fun reportVisibleText(name: String) = report(
+        name,
+        Bundle().apply {
+            putStringArrayList(
+                "text",
+                ArrayList(
+                    device.findObjects(By.pkg(TARGET).textStartsWith("")).mapNotNull { it.text }
+                        .filter { it.isNotBlank() }.distinct(),
+                ),
             )
-        )
-    })
+        },
+    )
 
     private fun report(name: String, data: Bundle) {
         data.putString("profilingRecord", name)

@@ -37,21 +37,25 @@ class NotificationSettingsNavigatorTest {
         assertEquals("charge_drops", channel.getStringExtra(Settings.EXTRA_CHANNEL_ID))
         assertEquals(
             listOf(context.packageName, context.packageName),
-            context.launched.map { it.getStringExtra(Settings.EXTRA_APP_PACKAGE) })
+            context.launched.map { it.getStringExtra(Settings.EXTRA_APP_PACKAGE) },
+        )
     }
 
     @Test
     fun `unavailable notification settings fall back to the app details page`() {
         val context = RecordingContext(
-            Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS,
+            Settings.ACTION_APP_NOTIFICATION_SETTINGS,
         )
         assertTrue(NotificationSettingsNavigator.openNotificationChannel(context, "charge_drops"))
         assertEquals(
             listOf(
                 Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS,
                 Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-            ), context.launched.map { it.action })
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            ),
+            context.launched.map { it.action },
+        )
         assertEquals("package:${context.packageName}", context.launched.last().dataString)
 
         context.launched.clear()
@@ -59,8 +63,10 @@ class NotificationSettingsNavigatorTest {
         assertEquals(
             listOf(
                 Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-            ), context.launched.map { it.action })
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            ),
+            context.launched.map { it.action },
+        )
     }
 
     private class RecordingContext(private vararg val unavailableActions: String) :

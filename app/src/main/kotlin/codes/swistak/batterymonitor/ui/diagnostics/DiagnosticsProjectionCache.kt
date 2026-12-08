@@ -23,9 +23,7 @@ import codes.swistak.batterymonitor.monitoring.PredictorRecentState
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import java.util.Locale
 
-internal data class DiagnosticsFormat(
-    val multiplier: Int, val fahrenheit: Boolean, val locale: Locale
-)
+internal data class DiagnosticsFormat(val multiplier: Int, val fahrenheit: Boolean, val locale: Locale)
 
 internal fun rawDiagnosticGroupTitle(group: DiagnosticGroup): Int =
     if (group.title == R.string.diag_section_service) R.string.diag_raw_values else group.title
@@ -46,7 +44,7 @@ internal class DiagnosticsProjectionCache {
         tab: DiagnosticsTab,
         profile: SystemPowerProfileSnapshot? = null,
         includeRawOem: Boolean = true,
-        componentMonitor: ComponentMonitorState? = null
+        componentMonitor: ComponentMonitorState? = null,
     ): List<DiagnosticGroup> {
         if (tab == DiagnosticsTab.OVERVIEW) return emptyList()
         if (snapshots != sources) {
@@ -63,7 +61,7 @@ internal class DiagnosticsProjectionCache {
             } else mergedRawDiagnosticGroups(sources, includeOem = false)
             val componentGroups =
                 componentMonitor?.let(::rawComponentMonitorGroups).orEmpty() + profileRawGroups(
-                    profile
+                    profile,
                 )
             return if (componentGroups.isEmpty()) base else base + componentGroups
         }
@@ -74,27 +72,44 @@ internal class DiagnosticsProjectionCache {
             charging = null
             components = null
         }
-        val merged = normalized ?: (mergedDiagnosticGroups(
-            sources, display.multiplier, display.fahrenheit, display.locale
-        ) + interpretedOemDiagnosticGroups(sources, display)).also { normalized = it }
+        val merged = normalized ?: (
+            mergedDiagnosticGroups(
+                sources,
+                display.multiplier,
+                display.fahrenheit,
+                display.locale,
+            ) + interpretedOemDiagnosticGroups(sources, display)
+            ).also { normalized = it }
         return when (tab) {
             DiagnosticsTab.BATTERY -> {
                 val base = battery
-                    ?: (merged.filter { it.section == DiagnosticSection.BATTERY } + deviceDiagnosticGroups(
-                        sources, charging = false, locale = display.locale
-                    )).also { battery = it }
+                    ?: (
+                        merged.filter { it.section == DiagnosticSection.BATTERY } + deviceDiagnosticGroups(
+                            sources,
+                            charging = false,
+                            locale = display.locale,
+                        )
+                        ).also { battery = it }
                 withNominalCapacity(base, profile, display.locale)
             }
 
-            DiagnosticsTab.CHARGING -> charging
-                ?: (merged.filter { it.section == DiagnosticSection.CHARGING } + deviceDiagnosticGroups(
-                    sources, charging = true, locale = display.locale
-                )).also { charging = it }
+            DiagnosticsTab.CHARGING ->
+                charging
+                    ?: (
+                        merged.filter { it.section == DiagnosticSection.CHARGING } + deviceDiagnosticGroups(
+                            sources,
+                            charging = true,
+                            locale = display.locale,
+                        )
+                        ).also { charging = it }
 
             DiagnosticsTab.COMPONENTS -> profileComponentGroups(
-                profile, display.locale
-            ) + (components ?: merged.filter { it.section == DiagnosticSection.COMPONENTS }
-                .also { components = it })
+                profile,
+                display.locale,
+            ) + (
+                components ?: merged.filter { it.section == DiagnosticSection.COMPONENTS }
+                    .also { components = it }
+                )
 
             DiagnosticsTab.OVERVIEW, DiagnosticsTab.RAW -> error("Tab was already handled")
         }
@@ -105,7 +120,7 @@ internal data class PredictorDiagnosticsProjection(
     val stored: DiagnosticGroup? = null,
     val recent: DiagnosticGroup? = null,
     val combined: DiagnosticGroup? = null,
-    val raw: DiagnosticGroup? = null
+    val raw: DiagnosticGroup? = null,
 )
 
 internal fun preparePredictorDiagnostics(
@@ -114,9 +129,8 @@ internal fun preparePredictorDiagnostics(
     observedAtMillis: Long,
     locale: Locale,
     unitPattern: (Int) -> String,
-    storedCheckedAtMillis: Long = observedAtMillis
+    storedCheckedAtMillis: Long = observedAtMillis,
 ): PredictorDiagnosticsProjection {
-
     val duration: (Long) -> String = {
         DiagnosticsDurationFormatter.format(locale, it, unitPattern)
     }
@@ -129,5 +143,6 @@ internal fun preparePredictorDiagnostics(
         saved,
         latest,
         combined,
-        combined?.let(::rawPredictorDiagnosticGroup)?.takeIf { it.rows.isNotEmpty() })
+        combined?.let(::rawPredictorDiagnosticGroup)?.takeIf { it.rows.isNotEmpty() },
+    )
 }

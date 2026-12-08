@@ -47,13 +47,17 @@ import java.util.concurrent.atomic.AtomicLong
 internal class ShizukuReceiverContext(context: Context) : ContextWrapper(context) {
     override fun registerReceiver(receiver: BroadcastReceiver?, filter: IntentFilter): Intent? =
         ContextCompat.registerReceiver(
-            baseContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+            baseContext,
+            receiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED,
         )
 }
 
 internal object PrivilegedAccess : CommandExecutor {
     internal enum class Backend {
-        ROOT, SHIZUKU
+        ROOT,
+        SHIZUKU,
     }
 
     internal data class CommandResult(val output: String, val backend: Backend)
@@ -148,7 +152,7 @@ internal object PrivilegedAccess : CommandExecutor {
         try {
             ShizukuProvider.enableMultiProcessSupport(false)
             ShizukuProvider.requestBinderForNonProviderProcess(
-                ShizukuReceiverContext(context.applicationContext)
+                ShizukuReceiverContext(context.applicationContext),
             )
             shizukuMultiProcessEnabled = true
         } catch (error: Throwable) {
@@ -169,10 +173,10 @@ internal object PrivilegedAccess : CommandExecutor {
 
     fun isShellEnabled(): Boolean = settings.shellEnabled
 
-    fun isEnabled(): Boolean = isShellEnabled() || settings.adb && activeAdbGrants().isNotEmpty()
+    fun isEnabled(): Boolean = isShellEnabled() || (settings.adb && activeAdbGrants().isNotEmpty())
 
     fun isMonitoringEnabled(): Boolean =
-        isShellEnabled() || settings.adb && AdbBatteryPermission.DUMP in activeAdbGrants()
+        isShellEnabled() || (settings.adb && AdbBatteryPermission.DUMP in activeAdbGrants())
 
     fun setReadyListener(listener: (() -> Unit)?) {
         readyListener = listener
@@ -213,7 +217,9 @@ internal object PrivilegedAccess : CommandExecutor {
         if (!settings.adb || AdbBatteryPermission.DUMP !in activeAdbGrants()) return null
         return whilePrivilegedAccessAllowed({ canRead(revision) }) {
             AdvancedBatteryStatsCollector.collectAdb(
-                context, setOf(AdbBatteryPermission.DUMP), forMonitoring = true
+                context,
+                setOf(AdbBatteryPermission.DUMP),
+                forMonitoring = true,
             )
         }?.takeIf { accessRevision == revision && it.hasStats() }
     }
@@ -233,10 +239,7 @@ internal object PrivilegedAccess : CommandExecutor {
         }
     }
 
-
-    internal fun readRootBatterySnapshot(
-        executor: CommandExecutor? = null
-    ): AdvancedBatterySnapshot? {
+    internal fun readRootBatterySnapshot(executor: CommandExecutor? = null): AdvancedBatterySnapshot? {
         val revision = accessRevision
         val allowed = { settings.root && canRead(revision) }
         return rootMonitoringBackend.read(executor ?: RootExecutor(allowed), revision, allowed)
@@ -265,7 +268,8 @@ internal object PrivilegedAccess : CommandExecutor {
                             canRead(revision) && connection != null && shizukuConnection === connection
                         },
                         isConnected = { shizukuUserService?.isBinderAlive == true },
-                        awaitChange = { shizukuLock.wait(it) })
+                        awaitChange = { shizukuLock.wait(it) },
+                    )
                 if (connected) shizukuUserService else null
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
@@ -310,11 +314,14 @@ internal object PrivilegedAccess : CommandExecutor {
     }
 
     fun buildShizukuUserServiceArgs(
-        context: Context, serviceClass: Class<*>, processNameSuffix: String, tag: String
+        context: Context,
+        serviceClass: Class<*>,
+        processNameSuffix: String,
+        tag: String,
     ): UserServiceArgs {
         return UserServiceArgs(ComponentName(context.packageName, serviceClass.name)).daemon(false)
             .processNameSuffix(processNameSuffix).debuggable(
-                (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
             ).version(installedVersionCode(context)).tag(tag)
     }
 
@@ -340,7 +347,8 @@ internal object PrivilegedAccess : CommandExecutor {
         val context = appContext ?: return false
         val handler = mainHandler ?: return false
         val canBind = try {
-            Shizuku.pingBinder() && !Shizuku.isPreV11() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            Shizuku.pingBinder() && !Shizuku.isPreV11() &&
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         } catch (error: Throwable) {
             Log.w(LOG_TAG, "Shizuku is not ready for privileged command access", error)
             false
@@ -382,7 +390,8 @@ internal object PrivilegedAccess : CommandExecutor {
                         shizukuLock.notifyAll()
                     }
                     ensureShizukuConnection()
-                })
+                },
+            )
             // Publish the pending connection before posting its bind, so the worker can wait for it.
             shizukuConnection = connection
         }
@@ -438,14 +447,13 @@ internal object PrivilegedAccess : CommandExecutor {
     private fun installedVersionCode(context: Context): Int {
         return try {
             PackageInfoCompat.getLongVersionCode(
-                context.packageManager.getPackageInfo(context.packageName, 0)
+                context.packageManager.getPackageInfo(context.packageName, 0),
             ).toInt()
         } catch (error: Exception) {
             Log.w(LOG_TAG, "Unable to read installed version code", error)
             1
         }
     }
-
 }
 
 internal class ShizukuUserServiceConnection(
@@ -454,10 +462,13 @@ internal class ShizukuUserServiceConnection(
     processNameSuffix: String,
     tag: String,
     private val onConnected: (ShizukuUserServiceConnection, IBinder) -> Unit,
-    private val onDisconnected: (ShizukuUserServiceConnection) -> Unit
+    private val onDisconnected: (ShizukuUserServiceConnection) -> Unit,
 ) : ServiceConnection {
     val args: UserServiceArgs = PrivilegedAccess.buildShizukuUserServiceArgs(
-        context, serviceClass, processNameSuffix, tag
+        context,
+        serviceClass,
+        processNameSuffix,
+        tag,
     )
 
     fun bind() {
@@ -482,7 +493,7 @@ internal fun awaitShizukuConnection(
     canWait: () -> Boolean,
     isConnected: () -> Boolean,
     awaitChange: (Long) -> Unit,
-    clock: () -> Long = { System.nanoTime() / 1_000_000 }
+    clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ): Boolean {
     val started = clock()
     while (canWait()) {
@@ -500,12 +511,12 @@ internal fun <T> whilePrivilegedAccessAllowed(allowed: () -> Boolean, read: () -
 }
 
 internal class GuardedPrivilegedCommandExecutor(
-    private val delegate: CommandExecutor, private val allowed: () -> Boolean
+    private val delegate: CommandExecutor,
+    private val allowed: () -> Boolean,
 ) : CommandExecutor {
     override val isValid: Boolean get() = allowed() && delegate.isValid
 
-    override fun run(command: String): String? =
-        whilePrivilegedAccessAllowed({ isValid }) { delegate.run(command) }
+    override fun run(command: String): String? = whilePrivilegedAccessAllowed({ isValid }) { delegate.run(command) }
 
     override fun runRaw(command: String): String? =
         whilePrivilegedAccessAllowed({ isValid }) { delegate.runRaw(command) }

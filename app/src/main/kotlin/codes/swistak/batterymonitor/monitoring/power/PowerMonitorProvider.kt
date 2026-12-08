@@ -33,7 +33,8 @@ internal class PowerMonitorProvider : ContentProvider() {
                     Bundle().apply {
                         putBoolean("available", discovery.available)
                         putParcelableArrayList(
-                            "channels", ArrayList(discovery.channels.map { it.toBundle() })
+                            "channels",
+                            ArrayList(discovery.channels.map { it.toBundle() }),
                         )
                     }
                 }
@@ -45,16 +46,20 @@ internal class PowerMonitorProvider : ContentProvider() {
                             putLong("elapsed", batch.collectedElapsedMillis)
                             putLong("time", batch.collectedTimeMillis)
                             putParcelableArrayList(
-                                "channels", ArrayList(batch.channels.map { it.toBundle() })
+                                "channels",
+                                ArrayList(batch.channels.map { it.toBundle() }),
                             )
                             putParcelableArrayList(
-                                "samples", ArrayList(batch.rawSamples.map { sample ->
-                                    sample.channel.toBundle().apply {
-                                        putLong("energy", sample.energyMicroJoules)
-                                        putLong("source", sample.sourceElapsedMillis)
-                                        putString("identity", sample.identity)
-                                    }
-                                })
+                                "samples",
+                                ArrayList(
+                                    batch.rawSamples.map { sample ->
+                                        sample.channel.toBundle().apply {
+                                            putLong("energy", sample.energyMicroJoules)
+                                            putLong("source", sample.sourceElapsedMillis)
+                                            putString("identity", sample.identity)
+                                        }
+                                    },
+                                ),
                             )
                         }
                     }
@@ -70,18 +75,16 @@ internal class PowerMonitorProvider : ContentProvider() {
         projection: Array<out String>?,
         selection: String?,
         selectionArgs: Array<out String>?,
-        sortOrder: String?
+        sortOrder: String?,
     ): Cursor = throw UnsupportedOperationException()
 
     override fun getType(uri: Uri): String? = null
 
-    override fun insert(uri: Uri, values: ContentValues?): Uri =
-        throw UnsupportedOperationException()
+    override fun insert(uri: Uri, values: ContentValues?): Uri = throw UnsupportedOperationException()
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException()
 
-    override fun update(
-        uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-    ): Int = throw UnsupportedOperationException()
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
+        throw UnsupportedOperationException()
 }

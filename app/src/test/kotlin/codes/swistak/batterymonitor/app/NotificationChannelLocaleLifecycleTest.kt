@@ -40,7 +40,7 @@ class NotificationChannelLocaleLifecycleTest {
         val originalQualifiers = RuntimeEnvironment.getQualifiers()
         assertNull(manager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN))
         manager.createNotificationChannel(
-            NotificationChannel(id, englishName, NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(id, englishName, NotificationManager.IMPORTANCE_LOW),
         )
 
         try {
@@ -57,7 +57,8 @@ class NotificationChannelLocaleLifecycleTest {
             application.onConfigurationChanged(Configuration(application.resources.configuration))
 
             assertEquals(
-                englishName, requireNotNull(manager.getNotificationChannel(id)).name.toString()
+                englishName,
+                requireNotNull(manager.getNotificationChannel(id)).name.toString(),
             )
             assertNull(manager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN))
         } finally {

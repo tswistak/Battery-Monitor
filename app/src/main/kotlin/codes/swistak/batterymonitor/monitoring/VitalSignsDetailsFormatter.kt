@@ -25,7 +25,7 @@ internal object VitalSignsDetailsFormatter {
         prediction: String,
         statusDuration: String,
         entries: List<Pair<String, String>>,
-        health: Int
+        health: Int,
     ): String {
         fun labeled(label: String, value: String) =
             res.getString(R.string.pref_expanded_notification_format, label, value)
@@ -39,11 +39,12 @@ internal object VitalSignsDetailsFormatter {
             for ((key, value) in entries) {
                 when (key) {
                     SettingsContract.VITAL_SIGN_STATUS_DURATION -> Unit
+
                     SettingsContract.VITAL_SIGN_HEALTH -> add(
                         labeled(
                             res.getString(R.string.notification_battery_health),
-                            res.getStringArray(R.array.notification_battery_health_values)[health]
-                        )
+                            res.getStringArray(R.array.notification_battery_health_values)[health],
+                        ),
                     )
 
                     else -> add(labeled(labelsByKey[key] ?: key, value))

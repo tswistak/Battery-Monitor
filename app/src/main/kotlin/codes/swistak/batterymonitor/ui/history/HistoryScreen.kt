@@ -146,7 +146,8 @@ internal fun rememberHistoryTimeZone(): ZoneId {
             override fun onReceive(context: Context?, intent: Intent?) {
                 if (intent?.action == Intent.ACTION_TIMEZONE_CHANGED) {
                     zone = historyTimeZone(
-                        intent.getStringExtra("time-zone"), ZoneId.systemDefault()
+                        intent.getStringExtra("time-zone"),
+                        ZoneId.systemDefault(),
                     )
                 }
             }
@@ -155,7 +156,7 @@ internal fun rememberHistoryTimeZone(): ZoneId {
             appContext,
             receiver,
             IntentFilter(Intent.ACTION_TIMEZONE_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED
+            ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         onDispose { appContext.unregisterReceiver(receiver) }
     }
@@ -168,23 +169,32 @@ internal fun HistoryActionsMenu(enabled: Boolean, onAction: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val label = stringResource(R.string.nav_actions)
     val preferences = LocalContext.current.getSharedPreferences(
-        SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+        SettingsContract.SP_MAIN_FILE,
+        Context.MODE_PRIVATE,
     )
     Box {
-        TooltipIconButton(label = label, onClick = {
-            expanded = true
-        }, enabled = enabled, modifier = Modifier.semantics {
-            contentDescription = label
-        }) { Icon(painterResource(R.drawable.ui_more), null) }
+        TooltipIconButton(
+            label = label,
+            onClick = {
+                expanded = true
+            },
+            enabled = enabled,
+            modifier = Modifier.semantics {
+                contentDescription = label
+            },
+        ) { Icon(painterResource(R.drawable.ui_more), null) }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             listOf(
                 R.string.log_export_mode_title to "export",
                 R.string.log_import_mode_title to "import",
                 R.string.menu_clear to "delete",
-                (if (preferences.getBoolean(
-                        "show_seconds", false
-                    )
-                ) R.string.menu_hide_seconds else R.string.menu_show_seconds) to "seconds"
+                (
+                    if (preferences.getBoolean(
+                            "show_seconds",
+                            false,
+                        )
+                    ) R.string.menu_hide_seconds else R.string.menu_show_seconds
+                    ) to "seconds",
             ).forEach { (label, action) ->
                 DropdownMenuItem(text = { Text(stringResource(label)) }, leadingIcon = {
                     Icon(
@@ -194,8 +204,9 @@ internal fun HistoryActionsMenu(enabled: Boolean, onAction: (String) -> Unit) {
                                 "import" -> R.drawable.ui_down
                                 "delete" -> R.drawable.ui_minus
                                 else -> R.drawable.ui_clock
-                            }
-                        ), null
+                            },
+                        ),
+                        null,
                     )
                 }, onClick = {
                     expanded = false
@@ -212,7 +223,7 @@ internal fun HistoryRoute(
     requestedAction: String?,
     onActionHandled: () -> Unit,
     onOpenFullscreen: (HistorySelection, codes.swistak.batterymonitor.logs.HistoryRangeState, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
@@ -223,12 +234,14 @@ internal fun HistoryRoute(
     val locale = LocalConfiguration.current.locales[0]
     val settings = remember {
         appContext.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
     }
     val mainPreferences = remember {
         appContext.getSharedPreferences(
-            SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+            SettingsContract.SP_MAIN_FILE,
+            Context.MODE_PRIVATE,
         )
     }
     var settingsVersion by remember { mutableIntStateOf(0) }
@@ -244,7 +257,8 @@ internal fun HistoryRoute(
     }
     val defaultTemperature = stringResource(R.string.default_temperature_unit)
     val fahrenheit = remember(
-        settingsVersion, defaultTemperature
+        settingsVersion,
+        defaultTemperature,
     ) { settings.temperatureUnit(defaultTemperature).convertToFahrenheit }
     val currentMultiplier = remember(settingsVersion) {
         settings.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")?.toIntOrNull() ?: 1
@@ -278,17 +292,19 @@ internal fun HistoryRoute(
         val code = LogDatabase.decodeStatus(record.status)
         val prefix = if (code[2] == LogDatabase.STATUS_SAMPLE) "$measurement · " else ""
         return prefix + (if (code[2] != LogDatabase.STATUS_NEW) oldStatuses else statuses).getOrElse(
-            code[0]
-        ) { unknown } + (plugged.getOrNull(
-            code[1]
-        )?.takeIf { code[1] > 0 }?.let { " · $it" } ?: "")
+            code[0],
+        ) { unknown } + (
+            plugged.getOrNull(
+                code[1],
+            )?.takeIf { code[1] > 0 }?.let { " · $it" } ?: ""
+            )
     }
 
     fun result(success: Boolean, successText: Int) {
         Toast.makeText(
             appContext,
             if (success) successText else R.string.history_operation_failed,
-            Toast.LENGTH_LONG
+            Toast.LENGTH_LONG,
         ).show()
     }
 
@@ -315,10 +331,12 @@ internal fun HistoryRoute(
         val since = scope == "since" || scope == "append"
         val after = when {
             since -> if (settings.contains(SettingsContract.KEY_LAST_LOG_EXPORT_TIME)) settings.getLong(
-                SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 0
+                SettingsContract.KEY_LAST_LOG_EXPORT_TIME,
+                0,
             ) else null
 
             scope == "all" -> null
+
             else -> state.range.exportAfter
         }
         viewModel.pendingExport = HistoryExportRequest(
@@ -326,14 +344,18 @@ internal fun HistoryRoute(
             if (scope == "selected") state.range.exportThrough else through,
             format,
             scope == "append",
-            since || scope == "all"
+            since || scope == "all",
         )
         exporter.launch(
             Intent(if (scope == "append") Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_CREATE_DOCUMENT).addCategory(
-                Intent.CATEGORY_OPENABLE
+                Intent.CATEGORY_OPENABLE,
             )
-                .setType(if (scope == "append") "*/*" else if (format == LogExportFormat.CSV) "text/csv" else "application/json")
-                .putExtra(Intent.EXTRA_TITLE, LogExport.fileName(format, through))
+                .setType(
+                    if (scope ==
+                        "append"
+                    ) "*/*" else if (format == LogExportFormat.CSV) "text/csv" else "application/json",
+                )
+                .putExtra(Intent.EXTRA_TITLE, LogExport.fileName(format, through)),
         )
         dialog = null
     }
@@ -354,8 +376,10 @@ internal fun HistoryRoute(
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(
             android.text.format.DateFormat.getBestDateTimePattern(
-                locale, "MMMMd"
-            ), locale
+                locale,
+                "MMMMd",
+            ),
+            locale,
         )
     }
     val timestampFormat = remember(locale, zone) {
@@ -384,7 +408,8 @@ internal fun HistoryRoute(
         val charts: LazyListScope.() -> Unit = {
             item {
                 FlowRow(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     HistoryMetric.entries.forEach { metric ->
                         FilterChip(
@@ -393,9 +418,10 @@ internal fun HistoryRoute(
                             shape = RoundedCornerShape(11.dp),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
-                            label = { Text(metricLabel(metric)) })
+                            label = { Text(metricLabel(metric)) },
+                        )
                     }
                     if (state.componentChannels.isNotEmpty()) {
                         FilterChip(
@@ -404,14 +430,17 @@ internal fun HistoryRoute(
                             shape = RoundedCornerShape(11.dp),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                             label = { Text(stringResource(R.string.history_components)) },
                             trailingIcon = {
                                 Icon(
-                                    painterResource(R.drawable.ui_down), null, Modifier.size(18.dp)
+                                    painterResource(R.drawable.ui_down),
+                                    null,
+                                    Modifier.size(18.dp),
                                 )
-                            })
+                            },
+                        )
                     }
                 }
             }
@@ -421,38 +450,45 @@ internal fun HistoryRoute(
                     Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
                     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
-                        Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Row(
-                            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 if (state.metric == HistoryMetric.LEVEL) stringResource(R.string.history_battery_level)
                                 else metricLabel(state.metric, state.componentChannels),
                                 style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             TooltipIconButton(
                                 label = stringResource(R.string.history_open_fullscreen),
                                 onClick = {
                                     onOpenFullscreen(
-                                        state.metric, state.range, state.rangeLabel
+                                        state.metric,
+                                        state.range,
+                                        state.rangeLabel,
                                     )
                                 },
                                 enabled = chart?.series?.get(state.metric)?.points?.any { it.value != null } == true,
-                                modifier = Modifier.size(48.dp)) {
+                                modifier = Modifier.size(48.dp),
+                            ) {
                                 Icon(
                                     painterResource(R.drawable.ui_fullscreen),
                                     stringResource(R.string.history_open_fullscreen),
                                     Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
-                        if (chart != null && (chart.count > 0 || state.metric is HistoryComponentSeries) && state.metric in chart.series) {
+                        if (chart != null && (chart.count > 0 || state.metric is HistoryComponentSeries) &&
+                            state.metric in chart.series
+                        ) {
                             MeasurementChart(
                                 chart,
                                 state.metric,
@@ -461,18 +497,18 @@ internal fun HistoryRoute(
                                 viewModel::selectPoint,
                                 currentMultiplier = currentMultiplier,
                                 linksToEvents = twoPane,
-                                zone = zone
+                                zone = zone,
                             )
                         } else if (state.loading) Spacer(Modifier.height(280.dp))
                         else Box(
                             Modifier
                                 .fillMaxWidth()
                                 .height(280.dp),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             if (!state.error) Text(
                                 stringResource(R.string.logs_empty),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             )
                         }
                     }
@@ -484,21 +520,27 @@ internal fun HistoryRoute(
                 item {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val cardWidth =
-                            if (state.metric is HistoryComponentSeries || state.metric == HistoryMetric.CURRENT || state.metric == HistoryMetric.POWER || state.metric == HistoryMetric.REMAINING_CHARGE || LocalDensity.current.fontScale >= 1.3f) maxWidth
+                            if (state.metric is HistoryComponentSeries || state.metric == HistoryMetric.CURRENT ||
+                                state.metric == HistoryMetric.POWER ||
+                                state.metric == HistoryMetric.REMAINING_CHARGE ||
+                                LocalDensity.current.fontScale >= 1.3f
+                            ) maxWidth
                             else with(LocalDensity.current) {
                                 ((constraints.maxWidth - 12.dp.roundToPx()) / 2).toDp()
                             }
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Card(
                                 Modifier.width(cardWidth),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                ),
                             ) {
                                 Column(
                                     Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Text(
                                         historyRangeValue(
@@ -506,35 +548,41 @@ internal fun HistoryRoute(
                                             state.metric,
                                             fahrenheit,
                                             locale,
-                                            currentMultiplier
+                                            currentMultiplier,
                                         ).let {
-                                            if (state.metric == HistoryMetric.CURRENT || state.metric == HistoryMetric.POWER) it.replace(
-                                                "–", " – "
+                                            if (state.metric == HistoryMetric.CURRENT ||
+                                                state.metric == HistoryMetric.POWER
+                                            ) it.replace(
+                                                "–",
+                                                " – ",
                                             ) else it
-                                        }, style = MaterialTheme.typography.titleLarge
+                                        },
+                                        style = MaterialTheme.typography.titleLarge,
                                     )
                                     Text(
                                         stringResource(R.string.history_reading_range_label),
-                                        style = MaterialTheme.typography.bodySmall
+                                        style = MaterialTheme.typography.bodySmall,
                                     )
                                 }
                             }
                             Card(
                                 Modifier.width(cardWidth),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                ),
                             ) {
                                 Column(
                                     Modifier.padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Text(
                                         chart.events.filter { it.code == HistoryEvent.CONNECTED }
                                             .sumOf { it.count }.toString(),
-                                        style = MaterialTheme.typography.titleLarge
+                                        style = MaterialTheme.typography.titleLarge,
                                     )
                                     Text(
                                         stringResource(R.string.history_connections),
-                                        style = MaterialTheme.typography.bodySmall
+                                        style = MaterialTheme.typography.bodySmall,
                                     )
                                 }
                             }
@@ -548,9 +596,10 @@ internal fun HistoryRoute(
                             chart.events.filter { it.code == HistoryEvent.DISCONNECTED }
                                 .sumOf { it.count },
                             chart.events.filter { it.code == HistoryEvent.REBOOT }
-                                .sumOf { it.count }),
+                                .sumOf { it.count },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 8.dp)
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
@@ -559,7 +608,7 @@ internal fun HistoryRoute(
             item {
                 Row(
                     Modifier.padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilterChip(
                         selected = state.filters.size == historyFilterKeys.size,
@@ -570,33 +619,35 @@ internal fun HistoryRoute(
                         shape = RoundedCornerShape(11.dp),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
                         label = {
                             Text(
                                 if (state.filters.size == historyFilterKeys.size) stringResource(
-                                    R.string.history_all_types
+                                    R.string.history_all_types,
                                 )
                                 else stringResource(
                                     R.string.history_filtered_types,
                                     state.filters.size,
-                                    historyFilterKeys.size
-                                ), fontWeight = FontWeight.SemiBold
+                                    historyFilterKeys.size,
+                                ),
+                                fontWeight = FontWeight.SemiBold,
                             )
-                        })
+                        },
+                    )
                     OutlinedButton(
                         onClick = { viewModel.reverse() },
                         shape = RoundedCornerShape(11.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) {
                         Text(
                             stringResource(if (state.ascending) R.string.history_oldest else R.string.history_newest),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         Icon(
                             painterResource(if (state.ascending) R.drawable.ui_up else R.drawable.ui_down),
                             null,
-                            Modifier.size(16.dp)
+                            Modifier.size(16.dp),
                         )
                     }
                 }
@@ -610,24 +661,28 @@ internal fun HistoryRoute(
                     Text(
                         when (date) {
                             today -> stringResource(R.string.history_today, day)
+
                             today.minusDays(1) -> stringResource(
-                                R.string.history_yesterday, day
+                                R.string.history_yesterday,
+                                day,
                             )
 
                             else -> day
                         },
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp)
+                        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp),
                     )
                 }
                 itemsIndexed(
                     entries,
                     key = { _, entry -> entry.id },
-                    contentType = { _, _ -> "log" }) { index, entry ->
+                    contentType = { _, _ -> "log" },
+                ) { index, entry ->
                     val emphasized = twoPane && state.selectedPointId == entry.id
                     val foreground =
-                        if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                        if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onSurface
                     val secondary =
                         if (emphasized) foreground else MaterialTheme.colorScheme.onSurfaceVariant
                     val first = index == 0
@@ -636,16 +691,21 @@ internal fun HistoryRoute(
                         topStart = if (first) 20.dp else 0.dp,
                         topEnd = if (first) 20.dp else 0.dp,
                         bottomStart = if (last) 20.dp else 0.dp,
-                        bottomEnd = if (last) 20.dp else 0.dp
+                        bottomEnd = if (last) 20.dp else 0.dp,
                     )
                     Column(
                         Modifier
                             .fillMaxWidth()
                             .clip(shape)
-                            .background(if (emphasized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-                            .groupedCardBorder(
-                                first, last, MaterialTheme.colorScheme.outlineVariant
+                            .background(
+                                if (emphasized) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surface,
                             )
+                            .groupedCardBorder(
+                                first,
+                                last,
+                                MaterialTheme.colorScheme.outlineVariant,
+                            ),
                     ) {
                         val record = entry.record
                         val code = LogDatabase.decodeStatus(record.status)
@@ -670,7 +730,7 @@ internal fun HistoryRoute(
                                         HistoryMetric.CURRENT,
                                         fahrenheit,
                                         locale,
-                                        currentMultiplier
+                                        currentMultiplier,
                                     )
                                 },
                                 HistoryMetric.POWER.value(record)?.let {
@@ -679,20 +739,27 @@ internal fun HistoryRoute(
                                         HistoryMetric.POWER,
                                         fahrenheit,
                                         locale,
-                                        currentMultiplier
+                                        currentMultiplier,
                                     )
                                 },
                                 plugged.getOrNull(code[1])?.takeIf { code[1] > 0 },
                                 HistoryMetric.TEMPERATURE.value(record)?.let {
                                     historyValue(
-                                        it, HistoryMetric.TEMPERATURE, fahrenheit, locale
+                                        it,
+                                        HistoryMetric.TEMPERATURE,
+                                        fahrenheit,
+                                        locale,
                                     )
                                 },
                                 HistoryMetric.VOLTAGE.value(record)?.let {
                                     historyValue(
-                                        it, HistoryMetric.VOLTAGE, fahrenheit, locale
+                                        it,
+                                        HistoryMetric.VOLTAGE,
+                                        fahrenheit,
+                                        locale,
                                     )
-                                }).joinToString(" · ")
+                                },
+                            ).joinToString(" · ")
                                 .ifEmpty { stringResource(R.string.current_unavailable) }
                         Row(
                             Modifier
@@ -701,9 +768,11 @@ internal fun HistoryRoute(
                                     detailsId = entry.id
                                     detailsTime = entry.record.time
                                 }
-                                .then(if (twoPane) Modifier.semantics {
-                                    selected = emphasized
-                                } else Modifier)
+                                .then(
+                                    if (twoPane) Modifier.semantics {
+                                        selected = emphasized
+                                    } else Modifier,
+                                )
                                 .drawBehind {
                                     if (emphasized) {
                                         val width = 3.dp.toPx()
@@ -712,23 +781,28 @@ internal fun HistoryRoute(
                                         drawRect(
                                             foreground,
                                             topLeft = Offset(x, 0f),
-                                            size = Size(width, size.height)
+                                            size = Size(width, size.height),
                                         )
                                     }
                                 }
                                 .heightIn(min = 67.dp)
                                 .padding(horizontal = 13.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                            horizontalArrangement = Arrangement.spacedBy(11.dp),
+                        ) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                                color = if (emphasized) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant,
                             ) {
                                 Box(
-                                    Modifier.size(35.dp), contentAlignment = Alignment.Center
+                                    Modifier.size(35.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        painterResource(icon), null, Modifier.size(19.dp)
+                                        painterResource(icon),
+                                        null,
+                                        Modifier.size(19.dp),
                                     )
                                 }
                             }
@@ -737,24 +811,24 @@ internal fun HistoryRoute(
                                     title,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = foreground
+                                    color = foreground,
                                 )
                                 Text(
                                     description,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = secondary,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 if (entry.componentCount > 0) {
                                     Text(
                                         pluralStringResource(
                                             R.plurals.history_component_readings,
                                             entry.componentCount,
-                                            entry.componentCount
+                                            entry.componentCount,
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = secondary
+                                        color = secondary,
                                     )
                                 }
                             }
@@ -764,19 +838,22 @@ internal fun HistoryRoute(
                                         HistoryMetric.LEVEL.value(record),
                                         HistoryMetric.LEVEL,
                                         fahrenheit,
-                                        locale
+                                        locale,
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = foreground
+                                    color = foreground,
                                 )
                                 HistoryMetric.REMAINING_CHARGE.value(record)?.let {
                                     Text(
                                         historyValue(
-                                            it, HistoryMetric.REMAINING_CHARGE, fahrenheit, locale
+                                            it,
+                                            HistoryMetric.REMAINING_CHARGE,
+                                            fahrenheit,
+                                            locale,
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = secondary
+                                        color = secondary,
                                     )
                                 }
                                 Text(
@@ -784,8 +861,10 @@ internal fun HistoryRoute(
                                         context,
                                         Date(record.time),
                                         seconds,
-                                        timeZone = TimeZone.getTimeZone(zone)
-                                    ), style = MaterialTheme.typography.bodySmall, color = secondary
+                                        timeZone = TimeZone.getTimeZone(zone),
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = secondary,
                                 )
                             }
                         }
@@ -798,7 +877,7 @@ internal fun HistoryRoute(
                     stringResource(R.string.history_raw_observations),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
                 )
             }
             if (state.hasPrevious || state.hasNext) item {
@@ -806,15 +885,15 @@ internal fun HistoryRoute(
                     Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TextButton(
                         onClick = { viewModel.next(true) },
-                        enabled = state.hasPrevious && !state.loading
+                        enabled = state.hasPrevious && !state.loading,
                     ) { Text(stringResource(R.string.history_previous_page)) }
                     TextButton(
                         onClick = { viewModel.next(false) },
-                        enabled = state.hasNext && !state.loading
+                        enabled = state.hasNext && !state.loading,
                     ) { Text(stringResource(R.string.history_next_page)) }
                 }
             }
@@ -825,7 +904,7 @@ internal fun HistoryRoute(
                 modifier = actionModifier.fillMaxWidth(),
                 enabled = !state.busy,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                contentPadding = PaddingValues(12.dp)
+                contentPadding = PaddingValues(12.dp),
             ) {
                 Icon(painterResource(R.drawable.ui_export), null, Modifier.size(19.dp))
                 Spacer(Modifier.width(8.dp))
@@ -835,7 +914,7 @@ internal fun HistoryRoute(
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 HistoryRangeControl(state, viewModel::range, zone)
                 if (!twoPane) {
@@ -845,13 +924,15 @@ internal fun HistoryRoute(
                         indicator = {
                             TabRowDefaults.PrimaryIndicator(
                                 modifier = Modifier.tabIndicatorOffset(
-                                    if (state.tab == "logs") 1 else 0, matchContentSize = false
+                                    if (state.tab == "logs") 1 else 0,
+                                    matchContentSize = false,
                                 ),
                                 width = 46.dp,
                                 height = 3.dp,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
                             )
-                        }) {
+                        },
+                    ) {
                         Tab(
                             state.tab != "logs",
                             { viewModel.tab("charts") },
@@ -860,9 +941,10 @@ internal fun HistoryRoute(
                             text = {
                                 Text(
                                     stringResource(R.string.history_charts),
-                                    fontWeight = if (state.tab == "charts") FontWeight.SemiBold else FontWeight.Normal
+                                    fontWeight = if (state.tab == "charts") FontWeight.SemiBold else FontWeight.Normal,
                                 )
-                            })
+                            },
+                        )
                         Tab(
                             state.tab == "logs",
                             { viewModel.tab("logs") },
@@ -871,16 +953,17 @@ internal fun HistoryRoute(
                             text = {
                                 Text(
                                     stringResource(R.string.history_events),
-                                    fontWeight = if (state.tab == "logs") FontWeight.SemiBold else FontWeight.Normal
+                                    fontWeight = if (state.tab == "logs") FontWeight.SemiBold else FontWeight.Normal,
                                 )
-                            })
+                            },
+                        )
                     }
                 }
             }
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(4.dp)
+                    .height(4.dp),
             ) {
                 if (state.loading || state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -888,7 +971,7 @@ internal fun HistoryRoute(
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     Text(
                         stringResource(R.string.history_load_failed),
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
                     )
                     TextButton(onClick = { viewModel.refresh() }) {
                         Text(stringResource(R.string.diag_action_refresh))
@@ -900,7 +983,7 @@ internal fun HistoryRoute(
                     Modifier
                         .weight(1f)
                         .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     Column(Modifier.weight(1.1f)) {
                         Text(
@@ -908,14 +991,14 @@ internal fun HistoryRoute(
                             Modifier
                                 .padding(vertical = 12.dp)
                                 .semantics { heading() },
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
                         )
                         LazyColumn(
                             Modifier.weight(1f),
                             state = chartList,
                             contentPadding = PaddingValues(top = 8.dp, bottom = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            content = charts
+                            content = charts,
                         )
                     }
                     Column(Modifier.weight(1f)) {
@@ -924,24 +1007,25 @@ internal fun HistoryRoute(
                             Modifier
                                 .padding(vertical = 12.dp)
                                 .semantics { heading() },
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
                         )
                         LazyColumn(
                             Modifier.weight(1f),
                             state = logList,
                             contentPadding = PaddingValues(top = 8.dp, bottom = 20.dp),
-                            content = events
+                            content = events,
                         )
                     }
                 }
                 HorizontalDivider(
                     Modifier.padding(horizontal = 20.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
+                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .padding(16.dp), contentAlignment = Alignment.Center
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     exportAction(Modifier.widthIn(max = 480.dp))
                 }
@@ -951,11 +1035,14 @@ internal fun HistoryRoute(
                         Modifier.weight(1f),
                         state = list,
                         contentPadding = PaddingValues(
-                            start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp
+                            start = 20.dp,
+                            end = 20.dp,
+                            top = 8.dp,
+                            bottom = 20.dp,
                         ),
                         verticalArrangement = if (state.tab == "logs") Arrangement.Top else Arrangement.spacedBy(
-                            12.dp
-                        )
+                            12.dp,
+                        ),
                     ) {
                         if (state.tab == "charts") charts() else events()
                         item { exportAction(Modifier.padding(top = if (state.tab == "logs") 12.dp else 0.dp)) }
@@ -978,14 +1065,16 @@ internal fun HistoryRoute(
         title = { Text(stringResource(R.string.log_import_mode_title)) },
         text = {
             Text(
-                state.importError.orEmpty(), Modifier.verticalScroll(rememberScrollState())
+                state.importError.orEmpty(),
+                Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
             TextButton(onClick = viewModel::acknowledgeImportError) {
                 Text(stringResource(R.string.okay))
             }
-        })
+        },
+    )
     val filterLabels = stringArrayResource(R.array.log_filters).toList() + measurement
     if (dialogsAllowed && dialog == "filters") {
         var handled by remember { mutableStateOf(false) }
@@ -1006,11 +1095,12 @@ internal fun HistoryRoute(
                                 role = Role.Checkbox,
                                 onValueChange = { checked ->
                                     draftFilters = ArrayList(
-                                        if (checked) draftFilters + key else draftFilters - key
+                                        if (checked) draftFilters + key else draftFilters - key,
                                     )
-                                }),
+                                },
+                            ),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(key in draftFilters, null)
                         Text(filterLabels[index], Modifier.padding(vertical = 12.dp))
@@ -1035,45 +1125,58 @@ internal fun HistoryRoute(
         })
     }
     if (dialog == "export") ChoiceDialog(
-        R.string.log_export_mode_title, { dialog = null }, listOf(
+        R.string.log_export_mode_title,
+        { dialog = null },
+        listOf(
             DialogChoice(R.string.history_export_selected, { export(exportFormat, "selected") }),
             DialogChoice(R.string.log_export_all_logs, { export(exportFormat, "all") }),
             DialogChoice(R.string.log_export_from_last, { export(exportFormat, "since") }),
             DialogChoice(
                 R.string.log_export_append,
                 { export(exportFormat, "append") },
-                R.string.log_export_append_description
-            )
-        ), header = {
+                R.string.log_export_append_description,
+            ),
+        ),
+        header = {
             Text(stringResource(R.string.pref_auto_log_export_format))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LogExportFormat.entries.forEach { format ->
                     FilterChip(
                         selected = exportFormat == format,
                         onClick = { exportFormat = format },
-                        label = { Text(format.name) })
+                        label = { Text(format.name) },
+                    )
                 }
             }
-        })
+        },
+    )
     if (dialog == "import") ChoiceDialog(
         R.string.log_import_mode_title,
         { dialog = null },
-        listOf(DialogChoice(R.string.pref_import_logs_csv, {
-            importingJson = false
-            importer.launch(arrayOf("*/*"))
-            dialog = null
-        }), DialogChoice(R.string.history_import_json, {
-            importingJson = true
-            importer.launch(arrayOf("*/*"))
-            dialog = null
-        }))
+        listOf(
+            DialogChoice(R.string.pref_import_logs_csv, {
+                importingJson = false
+                importer.launch(arrayOf("*/*"))
+                dialog = null
+            }),
+            DialogChoice(R.string.history_import_json, {
+                importingJson = true
+                importer.launch(arrayOf("*/*"))
+                dialog = null
+            }),
+        ),
     )
     if (dialogsAllowed && dialog == "importMode") AlertDialog(onDismissRequest = {
         dialog = null
         viewModel.pendingImportUri = null
     }, title = { Text(stringResource(R.string.log_import_mode_title)) }, text = {
         Column {
-            Text(stringResource(if (viewModel.pendingImportJson) R.string.device_data_backup_warning else R.string.csv_logs_import_warning))
+            Text(
+                stringResource(
+                    if (viewModel.pendingImportJson) R.string.device_data_backup_warning
+                    else R.string.csv_logs_import_warning,
+                ),
+            )
             Text(stringResource(R.string.log_import_mode_message))
         }
     }, confirmButton = {
@@ -1103,7 +1206,8 @@ internal fun HistoryRoute(
             TextButton(onClick = {
                 viewModel.import(LogImportMode.REPLACE) {
                     result(
-                        true, R.string.device_data_imported
+                        true,
+                        R.string.device_data_imported,
                     )
                 }
                 dialog = null
@@ -1114,27 +1218,44 @@ internal fun HistoryRoute(
                 dialog = null
                 viewModel.pendingImportUri = null
             }) { Text(stringResource(R.string.cancel)) }
-        })
+        },
+    )
     if (dialog == "delete") ChoiceDialog(
-        R.string.menu_clear, { dialog = null }, listOf(
+        R.string.menu_clear,
+        { dialog = null },
+        listOf(
             DialogChoice(R.string.history_delete_selected, { dialog = "deleteSelected" }),
-            DialogChoice(R.string.history_delete_all, { dialog = "deleteAll" })
-        )
+            DialogChoice(R.string.history_delete_all, { dialog = "deleteAll" }),
+        ),
     )
     if (dialogsAllowed && (dialog == "deleteSelected" || dialog == "deleteAll")) AlertDialog(
         onDismissRequest = {
             dialog = null
         },
-        title = { Text(stringResource(if (dialog == "deleteAll") R.string.history_delete_all else R.string.history_delete_selected)) },
+        title = {
+            Text(
+                stringResource(
+                    if (dialog ==
+                        "deleteAll"
+                    ) R.string.history_delete_all else R.string.history_delete_selected,
+                ),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(if (dialog == "deleteAll") R.string.confirm_clear_logs else R.string.history_delete_selected_confirm))
+                Text(
+                    stringResource(
+                        if (dialog ==
+                            "deleteAll"
+                        ) R.string.confirm_clear_logs else R.string.history_delete_selected_confirm,
+                    ),
+                )
                 if (dialog == "deleteSelected") Text(
                     "${timestampFormat.format(Instant.ofEpochMilli(state.range.start))} – ${
                         timestampFormat.format(
-                            Instant.ofEpochMilli(state.range.end - 1)
+                            Instant.ofEpochMilli(state.range.end - 1),
                         )
-                    }"
+                    }",
                 )
             }
         },
@@ -1142,7 +1263,8 @@ internal fun HistoryRoute(
             TextButton(onClick = {
                 viewModel.delete(dialog == "deleteAll") {
                     result(
-                        it, R.string.history_deleted
+                        it,
+                        R.string.history_deleted,
                     )
                 }
                 dialog = null
@@ -1152,7 +1274,8 @@ internal fun HistoryRoute(
             TextButton(onClick = {
                 dialog = null
             }) { Text(stringResource(R.string.cancel)) }
-        })
+        },
+    )
     if (dialog == "components" && dialogsAllowed && state.componentChannels.isNotEmpty()) {
         HistoryComponentPicker(
             state.componentChannels,
@@ -1161,7 +1284,8 @@ internal fun HistoryRoute(
             onApply = {
                 viewModel.metric(it)
                 dialog = null
-            })
+            },
+        )
     }
     val detail = state.page.firstOrNull { it.id == detailsId && it.record.time == detailsTime }
     if (detail != null) {
@@ -1175,7 +1299,9 @@ internal fun HistoryRoute(
             }
         }
         val components by produceState<List<PowerMonitorObservation>>(
-            emptyList(), detail, state.revision
+            emptyList(),
+            detail,
+            state.revision,
         ) {
             value = emptyList()
             value = try {
@@ -1192,7 +1318,7 @@ internal fun HistoryRoute(
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(timestampFormat.format(Instant.ofEpochMilli(detail.record.time)))
                     HistoryMetric.entries.forEach { metric ->
@@ -1204,9 +1330,9 @@ internal fun HistoryRoute(
                                     metric,
                                     fahrenheit,
                                     locale,
-                                    currentMultiplier
+                                    currentMultiplier,
                                 )
-                            }"
+                            }",
                         )
                     }
                     duration?.let { millis ->
@@ -1216,13 +1342,13 @@ internal fun HistoryRoute(
                             if (mins >= 60) stringResource(
                                 if (pluggedBefore) R.string.after_nh_mm_plugged_in else R.string.after_nh_mm_unplugged,
                                 mins / 60,
-                                mins % 60
+                                mins % 60,
                             )
                             else stringResource(
                                 if (pluggedBefore) R.string.after_nm_ms_plugged_in else R.string.after_nm_ms_unplugged,
                                 mins,
-                                millis / 1000 % 60
-                            )
+                                millis / 1000 % 60,
+                            ),
                         )
                     }
                     if (components.isNotEmpty()) {
@@ -1235,37 +1361,41 @@ internal fun HistoryRoute(
                 TextButton(onClick = {
                     detailsId = null
                 }) { Text(stringResource(R.string.okay)) }
-            })
+            },
+        )
     }
 }
 
 @Composable
-internal fun metricLabel(
-    metric: HistorySelection, channels: List<HistoryPowerMonitorChannel> = emptyList()
-): String = when (metric) {
-    HistoryMetric.LEVEL -> stringResource(R.string.history_level)
-    HistoryMetric.TEMPERATURE -> stringResource(R.string.current_temperature)
-    HistoryMetric.VOLTAGE -> stringResource(R.string.current_voltage)
-    HistoryMetric.CURRENT -> stringResource(R.string.pref_cat_battery_current_main)
-    HistoryMetric.POWER -> stringResource(R.string.battery_power)
-    HistoryMetric.REMAINING_CHARGE -> stringResource(R.string.remaining_charge)
-    is HistoryComponentSeries -> stringResource(
-        R.string.history_component_title,
-        componentName(metric.channel, channels),
-        componentQuantityLabel(metric.quantity)
-    )
-}
+internal fun metricLabel(metric: HistorySelection, channels: List<HistoryPowerMonitorChannel> = emptyList()): String =
+    when (metric) {
+        HistoryMetric.LEVEL -> stringResource(R.string.history_level)
 
-private data class DialogChoice(
-    val label: Int, val action: () -> Unit, val description: Int? = null
-)
+        HistoryMetric.TEMPERATURE -> stringResource(R.string.current_temperature)
+
+        HistoryMetric.VOLTAGE -> stringResource(R.string.current_voltage)
+
+        HistoryMetric.CURRENT -> stringResource(R.string.pref_cat_battery_current_main)
+
+        HistoryMetric.POWER -> stringResource(R.string.battery_power)
+
+        HistoryMetric.REMAINING_CHARGE -> stringResource(R.string.remaining_charge)
+
+        is HistoryComponentSeries -> stringResource(
+            R.string.history_component_title,
+            componentName(metric.channel, channels),
+            componentQuantityLabel(metric.quantity),
+        )
+    }
+
+private data class DialogChoice(val label: Int, val action: () -> Unit, val description: Int? = null)
 
 @Composable
 private fun ChoiceDialog(
     title: Int,
     onDismiss: () -> Unit,
     choices: List<DialogChoice>,
-    header: @Composable () -> Unit = {}
+    header: @Composable () -> Unit = {},
 ) {
     if (applicationDialogsAllowed()) AlertDialog(
         onDismissRequest = onDismiss,
@@ -1273,24 +1403,24 @@ private fun ChoiceDialog(
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 header()
                 choices.forEach { (label, action, description) ->
                     OutlinedButton(
                         onClick = action,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = if (description == null) ButtonDefaults.outlinedShape else MaterialTheme.shapes.medium
+                        shape = if (description == null) ButtonDefaults.outlinedShape else MaterialTheme.shapes.medium,
                     ) {
                         Column(
                             Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(stringResource(label), Modifier.fillMaxWidth())
                             if (description != null) Text(
                                 stringResource(description),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -1298,5 +1428,6 @@ private fun ChoiceDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

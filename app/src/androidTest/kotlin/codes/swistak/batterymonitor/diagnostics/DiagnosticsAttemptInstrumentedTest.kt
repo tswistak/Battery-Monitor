@@ -38,7 +38,7 @@ class DiagnosticsAttemptInstrumentedTest {
                 "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
                 listOf("current_average"),
                 BatteryMeasurementTime(200, 20),
-                true
+                true,
             )
         }
         val retained = failed.retainFailedReadingsFrom(old)
@@ -91,8 +91,8 @@ class DiagnosticsAttemptInstrumentedTest {
                 sourceClock = "boot",
                 durationMillis = 6L,
                 counterEpochMillis = 1L,
-                normalizedValue = "-1000"
-            )
+                normalizedValue = "-1000",
+            ),
         )
         val scope = SaverScope { true }
         val saved = with(DiagnosticRowSaver) { requireNotNull(scope.save(row)) }

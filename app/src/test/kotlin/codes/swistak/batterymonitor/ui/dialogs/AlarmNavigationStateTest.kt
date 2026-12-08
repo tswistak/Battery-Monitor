@@ -36,7 +36,8 @@ class AlarmNavigationStateTest {
             val original = AlarmEditorNavigation(
                 destination,
                 section = SectionOwner.SETTINGS.takeIf { destination == AlarmEditorDestination.SECTION },
-                alarmId = 42.takeIf { destination == AlarmEditorDestination.EDIT_ALARM })
+                alarmId = 42.takeIf { destination == AlarmEditorDestination.EDIT_ALARM },
+            )
             assertEquals(original, AlarmEditorNavigation.restore(original.save()))
         }
         val intent = Intent().putExtra(BatteryInfoActivity.EXTRA_SECTION, "history")
@@ -47,8 +48,8 @@ class AlarmNavigationStateTest {
             .putExtra("unrelated_payload", ByteArray(1024))
         val restored = requireNotNull(
             AlarmEditorNavigation.restore(
-                AlarmEditorNavigation.route(intent).save()
-            )
+                AlarmEditorNavigation.route(intent).save(),
+            ),
         )
         assertEquals(AlarmEditorDestination.INTENT, restored.destination)
         val extras = requireNotNull(restored.intentExtras)
@@ -64,8 +65,7 @@ class AlarmNavigationStateTest {
     fun malformed_pending_alarm_navigation_does_not_navigate_to_a_different_section() {
         assertNull(AlarmEditorNavigation.restore(null))
         assertNull(
-            AlarmEditorNavigation.restore(
-                android.os.Bundle().apply { putString("destination", "unknown") })
+            AlarmEditorNavigation.restore(android.os.Bundle().apply { putString("destination", "unknown") }),
         )
         assertNull(AlarmEditorNavigation.restore(AlarmEditorNavigation(AlarmEditorDestination.SECTION).save()))
         assertNull(AlarmEditorNavigation.restore(AlarmEditorNavigation(AlarmEditorDestination.INTENT).save()))

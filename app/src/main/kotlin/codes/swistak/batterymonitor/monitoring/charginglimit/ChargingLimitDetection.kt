@@ -20,55 +20,67 @@ import android.os.SystemClock
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 
 internal enum class ReadSource {
-    CONTENT_RESOLVER, APP_FILE, PRIVILEGED_SHELL, SYSTEM_API
+    CONTENT_RESOLVER,
+    APP_FILE,
+    PRIVILEGED_SHELL,
+    SYSTEM_API,
 }
 
 internal enum class ReadFailureReason {
-    ACCESS_DENIED, COMMAND_FAILED, INVALID_OUTPUT, NO_DATA, EXCEPTION
+    ACCESS_DENIED,
+    COMMAND_FAILED,
+    INVALID_OUTPUT,
+    NO_DATA,
+    EXCEPTION,
 }
 
 internal sealed interface ReadResult<out T> {
     data class Value<T>(val value: T, val source: ReadSource) : ReadResult<T>
     data class Absent(val source: ReadSource) : ReadResult<Nothing>
-    data class Failed(
-        val reason: ReadFailureReason, val source: ReadSource? = null
-    ) : ReadResult<Nothing>
+    data class Failed(val reason: ReadFailureReason, val source: ReadSource? = null) : ReadResult<Nothing>
 }
 
 internal enum class ChargingLimitEvidenceKind {
-    CONFIG_SETTING, HARDWARE_STATE, SETTING_AND_HARDWARE
+    CONFIG_SETTING,
+    HARDWARE_STATE,
+    SETTING_AND_HARDWARE,
 }
 
-internal data class ChargingLimitEvidence(
-    val kind: ChargingLimitEvidenceKind, val sources: Set<ReadSource>
-)
+internal data class ChargingLimitEvidence(val kind: ChargingLimitEvidenceKind, val sources: Set<ReadSource>)
 
 internal enum class NoFixedLimitKind {
-    DISABLED, ADAPTIVE, SCHEDULED, PAUSE_AT_FULL
+    DISABLED,
+    ADAPTIVE,
+    SCHEDULED,
+    PAUSE_AT_FULL,
 }
 
 internal enum class ChargingLimitUnavailableReason {
-    UNSUPPORTED_DEVICE, SETTING_ABSENT, READ_FAILED, UNKNOWN_VALUE, CONFLICTING_SIGNALS, INVALID_PERCENT
+    UNSUPPORTED_DEVICE,
+    SETTING_ABSENT,
+    READ_FAILED,
+    UNKNOWN_VALUE,
+    CONFLICTING_SIGNALS,
+    INVALID_PERCENT,
 }
 
 internal sealed interface ChargingLimitState {
     data class Fixed(
         val configuredPercent: Int,
         val effectivePercent: Int = configuredPercent,
-        val evidence: ChargingLimitEvidence
+        val evidence: ChargingLimitEvidence,
     ) : ChargingLimitState {
         val isValid: Boolean
-            get() = configuredPercent in MIN_PLAUSIBLE_OEM_PERCENT..100 && effectivePercent in MIN_PLAUSIBLE_OEM_PERCENT..100
+            get() = configuredPercent in MIN_PLAUSIBLE_OEM_PERCENT..100 &&
+                effectivePercent in MIN_PLAUSIBLE_OEM_PERCENT..100
     }
 
-    data class NoFixedLimit(
-        val kind: NoFixedLimitKind, val evidence: ChargingLimitEvidence
-    ) : ChargingLimitState
+    data class NoFixedLimit(val kind: NoFixedLimitKind, val evidence: ChargingLimitEvidence) : ChargingLimitState
 
     data class Unavailable(
         val reason: ChargingLimitUnavailableReason,
         val adapterId: String? = null,
-        val detail: String? = null
+        val detail: String? = null,
     ) : ChargingLimitState
 }
 
@@ -78,15 +90,16 @@ internal data class DeviceProfile(
     val device: String,
     val sdkInt: Int,
     val hasLineageSettingsProvider: Boolean = false,
-    val hasGrapheneOsSystemPackage: Boolean = false
+    val hasGrapheneOsSystemPackage: Boolean = false,
 )
 
-internal data class BatteryChargingSnapshot(
-    val plugged: Boolean, val chargingState: Int
-)
+internal data class BatteryChargingSnapshot(val plugged: Boolean, val chargingState: Int)
 
 internal enum class SettingNamespace(val commandName: String) {
-    SECURE("secure"), GLOBAL("global"), SYSTEM("system"), LINEAGE_SYSTEM("lineage_system")
+    SECURE("secure"),
+    GLOBAL("global"),
+    SYSTEM("system"),
+    LINEAGE_SYSTEM("lineage_system"),
 }
 
 internal fun interface SettingReader {
@@ -108,62 +121,68 @@ internal interface ChargingLimitAdapter {
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState
 }
 
 internal fun chargingLimitEvidence(
-    kind: ChargingLimitEvidenceKind, vararg reads: ReadResult<*>
+    kind: ChargingLimitEvidenceKind,
+    vararg reads: ReadResult<*>,
 ): ChargingLimitEvidence = ChargingLimitEvidence(
-    kind, reads.mapNotNullTo(linkedSetOf()) { read ->
+    kind,
+    reads.mapNotNullTo(linkedSetOf()) { read ->
         when (read) {
             is ReadResult.Value -> read.source
             is ReadResult.Absent -> read.source
             is ReadResult.Failed -> read.source
         }
-    })
+    },
+)
 
-internal fun unavailableSettingRead(
-    adapterId: String, read: ReadResult<*>
-): ChargingLimitState.Unavailable = when (read) {
-    is ReadResult.Absent -> ChargingLimitState.Unavailable(
-        ChargingLimitUnavailableReason.SETTING_ABSENT, adapterId
-    )
+internal fun unavailableSettingRead(adapterId: String, read: ReadResult<*>): ChargingLimitState.Unavailable =
+    when (read) {
+        is ReadResult.Absent -> ChargingLimitState.Unavailable(
+            ChargingLimitUnavailableReason.SETTING_ABSENT,
+            adapterId,
+        )
 
-    is ReadResult.Failed -> ChargingLimitState.Unavailable(
-        ChargingLimitUnavailableReason.READ_FAILED, adapterId, read.reason.name
-    )
+        is ReadResult.Failed -> ChargingLimitState.Unavailable(
+            ChargingLimitUnavailableReason.READ_FAILED,
+            adapterId,
+            read.reason.name,
+        )
 
-    is ReadResult.Value -> ChargingLimitState.Unavailable(
-        ChargingLimitUnavailableReason.UNKNOWN_VALUE, adapterId
-    )
-}
+        is ReadResult.Value -> ChargingLimitState.Unavailable(
+            ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+            adapterId,
+        )
+    }
 
 internal class ChargingLimitDetector(
     private val profile: DeviceProfile,
     private val settings: SettingReader,
     private val battery: BatteryChargingStateReader,
     private val powerSupply: PowerSupplyReader,
-    private val adapters: List<ChargingLimitAdapter>
+    private val adapters: List<ChargingLimitAdapter>,
 ) {
     fun readState(): ChargingLimitState {
         val adapter =
             adapters.firstOrNull { it.supports(profile) } ?: return ChargingLimitState.Unavailable(
-                ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE
+                ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE,
             )
         return try {
             adapter.readState(profile, settings, battery, powerSupply)
                 .corroboratedByStandardThreshold(powerSupply).validated(adapter.id)
         } catch (error: Throwable) {
             ChargingLimitState.Unavailable(
-                ChargingLimitUnavailableReason.READ_FAILED, adapter.id, error.javaClass.simpleName
+                ChargingLimitUnavailableReason.READ_FAILED,
+                adapter.id,
+                error.javaClass.simpleName,
             )
         }
     }
 
-    private fun ChargingLimitState.corroboratedByStandardThreshold(
-        powerSupply: PowerSupplyReader
-    ): ChargingLimitState {
+    private fun ChargingLimitState.corroboratedByStandardThreshold(powerSupply: PowerSupplyReader): ChargingLimitState {
         if (this !is ChargingLimitState.Fixed || evidence.kind != ChargingLimitEvidenceKind.CONFIG_SETTING) return this
         val corroboratingRead = STANDARD_THRESHOLD_CANDIDATES.asSequence().map(powerSupply::read)
             .filterIsInstance<ReadResult.Value<String>>()
@@ -171,8 +190,8 @@ internal class ChargingLimitDetector(
         return copy(
             evidence = ChargingLimitEvidence(
                 ChargingLimitEvidenceKind.SETTING_AND_HARDWARE,
-                evidence.sources + corroboratingRead.source
-            )
+                evidence.sources + corroboratingRead.source,
+            ),
         )
     }
 
@@ -181,7 +200,7 @@ internal class ChargingLimitDetector(
             ChargingLimitState.Unavailable(
                 ChargingLimitUnavailableReason.INVALID_PERCENT,
                 adapterId,
-                "$configuredPercent/$effectivePercent"
+                "$configuredPercent/$effectivePercent",
             )
         } else {
             this
@@ -196,7 +215,7 @@ internal class DeviceChargingLimitProvider(
     private val profile: DeviceProfile = AndroidDeviceProfile.current(context),
     private val adapters: List<ChargingLimitAdapter> = DEFAULT_CHARGING_LIMIT_ADAPTERS,
     private val cacheTtlMillis: Long = CHARGING_LIMIT_CACHE_MS,
-    private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime
+    private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
 ) : ChargingLimitProvider {
     private val packageManager = context.applicationContext.packageManager
     private val settings = AndroidSettingReader(context, privilegedAccessEnabled, privilegedCommand)
@@ -219,7 +238,7 @@ internal class DeviceChargingLimitProvider(
             settings,
             battery,
             powerSupply,
-            adapters
+            adapters,
         ).readState()
         if (currentAccess() != access || DeviceProfileSignals.lineageProvider(packageManager) != owner) {
             return ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
@@ -231,21 +250,22 @@ internal class DeviceChargingLimitProvider(
     private fun currentAccess() = ChargingLimitAccess(
         privilegedAccessEnabled(),
         PrivilegedAccess.accessRevision,
-        PrivilegedAccess.accessChanges.value
+        PrivilegedAccess.accessChanges.value,
     )
 
     private data class CachedState(
         val state: ChargingLimitState,
         val readAtMillis: Long,
         val access: ChargingLimitAccess,
-        val lineageOwner: LineageProviderIdentity?
+        val lineageOwner: LineageProviderIdentity?,
     )
 }
 
 internal const val MIN_PLAUSIBLE_OEM_PERCENT = 60
 
 private val STANDARD_THRESHOLD_CANDIDATES = listOf(
-    "battery/charge_control_end_threshold", "battery_ext/charge_control_end_threshold"
+    "battery/charge_control_end_threshold",
+    "battery_ext/charge_control_end_threshold",
 )
 
 internal val DEFAULT_CHARGING_LIMIT_ADAPTERS: List<ChargingLimitAdapter> = listOf(
@@ -255,7 +275,7 @@ internal val DEFAULT_CHARGING_LIMIT_ADAPTERS: List<ChargingLimitAdapter> = listO
     SamsungChargingLimitAdapter,
     XiaomiChargingLimitAdapter,
     OplusChargingLimitAdapter,
-    SonyChargingLimitAdapter
+    SonyChargingLimitAdapter,
 )
 
 internal object DeviceProfileSignals {
@@ -275,7 +295,8 @@ internal object DeviceProfileSignals {
         val provider = packageManager.resolveContentProvider(LINEAGE_PROVIDER, 0)
         trustedLineageProvider(provider) {
             packageManager.checkSignatures(
-                "android", LINEAGE_PROVIDER_PACKAGE
+                "android",
+                LINEAGE_PROVIDER_PACKAGE,
             ) == PackageManager.SIGNATURE_MATCH
         }
     }.getOrNull()
@@ -283,11 +304,11 @@ internal object DeviceProfileSignals {
 
 internal data class LineageProviderIdentity(val uid: Int, val sourceDir: String?)
 
-internal fun trustedLineageProvider(
-    provider: ProviderInfo?, platformSigned: () -> Boolean
-): LineageProviderIdentity? {
+internal fun trustedLineageProvider(provider: ProviderInfo?, platformSigned: () -> Boolean): LineageProviderIdentity? {
     if (provider?.packageName != DeviceProfileSignals.LINEAGE_PROVIDER_PACKAGE) return null
     val app = provider.applicationInfo ?: return null
-    if (app.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0 || !platformSigned()) return null
+    if (app.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0 ||
+        !platformSigned()
+    ) return null
     return LineageProviderIdentity(app.uid, app.sourceDir)
 }

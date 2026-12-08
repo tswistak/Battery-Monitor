@@ -24,13 +24,16 @@ class PredictorRecentStateTest {
     private val minute = 60_000L
 
     private fun predictor() = PredictorCore(
-        minute.toFloat(), (2 * minute).toFloat(), (3 * minute).toFloat(), (4 * minute).toFloat()
+        minute.toFloat(),
+        (2 * minute).toFloat(),
+        (3 * minute).toFloat(),
+        (4 * minute).toFloat(),
     )
 
     private fun battery(
         percent: Int,
         status: Int = BatteryInfo.STATUS_UNPLUGGED,
-        plugged: Int = BatteryInfo.PLUGGED_UNPLUGGED
+        plugged: Int = BatteryInfo.PLUGGED_UNPLUGGED,
     ) = BatteryInfo().apply {
         this.percent = percent
         this.status = status
@@ -62,7 +65,7 @@ class PredictorRecentStateTest {
             state.fiveMinuteMsPerPoint,
             state.fivePointMsPerPoint,
             state.sessionMsPerPoint,
-            state.longTermMsPerPoint
+            state.longTermMsPerPoint,
         ).forEach { assertEquals(minute.toDouble(), it, 0.0) }
         assertEquals(0, state.observedPoints)
         assertEquals(0L, state.observationDurationMillis)
@@ -88,7 +91,7 @@ class PredictorRecentStateTest {
         assertEquals(6 * minute, state.observationDurationMillis)
         assertEquals(
             6 * minute + (info.percent * state.effectiveMsPerPoint).toLong(),
-            info.prediction.whenHappened
+            info.prediction.whenHappened,
         )
     }
 
@@ -113,7 +116,7 @@ class PredictorRecentStateTest {
         assertTrue(state.sessionMsPerPoint > state.longTermMsPerPoint)
         assertEquals(
             10 * minute + ((85 - info.percent) * state.effectiveMsPerPoint).toLong(),
-            info.prediction.whenHappened
+            info.prediction.whenHappened,
         )
     }
 
@@ -133,7 +136,7 @@ class PredictorRecentStateTest {
         assertEquals(state.fivePointMsPerPoint, state.effectiveMsPerPoint, 0.0)
         assertEquals(
             9 * minute + (info.percent * state.effectiveMsPerPoint).toLong(),
-            info.prediction.whenHappened
+            info.prediction.whenHappened,
         )
     }
 
@@ -153,7 +156,7 @@ class PredictorRecentStateTest {
             assertEquals(controlInfo.prediction.whenHappened, observedInfo.prediction.whenHappened)
             assertEquals(
                 controlInfo.fullRangePrediction.whenHappened,
-                observedInfo.fullRangePrediction.whenHappened
+                observedInfo.fullRangePrediction.whenHappened,
             )
             assertEquals(control.longTermAverage, observed.longTermAverage, 0.0)
             assertEquals(control.recentState(), first)
@@ -213,7 +216,7 @@ class PredictorRecentStateTest {
         listOf(
             BatteryInfo.STATUS_UNKNOWN,
             BatteryInfo.STATUS_FULLY_CHARGED,
-            BatteryInfo.STATUS_NOT_CHARGING
+            BatteryInfo.STATUS_NOT_CHARGING,
         ).forEach { status ->
             val predictor = predictor()
             predictor.update(battery(80), 0)

@@ -37,14 +37,19 @@ class StartupDialogControllerTest {
     private lateinit var application: Application
     private lateinit var preferencePrefix: String
     private val granted = StartupEnvironment(
-        notificationPermissionRequired = true, notificationsGranted = true, batteryOptimized = false
+        notificationPermissionRequired = true,
+        notificationsGranted = true,
+        batteryOptimized = false,
     )
     private val denied = StartupEnvironment(
-        notificationPermissionRequired = true, notificationsGranted = false, batteryOptimized = true
+        notificationPermissionRequired = true,
+        notificationsGranted = false,
+        batteryOptimized = true,
     )
     private val preferences
         get() = context.getSharedPreferences(
-            SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+            SettingsContract.SP_MAIN_FILE,
+            Context.MODE_PRIVATE,
         )
     private val installedVersion: Long
         get() {
@@ -98,7 +103,7 @@ class StartupDialogControllerTest {
         assertTrue(nextLaunch.acknowledgeChangelog())
         assertEquals(
             installedVersion,
-            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
         )
         val acknowledged = controller()
         acknowledged.advance(granted)
@@ -167,7 +172,7 @@ class StartupDialogControllerTest {
         assertEquals(StartupPresentation.NONE, controller.presentation)
         assertEquals(
             installedVersion + 1,
-            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
         )
     }
 
@@ -176,7 +181,7 @@ class StartupDialogControllerTest {
         for (acknowledged in listOf(installedVersion, installedVersion + 1)) {
             baseline(firstRun = false, acknowledged = acknowledged)
             val handle = SavedStateHandle(
-                mapOf("startup_presentation" to StartupPresentation.CHANGELOG.name)
+                mapOf("startup_presentation" to StartupPresentation.CHANGELOG.name),
             )
             val restored = controller(handle)
             repeat(3) { restored.advance(granted) }
@@ -185,7 +190,7 @@ class StartupDialogControllerTest {
             assertEquals(StartupPresentation.NONE.name, handle.get<String>("startup_presentation"))
             assertEquals(
                 acknowledged,
-                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
             )
         }
     }
@@ -196,8 +201,8 @@ class StartupDialogControllerTest {
         val handle = SavedStateHandle(
             mapOf(
                 "startup_presentation" to StartupPresentation.BATTERY_OPTIMIZATION.name,
-                "startup_battery_prompt_shown" to true
-            )
+                "startup_battery_prompt_shown" to true,
+            ),
         )
         val restored = controller(handle)
         repeat(3) { restored.advance(denied) }
@@ -207,7 +212,7 @@ class StartupDialogControllerTest {
         assertEquals(StartupPresentation.CHANGELOG.name, handle.get<String>("startup_presentation"))
         assertEquals(
             installedVersion - 1,
-            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+            preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
         )
     }
 
@@ -226,16 +231,14 @@ class StartupDialogControllerTest {
         assertEquals(StartupSystemAction.NOTIFICATIONS, explicit.takeSystemAction())
     }
 
-    private fun controller(handle: SavedStateHandle = SavedStateHandle()) =
-        StartupDialogViewModel(application, handle)
+    private fun controller(handle: SavedStateHandle = SavedStateHandle()) = StartupDialogViewModel(application, handle)
 
     private fun baseline(firstRun: Boolean, acknowledged: Long = installedVersion) {
         assertTrue(
             preferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, firstRun)
-                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, acknowledged).commit()
+                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, acknowledged).commit(),
         )
     }
 
-    private fun copy(handle: SavedStateHandle) =
-        SavedStateHandle(handle.keys().associateWith { handle[it] })
+    private fun copy(handle: SavedStateHandle) = SavedStateHandle(handle.keys().associateWith { handle[it] })
 }

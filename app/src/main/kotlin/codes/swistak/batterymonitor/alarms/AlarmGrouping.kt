@@ -18,7 +18,7 @@ internal data class AlarmTypeDefinition(
     val type: String,
     val group: AlarmGroup,
     val bounds: IntRange? = null,
-    val descending: Boolean = false
+    val descending: Boolean = false,
 )
 
 internal val ALARM_TYPES = listOf(
@@ -29,7 +29,7 @@ internal val ALARM_TYPES = listOf(
     AlarmTypeDefinition("discharging_limit_met", AlarmGroup.TARGETS),
     AlarmTypeDefinition("temp_rises", AlarmGroup.TEMPERATURE, -500..1000),
     AlarmTypeDefinition("temp_drops", AlarmGroup.TEMPERATURE, -500..1000, descending = true),
-    AlarmTypeDefinition("health_failure", AlarmGroup.STATUS)
+    AlarmTypeDefinition("health_failure", AlarmGroup.STATUS),
 )
 
 internal data class LogicalAlarm(val members: List<AlarmRule>) {
@@ -45,9 +45,7 @@ internal data class LogicalAlarm(val members: List<AlarmRule>) {
     val memberIds: List<Int> get() = members.map(AlarmRule::id)
 }
 
-internal data class AlarmTypeRows(
-    val definition: AlarmTypeDefinition, val alarms: List<LogicalAlarm>
-)
+internal data class AlarmTypeRows(val definition: AlarmTypeDefinition, val alarms: List<LogicalAlarm>)
 
 internal data class AlarmProjection(val types: List<AlarmTypeRows>, val invalid: List<AlarmRule>) {
     val enabledCount: Int get() = types.sumOf { it.alarms.count(LogicalAlarm::enabled) }
@@ -58,8 +56,11 @@ internal fun validStoredAlarm(rule: AlarmRule): Boolean {
     return definition.bounds == null || rule.threshold.toIntOrNull() in definition.bounds
 }
 
-internal fun sameAlarmKey(first: AlarmRule, second: AlarmRule): Boolean =
-    first.type == second.type && (ALARM_TYPES.find { it.type == first.type }?.bounds == null || first.threshold.toIntOrNull() != null && first.threshold.toIntOrNull() == second.threshold.toIntOrNull())
+internal fun sameAlarmKey(first: AlarmRule, second: AlarmRule): Boolean = first.type == second.type &&
+    (
+        ALARM_TYPES.find { it.type == first.type }?.bounds == null ||
+            (first.threshold.toIntOrNull() != null && first.threshold.toIntOrNull() == second.threshold.toIntOrNull())
+        )
 
 internal fun projectAlarms(rules: List<AlarmRule>): AlarmProjection {
     val valid = rules.filter(::validStoredAlarm).groupBy(AlarmRule::type)
@@ -71,9 +72,10 @@ internal fun projectAlarms(rules: List<AlarmRule>): AlarmProjection {
             AlarmTypeRows(
                 definition,
                 if (definition.descending) alarms.sortedByDescending(LogicalAlarm::threshold)
-                else alarms.sortedBy(LogicalAlarm::threshold)
+                else alarms.sortedBy(LogicalAlarm::threshold),
             )
-        }, invalid = rules.filterNot(::validStoredAlarm)
+        },
+        invalid = rules.filterNot(::validStoredAlarm),
     )
 }
 
@@ -89,9 +91,13 @@ internal fun requireAlarmMembers(current: List<AlarmRule>, expected: List<AlarmR
 }
 
 internal fun thresholdCollision(
-    rules: List<AlarmRule>, type: String, threshold: String, excludedIds: List<Int>
+    rules: List<AlarmRule>,
+    type: String,
+    threshold: String,
+    excludedIds: List<Int>,
 ): LogicalAlarm? = rules.filter {
     it.id !in excludedIds && validStoredAlarm(it) && sameAlarmKey(
-        it, AlarmRule(-1, true, type, threshold)
+        it,
+        AlarmRule(-1, true, type, threshold),
     )
 }.takeIf { it.isNotEmpty() }?.let(::LogicalAlarm)

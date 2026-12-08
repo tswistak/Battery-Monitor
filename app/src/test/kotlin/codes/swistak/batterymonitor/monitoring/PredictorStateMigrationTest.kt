@@ -34,7 +34,7 @@ class PredictorStateMigrationTest {
     @Test
     fun `reading predictor data preserves all stored categories and exceptional float values`() {
         val values = Predictor.KEY_AVERAGE.zip(
-            listOf(-1f, Float.NaN, Float.POSITIVE_INFINITY, -20f)
+            listOf(-1f, Float.NaN, Float.POSITIVE_INFINITY, -20f),
         ).toMap() + (Predictor.KEY_STATE_VERSION to 2)
         val before = values.toMap()
 
@@ -55,7 +55,7 @@ class PredictorStateMigrationTest {
             Predictor.KEY_AVERAGE[0] to 864000,
             Predictor.KEY_AVERAGE[1] to 108000f,
             Predictor.KEY_STATE_VERSION to 2f,
-            "other" to 123f
+            "other" to 123f,
         )
 
         val state = Predictor.readStoredState(values)
@@ -67,7 +67,7 @@ class PredictorStateMigrationTest {
     @Test
     fun `migration removes only cached discharge average and records version`() {
         val preferences = FakeSharedPreferences(
-            Predictor.KEY_AVERAGE.zip(listOf(10f, 20f, 30f, 40f)).toMap()
+            Predictor.KEY_AVERAGE.zip(listOf(10f, 20f, 30f, 40f)).toMap(),
         )
 
         assertTrue(Predictor.migratePredictorState(preferences.instance))
@@ -83,7 +83,7 @@ class PredictorStateMigrationTest {
     @Test
     fun `migration runs once and preserves a newly learned discharge average`() {
         val preferences = FakeSharedPreferences(
-            mapOf(Predictor.KEY_AVERAGE[PredictorCore.DISCHARGE] to 10f)
+            mapOf(Predictor.KEY_AVERAGE[PredictorCore.DISCHARGE] to 10f),
         )
 
         assertTrue(Predictor.migratePredictorState(preferences.instance))
@@ -94,14 +94,14 @@ class PredictorStateMigrationTest {
         assertEquals(1, preferences.commitCount)
     }
 
-    private class FakeSharedPreferences(
-        initialValues: Map<String, Any> = emptyMap()
-    ) : InvocationHandler {
+    private class FakeSharedPreferences(initialValues: Map<String, Any> = emptyMap()) : InvocationHandler {
         val values = initialValues.toMutableMap()
         var commitCount = 0
 
         val instance: SharedPreferences = Proxy.newProxyInstance(
-            SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java), this
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java),
+            this,
         ) as SharedPreferences
 
         override fun invoke(proxy: Any, method: Method, arguments: Array<out Any?>?): Any? {
@@ -138,15 +138,18 @@ class PredictorStateMigrationTest {
                     }
 
                     "toString" -> "FakeSharedPreferences.Editor"
+
                     "hashCode" -> System.identityHashCode(proxy)
+
                     "equals" -> proxy === args[0]
+
                     else -> error("Unsupported SharedPreferences.Editor method: ${method.name}")
                 }
             }
             return Proxy.newProxyInstance(
                 SharedPreferences.Editor::class.java.classLoader,
                 arrayOf(SharedPreferences.Editor::class.java),
-                handler
+                handler,
             ) as SharedPreferences.Editor
         }
 

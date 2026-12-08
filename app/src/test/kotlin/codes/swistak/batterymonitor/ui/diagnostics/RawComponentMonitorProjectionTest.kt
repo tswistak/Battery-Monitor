@@ -36,7 +36,7 @@ class RawComponentMonitorProjectionTest {
         val batch = batch(
             PowerMonitorSample(firstRail, -1, 21),
             PowerMonitorSample(secondRail, 9_007_199_254_740_993L, 33),
-            PowerMonitorSample(consumer, 0, 0)
+            PowerMonitorSample(consumer, 0, 0),
         )
         val state = ComponentMonitorState(channels = channels, rawBatch = batch)
         val groups = rawComponentMonitorGroups(state)
@@ -44,17 +44,21 @@ class RawComponentMonitorProjectionTest {
         assertEquals(6, rows.size)
         assertEquals("-1", rows.getValue("PowerMonitor/rail[1]/$name/energy_uj").rawValue)
         assertEquals(
-            "21", rows.getValue("PowerMonitor/rail[1]/$name/timestamp_elapsed_ms").rawValue
+            "21",
+            rows.getValue("PowerMonitor/rail[1]/$name/timestamp_elapsed_ms").rawValue,
         )
         assertEquals(
-            "9007199254740993", rows.getValue("PowerMonitor/rail[2]/$name/energy_uj").rawValue
+            "9007199254740993",
+            rows.getValue("PowerMonitor/rail[2]/$name/energy_uj").rawValue,
         )
         assertEquals(
-            "33", rows.getValue("PowerMonitor/rail[2]/$name/timestamp_elapsed_ms").rawValue
+            "33",
+            rows.getValue("PowerMonitor/rail[2]/$name/timestamp_elapsed_ms").rawValue,
         )
         assertEquals("0", rows.getValue("PowerMonitor/subsystem/$name/energy_uj").rawValue)
         assertEquals(
-            "0", rows.getValue("PowerMonitor/subsystem/$name/timestamp_elapsed_ms").rawValue
+            "0",
+            rows.getValue("PowerMonitor/subsystem/$name/timestamp_elapsed_ms").rawValue,
         )
         assertFalse(rows.values.any { it.checkFailed || it.retained })
         assertEquals(2, batch.samples.size)
@@ -65,14 +69,19 @@ class RawComponentMonitorProjectionTest {
         assertTrue(diagnosticReport(groups, Int::toString, includeRaw = false).isEmpty())
         assertTrue(
             diagnosticReport(
-                groups, Int::toString, includeRaw = true
-            ).contains("timestamp_elapsed_ms: 21")
+                groups,
+                Int::toString,
+                includeRaw = true,
+            ).contains("timestamp_elapsed_ms: 21"),
         )
 
         val allUnavailable = batch(PowerMonitorSample(firstRail, -1, 21))
         assertTrue(allUnavailable.samples.isEmpty())
         val sentinel =
-            rawComponentMonitorGroups(state.copy(rawBatch = allUnavailable)).single().rows.single { it.rawKey == "PowerMonitor/rail[1]/$name/energy_uj" }
+            rawComponentMonitorGroups(state.copy(rawBatch = allUnavailable)).single().rows.single {
+                it.rawKey ==
+                    "PowerMonitor/rail[1]/$name/energy_uj"
+            }
         assertEquals("-1", sentinel.rawValue)
         assertFalse(sentinel.checkFailed || sentinel.retained)
     }
@@ -81,7 +90,8 @@ class RawComponentMonitorProjectionTest {
     fun synchronizedAllZeroSnapshotIsOnlyAvailableAsRawData() {
         val timestamp = 79L
         val batch = batch(
-            PowerMonitorSample(consumer, 0, timestamp), PowerMonitorSample(firstRail, 0, timestamp)
+            PowerMonitorSample(consumer, 0, timestamp),
+            PowerMonitorSample(firstRail, 0, timestamp),
         )
         val state = ComponentMonitorState(channels = channels, rawBatch = batch)
         assertTrue(batch.samples.isEmpty())
@@ -89,7 +99,8 @@ class RawComponentMonitorProjectionTest {
         assertEquals(listOf("0", "79", "0", "79"), rows.map { it.rawValue })
 
         val mixed = batch(
-            PowerMonitorSample(consumer, 0, timestamp), PowerMonitorSample(firstRail, 27, timestamp)
+            PowerMonitorSample(consumer, 0, timestamp),
+            PowerMonitorSample(firstRail, 27, timestamp),
         )
         assertEquals(listOf(0L, 27L), mixed.samples.map { it.energyMicroJoules })
     }
@@ -100,7 +111,9 @@ class RawComponentMonitorProjectionTest {
             batch(PowerMonitorSample(firstRail, 54, 21), PowerMonitorSample(consumer, 52, 18))
         val newRail = firstRail.copy(discriminator = "new-session:1")
         val failed = ComponentMonitorState(
-            channels = listOf(newRail, consumer), rawBatch = previous, rawReadFailed = true
+            channels = listOf(newRail, consumer),
+            rawBatch = previous,
+            rawReadFailed = true,
         )
         val rows = rawComponentMonitorGroups(failed).single().rows
         assertEquals(2, rows.size)
@@ -111,11 +124,10 @@ class RawComponentMonitorProjectionTest {
         assertTrue(rawComponentMonitorGroups(failed.copy(rawBatch = null)).isEmpty())
     }
 
-    private fun batch(vararg samples: PowerMonitorSample): PowerMonitorBatch =
-        PowerMonitorBatch.fromRaw(
-            rawSamples = samples.toList(),
-            collectedElapsedMillis = 100,
-            collectedTimeMillis = 1000,
-            channels = channels
-        )
+    private fun batch(vararg samples: PowerMonitorSample): PowerMonitorBatch = PowerMonitorBatch.fromRaw(
+        rawSamples = samples.toList(),
+        collectedElapsedMillis = 100,
+        collectedTimeMillis = 1000,
+        channels = channels,
+    )
 }

@@ -23,9 +23,13 @@ import org.junit.Test
 
 class CsvLogImporterTest {
     private fun parseRecords(
-        csv: String, statusCodeFor: (String) -> Int?, timestampFor: (String, String) -> Long?
+        csv: String,
+        statusCodeFor: (String) -> Int?,
+        timestampFor: (String, String) -> Long?,
     ): List<LogRecord> = CsvLogImporter.decodeRecords(
-        CsvLogImporter.readCsvRows(csv.reader()), statusCodeFor, timestampFor
+        CsvLogImporter.readCsvRows(csv.reader()),
+        statusCodeFor,
+        timestampFor,
     ).toList()
 
     @Test
@@ -35,32 +39,37 @@ class CsvLogImporterTest {
         for (header in listOf(
             "Battery current (µA)",
             "µA (تيار البطارية)",
-            "تيار البطارية (\u200f\u202aµA\u202c\u200f)"
+            "تيار البطارية (\u200f\u202aµA\u202c\u200f)",
         )) {
             assertTrue(
                 LogExport.hasMeasurementCsvHeader(
-                    CsvLogImporter.parseCsv(prefix + header + suffix).single()
-                )
+                    CsvLogImporter.parseCsv(prefix + header + suffix).single(),
+                ),
             )
         }
         assertFalse(
             LogExport.hasMeasurementCsvHeader(
-                CsvLogImporter.parseCsv(prefix + "Current (mA)" + suffix).single()
-            )
+                CsvLogImporter.parseCsv(prefix + "Current (mA)" + suffix).single(),
+            ),
         )
         assertFalse(
             LogExport.hasMeasurementCsvHeader(
-                CsvLogImporter.parseCsv(prefix + "Current (µA)").single()
-            )
+                CsvLogImporter.parseCsv(prefix + "Current (µA)").single(),
+            ),
         )
     }
 
     @Test
     fun `CSV reads multiline quoted fields and unquoted legacy status labels`() {
         val csv =
-            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\r\n" + "date,time,\"Charging,\r\nUSB \"\"slow\"\"\",50,30,86,4.0\n" + "date,time,Charging, AC,75,31.5,88.7,4.125"
+            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\r\n" +
+                "date,time,\"Charging,\r\nUSB \"\"slow\"\"\",50,30,86,4.0\n" +
+                "date,time,Charging, AC,75,31.5,88.7,4.125"
         val statuses = mutableListOf<String>()
-        val decoded = parseRecords(csv, { statuses.add(it); 122 }, { _, _ -> 1L })
+        val decoded = parseRecords(csv, {
+            statuses.add(it)
+            122
+        }, { _, _ -> 1L })
         assertEquals(listOf("Charging,\r\nUSB \"slow\"", "Charging, AC"), statuses)
         assertEquals(listOf(50, 75), decoded.map { it.charge })
         for (invalidRow in listOf("\"unterminated", "a,b,\"quoted\"unexpected", "a,b,un\"quoted")) {
@@ -69,14 +78,18 @@ class CsvLogImporterTest {
             }
         }
         assertEquals(
-            emptyList<List<String>>(), CsvLogImporter.readCsvRows("\r\n\n".reader()).toList()
+            emptyList<List<String>>(),
+            CsvLogImporter.readCsvRows("\r\n\n".reader()).toList(),
         )
     }
 
     @Test
     fun `CSV restores raw current and charge while ignoring derived power`() {
         val csv =
-            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA),Remaining charge (µAh),Battery power (W)\n" + "date,time,Discharging,50,30,86,4.0,-250125,2500125,-1.0005\n" + "date,time,Charging,50,30,86,,0,0,\n" + "date,time,Boot Completed,0,0,32,0,,,\n"
+            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA),Remaining charge (µAh),Battery power (W)\n" +
+                "date,time,Discharging,50,30,86,4.0,-250125,2500125,-1.0005\n" +
+                "date,time,Charging,50,30,86,,0,0,\n" +
+                "date,time,Boot Completed,0,0,32,0,,,\n"
 
         fun parse(value: String) = parseRecords(value, {
             when (it) {
@@ -95,8 +108,9 @@ class CsvLogImporterTest {
             assertThrows(IllegalArgumentException::class.java) {
                 parse(
                     csv.replace(
-                        ",2500125,", ",$invalid,"
-                    )
+                        ",2500125,",
+                        ",$invalid,",
+                    ),
                 )
             }
         }
@@ -121,10 +135,14 @@ class CsvLogImporterTest {
                 else -> null
             }
         }, { _, _ -> 1L })
-        assertEquals(
-            listOf(null, -240125L, 1200250L, 0L, null, null), records.map { it.currentMicroAmps })
+        assertEquals(listOf(null, -240125L, 1200250L, 0L, null, null), records.map { it.currentMicroAmps })
         for (invalid in listOf(
-            "NaN", "Infinity", "-Infinity", "invalid", "1.5", "9223372036854775808"
+            "NaN",
+            "Infinity",
+            "-Infinity",
+            "invalid",
+            "1.5",
+            "9223372036854775808",
         )) {
             assertThrows(IllegalArgumentException::class.java) {
                 parseRecords(csv.replace("-240125", invalid), {
@@ -143,23 +161,30 @@ class CsvLogImporterTest {
     fun `translated column names are ignored and columns are read by position`() {
         val statusCode = LogDatabase.encodeStatus(2, 1, LogDatabase.STATUS_NEW)
         val records = parseRecords(
-            csv = "Data,Czas,Stan,Poziom,Temperatura C,Temperatura F,Napięcie\r\n" + "10.08.2026,12:34:56,Ładowanie AC,75,31.5,88.7,4.125\r\n",
+            csv =
+            "Data,Czas,Stan,Poziom,Temperatura C,Temperatura F,Napięcie\r\n" +
+                "10.08.2026,12:34:56,Ładowanie AC,75,31.5,88.7,4.125\r\n",
             statusCodeFor = { label -> if (label == "Ładowanie AC") statusCode else null },
             timestampFor = { date, time ->
                 if (date == "10.08.2026" && time == "12:34:56") 123_456L else null
-            })
+            },
+        )
 
         assertEquals(
-            listOf(LogRecord(statusCode, 75, 123_456L, 315, 4_125)), records
+            listOf(LogRecord(statusCode, 75, 123_456L, 315, 4_125)),
+            records,
         )
     }
 
     @Test
     fun `commas in status labels from the existing unquoted exporter are supported`() {
         val records = parseRecords(
-            csv = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" + "8/10/26,1:00:00 PM,Charging, AC,50,20.0,68.0,4.0\n",
+            csv =
+            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" +
+                "8/10/26,1:00:00 PM,Charging, AC,50,20.0,68.0,4.0\n",
             statusCodeFor = { if (it == "Charging, AC") 12 else null },
-            timestampFor = { _, _ -> 1L })
+            timestampFor = { _, _ -> 1L },
+        )
 
         assertEquals(listOf(LogRecord(12, 50, 1L, 200, 4_000)), records)
     }
@@ -167,12 +192,16 @@ class CsvLogImporterTest {
     @Test
     fun `boot rows restore nullable database values`() {
         val records = parseRecords(
-            csv = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" + "8/10/26,1:00:00 PM,Boot Completed,0,0.0,32.0,0.0\n",
+            csv =
+            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" +
+                "8/10/26,1:00:00 PM,Boot Completed,0,0.0,32.0,0.0\n",
             statusCodeFor = { LogDatabase.STATUS_BOOT_COMPLETED },
-            timestampFor = { _, _ -> 1L })
+            timestampFor = { _, _ -> 1L },
+        )
 
         assertEquals(
-            listOf(LogRecord(LogDatabase.STATUS_BOOT_COMPLETED, null, 1L, null, null)), records
+            listOf(LogRecord(LogDatabase.STATUS_BOOT_COMPLETED, null, 1L, null, null)),
+            records,
         )
     }
 
@@ -180,21 +209,30 @@ class CsvLogImporterTest {
     fun `unknown statuses and invalid rows reject the complete import`() {
         assertThrows(IllegalArgumentException::class.java) {
             parseRecords(
-                csv = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" + "8/10/26,1:00:00 PM,Future Status,50,20.0,68.0,4.0\n",
+                csv =
+                "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" +
+                    "8/10/26,1:00:00 PM,Future Status,50,20.0,68.0,4.0\n",
                 statusCodeFor = { null },
-                timestampFor = { _, _ -> 1L })
+                timestampFor = { _, _ -> 1L },
+            )
         }
         assertThrows(IllegalArgumentException::class.java) {
             parseRecords(
-                csv = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" + "8/10/26,1:00:00 PM,Charging,not-a-number,20.0,68.0,4.0\n",
+                csv =
+                "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\n" +
+                    "8/10/26,1:00:00 PM,Charging,not-a-number,20.0,68.0,4.0\n",
                 statusCodeFor = { 2 },
-                timestampFor = { _, _ -> 1L })
+                timestampFor = { _, _ -> 1L },
+            )
         }
         assertThrows(IllegalArgumentException::class.java) {
             parseRecords(
-                csv = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA)\n" + "8/10/26,1:00:00 PM,Charging,50,20.0,68.0,4.0,1200000\n",
+                csv =
+                "Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA)\n" +
+                    "8/10/26,1:00:00 PM,Charging,50,20.0,68.0,4.0,1200000\n",
                 statusCodeFor = { 2 },
-                timestampFor = { _, _ -> 1L })
+                timestampFor = { _, _ -> 1L },
+            )
         }
     }
 
@@ -203,29 +241,31 @@ class CsvLogImporterTest {
         val statuses =
             arrayOf("Disconnected", "Unknown", "Connected", "Unknown", "Not charging", "Full")
         val old = arrayOf("Discharging", "Unknown", "Charging", "Unknown", "Not charging", "Full")
-        for (status in 0..5) for (plugged in 0..4) {
-            val code = LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_SAMPLE)
-            val label = LogExport.statusLabel(
-                code,
-                statuses,
-                old,
-                arrayOf("", "AC", "USB", "Unknown", "Wireless"),
-                "Boot",
-                "Unknown"
-            )
-            val csv =
-                "Date,Time,Status,Charge,C,F,V,Current (µA),Charge (µAh),Power (W)\ndate,time,$label,,,,,,,\n"
-            val parsed = parseRecords(csv, { null }, { _, _ -> 123 })
-            assertEquals(listOf(LogRecord(code, null, 123, null, null)), parsed)
+        for (status in 0..5) {
+            for (plugged in 0..4) {
+                val code = LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_SAMPLE)
+                val label = LogExport.statusLabel(
+                    code,
+                    statuses,
+                    old,
+                    arrayOf("", "AC", "USB", "Unknown", "Wireless"),
+                    "Boot",
+                    "Unknown",
+                )
+                val csv =
+                    "Date,Time,Status,Charge,C,F,V,Current (µA),Charge (µAh),Power (W)\ndate,time,$label,,,,,,,\n"
+                val parsed = parseRecords(csv, { null }, { _, _ -> 123 })
+                assertEquals(listOf(LogRecord(code, null, 123, null, null)), parsed)
+            }
         }
         for (marker in listOf("[sample=12] Charging", "[sample=299] Unknown", "[sample=no] Bad")) {
             assertThrows(IllegalArgumentException::class.java) {
                 parseRecords(
                     "a,b,c,d,e,f,g,h,i,j\nd,t,$marker,50,30,86,4,1,2,3",
                     { null },
-                    { _, _ -> 1 })
+                    { _, _ -> 1 },
+                )
             }
         }
     }
-
 }

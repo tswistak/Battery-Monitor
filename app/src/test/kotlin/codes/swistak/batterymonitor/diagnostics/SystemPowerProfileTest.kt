@@ -54,29 +54,36 @@ class SystemPowerProfileTest {
         assertEquals(PowerProfileUnit.COUNT, parameters.getValue("cpu.clusters.cores" to 1).unit)
         assertEquals(620_000.0, parameters.getValue("cpu.core_speeds.cluster2" to 1).value, 0.0)
         assertEquals(
-            PowerProfileUnit.KILOHERTZ, parameters.getValue("cpu.core_speeds.cluster2" to 1).unit
+            PowerProfileUnit.KILOHERTZ,
+            parameters.getValue("cpu.core_speeds.cluster2" to 1).unit,
         )
         assertEquals(
             PowerProfileUnit.MILLIVOLTS,
-            parameters.getValue("bluetooth.controller.voltage" to null).unit
+            parameters.getValue("bluetooth.controller.voltage" to null).unit,
         )
         assertEquals(
             PowerProfileComponent.DISPLAY,
-            parameters.getValue("screen.on.display2" to null).component
+            parameters.getValue("screen.on.display2" to null).component,
         )
         val transmit = parameters.getValue("modem/active[rat=NR,nrFrequency=MMWAVE]/transmit" to 4)
         assertEquals(PowerProfileComponent.MODEM, transmit.component)
         assertEquals(88.25, transmit.value, 0.0)
         assertTrue(snapshot.raw.all { it.source == PowerProfileSource.FRAMEWORK_RESOURCE })
         assertTrue(snapshot.raw.any { it.key == "vendor.unknown" && it.value == 9.0 })
-        assertTrue(snapshot.raw.any { it.key == "wifi.controller.tx_levels" && it.value == null && it.presenceConfirmed })
+        assertTrue(
+            snapshot.raw.any {
+                it.key == "wifi.controller.tx_levels" && it.value == null && it.presenceConfirmed
+            },
+        )
     }
 
     @Test
     fun resourceZeroAndDifferentFrameworkValueRemainInRawWhileMissingZeroStaysUninterpreted() {
         val snapshot = collectPowerProfile(::resourceFixture, {
             readEffectivePowerProfile(
-                RuntimeEnvironment.getApplication(), it, ProfileMethods::class.java
+                RuntimeEnvironment.getApplication(),
+                it,
+                ProfileMethods::class.java,
             )
         })
 
@@ -84,12 +91,15 @@ class SystemPowerProfileTest {
         assertEquals(3600.0, voltage.value, 0.0)
         assertEquals(
             setOf(0.0, 3600.0),
-            snapshot.raw.filter { it.key == voltage.key }.map { it.value }.toSet()
+            snapshot.raw.filter { it.key == voltage.key }.map { it.value }.toSet(),
         )
         assertTrue(snapshot.raw.any { it.key == "cpu.suspend" && it.value == 0.0 && !it.presenceConfirmed })
         assertFalse(snapshot.components.any { it.key == "cpu.suspend" })
         val indexed =
-            snapshot.raw.filter { it.key == "cpu.core_speeds.cluster2" && it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE }
+            snapshot.raw.filter {
+                it.key == "cpu.core_speeds.cluster2" &&
+                    it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE
+            }
         assertEquals(listOf(0 to 310_000.0, 1 to 650_000.0), indexed.map { it.index to it.value })
         assertTrue(snapshot.raw.any { it.key == "cpu.idle" && it.value == 0.0 && it.presenceConfirmed })
     }
@@ -114,8 +124,7 @@ class SystemPowerProfileTest {
         val loads = AtomicInteger()
         val empty = SystemPowerProfileSnapshot(null, emptyList(), emptyList())
         val cache = SystemPowerProfileCache(reader = {
-            if (loads.incrementAndGet() == 1) empty else collectPowerProfile(
-                ::resourceFixture, { emptyList() })
+            if (loads.incrementAndGet() == 1) empty else collectPowerProfile(::resourceFixture, { emptyList() })
         })
 
         val rawFirst = async { cache.load() }
@@ -136,8 +145,12 @@ class SystemPowerProfileTest {
         val context = RuntimeEnvironment.getApplication()
         val records = listOf(
             LogRecord(
-                status = 0, charge = 65, time = 1000, temperature = 220, voltage = 4000
-            )
+                status = 0,
+                charge = 65,
+                time = 1000,
+                temperature = 220,
+                voltage = 4000,
+            ),
         )
 
         fun historyJson() = ByteArrayOutputStream().apply {
@@ -160,12 +173,12 @@ class SystemPowerProfileTest {
         assertTrue(raw.flatMap { it.rows }.any { it.rawKey == "cpu.idle" && it.rawValue == "0.0" })
         assertEquals(
             "mAh",
-            battery.flatMap { it.rows }.single { it.rawKey == "battery.capacity" }.unit
+            battery.flatMap { it.rows }.single { it.rawKey == "battery.capacity" }.unit,
         )
         assertEquals(
             "mV",
             components.flatMap { it.rows }
-                .single { it.rawKey == "bluetooth.controller.voltage" }.unit
+                .single { it.rawKey == "bluetooth.controller.voltage" }.unit,
         )
 
         val groups = battery + components + raw
@@ -174,8 +187,7 @@ class SystemPowerProfileTest {
         val detailed =
             diagnosticReport(groups, Int::toString, includeRaw = true, locale = Locale.US)
         assertEquals(1, standard.lineSequence().count { it.startsWith("battery.capacity:") })
-        assertEquals(
-            1, standard.lineSequence().count { it.startsWith("cpu.core_speeds.cluster2[1]:") })
+        assertEquals(1, standard.lineSequence().count { it.startsWith("cpu.core_speeds.cluster2[1]:") })
         assertFalse(standard.contains("vendor.unknown"))
         assertFalse(standard.contains("android:xml/power_profile"))
         assertTrue(detailed.contains("vendor.unknown: 9.0"))

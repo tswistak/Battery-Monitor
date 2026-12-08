@@ -33,28 +33,44 @@ class DisplayStringsTest {
     @Test
     fun `temperature uses locale decimal separator`() {
         assertEquals(
-            "21.5°C", DisplayStrings.formatTemp(
-                215, convertF = false, includeTenths = true, locale = Locale.US
-            )
+            "21.5°C",
+            DisplayStrings.formatTemp(
+                215,
+                convertF = false,
+                includeTenths = true,
+                locale = Locale.US,
+            ),
         )
         assertEquals(
-            "21,5°C", DisplayStrings.formatTemp(
-                215, convertF = false, includeTenths = true, locale = Locale.forLanguageTag("pl")
-            )
+            "21,5°C",
+            DisplayStrings.formatTemp(
+                215,
+                convertF = false,
+                includeTenths = true,
+                locale = Locale.forLanguageTag("pl"),
+            ),
         )
         assertEquals(
-            "71,6°F", DisplayStrings.formatTemp(
-                220, convertF = true, includeTenths = true, locale = Locale.forLanguageTag("pl")
-            )
+            "71,6°F",
+            DisplayStrings.formatTemp(
+                220,
+                convertF = true,
+                includeTenths = true,
+                locale = Locale.forLanguageTag("pl"),
+            ),
         )
     }
 
     @Test
     fun `temperature without tenths remains an integer`() {
         assertEquals(
-            "22°C", DisplayStrings.formatTemp(
-                215, convertF = false, includeTenths = false, locale = Locale.forLanguageTag("pl")
-            )
+            "22°C",
+            DisplayStrings.formatTemp(
+                215,
+                convertF = false,
+                includeTenths = false,
+                locale = Locale.forLanguageTag("pl"),
+            ),
         )
     }
 
@@ -62,7 +78,8 @@ class DisplayStringsTest {
     fun `voltage keeps its unit with the value and preserves locale and millivolt precision`() {
         assertEquals("4.217\u00A0V", DisplayStrings.formatVoltage(4217, Locale.US))
         assertEquals(
-            "4,217\u00A0V", DisplayStrings.formatVoltage(4217, Locale.forLanguageTag("pl"))
+            "4,217\u00A0V",
+            DisplayStrings.formatVoltage(4217, Locale.forLanguageTag("pl")),
         )
         assertEquals("4,0\u00A0V", DisplayStrings.formatVoltage(4000, Locale.forLanguageTag("pl")))
         try {
@@ -87,7 +104,7 @@ class DisplayStringsTest {
             is24Hour = false,
             includeSeconds = false,
             expectedSkeleton = "hm",
-            expectedTime = "5:04 PM"
+            expectedTime = "5:04 PM",
         )
     }
 
@@ -97,14 +114,17 @@ class DisplayStringsTest {
             is24Hour = false,
             includeSeconds = true,
             expectedSkeleton = "hms",
-            expectedTime = "5:04:09 PM"
+            expectedTime = "5:04:09 PM",
         )
     }
 
     @Test
     fun `24 hour time excludes seconds when not requested`() {
         assertTimeFormatting(
-            is24Hour = true, includeSeconds = false, expectedSkeleton = "Hm", expectedTime = "17:04"
+            is24Hour = true,
+            includeSeconds = false,
+            expectedSkeleton = "Hm",
+            expectedTime = "17:04",
         )
     }
 
@@ -114,7 +134,7 @@ class DisplayStringsTest {
             is24Hour = true,
             includeSeconds = true,
             expectedSkeleton = "Hms",
-            expectedTime = "17:04:09"
+            expectedTime = "17:04:09",
         )
     }
 
@@ -129,7 +149,7 @@ class DisplayStringsTest {
                 locale = Locale.US,
                 is24Hour = true,
                 includeSeconds = false,
-                timeZone = timeZone
+                timeZone = timeZone,
             ) { locale, skeleton ->
                 assertEquals(Locale.US, locale)
                 assertEquals("Hm", skeleton)
@@ -145,7 +165,10 @@ class DisplayStringsTest {
     }
 
     private fun assertTimeFormatting(
-        is24Hour: Boolean, includeSeconds: Boolean, expectedSkeleton: String, expectedTime: String
+        is24Hour: Boolean,
+        includeSeconds: Boolean,
+        expectedSkeleton: String,
+        expectedTime: String,
     ) {
         val date = Calendar.getInstance().apply {
             set(2026, Calendar.JANUARY, 1, 17, 4, 9)
@@ -154,7 +177,10 @@ class DisplayStringsTest {
         var requestedSkeleton = ""
 
         val formatted = DisplayStrings.formatTime(
-            date = date, locale = Locale.US, is24Hour = is24Hour, includeSeconds = includeSeconds
+            date = date,
+            locale = Locale.US,
+            is24Hour = is24Hour,
+            includeSeconds = includeSeconds,
         ) { locale, skeleton ->
             assertEquals(Locale.US, locale)
             requestedSkeleton = skeleton

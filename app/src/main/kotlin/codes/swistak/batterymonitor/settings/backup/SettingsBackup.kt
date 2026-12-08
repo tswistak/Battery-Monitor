@@ -68,42 +68,44 @@ internal object SettingsBackup {
         if (!settings.has(SettingsContract.KEY_HISTORY_SAMPLING_MODE)) {
             settings.put(
                 SettingsContract.KEY_HISTORY_SAMPLING_MODE,
-                SettingsContract.HISTORY_SAMPLING_MODE_STANDARD
+                SettingsContract.HISTORY_SAMPLING_MODE_STANDARD,
             )
         }
 
         val vitalSignsContent = prefs.getStringSet(
-            SettingsContract.KEY_VITAL_SIGNS_CONTENT, SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT
+            SettingsContract.KEY_VITAL_SIGNS_CONTENT,
+            SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT,
         ) ?: SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT
         for ((backupKey, contentValue) in SettingsBackupCodec.vitalSignsContentWithPower) {
             settings.put(backupKey, contentValue in vitalSignsContent)
         }
         val vitalSignsOrder = VitalSignsOrder.parse(
-            prefs.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null)
+            prefs.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null),
         )
         putContentOrder(
             settings,
             vitalSignsOrder,
             SettingsBackupCodec.vitalSignsOrderByBackupKey,
             SettingsContract.VITAL_SIGN_POWER,
-            SettingsBackupCodec.KEY_VITAL_SIGN_POWER_ORDER
+            SettingsBackupCodec.KEY_VITAL_SIGN_POWER_ORDER,
         )
 
         val chipContent = prefs.getStringSet(
-            SettingsContract.KEY_CHIP_CONTENT, SettingsContract.DEFAULT_CHIP_CONTENT
+            SettingsContract.KEY_CHIP_CONTENT,
+            SettingsContract.DEFAULT_CHIP_CONTENT,
         ) ?: SettingsContract.DEFAULT_CHIP_CONTENT
         for ((backupKey, contentValue) in SettingsBackupCodec.chipContentWithPower) {
             settings.put(backupKey, contentValue in chipContent)
         }
         val chipContentOrder = ChipContentOrder.parse(
-            prefs.getString(SettingsContract.KEY_CHIP_CONTENT_ORDER, null)
+            prefs.getString(SettingsContract.KEY_CHIP_CONTENT_ORDER, null),
         )
         putContentOrder(
             settings,
             chipContentOrder,
             SettingsBackupCodec.chipContentOrderByBackupKey,
             SettingsContract.CHIP_CONTENT_POWER,
-            SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER
+            SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER,
         )
 
         val root = JSONObject()
@@ -117,7 +119,7 @@ internal object SettingsBackup {
         order: List<String>,
         legacyKeys: Map<String, String>,
         power: String,
-        powerOrderKey: String
+        powerOrderKey: String,
     ) {
         // Older v4 readers validate the original positions as a contiguous permutation.
         val legacyOrder = order - power
@@ -142,8 +144,7 @@ internal object SettingsBackup {
     }
 
     @Throws(IOException::class)
-    fun writeToUri(context: Context, uri: Uri, json: JSONObject) =
-        writeBackupJson(context, uri, json, MAX_IMPORT_BYTES)
+    fun writeToUri(context: Context, uri: Uri, json: JSONObject) = writeBackupJson(context, uri, json, MAX_IMPORT_BYTES)
 
     @Throws(IOException::class)
     fun readFromUri(context: Context, uri: Uri): Pair<Int, Map<String, Any>> =

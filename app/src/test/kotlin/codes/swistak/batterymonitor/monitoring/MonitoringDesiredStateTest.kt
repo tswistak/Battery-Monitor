@@ -23,7 +23,7 @@ class MonitoringDesiredStateTest {
         for (desired in listOf(false, true)) {
             val session = MonitoringDesiredState.Session(desired, 12)
             val savedV2 = byteArrayOf(
-                0x42, 0x4d, 0x44, 0x53, 0, 0, 0, 2, if (desired) 1 else 0, 0, 0, 0, 12
+                0x42, 0x4d, 0x44, 0x53, 0, 0, 0, 2, if (desired) 1 else 0, 0, 0, 0, 12,
             )
             assertEquals(session, MonitoringDesiredState.decode(savedV2))
             assertArrayEquals(savedV2, MonitoringDesiredState.encode(session))
@@ -48,9 +48,13 @@ class MonitoringDesiredStateTest {
             for (autostart in listOf("auto", "always", "never", null)) {
                 for (serviceDesired in listOf(false, true)) {
                     assertEquals(
-                        mainDesired, MonitoringDesiredState.legacyDesired(
-                            true, mainDesired, autostart, serviceDesired
-                        )
+                        mainDesired,
+                        MonitoringDesiredState.legacyDesired(
+                            true,
+                            mainDesired,
+                            autostart,
+                            serviceDesired,
+                        ),
                     )
                 }
             }
@@ -65,8 +69,11 @@ class MonitoringDesiredStateTest {
                     assertEquals(
                         autostart == "always" || serviceDesired,
                         MonitoringDesiredState.legacyDesired(
-                            false, mainDesired, autostart, serviceDesired
-                        )
+                            false,
+                            mainDesired,
+                            autostart,
+                            serviceDesired,
+                        ),
                     )
                 }
             }

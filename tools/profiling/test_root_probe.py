@@ -22,11 +22,17 @@ from root_probe import parse_results, root_script
 
 class RootProbeTest(unittest.TestCase):
     def records(self):
-        return [{"record": "start", "context": "shell-root-app_process", "uid": 0, "pid": 321,
-                 "api": 33, "iterations": 1},
-                {"record": "measurement", "iteration": 0, "elapsed_nanos": 2_000_000,
-                 "successful_root_snapshot": True, "snapshot": {"access_method": "root", "remote_uid": 0}},
-                {"record": "end", "complete": True}]
+        return [
+            {"record": "start", "context": "shell-root-app_process", "uid": 0, "pid": 321, "api": 33, "iterations": 1},
+            {
+                "record": "measurement",
+                "iteration": 0,
+                "elapsed_nanos": 2_000_000,
+                "successful_root_snapshot": True,
+                "snapshot": {"access_method": "root", "remote_uid": 0},
+            },
+            {"record": "end", "complete": True},
+        ]
 
     def parse(self, records):
         return parse_results("\n".join(map(json.dumps, records)), 1)

@@ -35,10 +35,14 @@ internal object SamsungBatterySource : OemDataSource {
         "usb_temp" to OemScope.INPUT_PORT,
         "chg_temp" to OemScope.CHARGER,
         "slave_chg_temp" to OemScope.CHARGER,
-        "batt_wpc_temp" to OemScope.CHARGER
+        "batt_wpc_temp" to OemScope.CHARGER,
     )
     private val rawOnly = setOf(
-        "fg_fullcapnom", "cisd_data", "cisd_data_json", "cisd_wc_data_json", "cisd_power_data_json"
+        "fg_fullcapnom",
+        "cisd_data",
+        "cisd_data_json",
+        "cisd_wc_data_json",
+        "cisd_power_data_json",
     )
     private val fields = rawOnly + setOf(
         "fg_asoc",
@@ -50,13 +54,12 @@ internal object SamsungBatterySource : OemDataSource {
         "batt_current_ua_now",
         "hv_charger_status",
         "hv_wc_charger_status",
-        "wc_status"
+        "wc_status",
     )
     private val whitespace = Regex("\\s+")
     private val padClass = Regex("0x[0-9a-fA-F]{2}")
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("samsung") && !SamsungSc27xxSource.matches(device)
+    override fun matches(device: OemDevice) = device.isBrand("samsung") && !SamsungSc27xxSource.matches(device)
 
     override fun collect(access: OemReadAccess): List<OemRaw> =
         access.files((fields + configuredThermistors(access)).map { "$BASE/$it" }).map { reading ->
@@ -64,22 +67,26 @@ internal object SamsungBatterySource : OemDataSource {
             val parsed = reading.value?.trim()
             when {
                 reading.availability != OemAvailability.SUCCESS || parsed == null || field in rawOnly -> reading
+
                 field == "cisd_wc_data" || field == "cisd_power_data" -> {
                     if (bucketCounts(
-                            field, parsed
+                            field,
+                            parsed,
                         ) == null
                     ) reading.copy(availability = OemAvailability.MALFORMED)
                     else reading
                 }
 
                 parsed.toLongOrNull() == null -> reading.copy(availability = OemAvailability.MALFORMED)
+
                 field in temperatures && parsed.toLong() in setOf(0L, 300L) -> reading.copy(
-                    availability = OemAvailability.NOT_READY
+                    availability = OemAvailability.NOT_READY,
                 )
 
                 field == "fg_asoc" && parsed.toLong() <= 0L -> reading.copy(availability = OemAvailability.NOT_READY)
+
                 field == "batt_current_ua_now" && parsed.toLong() == -1L -> reading.copy(
-                    availability = OemAvailability.NOT_READY
+                    availability = OemAvailability.NOT_READY,
                 )
 
                 else -> reading
@@ -93,19 +100,21 @@ internal object SamsungBatterySource : OemDataSource {
             val temperatureScope = temperatures[field]
             when {
                 temperatureScope != null && numeric != null && numeric in -1000L..2000L && numeric !in setOf(
-                    0L, 300L
+                    0L,
+                    300L,
                 ) -> listOf(
                     OemMeasurement(
                         field,
                         path,
                         (numeric / 10.0).toString(),
                         OemUnit.CELSIUS,
-                        scope = temperatureScope
-                    )
+                        scope = temperatureScope,
+                    ),
                 )
 
                 field == "cisd_wc_data" || field == "cisd_power_data" -> bucketCounts(
-                    field, value
+                    field,
+                    value,
                 ).orEmpty().map { (bucket, count) ->
                     val metric =
                         if (field == "cisd_wc_data") "wireless_pad_class_count" else "charger_power_bucket_count"
@@ -116,7 +125,7 @@ internal object SamsungBatterySource : OemDataSource {
                         OemUnit.COUNT,
                         OemKind.COUNTER,
                         OemScope.CHARGER,
-                        bucket
+                        bucket,
                     )
                 }
 
@@ -127,22 +136,26 @@ internal object SamsungBatterySource : OemDataSource {
                         value,
                         OemUnit.PERCENT,
                         OemKind.ESTIMATE,
-                        note = "Fuel-gauge aging indicator"
-                    )
+                        note = "Fuel-gauge aging indicator",
+                    ),
                 )
 
                 field in setOf(
-                    "fg_cycle", "battery_cycle", "cisd_wire_count"
+                    "fg_cycle",
+                    "battery_cycle",
+                    "cisd_wire_count",
                 ) && numeric != null && numeric >= 0L -> listOf(
-                    OemMeasurement("samsung_$field", path, value, OemUnit.COUNT, OemKind.COUNTER)
+                    OemMeasurement("samsung_$field", path, value, OemUnit.COUNT, OemKind.COUNTER),
                 )
 
                 field == "batt_current_ua_now" && numeric != null && numeric != -1L -> listOf(
-                    OemMeasurement("samsung_gauge_current", path, value, OemUnit.UA)
+                    OemMeasurement("samsung_gauge_current", path, value, OemUnit.UA),
                 )
 
                 field in setOf(
-                    "hv_charger_status", "hv_wc_charger_status", "wc_status"
+                    "hv_charger_status",
+                    "hv_wc_charger_status",
+                    "wc_status",
                 ) && numeric != null && numeric >= 0L -> listOf(
                     OemMeasurement(
                         field,
@@ -151,8 +164,8 @@ internal object SamsungBatterySource : OemDataSource {
                         OemUnit.NONE,
                         OemKind.STATE,
                         OemScope.CHARGER,
-                        note = "Samsung charger class code"
-                    )
+                        note = "Samsung charger class code",
+                    ),
                 )
 
                 else -> emptyList()
@@ -171,11 +184,13 @@ internal object SamsungBatterySource : OemDataSource {
             }
             val thermalSource = "battery,${prefix.removeSuffix("_chg")}_thermal_source"
             bindings.any { (path, names) ->
-                thermalSource in names && "battery,${prefix}_temp_table_adc" in names && "battery,${prefix}_temp_table_data" in names && access.binary(
-                    "$path/$thermalSource"
-                ).let {
-                    it.availability == OemAvailability.SUCCESS && it.value == "00000002"
-                }
+                thermalSource in names && "battery,${prefix}_temp_table_adc" in names &&
+                    "battery,${prefix}_temp_table_data" in names &&
+                    access.binary(
+                        "$path/$thermalSource",
+                    ).let {
+                        it.availability == OemAvailability.SUCCESS && it.value == "00000002"
+                    }
             }
         }
     }
@@ -208,18 +223,17 @@ internal object SamsungFrameworkSource : OemDataSource {
         "mSavedBatteryUsage",
         "mSavedBatteryBsoh",
         "mSavedBatteryFirstUseDate",
-        "battery FirstUseDate"
+        "battery FirstUseDate",
     )
 
     override fun matches(device: OemDevice) = device.isBrand("samsung")
 
-    override fun collect(access: OemReadAccess): List<OemRaw> =
-        access.batteryDump(fields).map { reading ->
-            val value = reading.value
-            if (reading.availability != OemAvailability.SUCCESS || value == null) reading
-            else if (packValues(value) == null) reading.copy(availability = OemAvailability.MALFORMED)
-            else reading
-        }
+    override fun collect(access: OemReadAccess): List<OemRaw> = access.batteryDump(fields).map { reading ->
+        val value = reading.value
+        if (reading.availability != OemAvailability.SUCCESS || value == null) reading
+        else if (packValues(value) == null) reading.copy(availability = OemAvailability.MALFORMED)
+        else reading
+    }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> =
         raw.successfulReadings().flatMap { (path, rawValue) ->
@@ -260,6 +274,7 @@ internal object SamsungFrameworkSource : OemDataSource {
             .map(String::trim).takeIf { it.size <= 16 && it.any(String::isNotEmpty) }
 
         raw.none { it in "[]," } -> listOf(raw)
+
         else -> null
     }
 
@@ -282,20 +297,22 @@ internal object SamsungSc27xxSource : OemDataSource {
         "voltage_ocv",
         "voltage_avg",
         "current_avg",
-        "voltage_boot"
+        "voltage_boot",
     )
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("samsung") && device.matchesHardware("gta8wifi", "SM-X200")
+    override fun matches(device: OemDevice) = device.isBrand("samsung") && device.matchesHardware("gta8wifi", "SM-X200")
 
     override fun collect(access: OemReadAccess): List<OemRaw> =
         access.files(fields.map { "$BASE/$it" }).map { reading ->
             val number = reading.value?.trim()?.toIntOrNull()
             when {
                 reading.availability != OemAvailability.SUCCESS -> reading
+
                 number == null -> reading.copy(availability = OemAvailability.MALFORMED)
+
                 number == 0 && reading.path.substringAfterLast('/') in setOf(
-                    "energy_full_design", "voltage_boot"
+                    "energy_full_design",
+                    "voltage_boot",
                 ) -> reading.copy(availability = OemAvailability.NOT_READY)
 
                 else -> reading
@@ -311,24 +328,40 @@ internal object SamsungSc27xxSource : OemDataSource {
                     path,
                     value,
                     OemUnit.UAh,
-                    batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE
+                    batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE,
                 ) else null
 
                 "energy_now" -> OemMeasurement(
-                    "sc27xx_coulomb_accumulator", path, value, OemUnit.UAh, OemKind.COUNTER
+                    "sc27xx_coulomb_accumulator",
+                    path,
+                    value,
+                    OemUnit.UAh,
+                    OemKind.COUNTER,
                 )
 
                 "voltage_ocv" -> if (number > 0) OemMeasurement(
-                    "open_circuit_voltage", path, value, OemUnit.UV, OemKind.ESTIMATE
+                    "open_circuit_voltage",
+                    path,
+                    value,
+                    OemUnit.UV,
+                    OemKind.ESTIMATE,
                 ) else null
 
                 "voltage_avg" -> if (number > 0) OemMeasurement(
-                    "average_battery_voltage", path, value, OemUnit.UV
+                    "average_battery_voltage",
+                    path,
+                    value,
+                    OemUnit.UV,
                 ) else null
 
                 "current_avg" -> OemMeasurement("sc27xx_average_current", path, value, OemUnit.UA)
+
                 "voltage_boot" -> if (number > 0) OemMeasurement(
-                    "boot_open_circuit_voltage", path, value, OemUnit.UV, OemKind.ESTIMATE
+                    "boot_open_circuit_voltage",
+                    path,
+                    value,
+                    OemUnit.UV,
+                    OemKind.ESTIMATE,
                 ) else null
 
                 else -> null

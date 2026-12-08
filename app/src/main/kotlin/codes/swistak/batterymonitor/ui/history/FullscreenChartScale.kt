@@ -24,7 +24,10 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 internal fun fullscreenDisplayValue(
-    value: Double, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int
+    value: Double,
+    metric: HistorySelection,
+    fahrenheit: Boolean,
+    currentMultiplier: Int,
 ): Double = when (metric) {
     HistoryMetric.TEMPERATURE -> if (fahrenheit) value * 1.8 + 32 else value
     HistoryMetric.CURRENT, HistoryMetric.POWER -> value * currentMultiplier
@@ -36,7 +39,7 @@ internal fun fullscreenChartValue(
     metric: HistorySelection,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    valueScale: ChartValueScale
+    valueScale: ChartValueScale,
 ): Double {
     val displayed = fullscreenDisplayValue(value, metric, fahrenheit, currentMultiplier)
     require(displayed.isFinite())
@@ -50,7 +53,7 @@ internal fun fullscreenRawValue(
     metric: HistorySelection,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    valueScale: ChartValueScale
+    valueScale: ChartValueScale,
 ): Double {
     require(value.isFinite())
     val displayed = if (valueScale == ChartValueScale.LOGARITHMIC) {
@@ -58,6 +61,7 @@ internal fun fullscreenRawValue(
     } else value
     return when (metric) {
         HistoryMetric.TEMPERATURE -> if (fahrenheit) (displayed - 32.0) / 1.8 else displayed
+
         HistoryMetric.CURRENT, HistoryMetric.POWER -> {
             require(currentMultiplier != 0)
             displayed / currentMultiplier
@@ -72,7 +76,7 @@ internal fun fullscreenLogAvailable(
     boundsByMetric: Map<out HistorySelection, DetailedHistoryBounds>,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    charts: Map<out HistorySelection, DetailedHistoryChartModel> = emptyMap()
+    charts: Map<out HistorySelection, DetailedHistoryChartModel> = emptyMap(),
 ): Boolean {
     var hasValues = false
     for (metric in metrics) {
@@ -98,7 +102,9 @@ internal fun fullscreenLogAvailable(
 }
 
 internal fun fullscreenViewportAround(
-    range: HistoryRangeState, viewport: HistoryRangeState, time: Long
+    range: HistoryRangeState,
+    viewport: HistoryRangeState,
+    time: Long,
 ): HistoryRangeState {
     val span = (viewport.end - viewport.start).coerceAtMost(range.end - range.start)
     val center = time.coerceIn(range.start, range.end - 1)
@@ -115,7 +121,7 @@ internal fun fullscreenYBounds(
     fullMaximum: Double?,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    valueScale: ChartValueScale = ChartValueScale.LINEAR
+    valueScale: ChartValueScale = ChartValueScale.LINEAR,
 ): HistoryChartScale {
     val automatic = scaleMode == ChartScaleMode.AUTOMATIC
     val minimum = if (automatic) visibleMinimum else fullMinimum
@@ -140,6 +146,9 @@ internal fun fullscreenYBounds(
         return HistoryChartScale(0.0, 100.0, listOf(0.0, 25.0, 50.0, 75.0, 100.0))
     }
     return historyChartScale(
-        HistorySeries(emptyList(), minimum, maximum), metric, fahrenheit, currentMultiplier
+        HistorySeries(emptyList(), minimum, maximum),
+        metric,
+        fahrenheit,
+        currentMultiplier,
     )
 }

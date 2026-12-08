@@ -73,7 +73,8 @@ private const val LENOVO_PREFIX = "LENOVO_BATTERY="
 private const val MAX_HAL_STRING = 256
 private val lenovoPaths by lazy {
     lenovoGetters.mapTo(mutableSetOf(LENOVO_PATH)) { it.path } + setOf(
-        "$LENOVO_PATH/getInterfaceVersion", "$LENOVO_PATH/getInterfaceHash"
+        "$LENOVO_PATH/getInterfaceVersion",
+        "$LENOVO_PATH/getInterfaceHash",
     )
 }
 
@@ -89,14 +90,16 @@ private data class LenovoGetter(
     val kind: OemKind = OemKind.MEASUREMENT,
     val scope: OemScope = OemScope.BATTERY,
     val min: Long = 0,
-    val max: Long = Int.MAX_VALUE.toLong()
+    val max: Long = Int.MAX_VALUE.toLong(),
 ) {
     val path: String get() = "$LENOVO_PATH/$name" + (index?.let { "($it)" } ?: "")
 
     fun measurement(value: String): OemMeasurement? {
         val normalized = when {
             unit == OemUnit.UNKNOWN && scope == OemScope.BATTERY -> return null
+
             type == ReplyType.STRING -> value.takeIf(String::isNotBlank) ?: return null
+
             else -> {
                 val number = value.toLongOrNull()?.takeIf { it in min..max } ?: return null
                 if (unit == OemUnit.CELSIUS) number.toBigDecimal().movePointLeft(1).toPlainString()
@@ -111,7 +114,9 @@ private data class LenovoGetter(
             kind,
             scope,
             index?.toString(),
-            sensitivity = if (unit == OemUnit.UNKNOWN || type == ReplyType.STRING) OemSensitivity.RAW else OemSensitivity.PUBLIC
+            sensitivity = if (unit == OemUnit.UNKNOWN ||
+                type == ReplyType.STRING
+            ) OemSensitivity.RAW else OemSensitivity.PUBLIC,
         )
     }
 }
@@ -125,10 +130,14 @@ private val lenovoGetters = listOf(
         "getBatteryCycleCount",
         metric = "cycle_count",
         unit = OemUnit.COUNT,
-        kind = OemKind.COUNTER
+        kind = OemKind.COUNTER,
     ),
     LenovoGetter(
-        26, "getBatteryTemperature", metric = "temperature", unit = OemUnit.CELSIUS, min = -1_000
+        26,
+        "getBatteryTemperature",
+        metric = "temperature",
+        unit = OemUnit.CELSIUS,
+        min = -1_000,
     ),
     LenovoGetter(28, "getBatteryVoltage", metric = "voltage", unit = OemUnit.UV, min = 1),
     LenovoGetter(
@@ -136,7 +145,7 @@ private val lenovoGetters = listOf(
         "getBatteryCurrent",
         metric = "current_now",
         unit = OemUnit.UA,
-        min = Int.MIN_VALUE.toLong() + 1
+        min = Int.MIN_VALUE.toLong() + 1,
     ),
     LenovoGetter(
         50,
@@ -144,7 +153,7 @@ private val lenovoGetters = listOf(
         metric = "charge_full",
         unit = OemUnit.UAh,
         kind = OemKind.ESTIMATE,
-        min = 1
+        min = 1,
     ),
     LenovoGetter(
         51,
@@ -152,14 +161,14 @@ private val lenovoGetters = listOf(
         metric = "charge_full_design",
         unit = OemUnit.UAh,
         kind = OemKind.METADATA,
-        min = 1
+        min = 1,
     ),
     LenovoGetter(
         49,
         "getBatteryChargeCounter",
         metric = "charge_counter",
         unit = OemUnit.UAh,
-        kind = OemKind.COUNTER
+        kind = OemKind.COUNTER,
     ),
     LenovoGetter(
         48,
@@ -167,7 +176,7 @@ private val lenovoGetters = listOf(
         metric = "gauge_soc",
         unit = OemUnit.PERCENT,
         kind = OemKind.ESTIMATE,
-        max = 100
+        max = 100,
     ),
     LenovoGetter(
         22,
@@ -176,7 +185,7 @@ private val lenovoGetters = listOf(
         metric = "time_to_full",
         unit = OemUnit.SECONDS,
         kind = OemKind.ESTIMATE,
-        min = 1
+        min = 1,
     ),
     LenovoGetter(
         23,
@@ -185,47 +194,55 @@ private val lenovoGetters = listOf(
         metric = "time_to_empty",
         unit = OemUnit.SECONDS,
         kind = OemKind.ESTIMATE,
-        min = 1
+        min = 1,
     ),
     LenovoGetter(
         41,
         "getBypassLevel",
         metric = "bypass_level",
         kind = OemKind.LIMIT,
-        scope = OemScope.CHARGER
+        scope = OemScope.CHARGER,
     ),
     LenovoGetter(
         15,
         "getMaxBatteryChargingLevel",
         metric = "charging_level_limit",
         kind = OemKind.LIMIT,
-        scope = OemScope.CHARGER
-    )
+        scope = OemScope.CHARGER,
+    ),
 ) + (1..2).flatMap { pack ->
     listOf(
         LenovoGetter(
-            33, "getBatterySOHForNum", index = pack, metric = "pack_soh", scope = OemScope.PACK
-        ), LenovoGetter(
+            33,
+            "getBatterySOHForNum",
+            index = pack,
+            metric = "pack_soh",
+            scope = OemScope.PACK,
+        ),
+        LenovoGetter(
             36,
             "getBatteryVoltageForNum",
             index = pack,
             metric = "pack_voltage",
-            scope = OemScope.PACK
-        ), LenovoGetter(
+            scope = OemScope.PACK,
+        ),
+        LenovoGetter(
             37,
             "getBatteryCurrentForNum",
             index = pack,
             metric = "pack_current",
             scope = OemScope.PACK,
-            min = Int.MIN_VALUE.toLong() + 1
-        ), LenovoGetter(
+            min = Int.MIN_VALUE.toLong() + 1,
+        ),
+        LenovoGetter(
             38,
             "getBatteryTemperatureForNum",
             index = pack,
             metric = "pack_temperature",
             scope = OemScope.PACK,
-            min = Int.MIN_VALUE.toLong() + 1
-        ), LenovoGetter(
+            min = Int.MIN_VALUE.toLong() + 1,
+        ),
+        LenovoGetter(
             39,
             "getBatteryManufacturerForNum",
             ReplyType.STRING,
@@ -233,8 +250,9 @@ private val lenovoGetters = listOf(
             "pack_manufacturer",
             OemUnit.NONE,
             OemKind.METADATA,
-            OemScope.PACK
-        ), LenovoGetter(
+            OemScope.PACK,
+        ),
+        LenovoGetter(
             32,
             "getBatteryProduceDateForNum",
             ReplyType.STRING,
@@ -242,8 +260,9 @@ private val lenovoGetters = listOf(
             "pack_manufacture_date",
             OemUnit.NONE,
             OemKind.METADATA,
-            OemScope.PACK
-        ), LenovoGetter(
+            OemScope.PACK,
+        ),
+        LenovoGetter(
             31,
             "getBatteryActivateDateForNum",
             ReplyType.STRING,
@@ -251,8 +270,8 @@ private val lenovoGetters = listOf(
             "pack_activation_date",
             OemUnit.NONE,
             OemKind.METADATA,
-            OemScope.PACK
-        )
+            OemScope.PACK,
+        ),
     )
 } + (1..2).flatMap { port ->
     listOf(
@@ -262,16 +281,17 @@ private val lenovoGetters = listOf(
             index = port,
             metric = "input_voltage",
             unit = OemUnit.UV,
-            scope = OemScope.INPUT_PORT
-        ), LenovoGetter(
+            scope = OemScope.INPUT_PORT,
+        ),
+        LenovoGetter(
             21,
             "getPortxCurrentNow",
             index = port,
             metric = "input_current",
             unit = OemUnit.UA,
             scope = OemScope.INPUT_PORT,
-            min = Int.MIN_VALUE.toLong() + 1
-        )
+            min = Int.MIN_VALUE.toLong() + 1,
+        ),
     )
 }
 
@@ -288,7 +308,7 @@ private fun readLenovoWithTimeout(): List<OemRaw> {
     if (Thread.currentThread().isInterrupted) return lenovoOutcome(OemAvailability.FAILED)
     val pending =
         runCatching { lenovoWorker.submit(::readLenovoBinder) }.getOrNull() ?: return lenovoOutcome(
-            OemAvailability.NOT_READY
+            OemAvailability.NOT_READY,
         )
     return try {
         pending.get(3, TimeUnit.SECONDS)
@@ -313,7 +333,7 @@ private fun readLenovoBinder(): List<OemRaw> {
                 is SecurityException -> OemAvailability.INACCESSIBLE
                 is ReflectiveOperationException -> OemAvailability.UNSUPPORTED
                 else -> OemAvailability.FAILED
-            }
+            },
         )
     } ?: return lenovoOutcome(OemAvailability.FAILED)
     return readLenovoService(binder)
@@ -334,7 +354,10 @@ internal fun readLenovoService(binder: IBinder): List<OemRaw> = buildList {
         return@buildList
     }
     val version = transactLenovo(
-        binder, LENOVO_VERSION_CODE, "$LENOVO_PATH/getInterfaceVersion", ReplyType.INT
+        binder,
+        LENOVO_VERSION_CODE,
+        "$LENOVO_PATH/getInterfaceVersion",
+        ReplyType.INT,
     )
     add(version)
     if (version.successValue() != LENOVO_VERSION) {
@@ -358,9 +381,7 @@ internal fun readLenovoService(binder: IBinder): List<OemRaw> = buildList {
     }
 }
 
-private fun transactLenovo(
-    binder: IBinder, code: Int, path: String, type: ReplyType, index: Int? = null
-): OemRaw {
+private fun transactLenovo(binder: IBinder, code: Int, path: String, type: ReplyType, index: Int? = null): OemRaw {
     val time = BatteryMeasurementTime.now()
     val data = Parcel.obtain()
     val reply = Parcel.obtain()
@@ -380,12 +401,17 @@ private fun transactLenovo(
             } else null
             when {
                 !enoughData -> OemRaw(path, availability = OemAvailability.MALFORMED, time = time)
+
                 value.isNullOrEmpty() -> OemRaw(
-                    path, availability = OemAvailability.NOT_READY, time = time
+                    path,
+                    availability = OemAvailability.NOT_READY,
+                    time = time,
                 )
 
                 value.length > MAX_HAL_STRING -> OemRaw(
-                    path, availability = OemAvailability.TRUNCATED, time = time
+                    path,
+                    availability = OemAvailability.TRUNCATED,
+                    time = time,
                 )
 
                 else -> OemRaw(path, value, time = time)
@@ -414,8 +440,12 @@ internal object LenovoBatteryProcess {
                     .orEmpty()
             println(
                 LENOVO_PREFIX + listOf(
-                    path, availability.name, time?.wallMillis, time?.elapsedMillis, value
-                ).joinToString("\t")
+                    path,
+                    availability.name,
+                    time?.wallMillis,
+                    time?.elapsedMillis,
+                    value,
+                ).joinToString("\t"),
             )
         }
     }

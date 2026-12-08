@@ -34,20 +34,23 @@ internal fun TooltipIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val state = key(label, enabled) { rememberTooltipState() }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
         tooltip = { PlainTooltip { Text(label) } },
         state = state,
-        enableUserInput = enabled
+        enableUserInput = enabled,
     ) {
         IconButton(
             onClick = {
                 state.dismiss()
                 onClick()
-            }, modifier = modifier, enabled = enabled, content = content
+            },
+            modifier = modifier,
+            enabled = enabled,
+            content = content,
         )
     }
 }

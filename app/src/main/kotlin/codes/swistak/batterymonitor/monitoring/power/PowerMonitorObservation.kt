@@ -15,7 +15,9 @@ package codes.swistak.batterymonitor.monitoring.power
 import java.util.UUID
 
 data class PowerMonitorChannel @JvmOverloads constructor(
-    val type: Int, val name: String, val discriminator: String? = null
+    val type: Int,
+    val name: String,
+    val discriminator: String? = null,
 ) {
     companion object {
         const val TYPE_CONSUMER = 0
@@ -30,7 +32,7 @@ data class PowerMonitorObservation @JvmOverloads constructor(
     val sourceElapsedMillis: Long,
     val sourceTimeMillis: Long,
     val intervalMillis: Long? = null,
-    val intervalMicroJoules: Long? = null
+    val intervalMicroJoules: Long? = null,
 ) {
     val averagePowerMilliwatts: Double?
         get() = intervalMicroJoules?.let { energy -> intervalMillis?.let { energy.toDouble() / it } }
@@ -40,7 +42,7 @@ internal data class PowerMonitorSample(
     val channel: PowerMonitorChannel,
     val energyMicroJoules: Long,
     val sourceElapsedMillis: Long,
-    val identity: String? = null
+    val identity: String? = null,
 )
 
 internal data class PowerMonitorBatch(
@@ -48,55 +50,60 @@ internal data class PowerMonitorBatch(
     val collectedElapsedMillis: Long,
     val collectedTimeMillis: Long,
     val channels: List<PowerMonitorChannel> = samples.map { it.channel },
-    val rawSamples: List<PowerMonitorSample> = samples
+    val rawSamples: List<PowerMonitorSample> = samples,
 ) {
     companion object {
         fun fromRaw(
             rawSamples: List<PowerMonitorSample>,
             collectedElapsedMillis: Long,
             collectedTimeMillis: Long,
-            channels: List<PowerMonitorChannel>
+            channels: List<PowerMonitorChannel>,
         ): PowerMonitorBatch {
             val validSamples = rawSamples.filter {
                 it.energyMicroJoules >= 0 && it.sourceElapsedMillis in 0..collectedElapsedMillis
             }
             val sourceTime = validSamples.firstOrNull()?.sourceElapsedMillis
             val unconfirmedZeros =
-                sourceTime != null && sourceTime > 0 && validSamples.all { it.energyMicroJoules == 0L && it.sourceElapsedMillis == sourceTime } && validSamples.any { it.channel.type == PowerMonitorChannel.TYPE_CONSUMER } && validSamples.any { it.channel.type == PowerMonitorChannel.TYPE_MEASUREMENT }
+                sourceTime != null && sourceTime > 0 &&
+                    validSamples.all { it.energyMicroJoules == 0L && it.sourceElapsedMillis == sourceTime } &&
+                    validSamples.any { it.channel.type == PowerMonitorChannel.TYPE_CONSUMER } &&
+                    validSamples.any { it.channel.type == PowerMonitorChannel.TYPE_MEASUREMENT }
             return PowerMonitorBatch(
                 if (unconfirmedZeros) emptyList() else validSamples,
                 collectedElapsedMillis,
                 collectedTimeMillis,
                 channels,
-                rawSamples
+                rawSamples,
             )
         }
     }
 }
 
 internal class PowerMonitorBaseline(
-    previous: List<PowerMonitorObservation> = emptyList(), private val segmentPrefix: String = ""
+    previous: List<PowerMonitorObservation> = emptyList(),
+    private val segmentPrefix: String = "",
 ) {
     private val latest = previous.associateByTo(mutableMapOf()) { it.channel }
 
-    fun preview(batch: PowerMonitorBatch): List<PowerMonitorObservation> =
-        batch.samples.mapNotNull { sample ->
-            val prefix = "$segmentPrefix${sample.identity ?: "known"}:"
-            val previous = latest[sample.channel]?.takeIf { it.segment.startsWith(prefix) }
-            if (previous?.sourceElapsedMillis == sample.sourceElapsedMillis) return@mapNotNull null
+    fun preview(batch: PowerMonitorBatch): List<PowerMonitorObservation> = batch.samples.mapNotNull { sample ->
+        val prefix = "$segmentPrefix${sample.identity ?: "known"}:"
+        val previous = latest[sample.channel]?.takeIf { it.segment.startsWith(prefix) }
+        if (previous?.sourceElapsedMillis == sample.sourceElapsedMillis) return@mapNotNull null
 
-            val continuous = previous?.takeIf {
-                sample.sourceElapsedMillis > it.sourceElapsedMillis && sample.energyMicroJoules >= it.energyMicroJoules
-            }
-            PowerMonitorObservation(
-                channel = sample.channel,
-                segment = continuous?.segment ?: "$prefix${UUID.randomUUID()}",
-                energyMicroJoules = sample.energyMicroJoules,
-                sourceElapsedMillis = sample.sourceElapsedMillis,
-                sourceTimeMillis = batch.collectedTimeMillis - (batch.collectedElapsedMillis - sample.sourceElapsedMillis),
-                intervalMillis = continuous?.let { sample.sourceElapsedMillis - it.sourceElapsedMillis },
-                intervalMicroJoules = continuous?.let { sample.energyMicroJoules - it.energyMicroJoules })
+        val continuous = previous?.takeIf {
+            sample.sourceElapsedMillis > it.sourceElapsedMillis && sample.energyMicroJoules >= it.energyMicroJoules
         }
+        PowerMonitorObservation(
+            channel = sample.channel,
+            segment = continuous?.segment ?: "$prefix${UUID.randomUUID()}",
+            energyMicroJoules = sample.energyMicroJoules,
+            sourceElapsedMillis = sample.sourceElapsedMillis,
+            sourceTimeMillis =
+            batch.collectedTimeMillis - (batch.collectedElapsedMillis - sample.sourceElapsedMillis),
+            intervalMillis = continuous?.let { sample.sourceElapsedMillis - it.sourceElapsedMillis },
+            intervalMicroJoules = continuous?.let { sample.energyMicroJoules - it.energyMicroJoules },
+        )
+    }
 
     fun commit(readings: List<PowerMonitorObservation>) {
         readings.forEach { latest[it.channel] = it }

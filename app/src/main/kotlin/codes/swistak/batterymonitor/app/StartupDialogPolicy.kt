@@ -13,62 +13,66 @@
 package codes.swistak.batterymonitor.app
 
 internal enum class StartupPresentation {
-    ONBOARDING, CHANGELOG, BATTERY_OPTIMIZATION, NONE
+    ONBOARDING,
+    CHANGELOG,
+    BATTERY_OPTIMIZATION,
+    NONE,
 }
 
 internal enum class NotificationOnboarding {
-    LEGACY, LIVE_UPDATES_ON, LIVE_UPDATES_OFF
+    LEGACY,
+    LIVE_UPDATES_ON,
+    LIVE_UPDATES_OFF,
 }
 
-internal fun notificationOnboarding(
-    supportsLiveUpdates: Boolean, liveUpdatesEnabled: Boolean
-): NotificationOnboarding = when {
-    !supportsLiveUpdates -> NotificationOnboarding.LEGACY
-    liveUpdatesEnabled -> NotificationOnboarding.LIVE_UPDATES_ON
-    else -> NotificationOnboarding.LIVE_UPDATES_OFF
-}
+internal fun notificationOnboarding(supportsLiveUpdates: Boolean, liveUpdatesEnabled: Boolean): NotificationOnboarding =
+    when {
+        !supportsLiveUpdates -> NotificationOnboarding.LEGACY
+        liveUpdatesEnabled -> NotificationOnboarding.LIVE_UPDATES_ON
+        else -> NotificationOnboarding.LIVE_UPDATES_OFF
+    }
 
 internal data class StartupEnvironment(
     val notificationPermissionRequired: Boolean,
     val notificationsGranted: Boolean,
-    val batteryOptimized: Boolean
+    val batteryOptimized: Boolean,
 )
 
 internal data class StartupProgress(
     val firstRun: Boolean,
     val changelogPending: Boolean,
     val notificationAttempted: Boolean = false,
-    val batteryPromptShown: Boolean = false
+    val batteryPromptShown: Boolean = false,
 )
 
-internal fun nextStartupPresentation(
-    progress: StartupProgress, environment: StartupEnvironment
-): StartupPresentation = when {
-    progress.changelogPending -> StartupPresentation.CHANGELOG
-    progress.firstRun && environment.notificationPermissionRequired && !environment.notificationsGranted && !progress.notificationAttempted -> StartupPresentation.ONBOARDING
+internal fun nextStartupPresentation(progress: StartupProgress, environment: StartupEnvironment): StartupPresentation =
+    when {
+        progress.changelogPending -> StartupPresentation.CHANGELOG
 
-    environment.batteryOptimized && !progress.batteryPromptShown -> StartupPresentation.BATTERY_OPTIMIZATION
+        progress.firstRun && environment.notificationPermissionRequired && !environment.notificationsGranted &&
+            !progress.notificationAttempted -> StartupPresentation.ONBOARDING
 
-    else -> StartupPresentation.NONE
-}
+        environment.batteryOptimized && !progress.batteryPromptShown -> StartupPresentation.BATTERY_OPTIMIZATION
 
-internal data class ChangelogVersionDecision(
-    val baselineVersion: Long?, val pending: Boolean
-)
+        else -> StartupPresentation.NONE
+    }
+
+internal data class ChangelogVersionDecision(val baselineVersion: Long?, val pending: Boolean)
 
 internal fun changelogVersionDecision(
     currentVersion: Long,
     acknowledgedVersion: Long?,
     firstRun: Boolean,
     firstInstallTime: Long,
-    lastUpdateTime: Long
+    lastUpdateTime: Long,
 ): ChangelogVersionDecision {
     if (acknowledgedVersion != null) {
         return ChangelogVersionDecision(null, currentVersion > acknowledgedVersion)
     }
     val freshInstall = firstRun && firstInstallTime == lastUpdateTime
     return ChangelogVersionDecision(
-        baselineVersion = if (freshInstall) currentVersion else null, pending = !freshInstall
+        baselineVersion = if (freshInstall) currentVersion else null,
+        pending = !freshInstall,
     )
 }
 

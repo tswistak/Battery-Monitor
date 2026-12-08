@@ -24,7 +24,7 @@ internal data class DiagnosticCheck(
     val time: BatteryMeasurementTime,
     val failed: Boolean = false,
     val retained: Boolean = false,
-    val unsupported: Boolean = false
+    val unsupported: Boolean = false,
 )
 
 internal class AdvancedBatterySnapshot {
@@ -72,7 +72,7 @@ internal class AdvancedBatterySnapshot {
                                 time,
                                 check.getBoolean("failed"),
                                 check.getBoolean("retained"),
-                                check.getBoolean("unsupported")
+                                check.getBoolean("unsupported"),
                             )
                         }
                     }
@@ -100,12 +100,12 @@ internal class AdvancedBatterySnapshot {
             snapshot.capacityLevel = bundle.getString(KEY_CAPACITY_LEVEL)
             snapshot.reportedCapacityPercent =
                 if (bundle.containsKey(KEY_REPORTED_CAPACITY_PERCENT)) bundle.getInt(
-                    KEY_REPORTED_CAPACITY_PERCENT
+                    KEY_REPORTED_CAPACITY_PERCENT,
                 )
                 else null
             snapshot.stateOfHealthPercent =
                 if (bundle.containsKey(KEY_STATE_OF_HEALTH_PERCENT)) bundle.getInt(
-                    KEY_STATE_OF_HEALTH_PERCENT
+                    KEY_STATE_OF_HEALTH_PERCENT,
                 )
                 else null
             snapshot.chargeTimeRemainingMs = getLong(bundle, KEY_CHARGE_TIME_REMAINING_MS)
@@ -145,7 +145,7 @@ internal class AdvancedBatterySnapshot {
         fields: Collection<String>,
         time: BatteryMeasurementTime,
         failed: Boolean,
-        unsupported: Boolean = false
+        unsupported: Boolean = false,
     ) {
         if (Thread.currentThread().isInterrupted) return
         val check = DiagnosticCheck(time, failed, unsupported = unsupported)
@@ -158,17 +158,20 @@ internal class AdvancedBatterySnapshot {
         val previousOem = previous.oemReadings.associateBy { it.key }
         val oemFailedAttempts = oemReadings.filter { reading ->
             reading.key in previousOem && reading.latestAvailability in setOf(
-                OemAvailability.FAILED, OemAvailability.NOT_READY
+                OemAvailability.FAILED,
+                OemAvailability.NOT_READY,
             )
         }.associateBy { it.raw.path }
 
         fun <T> keep(key: String, current: T?, old: T?, assign: (T) -> Unit) {
             val previousSource = previous.fieldSources[key]
-            val check = (if (previousSource != null) {
-                checks[previousSource] ?: oemFailedAttempts[previousSource]?.attempt?.let {
-                    DiagnosticCheck(it, failed = true)
-                }
-            } else checks[key]) ?: return
+            val check = (
+                if (previousSource != null) {
+                    checks[previousSource] ?: oemFailedAttempts[previousSource]?.attempt?.let {
+                        DiagnosticCheck(it, failed = true)
+                    }
+                } else checks[key]
+                ) ?: return
             if (current != null || old == null || !check.failed) return
             assign(old)
             previousSource?.let { source ->
@@ -193,19 +196,29 @@ internal class AdvancedBatterySnapshot {
             designChargeUah = it
         }
         keep(
-            "capacity", reportedCapacityPercent, previous.reportedCapacityPercent
+            "capacity",
+            reportedCapacityPercent,
+            previous.reportedCapacityPercent,
         ) { reportedCapacityPercent = it }
         keep(
-            "state_of_health", stateOfHealthPercent, previous.stateOfHealthPercent
+            "state_of_health",
+            stateOfHealthPercent,
+            previous.stateOfHealthPercent,
         ) { stateOfHealthPercent = it }
         keep(
-            "charge_time_remaining", chargeTimeRemainingMs, previous.chargeTimeRemainingMs
+            "charge_time_remaining",
+            chargeTimeRemainingMs,
+            previous.chargeTimeRemainingMs,
         ) { chargeTimeRemainingMs = it }
         keep(
-            "max_charging_current", maxChargingCurrentUa, previous.maxChargingCurrentUa
+            "max_charging_current",
+            maxChargingCurrentUa,
+            previous.maxChargingCurrentUa,
         ) { maxChargingCurrentUa = it }
         keep(
-            "max_charging_voltage", maxChargingVoltageUv, previous.maxChargingVoltageUv
+            "max_charging_voltage",
+            maxChargingVoltageUv,
+            previous.maxChargingVoltageUv,
         ) { maxChargingVoltageUv = it }
         keep("charging_policy", chargingPolicy, previous.chargingPolicy) { chargingPolicy = it }
         keep("charging_state", chargingState, previous.chargingState) { chargingState = it }
@@ -215,7 +228,7 @@ internal class AdvancedBatterySnapshot {
             values: ArrayList<String>,
             oldLabels: ArrayList<String>,
             oldValues: ArrayList<String>,
-            source: String
+            source: String,
         ) {
             oldLabels.zip(oldValues).forEach { (key, value) ->
                 val canonical = when {
@@ -227,7 +240,7 @@ internal class AdvancedBatterySnapshot {
                 }
                 val check =
                     checks[canonical] ?: checks[canonical.substringBefore(" / ")] ?: checks[source]
-                    ?: return@forEach
+                        ?: return@forEach
                 if (key in labels || !check.failed) return@forEach
                 if (previous.checks[canonical]?.unsupported == true) return@forEach
                 labels.add(key)
@@ -241,21 +254,21 @@ internal class AdvancedBatterySnapshot {
             serviceValues,
             previous.serviceLabels,
             previous.serviceValues,
-            if (accessMethod == "Android") "ACTION_BATTERY_CHANGED" else "dumpsys battery"
+            if (accessMethod == "Android") "ACTION_BATTERY_CHANGED" else "dumpsys battery",
         )
         keepRows(
             sysfsLabels,
             sysfsValues,
             previous.sysfsLabels,
             previous.sysfsValues,
-            "/sys/class/power_supply"
+            "/sys/class/power_supply",
         )
         keepRows(
             metadataLabels,
             metadataValues,
             previous.metadataLabels,
             previous.metadataValues,
-            "BatteryManager"
+            "BatteryManager",
         )
         oemReadings = oemReadings.map { it.retaining(previousOem[it.key]) }
         return this
@@ -298,35 +311,62 @@ internal class AdvancedBatterySnapshot {
         }
         return sensors.firstOrNull {
             it.second.equals(
-                "$THERMAL_SERVICE / battery / temperature", ignoreCase = true
+                "$THERMAL_SERVICE / battery / temperature",
+                ignoreCase = true,
             )
         } ?: sensors.singleOrNull()
     }
 
     fun hasStats(): Boolean =
-        oemReadings.any { it.raw.value != null || it.measurements.isNotEmpty() } || chargeCounterUah != null || currentNowUa != null || currentAverageUa != null || energyCounterNwh != null || cycleCount != null || fullChargeUah != null || designChargeUah != null || maxChargingCurrentUa != null || maxChargingVoltageUv != null || chargingPolicy != null || chargingState != null || capacityLevel != null || reportedCapacityPercent != null || stateOfHealthPercent != null || chargeTimeRemainingMs != null || serviceLabels.isNotEmpty() || sysfsLabels.isNotEmpty() || metadataLabels.any { label ->
-            checks["BatteryManager / $label"]?.unsupported != true
-        }
-
+        oemReadings.any { it.raw.value != null || it.measurements.isNotEmpty() } || chargeCounterUah != null ||
+            currentNowUa != null ||
+            currentAverageUa != null ||
+            energyCounterNwh != null ||
+            cycleCount != null ||
+            fullChargeUah != null ||
+            designChargeUah != null ||
+            maxChargingCurrentUa != null ||
+            maxChargingVoltageUv != null ||
+            chargingPolicy != null ||
+            chargingState != null ||
+            capacityLevel != null ||
+            reportedCapacityPercent != null ||
+            stateOfHealthPercent != null ||
+            chargeTimeRemainingMs != null ||
+            serviceLabels.isNotEmpty() ||
+            sysfsLabels.isNotEmpty() ||
+            metadataLabels.any { label ->
+                checks["BatteryManager / $label"]?.unsupported != true
+            }
 
     fun toBundle(): Bundle {
         val bundle = Bundle()
         bundle.putLong("captured_at", capturedAtMillis)
-        bundle.putBundle("source_read_times", Bundle().apply {
-            sourceReadTimes.forEach { (source, time) -> putBundle(source, time.toBundle()) }
-        })
-        bundle.putBundle("diagnostic_checks", Bundle().apply {
-            checks.forEach { (source, check) ->
-                putBundle(source, check.time.toBundle().apply {
-                    putBoolean("failed", check.failed)
-                    putBoolean("retained", check.retained)
-                    putBoolean("unsupported", check.unsupported)
-                })
-            }
-        })
+        bundle.putBundle(
+            "source_read_times",
+            Bundle().apply {
+                sourceReadTimes.forEach { (source, time) -> putBundle(source, time.toBundle()) }
+            },
+        )
+        bundle.putBundle(
+            "diagnostic_checks",
+            Bundle().apply {
+                checks.forEach { (source, check) ->
+                    putBundle(
+                        source,
+                        check.time.toBundle().apply {
+                            putBoolean("failed", check.failed)
+                            putBoolean("retained", check.retained)
+                            putBoolean("unsupported", check.unsupported)
+                        },
+                    )
+                }
+            },
+        )
         bundle.putBundle(
             "field_sources",
-            Bundle().apply { fieldSources.forEach { (key, value) -> putString(key, value) } })
+            Bundle().apply { fieldSources.forEach { (key, value) -> putString(key, value) } },
+        )
 
         if (accessMethod != null) bundle.putString(KEY_ACCESS_METHOD, accessMethod)
         bundle.putInt(KEY_REMOTE_UID, remoteUid)
@@ -344,10 +384,12 @@ internal class AdvancedBatterySnapshot {
         if (chargingState != null) bundle.putString(KEY_CHARGING_STATE, chargingState)
         if (capacityLevel != null) bundle.putString(KEY_CAPACITY_LEVEL, capacityLevel)
         if (reportedCapacityPercent != null) bundle.putInt(
-            KEY_REPORTED_CAPACITY_PERCENT, reportedCapacityPercent!!
+            KEY_REPORTED_CAPACITY_PERCENT,
+            reportedCapacityPercent!!,
         )
         if (stateOfHealthPercent != null) bundle.putInt(
-            KEY_STATE_OF_HEALTH_PERCENT, stateOfHealthPercent!!
+            KEY_STATE_OF_HEALTH_PERCENT,
+            stateOfHealthPercent!!,
         )
         putLong(bundle, KEY_CHARGE_TIME_REMAINING_MS, chargeTimeRemainingMs)
         bundle.putStringArrayList(KEY_SERVICE_LABELS, serviceLabels)

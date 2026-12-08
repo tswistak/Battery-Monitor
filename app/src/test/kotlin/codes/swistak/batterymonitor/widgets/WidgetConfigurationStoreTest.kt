@@ -38,7 +38,7 @@ class WidgetConfigurationStoreTest {
         assertTrue(store.delete(intArrayOf(17)))
         assertEquals(
             WidgetConfiguration.defaults(WidgetFamily.MEASUREMENTS),
-            store.load(17, WidgetFamily.MEASUREMENTS)
+            store.load(17, WidgetFamily.MEASUREMENTS),
         )
         assertEquals(second, store.load(21, WidgetFamily.MEASUREMENTS))
     }
@@ -102,11 +102,12 @@ class WidgetConfigurationStoreTest {
         preferences.stored["widget_config_v1_21"] = 42
         val store = WidgetConfigurationStore(preferences.preferences)
         assertEquals(
-            WidgetConfiguration.defaults(WidgetFamily.TREND), store.load(17, WidgetFamily.TREND)
+            WidgetConfiguration.defaults(WidgetFamily.TREND),
+            store.load(17, WidgetFamily.TREND),
         )
         assertEquals(
             WidgetConfiguration.defaults(WidgetFamily.MEASUREMENTS),
-            store.load(21, WidgetFamily.MEASUREMENTS)
+            store.load(21, WidgetFamily.MEASUREMENTS),
         )
         assertEquals(0, preferences.commits)
         assertEquals("future record", preferences.stored["widget_config_v1_17"])
@@ -125,7 +126,8 @@ class WidgetConfigurationStoreTest {
         val stored = mutableMapOf<String, Any>()
         var commits = 0
         val preferences = Proxy.newProxyInstance(
-            SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java)
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java),
         ) { _, method, arguments ->
             when (method.name) {
                 "getString" -> stored[arguments!![0] as String] as String? ?: arguments[1]
@@ -138,7 +140,7 @@ class WidgetConfigurationStoreTest {
             val pending = mutableMapOf<String, String?>()
             return Proxy.newProxyInstance(
                 SharedPreferences.Editor::class.java.classLoader,
-                arrayOf(SharedPreferences.Editor::class.java)
+                arrayOf(SharedPreferences.Editor::class.java),
             ) { proxy, method, arguments ->
                 when (method.name) {
                     "putString" -> {

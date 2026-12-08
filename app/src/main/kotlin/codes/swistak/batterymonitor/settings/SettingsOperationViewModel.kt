@@ -28,26 +28,39 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal enum class SettingsOperationAction {
-    ExportSettings, ReadSettings, ImportSettings, ExportAlarms, ReadAlarms, ImportAlarms, ExportDeviceData, ReadDeviceData, ImportDeviceData, ReadCsvLogs, ImportCsvLogs, ExportGeneralBackup, ReadGeneralBackup, ImportGeneralBackup, ResetSettings
+    ExportSettings,
+    ReadSettings,
+    ImportSettings,
+    ExportAlarms,
+    ReadAlarms,
+    ImportAlarms,
+    ExportDeviceData,
+    ReadDeviceData,
+    ImportDeviceData,
+    ReadCsvLogs,
+    ImportCsvLogs,
+    ExportGeneralBackup,
+    ReadGeneralBackup,
+    ImportGeneralBackup,
+    ResetSettings,
 }
 
-internal data class AlarmRestorePreview(
-    val backup: AlarmBackupImportPreview, val alarmChannelsMayChange: Boolean
-)
+internal data class AlarmRestorePreview(val backup: AlarmBackupImportPreview, val alarmChannelsMayChange: Boolean)
 
 internal data class GeneralBackupImportPreview(
     val archive: GeneralBackupArchive,
     val available: Set<GeneralBackupDataType>,
     val newerSchema: Boolean,
-    val alarmChannelsMayChange: Boolean
+    val alarmChannelsMayChange: Boolean,
 )
 
 internal data class SettingsOperationOutcome(
-    val action: SettingsOperationAction, val errorMessage: Int, val result: Result<Any?>
+    val action: SettingsOperationAction,
+    val errorMessage: Int,
+    val result: Result<Any?>,
 )
 
-internal class SettingsOperationViewModel(application: Application) :
-    AndroidViewModel(application) {
+internal class SettingsOperationViewModel(application: Application) : AndroidViewModel(application) {
     var busy by mutableStateOf(false)
         private set
     var outcome by mutableStateOf<SettingsOperationOutcome?>(null)

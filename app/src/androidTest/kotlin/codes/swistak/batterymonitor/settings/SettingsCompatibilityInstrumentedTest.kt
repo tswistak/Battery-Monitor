@@ -58,28 +58,28 @@ class SettingsCompatibilityInstrumentedTest {
     @Test
     fun failed_android_commit_keeps_migrations_pending_and_retry_preserves_choices() {
         for (failedCommit in listOf(1, 2)) {
-            assertTrue(source.edit().clear().apply {
-                putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "-1000")
-                putString(SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER, "10")
-                putBoolean(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION, true)
-                putBoolean(SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS, true)
-                putString(SettingsContract.KEY_CHIP_CONTENT, "switching")
-                putBoolean(SettingsContract.LEGACY_KEY_CONVERT_F, true)
-                putString(SettingsContract.KEY_AUTOSTART, "never")
-            }.commit())
+            assertTrue(
+                source.edit().clear().apply {
+                    putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "-1000")
+                    putString(SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER, "10")
+                    putBoolean(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION, true)
+                    putBoolean(SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS, true)
+                    putString(SettingsContract.KEY_CHIP_CONTENT, "switching")
+                    putBoolean(SettingsContract.LEGACY_KEY_CONVERT_F, true)
+                    putString(SettingsContract.KEY_AUTOSTART, "never")
+                }.commit(),
+            )
             val executed = mutableListOf<Int>()
             val migrations = listOf(
                 BatteryCurrentPreferencesMigration,
                 VitalSignsContentMigration,
                 ChipContentMigration,
                 TemperatureUnitPreferencesMigration,
-                GlobalPrivilegedAccessMigration
+                GlobalPrivilegedAccessMigration,
             ).map { migration ->
                 object : SettingsMigration {
                     override val version = migration.version
-                    override fun migrate(
-                        preferences: SharedPreferences, editor: SharedPreferences.Editor
-                    ) {
+                    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
                         executed += version
                         migration.migrate(preferences, editor)
                     }
@@ -108,24 +108,29 @@ class SettingsCompatibilityInstrumentedTest {
 
             assertTrue(SettingsMigrationManager.migrate(failingPreferences, migrations))
             assertEquals(
-                (1..failedCommit).toList() + (failedCommit..5).toList(), executed
+                (1..failedCommit).toList() + (failedCommit..5).toList(),
+                executed,
             )
             assertEquals(5, source.getInt(MIGRATION_VERSION_KEY, 0))
             assertEquals(
-                "-1000", source.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, null)
+                "-1000",
+                source.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, null),
             )
             assertEquals("never", source.getString(SettingsContract.KEY_AUTOSTART, null))
             assertEquals(TemperatureUnit.FAHRENHEIT, source.temperatureUnit("celsius"))
             assertEquals(
                 SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT + setOf(
-                    SettingsContract.VITAL_SIGN_CURRENT, SettingsContract.VITAL_SIGN_STATUS_DURATION
-                ), source.getStringSet(SettingsContract.KEY_VITAL_SIGNS_CONTENT, null)
+                    SettingsContract.VITAL_SIGN_CURRENT,
+                    SettingsContract.VITAL_SIGN_STATUS_DURATION,
+                ),
+                source.getStringSet(SettingsContract.KEY_VITAL_SIGNS_CONTENT, null),
             )
             assertEquals(
                 setOf(
                     SettingsContract.CHIP_CONTENT_PERCENTAGE,
-                    SettingsContract.CHIP_CONTENT_TEMPERATURE
-                ), source.getStringSet(SettingsContract.KEY_CHIP_CONTENT, null)
+                    SettingsContract.CHIP_CONTENT_TEMPERATURE,
+                ),
+                source.getStringSet(SettingsContract.KEY_CHIP_CONTENT, null),
             )
             val completed = source.all.toMap()
             val completedCommits = commits
@@ -140,7 +145,7 @@ class SettingsCompatibilityInstrumentedTest {
         assertEquals(
             SettingsContract.HISTORY_SAMPLING_MODE_STANDARD,
             SettingsBackup.exportToJson(source).getJSONObject("settings")
-                .getString(SettingsContract.KEY_HISTORY_SAMPLING_MODE)
+                .getString(SettingsContract.KEY_HISTORY_SAMPLING_MODE),
         )
         val portable = mapOf(
             SettingsContract.KEY_TEMPERATURE_UNIT to "fahrenheit",
@@ -176,13 +181,16 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_COLOR_SOURCE to "BatteryBlue",
             SettingsContract.KEY_BRIGHTNESS to "TrueBlack",
             SettingsContract.KEY_VITAL_SIGNS_CONTENT to setOf(
-                "charge", "current", "status_duration", "power"
+                "charge",
+                "current",
+                "status_duration",
+                "power",
             ),
             SettingsContract.KEY_VITAL_SIGNS_ORDER to SettingsContract.ALL_VITAL_SIGNS_CONTENT.reversed()
                 .joinToString(","),
             SettingsContract.KEY_CHIP_CONTENT to setOf("charge", "current", "power"),
             SettingsContract.KEY_CHIP_CONTENT_ORDER to SettingsContract.ALL_CHIP_CONTENT.reversed()
-                .joinToString(",")
+                .joinToString(","),
         )
         val excluded = mapOf<String, Any>(
             MIGRATION_VERSION_KEY to 5,
@@ -212,7 +220,8 @@ class SettingsCompatibilityInstrumentedTest {
         val json = exported.getJSONObject("settings")
         for (key in excluded.keys) {
             assertFalse(
-                "Technical, transient or SAF-bound setting must stay local: $key", json.has(key)
+                "Technical, transient or SAF-bound setting must stay local: $key",
+                json.has(key),
             )
             assertFalse(Version5SettingsImporter.schema.containsKey(key))
         }
@@ -224,7 +233,7 @@ class SettingsCompatibilityInstrumentedTest {
 
         write(
             restored,
-            excluded + (SettingsContract.KEY_HISTORY_SAMPLING_MODE to SettingsContract.HISTORY_SAMPLING_MODE_STANDARD)
+            excluded + (SettingsContract.KEY_HISTORY_SAMPLING_MODE to SettingsContract.HISTORY_SAMPLING_MODE_STANDARD),
         )
         val file = File.createTempFile("settings-export-", ".json", context.cacheDir)
         try {
@@ -243,41 +252,48 @@ class SettingsCompatibilityInstrumentedTest {
         assertFalse(restored.contains(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING))
         assertEquals(TemperatureUnit.FAHRENHEIT, restored.temperatureUnit("celsius"))
         assertEquals(
-            LongDurationFormat.HOURS_ONLY, LongDurationFormat.fromPreference(
+            LongDurationFormat.HOURS_ONLY,
+            LongDurationFormat.fromPreference(
                 restored.getString(
-                    SettingsContract.KEY_LONG_DURATION_FORMAT, null
-                )
-            )
+                    SettingsContract.KEY_LONG_DURATION_FORMAT,
+                    null,
+                ),
+            ),
         )
         assertEquals(
             ColorSource.BatteryBlue,
-            colorSource(restored.getString(SettingsContract.KEY_COLOR_SOURCE, null))
+            colorSource(restored.getString(SettingsContract.KEY_COLOR_SOURCE, null)),
         )
         assertEquals(
             Brightness.TrueBlack,
-            brightness(restored.getString(SettingsContract.KEY_BRIGHTNESS, null))
+            brightness(restored.getString(SettingsContract.KEY_BRIGHTNESS, null)),
         )
         assertEquals(
             SettingsContract.ALL_VITAL_SIGNS_CONTENT.reversed(),
-            VitalSignsOrder.parse(restored.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null))
+            VitalSignsOrder.parse(restored.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null)),
         )
         assertEquals(
-            SettingsContract.ALL_CHIP_CONTENT.reversed(), ChipContentOrder.parse(
+            SettingsContract.ALL_CHIP_CONTENT.reversed(),
+            ChipContentOrder.parse(
                 restored.getString(
-                    SettingsContract.KEY_CHIP_CONTENT_ORDER, null
-                )
-            )
+                    SettingsContract.KEY_CHIP_CONTENT_ORDER,
+                    null,
+                ),
+            ),
         )
         for ((key, _, _, control) in SettingsDefinitions.preferences) {
             val expected = portable[key] ?: continue
             val effective = when (control) {
                 is SettingsControl.Toggle -> restored.getBoolean(
-                    key, control.defaultValue
+                    key,
+                    control.defaultValue,
                 )
 
                 is SettingsControl.Number -> restored.getInt(key, control.defaultValue)
+
                 is SettingsControl.Choice -> restored.getString(
-                    key, control.defaultValue.resolve(context::getString)
+                    key,
+                    control.defaultValue.resolve(context::getString),
                 )
 
                 SettingsControl.Action -> restored.all[key]
@@ -291,7 +307,7 @@ class SettingsCompatibilityInstrumentedTest {
         val backups = listOf(
             """{"version":1,"settings":{"convert_to_fahrenheit":true,"current_hack_multiplier":"-1000","prefer_current_avg_in_main_window":true,"chip_content":"switching","autostart":"never","red_threshold":"invalid","ui_color":"blue"}}""",
             """{"version":2,"settings":{"convert_to_fahrenheit":true,"battery_current_multiplier":"-1000","prefer_average_battery_current":true,"chip_content":"switching","autostart":"never"}}""",
-            """{"version":3,"settings":{"convert_to_fahrenheit":true,"battery_current_multiplier":"-1000","prefer_average_battery_current":true,"chip_content_percentage":true,"chip_content_temperature":true,"autostart":"never"}}"""
+            """{"version":3,"settings":{"convert_to_fahrenheit":true,"battery_current_multiplier":"-1000","prefer_average_battery_current":true,"chip_content_percentage":true,"chip_content_temperature":true,"autostart":"never"}}""",
         )
         for (backup in backups) {
             assertTrue(restored.edit().clear().commit())
@@ -307,19 +323,22 @@ class SettingsCompatibilityInstrumentedTest {
             assertFalse(restored.contains("ui_color"))
             assertEquals(TemperatureUnit.FAHRENHEIT, restored.temperatureUnit("celsius"))
             assertEquals(
-                "-1000", restored.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, null)
+                "-1000",
+                restored.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, null),
             )
             assertTrue(
                 restored.getBoolean(
-                    SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, false
-                )
+                    SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
+                    false,
+                ),
             )
             assertEquals("never", restored.getString(SettingsContract.KEY_AUTOSTART, null))
             assertEquals(
                 setOf(
                     SettingsContract.CHIP_CONTENT_PERCENTAGE,
-                    SettingsContract.CHIP_CONTENT_TEMPERATURE
-                ), restored.getStringSet(SettingsContract.KEY_CHIP_CONTENT, null)
+                    SettingsContract.CHIP_CONTENT_TEMPERATURE,
+                ),
+                restored.getStringSet(SettingsContract.KEY_CHIP_CONTENT, null),
             )
             assertFalse(restored.contains(SettingsContract.LEGACY_KEY_CONVERT_F))
         }

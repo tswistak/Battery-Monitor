@@ -40,17 +40,16 @@ internal class DirectSysfsAccessor : SysfsAccessor {
     }
 }
 
-internal fun File.readBoundedSysfsText(maxChars: Int): String? =
-    reader(Charsets.UTF_8).use { input ->
-        val buffer = CharArray(maxChars + 1)
-        var length = 0
-        while (length < buffer.size) {
-            val count = input.read(buffer, length, buffer.size - length)
-            if (count < 0) return@use String(buffer, 0, length)
-            length += count
-        }
-        null
+internal fun File.readBoundedSysfsText(maxChars: Int): String? = reader(Charsets.UTF_8).use { input ->
+    val buffer = CharArray(maxChars + 1)
+    var length = 0
+    while (length < buffer.size) {
+        val count = input.read(buffer, length, buffer.size - length)
+        if (count < 0) return@use String(buffer, 0, length)
+        length += count
     }
+    null
+}
 
 internal class CommandSysfsAccessor(private val executor: CommandExecutor) : SysfsAccessor {
     override fun list(path: String): List<String> {

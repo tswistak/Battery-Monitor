@@ -34,7 +34,7 @@ class PredictorCoreTest {
             DISCHARGE_MS_PER_PERCENT.toFloat(),
             AC_MS_PER_PERCENT.toFloat(),
             WIRELESS_MS_PER_PERCENT.toFloat(),
-            USB_MS_PER_PERCENT.toFloat()
+            USB_MS_PER_PERCENT.toFloat(),
         )
 
         predictor.setPredictionType(PredictorCore.LONG_TERM)
@@ -52,7 +52,8 @@ class PredictorCoreTest {
         predictor.update(info, now)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertEquals(80L * DISCHARGE_MS_PER_PERCENT, info.prediction.whenHappened)
     }
@@ -68,11 +69,12 @@ class PredictorCoreTest {
         predictor.update(info, now)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_CHARGED.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.UNTIL_CHARGED.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertTrue(
             "Charging prediction should point into the future",
-            info.prediction.whenHappened >= now + ONE_MINUTE
+            info.prediction.whenHappened >= now + ONE_MINUTE,
         )
     }
 
@@ -89,7 +91,8 @@ class PredictorCoreTest {
         Assert.assertEquals(40, info.prediction.targetPercent)
         Assert.assertEquals(40L * DISCHARGE_MS_PER_PERCENT, info.prediction.whenHappened)
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_DRAINED, info.fullRangePrediction.whatHappened
+            BatteryInfo.Prediction.UNTIL_DRAINED,
+            info.fullRangePrediction.whatHappened,
         )
         Assert.assertEquals(0, info.fullRangePrediction.targetPercent)
         Assert.assertEquals(80L * DISCHARGE_MS_PER_PERCENT, info.fullRangePrediction.whenHappened)
@@ -100,10 +103,16 @@ class PredictorCoreTest {
         predictor.setTargets(chargingTargetPercent = 85, dischargingTargetPercent = 20)
         setBatteryState(22, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 0L)
         setBatteryState(
-            21, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 30 * ONE_MINUTE
+            21,
+            BatteryInfo.STATUS_DISCHARGING,
+            BatteryInfo.PLUGGED_USB,
+            30 * ONE_MINUTE,
         )
         setBatteryState(
-            20, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 60 * ONE_MINUTE
+            20,
+            BatteryInfo.STATUS_DISCHARGING,
+            BatteryInfo.PLUGGED_USB,
+            60 * ONE_MINUTE,
         )
 
         Assert.assertEquals(BatteryInfo.Prediction.UNTIL_DRAINED, info.prediction.whatHappened)
@@ -123,7 +132,9 @@ class PredictorCoreTest {
         Assert.assertTrue(info.prediction.whenHappened > now)
         Assert.assertEquals(info.fullRangePrediction.whenHappened, info.prediction.whenHappened)
         Assert.assertEquals(
-            averageAtTarget * 0.998 + 30 * ONE_MINUTE * 0.002, predictor.longTermAverage, 0.01
+            averageAtTarget * 0.998 + 30 * ONE_MINUTE * 0.002,
+            predictor.longTermAverage,
+            0.01,
         )
     }
 
@@ -140,10 +151,12 @@ class PredictorCoreTest {
         Assert.assertEquals(BatteryInfo.Prediction.UNTIL_DRAINED, info.prediction.whatHappened)
         Assert.assertEquals(20, info.prediction.targetPercent)
         Assert.assertEquals(
-            ONE_MINUTE + 50L * DISCHARGE_MS_PER_PERCENT, info.prediction.whenHappened
+            ONE_MINUTE + 50L * DISCHARGE_MS_PER_PERCENT,
+            info.prediction.whenHappened,
         )
         Assert.assertEquals(
-            ONE_MINUTE + 70L * DISCHARGE_MS_PER_PERCENT, info.fullRangePrediction.whenHappened
+            ONE_MINUTE + 70L * DISCHARGE_MS_PER_PERCENT,
+            info.fullRangePrediction.whenHappened,
         )
 
         val now = 31 * ONE_MINUTE
@@ -151,7 +164,7 @@ class PredictorCoreTest {
         Assert.assertEquals(
             DISCHARGE_MS_PER_PERCENT * 0.998 + 30 * ONE_MINUTE * 0.002,
             predictor.longTermAverage,
-            0.01
+            0.01,
         )
         assertDischargeProjectionsShareRate(now)
     }
@@ -161,19 +174,27 @@ class PredictorCoreTest {
         predictor.setTargets(chargingTargetPercent = 85, dischargingTargetPercent = 20)
         setBatteryState(80, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 0L)
         setBatteryState(
-            79, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 30 * ONE_MINUTE
+            79,
+            BatteryInfo.STATUS_DISCHARGING,
+            BatteryInfo.PLUGGED_USB,
+            30 * ONE_MINUTE,
         )
         val averageBeforeIncrease = predictor.longTermAverage
 
         setBatteryState(
-            90, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 31 * ONE_MINUTE
+            90,
+            BatteryInfo.STATUS_DISCHARGING,
+            BatteryInfo.PLUGGED_USB,
+            31 * ONE_MINUTE,
         )
         Assert.assertEquals(averageBeforeIncrease, predictor.longTermAverage, 0.0)
 
         val now = 61 * ONE_MINUTE
         setBatteryState(89, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, now)
         Assert.assertEquals(
-            averageBeforeIncrease * 0.998 + 30 * ONE_MINUTE * 0.002, predictor.longTermAverage, 0.01
+            averageBeforeIncrease * 0.998 + 30 * ONE_MINUTE * 0.002,
+            predictor.longTermAverage,
+            0.01,
         )
         assertDischargeProjectionsShareRate(now)
     }
@@ -286,7 +307,9 @@ class PredictorCoreTest {
         val expectedAverageAfterTwoThirtyMinuteSamples =
             ((DISCHARGE_MS_PER_PERCENT * 0.998 + 30 * ONE_MINUTE * 0.002) * 0.998) + (30 * ONE_MINUTE * 0.002)
         Assert.assertEquals(
-            expectedAverageAfterTwoThirtyMinuteSamples, predictor.longTermAverage, 0.01
+            expectedAverageAfterTwoThirtyMinuteSamples,
+            predictor.longTermAverage,
+            0.01,
         )
     }
 
@@ -338,7 +361,7 @@ class PredictorCoreTest {
         Assert.assertEquals(
             DISCHARGE_MS_PER_PERCENT * 0.998 + 30 * ONE_MINUTE * 0.002,
             predictor.longTermAverage,
-            0.01
+            0.01,
         )
     }
 
@@ -355,7 +378,7 @@ class PredictorCoreTest {
         Assert.assertEquals(
             DISCHARGE_MS_PER_PERCENT * 0.998 + 30 * ONE_MINUTE * 0.002,
             predictor.longTermAverage,
-            0.01
+            0.01,
         )
     }
 
@@ -448,7 +471,8 @@ class PredictorCoreTest {
         predictor.update(info, ONE_MINUTE)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.NONE.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.NONE.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertEquals(0L, info.prediction.whenHappened)
     }
@@ -462,7 +486,8 @@ class PredictorCoreTest {
         predictor.update(info, 0L)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
 
         info.status = BatteryInfo.STATUS_CHARGING
@@ -471,7 +496,8 @@ class PredictorCoreTest {
         predictor.update(info, ONE_MINUTE)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_CHARGED.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.UNTIL_CHARGED.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertTrue(info.prediction.whenHappened >= 2 * ONE_MINUTE)
     }
@@ -481,11 +507,12 @@ class PredictorCoreTest {
         val now = replayLegacyIrregularDischargeScenario()
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.UNTIL_DRAINED.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertTrue(
             "Prediction should remain at least one minute in the future",
-            info.prediction.whenHappened >= now + ONE_MINUTE
+            info.prediction.whenHappened >= now + ONE_MINUTE,
         )
     }
 
@@ -502,7 +529,8 @@ class PredictorCoreTest {
         predictor.update(info, now)
 
         Assert.assertEquals(
-            BatteryInfo.Prediction.NONE.toLong(), info.prediction.whatHappened.toLong()
+            BatteryInfo.Prediction.NONE.toLong(),
+            info.prediction.whatHappened.toLong(),
         )
         Assert.assertEquals(0L, info.prediction.whenHappened)
     }
@@ -533,10 +561,14 @@ class PredictorCoreTest {
         setBatteryState(88, BatteryInfo.STATUS_DISCHARGING, BatteryInfo.PLUGGED_USB, 2 * ONE_MINUTE)
         Assert.assertEquals(20, info.effectivePredictionTargetPercent)
         Assert.assertEquals(
-            BatteryInfo.Prediction.UNTIL_DRAINED, info.fullRangePrediction.whatHappened
+            BatteryInfo.Prediction.UNTIL_DRAINED,
+            info.fullRangePrediction.whatHappened,
         )
         setBatteryState(
-            19, BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, 3 * ONE_MINUTE
+            19,
+            BatteryInfo.STATUS_UNPLUGGED,
+            BatteryInfo.PLUGGED_UNPLUGGED,
+            3 * ONE_MINUTE,
         )
         Assert.assertEquals(0, info.effectivePredictionTargetPercent)
     }
@@ -579,10 +611,16 @@ class PredictorCoreTest {
 
         setBatteryState(50, BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, 0L)
         setBatteryState(
-            49, BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, 30 * ONE_MINUTE
+            49,
+            BatteryInfo.STATUS_UNPLUGGED,
+            BatteryInfo.PLUGGED_UNPLUGGED,
+            30 * ONE_MINUTE,
         )
         setBatteryState(
-            48, BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, 60 * ONE_MINUTE
+            48,
+            BatteryInfo.STATUS_UNPLUGGED,
+            BatteryInfo.PLUGGED_UNPLUGGED,
+            60 * ONE_MINUTE,
         )
 
         setBatteryState(48, BatteryInfo.STATUS_CHARGING, BatteryInfo.PLUGGED_USB, 62 * ONE_MINUTE)
@@ -596,13 +634,22 @@ class PredictorCoreTest {
 
         if (includeNotChargingState) {
             setBatteryState(
-                80, BatteryInfo.STATUS_NOT_CHARGING, BatteryInfo.PLUGGED_USB, 130 * ONE_MINUTE
+                80,
+                BatteryInfo.STATUS_NOT_CHARGING,
+                BatteryInfo.PLUGGED_USB,
+                130 * ONE_MINUTE,
             )
             setBatteryState(
-                80, BatteryInfo.STATUS_NOT_CHARGING, BatteryInfo.PLUGGED_USB, 132 * ONE_MINUTE
+                80,
+                BatteryInfo.STATUS_NOT_CHARGING,
+                BatteryInfo.PLUGGED_USB,
+                132 * ONE_MINUTE,
             )
             setBatteryState(
-                80, BatteryInfo.STATUS_NOT_CHARGING, BatteryInfo.PLUGGED_USB, 134 * ONE_MINUTE
+                80,
+                BatteryInfo.STATUS_NOT_CHARGING,
+                BatteryInfo.PLUGGED_USB,
+                134 * ONE_MINUTE,
             )
             Assert.assertEquals(BatteryInfo.Prediction.NONE, info.fullRangePrediction.whatHappened)
             Assert.assertTrue(info.prediction.targetReached)
@@ -613,25 +660,28 @@ class PredictorCoreTest {
             80,
             BatteryInfo.STATUS_UNPLUGGED,
             BatteryInfo.PLUGGED_UNPLUGGED,
-            unpluggedAt * ONE_MINUTE
+            unpluggedAt * ONE_MINUTE,
         )
         setBatteryState(
             80,
             BatteryInfo.STATUS_UNPLUGGED,
             BatteryInfo.PLUGGED_UNPLUGGED,
-            (unpluggedAt + 2) * ONE_MINUTE
+            (unpluggedAt + 2) * ONE_MINUTE,
         )
         setBatteryState(
             80,
             BatteryInfo.STATUS_UNPLUGGED,
             BatteryInfo.PLUGGED_UNPLUGGED,
-            (unpluggedAt + 4) * ONE_MINUTE
+            (unpluggedAt + 4) * ONE_MINUTE,
         )
 
         (79 downTo 77).forEachIndexed { index, percent ->
             val whenUpdated = (unpluggedAt + 30 + index * 30) * ONE_MINUTE
             setBatteryState(
-                percent, BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, whenUpdated
+                percent,
+                BatteryInfo.STATUS_UNPLUGGED,
+                BatteryInfo.PLUGGED_UNPLUGGED,
+                whenUpdated,
             )
             assertDischargeProjectionsShareRate(whenUpdated)
         }
@@ -659,7 +709,7 @@ class PredictorCoreTest {
         Assert.assertEquals(
             customDuration / customPointsRemaining.toDouble(),
             fullRangeDuration / fullRangePointsRemaining.toDouble(),
-            1.0
+            1.0,
         )
     }
 }

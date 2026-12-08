@@ -15,7 +15,6 @@ package codes.swistak.batterymonitor.settings.backup
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.settings.SettingsContract
 
-
 internal object Version1SettingsImporter : SettingsImporter {
     const val VERSION = 1
 
@@ -42,20 +41,21 @@ internal object Version1SettingsImporter : SettingsImporter {
         put(SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER, String::class.java)
         put(SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS, Boolean::class.java)
         put(
-            SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS, Boolean::class.java
+            SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS,
+            Boolean::class.java,
         )
         put(SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_MAIN_WINDOW, Boolean::class.java)
         put(
-            SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW, Boolean::class.java
+            SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW,
+            Boolean::class.java,
         )
         put(
-            SettingsContract.LEGACY_KEY_AUTO_REFRESH_CURRENT_IN_MAIN_WINDOW, Boolean::class.java
+            SettingsContract.LEGACY_KEY_AUTO_REFRESH_CURRENT_IN_MAIN_WINDOW,
+            Boolean::class.java,
         )
     }
 
-    override fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) {
+    override fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         var displayCurrentInNotification: Boolean? = null
         var preferAverageCurrent: Boolean? = null
 
@@ -67,20 +67,27 @@ internal object Version1SettingsImporter : SettingsImporter {
 
                 SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER -> {
                     editor.putString(
-                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, value as String
+                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
+                        value as String,
                     )
                     editor.remove(
-                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING
+                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
                     )
                 }
 
-                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS -> displayCurrentInNotification =
-                    value as Boolean
+                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS ->
+                    displayCurrentInNotification =
+                        value as Boolean
 
-                SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS, SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW -> preferAverageCurrent =
-                    (preferAverageCurrent ?: false) || value as Boolean
+                SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS,
+                SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW,
+                ->
+                    preferAverageCurrent =
+                        (preferAverageCurrent ?: false) || value as Boolean
 
-                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_MAIN_WINDOW, SettingsContract.LEGACY_KEY_AUTO_REFRESH_CURRENT_IN_MAIN_WINDOW -> Unit
+                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_MAIN_WINDOW,
+                SettingsContract.LEGACY_KEY_AUTO_REFRESH_CURRENT_IN_MAIN_WINDOW,
+                -> Unit
 
                 else -> editor.putSetting(key, value)
             }

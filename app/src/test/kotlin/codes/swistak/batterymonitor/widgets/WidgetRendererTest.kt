@@ -28,23 +28,26 @@ class WidgetRendererTest {
     @Test
     fun `status widget labels exact charge and discharge targets as reached and only lower discharge levels as below`() {
         val reached = WidgetSnapshot(
-            20, BatteryInfo.STATUS_UNPLUGGED, 320, 4000, -500000, 3000000, 0, 20, true, 2000000L
+            20, BatteryInfo.STATUS_UNPLUGGED, 320, 4000, -500000, 3000000, 0, 20, true, 2000000L,
         )
         assertEquals(R.string.current_target_reached, WidgetRenderer.targetReachedLabel(reached))
         assertEquals(
             R.string.current_target_reached,
-            WidgetRenderer.targetReachedLabel(reached.copy(status = BatteryInfo.STATUS_DISCHARGING))
+            WidgetRenderer.targetReachedLabel(reached.copy(status = BatteryInfo.STATUS_DISCHARGING)),
         )
         assertEquals(
             R.string.current_below_target,
-            WidgetRenderer.targetReachedLabel(reached.copy(levelPercent = 19))
+            WidgetRenderer.targetReachedLabel(reached.copy(levelPercent = 19)),
         )
         assertEquals(
-            R.string.current_target_reached, WidgetRenderer.targetReachedLabel(
+            R.string.current_target_reached,
+            WidgetRenderer.targetReachedLabel(
                 reached.copy(
-                    levelPercent = 80, status = BatteryInfo.STATUS_CHARGING, predictionTarget = 80
-                )
-            )
+                    levelPercent = 80,
+                    status = BatteryInfo.STATUS_CHARGING,
+                    predictionTarget = 80,
+                ),
+            ),
         )
     }
 
@@ -72,8 +75,9 @@ class WidgetRendererTest {
         assertFalse(WidgetRenderer.canShowPrediction(fresh.copy(monitoringEnabled = false), now))
         assertFalse(
             WidgetRenderer.canShowPrediction(
-                fresh.copy(observedAtMillis = now - 900_001), now
-            )
+                fresh.copy(observedAtMillis = now - 900_001),
+                now,
+            ),
         )
         assertFalse(WidgetRenderer.canShowPrediction(fresh.copy(observedAtMillis = now + 1), now))
         assertFalse(WidgetRenderer.canShowPrediction(fresh.copy(observedAtMillis = 0), now))
@@ -87,10 +91,11 @@ class WidgetRendererTest {
         assertEquals(listOf(100.0, 70.0, 40.0), WidgetTrendChart.axisValues(40.0, 100.0, false))
         assertEquals(
             listOf(100.0, 40.0),
-            WidgetTrendChart.axisValues(40.0, 100.0, false, includeMiddle = false)
+            WidgetTrendChart.axisValues(40.0, 100.0, false, includeMiddle = false),
         )
         assertEquals(
-            listOf(70.0), WidgetTrendChart.axisValues(40.0, 100.0, true, includeMiddle = false)
+            listOf(70.0),
+            WidgetTrendChart.axisValues(40.0, 100.0, true, includeMiddle = false),
         )
     }
 
@@ -102,11 +107,12 @@ class WidgetRendererTest {
             WidgetTrendPoint(30, null, 1),
             WidgetTrendPoint(40, 56.0, 1),
             WidgetTrendPoint(50, 57.0, 2),
-            WidgetTrendPoint(60, 58.0, 2)
+            WidgetTrendPoint(60, 58.0, 2),
         )
         assertEquals(
             listOf(listOf(10L, 20L), listOf(40L), listOf(50L, 60L)),
-            WidgetTrendChart.runs(points, 0, 100).map { run -> run.map { it.time } })
+            WidgetTrendChart.runs(points, 0, 100).map { run -> run.map { it.time } },
+        )
     }
 
     @Test
@@ -118,11 +124,12 @@ class WidgetRendererTest {
             WidgetTrendPoint(30, 101.0, 1),
             WidgetTrendPoint(50, 59.0, 1),
             WidgetTrendPoint(40, 58.0, 1),
-            WidgetTrendPoint(101, 58.0, 1)
+            WidgetTrendPoint(101, 58.0, 1),
         )
         assertEquals(
             listOf(listOf(10L), listOf(50L), listOf(40L)),
-            WidgetTrendChart.runs(points, 0, 100).map { run -> run.map { it.time } })
+            WidgetTrendChart.runs(points, 0, 100).map { run -> run.map { it.time } },
+        )
         assertTrue(WidgetTrendChart.runs(emptyList(), 0, 100).isEmpty())
     }
 
@@ -132,7 +139,7 @@ class WidgetRendererTest {
             WidgetTrendPoint(10, -320.0, 1),
             WidgetTrendPoint(20, -140.0, 1),
             WidgetTrendPoint(30, 0.0, 1),
-            WidgetTrendPoint(40, 260.0, 1)
+            WidgetTrendPoint(40, 260.0, 1),
         )
         assertEquals(listOf(points), WidgetTrendChart.runs(points, 0, 100, HistoryMetric.CURRENT))
     }
@@ -144,7 +151,9 @@ class WidgetRendererTest {
         for (hours in listOf(24, 72, 168)) {
             val end = start + hours * 3_600_000L
             val formatter = historyAxisFormatter(
-                end - start, Locale.forLanguageTag("pl-PL"), ZoneId.of("Europe/Warsaw")
+                end - start,
+                Locale.forLanguageTag("pl-PL"),
+                ZoneId.of("Europe/Warsaw"),
             )
 
             fun ticks(width: Float) = WidgetTrendChart.timeTicks(
@@ -154,7 +163,8 @@ class WidgetRendererTest {
                 left + width,
                 6f,
                 { formatter.format(Instant.ofEpochMilli(it)) },
-                { 36f })
+                { 36f },
+            )
             assertEquals(listOf(start, end - 1), ticks(100f).map { it.time })
             val wide = ticks(250f)
             assertEquals(4, wide.size)

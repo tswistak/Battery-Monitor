@@ -22,13 +22,24 @@ from capture import PROCESSES
 
 class BinderAnalysisTests(unittest.TestCase):
     def test_raw_marker_window_observed_senders_and_capture_health(self):
-        iteration = {"markerType": "nativeAsync", "traceMarkerPid": 50, "traceSection": "battery/test/1",
-                     "markerCookie": 123, "captureCategories": ["sched", "binder_driver"],
-                     "processPids": {PROCESSES[0]: [100], PROCESSES[1]: [200]},
-                     "processTids": {"100": [100, 101], "200": [200]}}
-        rows = {"legacy_ftrace_retention": {"status": "available", "header_body_consistent": True,
-                                           "reported_overwritten_entries": 0}, "trace_health": [],
-                "window": [{"ts_ns": 1, "duration_ns": 2}]}
+        iteration = {
+            "markerType": "nativeAsync",
+            "traceMarkerPid": 50,
+            "traceSection": "battery/test/1",
+            "markerCookie": 123,
+            "captureCategories": ["sched", "binder_driver"],
+            "processPids": {PROCESSES[0]: [100], PROCESSES[1]: [200]},
+            "processTids": {"100": [100, 101], "200": [200]},
+        }
+        rows = {
+            "legacy_ftrace_retention": {
+                "status": "available",
+                "header_body_consistent": True,
+                "reported_overwritten_entries": 0,
+            },
+            "trace_health": [],
+            "window": [{"ts_ns": 1, "duration_ns": 2}],
+        }
 
         def line(tid, stamp, event):
             return f"worker-{tid} ( {tid} ) [000] .... {stamp}: {event}"
@@ -48,12 +59,16 @@ class BinderAnalysisTests(unittest.TestCase):
         missing = binder_transactions_summary([start, finish], iteration, rows)
         self.assertEqual(missing["status"], "unavailable")
         self.assertEqual(missing["recorded_binder_coverage"]["valid_positive_destination_events"], 0)
-        self.assertEqual(missing["processes"][PROCESSES[0]]["outgoing_observed_sender_transactions"]["status"], "unavailable")
+        self.assertEqual(
+            missing["processes"][PROCESSES[0]]["outgoing_observed_sender_transactions"]["status"], "unavailable"
+        )
         zero = binder_transactions_summary([start, finish, outside], iteration, rows)
         self.assertEqual(zero["recorded_binder_coverage"]["valid_positive_destination_events"], 1)
         self.assertEqual(zero["processes"][PROCESSES[0]]["outgoing_observed_sender_transactions"]["rate_per_second"], 0)
         invalid_only = line(101, "500002.200000001", "binder_transaction: dest_proc=0")
-        self.assertEqual(binder_transactions_summary([start, invalid_only, finish], iteration, rows)["status"], "unavailable")
+        self.assertEqual(
+            binder_transactions_summary([start, invalid_only, finish], iteration, rows)["status"], "unavailable"
+        )
 
         unknown = line(9999, "500002.100000001", "binder_transaction: transaction=3 dest_proc=999")
         partial = binder_transactions_summary([start, valid, unknown, finish], iteration, rows)
@@ -71,10 +86,27 @@ class BinderAnalysisTests(unittest.TestCase):
         unhealthy_cases = [
             (iteration | {"captureCategories": ["sched"]}, rows, raw),
             (iteration, rows | {"legacy_ftrace_retention": {}}, raw),
-            (iteration, rows | {"legacy_ftrace_retention": rows["legacy_ftrace_retention"] | {"reported_overwritten_entries": 1}}, raw),
-            (iteration, rows | {"legacy_ftrace_retention": rows["legacy_ftrace_retention"] | {"header_body_consistent": False}}, raw),
-            (iteration, rows | {"trace_health": [{"name": "mismatched_sched_switch_tids", "severity": "error", "value": 1}]}, raw),
-            (iteration, rows | {"trace_health": [{"name": "ftrace_cpu_overrun", "severity": "data loss", "value": 1}]}, raw),
+            (
+                iteration,
+                rows
+                | {"legacy_ftrace_retention": rows["legacy_ftrace_retention"] | {"reported_overwritten_entries": 1}},
+                raw,
+            ),
+            (
+                iteration,
+                rows | {"legacy_ftrace_retention": rows["legacy_ftrace_retention"] | {"header_body_consistent": False}},
+                raw,
+            ),
+            (
+                iteration,
+                rows | {"trace_health": [{"name": "mismatched_sched_switch_tids", "severity": "error", "value": 1}]},
+                raw,
+            ),
+            (
+                iteration,
+                rows | {"trace_health": [{"name": "ftrace_cpu_overrun", "severity": "data loss", "value": 1}]},
+                raw,
+            ),
             (iteration, {}, raw),
             (iteration | {"markerCookie": 124}, rows, raw),
             (iteration | {"traceMarkerPid": 51}, rows, raw),

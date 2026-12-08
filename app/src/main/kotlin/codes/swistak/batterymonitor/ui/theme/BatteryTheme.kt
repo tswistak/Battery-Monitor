@@ -92,7 +92,7 @@ private val BlueLight = lightColorScheme(
     surfaceContainerLow = Color(0xFFF2F6FA),
     surfaceContainer = Color(0xFFEDF3F8),
     surfaceContainerHigh = Color(0xFFE6EDF3),
-    surfaceContainerHighest = Color(0xFFDDE7EF)
+    surfaceContainerHighest = Color(0xFFDDE7EF),
 )
 
 private val BlueDark = darkColorScheme(
@@ -143,7 +143,7 @@ private val BlueDark = darkColorScheme(
     surfaceContainerLow = Color(0xFF151B21),
     surfaceContainer = Color(0xFF1A2027),
     surfaceContainerHigh = Color(0xFF242E38),
-    surfaceContainerHighest = Color(0xFF2F3A45)
+    surfaceContainerHighest = Color(0xFF2F3A45),
 )
 
 private val BlueBlack = BlueDark.copy(
@@ -158,7 +158,7 @@ private val BlueBlack = BlueDark.copy(
     surfaceContainerLow = Color(0xFF0B1015),
     surfaceContainer = Color(0xFF10151B),
     surfaceContainerHigh = Color(0xFF1A242D),
-    surfaceContainerHighest = Color(0xFF26343E)
+    surfaceContainerHighest = Color(0xFF26343E),
 )
 
 object BatterySpacing {
@@ -175,27 +175,27 @@ object BatterySpacing {
 private val BatteryShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(32.dp)
+    large = RoundedCornerShape(32.dp),
 )
 
 private val BatteryTypography = Typography(
     displayLarge = TextStyle(fontSize = 72.sp, lineHeight = 80.sp, fontWeight = FontWeight.Bold),
     headlineMedium = TextStyle(
-        fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.SemiBold
+        fontSize = 30.sp,
+        lineHeight = 38.sp,
+        fontWeight = FontWeight.SemiBold,
     ),
     titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
 )
 
-data class BatterySemanticColors(
-    val warning: Color
-)
+data class BatterySemanticColors(val warning: Color)
 
 val LocalBatterySemanticColors = staticCompositionLocalOf {
     BatterySemanticColors(
-        Color.Unspecified
+        Color.Unspecified,
     )
 }
 
@@ -203,18 +203,23 @@ internal fun batteryColorScheme(
     context: android.content.Context,
     source: ColorSource,
     brightness: Brightness,
-    systemDark: Boolean = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    systemDark: Boolean = context.resources.configuration.uiMode and
+        android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES,
 ): androidx.compose.material3.ColorScheme {
     val dark = isDark(brightness, systemDark)
     val dynamic = useDynamicColors(source, Build.VERSION.SDK_INT)
     return when {
         dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && dark -> dynamicDarkColorScheme(
-            context
+            context,
         )
 
         dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
+
         brightness == Brightness.TrueBlack -> BlueBlack
+
         dark -> BlueDark
+
         else -> BlueLight
     }.let { colors ->
         if (brightness == Brightness.TrueBlack && dynamic) colors.copy(
@@ -225,7 +230,7 @@ internal fun batteryColorScheme(
             surfaceContainerLow = Color(0xFF0B1015),
             surfaceContainer = Color(0xFF10151B),
             surfaceContainerHigh = Color(0xFF1A242D),
-            surfaceContainerHighest = Color(0xFF26343E)
+            surfaceContainerHighest = Color(0xFF26343E),
         ) else colors
     }
 }
@@ -234,7 +239,7 @@ internal fun batteryColorScheme(
 fun BatteryTheme(
     colorSource: ColorSource = ColorSource.Dynamic,
     brightness: Brightness = Brightness.System,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val dark = isDark(brightness, isSystemInDarkTheme())
     val view = LocalView.current
@@ -254,14 +259,14 @@ fun BatteryTheme(
     val context = LocalContext.current
     val scheme = batteryColorScheme(context, colorSource, brightness, isSystemInDarkTheme())
     val semantic = BatterySemanticColors(
-        warning = if (dark) Color(0xFFFFC56E) else Color(0xFF805600)
+        warning = if (dark) Color(0xFFFFC56E) else Color(0xFF805600),
     )
     CompositionLocalProvider(LocalBatterySemanticColors provides semantic) {
         MaterialTheme(
             colorScheme = scheme,
             typography = BatteryTypography,
             shapes = BatteryShapes,
-            content = content
+            content = content,
         )
     }
 }

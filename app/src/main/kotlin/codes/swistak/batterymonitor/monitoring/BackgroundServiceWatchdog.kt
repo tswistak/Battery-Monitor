@@ -43,7 +43,8 @@ class BackgroundServiceWatchdog : BroadcastReceiver() {
 
             if (!checkDatabase) return null
             val settings = context.getSharedPreferences(
-                SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+                SettingsContract.SETTINGS_FILE,
+                Context.MODE_PRIVATE,
             )
             if (!settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) return null
 
@@ -75,7 +76,8 @@ class BackgroundServiceWatchdog : BroadcastReceiver() {
         private fun arm(context: Context, replaceDeliveredAlarm: Boolean) {
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
             if (!replaceDeliveredAlarm && pendingIntent(
-                    context, PendingIntent.FLAG_NO_CREATE
+                    context,
+                    PendingIntent.FLAG_NO_CREATE,
                 ) != null
             ) return
             val alarm = pendingIntent(context, 0) ?: return
@@ -84,7 +86,7 @@ class BackgroundServiceWatchdog : BroadcastReceiver() {
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.ELAPSED_REALTIME_WAKEUP,
                     SystemClock.elapsedRealtime() + WATCHDOG_INTERVAL_MS,
-                    alarm
+                    alarm,
                 )
             } catch (error: RuntimeException) {
                 alarm.cancel()
@@ -103,7 +105,10 @@ class BackgroundServiceWatchdog : BroadcastReceiver() {
         private fun pendingIntent(context: Context, flags: Int): PendingIntent? {
             val intent = Intent(context, BackgroundServiceWatchdog::class.java)
             return PendingIntent.getBroadcast(
-                context, REQUEST_CODE, intent, flags or PendingIntent.FLAG_IMMUTABLE
+                context,
+                REQUEST_CODE,
+                intent,
+                flags or PendingIntent.FLAG_IMMUTABLE,
             )
         }
     }

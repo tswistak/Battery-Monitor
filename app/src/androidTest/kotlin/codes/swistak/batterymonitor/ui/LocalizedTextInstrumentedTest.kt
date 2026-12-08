@@ -30,7 +30,7 @@ class LocalizedTextInstrumentedTest {
             R.string.live_updates_onboarding_message_off,
             R.string.notifications_onboarding_message,
             R.string.pref_charging_target_mode_summary_automatic_help,
-            R.string.battery_optimized_message
+            R.string.battery_optimized_message,
         )
         for (language in listOf("en", "pl")) {
             val context = localizedContext(language)
@@ -45,7 +45,8 @@ class LocalizedTextInstrumentedTest {
                 assertFalse("$label must compile Android newline escapes", text.contains("\\n"))
                 assertTrue(
                     "$label must not indent paragraphs",
-                    text.lineSequence().all { !it.startsWith(' ') && !it.startsWith('\t') })
+                    text.lineSequence().all { !it.startsWith(' ') && !it.startsWith('\t') },
+                )
             }
         }
     }
@@ -57,12 +58,14 @@ class LocalizedTextInstrumentedTest {
             val readings = listOf(
                 context.getString(
                     R.string.current_remaining_charge,
-                    "3500"
-                )
+                    "3500",
+                ),
             ) + listOf(R.plurals.n_hours, R.plurals.n_minutes_long).flatMap { id ->
                 listOf(1, 2, 5).map { count ->
                     context.resources.getQuantityString(
-                        id, count, count
+                        id,
+                        count,
+                        count,
                     )
                 }
             }
@@ -71,7 +74,7 @@ class LocalizedTextInstrumentedTest {
                 assertEquals(
                     "$language compiled number/unit separator: $text",
                     '\u00a0',
-                    text.getOrNull(number.range.last + 1)
+                    text.getOrNull(number.range.last + 1),
                 )
             }
         }

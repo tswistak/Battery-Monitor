@@ -18,12 +18,12 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import analyze
 import capture
@@ -64,8 +64,12 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(metric["observation_interval"]["midpoint_estimate_ms"], 2000)
             self.assertEqual(metric["one_core_percent"]["midpoint_estimate"], 12.5)
             self.assertAlmostEqual(metric["one_core_percent"]["lower_interval_estimate"], 25000 / 2040)
-            for brackets in (None, ("invalid", "102.02 200.00"), ("102.03 200.00", "102.02 200.00"),
-                             ("100.00 200.00", "100.01 200.00")):
+            for brackets in (
+                None,
+                ("invalid", "102.02 200.00"),
+                ("102.03 200.00", "102.02 200.00"),
+                ("100.00 200.00", "100.01 200.00"),
+            ):
                 with self.subTest(brackets=brackets):
                     after.write_text(cpu_snapshot_fixture(last, read_brackets=brackets))
                     metric = analyze.proc_cpu_summary(before, after)["processes"][capture.PACKAGE]
@@ -79,15 +83,25 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(cold["one_core_percent"]["status"], "unavailable")
 
     def test_gfxinfo_action_boundaries_do_not_clip_long_or_exceptional_rows(self):
-        raw = ("Total frames rendered: 20\nJanky frames: 20 (100.00%)\n---PROFILEDATA---\n"
-               "Flags,IntendedVsync,FrameCompleted,\n0,100000000,900000000,\n"
-               "0,1100000000,1900000000,\n0,2100000000,3100000000,\n"
-               "0,1500000000,6500000000,\n0,999500000,1000500000,\n"
-               "0,1000500000,1001500000,\n0,2000500000,2001500000,\n"
-               "1,1200000000,1300000000,\n0,1400000000,9223372036854775807,\n---PROFILEDATA---\n")
-        metadata = {"actionStartUptimeMillis": 1000, "actionEndUptimeMillis": 2000,
-                    "gfxinfoWindow": {"clock": "SystemClock.uptimeMillis", "resetBeforeUptimeMillis": 900,
-                    "resetAfterUptimeMillis": 901, "dumpBeforeUptimeMillis": 2001, "dumpAfterUptimeMillis": 2002}}
+        raw = (
+            "Total frames rendered: 20\nJanky frames: 20 (100.00%)\n---PROFILEDATA---\n"
+            "Flags,IntendedVsync,FrameCompleted,\n0,100000000,900000000,\n"
+            "0,1100000000,1900000000,\n0,2100000000,3100000000,\n"
+            "0,1500000000,6500000000,\n0,999500000,1000500000,\n"
+            "0,1000500000,1001500000,\n0,2000500000,2001500000,\n"
+            "1,1200000000,1300000000,\n0,1400000000,9223372036854775807,\n---PROFILEDATA---\n"
+        )
+        metadata = {
+            "actionStartUptimeMillis": 1000,
+            "actionEndUptimeMillis": 2000,
+            "gfxinfoWindow": {
+                "clock": "SystemClock.uptimeMillis",
+                "resetBeforeUptimeMillis": 900,
+                "resetAfterUptimeMillis": 901,
+                "dumpBeforeUptimeMillis": 2001,
+                "dumpAfterUptimeMillis": 2002,
+            },
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "frames.txt"
             path.write_text(raw)
@@ -99,33 +113,50 @@ class ProfilingTest(unittest.TestCase):
             no_contained = analyze.gfxinfo_summary(path, metadata)
             path.write_text(raw.replace("0,1100000000,1900000000,\n", "").replace("0,1500000000,6500000000,\n", ""))
             no_started = analyze.gfxinfo_summary(path, metadata)
-        self.assertEqual([row["action_window"].get("classification") for row in result["retained_frames"]],
-                         ["before", "inside", "after", "straddles", "straddles", "straddles", "straddles", "inside", None])
-        self.assertEqual([row["action_start_window"].get("classification") for row in result["retained_frames"]],
-                         ["before", "inside", "after", "inside", "before", "boundary", "boundary", "inside", None])
+        self.assertEqual(
+            [row["action_window"].get("classification") for row in result["retained_frames"]],
+            ["before", "inside", "after", "straddles", "straddles", "straddles", "straddles", "inside", None],
+        )
+        self.assertEqual(
+            [row["action_start_window"].get("classification") for row in result["retained_frames"]],
+            ["before", "inside", "after", "inside", "before", "boundary", "boundary", "inside", None],
+        )
         self.assertEqual(result["excluded_frame_count"], 2)
         self.assertEqual(result["retained_frame_completed_minus_intended_vsync_ms"]["count"], 7)
         self.assertEqual(result["retained_frame_completed_minus_intended_vsync_ms"]["max"], 5000)
-        self.assertEqual(result["retained_frame_completed_minus_intended_vsync_ms"],
-                         old["retained_frame_completed_minus_intended_vsync_ms"])
+        self.assertEqual(
+            result["retained_frame_completed_minus_intended_vsync_ms"],
+            old["retained_frame_completed_minus_intended_vsync_ms"],
+        )
         self.assertEqual(old["action_window"]["status"], "unavailable")
         self.assertEqual(invalid["action_window"]["status"], "unavailable")
         contained = result["action_contained_frame_completed_minus_intended_vsync_ms"]
         self.assertEqual(contained["count"], 1)
         self.assertEqual(contained["p50"], 800)
-        self.assertEqual(contained["eligible_cohort_counts"],
-                         {"before": 1, "inside": 1, "after": 1, "straddles": 4, "unavailable": 0})
+        self.assertEqual(
+            contained["eligible_cohort_counts"],
+            {"before": 1, "inside": 1, "after": 1, "straddles": 4, "unavailable": 0},
+        )
         for value in (old, invalid, no_contained):
             self.assertEqual(value["action_contained_frame_completed_minus_intended_vsync_ms"]["status"], "unavailable")
             self.assertNotIn("p50", value["action_contained_frame_completed_minus_intended_vsync_ms"])
-        self.assertEqual(old["action_contained_frame_completed_minus_intended_vsync_ms"]["eligible_cohort_counts"]["unavailable"], 7)
-        self.assertEqual(no_contained["action_contained_frame_completed_minus_intended_vsync_ms"]["eligible_cohort_counts"]["straddles"], 4)
+        self.assertEqual(
+            old["action_contained_frame_completed_minus_intended_vsync_ms"]["eligible_cohort_counts"]["unavailable"], 7
+        )
+        self.assertEqual(
+            no_contained["action_contained_frame_completed_minus_intended_vsync_ms"]["eligible_cohort_counts"][
+                "straddles"
+            ],
+            4,
+        )
         self.assertEqual(no_contained["retained_frame_completed_minus_intended_vsync_ms"]["max"], 5000)
         started = result["action_started_frame_completed_minus_intended_vsync_ms"]
         self.assertEqual(started["count"], 2)
         self.assertEqual(started["max"], 5000)
-        self.assertEqual(started["eligible_start_cohort_counts"],
-                         {"before": 2, "inside": 2, "after": 1, "boundary": 2, "unavailable": 0})
+        self.assertEqual(
+            started["eligible_start_cohort_counts"],
+            {"before": 2, "inside": 2, "after": 1, "boundary": 2, "unavailable": 0},
+        )
         self.assertEqual(no_contained["action_started_frame_completed_minus_intended_vsync_ms"]["max"], 5000)
         for value in (old, invalid, no_started):
             self.assertEqual(value["action_started_frame_completed_minus_intended_vsync_ms"]["status"], "unavailable")
@@ -145,8 +176,20 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(metric["memory_after"], {"vsize_bytes": 8192, "rss_pages": 7})
             item = {"status": "available", "gfxinfo": {}, "atrace": {}, "proc_cpu": proc}
             path = root / "analysis.json"
-            path.write_text(json.dumps({"legacy_results": [{"path": str(root / "legacy.json"), "sha256": "a" * 64,
-                             "scenario": "memory", "iterations": [item]}]}))
+            path.write_text(
+                json.dumps(
+                    {
+                        "legacy_results": [
+                            {
+                                "path": str(root / "legacy.json"),
+                                "sha256": "a" * 64,
+                                "scenario": "memory",
+                                "iterations": [item],
+                            }
+                        ]
+                    }
+                )
+            )
             summary = summarize.aggregate([path])["memory"]
             self.assertEqual(summary["memory"]["status"], "available")
             self.assertEqual(summary["metrics"][f"proc_rss_pages_after/{capture.PACKAGE}"]["p50"], 7)
@@ -167,16 +210,43 @@ class ProfilingTest(unittest.TestCase):
 
     def test_summary_excludes_failed_rows_and_preserves_missing_metrics_and_real_zero(self):
         frame = {"exclusions": [], "frame_completed_minus_intended_vsync_ms": 10}
-        valid = {"status": "available", "am_start": {"status": "available", "timings": {"am_start_TotalTime_ms": 0}},
-                 "gfxinfo": {"retained_frames": [frame], "excluded_frame_count": 0,
-                             "android_reported_total_frames": 0, "android_reported_jank": {"percent": 0}},
-                 "atrace": {"trace_health": [], "main_thread_cpu": analyze.unavailable("Integrity error")},
-                 "proc_cpu": {"processes": {capture.PACKAGE: {"status": "available", "cpu_ms": 0,
-                      "user_cpu_ms": 0, "system_cpu_ms": 0, "clock_ticks_per_second": 100, "basis": "same_process_delta"}}}}
-        failed = {**valid, "status": "unavailable", "gfxinfo": {"retained_frames": [{**frame,
-                  "frame_completed_minus_intended_vsync_ms": 10000}], "excluded_frame_count": 0}}
-        result = {"path": "/absent/benchmark/legacy-case.json", "sha256": "a" * 64,
-                  "scenario": "case", "iterations": [valid, failed]}
+        valid = {
+            "status": "available",
+            "am_start": {"status": "available", "timings": {"am_start_TotalTime_ms": 0}},
+            "gfxinfo": {
+                "retained_frames": [frame],
+                "excluded_frame_count": 0,
+                "android_reported_total_frames": 0,
+                "android_reported_jank": {"percent": 0},
+            },
+            "atrace": {"trace_health": [], "main_thread_cpu": analyze.unavailable("Integrity error")},
+            "proc_cpu": {
+                "processes": {
+                    capture.PACKAGE: {
+                        "status": "available",
+                        "cpu_ms": 0,
+                        "user_cpu_ms": 0,
+                        "system_cpu_ms": 0,
+                        "clock_ticks_per_second": 100,
+                        "basis": "same_process_delta",
+                    }
+                }
+            },
+        }
+        failed = {
+            **valid,
+            "status": "unavailable",
+            "gfxinfo": {
+                "retained_frames": [{**frame, "frame_completed_minus_intended_vsync_ms": 10000}],
+                "excluded_frame_count": 0,
+            },
+        }
+        result = {
+            "path": "/absent/benchmark/legacy-case.json",
+            "sha256": "a" * 64,
+            "scenario": "case",
+            "iterations": [valid, failed],
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "analysis.json"
             path.write_text(json.dumps({"legacy_results": [result]}))
@@ -187,16 +257,30 @@ class ProfilingTest(unittest.TestCase):
         self.assertEqual(summary["valid_iterations"], 1)
         self.assertEqual(summary["metrics"]["am_start_TotalTime_ms"]["p50"], 0)
         self.assertEqual(summary["metrics"]["gfxinfo_retained_FrameCompleted_minus_IntendedVsync_ms"]["p50"], 10)
-        self.assertEqual(summary["metrics"]["gfxinfo_android_reported_janky_frame_percent_per_iteration"]["status"], "unavailable")
+        self.assertEqual(
+            summary["metrics"]["gfxinfo_android_reported_janky_frame_percent_per_iteration"]["status"], "unavailable"
+        )
         self.assertEqual(summary["metrics"][f"scheduler_main_thread_cpu_ms/{capture.PACKAGE}"]["status"], "unavailable")
         self.assertEqual(summary["metrics"][f"proc_cpu_ms/{capture.PACKAGE}"]["p50"], 0)
         self.assertEqual(summary["memory"]["status"], "unavailable")
 
     def test_summary_warns_on_different_harness_and_undefined_zero_baseline_percentage(self):
         def side(harness, value):
-            return {"valid_iterations": 5, "metrics": {"metric_ms": analyze.distribution([value])},
-                    "sources": [{"provenance": {"serial": "oneplus", "config": {"anchorMillis": 1},
-                    "measurementBackend": "legacyAtrace", "apk_sha256": {benchmark_run.BENCHMARK_PACKAGE: harness}}}]}
+            return {
+                "valid_iterations": 5,
+                "metrics": {"metric_ms": analyze.distribution([value])},
+                "sources": [
+                    {
+                        "provenance": {
+                            "serial": "oneplus",
+                            "config": {"anchorMillis": 1},
+                            "measurementBackend": "legacyAtrace",
+                            "apk_sha256": {benchmark_run.BENCHMARK_PACKAGE: harness},
+                        }
+                    }
+                ],
+            }
+
         before, after = side("first", 0), side("second", 10)
         compared = summarize.compare({"case": before}, {"case": after})["case"]
         self.assertTrue(any("harness APK hashes differ" in value for value in compared["comparison_warnings"]))
@@ -227,17 +311,22 @@ class ProfilingTest(unittest.TestCase):
             before, after = root / "before.txt", root / "after.txt"
             baseline = cpu_snapshot_fixture({capture.PACKAGE: [(100, proc_stat_fixture(100, 10, 3, 5000))]})
             before.write_text(baseline)
-            for pid, raw in ((100, proc_stat_fixture(100, 30, 8, 5001)),
-                             (101, proc_stat_fixture(101, 30, 8, 5000)),
-                             (100, proc_stat_fixture(100, 9, 8, 5000)),
-                             (100, "unavailable"), (100, "100 (old worker) S 1 2"),
-                             (100, proc_stat_fixture(999, 30, 8, 5000))):
+            for pid, raw in (
+                (100, proc_stat_fixture(100, 30, 8, 5001)),
+                (101, proc_stat_fixture(101, 30, 8, 5000)),
+                (100, proc_stat_fixture(100, 9, 8, 5000)),
+                (100, "unavailable"),
+                (100, "100 (old worker) S 1 2"),
+                (100, proc_stat_fixture(999, 30, 8, 5000)),
+            ):
                 with self.subTest(pid=pid, raw=raw):
                     after.write_text(cpu_snapshot_fixture({capture.PACKAGE: [(pid, raw)]}))
                     self.assertEqual(analyze.proc_cpu_summary(before, after)["status"], "unavailable")
             for clock in ("0", "-1", "unavailable", "true", "", "250"):
                 with self.subTest(clock=clock):
-                    after.write_text(cpu_snapshot_fixture({capture.PACKAGE: [(100, proc_stat_fixture(100, 30, 8, 5000))]}, clock))
+                    after.write_text(
+                        cpu_snapshot_fixture({capture.PACKAGE: [(100, proc_stat_fixture(100, 30, 8, 5000))]}, clock)
+                    )
                     self.assertEqual(analyze.proc_cpu_summary(before, after)["status"], "unavailable")
 
     def test_proc_cpu_since_birth_requires_confirmed_cold_and_explicit_empty_before_process(self):
@@ -249,16 +338,20 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(analyze.proc_cpu_summary(before, after)["status"], "unavailable")
             cold = analyze.proc_cpu_summary(before, after, confirmed_cold=True)
             self.assertEqual(cold["processes"][capture.PACKAGE]["cpu_ms"], 120)
-            self.assertEqual(cold["processes"][capture.PACKAGE]["basis"], "since_process_birth_during_confirmed_cold_start")
+            self.assertEqual(
+                cold["processes"][capture.PACKAGE]["basis"], "since_process_birth_during_confirmed_cold_start"
+            )
             before.write_text(cpu_snapshot_fixture({}).replace(f"process:{capture.PACKAGE}\n", ""))
             self.assertEqual(analyze.proc_cpu_summary(before, after, confirmed_cold=True)["status"], "unavailable")
 
     def test_gfxinfo_retains_rows_exclusions_and_real_long_frames(self):
-        raw = ("Total frames rendered: 1000\nJanky frames: 100 (10.00%)\nWindow: profile/main\n"
-               "---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted,\n"
-               "0,1000000,2000000,\n0,3000000,5003000000,\n"
-               "0,4000000,9223372036854775807,\n1,5000000,6000000,\n"
-               "0,not-an-integer,8000000,\n0,9000000,0,\n---PROFILEDATA---\n")
+        raw = (
+            "Total frames rendered: 1000\nJanky frames: 100 (10.00%)\nWindow: profile/main\n"
+            "---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted,\n"
+            "0,1000000,2000000,\n0,3000000,5003000000,\n"
+            "0,4000000,9223372036854775807,\n1,5000000,6000000,\n"
+            "0,not-an-integer,8000000,\n0,9000000,0,\n---PROFILEDATA---\n"
+        )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "gfxinfo.txt"
             path.write_text(raw)
@@ -302,20 +395,29 @@ class ProfilingTest(unittest.TestCase):
             for name in ("../history.db", "/outside.trace", "nested/trace", "nested\\trace"):
                 with self.assertRaises(ValueError):
                     analyze.legacy_artifact(Path(directory), name)
-        base = {"traceMarkerPid": 50, "traceSection": "battery-profile/test/1",
-                "processPids": {capture.PACKAGE: [100]}, "processTids": {"100": [100, 101]}}
+        base = {
+            "traceMarkerPid": 50,
+            "traceSection": "battery-profile/test/1",
+            "processPids": {capture.PACKAGE: [100]},
+            "processTids": {"100": [100, 101]},
+        }
         sql = analyze.legacy_trace_sql(base)
         self.assertIn("p.pid=50", sql)
         self.assertIn("s.name='battery-profile/test/1'", sql)
         self.assertIn("MIN(s.ts+s.dur,w.ts+w.dur)-MAX(s.ts,w.ts)", sql)
-        for invalid in ({**base, "traceMarkerPid": True},
-                        {**base, "markerType": "unknown"},
-                        {**base, "markerType": "nativeAsync", "markerCookie": True},
-                        {**base, "markerType": "nativeAsync", "markerCookie": 2**31},
-                        {**base, "processPids": {capture.PACKAGE: [True]}},
-                        {**base, "processPids": {"production": [100]}},
-                        {**base, "processPids": {capture.PACKAGE: [100], capture.PROCESSES[1]: [200]},
-                         "processTids": {"100": [101], "200": [101]}}):
+        for invalid in (
+            {**base, "traceMarkerPid": True},
+            {**base, "markerType": "unknown"},
+            {**base, "markerType": "nativeAsync", "markerCookie": True},
+            {**base, "markerType": "nativeAsync", "markerCookie": 2**31},
+            {**base, "processPids": {capture.PACKAGE: [True]}},
+            {**base, "processPids": {"production": [100]}},
+            {
+                **base,
+                "processPids": {capture.PACKAGE: [100], capture.PROCESSES[1]: [200]},
+                "processTids": {"100": [101], "200": [101]},
+            },
+        ):
             with self.assertRaises(ValueError):
                 analyze.legacy_trace_sql(invalid)
 
@@ -323,15 +425,23 @@ class ProfilingTest(unittest.TestCase):
         binary = os.environ.get("PROFILING_TRACE_PROCESSOR")
         if not binary:
             self.skipTest("Set PROFILING_TRACE_PROCESSOR to an existing native binary for the parser integration check")
-        iteration = {"traceMarkerPid": 50, "traceSection": "battery-profile/test/1", "markerType": "nativeAsync",
-                     "markerCookie": 123, "processPids": {capture.PACKAGE: [100]}, "processTids": {"100": [100, 101]}}
-        fixture = ("# tracer: nop\n# entries-in-buffer/entries-written: 5/5   #P:2\n"
-                   "# TASK-PID CPU# TIMESTAMP FUNCTION\n"
-                   "<idle>-0 [000] .... 0.990000: sched_switch: prev_comm=idle prev_pid=0 prev_prio=120 prev_state=R ==> next_comm=app next_pid=100 next_prio=120\n"
-                   "rootsh-300 [001] .... 1.000000: tracing_mark_write: S|50|battery-profile/test/1|123\n"
-                   "app-100 [000] .... 1.002000: sched_switch: prev_comm=app prev_pid=100 prev_prio=120 prev_state=R ==> next_comm=worker next_pid=101 next_prio=120\n"
-                   "rootsh-301 [001] .... 1.004000: tracing_mark_write: F|50|battery-profile/test/1|123\n"
-                   "worker-101 [000] .... 1.006000: sched_switch: prev_comm=worker prev_pid=101 prev_prio=120 prev_state=R ==> next_comm=idle next_pid=0 next_prio=120\n")
+        iteration = {
+            "traceMarkerPid": 50,
+            "traceSection": "battery-profile/test/1",
+            "markerType": "nativeAsync",
+            "markerCookie": 123,
+            "processPids": {capture.PACKAGE: [100]},
+            "processTids": {"100": [100, 101]},
+        }
+        fixture = (
+            "# tracer: nop\n# entries-in-buffer/entries-written: 5/5   #P:2\n"
+            "# TASK-PID CPU# TIMESTAMP FUNCTION\n"
+            "<idle>-0 [000] .... 0.990000: sched_switch: prev_comm=idle prev_pid=0 prev_prio=120 prev_state=R ==> next_comm=app next_pid=100 next_prio=120\n"
+            "rootsh-300 [001] .... 1.000000: tracing_mark_write: S|50|battery-profile/test/1|123\n"
+            "app-100 [000] .... 1.002000: sched_switch: prev_comm=app prev_pid=100 prev_prio=120 prev_state=R ==> next_comm=worker next_pid=101 next_prio=120\n"
+            "rootsh-301 [001] .... 1.004000: tracing_mark_write: F|50|battery-profile/test/1|123\n"
+            "worker-101 [000] .... 1.006000: sched_switch: prev_comm=worker prev_pid=101 prev_prio=120 prev_state=R ==> next_comm=idle next_pid=0 next_prio=120\n"
+        )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "async.atrace"
             path.write_text(fixture)
@@ -343,7 +453,9 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(result["main_thread_cpu"][0]["cpu_ms"], 2)
             self.assertEqual([row["cpu_ms"] for row in result["observed_task_cpu"]], [2, 2])
             for changed in ({"markerCookie": 124}, {"traceMarkerPid": 51}):
-                self.assertEqual(analyze.legacy_trace_summary(path, Path(binary), iteration | changed)["status"], "unavailable")
+                self.assertEqual(
+                    analyze.legacy_trace_summary(path, Path(binary), iteration | changed)["status"], "unavailable"
+                )
             path.write_text(fixture.replace("prev_comm=worker prev_pid=101", "prev_comm=worker prev_pid=999"))
             unhealthy = analyze.legacy_trace_summary(path, Path(binary), iteration)
             self.assertEqual(unhealthy["status"], "available")
@@ -351,27 +463,45 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(unhealthy["main_thread_cpu"]["status"], "unavailable")
             self.assertEqual(unhealthy["main_thread_cpu"]["untrusted_estimates"][0]["cpu_ms"], 2)
             self.assertEqual(unhealthy["observed_task_cpu"]["status"], "unavailable")
-            path.write_text(fixture.replace("rootsh-301", "rootsh-302 [001] .... 1.003500: tracing_mark_write: S|50|battery-profile/test/1|123\nrootsh-301"))
+            path.write_text(
+                fixture.replace(
+                    "rootsh-301",
+                    "rootsh-302 [001] .... 1.003500: tracing_mark_write: S|50|battery-profile/test/1|123\nrootsh-301",
+                )
+            )
             self.assertEqual(analyze.legacy_trace_summary(path, Path(binary), iteration)["status"], "unavailable")
 
     def test_legacy_trace_requires_one_marker_and_keeps_missing_tgid_coverage_partial(self):
-        iteration = {"traceMarkerPid": 50, "traceSection": "battery-profile/test/1",
-                     "processPids": {capture.PACKAGE: [100]}, "processTids": {"100": [100, 101]}}
-        rows = {"window": [{"ts_ns": 1000, "duration_ns": 4000}],
-                "main_thread_cpu": [{"process": capture.PACKAGE, "pid": 100, "cpu_ms": 0.002}],
-                "observed_task_cpu": [{"process": capture.PACKAGE, "pid": 100, "tid": 101, "cpu_ms": 0.001}],
-                "mapped_process_cpu": [{"process": capture.PACKAGE, "pid": 100, "cpu_ms": 0.002}],
-                "gc_database_named_slices": [], "shell_process_candidates": [], "trace_health": []}
+        iteration = {
+            "traceMarkerPid": 50,
+            "traceSection": "battery-profile/test/1",
+            "processPids": {capture.PACKAGE: [100]},
+            "processTids": {"100": [100, 101]},
+        }
+        rows = {
+            "window": [{"ts_ns": 1000, "duration_ns": 4000}],
+            "main_thread_cpu": [{"process": capture.PACKAGE, "pid": 100, "cpu_ms": 0.002}],
+            "observed_task_cpu": [{"process": capture.PACKAGE, "pid": 100, "tid": 101, "cpu_ms": 0.001}],
+            "mapped_process_cpu": [{"process": capture.PACKAGE, "pid": 100, "cpu_ms": 0.002}],
+            "gc_database_named_slices": [],
+            "shell_process_candidates": [],
+            "trace_health": [],
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "trace.atrace"
-            path.write_text("# entries-in-buffer/entries-written: 1/1   #P:1\n"
-                            "worker-101 [000] ...1 1.004: sched_switch: prev_pid=101 next_pid=0\n")
+            path.write_text(
+                "# entries-in-buffer/entries-written: 1/1   #P:1\n"
+                "worker-101 [000] ...1 1.004: sched_switch: prev_pid=101 next_pid=0\n"
+            )
             for marker_count in (1, 0, 2):
                 with self.subTest(marker_count=marker_count):
                     metrics = rows | {"window": rows["window"] * marker_count}
                     csv = '"metric","data"\n' + "".join(
-                        f'"{name}","{json.dumps(value).encode().hex()}"\n' for name, value in metrics.items())
-                    with patch("analyze.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout=csv, stderr="")):
+                        f'"{name}","{json.dumps(value).encode().hex()}"\n' for name, value in metrics.items()
+                    )
+                    with patch(
+                        "analyze.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout=csv, stderr="")
+                    ):
                         result = analyze.legacy_trace_summary(path, Path("processor"), iteration)
                     self.assertEqual(result["status"], "available" if marker_count == 1 else "unavailable")
                     if marker_count == 1:
@@ -383,21 +513,40 @@ class ProfilingTest(unittest.TestCase):
     def test_legacy_results_keep_valid_am_and_cpu_when_frame_samples_are_unavailable(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "frames.txt").write_text("Total frames rendered: 1\n---PROFILEDATA---\n"
-                                             "Flags,IntendedVsync,FrameCompleted,\n1,1000,2000,\n---PROFILEDATA---\n")
+            (root / "frames.txt").write_text(
+                "Total frames rendered: 1\n---PROFILEDATA---\n"
+                "Flags,IntendedVsync,FrameCompleted,\n1,1000,2000,\n---PROFILEDATA---\n"
+            )
             (root / "trace.atrace").write_text("fixture")
             (root / "am.txt").write_text("Status: ok\nLaunchState: COLD\nTotalTime: 20\nWaitTime: 22\n")
             (root / "cpu-before.txt").write_text(cpu_snapshot_fixture({}))
-            (root / "cpu-after.txt").write_text(cpu_snapshot_fixture({capture.PACKAGE: [(100, proc_stat_fixture(100, 10, 2, 5000))]}))
-            data = {"schemaVersion": 1, "measurementBackend": "legacyAtrace", "packageName": capture.PACKAGE,
-                    "scenario": "startupCold", "iterations": [{"iteration": 1, "status": "passed",
-                    "traceCaptureStatus": "captured", "frameMetricsStatus": "unavailable",
-                    "frameStatsFile": "frames.txt", "traceFile": "trace.atrace",
-                    "cpuCountersBeforeFile": "cpu-before.txt", "cpuCountersAfterFile": "cpu-after.txt",
-                    "startup": {"amStartFile": "am.txt", "requestedMode": "COLD"}}]}
+            (root / "cpu-after.txt").write_text(
+                cpu_snapshot_fixture({capture.PACKAGE: [(100, proc_stat_fixture(100, 10, 2, 5000))]})
+            )
+            data = {
+                "schemaVersion": 1,
+                "measurementBackend": "legacyAtrace",
+                "packageName": capture.PACKAGE,
+                "scenario": "startupCold",
+                "iterations": [
+                    {
+                        "iteration": 1,
+                        "status": "passed",
+                        "traceCaptureStatus": "captured",
+                        "frameMetricsStatus": "unavailable",
+                        "frameStatsFile": "frames.txt",
+                        "traceFile": "trace.atrace",
+                        "cpuCountersBeforeFile": "cpu-before.txt",
+                        "cpuCountersAfterFile": "cpu-after.txt",
+                        "startup": {"amStartFile": "am.txt", "requestedMode": "COLD"},
+                    }
+                ],
+            }
             path = root / "legacy-results.json"
             path.write_text(json.dumps(data))
-            with patch("analyze.legacy_trace_summary", return_value={"status": "available", "main_thread_cpu": [{"cpu_ms": 3}]}):
+            with patch(
+                "analyze.legacy_trace_summary", return_value={"status": "available", "main_thread_cpu": [{"cpu_ms": 3}]}
+            ):
                 result = analyze.legacy_results_summary(path, Path("processor"))
                 self.assertEqual(result["status"], "available")
                 measured = result["iterations"][0]
@@ -412,8 +561,11 @@ class ProfilingTest(unittest.TestCase):
 
     def test_scheduler_integrity_errors_gate_cpu_without_rejecting_unrelated_metrics(self):
         for name in ("mismatched_sched_switch_tids", "sched_switch_out_of_order", "ftrace_cpu_has_data_loss"):
-            rows = {"trace_health": [{"name": name, "value": 15, "severity": "error"}],
-                    "cpu": [{"cpu_ms": 2}], "frames": [{"duration_ms": 3}]}
+            rows = {
+                "trace_health": [{"name": name, "value": 15, "severity": "error"}],
+                "cpu": [{"cpu_ms": 2}],
+                "frames": [{"duration_ms": 3}],
+            }
             analyze.gate_scheduler_cpu(rows, ("cpu",))
             self.assertEqual(rows["cpu"]["status"], "unavailable")
             self.assertEqual(rows["cpu"]["untrusted_estimates"], [{"cpu_ms": 2}])
@@ -423,11 +575,19 @@ class ProfilingTest(unittest.TestCase):
         self.assertEqual(clean["cpu"], [{"cpu_ms": 0}])
 
     def test_legacy_scheduler_requires_consistent_retention_without_gating_native_or_independent_metrics(self):
-        for retention in (None, analyze.unavailable("No kernel accounting header"),
-                          {"status": "available", "reported_overwritten_entries": 0, "header_body_consistent": False}):
+        for retention in (
+            None,
+            analyze.unavailable("No kernel accounting header"),
+            {"status": "available", "reported_overwritten_entries": 0, "header_body_consistent": False},
+        ):
             with self.subTest(retention=retention):
-                rows = {"trace_health": [], "cpu": [{"cpu_ms": 2}], "proc_cpu": {"cpu_ms": 3},
-                        "gfxinfo": {"frames": 4}, "am_start": {"total_ms": 5}}
+                rows = {
+                    "trace_health": [],
+                    "cpu": [{"cpu_ms": 2}],
+                    "proc_cpu": {"cpu_ms": 3},
+                    "gfxinfo": {"frames": 4},
+                    "am_start": {"total_ms": 5},
+                }
                 if retention is not None:
                     rows["legacy_ftrace_retention"] = retention
                 analyze.gate_scheduler_cpu(rows, ("cpu",), require_legacy_retention=True)
@@ -442,34 +602,68 @@ class ProfilingTest(unittest.TestCase):
         self.assertEqual(native["cpu"], [{"cpu_ms": 0}])
 
     def test_explicit_legacy_backend_disables_perfetto_composition_tracing_on_api33(self):
-        identity = {"state": "device", "model": "ONE A2003", "device": "oneplus2",
-                    "product": "lineage_oneplus2", "api": "33"}
+        identity = {
+            "state": "device",
+            "model": "ONE A2003",
+            "device": "oneplus2",
+            "product": "lineage_oneplus2",
+            "api": "33",
+        }
 
         def execute(argv, **kwargs):
             if "instrument" in argv:
-                self.assertIn(["-e", "measurementBackend", "legacyAtrace"], [argv[i:i+3] for i in range(len(argv))])
-                self.assertIn(["-e", "androidx.benchmark.fullTracing.enable", "false"], [argv[i:i+3] for i in range(len(argv))])
+                self.assertIn(["-e", "measurementBackend", "legacyAtrace"], [argv[i : i + 3] for i in range(len(argv))])
+                self.assertIn(
+                    ["-e", "androidx.benchmark.fullTracing.enable", "false"],
+                    [argv[i : i + 3] for i in range(len(argv))],
+                )
                 kwargs["stdout"].write("OK (1 test)\nINSTRUMENTATION_CODE: -1\n")
             return SimpleNamespace(returncode=0, stdout="Success\n", stderr="")
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "config.json"
-            config.write_text(json.dumps({"anchorMillis": 1792195200000, "iterations": 1,
-                                          "privileged": False, "monitoring": True}))
+            config.write_text(
+                json.dumps({"anchorMillis": 1792195200000, "iterations": 1, "privileged": False, "monitoring": True})
+            )
             apk = {"path": str(root / "profile.apk"), "sha256": "a" * 64}
-            argv = ["run.py", "--adb", "adb", "--aapt", "aapt", "--serial", "oneplus",
-                    "--app-apk", apk["path"], "--benchmark-apk", str(root / "macro.apk"),
-                    "--config", str(config), "--output", str(root / "results"), "--method", "startupCold", "--legacy-atrace"]
-            with patch("sys.argv", argv), patch("run.verify_device", return_value=identity), \
-                    patch("run.snapshot", return_value={}), patch("run.validate_apk", return_value=apk), \
-                    patch("run.subprocess.run", side_effect=execute):
+            argv = [
+                "run.py",
+                "--adb",
+                "adb",
+                "--aapt",
+                "aapt",
+                "--serial",
+                "oneplus",
+                "--app-apk",
+                apk["path"],
+                "--benchmark-apk",
+                str(root / "macro.apk"),
+                "--config",
+                str(config),
+                "--output",
+                str(root / "results"),
+                "--method",
+                "startupCold",
+                "--legacy-atrace",
+            ]
+            with (
+                patch("sys.argv", argv),
+                patch("run.verify_device", return_value=identity),
+                patch("run.snapshot", return_value={}),
+                patch("run.validate_apk", return_value=apk),
+                patch("run.subprocess.run", side_effect=execute),
+            ):
                 benchmark_run.main()
             result = json.loads((root / "results/run-result.json").read_text())
             self.assertEqual(result["measurementBackend"], "legacyAtrace")
             self.assertFalse(result["fullTracing"])
-            with patch("sys.argv", argv), patch("run.verify_device", return_value={"api": "29"}), \
-                    patch("run.validate_apk") as apk_validation, patch("sys.stderr"):
+            with (
+                patch("sys.argv", argv),
+                patch("run.verify_device", return_value={"api": "29"}),
+                patch("run.validate_apk") as apk_validation,
+                patch("sys.stderr"),
+            ):
                 with self.assertRaises(SystemExit) as denied:
                     benchmark_run.main()
                 self.assertEqual(denied.exception.code, 2)
@@ -489,18 +683,25 @@ class ProfilingTest(unittest.TestCase):
             self.assertNotIn("input", kwargs)
             self.assertEqual(argv[5], "exec-out")
             self.assertEqual(len(argv), 7)
-            self.assertRegex(argv[6], r"^cat /data/local/tmp/battery-monitor-profile-[0-9a-f]{32}\.pbtxt"
-                                     r" \| perfetto --txt -c - -o /data/misc/perfetto-traces/"
-                                     r"battery-monitor-profile-[0-9a-f]{32}\.pftrace$")
+            self.assertRegex(
+                argv[6],
+                r"^cat /data/local/tmp/battery-monitor-profile-[0-9a-f]{32}\.pbtxt"
+                r" \| perfetto --txt -c - -o /data/misc/perfetto-traces/"
+                r"battery-monitor-profile-[0-9a-f]{32}\.pftrace$",
+            )
             kwargs["stdout"].write(b"perfetto command diagnostics only")
             return SimpleNamespace(returncode=0)
 
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "capture"
             argv = ["capture.py", "--adb", "adb", "--serial", "phone", "--seconds", "1", "--output", str(output)]
-            with patch("sys.argv", argv), patch("capture.verify_device", return_value={}), \
-                    patch("capture.snapshot", return_value={}), patch("capture.read_device", side_effect=read), \
-                    patch("capture.subprocess.run", side_effect=execute):
+            with (
+                patch("sys.argv", argv),
+                patch("capture.verify_device", return_value={}),
+                patch("capture.snapshot", return_value={}),
+                patch("capture.read_device", side_effect=read),
+                patch("capture.subprocess.run", side_effect=execute),
+            ):
                 capture.main()
             evidence = json.loads((output / "capture.json").read_text())
             self.assertEqual(evidence["status"], "captured")
@@ -511,9 +712,13 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual((output / "system.perfetto-trace").read_bytes(), b"synthetic trace bytes")
             self.assertEqual((output / "perfetto.stdout.txt").read_bytes(), b"perfetto command diagnostics only")
             self.assertEqual(evidence["remote_retained"], [])
-        for invalid in ("/data/local/tmp/production.pbtxt", "/data/local/tmp/battery-monitor-profile-*.pbtxt",
-                        "/data/misc/perfetto-traces/*", "/data/misc/perfetto-traces/production.pftrace",
-                        "/data/local/tmp/battery-monitor-profile-" + "a" * 32 + ".pbtxt;reboot"):
+        for invalid in (
+            "/data/local/tmp/production.pbtxt",
+            "/data/local/tmp/battery-monitor-profile-*.pbtxt",
+            "/data/misc/perfetto-traces/*",
+            "/data/misc/perfetto-traces/production.pftrace",
+            "/data/local/tmp/battery-monitor-profile-" + "a" * 32 + ".pbtxt;reboot",
+        ):
             with patch("capture.verify_device") as verify:
                 with self.assertRaises(ValueError):
                     capture.cleanup_remote_file("adb", "phone", invalid)
@@ -534,10 +739,13 @@ class ProfilingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "capture"
             argv = ["capture.py", "--adb", "adb", "--serial", "phone", "--seconds", "1", "--output", str(output)]
-            with patch("sys.argv", argv), patch("capture.verify_device", return_value={}), \
-                    patch("capture.snapshot", return_value={}), \
-                    patch("capture.read_device", side_effect=read), \
-                    patch("capture.subprocess.run", side_effect=execute):
+            with (
+                patch("sys.argv", argv),
+                patch("capture.verify_device", return_value={}),
+                patch("capture.snapshot", return_value={}),
+                patch("capture.read_device", side_effect=read),
+                patch("capture.subprocess.run", side_effect=execute),
+            ):
                 with self.assertRaisesRegex(RuntimeError, "error diagnostics"):
                     capture.main()
             evidence = json.loads((output / "capture.json").read_text())
@@ -566,9 +774,13 @@ class ProfilingTest(unittest.TestCase):
                     return SimpleNamespace(returncode=1 if failure == "command" else 0)
 
                 argv = ["capture.py", "--adb", "adb", "--serial", "phone", "--seconds", "1", "--output", str(output)]
-                with patch("sys.argv", argv), patch("capture.verify_device", return_value={}), \
-                        patch("capture.snapshot", return_value={}), patch("capture.read_device", side_effect=read), \
-                        patch("capture.subprocess.run", side_effect=execute):
+                with (
+                    patch("sys.argv", argv),
+                    patch("capture.verify_device", return_value={}),
+                    patch("capture.snapshot", return_value={}),
+                    patch("capture.read_device", side_effect=read),
+                    patch("capture.subprocess.run", side_effect=execute),
+                ):
                     with self.assertRaises((RuntimeError, subprocess.TimeoutExpired)):
                         capture.main()
                 evidence = json.loads((output / "capture.json").read_text())
@@ -593,19 +805,37 @@ class ProfilingTest(unittest.TestCase):
             self.assertEqual(empty["status"], "unavailable")
             self.assertIsNone(empty["trace_processor_exit_code"])
             trace.write_bytes(b"nonempty fixture with zero duration")
-            metrics = {name: [] for name in ("processes", "cpu", "memory_counters", "frames", "gc_named_slices",
-                                             "database_named_slices", "shell_process_candidates", "trace_health")}
+            metrics = {
+                name: []
+                for name in (
+                    "processes",
+                    "cpu",
+                    "memory_counters",
+                    "frames",
+                    "gc_named_slices",
+                    "database_named_slices",
+                    "shell_process_candidates",
+                    "trace_health",
+                )
+            }
             metrics["bounds"] = [{"start_ns": 0, "end_ns": 0, "duration_ms": 0}]
-            csv = '"metric","data"\n' + "".join(f'"{name}","{json.dumps(value).encode().hex()}"\n'
-                                                     for name, value in metrics.items())
+            csv = '"metric","data"\n' + "".join(
+                f'"{name}","{json.dumps(value).encode().hex()}"\n' for name, value in metrics.items()
+            )
             binary = root / "processor"
             binary.write_bytes(b"fixture")
             output = root / "analysis.json"
             argv = ["analyze.py", "--trace", str(trace), "--trace-processor", str(binary), "--output", str(output)]
-            with patch("sys.argv", argv), patch("analyze.subprocess.run", side_effect=[
-                SimpleNamespace(returncode=0, stdout=csv, stderr=""),
-                SimpleNamespace(returncode=0, stdout="fixture version", stderr=""),
-            ]):
+            with (
+                patch("sys.argv", argv),
+                patch(
+                    "analyze.subprocess.run",
+                    side_effect=[
+                        SimpleNamespace(returncode=0, stdout=csv, stderr=""),
+                        SimpleNamespace(returncode=0, stdout="fixture version", stderr=""),
+                    ],
+                ),
+            ):
                 with self.assertRaises(SystemExit) as failed:
                     analyze.main()
                 self.assertEqual(failed.exception.code, 1)
@@ -618,21 +848,30 @@ class ProfilingTest(unittest.TestCase):
         apk = {"package": capture.PACKAGE, "sha256": digest}
         path = f"/data/app/~~abc==/{capture.PACKAGE}-xyz==/base.apk"
         with patch("run.subprocess.run"):
-            device = unittest.mock.Mock(side_effect=[
-                SimpleNamespace(returncode=0, stdout=f"package:{path}\n"),
-                SimpleNamespace(returncode=0, stdout=f"{digest}  {path}\n"),
-            ])
+            device = unittest.mock.Mock(
+                side_effect=[
+                    SimpleNamespace(returncode=0, stdout=f"package:{path}\n"),
+                    SimpleNamespace(returncode=0, stdout=f"{digest}  {path}\n"),
+                ]
+            )
             verified = benchmark_run.verify_installed_apk(device, apk, Path("unused"))
         self.assertEqual(verified["sha256"], digest)
-        self.assertEqual([call.args for call in device.call_args_list],
-                         [("shell", "pm", "path", capture.PACKAGE), ("shell", "sha256sum", path)])
-        for located, checksum in ((f"package:{path}\n", "b" * 64),
-                                  (f"package:{path}\npackage:/data/app/split.apk\n", digest),
-                                  ("package:/data/app/unsafe;reboot/base.apk\n", digest), ("", digest)):
-            device = unittest.mock.Mock(side_effect=[
-                SimpleNamespace(returncode=0, stdout=located),
-                SimpleNamespace(returncode=0, stdout=f"{checksum}  {path}\n"),
-            ])
+        self.assertEqual(
+            [call.args for call in device.call_args_list],
+            [("shell", "pm", "path", capture.PACKAGE), ("shell", "sha256sum", path)],
+        )
+        for located, checksum in (
+            (f"package:{path}\n", "b" * 64),
+            (f"package:{path}\npackage:/data/app/split.apk\n", digest),
+            ("package:/data/app/unsafe;reboot/base.apk\n", digest),
+            ("", digest),
+        ):
+            device = unittest.mock.Mock(
+                side_effect=[
+                    SimpleNamespace(returncode=0, stdout=located),
+                    SimpleNamespace(returncode=0, stdout=f"{checksum}  {path}\n"),
+                ]
+            )
             with self.assertRaises(RuntimeError):
                 benchmark_run.verify_installed_apk(device, apk, Path("unused"))
 
@@ -657,9 +896,13 @@ class ProfilingTest(unittest.TestCase):
     def test_runner_rejects_invalid_config_and_unknown_methods(self):
         config = {"anchorMillis": 1792195200000, "iterations": 5, "privileged": False, "monitoring": True}
         self.assertEqual(benchmark_run.validate_config(config), config)
-        for invalid in ({**config, "iterations": True}, {**config, "iterations": 0},
-                        {**config, "anchorMillis": 1.2}, {**config, "privileged": "false"},
-                        {**config, "extra": "anything"}):
+        for invalid in (
+            {**config, "iterations": True},
+            {**config, "iterations": 0},
+            {**config, "anchorMillis": 1.2},
+            {**config, "privileged": "false"},
+            {**config, "extra": "anything"},
+        ):
             with self.assertRaises(ValueError):
                 benchmark_run.validate_config(invalid)
         source = "@Test\nfun startupCold() = Unit\nprivate fun notATest() = Unit"
@@ -670,33 +913,49 @@ class ProfilingTest(unittest.TestCase):
 
     def test_runner_detects_failures_with_successful_adb_exit_code(self):
         self.assertTrue(benchmark_run.instrumentation_passed(0, "OK (1 test)\nINSTRUMENTATION_CODE: -1\n"))
-        for text in ("FAILURES!!!\nTests run: 1, Failures: 1", "INSTRUMENTATION_RESULT: shortMsg=Process crashed.",
-                     "INSTRUMENTATION_STATUS_CODE: -2\nOK (1 test)", "OK (0 tests)", "INSTRUMENTATION_CODE: -1"):
+        for text in (
+            "FAILURES!!!\nTests run: 1, Failures: 1",
+            "INSTRUMENTATION_RESULT: shortMsg=Process crashed.",
+            "INSTRUMENTATION_STATUS_CODE: -2\nOK (1 test)",
+            "OK (0 tests)",
+            "INSTRUMENTATION_CODE: -1",
+        ):
             self.assertFalse(benchmark_run.instrumentation_passed(0, text))
         self.assertFalse(benchmark_run.instrumentation_passed(1, "OK (2 tests)"))
 
     def test_shizuku_options_are_scoped_and_do_not_enable_observational_stages(self):
         options = benchmark_run.shizuku_arguments
         self.assertEqual(options("startupCold", None, False, False, False, False), {})
-        self.assertEqual(options("shizukuStatus", None, False, False, True, True), {
-            "shizukuPhase": "status", "shizukuEnable": "false", "shizukuReaderChecks": "false"})
-        self.assertEqual(options("shizukuMonitoringAcquisition", "warmup-01", True, True, True, True), {
-            "shizukuPhase": "warmup-01", "shizukuEnable": "true", "shizukuReaderChecks": "true"})
-        for arguments in ((None, "phase", False, False, True, True),
-                          ("startupCold", None, True, False, True, True),
-                          ("shizukuStatus", "../bad", False, False, True, True),
-                          ("shizukuStatus", "a" * 49, False, False, True, True),
-                          ("shizukuStatus", "", False, False, True, True),
-                          ("shizukuStatus", None, False, False, True, False),
-                          ("shizukuStatus", None, True, False, True, True),
-                          ("shizukuStatus", None, False, True, True, True),
-                          ("shizukuMonitoringAcquisition", None, False, False, False, True)):
+        self.assertEqual(
+            options("shizukuStatus", None, False, False, True, True),
+            {"shizukuPhase": "status", "shizukuEnable": "false", "shizukuReaderChecks": "false"},
+        )
+        self.assertEqual(
+            options("shizukuMonitoringAcquisition", "warmup-01", True, True, True, True),
+            {"shizukuPhase": "warmup-01", "shizukuEnable": "true", "shizukuReaderChecks": "true"},
+        )
+        for arguments in (
+            (None, "phase", False, False, True, True),
+            ("startupCold", None, True, False, True, True),
+            ("shizukuStatus", "../bad", False, False, True, True),
+            ("shizukuStatus", "a" * 49, False, False, True, True),
+            ("shizukuStatus", "", False, False, True, True),
+            ("shizukuStatus", None, False, False, True, False),
+            ("shizukuStatus", None, True, False, True, True),
+            ("shizukuStatus", None, False, True, True, True),
+            ("shizukuMonitoringAcquisition", None, False, False, False, True),
+        ):
             with self.subTest(arguments=arguments), self.assertRaises(ValueError):
                 options(*arguments)
 
     def test_shizuku_runner_records_status_delivery_and_preserves_real_acquisition_failure(self):
-        identity = {"state": "device", "model": "ONE A2003", "device": "oneplus2",
-                    "product": "lineage_oneplus2", "api": "33"}
+        identity = {
+            "state": "device",
+            "model": "ONE A2003",
+            "device": "oneplus2",
+            "product": "lineage_oneplus2",
+            "api": "33",
+        }
         config = {"anchorMillis": 1792195200000, "iterations": 5, "privileged": True, "monitoring": True}
         for method, passed in (("shizukuStatus", True), ("shizukuMonitoringAcquisition", False)):
             with self.subTest(method=method), tempfile.TemporaryDirectory() as directory:
@@ -705,22 +964,45 @@ class ProfilingTest(unittest.TestCase):
                 config_path.write_text(json.dumps(config))
                 output = root / "results"
                 apk = {"path": str(root / "profile.apk"), "sha256": "a" * 64}
-                argv = ["run.py", "--adb", "adb", "--aapt", "aapt", "--serial", "oneplus",
-                        "--app-apk", apk["path"], "--benchmark-apk", str(root / "macro.apk"),
-                        "--config", str(config_path), "--output", str(output), "--method", method,
-                        "--legacy-atrace", "--shizuku-phase", "revoked-01"]
+                argv = [
+                    "run.py",
+                    "--adb",
+                    "adb",
+                    "--aapt",
+                    "aapt",
+                    "--serial",
+                    "oneplus",
+                    "--app-apk",
+                    apk["path"],
+                    "--benchmark-apk",
+                    str(root / "macro.apk"),
+                    "--config",
+                    str(config_path),
+                    "--output",
+                    str(output),
+                    "--method",
+                    method,
+                    "--legacy-atrace",
+                    "--shizuku-phase",
+                    "revoked-01",
+                ]
                 if not passed:
                     argv += ["--shizuku-enable", "--shizuku-reader-checks"]
 
                 def execute(command, **kwargs):
                     if "instrument" in command:
-                        kwargs["stdout"].write("OK (1 test)\n" if passed else
-                                               "INSTRUMENTATION_STATUS_CODE: -2\nFAILURES!!!\n")
+                        kwargs["stdout"].write(
+                            "OK (1 test)\n" if passed else "INSTRUMENTATION_STATUS_CODE: -2\nFAILURES!!!\n"
+                        )
                     return SimpleNamespace(returncode=0, stdout="Success\n", stderr="")
 
-                with patch("sys.argv", argv), patch("run.verify_device", return_value=identity), \
-                        patch("run.snapshot", return_value={}), patch("run.validate_apk", return_value=apk), \
-                        patch("run.subprocess.run", side_effect=execute):
+                with (
+                    patch("sys.argv", argv),
+                    patch("run.verify_device", return_value=identity),
+                    patch("run.snapshot", return_value={}),
+                    patch("run.validate_apk", return_value=apk),
+                    patch("run.subprocess.run", side_effect=execute),
+                ):
                     if passed:
                         benchmark_run.main()
                     else:
@@ -738,23 +1020,28 @@ class ProfilingTest(unittest.TestCase):
                 command = result["instrumentation_command"]
                 for key, value in probe["instrumentationArguments"].items():
                     index = command.index(key)
-                    self.assertEqual(command[index - 1:index + 2], ["-e", key, value])
+                    self.assertEqual(command[index - 1 : index + 2], ["-e", key, value])
 
     def test_runner_refuses_production_package_and_shared_uid(self):
         def result(text):
             return type("Result", (), {"stdout": text})()
+
         with patch("run.subprocess.run", return_value=result("package: name='codes.swistak.batterymonitor'")):
             with self.assertRaisesRegex(ValueError, "expected package"):
                 benchmark_run.validate_apk("aapt", Path("fixture.apk"), capture.PACKAGE)
-        with patch("run.subprocess.run", side_effect=[
-            result(f"package: name='{capture.PACKAGE}'"), result('A: android:sharedUserId="uid"')
-        ]):
+        with patch(
+            "run.subprocess.run",
+            side_effect=[result(f"package: name='{capture.PACKAGE}'"), result('A: android:sharedUserId="uid"')],
+        ):
             with self.assertRaisesRegex(ValueError, "sharedUserId"):
                 benchmark_run.validate_apk("aapt", Path("fixture.apk"), capture.PACKAGE)
-        with patch("run.subprocess.run", side_effect=[
-            result(f"package: name='{capture.PACKAGE}'"),
-            result('A: android:process(0x01010011)="codes.swistak.batterymonitor.BIS"')
-        ]):
+        with patch(
+            "run.subprocess.run",
+            side_effect=[
+                result(f"package: name='{capture.PACKAGE}'"),
+                result('A: android:process(0x01010011)="codes.swistak.batterymonitor.BIS"'),
+            ],
+        ):
             with self.assertRaisesRegex(ValueError, "fixed process"):
                 benchmark_run.validate_apk("aapt", Path("fixture.apk"), capture.PACKAGE)
 
@@ -775,12 +1062,32 @@ class ProfilingTest(unittest.TestCase):
             config_path.write_text(json.dumps(config))
             output = root / "results"
             apk = {"path": str(root / "profile.apk"), "sha256": "a" * 64}
-            argv = ["run.py", "--adb", "adb", "--aapt", "aapt", "--serial", "redmi",
-                    "--app-apk", apk["path"], "--benchmark-apk", str(root / "macro.apk"),
-                    "--config", str(config_path), "--output", str(output), "--method", "startupCold"]
-            with patch("sys.argv", argv), patch("run.verify_device", return_value=identity), \
-                    patch("run.snapshot", return_value={"fixture": True}), \
-                    patch("run.validate_apk", return_value=apk), patch("run.subprocess.run", side_effect=execute):
+            argv = [
+                "run.py",
+                "--adb",
+                "adb",
+                "--aapt",
+                "aapt",
+                "--serial",
+                "redmi",
+                "--app-apk",
+                apk["path"],
+                "--benchmark-apk",
+                str(root / "macro.apk"),
+                "--config",
+                str(config_path),
+                "--output",
+                str(output),
+                "--method",
+                "startupCold",
+            ]
+            with (
+                patch("sys.argv", argv),
+                patch("run.verify_device", return_value=identity),
+                patch("run.snapshot", return_value={"fixture": True}),
+                patch("run.validate_apk", return_value=apk),
+                patch("run.subprocess.run", side_effect=execute),
+            ):
                 benchmark_run.main()
             result = json.loads((output / "run-result.json").read_text())
             self.assertTrue(result["passed"])
@@ -800,6 +1107,7 @@ class ProfilingTest(unittest.TestCase):
             if args[-1] == "power":
                 output = "Power Manager State:\n  mWakefulness=Awake\n  mStayOn=true\n  unrelated=private\n"
             return {"exit_code": 0, "stdout": output}
+
         with patch("capture.verify_device", return_value={}), patch("capture.read_device", side_effect=read):
             observations = capture.snapshot("adb", "phone")["observations"]
         self.assertEqual(observations["stay_on_while_plugged_in"]["stdout"], "2")
@@ -807,8 +1115,13 @@ class ProfilingTest(unittest.TestCase):
 
     def test_runner_timeout_stops_only_instrumentation_and_collects_partial_evidence(self):
         self.assertEqual(benchmark_run.CLASS_TIMEOUT_SECONDS, 7200)
-        identity = {"state": "device", "model": "ONE A2003", "device": "oneplus2",
-                    "product": "lineage_oneplus2", "api": "33"}
+        identity = {
+            "state": "device",
+            "model": "ONE A2003",
+            "device": "oneplus2",
+            "product": "lineage_oneplus2",
+            "api": "33",
+        }
         config = {"anchorMillis": 1792195200000, "iterations": 1, "privileged": False, "monitoring": True}
         commands = []
 
@@ -826,12 +1139,32 @@ class ProfilingTest(unittest.TestCase):
             config_path.write_text(json.dumps(config))
             output = root / "results"
             apk = {"path": str(root / "profile.apk"), "sha256": "a" * 64}
-            argv = ["run.py", "--adb", "adb", "--aapt", "aapt", "--serial", "oneplus",
-                    "--app-apk", apk["path"], "--benchmark-apk", str(root / "macro.apk"),
-                    "--config", str(config_path), "--output", str(output), "--method", "startupCold"]
-            with patch("sys.argv", argv), patch("run.verify_device", return_value=identity), \
-                    patch("run.snapshot", return_value={"fixture": True}), \
-                    patch("run.validate_apk", return_value=apk), patch("run.subprocess.run", side_effect=execute):
+            argv = [
+                "run.py",
+                "--adb",
+                "adb",
+                "--aapt",
+                "aapt",
+                "--serial",
+                "oneplus",
+                "--app-apk",
+                apk["path"],
+                "--benchmark-apk",
+                str(root / "macro.apk"),
+                "--config",
+                str(config_path),
+                "--output",
+                str(output),
+                "--method",
+                "startupCold",
+            ]
+            with (
+                patch("sys.argv", argv),
+                patch("run.verify_device", return_value=identity),
+                patch("run.snapshot", return_value={"fixture": True}),
+                patch("run.validate_apk", return_value=apk),
+                patch("run.subprocess.run", side_effect=execute),
+            ):
                 with self.assertRaises(SystemExit) as stopped:
                     benchmark_run.main()
                 self.assertEqual(stopped.exception.code, 1)
@@ -842,20 +1175,36 @@ class ProfilingTest(unittest.TestCase):
             self.assertIsNone(result["instrumentation_exit_code"])
             self.assertFalse(result["passed"])
             stop_commands = [c for c in commands if "force-stop" in c]
-            self.assertEqual(stop_commands, [["rtk", "proxy", "adb", "-s", "oneplus", "shell", "am",
-                                             "force-stop", benchmark_run.BENCHMARK_PACKAGE]])
+            self.assertEqual(
+                stop_commands,
+                [
+                    [
+                        "rtk",
+                        "proxy",
+                        "adb",
+                        "-s",
+                        "oneplus",
+                        "shell",
+                        "am",
+                        "force-stop",
+                        benchmark_run.BENCHMARK_PACKAGE,
+                    ]
+                ],
+            )
             self.assertTrue((output / "conditions-after.json").is_file())
             self.assertIn("preflight", (output / "instrumentation.txt").read_text())
             self.assertTrue(any(c[5] == "pull" for c in commands))
 
     def test_runner_distinguishes_queried_and_owned_provider_authorities(self):
-        manifest = ("E: manifest\n"
-                    "  E: queries\n"
-                    "    E: provider\n"
-                    '      A: android:authorities(0x01010018)="lineagesettings"\n'
-                    "  E: application\n"
-                    "    E: provider\n"
-                    f'      A: android:authorities(0x01010018)="{capture.PACKAGE}.shizuku"\n')
+        manifest = (
+            "E: manifest\n"
+            "  E: queries\n"
+            "    E: provider\n"
+            '      A: android:authorities(0x01010018)="lineagesettings"\n'
+            "  E: application\n"
+            "    E: provider\n"
+            f'      A: android:authorities(0x01010018)="{capture.PACKAGE}.shizuku"\n'
+        )
         badging = SimpleNamespace(stdout=f"package: name='{capture.PACKAGE}'")
         with tempfile.TemporaryDirectory() as directory:
             apk = Path(directory) / "app.apk"
@@ -868,29 +1217,44 @@ class ProfilingTest(unittest.TestCase):
                     benchmark_run.validate_apk("aapt", apk, capture.PACKAGE)
 
     def test_explicit_serial_and_wrong_device_rejection(self):
-        self.assertEqual(capture.command("adb", "phone-2", "shell", "true"),
-                         ["rtk", "proxy", "adb", "-s", "phone-2", "shell", "true"])
-        with patch("capture.read_device", side_effect=[
-            {"exit_code": 0, "stdout": value} for value in
-            ("device", "Pixel 8", "husky", "husky", "34")
-        ]) as read:
+        self.assertEqual(
+            capture.command("adb", "phone-2", "shell", "true"),
+            ["rtk", "proxy", "adb", "-s", "phone-2", "shell", "true"],
+        )
+        with patch(
+            "capture.read_device",
+            side_effect=[{"exit_code": 0, "stdout": value} for value in ("device", "Pixel 8", "husky", "husky", "34")],
+        ) as read:
             with self.assertRaisesRegex(RuntimeError, "different or unauthorized"):
                 capture.verify_device("adb", "phone-2")
         self.assertTrue(all(call.args[1] == "phone-2" for call in read.call_args_list))
-        self.assertTrue(capture.is_supported_device({"model": "ONE A2003", "device": "oneplus2",
-                                                     "product": "lineage_oneplus2", "api": "33"}))
-        self.assertTrue(capture.is_supported_device({"model": "Redmi 7A", "device": "pine",
-                                                     "product": "pine_eea", "api": "29"}))
-        self.assertFalse(capture.is_supported_device({"model": "Redmi 7A", "device": "pine",
-                                                      "product": "pine_eea", "api": "33"}))
+        self.assertTrue(
+            capture.is_supported_device(
+                {"model": "ONE A2003", "device": "oneplus2", "product": "lineage_oneplus2", "api": "33"}
+            )
+        )
+        self.assertTrue(
+            capture.is_supported_device({"model": "Redmi 7A", "device": "pine", "product": "pine_eea", "api": "29"})
+        )
+        self.assertFalse(
+            capture.is_supported_device({"model": "Redmi 7A", "device": "pine", "product": "pine_eea", "api": "33"})
+        )
 
     def test_config_covers_both_processes_and_required_sources(self):
         config = capture.config(17)
         for process in capture.PROCESSES:
             self.assertIn(f'atrace_apps: "{process}"', config)
-        for source in ("sched_process_exec", "sched_process_fork", "cpu_frequency", "cpu_idle",
-                       'atrace_categories: "database"', 'atrace_categories: "dalvik"',
-                       'name: "linux.process_stats"', "frametimeline", "duration_ms: 17000"):
+        for source in (
+            "sched_process_exec",
+            "sched_process_fork",
+            "cpu_frequency",
+            "cpu_idle",
+            'atrace_categories: "database"',
+            'atrace_categories: "dalvik"',
+            'name: "linux.process_stats"',
+            "frametimeline",
+            "duration_ms: 17000",
+        ):
             self.assertIn(source, config)
 
     def test_distribution_keeps_real_zero_and_rejects_missing_samples(self):
@@ -898,9 +1262,15 @@ class ProfilingTest(unittest.TestCase):
         self.assertEqual(analyze.distribution([False, None, float("nan")])["status"], "unavailable")
 
     def test_benchmark_iterations_and_sampled_percentiles(self):
-        fixture = {"benchmarks": [{"name": "cold", "metrics": {
-            "timeToInitialDisplayMs": {"runs": [0, 10]}}, "sampledMetrics": {
-            "frameDurationCpuMs": {"runs": [[1, 3], [5]]}}}]}
+        fixture = {
+            "benchmarks": [
+                {
+                    "name": "cold",
+                    "metrics": {"timeToInitialDisplayMs": {"runs": [0, 10]}},
+                    "sampledMetrics": {"frameDurationCpuMs": {"runs": [[1, 3], [5]]}},
+                }
+            ]
+        }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "benchmark.json"
             path.write_text(json.dumps(fixture))
@@ -911,23 +1281,34 @@ class ProfilingTest(unittest.TestCase):
 
     def test_missing_frame_data_and_unknown_jank_are_unavailable(self):
         self.assertEqual(analyze.summarize_frames([])["status"], "unavailable")
-        frames = [{"process": capture.PACKAGE, "duration_ms": 12, "jank_type": label}
-                  for label in (None, "", "Unknown")]
+        frames = [
+            {"process": capture.PACKAGE, "duration_ms": 12, "jank_type": label} for label in (None, "", "Unknown")
+        ]
         summary = analyze.summarize_frames(frames)[capture.PACKAGE]
         self.assertEqual(summary["janky_surface_frame_percent"]["status"], "unavailable")
-        frames += [{"process": capture.PACKAGE, "duration_ms": 24, "jank_type": "None"},
-                   {"process": capture.PACKAGE, "duration_ms": 40, "jank_type": "App Deadline Missed"}]
+        frames += [
+            {"process": capture.PACKAGE, "duration_ms": 24, "jank_type": "None"},
+            {"process": capture.PACKAGE, "duration_ms": 40, "jank_type": "App Deadline Missed"},
+        ]
         self.assertEqual(analyze.summarize_frames(frames)[capture.PACKAGE]["janky_surface_frame_percent"], 50)
 
     def test_trace_hex_output_handles_arbitrary_slice_text(self):
         value = [{"name": 'query "value", newline\nwith UTF-8: Ś'}]
         encoded = json.dumps(value).encode().hex()
-        self.assertEqual(analyze.parse_trace_output(f'"metric","data"\n"slices","{encoded}"\n'),
-                         {"slices": value})
+        self.assertEqual(analyze.parse_trace_output(f'"metric","data"\n"slices","{encoded}"\n'), {"slices": value})
 
     def test_empty_trace_never_becomes_zero_work(self):
-        metric_names = ("bounds", "processes", "cpu", "memory_counters", "frames", "gc_named_slices",
-                        "database_named_slices", "shell_process_candidates", "trace_health")
+        metric_names = (
+            "bounds",
+            "processes",
+            "cpu",
+            "memory_counters",
+            "frames",
+            "gc_named_slices",
+            "database_named_slices",
+            "shell_process_candidates",
+            "trace_health",
+        )
         output = '"metric","data"\n' + "".join(f'"{name}","5b5d"\n' for name in metric_names)
         result = type("Result", (), {"returncode": 0, "stdout": output, "stderr": ""})()
         with tempfile.TemporaryDirectory() as directory:
@@ -935,8 +1316,15 @@ class ProfilingTest(unittest.TestCase):
             path.write_bytes(b"fixture")
             with patch("analyze.subprocess.run", return_value=result):
                 summary = analyze.trace_summary(path, Path("trace_processor"))
-        for metric in ("cpu", "memory_counters", "gc_named_slices", "database_named_slices",
-                       "shell_process_candidates", "exact_root_command_count", "exact_database_query_count"):
+        for metric in (
+            "cpu",
+            "memory_counters",
+            "gc_named_slices",
+            "database_named_slices",
+            "shell_process_candidates",
+            "exact_root_command_count",
+            "exact_database_query_count",
+        ):
             self.assertEqual(summary[metric]["status"], "unavailable")
 
 

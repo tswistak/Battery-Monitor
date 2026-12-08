@@ -35,7 +35,7 @@ class DiagnosticsServiceStartTest {
         shadowOf(application).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         assertEquals(
             PackageManager.PERMISSION_DENIED,
-            application.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            application.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
         )
         var starts = 0
         val context = object : ContextWrapper(application) {
@@ -49,14 +49,14 @@ class DiagnosticsServiceStartTest {
         assertTrue(MonitoringDesiredState.write(context, false))
         assertEquals(
             BatteryInfoService.ServiceStartResult.NOT_ALLOWED,
-            BatteryInfoService.requestDiagnosticsCheck(context, receiver)
+            BatteryInfoService.requestDiagnosticsCheck(context, receiver),
         )
         assertEquals(0, starts)
 
         assertTrue(MonitoringDesiredState.write(context, true))
         assertEquals(
             BatteryInfoService.ServiceStartResult.START_REQUESTED,
-            BatteryInfoService.requestDiagnosticsCheck(context, receiver)
+            BatteryInfoService.requestDiagnosticsCheck(context, receiver),
         )
         assertEquals(1, starts)
     }

@@ -23,7 +23,7 @@ internal data class PreparedDeviceDataBackup(
     val version: Int,
     val logs: Result<PreparedBackupLogs>?,
     val watermark: Result<Long>?,
-    val predictor: Result<PredictorStoredState>?
+    val predictor: Result<PredictorStoredState>?,
 ) {
     val available: Set<DeviceDataType> = buildSet {
         if (logs != null) add(DeviceDataType.LOGS)
@@ -31,16 +31,14 @@ internal data class PreparedDeviceDataBackup(
     }
 }
 
-internal class PreparedBackupLogs(
-    private val file: File, private val count: Int, private val expectedSize: Long
-) {
+internal class PreparedBackupLogs(private val file: File, private val count: Int, private val expectedSize: Long) {
     fun validate() {
         check(file.isFile && file.length() == expectedSize) { "Prepared history is incomplete" }
     }
 
-    fun <T> read(block: (Sequence<LogRecord>) -> T): T =
-        DataInputStream(file.inputStream().buffered()).use { input ->
-            block(sequence {
+    fun <T> read(block: (Sequence<LogRecord>) -> T): T = DataInputStream(file.inputStream().buffered()).use { input ->
+        block(
+            sequence {
                 repeat(count) {
                     val nulls = input.readUnsignedByte()
                     yield(
@@ -52,13 +50,14 @@ internal class PreparedBackupLogs(
                             voltage = if (nulls and 4 == 0) input.readInt() else null,
                             currentMicroAmps = if (nulls and 8 == 0) input.readLong() else null,
                             remainingChargeMicroampHours = if (nulls and 16 == 0) input.readLong() else null,
-                            powerMonitors = PowerMonitorBackup.readStaged(input)
-                        )
+                            powerMonitors = PowerMonitorBackup.readStaged(input),
+                        ),
                     )
                 }
                 check(input.read() == -1) { "Unexpected data in prepared history" }
-            })
-        }
+            },
+        )
+    }
 }
 
 internal object DeviceBackupReader {
@@ -72,10 +71,11 @@ internal object DeviceBackupReader {
         Version1DeviceDataImporter.KEY_LOG_TEMPERATURE,
         Version1DeviceDataImporter.KEY_LOG_VOLTAGE,
         Version2DeviceDataImporter.KEY_LOG_CURRENT,
-        Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE
+        Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE,
     )
     private val predictorKeys =
-        Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys + Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION
+        Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys +
+            Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION
 
     fun read(source: Reader, logsFile: File): PreparedDeviceDataBackup {
         try {
@@ -89,12 +89,15 @@ internal object DeviceBackupReader {
                 while (reader.hasNext()) {
                     val name = reader.nextName()
                     when (name) {
-                        KEY_VERSION, KEY_LOGS, KEY_PREDICTOR, Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME -> require(
-                            seen.add(name)
+                        KEY_VERSION, KEY_LOGS, KEY_PREDICTOR, Version1DeviceDataImporter
+                            .KEY_LAST_LOG_EXPORT_TIME,
+                        -> require(
+                            seen.add(name),
                         ) { "Duplicate device backup field" }
                     }
                     when (name) {
                         KEY_VERSION -> version = reader.readScalar() as? Int ?: 0
+
                         KEY_LOGS -> if (reader.peek() == JsonToken.NULL) reader.nextNull()
                         else logs = readLogs(reader, logsFile)
 
@@ -113,12 +116,14 @@ internal object DeviceBackupReader {
                 }
                 reader.endObject()
                 require(reader.peek() == JsonToken.END_DOCUMENT) { "Unexpected content after device backup" }
-                require(version >= Version1DeviceDataImporter.VERSION) { "Unsupported device-specific data backup version" }
+                require(version >= Version1DeviceDataImporter.VERSION) {
+                    "Unsupported device-specific data backup version"
+                }
                 val predictorResult = predictor?.mapCatching { fields ->
                     Version2DeviceDataImporter.restorePredictor(
                         Version1DeviceDataImporter.restorePredictor(fields.filterValues { it != null }),
                         version,
-                        fields[Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION]
+                        fields[Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION],
                     )
                 }
                 PreparedDeviceDataBackup(version, logs, watermark, predictorResult)
@@ -189,6 +194,7 @@ internal object DeviceBackupReader {
                 }
 
                 in logKeys if !values.containsKey(name) -> values[name] = readScalar()
+
                 Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS, in logKeys -> {
                     skipValue()
                     invalid = IllegalArgumentException("Duplicate history field")
@@ -229,6 +235,7 @@ internal object DeviceBackupReader {
         }
 
         JsonToken.NULL -> nextNull().let { null }
+
         else -> {
             skipValue()
         }
@@ -274,7 +281,9 @@ internal class BoundedJsonTokens(source: Reader) : FilterReader(source) {
         if (quoted) {
             when {
                 escaped -> escaped = false
+
                 char == '\\' -> escaped = true
+
                 char == '"' -> {
                     quoted = false
                     tokenLength = 0
@@ -284,9 +293,13 @@ internal class BoundedJsonTokens(source: Reader) : FilterReader(source) {
         } else {
             when (char) {
                 '"' -> quoted = true
+
                 '{', '[' -> enforceLimit(++depth <= 64, "Backup JSON is nested too deeply")
+
                 '}', ']' -> enforceLimit(--depth >= 0, "Unbalanced backup JSON")
+
                 ' ', '\t', '\n', '\r', ':', ',' -> Unit
+
                 else -> {
                     enforceLimit(++tokenLength <= 64 * 1024, "Backup JSON field is too large")
                     return

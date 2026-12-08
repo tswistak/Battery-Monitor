@@ -65,7 +65,7 @@ class DiagnosticsScrollInstrumentedTest {
         var savedPredictor by mutableStateOf(SavedPredictorDiagnostics())
         var state by mutableStateOf(DiagnosticsState(rawLoading = true))
         val monitor = MonitoringSnapshot.fromBundle(BatteryInfo().toBundle()).copy(
-            predictorData = PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2)
+            predictorData = PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2),
         )
         scenario.use { scenario ->
             scenario.onActivity { activity = it }
@@ -78,7 +78,7 @@ class DiagnosticsScrollInstrumentedTest {
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(400.dp)
+                                    .height(400.dp),
                             ) {
                                 DiagnosticsScreen(
                                     state,
@@ -90,7 +90,7 @@ class DiagnosticsScrollInstrumentedTest {
                                     monitor = monitor,
                                     tab = tab,
                                     savedPredictor = savedPredictor,
-                                    monitoringStopped = stopped
+                                    monitoringStopped = stopped,
                                 )
                             }
                         }
@@ -117,7 +117,7 @@ class DiagnosticsScrollInstrumentedTest {
             for ((offset, prefix) in listOf("basic", "app", "root").withIndex()) {
                 assertEquals(
                     metadataCurrent + offset + 1,
-                    indexOf("raw:${R.string.diag_section_metadata}:$prefix/metadata")
+                    indexOf("raw:${R.string.diag_section_metadata}:$prefix/metadata"),
                 )
             }
 
@@ -158,7 +158,8 @@ class DiagnosticsScrollInstrumentedTest {
             }
             main {
                 savedPredictor = SavedPredictorDiagnostics(
-                    data = monitor.predictorData, checkedAtMillis = 2_000
+                    data = monitor.predictorData,
+                    checkedAtMillis = 2_000,
                 )
             }
             await { indexOf("raw:${R.string.device_data_predictor}:header") >= 0 }
@@ -187,16 +188,19 @@ class DiagnosticsScrollInstrumentedTest {
         val subsystem = PowerMonitorChannel(PowerMonitorChannel.TYPE_CONSUMER, "Fixture subsystem")
         val channels = listOf(rail, subsystem)
         val state = DiagnosticsState(
-            basic = snapshot("Android", "other"), componentMonitor = ComponentMonitorState(
-                channels = channels, rawBatch = PowerMonitorBatch.fromRaw(
+            basic = snapshot("Android", "other"),
+            componentMonitor = ComponentMonitorState(
+                channels = channels,
+                rawBatch = PowerMonitorBatch.fromRaw(
                     listOf(
-                        PowerMonitorSample(rail, 0, 8_941), PowerMonitorSample(subsystem, -1, 8_499)
+                        PowerMonitorSample(rail, 0, 8_941),
+                        PowerMonitorSample(subsystem, -1, 8_499),
                     ),
                     collectedElapsedMillis = 10_000,
                     collectedTimeMillis = 1_700_000_000_000,
-                    channels = channels
-                )
-            )
+                    channels = channels,
+                ),
+            ),
         )
         var tab by mutableStateOf(DiagnosticsTab.OVERVIEW)
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
@@ -217,7 +221,9 @@ class DiagnosticsScrollInstrumentedTest {
             }
             main {
                 val search = nodes().first { it.config.contains(SemanticsActions.SetText) }
-                assertTrue(search.config[SemanticsActions.SetText].action?.invoke(AnnotatedString("PowerMonitor")) == true)
+                assertTrue(
+                    search.config[SemanticsActions.SetText].action?.invoke(AnnotatedString("PowerMonitor")) == true,
+                )
             }
             awaitCondition({ "Searching Raw did not retain only the matching monitor rows" }) {
                 indexOf(unrelatedKey) < 0 && indexOf("$rawGroup:$railEnergy") >= 0
@@ -226,7 +232,7 @@ class DiagnosticsScrollInstrumentedTest {
                 railEnergy to "0",
                 "PowerMonitor/rail/Fixture rail/timestamp_elapsed_ms" to "8941",
                 "PowerMonitor/subsystem/Fixture subsystem/energy_uj" to "-1",
-                "PowerMonitor/subsystem/Fixture subsystem/timestamp_elapsed_ms" to "8499"
+                "PowerMonitor/subsystem/Fixture subsystem/timestamp_elapsed_ms" to "8499",
             )
             for ((readingKey, readingValue) in readings) {
                 val rowIndex = indexOf("$rawGroup:$readingKey")
@@ -234,8 +240,8 @@ class DiagnosticsScrollInstrumentedTest {
                 main {
                     assertTrue(
                         list().config[SemanticsActions.ScrollToIndex].action?.invoke(
-                            rowIndex
-                        ) == true
+                            rowIndex,
+                        ) == true,
                     )
                 }
                 awaitCondition({ "Expected Raw row $readingKey to expose $readingValue" }) {
@@ -250,22 +256,20 @@ class DiagnosticsScrollInstrumentedTest {
         }
     }
 
-    private fun SemanticsNode.rawRowTexts(): List<String> =
-        config.getOrNull(SemanticsProperties.Text).orEmpty()
-            .map { it.text } + children.flatMap { it.rawRowTexts() }
+    private fun SemanticsNode.rawRowTexts(): List<String> = config.getOrNull(SemanticsProperties.Text).orEmpty()
+        .map { it.text } + children.flatMap { it.rawRowTexts() }
 
-    private fun snapshot(access: String, prefix: String, value: String = "original") =
-        AdvancedBatterySnapshot().apply {
-            accessMethod = access
-            serviceLabels.addAll((0..49).map { "${prefix}_$it" })
-            serviceValues.addAll(List(50) { value })
-            sysfsLabels.add("$prefix/sysfs")
-            sysfsValues.add(value)
-            metadataLabels.add("BATTERY_PROPERTY_CURRENT_NOW")
-            metadataValues.add(value)
-            metadataLabels.add("$prefix/metadata")
-            metadataValues.add(value)
-        }
+    private fun snapshot(access: String, prefix: String, value: String = "original") = AdvancedBatterySnapshot().apply {
+        accessMethod = access
+        serviceLabels.addAll((0..49).map { "${prefix}_$it" })
+        serviceValues.addAll(List(50) { value })
+        sysfsLabels.add("$prefix/sysfs")
+        sysfsValues.add(value)
+        metadataLabels.add("BATTERY_PROPERTY_CURRENT_NOW")
+        metadataValues.add(value)
+        metadataLabels.add("$prefix/metadata")
+        metadataValues.add(value)
+    }
 
     private fun assertTop() {
         instrumentation.waitForIdleSync()
@@ -279,7 +283,7 @@ class DiagnosticsScrollInstrumentedTest {
         main {
             index =
                 nodes().firstOrNull { it.config.contains(SemanticsProperties.IndexForKey) }?.config?.get(
-                    SemanticsProperties.IndexForKey
+                    SemanticsProperties.IndexForKey,
                 )?.invoke(key) ?: -1
         }
         return index
@@ -290,7 +294,7 @@ class DiagnosticsScrollInstrumentedTest {
         main {
             value =
                 nodes().firstOrNull { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }?.config?.get(
-                    SemanticsProperties.VerticalScrollAxisRange
+                    SemanticsProperties.VerticalScrollAxisRange,
                 )?.value?.invoke() ?: -1f
         }
         return value

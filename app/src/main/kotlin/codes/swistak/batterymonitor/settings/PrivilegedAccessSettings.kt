@@ -15,7 +15,9 @@ package codes.swistak.batterymonitor.settings
 import android.content.SharedPreferences
 
 internal data class PrivilegedAccessSettings(
-    val root: Boolean = false, val shizuku: Boolean = false, val adb: Boolean = false
+    val root: Boolean = false,
+    val shizuku: Boolean = false,
+    val adb: Boolean = false,
 ) {
     val shellEnabled: Boolean get() = root || shizuku
     val enabled: Boolean get() = shellEnabled || adb
@@ -24,13 +26,13 @@ internal data class PrivilegedAccessSettings(
         val keys = setOf(
             SettingsContract.KEY_USE_ROOT,
             SettingsContract.KEY_USE_SHIZUKU,
-            SettingsContract.KEY_USE_ADB_PERMISSIONS
+            SettingsContract.KEY_USE_ADB_PERMISSIONS,
         )
 
         fun read(preferences: SharedPreferences) = PrivilegedAccessSettings(
             root = preferences.getBoolean(SettingsContract.KEY_USE_ROOT, false),
             shizuku = preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false),
-            adb = preferences.getBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false)
+            adb = preferences.getBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false),
         )
     }
 }

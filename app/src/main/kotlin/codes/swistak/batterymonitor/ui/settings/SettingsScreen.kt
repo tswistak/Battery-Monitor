@@ -83,7 +83,7 @@ internal fun SettingsScreen(
     onActivate: (String) -> Unit,
     onChange: (String, Any) -> Unit,
     onNavigateCategory: (String?, String?) -> Unit,
-    onDiagnostics: (String, String?) -> Unit
+    onDiagnostics: (String, String?) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -101,12 +101,15 @@ internal fun SettingsScreen(
         }
         when {
             descriptor.control is SettingsControl.Toggle -> onChange(
-                descriptor.key, descriptor.value != true
+                descriptor.key,
+                descriptor.value != true,
             )
 
             descriptor.control is SettingsControl.Number -> numericKey = descriptor.key
-            descriptor.key == KEY_COLOR_SOURCE || descriptor.key == KEY_BRIGHTNESS -> appearance =
-                descriptor.key
+
+            descriptor.key == KEY_COLOR_SOURCE || descriptor.key == KEY_BRIGHTNESS ->
+                appearance =
+                    descriptor.key
 
             else -> onActivate(descriptor.key)
         }
@@ -118,7 +121,7 @@ internal fun SettingsScreen(
                 .fillMaxHeight()
                 .widthIn(max = 900.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 20.dp),
         ) {
             if (category == null) {
                 OutlinedTextField(
@@ -133,23 +136,28 @@ internal fun SettingsScreen(
                         {
                             TooltipIconButton(
                                 label = stringResource(R.string.search_clear),
-                                onClick = { query = "" }) {
+                                onClick = { query = "" },
+                            ) {
                                 Icon(
                                     painterResource(R.drawable.ui_close),
-                                    stringResource(R.string.search_clear)
+                                    stringResource(R.string.search_clear),
                                 )
                             }
                         }
                     } else null,
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp))
+                    shape = RoundedCornerShape(18.dp),
+                )
                 if (query.isBlank()) states.SaveableStateProvider("categories") {
                     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                         itemsIndexed(
                             SettingsCategory.entries,
-                            key = { _, item -> item.route }) { index, item ->
+                            key = { _, item -> item.route },
+                        ) { index, item ->
                             CategoryRow(
-                                item, index == 0, index == SettingsCategory.entries.lastIndex
+                                item,
+                                index == 0,
+                                index == SettingsCategory.entries.lastIndex,
                             ) {
                                 onNavigateCategory(item.route, null)
                             }
@@ -170,12 +178,13 @@ internal fun SettingsScreen(
                                         painterResource(settingIcon(descriptor.key)),
                                         null,
                                         Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.primary
+                                        tint = MaterialTheme.colorScheme.primary,
                                     )
                                 },
                                 trailingContent = {
                                     Icon(
-                                        painterResource(R.drawable.ui_forward), null
+                                        painterResource(R.drawable.ui_forward),
+                                        null,
                                     )
                                 },
                                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
@@ -185,11 +194,14 @@ internal fun SettingsScreen(
                                     if (descriptor.diagnosticDetail != null) {
                                         onDiagnostics(
                                             descriptor.diagnosticDetail,
-                                            descriptor.key.takeUnless { it == "background_monitoring" })
+                                            descriptor.key.takeUnless { it == "background_monitoring" },
+                                        )
                                     } else onNavigateCategory(
-                                        descriptor.category.route, descriptor.key
+                                        descriptor.category.route,
+                                        descriptor.key,
                                     )
-                                })
+                                },
+                            )
                         }
                     }
                 }
@@ -202,7 +214,8 @@ internal fun SettingsScreen(
                     if (index >= 0) state.scrollToItem(index)
                 }
                 LazyColumn(
-                    state = state, contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+                    state = state,
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
                 ) {
                     itemsIndexed(rows, key = { _, item -> item.key }) { index, descriptor ->
                         val first = index == 0 || rows[index - 1].group != descriptor.group
@@ -214,7 +227,7 @@ internal fun SettingsScreen(
                                 .padding(start = 4.dp, top = 18.dp, bottom = 10.dp)
                                 .semantics { heading() },
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         SettingItem(descriptor, first, last, descriptor.key == highlightKey) {
                             activate(descriptor)
@@ -223,26 +236,26 @@ internal fun SettingsScreen(
                     if (category == SettingsCategory.Advanced) item {
                         val background = descriptors.first { it.key == "background_monitoring" }
                         TextButton(
-                            onClick = { activate(background) }, Modifier.padding(top = 12.dp)
+                            onClick = { activate(background) },
+                            Modifier.padding(top = 12.dp),
                         ) {
                             Icon(
                                 painterResource(settingIcon(background.key)),
                                 null,
-                                Modifier.size(20.dp)
+                                Modifier.size(20.dp),
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(background.title)
                         }
                         val charging =
                             descriptors.first { it.key == "charging_diagnostics_capture" }
-                        TextButton(
-                            onClick = {
-                                onDiagnostics(requireNotNull(charging.diagnosticDetail), null)
-                            }) {
+                        TextButton(onClick = {
+                            onDiagnostics(requireNotNull(charging.diagnosticDetail), null)
+                        }) {
                             Icon(
                                 painterResource(settingIcon(charging.key)),
                                 null,
-                                Modifier.size(20.dp)
+                                Modifier.size(20.dp),
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.charging_diagnostics_title))
@@ -251,7 +264,6 @@ internal fun SettingsScreen(
                 }
             }
         }
-
     }
     descriptors.firstOrNull { it.key == numericKey && it.unavailable == null }?.let { row ->
         val number = row.control as SettingsControl.Number
@@ -260,7 +272,8 @@ internal fun SettingsScreen(
             fieldLabel = stringResource(R.string.settings_numeric_value),
             unit = stringResource(R.string.percent_symbol),
             initialValue = (row.value as? Int ?: number.defaultValue).coerceIn(
-                number.min, number.max
+                number.min,
+                number.max,
             ),
             min = number.min,
             max = number.max,
@@ -274,26 +287,35 @@ internal fun SettingsScreen(
                 onChange(row.key, it)
                 numericKey = null
             },
-            onCancel = { numericKey = null })
+            onCancel = { numericKey = null },
+        )
     }
     appearance?.let { key ->
         val choices = if (key == KEY_COLOR_SOURCE) listOf(
             ColorSource.Dynamic.name to R.string.settings_color_palette_material_you,
-            ColorSource.BatteryBlue.name to R.string.settings_color_palette_battery_blue
+            ColorSource.BatteryBlue.name to R.string.settings_color_palette_battery_blue,
         ) else listOf(
             Brightness.System.name to R.string.settings_brightness_system,
             Brightness.Light.name to R.string.settings_brightness_light,
             Brightness.Dark.name to R.string.settings_brightness_dark,
-            Brightness.TrueBlack.name to R.string.settings_brightness_true_black
+            Brightness.TrueBlack.name to R.string.settings_brightness_true_black,
         )
         var draft by rememberSaveable(key) {
             mutableStateOf(
-                descriptors.firstOrNull { it.key == key }?.value as? String ?: choices.first().first
+                descriptors.firstOrNull { it.key == key }?.value as? String ?: choices.first().first,
             )
         }
         if (applicationDialogsAllowed()) AlertDialog(
             onDismissRequest = { appearance = null },
-            title = { Text(stringResource(if (key == KEY_COLOR_SOURCE) R.string.settings_color_palette else R.string.settings_brightness)) },
+            title = {
+                Text(
+                    stringResource(
+                        if (key ==
+                            KEY_COLOR_SOURCE
+                        ) R.string.settings_color_palette else R.string.settings_brightness,
+                    ),
+                )
+            },
             text = {
                 Column(Modifier.selectableGroup()) {
                     choices.forEach { (name, label) ->
@@ -301,10 +323,10 @@ internal fun SettingsScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .selectable(
-                                    selected = draft == name, role = Role.RadioButton, onClick = {
-                                        draft = name
-                                    }), verticalAlignment = Alignment.CenterVertically
+                                .selectable(selected = draft == name, role = Role.RadioButton, onClick = {
+                                    draft = name
+                                }),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             RadioButton(draft == name, null)
                             Text(stringResource(label), Modifier.padding(start = 12.dp))
@@ -312,7 +334,7 @@ internal fun SettingsScreen(
                     }
                     if (key == KEY_COLOR_SOURCE && Build.VERSION.SDK_INT < 31) Text(
                         stringResource(R.string.settings_color_palette_unavailable),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             },
@@ -328,60 +350,57 @@ internal fun SettingsScreen(
                 TextButton(onClick = {
                     appearance = null
                 }) { Text(stringResource(R.string.cancel)) }
-            })
+            },
+        )
     }
 }
 
 @Composable
-private fun CategoryRow(
-    category: SettingsCategory, first: Boolean, last: Boolean, onClick: () -> Unit
-) {
+private fun CategoryRow(category: SettingsCategory, first: Boolean, last: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .cardModifier(first, last)
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Icon(
             painterResource(category.icon),
             null,
             Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
         Column(Modifier.weight(1f)) {
             Text(stringResource(category.title), fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(category.summary),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Icon(
             painterResource(R.drawable.ui_forward),
             null,
             Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun Modifier.cardModifier(
-    first: Boolean, last: Boolean, highlighted: Boolean = false
-): Modifier {
+private fun Modifier.cardModifier(first: Boolean, last: Boolean, highlighted: Boolean = false): Modifier {
     val shape = RoundedCornerShape(
         topStart = if (first) 20.dp else 0.dp,
         topEnd = if (first) 20.dp else 0.dp,
         bottomStart = if (last) 20.dp else 0.dp,
-        bottomEnd = if (last) 20.dp else 0.dp
+        bottomEnd = if (last) 20.dp else 0.dp,
     )
     return this
         .fillMaxWidth()
         .background(
             if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-            shape
+            shape,
         )
         .groupedCardBorder(first, last, MaterialTheme.colorScheme.outlineVariant)
 }
@@ -392,7 +411,7 @@ private fun SettingItem(
     first: Boolean,
     last: Boolean,
     highlighted: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val highlightContentColor = colors.onPrimaryContainer.takeIf { highlighted }
@@ -401,9 +420,12 @@ private fun SettingItem(
     val enabled = descriptor.unavailable == null
     val summary = when {
         descriptor.unavailable != null -> descriptor.unavailable
+
         descriptor.key == KEY_COLOR_SOURCE -> stringResource(R.string.currently_set_to) + stringResource(
-            if (colorSource(descriptor.value as? String) == ColorSource.Dynamic) R.string.settings_color_palette_material_you
-            else R.string.settings_color_palette_battery_blue
+            if (colorSource(descriptor.value as? String) ==
+                ColorSource.Dynamic
+            ) R.string.settings_color_palette_material_you
+            else R.string.settings_color_palette_battery_blue,
         )
 
         descriptor.key == KEY_BRIGHTNESS -> stringResource(R.string.currently_set_to) + stringResource(
@@ -412,7 +434,7 @@ private fun SettingItem(
                 Brightness.Light -> R.string.settings_brightness_light
                 Brightness.Dark -> R.string.settings_brightness_dark
                 Brightness.TrueBlack -> R.string.settings_brightness_true_black
-            }
+            },
         )
 
         else -> descriptor.summary
@@ -420,23 +442,28 @@ private fun SettingItem(
     Row(
         Modifier
             .cardModifier(
-                first, last, highlighted
+                first,
+                last,
+                highlighted,
             )
             .then(
                 if (checked != null && enabled) Modifier.toggleable(
                     checked,
                     role = Role.Switch,
-                    onValueChange = { onClick() }) else Modifier.clickable(
-                    enabled = enabled, onClick = onClick
-                )
+                    onValueChange = { onClick() },
+                ) else Modifier.clickable(
+                    enabled = enabled,
+                    onClick = onClick,
+                ),
             )
-            .padding(16.dp), verticalAlignment = Alignment.CenterVertically
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             painterResource(settingIcon(descriptor.key)),
             null,
             Modifier.size(24.dp),
-            tint = highlightContentColor ?: colors.primary
+            tint = highlightContentColor ?: colors.primary,
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -444,7 +471,7 @@ private fun SettingItem(
             if (summary.isNotBlank() && summary != descriptor.title) Text(
                 summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = highlightContentColor ?: colors.onSurfaceVariant
+                color = highlightContentColor ?: colors.onSurfaceVariant,
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -454,7 +481,7 @@ private fun SettingItem(
                 checkedTrackColor = colors.onPrimaryContainer,
                 uncheckedThumbColor = colors.onPrimaryContainer,
                 uncheckedTrackColor = colors.primaryContainer,
-                uncheckedBorderColor = colors.onPrimaryContainer
+                uncheckedBorderColor = colors.onPrimaryContainer,
             ) else SwitchDefaults.colors()
             Switch(checked, null, enabled = enabled, colors = switchColors)
         } else {
@@ -462,7 +489,7 @@ private fun SettingItem(
                 painterResource(R.drawable.ui_chev),
                 null,
                 Modifier.size(20.dp),
-                tint = highlightContentColor ?: colors.onSurfaceVariant
+                tint = highlightContentColor ?: colors.onSurfaceVariant,
             )
         }
     }

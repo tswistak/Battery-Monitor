@@ -36,13 +36,13 @@ class AlarmNotificationsTest {
         val channel = "alarm"
         val message = context.getString(R.string.alarm_charge_drops) + "20%"
         manager.createNotificationChannel(
-            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT),
         )
 
         for (playback in listOf(AlarmPlayback.ONCE, AlarmPlayback.REPEAT)) {
             val snapshot = AlarmSnapshot(
                 rules = listOf(rule),
-                custom = mapOf(rule.id to AlarmConfiguration(AlarmSoundSettings(playback), channel))
+                custom = mapOf(rule.id to AlarmConfiguration(AlarmSoundSettings(playback), channel)),
             )
             AlarmNotifications.post(context, snapshot, type, message, null, rule.id, 20)
 
@@ -54,7 +54,7 @@ class AlarmNotificationsTest {
             assertNotEquals(title, text)
             assertEquals(
                 playback == AlarmPlayback.REPEAT,
-                notification.flags and Notification.FLAG_INSISTENT != 0
+                notification.flags and Notification.FLAG_INSISTENT != 0,
             )
         }
     }
@@ -68,15 +68,15 @@ class AlarmNotificationsTest {
         val rule = AlarmRule(1, true, type, "20")
         val settings = AlarmSoundSettings(AlarmPlayback.REPEAT)
         manager.createNotificationChannel(
-            NotificationChannel("allowed", "Allowed", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel("allowed", "Allowed", NotificationManager.IMPORTANCE_HIGH),
         )
         manager.createNotificationChannel(
-            NotificationChannel("disabled", "Disabled", NotificationManager.IMPORTANCE_NONE)
+            NotificationChannel("disabled", "Disabled", NotificationManager.IMPORTANCE_NONE),
         )
         fun post(channel: String) {
             val snapshot = AlarmSnapshot(
                 rules = listOf(rule),
-                custom = mapOf(rule.id to AlarmConfiguration(settings, channel))
+                custom = mapOf(rule.id to AlarmConfiguration(settings, channel)),
             )
             AlarmNotifications.post(context, snapshot, type, "Low battery", null, rule.id, 20)
         }
@@ -101,12 +101,13 @@ class AlarmNotificationsTest {
         val rule = AlarmRule(2, true, type, "15")
         val channel = "repeat"
         manager.createNotificationChannel(
-            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT),
         )
         val snapshot = AlarmSnapshot(
-            rules = listOf(rule), custom = mapOf(
-                rule.id to AlarmConfiguration(AlarmSoundSettings(AlarmPlayback.REPEAT), channel)
-            )
+            rules = listOf(rule),
+            custom = mapOf(
+                rule.id to AlarmConfiguration(AlarmSoundSettings(AlarmPlayback.REPEAT), channel),
+            ),
         )
         AlarmNotifications.post(context, snapshot, type, "Visible event", null, rule.id, 15)
         val stop = manager.activeNotifications.single().notification.actions.single().actionIntent

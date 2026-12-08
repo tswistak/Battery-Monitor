@@ -39,11 +39,7 @@ internal sealed interface SettingsControl {
         ) : this(entryValues, defaultValue, dialogTitle, { it.getTextArray(entries).asList() })
     }
 
-    data class Number(
-        val defaultValue: Int,
-        val min: Int,
-        val max: Int,
-    ) : SettingsControl
+    data class Number(val defaultValue: Int, val min: Int, val max: Int) : SettingsControl
 
     fun defaultValue(text: (Int) -> String): Any? = when (this) {
         Action -> null
@@ -57,18 +53,17 @@ internal data class SettingsPreferenceDefinition(
     val key: String,
     @param:StringRes val title: Int,
     @param:StringRes val summary: Int? = null,
-    val control: SettingsControl = SettingsControl.Action
+    val control: SettingsControl = SettingsControl.Action,
 )
 
-internal data class SettingsGroup(
-    @param:StringRes val title: Int, val preferences: List<SettingsPreferenceDefinition>
-)
+internal data class SettingsGroup(@param:StringRes val title: Int, val preferences: List<SettingsPreferenceDefinition>)
 
 internal object SettingsDefinitions {
     val categories: Map<String, List<SettingsGroup>> = linkedMapOf(
         SettingsContract.KEY_OTHER_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.settings_appearance, preferences = listOf(
+                title = R.string.settings_appearance,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_COLOR_SOURCE,
                         title = R.string.settings_color_palette,
@@ -79,10 +74,11 @@ internal object SettingsDefinitions {
                         title = R.string.settings_brightness,
                         summary = R.string.settings_brightness_summary,
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_language, preferences = listOf(
+                title = R.string.pref_cat_language,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_CHANGE_APP_LANGUAGE,
                         title = R.string.pref_change_app_language,
@@ -106,10 +102,11 @@ internal object SettingsDefinitions {
                             defaultValue = SettingsTextDefault.Literal("days_and_hours"),
                         ),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_autostart, preferences = listOf(
+                title = R.string.pref_cat_autostart,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_AUTOSTART,
                         title = R.string.pref_autostart_at_boot,
@@ -120,22 +117,24 @@ internal object SettingsDefinitions {
                             dialogTitle = R.string.pref_autostart_at_boot_summary,
                         ),
                     ),
-                )
+                ),
             ),
         ),
         SettingsContract.KEY_CURRENT_STATE_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.remaining_charge, preferences = listOf(
+                title = R.string.remaining_charge,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_SHOW_REMAINING_CHARGE,
                         title = R.string.pref_show_remaining_charge,
                         summary = R.string.pref_show_remaining_charge_summary,
                         control = SettingsControl.Toggle(true),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_battery_current_main, preferences = listOf(
+                title = R.string.pref_cat_battery_current_main,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
                         title = R.string.pref_battery_current_multiplier,
@@ -151,12 +150,13 @@ internal object SettingsDefinitions {
                         summary = R.string.pref_prefer_average_battery_current_summary,
                         control = SettingsControl.Toggle(false),
                     ),
-                )
+                ),
             ),
         ),
         SettingsContract.KEY_TIME_ESTIMATES_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.pref_cat_predictor, preferences = listOf(
+                title = R.string.pref_cat_predictor,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_PREDICTION_TYPE,
                         title = R.string.pref_prediction_type,
@@ -166,10 +166,11 @@ internal object SettingsDefinitions {
                             defaultValue = SettingsTextDefault.Resource(R.string.default_prediction_type),
                         ),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_target_levels, preferences = listOf(
+                title = R.string.pref_cat_target_levels,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_CHARGING_TARGET_MODE,
                         title = R.string.pref_charging_target_mode,
@@ -185,7 +186,7 @@ internal object SettingsDefinitions {
                         control = SettingsControl.Number(
                             defaultValue = SettingsContract.DEFAULT_CUSTOM_CHARGING_TARGET,
                             min = 1,
-                            max = 100
+                            max = 100,
                         ),
                     ),
                     SettingsPreferenceDefinition(
@@ -194,24 +195,26 @@ internal object SettingsDefinitions {
                         control = SettingsControl.Number(
                             defaultValue = SettingsContract.DEFAULT_DISCHARGING_TARGET,
                             min = 0,
-                            max = 99
+                            max = 99,
                         ),
                     ),
-                )
+                ),
             ),
         ),
         SettingsContract.KEY_NOTIFICATION_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.pref_cat_channel_settings, preferences = listOf(
+                title = R.string.pref_cat_channel_settings,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_ENABLE_NOTIFS_B,
                         title = R.string.pref_manage_main_channel,
                         summary = R.string.pref_manage_main_channel_summary,
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_notification_content, preferences = listOf(
+                title = R.string.pref_cat_notification_content,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_TOP_LINE,
                         title = R.string.pref_top_line_content,
@@ -250,10 +253,11 @@ internal object SettingsDefinitions {
                         summary = R.string.pref_expanded_notification_summary,
                         control = SettingsControl.Toggle(true),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.status_bar_icon_settings, preferences = listOf(
+                title = R.string.status_bar_icon_settings,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_ICON_CONTENT,
                         title = R.string.pref_icon_content,
@@ -275,10 +279,11 @@ internal object SettingsDefinitions {
                         summary = R.string.pref_indicate_charging_summary,
                         control = SettingsControl.Toggle(true),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.status_bar_chip_settings, preferences = listOf(
+                title = R.string.status_bar_chip_settings,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS,
                         title = R.string.live_updates_notif_chan_name,
@@ -327,12 +332,13 @@ internal object SettingsDefinitions {
                         summary = R.string.pref_chip_indicate_charging_summary,
                         control = SettingsControl.Toggle(true),
                     ),
-                )
+                ),
             ),
         ),
         SettingsContract.KEY_ADVANCED_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.pref_cat_privileged_access, preferences = listOf(
+                title = R.string.pref_cat_privileged_access,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_USE_ADB_PERMISSIONS,
                         title = R.string.pref_use_adb_permissions,
@@ -351,10 +357,11 @@ internal object SettingsDefinitions {
                         summary = R.string.pref_use_root_summary,
                         control = SettingsControl.Toggle(false),
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_cat_logging, preferences = listOf(
+                title = R.string.pref_cat_logging,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_ENABLE_LOGGING,
                         title = R.string.pref_enable_logging,
@@ -375,20 +382,25 @@ internal object SettingsDefinitions {
                         title = R.string.pref_chart_gap_threshold,
                         control = SettingsControl.Choice(
                             entryValues = R.array.chart_gap_threshold_values,
-                            defaultValue = SettingsTextDefault.Literal(SettingsContract.DEFAULT_CHART_GAP_THRESHOLD_MINUTES),
+                            defaultValue = SettingsTextDefault.Literal(
+                                SettingsContract.DEFAULT_CHART_GAP_THRESHOLD_MINUTES,
+                            ),
                         ) { resources ->
                             resources.getStringArray(R.array.chart_gap_threshold_values)
                                 .map { value ->
                                     when (value) {
                                         SettingsContract.CHART_GAP_THRESHOLD_NEVER -> resources.getString(
-                                            R.string.pref_chart_gap_never
+                                            R.string.pref_chart_gap_never,
                                         )
 
                                         "custom" -> resources.getString(R.string.chip_switching_interval_custom)
+
                                         else -> {
                                             val minutes = value.toInt()
                                             resources.getQuantityString(
-                                                R.plurals.n_minutes_long, minutes, minutes
+                                                R.plurals.n_minutes_long,
+                                                minutes,
+                                                minutes,
                                             )
                                         }
                                     }
@@ -410,12 +422,13 @@ internal object SettingsDefinitions {
                         title = R.string.pref_auto_log_export_title,
                         summary = R.string.pref_auto_log_export_setup_summary,
                     ),
-                )
+                ),
             ),
         ),
         SettingsContract.KEY_BACKUP_RESTORE_SETTINGS to listOf(
             SettingsGroup(
-                title = R.string.pref_general_backup, preferences = listOf(
+                title = R.string.pref_general_backup,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_EXPORT_GENERAL_BACKUP,
                         title = R.string.pref_export_general_backup,
@@ -426,10 +439,11 @@ internal object SettingsDefinitions {
                         title = R.string.pref_import_general_backup,
                         summary = R.string.pref_import_general_backup_summary,
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.settings_activity_subtitle, preferences = listOf(
+                title = R.string.settings_activity_subtitle,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_EXPORT_SETTINGS,
                         title = R.string.pref_export_settings,
@@ -445,10 +459,11 @@ internal object SettingsDefinitions {
                         title = R.string.settings_reset_title,
                         summary = R.string.settings_reset_summary,
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.alarm_settings, preferences = listOf(
+                title = R.string.alarm_settings,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_EXPORT_ALARMS,
                         title = R.string.pref_export_alarms,
@@ -459,10 +474,11 @@ internal object SettingsDefinitions {
                         title = R.string.pref_import_alarms,
                         summary = R.string.pref_import_alarms_summary,
                     ),
-                )
+                ),
             ),
             SettingsGroup(
-                title = R.string.pref_backup_device_data, preferences = listOf(
+                title = R.string.pref_backup_device_data,
+                preferences = listOf(
                     SettingsPreferenceDefinition(
                         key = SettingsContract.KEY_EXPORT_DEVICE_DATA,
                         title = R.string.pref_export_device_data,
@@ -478,7 +494,7 @@ internal object SettingsDefinitions {
                         title = R.string.pref_import_logs_csv,
                         summary = R.string.pref_import_logs_csv_summary,
                     ),
-                )
+                ),
             ),
         ),
     )
@@ -494,7 +510,7 @@ internal object SettingsDefinitions {
         }
         put(
             SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
-            SettingsContract.DEFAULT_DISMISS_LOW_BATTERY_ON_RECOVERY
+            SettingsContract.DEFAULT_DISMISS_LOW_BATTERY_ON_RECOVERY,
         )
     }
 }

@@ -19,7 +19,7 @@ import codes.swistak.batterymonitor.common.getIntPropertyCompat
 
 internal class RemainingChargeReader(
     private val getIntProperty: (Int) -> Int,
-    private val onReadFailure: (RuntimeException) -> Unit = {}
+    private val onReadFailure: (RuntimeException) -> Unit = {},
 ) {
     companion object {
         private const val LOG_TAG = "RemainingChargeReader"

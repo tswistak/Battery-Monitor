@@ -52,8 +52,10 @@ class DebugLogCollectorTest {
         val active = directory.newFile()
         active.writeText(
             (0 until 100).joinToString(
-                separator = "\n", postfix = "\n", transform = ::record
-            )
+                separator = "\n",
+                postfix = "\n",
+                transform = ::record,
+            ),
         )
         val files = DebugLogFiles(active, 64)
 

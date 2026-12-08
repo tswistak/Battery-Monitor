@@ -96,16 +96,20 @@ class MonitoringRegressionInstrumentedTest {
 
             override fun getDatabasePath(name: String): File = File(directory, name)
             override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
+                name: String,
+                mode: Int,
+                factory: SQLiteDatabase.CursorFactory?,
             ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: DatabaseErrorHandler?
+                errorHandler: DatabaseErrorHandler?,
             ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
         database = LogDatabase(context)
@@ -121,14 +125,17 @@ class MonitoringRegressionInstrumentedTest {
         set("historySampler", BatteryHistorySampler())
         set("currentMicroAmps", -123_000L)
         set("now", 1_000L)
-        set("info", BatteryInfo().apply {
-            percent = 47
-            temperature = 315
-            voltage = 3_920
-            remainingChargeUah = 2_100_000L
-            health = BatteryInfo.HEALTH_GOOD
-            lastStatusCtm = 100L
-        })
+        set(
+            "info",
+            BatteryInfo().apply {
+                percent = 47
+                temperature = 315
+                voltage = 3_920
+                remainingChargeUah = 2_100_000L
+                health = BatteryInfo.HEALTH_GOOD
+                lastStatusCtm = 100L
+            },
+        )
         DisplayStrings.setResources(context.resources)
         assertTrue(settings.edit().putString(SettingsContract.KEY_MAX_LOG_AGE, "-1").commit())
     }
@@ -145,7 +152,7 @@ class MonitoringRegressionInstrumentedTest {
         for (name in listOf(
             SettingsContract.SETTINGS_FILE,
             SettingsContract.SP_SERVICE_FILE,
-            SettingsContract.SP_MAIN_FILE
+            SettingsContract.SP_MAIN_FILE,
         )) {
             assertTrue(context.getSharedPreferences(name, 0).edit().clear().commit())
         }
@@ -157,7 +164,7 @@ class MonitoringRegressionInstrumentedTest {
         assertTrue(settings.edit().putString(SettingsContract.KEY_AUTOSTART, "always").commit())
         assertTrue(
             servicePreferences.edit().putBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, true)
-                .commit()
+                .commit(),
         )
         assertTrue(MonitoringDesiredState.write(context, desired = false))
         val reopened = object : ContextWrapper(context) {
@@ -166,8 +173,10 @@ class MonitoringRegressionInstrumentedTest {
         assertFalse(MonitoringDesiredState.read(reopened))
         assertFalse(
             shouldStartMonitoringAfterSystemEvent(
-                Intent.ACTION_MY_PACKAGE_REPLACED, "always", MonitoringDesiredState.read(reopened)
-            )
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                "always",
+                MonitoringDesiredState.read(reopened),
+            ),
         )
         assertTrue(MonitoringDesiredState.write(reopened, desired = true))
         assertTrue(MonitoringDesiredState.read(context))
@@ -181,7 +190,7 @@ class MonitoringRegressionInstrumentedTest {
             "plugged" to 0,
             "status" to 3,
             "temperature" to 315,
-            "voltage" to 3_920
+            "voltage" to 3_920,
         )
         val worker = BatteryInfoService.monitoringPersistence
         val releaseStorage = CountDownLatch(1)
@@ -205,7 +214,7 @@ class MonitoringRegressionInstrumentedTest {
         database = LogDatabase(context)
         val expected = listOf(
             LogRecord(0, 47, 1_000L, 315, 3_920, -123_000L, 2_100_000L),
-            LogRecord(200, 47, 121_000L, 315, 3_920, -123_000L, 2_100_000L)
+            LogRecord(200, 47, 121_000L, 315, 3_920, -123_000L, 2_100_000L),
         )
         val actual =
             database.readHistory(historyQuery(HistoryRangeState(0, Long.MAX_VALUE))) { rows ->
@@ -251,13 +260,13 @@ class MonitoringRegressionInstrumentedTest {
             assertEquals(1, historyReads)
 
             assertTrue(
-                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
+                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit(),
             )
             log(120_000)
             assertEquals(1, historyReads)
             assertEquals(1, database.readLogRecords { it.count() })
             assertTrue(
-                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true).commit()
+                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true).commit(),
             )
 
             platformRead = batch(240_000, 2_100)
@@ -282,7 +291,8 @@ class MonitoringRegressionInstrumentedTest {
         val worker = BatteryInfoService.monitoringPersistence
         context.openOrCreateDatabase("logs.db", Context.MODE_PRIVATE, null).use { sqlite ->
             sqlite.execSQL(
-                "CREATE TRIGGER fail_observation BEFORE INSERT ON logs " + "BEGIN SELECT RAISE(ABORT, 'synthetic monitoring failure'); END"
+                "CREATE TRIGGER fail_observation BEFORE INSERT ON logs " +
+                    "BEGIN SELECT RAISE(ABORT, 'synthetic monitoring failure'); END",
             )
             enqueueHistory(fields, 500L)
             call("recordServiceHeartbeat")
@@ -303,19 +313,22 @@ class MonitoringRegressionInstrumentedTest {
 
     private fun enqueueHistory(fields: Map<String, Int>, elapsed: Long) {
         BatteryInfoService::class.java.getDeclaredMethod(
-            "recordHistory", Map::class.java, Long::class.javaPrimitiveType
+            "recordHistory",
+            Map::class.java,
+            Long::class.javaPrimitiveType,
         ).apply { isAccessible = true }.invoke(service, fields, elapsed)
     }
 
     @Test
     fun ordinary_notification_has_vital_details_even_when_live_update_details_are_disabled() {
         val prepare = BatteryInfoService::class.java.getDeclaredMethod(
-            "prepareNotification", Boolean::class.javaPrimitiveType
+            "prepareNotification",
+            Boolean::class.javaPrimitiveType,
         ).apply { isAccessible = true }
         assertTrue(
             settings.edit().putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
                 .putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, true)
-                .putBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, false).commit()
+                .putBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, false).commit(),
         )
         val notification = prepare.invoke(service, false) as Notification
         assertEquals(NotificationChannels.CHAN_ID_MAIN, notification.channelId)
@@ -323,36 +336,40 @@ class MonitoringRegressionInstrumentedTest {
         assertTrue("Fallback notification lost its details: $expanded", expanded.isNotBlank())
         assertTrue(
             "Fallback details lost the actual temperature: $expanded",
-            expanded.contains(DisplayStrings.formatTemp(315, false))
+            expanded.contains(DisplayStrings.formatTemp(315, false)),
         )
         assertTrue(
             "Fallback details lost the actual voltage: $expanded",
-            expanded.contains(DisplayStrings.formatVoltage(3_920))
+            expanded.contains(DisplayStrings.formatVoltage(3_920)),
         )
         assertTrue(
             settings.edit().putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, false)
-                .commit()
+                .commit(),
         )
         assertFalse(
-            (prepare.invoke(
-                service, false
-            ) as Notification).extras.containsKey(Notification.EXTRA_BIG_TEXT)
+            (
+                prepare.invoke(
+                    service,
+                    false,
+                ) as Notification
+                ).extras.containsKey(Notification.EXTRA_BIG_TEXT),
         )
     }
 
     @Test
     fun main_notifications_prefer_the_configured_small_icon_and_live_updates_keep_the_brand_icon() {
         val prepare = BatteryInfoService::class.java.getDeclaredMethod(
-            "prepareNotification", Boolean::class.javaPrimitiveType
+            "prepareNotification",
+            Boolean::class.javaPrimitiveType,
         ).apply { isAccessible = true }
         for ((content, expectedIcon) in listOf(
             "percentage" to R.drawable.plain_percentage047,
-            "temperature" to R.drawable.plain_temp032
+            "temperature" to R.drawable.plain_temp032,
         )) {
             assertTrue(
                 settings.edit().putString(SettingsContract.KEY_ICON_CONTENT, content)
                     .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
-                    .putBoolean(SettingsContract.KEY_SHOW_ICON_UNIT, true).commit()
+                    .putBoolean(SettingsContract.KEY_SHOW_ICON_UNIT, true).commit(),
             )
 
             val standalone = prepare.invoke(service, false) as Notification
@@ -373,13 +390,15 @@ class MonitoringRegressionInstrumentedTest {
         set("vitalSignsContent", setOf(SettingsContract.VITAL_SIGN_POWER))
         assertTrue(
             settings.edit().putStringSet(
-                SettingsContract.KEY_CHIP_CONTENT, setOf(SettingsContract.CHIP_CONTENT_POWER)
+                SettingsContract.KEY_CHIP_CONTENT,
+                setOf(SettingsContract.CHIP_CONTENT_POWER),
             ).putBoolean(SettingsContract.KEY_CHIP_INDICATE_CHARGING, false)
-                .putBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, true).commit()
+                .putBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, true).commit(),
         )
         call("configureChipContent")
         val prepare = BatteryInfoService::class.java.getDeclaredMethod(
-            "prepareNotification", Boolean::class.javaPrimitiveType
+            "prepareNotification",
+            Boolean::class.javaPrimitiveType,
         ).apply { isAccessible = true }
         val locale = context.resources.configuration.locales[0]
         val watts = 3.92 * BatteryCurrent.scaleMicroAmps(-123_000L) / 1000
@@ -387,22 +406,24 @@ class MonitoringRegressionInstrumentedTest {
         val labeled = context.getString(
             R.string.pref_expanded_notification_format,
             context.getString(R.string.battery_power),
-            reading
+            reading,
         )
         for (live in listOf(false, true)) {
             if (live && Build.VERSION.SDK_INT < 36) continue
             val notification = prepare.invoke(service, live) as Notification
             assertEquals(
-                reading, notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+                reading,
+                notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
             )
             assertTrue(
                 labeled in notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
-                    .toString().lines()
+                    .toString().lines(),
             )
-            @Suppress("KotlinConstantConditions") if (live && Build.VERSION.SDK_INT >= 36) {
+            @Suppress("KotlinConstantConditions")
+            if (live && Build.VERSION.SDK_INT >= 36) {
                 assertEquals(
                     BatteryCurrent.formatWatts(watts, locale, compact = true),
-                    notification.shortCriticalText
+                    notification.shortCriticalText,
                 )
             }
         }
@@ -424,17 +445,19 @@ class MonitoringRegressionInstrumentedTest {
             target,
             9_130,
             Intent(
-                target, BatteryInfoActivity::class.java
+                target,
+                BatteryInfoActivity::class.java,
             ).putExtra(BatteryInfoService.EXTRA_CURRENT_INFO, true),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val alarms = PendingIntent.getActivity(
             target,
             9_131,
             Intent(
-                target, BatteryInfoActivity::class.java
+                target,
+                BatteryInfoActivity::class.java,
             ).putExtra(BatteryInfoService.EXTRA_EDIT_ALARMS, true),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         set("currentInfoPendingIntent", current)
         set("alarmsPendingIntent", alarms)
@@ -448,30 +471,35 @@ class MonitoringRegressionInstrumentedTest {
             target.stopService(Intent(target, BatteryInfoService::class.java))
             if (Build.VERSION.SDK_INT >= 33 && !notificationManager.areNotificationsEnabled()) {
                 instrumentation.uiAutomation.grantRuntimePermission(
-                    target.packageName, Manifest.permission.POST_NOTIFICATIONS
+                    target.packageName,
+                    Manifest.permission.POST_NOTIFICATIONS,
                 )
             }
             notificationManager.createNotificationChannel(
                 NotificationChannel(
-                    channel, channel, NotificationManager.IMPORTANCE_DEFAULT
+                    channel,
+                    channel,
+                    NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply {
                     val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
                     setSound(null, attributes)
-                })
+                },
+            )
             val version = PackageInfoCompat.getLongVersionCode(
-                target.packageManager.getPackageInfo(target.packageName, 0)
+                target.packageManager.getPackageInfo(target.packageName, 0),
             )
             assertTrue(
                 mainPreferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putBoolean(SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, true)
-                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
             )
             activity = instrumentation.startActivitySync(
                 Intent(
-                    target, BatteryInfoActivity::class.java
+                    target,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoService.EXTRA_EDIT_ALARMS, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             ) as BatteryInfoActivity
             val launched = activity
             instrumentation.runOnMainSync {
@@ -482,15 +510,18 @@ class MonitoringRegressionInstrumentedTest {
             val snapshot = alarmDatabase.getSnapshot()
             // The worker must use the channel saved after the battery reading was taken.
             alarmDatabase.saveSharedSettings(
-                type, null, AlarmConfiguration(
-                    AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS), channel
-                )
+                type,
+                null,
+                AlarmConfiguration(
+                    AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS),
+                    channel,
+                ),
             )
             val handleAlarms = BatteryInfoService::class.java.getDeclaredMethod(
                 "handleAlarms",
                 TargetAlarmResult::class.java,
                 ResolvedPredictionTargets::class.java,
-                AlarmSnapshot::class.java
+                AlarmSnapshot::class.java,
             ).apply { isAccessible = true }
             instrumentation.runOnMainSync {
                 (field("info") as BatteryInfo).apply {
@@ -500,19 +531,25 @@ class MonitoringRegressionInstrumentedTest {
                     percent = 100
                 }
                 handleAlarms.invoke(
-                    service, TargetAlarmResult(
-                        chargingLimitReached = false, dischargingLimitReached = false
-                    ), ResolvedPredictionTargets(
+                    service,
+                    TargetAlarmResult(
+                        chargingLimitReached = false,
+                        dischargingLimitReached = false,
+                    ),
+                    ResolvedPredictionTargets(
                         ResolvedTarget(100, TargetSource.DEFAULT),
-                        ResolvedTarget(0, TargetSource.DEFAULT)
-                    ), snapshot
+                        ResolvedTarget(0, TargetSource.DEFAULT),
+                    ),
+                    snapshot,
                 )
             }
             val postDeadline = SystemClock.elapsedRealtime() + 5_000L
             var posted: Notification? = null
             while (posted == null && SystemClock.elapsedRealtime() < postDeadline) {
                 posted =
-                    notificationManager.activeNotifications.singleOrNull { it.notification.channelId == channel }?.notification
+                    notificationManager.activeNotifications.singleOrNull {
+                        it.notification.channelId == channel
+                    }?.notification
                 if (posted == null) SystemClock.sleep(40)
             }
             val notification =
@@ -527,7 +564,9 @@ class MonitoringRegressionInstrumentedTest {
                 instrumentation.runOnMainSync { selected = navigator(launched).selected }
             }
             assertEquals(
-                "Alarm notification should show Current State", SectionOwner.CURRENT, selected
+                "Alarm notification should show Current State",
+                SectionOwner.CURRENT,
+                selected,
             )
         } finally {
             instrumentation.runOnMainSync { activity?.finish() }
@@ -548,16 +587,20 @@ class MonitoringRegressionInstrumentedTest {
         var reads = 0
         set("clientMessengers", hashMapOf<Messenger, Any>())
         set(
-            "currentAcquisition", CurrentAcquisition(
+            "currentAcquisition",
+            CurrentAcquisition(
                 readNow = {
                     reads++
                     BatteryCurrentReading(
-                        -400_000, "fake/current_now", BatteryMeasurementTime(2_000L, 2_000L)
+                        -400_000,
+                        "fake/current_now",
+                        BatteryMeasurementTime(2_000L, 2_000L),
                     )
                 },
                 readAverage = { error("Average current was not requested") },
                 executor = { pending.addLast(it) },
-                deliver = { it() })
+                deliver = { it() },
+            ),
         )
         assertTrue(MonitoringDesiredState.write(context, true))
         val client = Messenger(Handler(Looper.getMainLooper()))
@@ -565,12 +608,14 @@ class MonitoringRegressionInstrumentedTest {
         instrumentation.runOnMainSync {
             registerCurrentClient(client, 4)
             sendCurrentDemand(client, 4, 20, CurrentDemand(3_600_000, false))
-            serviceMessage(Message.obtain().apply {
-                what = BatteryInfoService.RemoteConnection.SERVICE_REFRESH_CURRENT
-                replyTo = client
-                arg1 = 4
-                data.putLong("current_token", 20)
-            })
+            serviceMessage(
+                Message.obtain().apply {
+                    what = BatteryInfoService.RemoteConnection.SERVICE_REFRESH_CURRENT
+                    replyTo = client
+                    arg1 = 4
+                    data.putLong("current_token", 20)
+                },
+            )
             assertEquals(1, pending.size)
             pending.removeFirst().run()
         }
@@ -585,10 +630,12 @@ class MonitoringRegressionInstrumentedTest {
             database.readHistory(
                 historyQuery(
                     HistoryRangeState(
-                        0, Long.MAX_VALUE
-                    )
-                )
-            ) { it.none() })
+                        0,
+                        Long.MAX_VALUE,
+                    ),
+                ),
+            ) { it.none() },
+        )
         instrumentation.runOnMainSync { service.onUnbind(null) }
     }
 
@@ -601,7 +648,8 @@ class MonitoringRegressionInstrumentedTest {
                 readNow = { null },
                 readAverage = { null },
                 executor = { },
-                deliver = { it() })
+                deliver = { it() },
+            ),
         )
         assertTrue(MonitoringDesiredState.write(context, true))
         for (ending in listOf("cancel", "unregister", "death", "unbind")) {
@@ -612,11 +660,14 @@ class MonitoringRegressionInstrumentedTest {
                 val registration = currentClients().getValue(client)
                 when (ending) {
                     "cancel" -> sendCurrentDemand(client, 1, 2, null)
-                    "unregister" -> serviceMessage(Message.obtain().apply {
-                        what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
-                        replyTo = client
-                        arg1 = 1
-                    })
+
+                    "unregister" -> serviceMessage(
+                        Message.obtain().apply {
+                            what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
+                            replyTo = client
+                            arg1 = 1
+                        },
+                    )
 
                     "death" -> {
                         val death = registration.javaClass.getDeclaredField("deathRecipient")
@@ -634,7 +685,7 @@ class MonitoringRegressionInstrumentedTest {
                 if (registration != null) {
                     assertNull(
                         registration.javaClass.getDeclaredField("demand")
-                            .apply { isAccessible = true }.get(registration)
+                            .apply { isAccessible = true }.get(registration),
                     )
                 }
                 service.onUnbind(null)
@@ -649,17 +700,24 @@ class MonitoringRegressionInstrumentedTest {
         var nowReads = 0
         var averageReads = 0
         set("clientMessengers", hashMapOf<Messenger, Any>())
-        set("currentAcquisition", CurrentAcquisition(readNow = {
-            nowReads++
-            BatteryCurrentReading(
-                -400_000, "fake/current_now", BatteryMeasurementTime(2_000, 2_000)
-            )
-        }, readAverage = {
-            averageReads++
-            BatteryCurrentReading(
-                -350_000, "fake/current_average", BatteryMeasurementTime(2_001, 2_001)
-            )
-        }, executor = { pending.addLast(it) }, deliver = { it() }))
+        set(
+            "currentAcquisition",
+            CurrentAcquisition(readNow = {
+                nowReads++
+                BatteryCurrentReading(
+                    -400_000,
+                    "fake/current_now",
+                    BatteryMeasurementTime(2_000, 2_000),
+                )
+            }, readAverage = {
+                averageReads++
+                BatteryCurrentReading(
+                    -350_000,
+                    "fake/current_average",
+                    BatteryMeasurementTime(2_001, 2_001),
+                )
+            }, executor = { pending.addLast(it) }, deliver = { it() }),
+        )
         assertTrue(MonitoringDesiredState.write(context, true))
         val client = Messenger(Handler(Looper.getMainLooper()))
         instrumentation.runOnMainSync {
@@ -679,15 +737,21 @@ class MonitoringRegressionInstrumentedTest {
     @Test
     fun delayed_unknown_time_fallback_cannot_replace_a_newer_direct_observation() {
         val record = BatteryInfoService::class.java.getDeclaredMethod(
-            "recordDirectCurrent", CurrentSample::class.java
+            "recordDirectCurrent",
+            CurrentSample::class.java,
         ).apply { isAccessible = true }
         val publish = BatteryInfoService::class.java.getDeclaredMethod(
-            "publishCurrent", CurrentSample::class.java, Long::class.javaPrimitiveType
+            "publishCurrent",
+            CurrentSample::class.java,
+            Long::class.javaPrimitiveType,
         ).apply { isAccessible = true }
         val direct = CurrentSample(
             BatteryCurrentReading(
-                -500_000, "direct", BatteryMeasurementTime(2_000, 2_000)
-            ), null
+                -500_000,
+                "direct",
+                BatteryMeasurementTime(2_000, 2_000),
+            ),
+            null,
         )
         instrumentation.runOnMainSync {
             val oldRequest = record.invoke(service, CurrentSample(null, null)) as Long
@@ -696,7 +760,7 @@ class MonitoringRegressionInstrumentedTest {
             publish.invoke(
                 service,
                 CurrentSample(BatteryCurrentReading(-400_000, "old privileged"), null),
-                oldRequest
+                oldRequest,
             )
             assertEquals(direct, field("latestCurrent"))
         }
@@ -710,15 +774,17 @@ class MonitoringRegressionInstrumentedTest {
             registerCurrentClient(client, 1)
             registerCurrentClient(client, 2)
             sendCurrentDemand(client, 1, 99, CurrentDemand(1_000, false))
-            serviceMessage(Message.obtain().apply {
-                what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
-                replyTo = client
-                arg1 = 1
-            })
+            serviceMessage(
+                Message.obtain().apply {
+                    what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
+                    replyTo = client
+                    arg1 = 1
+                },
+            )
             val registration = currentClients().getValue(client)
             assertNull(
                 registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration)
+                    .get(registration),
             )
             service.onUnbind(null)
         }
@@ -729,11 +795,13 @@ class MonitoringRegressionInstrumentedTest {
         set("clientMessengers", hashMapOf<Messenger, Any>())
         var acquisitions = 0
         set(
-            "currentAcquisition", CurrentAcquisition(
+            "currentAcquisition",
+            CurrentAcquisition(
                 readNow = { null },
                 readAverage = { null },
                 executor = { acquisitions++ },
-                deliver = { it() })
+                deliver = { it() },
+            ),
         )
         assertTrue(MonitoringDesiredState.write(context, false))
         val client = Messenger(Handler(Looper.getMainLooper()))
@@ -743,7 +811,7 @@ class MonitoringRegressionInstrumentedTest {
             val registration = currentClients().getValue(client)
             assertNull(
                 registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration)
+                    .get(registration),
             )
             assertEquals(0, acquisitions)
             assertFalse(MonitoringDesiredState.read(context))
@@ -776,20 +844,22 @@ class MonitoringRegressionInstrumentedTest {
 
     private fun registerCurrentClient(client: Messenger, generation: Int) {
         BatteryInfoService::class.java.getDeclaredMethod(
-            "registerClient", Messenger::class.java, Int::class.javaPrimitiveType
+            "registerClient",
+            Messenger::class.java,
+            Int::class.javaPrimitiveType,
         ).apply { isAccessible = true }.invoke(service, client, generation)
     }
 
-    private fun sendCurrentDemand(
-        client: Messenger, generation: Int, token: Long, demand: CurrentDemand?
-    ) {
-        serviceMessage(Message.obtain().apply {
-            what = BatteryInfoService.RemoteConnection.SERVICE_SET_CURRENT_DEMAND
-            replyTo = client
-            arg1 = generation
-            data = demand?.toBundle(token) ?: android.os.Bundle()
-                .apply { putLong("current_token", token) }
-        })
+    private fun sendCurrentDemand(client: Messenger, generation: Int, token: Long, demand: CurrentDemand?) {
+        serviceMessage(
+            Message.obtain().apply {
+                what = BatteryInfoService.RemoteConnection.SERVICE_SET_CURRENT_DEMAND
+                replyTo = client
+                arg1 = generation
+                data = demand?.toBundle(token) ?: android.os.Bundle()
+                    .apply { putLong("current_token", token) }
+            },
+        )
     }
 
     private fun serviceMessage(message: Message) {

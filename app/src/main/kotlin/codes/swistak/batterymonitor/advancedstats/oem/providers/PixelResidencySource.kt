@@ -51,7 +51,7 @@ internal object PixelResidencySource : OemDataSource {
         "On: 1080x2400@60",
         "On: 1080x2400@90",
         "HBM: 1080x2400@60",
-        "HBM: 1080x2400@90"
+        "HBM: 1080x2400@90",
     )
     private val ufsFields = mapOf(
         "hibern8_total_us" to Field("residency", OemUnit.MICROSECONDS),
@@ -65,7 +65,7 @@ internal object PixelResidencySource : OemDataSource {
         "voltage_super_underdrive",
         "voltage_ultra_underdrive",
         "voltage_underdrive",
-        "monitor_mode"
+        "monitor_mode",
     )
     private val zumaDevfreq = mapOf(
         "17000020" to "int", "17000030" to "intcam", "17000040" to "disp", "17000050" to "cam",
@@ -81,11 +81,7 @@ internal object PixelResidencySource : OemDataSource {
         "$PLATFORM/$name/devfreq/$name/time_in_state" to domain
     }.toMap() + gpu
 
-    private data class Field(
-        val metric: String,
-        val unit: OemUnit,
-        val kind: OemKind = OemKind.COUNTER,
-    )
+    private data class Field(val metric: String, val unit: OemUnit, val kind: OemKind = OemKind.COUNTER)
 
     private val acpmFields = mapOf(
         "down_count" to Field("entry_count", OemUnit.COUNT),
@@ -116,16 +112,18 @@ internal object PixelResidencySource : OemDataSource {
     private val zuma = setOf("zuma", "shiba", "husky", "akita")
 
     private fun OemDevice.matchesAny(ids: Set<String>) = matchesHardware(*ids.toTypedArray())
-    override fun matches(device: OemDevice) =
-        device.hasPixelBattery() && device.matchesAny(gs101 + gs201 + zuma)
+    override fun matches(device: OemDevice) = device.hasPixelBattery() && device.matchesAny(gs101 + gs201 + zuma)
 
     override fun collect(access: OemReadAccess): List<OemRaw> {
         val device = access.device
         val paths = buildList {
             addAll(
                 listOf(
-                    "$ACPM/core_stats", "$ACPM/soc_stats", "$ACPM/pd_stats", "$ACPM/fvp_stats"
-                )
+                    "$ACPM/core_stats",
+                    "$ACPM/soc_stats",
+                    "$ACPM/pd_stats",
+                    "$ACPM/fvp_stats",
+                ),
             )
             addAll(ufsFields.keys.map { "$UFS/$it" })
             if (device.matchesAny(zuma)) {
@@ -134,8 +132,10 @@ internal object PixelResidencySource : OemDataSource {
                 addAll(devfreq.keys - "$PLATFORM/28000000.mali/time_in_state")
             }
             if (device.matchesAny(gs101)) {
-                addAll(aocControls.filterNot { it == "monitor_mode" }
-                    .map { "$GS101_AOC/control/$it" })
+                addAll(
+                    aocControls.filterNot { it == "monitor_mode" }
+                        .map { "$GS101_AOC/control/$it" },
+                )
             }
             if (device.matchesAny(gs201)) add("$PLATFORM/28000000.mali/time_in_state")
             if (device.matchesHardware("lynx")) {
@@ -143,7 +143,8 @@ internal object PixelResidencySource : OemDataSource {
                 addAll(
                     access.entries(NFC_I2C).filter(nfcBus::matches).distinct().take(8).map { node ->
                         "$NFC_I2C/$node/${node.removePrefix("i2c-")}-0008/power_stats"
-                    })
+                    },
+                )
             }
         }
         return access.files(paths, multiline = true)
@@ -154,9 +155,13 @@ internal object PixelResidencySource : OemDataSource {
         val text = reading.value?.trim() ?: return@flatMap emptyList()
         when (val path = reading.path) {
             "$ACPM/core_stats" -> sections(path, text, acpmFields, ::coreName)
+
             "$ACPM/pd_stats" -> sections(path, text, acpmFields, ::domainName)
+
             "$ACPM/soc_stats" -> sections(path, text, acpmFields, ::socName)
+
             WIFI -> sections(path, text, microsecondFields, ::wifiName)
+
             CPIF -> sections(path, text, microsecondFields) { header, _ ->
                 if (header == "SLEEP") "MODEM/SLEEP" else null
             }
@@ -168,33 +173,46 @@ internal object PixelResidencySource : OemDataSource {
 
             BACKLIGHT -> if (text in displayStates) listOf(
                 OemMeasurement(
-                    "display_state", path, text, OemUnit.NONE, OemKind.STATE, OemScope.COMPONENT,
-                )
+                    "display_state",
+                    path,
+                    text,
+                    OemUnit.NONE,
+                    OemKind.STATE,
+                    OemScope.COMPONENT,
+                ),
             ) else emptyList()
 
             "$ZUMA_AOC/restart_count" -> listOfNotNull(
                 readStat(
-                    path, text, "AoC", Field("restart_count", OemUnit.COUNT),
-                )
+                    path,
+                    text,
+                    "AoC",
+                    Field("restart_count", OemUnit.COUNT),
+                ),
             )
 
             in devfreq -> devfreqStates(path, text, devfreq.getValue(path))
+
             else -> when {
                 nfcPath.matches(path) -> sections(path, text, millisecondFields) { header, _ ->
                     if (header in setOf(
-                            "Idle mode", "Active mode", "Active Reader/Writer mode"
+                            "Idle mode",
+                            "Active mode",
+                            "Active Reader/Writer mode",
                         )
                     ) "NFC/$header" else null
                 }
 
                 path.startsWith("$UFS/") -> ufsFields[path.substringAfterLast('/')]?.let {
                     listOfNotNull(
-                        readStat(path, text, "UFS/HIBERN8", it)
+                        readStat(path, text, "UFS/HIBERN8", it),
                     )
                 }.orEmpty()
 
                 path.startsWith("$ZUMA_AOC/control/") -> aoc(path, text, 24576uL)
+
                 path.startsWith("$GS101_AOC/control/") -> aoc(path, text, 4096uL)
+
                 else -> emptyList()
             }
         }
@@ -214,8 +232,11 @@ internal object PixelResidencySource : OemDataSource {
 
     private fun socName(header: String, previous: String?): String? = when (header) {
         "LPM", "MIF", "MIF_REQ", "SLC", "SLC_REQ" -> header
-        "SICD", "SLEEP", "SLEEP_SLCMON", "SLEEP_HSI1ON", "STOP", "AOC", "GSA", "TPU", "AUR" -> previous?.substringBefore(
-            '/'
+
+        "SICD", "SLEEP", "SLEEP_SLCMON", "SLEEP_HSI1ON", "STOP",
+        "AOC", "GSA", "TPU", "AUR",
+        -> previous?.substringBefore(
+            '/',
         )?.let { "$it/$header" }
 
         else -> null
@@ -223,8 +244,12 @@ internal object PixelResidencySource : OemDataSource {
 
     private fun wifiName(header: String, previous: String?): String? = when (header) {
         "WIFI", "WIFI-PCIE" -> header
+
         "AWAKE", "ASLEEP" -> if (previous?.substringBefore('/') == "WIFI") "WIFI/$header" else null
-        "L0", "L1", "L1_1", "L1_2", "L2" -> if (previous?.substringBefore('/') == "WIFI-PCIE") "WIFI-PCIE/$header" else null
+
+        "L0", "L1", "L1_1", "L1_2", "L2" -> if (previous?.substringBefore('/') ==
+            "WIFI-PCIE"
+        ) "WIFI-PCIE/$header" else null
 
         else -> null
     }
@@ -248,16 +273,17 @@ internal object PixelResidencySource : OemDataSource {
                 }
                 channel?.let { name ->
                     readStat(
-                        path, row.substringAfter(':').trim(), name, field
+                        path,
+                        row.substringAfter(':').trim(),
+                        name,
+                        field,
                     )?.let(::add)
                 }
             }
         }.groupBy { it.channel to it.metric }.values.mapNotNull { it.singleOrNull() }
     }
 
-    private fun readStat(
-        path: String, raw: String, channel: String, field: Field
-    ): OemMeasurement? {
+    private fun readStat(path: String, raw: String, channel: String, field: Field): OemMeasurement? {
         val number = unsigned(raw) ?: return null
         return OemMeasurement(
             field.metric,
@@ -266,13 +292,12 @@ internal object PixelResidencySource : OemDataSource {
             field.unit,
             field.kind,
             OemScope.COMPONENT,
-            channel = channel
+            channel = channel,
         )
     }
 
-    private fun unsigned(raw: String): ULong? =
-        if (raw.startsWith("0x", ignoreCase = true)) raw.drop(2)
-            .toULongOrNull(16) else raw.toULongOrNull()
+    private fun unsigned(raw: String): ULong? = if (raw.startsWith("0x", ignoreCase = true)) raw.drop(2)
+        .toULongOrNull(16) else raw.toULongOrNull()
 
     private fun devfreqStates(path: String, text: String, component: String) =
         text.lineSequence().mapNotNull { integerPair.matchEntire(it.trim()) }.mapNotNull {
@@ -286,7 +311,7 @@ internal object PixelResidencySource : OemDataSource {
                 OemKind.COUNTER,
                 OemScope.COMPONENT,
                 channel = "$component/$frequency",
-                note = "Frequency is the raw kernel state label."
+                note = "Frequency is the raw kernel state label.",
             )
         }.groupBy { it.channel }.values.mapNotNull { it.singleOrNull() }
 
@@ -310,7 +335,7 @@ internal object PixelResidencySource : OemDataSource {
                 field.unit,
                 field.kind,
                 OemScope.COMPONENT,
-                channel = channel
+                channel = channel,
             )
         }.groupBy { it.metric }.values.mapNotNull { it.singleOrNull() }
     }

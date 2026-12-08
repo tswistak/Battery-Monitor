@@ -48,7 +48,7 @@ class DiagnosticsDialogStateTest {
             0 to ChargingDiagnosticCondition.Off,
             2 to ChargingDiagnosticCondition.Adaptive,
             3 to ChargingDiagnosticCondition.Scheduled,
-            4 to ChargingDiagnosticCondition.Other
+            4 to ChargingDiagnosticCondition.Other,
         )) {
             val state = DiagnosticsDialogState()
             state.open(DiagnosticsDialog.CHARGING_CONDITION)
@@ -77,7 +77,7 @@ class DiagnosticsDialogStateTest {
         for (value in listOf(60, 80, 100)) {
             assertEquals(
                 NumericInputResult.Valid(value),
-                parseLocalizedInt(value.toString(), Locale.US, min, max, 1)
+                parseLocalizedInt(value.toString(), Locale.US, min, max, 1),
             )
         }
         for (input in listOf("", "59", "101", "80.5", "eighty")) {
@@ -85,7 +85,7 @@ class DiagnosticsDialogStateTest {
         }
         assertEquals(
             NumericInputResult.Valid(80),
-            parseLocalizedInt("٨٠", Locale.forLanguageTag("ar"), min, max, 1)
+            parseLocalizedInt("٨٠", Locale.forLanguageTag("ar"), min, max, 1),
         )
     }
 
@@ -134,5 +134,4 @@ class DiagnosticsDialogStateTest {
         assertNull(state.dialog)
         assertNull(state.selectedCondition)
     }
-
 }

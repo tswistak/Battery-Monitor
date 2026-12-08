@@ -18,17 +18,18 @@ internal enum class AlarmVolumeCategory { NOTIFICATIONS, ALARMS, MEDIA }
 
 internal data class AlarmSoundSettings(
     val playback: AlarmPlayback = AlarmPlayback.ONCE,
-    val volumeCategory: AlarmVolumeCategory = AlarmVolumeCategory.NOTIFICATIONS
+    val volumeCategory: AlarmVolumeCategory = AlarmVolumeCategory.NOTIFICATIONS,
 )
 
 internal data class AlarmConfiguration(
-    val sound: AlarmSoundSettings = AlarmSoundSettings(), val channelId: String? = null
+    val sound: AlarmSoundSettings = AlarmSoundSettings(),
+    val channelId: String? = null,
 )
 
 internal data class AlarmSnapshot(
     val rules: List<AlarmRule>,
     val shared: Map<String, AlarmConfiguration> = emptyMap(),
-    val custom: Map<Int, AlarmConfiguration> = emptyMap()
+    val custom: Map<Int, AlarmConfiguration> = emptyMap(),
 ) {
     fun effective(type: String, alarmId: Int? = null): AlarmConfiguration =
         alarmId?.let(custom::get) ?: shared[type] ?: AlarmConfiguration()
@@ -38,5 +39,5 @@ internal data class AlarmThresholdKey(val type: String, val threshold: Int)
 
 internal data class AlarmRestoreChannelIds(
     val shared: Map<String, String> = emptyMap(),
-    val custom: Map<AlarmThresholdKey, String> = emptyMap()
+    val custom: Map<AlarmThresholdKey, String> = emptyMap(),
 )

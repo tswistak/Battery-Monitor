@@ -44,7 +44,7 @@ class MonitoringRecoveryTest {
         var boot = 10
         for (autostart in listOf("always", "auto", "never")) {
             for (active in listOf(false, true)) {
-                val expected = autostart == "always" || autostart == "auto" && active
+                val expected = autostart == "always" || (autostart == "auto" && active)
                 preferences.edit().putString(SettingsContract.KEY_AUTOSTART, autostart).apply()
                 setBoot(boot++)
                 assertTrue(MonitoringDesiredState.write(context, active))
@@ -55,7 +55,7 @@ class MonitoringRecoveryTest {
                 assertEquals(expected, alarms.peekNextScheduledAlarm() != null)
                 assertEquals(
                     expected,
-                    MonitoringDesiredState.afterSystemEvent(context, Intent.ACTION_BOOT_COMPLETED)
+                    MonitoringDesiredState.afterSystemEvent(context, Intent.ACTION_BOOT_COMPLETED),
                 )
 
                 preferences.edit().putString(SettingsContract.KEY_AUTOSTART, "always").apply()
@@ -97,8 +97,9 @@ class MonitoringRecoveryTest {
         assertFalse(BackgroundServiceWatchdog.isServiceDesired(context))
         assertTrue(
             MonitoringDesiredState.afterSystemEvent(
-                context, Intent.ACTION_MY_PACKAGE_REPLACED
-            )
+                context,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+            ),
         )
         assertTrue(BackgroundServiceWatchdog.isServiceDesired(context))
         setBoot(31)
@@ -133,12 +134,13 @@ class MonitoringRecoveryTest {
         assertTrue(BackgroundServiceWatchdog.isServiceDesired(context))
         assertTrue(
             MonitoringDesiredState.afterSystemEvent(
-                context, Intent.ACTION_MY_PACKAGE_REPLACED
-            )
+                context,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+            ),
         )
         assertEquals(
             MonitoringDesiredState.Session(true, 35),
-            MonitoringDesiredState.decode(file.readBytes())
+            MonitoringDesiredState.decode(file.readBytes()),
         )
     }
 
@@ -178,8 +180,10 @@ class MonitoringRecoveryTest {
     private fun setBoot(boot: Int) {
         assertTrue(
             Settings.Global.putInt(
-                context.contentResolver, Settings.Global.BOOT_COUNT, boot
-            )
+                context.contentResolver,
+                Settings.Global.BOOT_COUNT,
+                boot,
+            ),
         )
     }
 

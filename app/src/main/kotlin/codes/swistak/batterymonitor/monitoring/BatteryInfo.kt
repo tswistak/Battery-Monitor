@@ -25,7 +25,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 internal class BatteryInfo(
-    private val chargeCounterFile: File = File("/sys/class/power_supply/battery/charge_counter")
+    private val chargeCounterFile: File = File("/sys/class/power_supply/battery/charge_counter"),
 ) {
     companion object {
         const val LOG_TAG = "codes.swistak.batterymonitor - BatteryInfo"
@@ -106,7 +106,7 @@ internal class BatteryInfo(
                     } else {
                         Log.e(
                             LOG_TAG,
-                            "charge_counter file exists but with value $chargeCounter which is inconsistent with percent: $percent"
+                            "charge_counter file exists but with value $chargeCounter which is inconsistent with percent: $percent",
                         )
                     }
                 } catch (_: FileNotFoundException) {
@@ -227,7 +227,7 @@ internal class BatteryInfo(
     fun load(
         intent: Intent?,
         sources: Map<String, String> = emptyMap(),
-        measurementTimes: Map<String, BatteryMeasurementTime> = emptyMap()
+        measurementTimes: Map<String, BatteryMeasurementTime> = emptyMap(),
     ) {
         if (intent == null) return
         fieldSources = sources
@@ -308,20 +308,27 @@ internal class BatteryInfo(
         bundle.putInt(FIELD_FULL_RANGE_PREDICTION_WHAT, fullRangePrediction.whatHappened)
         bundle.putLong(FIELD_FULL_RANGE_PREDICTION_WHEN, fullRangePrediction.whenHappened)
         bundle.putInt(
-            FIELD_FULL_RANGE_PREDICTION_TARGET_PERCENT, fullRangePrediction.targetPercent
+            FIELD_FULL_RANGE_PREDICTION_TARGET_PERCENT,
+            fullRangePrediction.targetPercent,
         )
 
         remainingChargeUah?.let { bundle.putLong(FIELD_REMAINING_CHARGE_UAH, it) }
-        bundle.putBundle(FIELD_SOURCES, Bundle().apply {
-            fieldSources.forEach { (key, source) ->
-                if (key !in missingFields) putString(key, source)
-            }
-        })
-        bundle.putBundle("field_measurement_times", Bundle().apply {
-            fieldMeasurementTimes.forEach { (key, time) ->
-                if (key !in missingFields) putBundle(key, time.toBundle())
-            }
-        })
+        bundle.putBundle(
+            FIELD_SOURCES,
+            Bundle().apply {
+                fieldSources.forEach { (key, source) ->
+                    if (key !in missingFields) putString(key, source)
+                }
+            },
+        )
+        bundle.putBundle(
+            "field_measurement_times",
+            Bundle().apply {
+                fieldMeasurementTimes.forEach { (key, time) ->
+                    if (key !in missingFields) putBundle(key, time.toBundle())
+                }
+            },
+        )
 
         return bundle
     }
@@ -359,19 +366,20 @@ internal class BatteryInfo(
         }
         prediction.targetReached = bundle.getBoolean(FIELD_PREDICTION_TARGET_REACHED, false)
         effectivePredictionTargetPercent = bundle.getInt(
-            FIELD_EFFECTIVE_PREDICTION_TARGET, prediction.targetPercent
+            FIELD_EFFECTIVE_PREDICTION_TARGET,
+            prediction.targetPercent,
         )
 
         if (bundle.containsKey(FIELD_FULL_RANGE_PREDICTION_WHAT)) {
             fullRangePrediction.lastRTime.days = bundle.getInt(FIELD_FULL_RANGE_PREDICTION_DAYS)
             fullRangePrediction.lastRTime.hours = bundle.getInt(FIELD_FULL_RANGE_PREDICTION_HOURS)
             fullRangePrediction.lastRTime.minutes = bundle.getInt(
-                FIELD_FULL_RANGE_PREDICTION_MINUTES
+                FIELD_FULL_RANGE_PREDICTION_MINUTES,
             )
             fullRangePrediction.whatHappened = bundle.getInt(FIELD_FULL_RANGE_PREDICTION_WHAT)
             fullRangePrediction.whenHappened = bundle.getLong(FIELD_FULL_RANGE_PREDICTION_WHEN)
             fullRangePrediction.targetPercent = bundle.getInt(
-                FIELD_FULL_RANGE_PREDICTION_TARGET_PERCENT
+                FIELD_FULL_RANGE_PREDICTION_TARGET_PERCENT,
             )
             fullRangePrediction.targetReached = false
         } else {
@@ -413,7 +421,13 @@ internal fun readVoltageField(accessor: BundleFieldAccessor): Int? {
 }
 
 internal val BATTERY_READING_FIELDS = listOf(
-    "level", "scale", "status", "health", "plugged", "temperature", "voltage"
+    "level",
+    "scale",
+    "status",
+    "health",
+    "plugged",
+    "temperature",
+    "voltage",
 )
 
 internal fun missingBatteryFields(fields: Map<String, Int>): Set<String> = buildSet {
@@ -432,9 +446,7 @@ internal fun missingBatteryFields(fields: Map<String, Int>): Set<String> = build
     }
 }
 
-internal fun mergeBatteryFields(
-    fields: Map<String, Int>, fallback: PrivilegedBatteryReading?
-): Map<String, Int> {
+internal fun mergeBatteryFields(fields: Map<String, Int>, fallback: PrivilegedBatteryReading?): Map<String, Int> {
     if (fallback == null) return fields
     val missing = missingBatteryFields(fields)
     return fields.toMutableMap().apply {
@@ -454,7 +466,9 @@ internal fun mergeBatteryFields(
 }
 
 internal fun mergeBatteryFieldSources(
-    fields: Map<String, Int>, fallback: PrivilegedBatteryReading?, voltageSource: String?
+    fields: Map<String, Int>,
+    fallback: PrivilegedBatteryReading?,
+    voltageSource: String?,
 ): Map<String, String> {
     val missing = missingBatteryFields(fields)
     return buildMap {
@@ -481,7 +495,7 @@ internal fun mergeBatteryFieldSources(
 internal fun mergeBatteryFieldMeasurementTimes(
     fields: Map<String, Int>,
     fallback: PrivilegedBatteryReading?,
-    direct: Map<String, BatteryMeasurementTime>
+    direct: Map<String, BatteryMeasurementTime>,
 ): Map<String, BatteryMeasurementTime> {
     val missing = missingBatteryFields(fields)
     return buildMap {

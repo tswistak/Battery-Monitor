@@ -21,12 +21,12 @@ import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReader
 import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReading
-import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.monitoring.projectPrivilegedBatteryReading
-import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import org.json.JSONArray
 import org.json.JSONObject
@@ -45,16 +45,17 @@ internal object ShizukuProfilingProbe {
     private const val OBSERVATION_SPACING_MILLIS = 2L
     private const val MAX_RECOVERY_ATTEMPTS = 3
 
-    fun status(context: Context, phase: String): Bundle =
-        result(context, phase, JSONObject().apply {
+    fun status(context: Context, phase: String): Bundle = result(
+        context,
+        phase,
+        JSONObject().apply {
             put("format", "shizuku-status-v1")
             put("status", statusJson(context))
             put("statusOnly", true)
-        })
+        },
+    )
 
-    fun measure(
-        context: Context, phase: String, enable: Boolean, runReaderChecks: Boolean
-    ): Bundle {
+    fun measure(context: Context, phase: String, enable: Boolean, runReaderChecks: Boolean): Bundle {
         val before = statusJson(context)
         val observations = JSONArray()
         val readerCollections = JSONArray()
@@ -73,16 +74,16 @@ internal object ShizukuProfilingProbe {
             put("operationLimitMillis", OPERATION_LIMIT_MILLIS)
             put(
                 "scope",
-                "Actual app-UID PrivilegedAccess root-first monitoring path; optional separate production reader instance uses real transport and clocks, not the BIS shared singleton"
+                "Actual app-UID PrivilegedAccess root-first monitoring path; optional separate production reader instance uses real transport and clocks, not the BIS shared singleton",
             )
             put(
                 "capabilityReuseLimit",
-                "BIS calls can reset the remote cache owner PID; record competing callers separately, no command-count inference"
+                "BIS calls can reset the remote cache owner PID; record competing callers separately, no command-count inference",
             )
             put("commandCountsAvailable", false)
             put(
                 "timeoutLimit",
-                "A synchronous Binder transaction may outlive cancellation; late probe results are discarded and the caller stops waiting at the budget"
+                "A synchronous Binder transaction may outlive cancellation; late probe results are discarded and the caller stops waiting at the budget",
             )
         }
         val worker = Executors.newSingleThreadExecutor { task ->
@@ -120,7 +121,9 @@ internal object ShizukuProfilingProbe {
                 item.put("snapshot", collected?.toBundle()?.json() ?: JSONObject.NULL)
                 item.put(
                     "shizukuConfirmed",
-                    collected?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU && collected.remoteUid == expectedUid && expectedUid >= 0
+                    collected?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU &&
+                        collected.remoteUid == expectedUid &&
+                        expectedUid >= 0,
                 )
                 item.put("hasMeasurements", projected?.hasMeasurements() == true)
                 if (collected == null) item.put("failure", "no_snapshot")
@@ -137,7 +140,7 @@ internal object ShizukuProfilingProbe {
                     val mapped =
                         reading.fieldSources.isNotEmpty() && reading.fieldSources.all { (field, source) ->
                             acquired[field] != null && acquired[field] == snapshot?.sourceReadTimes?.get(
-                                source
+                                source,
                             )
                         }
                     val bounded = acquired.isNotEmpty() && acquired.values.all { time ->
@@ -149,11 +152,13 @@ internal object ShizukuProfilingProbe {
                         previousTimes.containsKey(field) && previousSources[field] == reading.fieldSources[field]
                     }
                     val advanced =
-                        label == "initial" || common.isNotEmpty() && common.all { field ->
-                            acquired[field]?.elapsedMillis?.let { next ->
-                                previousTimes[field]?.elapsedMillis?.let { next > it }
-                            } == true
-                        }
+                        label == "initial" || (
+                            common.isNotEmpty() && common.all { field ->
+                                acquired[field]?.elapsedMillis?.let { next ->
+                                    previousTimes[field]?.elapsedMillis?.let { next > it }
+                                } == true
+                            }
+                            )
                     item.put("sourceTimesValid", mapped && bounded)
                     item.put("repeatedTimesAdvance", advanced)
                     item.put("comparedTimestampFields", JSONArray(common))
@@ -165,13 +170,15 @@ internal object ShizukuProfilingProbe {
         }
         try {
             report.put(
-                "setupReady", before.optBoolean("binderAlive") && before.optInt(
-                    "permission", -1
-                ) == PackageManager.PERMISSION_GRANTED && expectedUid >= 0
+                "setupReady",
+                before.optBoolean("binderAlive") && before.optInt(
+                    "permission",
+                    -1,
+                ) == PackageManager.PERMISSION_GRANTED && expectedUid >= 0,
             )
             check(
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
-                    .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
+                    .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false),
             ) {
                 "The isolated fixture must already have privileged access enabled"
             }
@@ -181,19 +188,28 @@ internal object ShizukuProfilingProbe {
                 // Source timestamps have millisecond resolution; space real reads accordingly.
                 if (index > 0) Thread.sleep(OBSERVATION_SPACING_MILLIS)
                 report.put(
-                    "attemptedObservation", if (index == 0) "initial" else "repetition_$index"
+                    "attemptedObservation",
+                    if (index == 0) "initial" else "repetition_$index",
                 )
-                observations.put(await(worker.submit<JSONObject> {
-                    observation(if (index == 0) "initial" else "repetition_$index")
-                }))
+                observations.put(
+                    await(
+                        worker.submit<JSONObject> {
+                            observation(if (index == 0) "initial" else "repetition_$index")
+                        },
+                    ),
+                )
             }
-            check((0 until observations.length()).all { index ->
-                observations.getJSONObject(index)
-                    .optBoolean("shizukuConfirmed") && observations.getJSONObject(index)
-                    .optBoolean("hasMeasurements") && observations.getJSONObject(index)
-                    .optBoolean("sourceTimesValid") && observations.getJSONObject(index)
-                    .optBoolean("repeatedTimesAdvance")
-            }) { "At least one actual monitoring read lacked selected Shizuku measurements or valid advancing source timestamps" }
+            check(
+                (0 until observations.length()).all { index ->
+                    observations.getJSONObject(index)
+                        .optBoolean("shizukuConfirmed") && observations.getJSONObject(index)
+                        .optBoolean("hasMeasurements") && observations.getJSONObject(index)
+                        .optBoolean("sourceTimesValid") && observations.getJSONObject(index)
+                        .optBoolean("repeatedTimesAdvance")
+                },
+            ) {
+                "At least one actual monitoring read lacked selected Shizuku measurements or valid advancing source timestamps"
+            }
 
             if (runReaderChecks) {
                 val enabledBeforeReaderChecks = PrivilegedAccess.settings
@@ -201,13 +217,16 @@ internal object ShizukuProfilingProbe {
                     val reader = PrivilegedBatteryReader(collector = {
                         val snapshot = PrivilegedAccess.readBatterySnapshot()
                         synchronized(readerCollections) {
-                            if (acceptingReaderResults) readerCollections.put(JSONObject().apply {
-                                put("snapshot", snapshot?.toBundle()?.json() ?: JSONObject.NULL)
-                                put(
-                                    "shizukuConfirmed",
-                                    snapshot?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU && snapshot.remoteUid == expectedUid
-                                )
-                            })
+                            if (acceptingReaderResults) readerCollections.put(
+                                JSONObject().apply {
+                                    put("snapshot", snapshot?.toBundle()?.json() ?: JSONObject.NULL)
+                                    put(
+                                        "shizukuConfirmed",
+                                        snapshot?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU &&
+                                            snapshot.remoteUid == expectedUid,
+                                    )
+                                },
+                            )
                         }
                         snapshot
                     }, backgroundExecutor = worker)
@@ -238,9 +257,11 @@ internal object ShizukuProfilingProbe {
                     check(readerCollections.length() == collected + 1 && refreshed !== first) {
                         "A due refresh must invoke the actual collector exactly once"
                     }
-                    check(collected == 1 && (0..1).all {
-                        readerCollections.getJSONObject(it).optBoolean("shizukuConfirmed")
-                    }) { "Initial and refreshed reader collections must both return actual Shizuku measurements" }
+                    check(
+                        collected == 1 && (0..1).all {
+                            readerCollections.getJSONObject(it).optBoolean("shizukuConfirmed")
+                        },
+                    ) { "Initial and refreshed reader collections must both return actual Shizuku measurements" }
                     cache.put("refreshedMeasurementTimes", times(refreshed))
                     cache.put("refreshCollectorDelta", 1)
                     val beforeDisable = PrivilegedAccess.accessRevision
@@ -285,7 +306,8 @@ internal object ShizukuProfilingProbe {
                         record.put("fieldSources", JSONObject(reading.fieldSources))
                         record.put("measurementTimes", times(reading))
                         val common = reading.fieldMeasurementTimes.keys.filter { field ->
-                            refreshed.fieldMeasurementTimes.containsKey(field) && refreshed.fieldSources[field] == reading.fieldSources[field]
+                            refreshed.fieldMeasurementTimes.containsKey(field) &&
+                                refreshed.fieldSources[field] == reading.fieldSources[field]
                         }
                         val advanced = common.isNotEmpty() && common.all { field ->
                             reading.fieldMeasurementTimes[field]?.elapsedMillis?.let { next ->
@@ -295,7 +317,7 @@ internal object ShizukuProfilingProbe {
                         val collectionsAfter = readerCollections.length()
                         val actualShizuku =
                             collectionsAfter > collectionsBefore && readerCollections.getJSONObject(
-                                collectionsAfter - 1
+                                collectionsAfter - 1,
                             ).optBoolean("shizukuConfirmed")
                         record.put("comparedTimestampFields", JSONArray(common))
                         record.put("timestampsAdvanceBeyondRefresh", advanced)
@@ -307,7 +329,9 @@ internal object ShizukuProfilingProbe {
                             break
                         }
                     }
-                    check(recovered) { "Reader did not recover fresh actual Shizuku measurements within the bounded attempts" }
+                    check(recovered) {
+                        "Reader did not recover fresh actual Shizuku measurements within the bounded attempts"
+                    }
                 } finally {
                     PrivilegedAccess.setEnabled(enabledBeforeReaderChecks)
                 }
@@ -329,7 +353,8 @@ internal object ShizukuProfilingProbe {
     private fun times(reading: PrivilegedBatteryReading): JSONObject = JSONObject().apply {
         reading.fieldMeasurementTimes.forEach { (field, time) ->
             put(
-                field, time.toBundle().json()
+                field,
+                time.toBundle().json(),
             )
         }
     }
@@ -342,7 +367,7 @@ internal object ShizukuProfilingProbe {
         put(
             "preferenceEnabled",
             context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
-                .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
+                .getBoolean(SettingsContract.KEY_USE_SHIZUKU, false),
         )
         fun value(key: String, read: () -> Any) {
             runCatching(read).onSuccess { put(key, it) }
@@ -373,14 +398,16 @@ internal object ShizukuProfilingProbe {
     private fun Bundle.json(): JSONObject = JSONObject().also { json ->
         keySet().forEach { key ->
             // Diagnostic keys contain mixed types, so no typed getter can inspect every value.
-            @Suppress("DEPRECATION") val value = get(key)
+            @Suppress("DEPRECATION")
+            val value = get(key)
             json.put(
-                key, when (value) {
+                key,
+                when (value) {
                     null -> JSONObject.NULL
                     is Bundle -> value.json()
                     is List<*> -> JSONArray(value)
                     else -> value
-                }
+                },
             )
         }
     }

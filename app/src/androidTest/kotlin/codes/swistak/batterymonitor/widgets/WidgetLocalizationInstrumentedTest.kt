@@ -41,7 +41,7 @@ class WidgetLocalizationInstrumentedTest {
             null,
             null,
             false,
-            System.currentTimeMillis()
+            System.currentTimeMillis(),
         )
         val cases = mapOf(
             BatteryInfo.STATUS_UNPLUGGED to R.string.status_discharging,
@@ -49,11 +49,14 @@ class WidgetLocalizationInstrumentedTest {
             BatteryInfo.STATUS_CHARGING to R.string.status_charging,
             BatteryInfo.STATUS_NOT_CHARGING to R.string.status_not_charging,
             BatteryInfo.STATUS_FULLY_CHARGED to R.string.status_fully_charged,
-            BatteryInfo.STATUS_UNKNOWN to R.string.status_unknown
+            BatteryInfo.STATUS_UNKNOWN to R.string.status_unknown,
         )
         for (locale in listOf(Locale.ENGLISH, Locale.forLanguageTag("pl"))) {
             val context = base.createConfigurationContext(
-                Configuration(base.resources.configuration).apply { setLocale(locale) })
+                Configuration(base.resources.configuration).apply {
+                    setLocale(locale)
+                },
+            )
             var result: Result<Unit>? = null
             instrumentation.runOnMainSync {
                 result = runCatching {
@@ -61,7 +64,7 @@ class WidgetLocalizationInstrumentedTest {
                         reading: WidgetSnapshot,
                         height: Int,
                         width: Int = 230,
-                        extra: WidgetStatusExtra = WidgetStatusExtra.TEMPERATURE
+                        extra: WidgetStatusExtra = WidgetStatusExtra.TEMPERATURE,
                     ) = WidgetRenderer.render(
                         context,
                         AppWidgetManager.INVALID_APPWIDGET_ID,
@@ -70,7 +73,7 @@ class WidgetLocalizationInstrumentedTest {
                         reading,
                         widthDp = width,
                         heightDp = height,
-                        trend = null
+                        trend = null,
                     ).apply(context, FrameLayout(context))
                     try {
                         for ((state, label) in cases) {
@@ -82,12 +85,12 @@ class WidgetLocalizationInstrumentedTest {
                             assertEquals(context.getString(label), normal.text.toString())
                             assertEquals(
                                 context.getString(label),
-                                compact.text.toString().substringBefore(" · ")
+                                compact.text.toString().substringBefore(" · "),
                             )
                         }
                         for (reading in listOf(
                             snapshot.copy(monitoringEnabled = false),
-                            snapshot.copy(observedAtMillis = snapshot.observedAtMillis - 16 * 60_000)
+                            snapshot.copy(observedAtMillis = snapshot.observedAtMillis - 16 * 60_000),
                         )) {
                             val status =
                                 render(reading, 220).findViewById<TextView>(R.id.widget_status)
@@ -96,25 +99,32 @@ class WidgetLocalizationInstrumentedTest {
                         val time =
                             DisplayStrings.formatTime(context, Date(snapshot.observedAtMillis))
                         val compact = render(
-                            snapshot, 135, width = 380, extra = WidgetStatusExtra.REMAINING_CHARGE
+                            snapshot,
+                            135,
+                            width = 380,
+                            extra = WidgetStatusExtra.REMAINING_CHARGE,
                         )
                         val title = compact.findViewById<TextView>(R.id.widget_title)
                         val age = compact.findViewById<TextView>(R.id.widget_age)
                         val extra = compact.findViewById<TextView>(R.id.widget_extra)
                         assertEquals(
                             context.getString(R.string.status_discharging) + " · " + context.getString(
-                                R.string.widget_read_at, time
-                            ), title.text.toString()
+                                R.string.widget_read_at,
+                                time,
+                            ),
+                            title.text.toString(),
                         )
                         assertEquals(View.GONE, age.visibility)
                         assertEquals(View.VISIBLE, extra.visibility)
                         val disabled =
                             render(snapshot.copy(monitoringEnabled = false), 135, width = 380)
                         assertEquals(
-                            View.VISIBLE, disabled.findViewById<View>(R.id.widget_age).visibility
+                            View.VISIBLE,
+                            disabled.findViewById<View>(R.id.widget_age).visibility,
                         )
                         assertEquals(
-                            View.GONE, disabled.findViewById<View>(R.id.widget_extra).visibility
+                            View.GONE,
+                            disabled.findViewById<View>(R.id.widget_extra).visibility,
                         )
                     } finally {
                         DisplayStrings.setResources(base.resources)
@@ -130,7 +140,7 @@ class WidgetLocalizationInstrumentedTest {
         for ((hours, label) in listOf(
             24 to R.string.history_last_24h,
             72 to R.string.history_last_3d,
-            168 to R.string.history_last_7d
+            168 to R.string.history_last_7d,
         )) {
             assertEquals(label, trendRangeLabel(hours))
             for (locale in listOf(Locale.ENGLISH, Locale.forLanguageTag("pl"))) {
@@ -140,9 +150,7 @@ class WidgetLocalizationInstrumentedTest {
         assertTrendTitle(24, Locale.forLanguageTag("pl"), 180)
     }
 
-    private fun assertTrendTitle(
-        hours: Int, locale: Locale, widthDp: Int, rangeLabel: Int? = null
-    ) {
+    private fun assertTrendTitle(hours: Int, locale: Locale, widthDp: Int, rangeLabel: Int? = null) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val base = instrumentation.targetContext
         val configuration = Configuration(base.resources.configuration).apply { setLocale(locale) }
@@ -159,20 +167,23 @@ class WidgetLocalizationInstrumentedTest {
                         snapshot = null,
                         widthDp = widthDp,
                         heightDp = 230,
-                        trend = null
+                        trend = null,
                     )
                     val root = views.apply(context, FrameLayout(context))
                     val density = context.resources.displayMetrics.density
                     val width = View.MeasureSpec.makeMeasureSpec(
-                        (widthDp * density).toInt(), View.MeasureSpec.EXACTLY
+                        (widthDp * density).toInt(),
+                        View.MeasureSpec.EXACTLY,
                     )
                     val height = View.MeasureSpec.makeMeasureSpec(
-                        (230 * density).toInt(), View.MeasureSpec.EXACTLY
+                        (230 * density).toInt(),
+                        View.MeasureSpec.EXACTLY,
                     )
                     root.measure(width, height)
                     val title = root.findViewById<TextView>(R.id.widget_title)
                     assertEquals(
-                        0, (0 until title.layout.lineCount).sumOf(title.layout::getEllipsisCount)
+                        0,
+                        (0 until title.layout.lineCount).sumOf(title.layout::getEllipsisCount),
                     )
                     title.text.toString()
                 } finally {

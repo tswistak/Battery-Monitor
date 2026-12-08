@@ -49,7 +49,7 @@ internal object SettingsBackupCodec {
         KEY_CHIP_CONTENT_TEMPERATURE to SettingsContract.CHIP_CONTENT_TEMPERATURE,
         KEY_CHIP_CONTENT_VOLTAGE to SettingsContract.CHIP_CONTENT_VOLTAGE,
         KEY_CHIP_CONTENT_CURRENT to SettingsContract.CHIP_CONTENT_CURRENT,
-        KEY_CHIP_CONTENT_CHARGE to SettingsContract.CHIP_CONTENT_CHARGE
+        KEY_CHIP_CONTENT_CHARGE to SettingsContract.CHIP_CONTENT_CHARGE,
     )
 
     val chipContentOrderByBackupKey: Map<String, String> = linkedMapOf(
@@ -57,7 +57,7 @@ internal object SettingsBackupCodec {
         KEY_CHIP_CONTENT_TEMPERATURE_ORDER to SettingsContract.CHIP_CONTENT_TEMPERATURE,
         KEY_CHIP_CONTENT_VOLTAGE_ORDER to SettingsContract.CHIP_CONTENT_VOLTAGE,
         KEY_CHIP_CONTENT_CURRENT_ORDER to SettingsContract.CHIP_CONTENT_CURRENT,
-        KEY_CHIP_CONTENT_CHARGE_ORDER to SettingsContract.CHIP_CONTENT_CHARGE
+        KEY_CHIP_CONTENT_CHARGE_ORDER to SettingsContract.CHIP_CONTENT_CHARGE,
     )
 
     val vitalSignsContentByBackupKey: Map<String, String> = linkedMapOf(
@@ -66,7 +66,7 @@ internal object SettingsBackupCodec {
         KEY_VITAL_SIGN_VOLTAGE to SettingsContract.VITAL_SIGN_VOLTAGE,
         KEY_VITAL_SIGN_CURRENT to SettingsContract.VITAL_SIGN_CURRENT,
         KEY_VITAL_SIGN_CHARGE to SettingsContract.VITAL_SIGN_CHARGE,
-        KEY_VITAL_SIGN_STATUS_DURATION to SettingsContract.VITAL_SIGN_STATUS_DURATION
+        KEY_VITAL_SIGN_STATUS_DURATION to SettingsContract.VITAL_SIGN_STATUS_DURATION,
     )
 
     val vitalSignsOrderByBackupKey: Map<String, String> = linkedMapOf(
@@ -75,7 +75,7 @@ internal object SettingsBackupCodec {
         KEY_VITAL_SIGN_VOLTAGE_ORDER to SettingsContract.VITAL_SIGN_VOLTAGE,
         KEY_VITAL_SIGN_CURRENT_ORDER to SettingsContract.VITAL_SIGN_CURRENT,
         KEY_VITAL_SIGN_CHARGE_ORDER to SettingsContract.VITAL_SIGN_CHARGE,
-        KEY_VITAL_SIGN_STATUS_DURATION_ORDER to SettingsContract.VITAL_SIGN_STATUS_DURATION
+        KEY_VITAL_SIGN_STATUS_DURATION_ORDER to SettingsContract.VITAL_SIGN_STATUS_DURATION,
     )
 
     const val KEY_VITAL_SIGN_POWER = "vital_signs_power"
@@ -99,7 +99,8 @@ internal object SettingsBackupCodec {
                 if (key == SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT) {
                     if (SettingsContract.KEY_USE_PRIVILEGED_ACCESS !in settings) {
                         editor.putBoolean(
-                            SettingsContract.KEY_USE_PRIVILEGED_ACCESS, value as Boolean
+                            SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
+                            value as Boolean,
                         )
                     }
                 } else {
@@ -110,19 +111,21 @@ internal object SettingsBackupCodec {
 
         editor.remove(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT)
         editor.putStringSet(
-            SettingsContract.KEY_VITAL_SIGNS_CONTENT, vitalSignsContentFromBackup(settings)
+            SettingsContract.KEY_VITAL_SIGNS_CONTENT,
+            vitalSignsContentFromBackup(settings),
         )
         editor.putString(
             SettingsContract.KEY_VITAL_SIGNS_ORDER,
-            VitalSignsOrder.serialize(vitalSignsOrderFromBackup(settings))
+            VitalSignsOrder.serialize(vitalSignsOrderFromBackup(settings)),
         )
 
         editor.putStringSet(
-            SettingsContract.KEY_CHIP_CONTENT, chipContentFromBackup(settings)
+            SettingsContract.KEY_CHIP_CONTENT,
+            chipContentFromBackup(settings),
         )
         editor.putString(
             SettingsContract.KEY_CHIP_CONTENT_ORDER,
-            ChipContentOrder.serialize(chipContentOrderFromBackup(settings))
+            ChipContentOrder.serialize(chipContentOrderFromBackup(settings)),
         )
 
         if (settings.containsKey(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER)) {
@@ -146,21 +149,21 @@ internal object SettingsBackupCodec {
         settings,
         vitalSignsOrderByBackupKey,
         KEY_VITAL_SIGN_POWER_ORDER,
-        SettingsContract.VITAL_SIGN_POWER
+        SettingsContract.VITAL_SIGN_POWER,
     )
 
     internal fun chipContentOrderFromBackup(settings: Map<String, Any>) = orderFromBackup(
         settings,
         chipContentOrderByBackupKey,
         KEY_CHIP_CONTENT_POWER_ORDER,
-        SettingsContract.CHIP_CONTENT_POWER
+        SettingsContract.CHIP_CONTENT_POWER,
     )
 
     private fun orderFromBackup(
         settings: Map<String, Any>,
         legacyKeys: Map<String, String>,
         powerOrderKey: String,
-        power: String
+        power: String,
     ): List<String> {
         val ordered = MutableList(legacyKeys.size) { "" }
         legacyKeys.entries.forEachIndexed { defaultIndex, (key, value) ->

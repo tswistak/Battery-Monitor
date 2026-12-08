@@ -19,7 +19,7 @@ internal data class LicenseComponent(
     val license: String,
     val attribution: String,
     val sources: List<String>,
-    val files: List<String>
+    val files: List<String>,
 )
 
 internal fun loadLicenseInventory(assets: AssetManager): List<LicenseComponent> =
@@ -37,7 +37,7 @@ internal fun loadLicenseInventory(assets: AssetManager): List<LicenseComponent> 
                 license = component.getString("license"),
                 attribution = component.getString("attribution"),
                 sources = component.getJSONArray("sources").stringValues(),
-                files = component.getJSONArray("files").stringValues()
+                files = component.getJSONArray("files").stringValues(),
             )
         }
     }

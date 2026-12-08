@@ -16,7 +16,6 @@ import android.content.SharedPreferences
 import codes.swistak.batterymonitor.settings.backup.Version1SettingsImporter
 import codes.swistak.batterymonitor.settings.backup.Version5SettingsImporter
 
-
 internal object SettingsReset {
     fun reset(editor: SharedPreferences.Editor) {
         val keys =
@@ -40,7 +39,7 @@ internal object SettingsReset {
                 SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION,
                 SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
                 SettingsContract.LEGACY_KEY_CURRENT_SOURCE,
-                "enable_advanced_stats"
+                "enable_advanced_stats",
             )
         keys.forEach { editor.remove(it) }
     }

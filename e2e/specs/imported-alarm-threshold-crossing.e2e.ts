@@ -17,22 +17,22 @@ import { browser, expect } from '@wdio/globals';
 import {
     appId,
     cleanScenario,
-    readLogRows,
     persistedObservation,
     readLivePreferences,
-    shell,
+    readLogRows,
     readState,
     resetBattery,
     setBattery,
+    shell,
     startMonitoringForAlarm,
     stopMonitoring,
 } from '../support/device.js';
 import {
+    acknowledgeMessage,
+    chooseImportFile,
     clickText,
     completeOnboarding,
     launchApplication,
-    acknowledgeMessage,
-    chooseImportFile,
     openBackupAndRestoreScreen,
     requireText,
 } from '../support/ui.js';
@@ -49,7 +49,7 @@ type NotificationSnapshot = {
 const risingAlarmMessage = 'Battery charge reached or rose above 83%';
 
 async function activeAlarmNotifications(message = risingAlarmMessage) {
-    const notifications = await browser.execute('mobile: getNotifications') as NotificationSnapshot;
+    const notifications = (await browser.execute('mobile: getNotifications')) as NotificationSnapshot;
     expect(Array.isArray(notifications.statusBarNotifications)).toBe(true);
     const latestByKey = new Map<string, NotificationSnapshot['statusBarNotifications'][number]>();
     // Appium returns newest events first, including removed events and updates of the same notification.
@@ -57,9 +57,9 @@ async function activeAlarmNotifications(message = risingAlarmMessage) {
         expect(typeof notification.key).toBe('string');
         if (!latestByKey.has(notification.key)) latestByKey.set(notification.key, notification);
     }
-    return [...latestByKey.values()].filter((notification) =>
-        notification.packageName === appId && !notification.isRemoved &&
-        notification.notification.text === message,
+    return [...latestByKey.values()].filter(
+        (notification) =>
+            notification.packageName === appId && !notification.isRemoved && notification.notification.text === message,
     );
 }
 
@@ -77,8 +77,7 @@ describe('Imported alarm threshold crossing', () => {
         await setBattery({ level: 84, ac: 1, status: 2 });
         await startMonitoringForAlarm();
 
-        await browser.waitUntil(async () =>
-            (await readLogRows()).some((record) => record.charge === 84), {
+        await browser.waitUntil(async () => (await readLogRows()).some((record) => record.charge === 84), {
             timeout: 20_000,
             timeoutMsg: 'The initial controlled 84% observation was not persisted',
         });
@@ -89,8 +88,7 @@ describe('Imported alarm threshold crossing', () => {
         expect(await activeAlarmNotifications()).toHaveLength(0);
 
         await setBattery({ level: 82, ac: 1, status: 2 });
-        await browser.waitUntil(async () =>
-            (await readLogRows()).some((record) => record.charge === 82), {
+        await browser.waitUntil(async () => (await readLogRows()).some((record) => record.charge === 82), {
             timeout: 20_000,
             timeoutMsg: 'The controlled 82% baseline was not persisted',
         });
@@ -104,14 +102,14 @@ describe('Imported alarm threshold crossing', () => {
         expect(await activeAlarmNotifications()).toHaveLength(1);
         await browser.execute('mobile: openNotifications');
         await (await requireText(risingAlarmMessage)).click();
-        await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
+        await browser.waitUntil(async () => (await browser.getCurrentPackage()) === appId, {
             timeout: 20_000,
             timeoutMsg: 'Tapping the real alarm notification did not open Battery Monitor',
         });
         await browser.$('~Open menu').click();
-        await expect(browser.$(
-            '//*[@checkable="true" and @checked="true" and .//*[@text="Current state"]]',
-        )).toBeDisplayed();
+        await expect(
+            browser.$('//*[@checkable="true" and @checked="true" and .//*[@text="Current state"]]'),
+        ).toBeDisplayed();
 
         const restored = await readState();
         expect(restored.alarms).toEqual([
@@ -120,22 +118,24 @@ describe('Imported alarm threshold crossing', () => {
         ]);
 
         const recoveryLabel = 'Dismiss low battery alarm after recovery';
-        const recoverySelector = 'android=new UiSelector().text('
-            + JSON.stringify(recoveryLabel) + ')';
+        const recoverySelector = 'android=new UiSelector().text(' + JSON.stringify(recoveryLabel) + ')';
         const settingsFile = 'codes.swistak.batterymonitor_preferences';
         async function revealRecoveryOption() {
             // Compose's scroll events stop early here; drag the real list to its options footer.
-            for (let pages = 0; pages < 8 && !await browser.$(recoverySelector).isDisplayed(); pages++) {
+            for (let pages = 0; pages < 8 && !(await browser.$(recoverySelector).isDisplayed()); pages++) {
                 const list = await browser.$('android=new UiSelector().scrollable(true)');
                 await browser.execute('mobile: swipeGesture', {
-                    elementId: list.elementId, direction: 'up', percent: 0.85,
+                    elementId: list.elementId,
+                    direction: 'up',
+                    percent: 0.85,
                 });
             }
             await requireText(recoveryLabel);
         }
         await launchApplication('alarms');
         await completeOnboarding();
-        const lowRule = 'new UiSelector().checkable(true).childSelector(new UiSelector().description("When charge falls to 17 %"))';
+        const lowRule =
+            'new UiSelector().checkable(true).childSelector(new UiSelector().description("When charge falls to 17 %"))';
         await browser.$(`android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(${lowRule})`);
         await browser.$(`android=${lowRule}`).click();
         await browser.$(`android=${lowRule}`).waitForEnabled({ timeout: 20_000 });
@@ -151,20 +151,27 @@ describe('Imported alarm threshold crossing', () => {
         const monitorProcess = (await shell('pidof', [`${appId}.BIS`])).trim();
         expect(monitorProcess).not.toBe('');
         await clickText(recoveryLabel);
-        await browser.waitUntil(async () =>
-            (await readLivePreferences(settingsFile)).dismiss_low_battery_on_recovery === true,
-        { timeout: 20_000, timeoutMsg: 'Alarms did not persist the recovery option' });
+        await browser.waitUntil(
+            async () => (await readLivePreferences(settingsFile)).dismiss_low_battery_on_recovery === true,
+            { timeout: 20_000, timeoutMsg: 'Alarms did not persist the recovery option' },
+        );
 
         await setBattery({ level: 18 });
-        await browser.waitUntil(async () => (await readLogRows()).some(row => row.charge === 18),
-            { timeout: 20_000, timeoutMsg: 'The low-battery baseline was not observed' });
+        await browser.waitUntil(async () => (await readLogRows()).some((row) => row.charge === 18), {
+            timeout: 20_000,
+            timeoutMsg: 'The low-battery baseline was not observed',
+        });
         await setBattery({ level: 16 });
         const lowAlarmMessage = 'Battery charge reached or fell below 17%';
-        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 1,
-            { timeout: 20_000, timeoutMsg: 'The enabled 17% alarm did not fire after charge fell to 16%' });
+        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 1, {
+            timeout: 20_000,
+            timeoutMsg: 'The enabled 17% alarm did not fire after charge fell to 16%',
+        });
         await setBattery({ level: 18 });
-        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 0,
-            { timeout: 20_000, timeoutMsg: 'The running monitor did not dismiss the recovered low-battery notification' });
+        await browser.waitUntil(async () => (await activeAlarmNotifications(lowAlarmMessage)).length === 0, {
+            timeout: 20_000,
+            timeoutMsg: 'The running monitor did not dismiss the recovered low-battery notification',
+        });
         expect((await shell('pidof', [`${appId}.BIS`])).trim()).toBe(monitorProcess);
         // The instrumentation snapshot closes the Activity, exercising saved state on the next opening.
         expect((await readState()).alarms).toEqual(enabledAlarms);
@@ -181,14 +188,20 @@ describe('Imported alarm threshold crossing', () => {
         await revealRecoveryOption();
         // Toggling to false after recreation also verifies the row restored its saved true state.
         await clickText(recoveryLabel);
-        await browser.waitUntil(async () =>
-            (await readLivePreferences(settingsFile)).dismiss_low_battery_on_recovery === false,
-        { timeout: 20_000, timeoutMsg: 'The stopped-monitor recovery option did not persist' });
+        await browser.waitUntil(
+            async () => (await readLivePreferences(settingsFile)).dismiss_low_battery_on_recovery === false,
+            { timeout: 20_000, timeoutMsg: 'The stopped-monitor recovery option did not persist' },
+        );
         await persistedObservation({
-            cutoff: Date.now(), lastLogId: Math.max(0, ...stoppedRows.map(row => row._id)), shouldRun: false,
+            cutoff: Date.now(),
+            lastLogId: Math.max(0, ...stoppedRows.map((row) => row._id)),
+            shouldRun: false,
         });
-        expect((await shell('dumpsys', ['activity', 'services', appId]))
-            .includes(`${appId}/.monitoring.BatteryInfoService`)).toBe(false);
+        expect(
+            (await shell('dumpsys', ['activity', 'services', appId])).includes(
+                `${appId}/.monitoring.BatteryInfoService`,
+            ),
+        ).toBe(false);
         const stopped = await readState();
         expect(stopped.monitoringDesired).toBe(false);
         expect(stopped.alarms).toEqual(enabledAlarms);

@@ -14,15 +14,15 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
-import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {DatabaseSync} from 'node:sqlite';
-import {browser} from '@wdio/globals';
-import {XMLParser} from 'fast-xml-parser';
-import type {PreparedApks} from '../prepare.js';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import { browser } from '@wdio/globals';
+import { XMLParser } from 'fast-xml-parser';
+import type { PreparedApks } from '../prepare.js';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const reports = join(root, 'e2e/build/reports');
@@ -32,27 +32,40 @@ export const directory = '/sdcard/Download/battery-monitor-e2e';
 export const apks = (): PreparedApks => JSON.parse(readFileSync(join(root, 'e2e/build/apks.json'), 'utf8'));
 
 export interface LogRow {
-    status: number; charge: number | null; time: number; temperature: number | null;
-    voltage: number | null; current: number | null; remaining_charge_uah: number | null;
+    status: number;
+    charge: number | null;
+    time: number;
+    temperature: number | null;
+    voltage: number | null;
+    current: number | null;
+    remaining_charge_uah: number | null;
 }
 export interface AppState {
-    settings: Record<string, unknown>; main: Record<string, unknown>; predictor: Record<string, unknown>;
-    alarms: {enabled: boolean; type: string; threshold: string}[];
-    logs: LogRow[]; monitoringDesired: boolean;
+    settings: Record<string, unknown>;
+    main: Record<string, unknown>;
+    predictor: Record<string, unknown>;
+    alarms: { enabled: boolean; type: string; threshold: string }[];
+    logs: LogRow[];
+    monitoringDesired: boolean;
 }
 
 export async function shell(command: string, args: string[] = []): Promise<string> {
-    return browser.execute('mobile: shell', {command, args, timeout: 120_000}) as Promise<string>;
+    return browser.execute('mobile: shell', { command, args, timeout: 120_000 }) as Promise<string>;
 }
 
 // These probes inspect private legacy storage/widgets; Mocha owns test results and reporting.
 export async function helperProbe(kind: 'Storage' | 'Widget', phase: string, extra: Record<string, unknown> = {}) {
-    const parameters = Object.entries({phase, ...extra}).flatMap(([key, value]) => ['-e', key, String(value)]);
+    const parameters = Object.entries({ phase, ...extra }).flatMap(([key, value]) => ['-e', key, String(value)]);
     const output = await shell('am', ['instrument', '-w', '-r', ...parameters, `${helperId}/.${kind}Probe`]);
     writeFileSync(join(reports, `${kind}-${phase}.txt`), output);
-    assert.match(output, /^INSTRUMENTATION_RESULT: probeSucceeded=true\s*$/m, `${kind} probe ${phase} failed:\n${output}`);
-    return Object.fromEntries([...output.matchAll(/^INSTRUMENTATION_RESULT: (\w+)=(.*)$/gm)]
-        .map(match => [match[1], match[2].trim()]));
+    assert.match(
+        output,
+        /^INSTRUMENTATION_RESULT: probeSucceeded=true\s*$/m,
+        `${kind} probe ${phase} failed:\n${output}`,
+    );
+    return Object.fromEntries(
+        [...output.matchAll(/^INSTRUMENTATION_RESULT: (\w+)=(.*)$/gm)].map((match) => [match[1], match[2].trim()]),
+    );
 }
 
 export async function cleanScenario() {
@@ -66,8 +79,8 @@ export async function cleanScenario() {
 }
 
 async function ensureCurrentInstalled() {
-    if (!await browser.isAppInstalled(appId)) {
-        await browser.installApp(apks().current.path, {allowTestPackages: true, grantPermissions: true});
+    if (!(await browser.isAppInstalled(appId))) {
+        await browser.installApp(apks().current.path, { allowTestPackages: true, grantPermissions: true });
     }
 }
 
@@ -76,13 +89,15 @@ export async function cleanInstallCurrent() {
     await ensureCurrentInstalled();
 }
 
-export async function launchApp({section, detail}: {section?: string; detail?: string} = {}) {
+export async function launchApp({ section, detail }: { section?: string; detail?: string } = {}) {
     const extras: string[][] = [];
     if (section) extras.push(['s', `${appId}.EXTRA_SECTION`, section]);
     if (detail) extras.push(['s', `${appId}.EXTRA_DETAIL`, detail]);
     await browser.execute('mobile: startActivity', {
-        component: `${appId}/.app.BatteryInfoActivity`, wait: true,
-        flags: '0x10008000', extras,
+        component: `${appId}/.app.BatteryInfoActivity`,
+        wait: true,
+        flags: '0x10008000',
+        extras,
     });
 }
 
@@ -91,13 +106,12 @@ export async function forceStopApp() {
 }
 
 export async function clearAppData() {
-    await browser.execute('mobile: clearApp', {appId});
+    await browser.execute('mobile: clearApp', { appId });
 }
 
 export async function seedBackupData(componentHistoryTime?: number) {
     await ensureCurrentInstalled();
-    await helperProbe('Storage', 'seedBackupData',
-    componentHistoryTime === undefined ? {} : {componentHistoryTime});
+    await helperProbe('Storage', 'seedBackupData', componentHistoryTime === undefined ? {} : { componentHistoryTime });
 }
 
 export async function seedSentinelData() {
@@ -125,7 +139,7 @@ export async function setAlarmInsertFailure(enabled: boolean) {
     await helperProbe('Storage', enabled ? 'installAlarmFailure' : 'dropAlarmFailure');
 }
 
-export async function setBattery({level, ac = 0, status = 3}: {level: number; ac?: number; status?: number}) {
+export async function setBattery({ level, ac = 0, status = 3 }: { level: number; ac?: number; status?: number }) {
     await shell('dumpsys', ['battery', 'unplug']);
     await shell('dumpsys', ['battery', 'set', 'ac', String(ac)]);
     await shell('dumpsys', ['battery', 'set', 'status', String(status)]);
@@ -134,9 +148,11 @@ export async function setBattery({level, ac = 0, status = 3}: {level: number; ac
 
 export async function resetBattery() {
     // Native ADB waits for transport readiness and executes cleanup once, even if UiAutomator2 has stopped.
-    execFileSync(join(process.env.ANDROID_HOME!, 'platform-tools', 'adb'), [
-        '-s', process.env.ANDROID_SERIAL!, 'wait-for-device', 'shell', 'dumpsys', 'battery', 'reset',
-    ], {timeout: 15_000, encoding: 'utf8'});
+    execFileSync(
+        join(process.env.ANDROID_HOME!, 'platform-tools', 'adb'),
+        ['-s', process.env.ANDROID_SERIAL!, 'wait-for-device', 'shell', 'dumpsys', 'battery', 'reset'],
+        { timeout: 15_000, encoding: 'utf8' },
+    );
 }
 
 export async function pullSharedFile(name: string): Promise<Buffer> {
@@ -154,8 +170,11 @@ export async function pushSharedFile(name: string, bytes: Buffer) {
 
 export async function stageGeneralImportFixture() {
     const bytes = readFileSync(join(root, 'e2e/fixtures/prepared-general.zip'));
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),
-        '5d887ce88c1ba5e1427ac413887bec9b16fd28cd35c42b1b3803213ac4a69d8b', 'Prepared import fixture integrity');
+    assert.equal(
+        createHash('sha256').update(bytes).digest('hex'),
+        '5d887ce88c1ba5e1427ac413887bec9b16fd28cd35c42b1b3803213ac4a69d8b',
+        'Prepared import fixture integrity',
+    );
     await pushSharedFile('prepared-general.zip', bytes);
 }
 
@@ -166,11 +185,16 @@ export async function stageHistoricalFixtures() {
     assert.equal(provenance.producerVersion, '1.7.3');
     assert.equal(provenance.producerApkSha256, fixture.historicalApk.sha256);
     const names = ['settings.json', 'alarms.json', 'device.json', 'general.zip', 'history.csv']
-        .map(name => `historical-1.7.3-${name}`).sort();
+        .map((name) => `historical-1.7.3-${name}`)
+        .sort();
     assert.deepEqual(Object.keys(provenance.sha256).sort(), names);
     for (const name of names) {
         const bytes = readFileSync(join(source, name));
-        assert.equal(createHash('sha256').update(bytes).digest('hex'), provenance.sha256[name], `Fixture integrity: ${name}`);
+        assert.equal(
+            createHash('sha256').update(bytes).digest('hex'),
+            provenance.sha256[name],
+            `Fixture integrity: ${name}`,
+        );
         await pushSharedFile(name, bytes);
     }
     writeFileSync(join(reports, 'historical-fixture-provenance.json'), JSON.stringify(provenance, null, 2));
@@ -184,33 +208,36 @@ export async function readLivePreferences(file = 'sp_store_main'): Promise<Recor
         if (String(error).includes('No such file')) return {};
         throw error;
     }
-    const parsed = new XMLParser({ignoreAttributes: false, parseAttributeValue: true}).parse(xml).map ?? {};
+    const parsed = new XMLParser({ ignoreAttributes: false, parseAttributeValue: true }).parse(xml).map ?? {};
     const result: Record<string, unknown> = {};
     for (const [kind, values] of Object.entries(parsed)) {
         for (const value of Array.isArray(values) ? values : [values]) {
             const entry = value as Record<string, unknown>;
-            if (entry?.['@_name']) result[String(entry['@_name'])] = kind === 'string' ? entry['#text'] ?? '' : entry['@_value'];
+            if (entry?.['@_name'])
+                result[String(entry['@_name'])] = kind === 'string' ? (entry['#text'] ?? '') : entry['@_value'];
         }
     }
     return result;
 }
 
 // Read the real current database without starting instrumentation or opening the updated Activity.
-export async function readLogRows(): Promise<(LogRow & {_id: number})[]> {
+export async function readLogRows(): Promise<(LogRow & { _id: number })[]> {
     const snapshot = join(reports, 'live-observations.db');
     const content = await shell('run-as', [appId, 'base64', 'databases/logs.db']);
     writeFileSync(snapshot, Buffer.from(content.replace(/\s/g, ''), 'base64'));
-    rmSync(`${snapshot}-shm`, {force: true});
+    rmSync(`${snapshot}-shm`, { force: true });
     try {
         const wal = await shell('run-as', [appId, 'base64', 'databases/logs.db-wal']);
         writeFileSync(`${snapshot}-wal`, Buffer.from(wal.replace(/\s/g, ''), 'base64'));
     } catch (error) {
         if (!String(error).includes('No such file')) throw error;
-        rmSync(`${snapshot}-wal`, {force: true});
+        rmSync(`${snapshot}-wal`, { force: true });
     }
     const database = new DatabaseSync(snapshot);
     try {
-        return database.prepare('SELECT * FROM logs ORDER BY time, _id').all() as unknown as (LogRow & {_id: number})[];
+        return database.prepare('SELECT * FROM logs ORDER BY time, _id').all() as unknown as (LogRow & {
+            _id: number;
+        })[];
     } finally {
         database.close();
     }
@@ -221,33 +248,67 @@ export async function captureObservationBoundary(capture: Record<string, string>
     assert(Number.isSafeInteger(lastLogId) && lastLogId >= 0, 'Historical capture needs a valid log ID');
     const cutoff = Number((await shell('date', ['+%s'])).trim()) * 1000;
     await pushSharedFile('upgrade-observation-cutoff.txt', Buffer.from(`${cutoff}\n`));
-    return {cutoff, lastLogId};
+    return { cutoff, lastLogId };
 }
 
-export async function persistedObservation({cutoff, lastLogId, shouldRun}: {cutoff: number; lastLogId: number; shouldRun: boolean}) {
-    const matchingRows = async () => (await readLogRows()).filter(row =>
-        row.time >= cutoff && row._id > lastLogId && (shouldRun ? row.charge === 73 : row.charge !== null));
+export async function persistedObservation({
+    cutoff,
+    lastLogId,
+    shouldRun,
+}: {
+    cutoff: number;
+    lastLogId: number;
+    shouldRun: boolean;
+}) {
+    const matchingRows = async () =>
+        (await readLogRows()).filter(
+            (row) => row.time >= cutoff && row._id > lastLogId && (shouldRun ? row.charge === 73 : row.charge !== null),
+        );
     if (shouldRun) {
-        await browser.waitUntil(async () => {
-            const rows = await matchingRows();
-            if (rows.length) writeFileSync(join(reports, 'persisted-upgrade-observation.json'), JSON.stringify(rows, null, 2));
-            return rows.length > 0;
-        }, {timeout: 45_000, interval: 250, timeoutMsg: 'Package replacement did not persist charge73 before opening the updated Activity'});
+        await browser.waitUntil(
+            async () => {
+                const rows = await matchingRows();
+                if (rows.length)
+                    writeFileSync(join(reports, 'persisted-upgrade-observation.json'), JSON.stringify(rows, null, 2));
+                return rows.length > 0;
+            },
+            {
+                timeout: 45_000,
+                interval: 250,
+                timeoutMsg: 'Package replacement did not persist charge73 before opening the updated Activity',
+            },
+        );
     } else {
         // A bounded negative observation window uses the framework wait, failing immediately on a row.
         const deadline = Date.now() + 15_000;
-        await browser.waitUntil(async () => {
-            assert.deepEqual(await matchingRows(), [], 'Explicitly stopped monitoring recorded after upgrade');
-            return Date.now() >= deadline;
-        }, {timeout: 17_000, interval: 250, timeoutMsg: 'Could not verify stopped monitoring during the observation window'});
-        assert(!(await shell('dumpsys', ['activity', 'services', appId])).includes(`${appId}/.monitoring.BatteryInfoService`));
+        await browser.waitUntil(
+            async () => {
+                assert.deepEqual(await matchingRows(), [], 'Explicitly stopped monitoring recorded after upgrade');
+                return Date.now() >= deadline;
+            },
+            {
+                timeout: 17_000,
+                interval: 250,
+                timeoutMsg: 'Could not verify stopped monitoring during the observation window',
+            },
+        );
+        assert(
+            !(await shell('dumpsys', ['activity', 'services', appId])).includes(
+                `${appId}/.monitoring.BatteryInfoService`,
+            ),
+        );
     }
 }
 
 export async function verifyHistoricalMonitoringActive() {
     await launchApp();
-    await browser.waitUntil(async () => (await shell('dumpsys', ['activity', 'services', appId]))
-        .includes(`${appId}/.monitoring.BatteryInfoService`), {timeout: 15_000, timeoutMsg: 'Old monitoring did not resume before upgrade'});
+    await browser.waitUntil(
+        async () =>
+            (await shell('dumpsys', ['activity', 'services', appId])).includes(
+                `${appId}/.monitoring.BatteryInfoService`,
+            ),
+        { timeout: 15_000, timeoutMsg: 'Old monitoring did not resume before upgrade' },
+    );
 }
 
 export async function recordInstalledVersion(label: string) {
@@ -256,7 +317,7 @@ export async function recordInstalledVersion(label: string) {
 
 export async function collectDiagnostics(label: string) {
     const destination = join(reports, 'diagnostics', label.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 180));
-    mkdirSync(destination, {recursive: true});
+    mkdirSync(destination, { recursive: true });
     const captures: [string, () => Promise<unknown>][] = [
         ['screenshot.png', () => browser.saveScreenshot(join(destination, 'screenshot.png'))],
         ['page.xml', () => browser.getPageSource()],

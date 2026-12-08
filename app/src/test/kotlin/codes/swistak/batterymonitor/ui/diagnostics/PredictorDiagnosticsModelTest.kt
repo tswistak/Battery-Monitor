@@ -29,7 +29,7 @@ class PredictorDiagnosticsModelTest {
         observedPoints = 2,
         observationDurationMillis = 240001,
         currentLevelDurationMillis = 30000,
-        usesPartial = true
+        usesPartial = true,
     )
 
     @Test
@@ -45,7 +45,8 @@ class PredictorDiagnosticsModelTest {
         assertEquals("120000.5", rows.getValue("effectiveMsPerPoint").rawValue)
         assertEquals("duration=120000", rows.getValue("effectiveMsPerPoint").value)
         assertEquals(
-            listOf(120000L, 100000L, 200000L, 120000L, 864000L, 240001L, 30000L), durations
+            listOf(120000L, 100000L, 200000L, 120000L, 864000L, 240001L, 30000L),
+            durations,
         )
         assertEquals("ms per percentage point", rows.getValue("fiveMinuteMsPerPoint").unit)
         assertEquals("ms", rows.getValue("observationDurationMillis").unit)
@@ -65,24 +66,29 @@ class PredictorDiagnosticsModelTest {
             PredictorCore.AUTOMAGIC to R.string.predictor_conservative,
             PredictorCore.FIVE_MINUTES to R.string.predictor_sensitive,
             PredictorCore.SINCE_STATUS_CHANGE to R.string.predictor_since_status_change,
-            PredictorCore.LONG_TERM to R.string.predictor_long_term_ave
+            PredictorCore.LONG_TERM to R.string.predictor_long_term_ave,
         ).forEach { (type, label) ->
             val group = recentPredictorDiagnosticGroup(
-                recentState().copy(predictionType = type), 42, Long::toString
+                recentState().copy(predictionType = type),
+                42,
+                Long::toString,
             )
             assertEquals(label, group.rows.single { it.rawKey == "predictionType" }.valueLabel)
             assertEquals(
-                type.toString(), group.rows.single { it.rawKey == "predictionType" }.rawValue
+                type.toString(),
+                group.rows.single { it.rawKey == "predictionType" }.rawValue,
             )
         }
         listOf(
             PredictorCore.DISCHARGE to R.string.status_discharging,
             PredictorCore.RECHARGE_AC to R.string.diag_predictor_ac,
             PredictorCore.RECHARGE_WL to R.string.diag_predictor_wireless,
-            PredictorCore.RECHARGE_USB to R.string.diag_predictor_usb
+            PredictorCore.RECHARGE_USB to R.string.diag_predictor_usb,
         ).forEach { (state, label) ->
             val group = recentPredictorDiagnosticGroup(
-                recentState().copy(chargingStatus = state), 42, Long::toString
+                recentState().copy(chargingStatus = state),
+                42,
+                Long::toString,
             )
             assertEquals(label, group.rows.single { it.rawKey == "chargingStatus" }.valueLabel)
         }
@@ -96,23 +102,26 @@ class PredictorDiagnosticsModelTest {
                 fiveMinuteMsPerPoint = Double.POSITIVE_INFINITY,
                 fivePointMsPerPoint = 0.0,
                 sessionMsPerPoint = -1.0,
-                longTermMsPerPoint = Double.MAX_VALUE
-            ), 42
+                longTermMsPerPoint = Double.MAX_VALUE,
+            ),
+            42,
         ) { milliseconds ->
             assertTrue(milliseconds in listOf(240001L, 30000L))
             milliseconds.toString()
         }
-        assertTrue(
-            group.rows.subList(2, 7).all { it.valueLabel == R.string.diag_value_not_available })
+        assertTrue(group.rows.subList(2, 7).all { it.valueLabel == R.string.diag_value_not_available })
         assertEquals(
             listOf("NaN", "Infinity", "0.0", "-1.0", Double.MAX_VALUE.toString()),
-            rawPredictorDiagnosticGroup(group).rows.subList(2, 7).map { it.value })
+            rawPredictorDiagnosticGroup(group).rows.subList(2, 7).map { it.value },
+        )
     }
 
     @Test
     fun `one predictor group keeps every original key and handles unavailable parts independently`() {
         val stored = predictorDiagnosticGroup(
-            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2), 42, Long::toString
+            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2),
+            42,
+            Long::toString,
         )
         val recent = recentPredictorDiagnosticGroup(recentState(), 42, Long::toString)
         val combined = requireNotNull(combinedPredictorDiagnosticGroup(stored, recent))
@@ -121,7 +130,8 @@ class PredictorDiagnosticsModelTest {
         assertEquals(stored.rows + recent.rows, combined.rows)
         assertEquals(combined.rows.size, combined.rows.map { it.rawKey }.distinct().size)
         assertEquals(
-            "864000.0", combined.rows.single { it.rawKey == "longTermMsPerPoint" }.rawValue
+            "864000.0",
+            combined.rows.single { it.rawKey == "longTermMsPerPoint" }.rawValue,
         )
         assertEquals(stored.rows, combinedPredictorDiagnosticGroup(stored, null)?.rows)
         assertEquals(recent.rows, combinedPredictorDiagnosticGroup(null, recent)?.rows)
@@ -132,13 +142,14 @@ class PredictorDiagnosticsModelTest {
     fun `normal report includes recent predictor labels and requires raw opt in for raw rows at any position`() {
         val recent = recentPredictorDiagnosticGroup(recentState(), 42) { "duration=$it" }
         val stored = predictorDiagnosticGroup(
-            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2), 42
+            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2),
+            42,
         ) { "stored=$it" }
         val combined = requireNotNull(combinedPredictorDiagnosticGroup(stored, recent))
         val raw = rawPredictorDiagnosticGroup(combined).let {
             it.copy(
                 rows = it.rows + it.rows.first()
-                    .copy(rawKey = "rawOnlyExtra", value = "123", rawValue = "123")
+                    .copy(rawKey = "rawOnlyExtra", value = "123", rawValue = "123"),
             )
         }
         val normalized = List(3) { DiagnosticGroup(R.string.diag_section_counters, emptyList()) }
@@ -173,7 +184,8 @@ class PredictorDiagnosticsModelTest {
         val values = listOf(864000.5f, 108000f, 144000f, 216000f)
         val durations = mutableListOf<Long>()
         val group = predictorDiagnosticGroup(
-            PredictorStoredState(Predictor.KEY_AVERAGE.zip(values).toMap(), 2), 42
+            PredictorStoredState(Predictor.KEY_AVERAGE.zip(values).toMap(), 2),
+            42,
         ) { milliseconds ->
             durations += milliseconds
             "duration=$milliseconds"
@@ -185,8 +197,10 @@ class PredictorDiagnosticsModelTest {
                 R.string.status_discharging,
                 R.string.diag_predictor_ac,
                 R.string.diag_predictor_wireless,
-                R.string.diag_predictor_usb
-            ), group.rows.take(4).map { it.label })
+                R.string.diag_predictor_usb,
+            ),
+            group.rows.take(4).map { it.label },
+        )
         assertEquals(values.map(Float::toString), group.rows.take(4).map { it.rawValue })
         assertTrue(group.rows.take(4).all { it.unit == "ms per percentage point" })
         assertTrue(group.rows.all { it.observedAtMillis == 0L && it.checkedAtMillis == 42L })
@@ -208,12 +222,12 @@ class PredictorDiagnosticsModelTest {
     fun `sentinels and invalid saved averages remain inspectable without becoming zero durations`() {
         val values = listOf(-1f, 0f, Float.NaN, Float.MAX_VALUE)
         val group = predictorDiagnosticGroup(
-            PredictorStoredState(Predictor.KEY_AVERAGE.zip(values).toMap(), 2), 42
+            PredictorStoredState(Predictor.KEY_AVERAGE.zip(values).toMap(), 2),
+            42,
         ) { error("Sentinels and invalid values must not be formatted as durations") }
 
         assertEquals(R.string.diag_predictor_default, group.rows.first().valueLabel)
-        assertTrue(
-            group.rows.drop(1).take(3).all { it.valueLabel == R.string.diag_predictor_invalid })
+        assertTrue(group.rows.drop(1).take(3).all { it.valueLabel == R.string.diag_predictor_invalid })
         val raw = rawPredictorDiagnosticGroup(group)
         assertEquals(values.map(Float::toString) + "2", raw.rows.map { it.value })
         assertTrue(raw.rows.all { it.label == 0 && it.valueLabel == 0 && it.unit.isEmpty() })
@@ -222,11 +236,13 @@ class PredictorDiagnosticsModelTest {
     @Test
     fun `diagnostics report includes saved predictor data and keeps raw projection opt in`() {
         val group = predictorDiagnosticGroup(
-            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2), 42
+            PredictorStoredState(mapOf(Predictor.KEY_AVERAGE[0] to 864000f), 2),
+            42,
         ) { "14m 24s" }
         val groups = List(3) {
             DiagnosticGroup(
-                R.string.diag_section_counters, emptyList()
+                R.string.diag_section_counters,
+                emptyList(),
             )
         } + group + rawPredictorDiagnosticGroup(group)
 
@@ -235,7 +251,7 @@ class PredictorDiagnosticsModelTest {
         assertTrue(summary.contains("unit=ms per percentage point"))
         assertFalse(summary.contains("key_ave_discharge: 864000.0"))
         assertTrue(
-            diagnosticReport(groups, Int::toString, true).contains("key_ave_discharge: 864000.0")
+            diagnosticReport(groups, Int::toString, true).contains("key_ave_discharge: 864000.0"),
         )
     }
 }

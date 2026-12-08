@@ -39,15 +39,21 @@ internal object DebugLogCollector {
         try {
             log.append(marker("Debug log collection started"))
             val child = ProcessBuilder(
-                "/system/bin/logcat", "-v", "threadtime", "-T", "1"
+                "/system/bin/logcat",
+                "-v",
+                "threadtime",
+                "-T",
+                "1",
             ).redirectErrorStream(true).start()
             process = child
             thread(name = "BatteryMonitor-debug-log", isDaemon = true) {
                 try {
                     child.inputStream.bufferedReader().useLines { lines ->
-                        for (line in lines) synchronized(this) {
-                            if (process !== child) return@thread
-                            log.append(line)
+                        for (line in lines) {
+                            synchronized(this) {
+                                if (process !== child) return@thread
+                                log.append(line)
+                            }
                         }
                     }
                 } catch (error: IOException) {
@@ -75,7 +81,7 @@ internal object DebugLogCollector {
 
     @Synchronized
     private fun logFiles(context: Context): DebugLogFiles = files ?: DebugLogFiles(
-        context.filesDir.resolve(DIRECTORY_NAME).resolve(FILE_NAME)
+        context.filesDir.resolve(DIRECTORY_NAME).resolve(FILE_NAME),
     ).also { files = it }
 
     fun appendToReport(context: Context, report: StringBuilder) = logFiles(context).appendTo(report)
@@ -92,9 +98,7 @@ internal object DebugLogCollector {
     private fun marker(message: String) = "--------- ${Instant.now()} $message ---------"
 }
 
-internal class DebugLogFiles(
-    private val active: File, private val segmentBytes: Long = 5L * 1024 * 1024 / 2
-) {
+internal class DebugLogFiles(private val active: File, private val segmentBytes: Long = 5L * 1024 * 1024 / 2) {
     private val previous = active.resolveSibling("${active.name}.1")
     private val trimmed = active.resolveSibling("${active.name}.trimmed")
 

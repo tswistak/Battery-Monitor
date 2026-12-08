@@ -40,11 +40,13 @@ class BatteryCurrentTest {
                 },
                 readSysfs = { error("Android reading should win") },
                 readPrivileged = { error("Android reading should win") },
-                readTime = { acquiredAt })
+                readTime = { acquiredAt },
+            )
             val property =
                 if (average) "BATTERY_PROPERTY_CURRENT_AVERAGE" else "BATTERY_PROPERTY_CURRENT_NOW"
             assertEquals(
-                BatteryCurrentReading(0L, "BatteryManager / $property", acquiredAt), reading
+                BatteryCurrentReading(0L, "BatteryManager / $property", acquiredAt),
+                reading,
             )
         }
     }
@@ -63,11 +65,15 @@ class BatteryCurrentTest {
                         ?.let { BatteryCurrent.readCurrentFile(it, readTime = { acquiredAt }) }
                 },
                 readPrivileged = { error("Sysfs reading should win") },
-                readTime = { BatteryMeasurementTime(1_000, 100) })
+                readTime = { BatteryMeasurementTime(1_000, 100) },
+            )
             assertEquals(
                 BatteryCurrentReading(
-                    -420000, File(root, "vendor-pack/current_now").path, acquiredAt
-                ), reading
+                    -420000,
+                    File(root, "vendor-pack/current_now").path,
+                    acquiredAt,
+                ),
+                reading,
             )
         }
     }
@@ -77,12 +83,16 @@ class BatteryCurrentTest {
         val nowTime = BatteryMeasurementTime(1_000, 100)
         val averageTime = BatteryMeasurementTime(900, 90)
         val privileged = PrivilegedBatteryReading(
-            currentNowUa = -420000, currentAverageUa = -390000, fieldSources = mapOf(
+            currentNowUa = -420000,
+            currentAverageUa = -390000,
+            fieldSources = mapOf(
                 "current_now" to "/sys/class/power_supply/bms/current_now",
-                "current_average" to "cmd battery get current_average"
-            ), fieldMeasurementTimes = mapOf(
-                "current_now" to nowTime, "current_average" to averageTime
-            )
+                "current_average" to "cmd battery get current_average",
+            ),
+            fieldMeasurementTimes = mapOf(
+                "current_now" to nowTime,
+                "current_average" to averageTime,
+            ),
         )
         for (average in listOf(false, true)) {
             val reading = BatteryCurrent.readWithSource(
@@ -90,13 +100,19 @@ class BatteryCurrentTest {
                 readAndroid = { null },
                 readSysfs = { null },
                 readPrivileged = { privileged },
-                readTime = { BatteryMeasurementTime(5_000, 500) })
+                readTime = { BatteryMeasurementTime(5_000, 500) },
+            )
             assertEquals(
                 if (average) BatteryCurrentReading(
-                    -390000, "cmd battery get current_average", averageTime
+                    -390000,
+                    "cmd battery get current_average",
+                    averageTime,
                 ) else BatteryCurrentReading(
-                    -420000, "/sys/class/power_supply/bms/current_now", nowTime
-                ), reading
+                    -420000,
+                    "/sys/class/power_supply/bms/current_now",
+                    nowTime,
+                ),
+                reading,
             )
         }
         assertNull(
@@ -105,7 +121,8 @@ class BatteryCurrentTest {
                 readAndroid = { null },
                 readSysfs = { null },
                 readPrivileged = { privileged.copy(currentAverageUa = null) },
-                readTime = { BatteryMeasurementTime(5_000, 500) })
+                readTime = { BatteryMeasurementTime(5_000, 500) },
+            ),
         )
         assertEquals(
             BatteryCurrentReading(-420000, null),
@@ -116,7 +133,8 @@ class BatteryCurrentTest {
                 readPrivileged = {
                     privileged.copy(fieldSources = emptyMap(), fieldMeasurementTimes = emptyMap())
                 },
-                readTime = { BatteryMeasurementTime(5_000, 500) })
+                readTime = { BatteryMeasurementTime(5_000, 500) },
+            ),
         )
         assertNull(
             BatteryCurrent.readWithSource(
@@ -124,7 +142,8 @@ class BatteryCurrentTest {
                 readAndroid = { null },
                 readSysfs = { null },
                 readPrivileged = { null },
-                readTime = { BatteryMeasurementTime(5_000, 500) })
+                readTime = { BatteryMeasurementTime(5_000, 500) },
+            ),
         )
     }
 
@@ -141,7 +160,8 @@ class BatteryCurrentTest {
             },
             readSysfs = { error("Android reading should win") },
             readPrivileged = { error("Android reading should win") },
-            readTime = { BatteryMeasurementTime(wall, elapsed) })
+            readTime = { BatteryMeasurementTime(wall, elapsed) },
+        )
 
         val first = read()
         wall = 500
@@ -172,105 +192,109 @@ class BatteryCurrentTest {
     fun `legacy privileged values keep unknown acquisition time instead of using lookup time`() {
         val privileged = PrivilegedBatteryReading(
             currentNowUa = -420_000,
-            fieldSources = mapOf("current_now" to "cmd battery get current_now")
+            fieldSources = mapOf("current_now" to "cmd battery get current_now"),
         )
         val reading = BatteryCurrent.readWithSource(
             average = false,
             readAndroid = { null },
             readSysfs = { null },
             readPrivileged = { privileged },
-            readTime = { BatteryMeasurementTime(5_000, 500) })
+            readTime = { BatteryMeasurementTime(5_000, 500) },
+        )
 
         assertEquals(-420_000L, reading?.microAmps)
         assertNull(reading?.acquiredAt)
     }
 
     @Test
-    fun `cancelling a native visible read prevents privileged work subsequent reads and publication`() =
-        runBlocking {
-            for (preferAverage in listOf(true, false)) {
-                val nativeReads = mutableListOf<Boolean>()
-                var privilegedCalls = 0
-                var published = false
-                var cancellationPropagated = false
-                lateinit var child: Job
-                child = launch(start = CoroutineStart.LAZY) {
-                    try {
-                        BatteryCurrent.readVisibleCurrent(
-                            preferAverage = preferAverage,
-                            read = { average, guardedPrivileged ->
-                                BatteryCurrent.readWithSource(
-                                    average,
-                                    readAndroid = { requestedAverage ->
-                                        nativeReads += requestedAverage
-                                        child.cancel()
-                                        null
-                                    },
-                                    readSysfs = { null },
-                                    readPrivileged = guardedPrivileged,
-                                    readTime = { BatteryMeasurementTime(1_000, 100) })
-                            },
-                            readPrivileged = {
-                                privilegedCalls++
-                                PrivilegedBatteryReading(currentNowUa = -420_000)
-                            },
-                            privilegedEnabled = { true })
-                        published = true
-                    } catch (exception: CancellationException) {
-                        cancellationPropagated = true
-                        throw exception
-                    }
+    fun `cancelling a native visible read prevents privileged work subsequent reads and publication`() = runBlocking {
+        for (preferAverage in listOf(true, false)) {
+            val nativeReads = mutableListOf<Boolean>()
+            var privilegedCalls = 0
+            var published = false
+            var cancellationPropagated = false
+            lateinit var child: Job
+            child = launch(start = CoroutineStart.LAZY) {
+                try {
+                    BatteryCurrent.readVisibleCurrent(
+                        preferAverage = preferAverage,
+                        read = { average, guardedPrivileged ->
+                            BatteryCurrent.readWithSource(
+                                average,
+                                readAndroid = { requestedAverage ->
+                                    nativeReads += requestedAverage
+                                    child.cancel()
+                                    null
+                                },
+                                readSysfs = { null },
+                                readPrivileged = guardedPrivileged,
+                                readTime = { BatteryMeasurementTime(1_000, 100) },
+                            )
+                        },
+                        readPrivileged = {
+                            privilegedCalls++
+                            PrivilegedBatteryReading(currentNowUa = -420_000)
+                        },
+                        privilegedEnabled = { true },
+                    )
+                    published = true
+                } catch (exception: CancellationException) {
+                    cancellationPropagated = true
+                    throw exception
                 }
-
-                child.start()
-                child.join()
-
-                assertEquals(listOf(preferAverage), nativeReads)
-                assertEquals(0, privilegedCalls)
-                assertFalse(published)
-                assertTrue(cancellationPropagated)
-                assertTrue(child.isCancelled)
             }
+
+            child.start()
+            child.join()
+
+            assertEquals(listOf(preferAverage), nativeReads)
+            assertEquals(0, privilegedCalls)
+            assertFalse(published)
+            assertTrue(cancellationPropagated)
+            assertTrue(child.isCancelled)
         }
+    }
 
     @Test
-    fun `visible current keeps average preference and falls back to instantaneous when unavailable`() =
-        runBlocking {
-            for (averageAvailable in listOf(true, false)) {
-                val nativeReads = mutableListOf<Boolean>()
-                val acquiredAt = BatteryMeasurementTime(1_000, 100)
-                var privilegedCalls = 0
-                val reading = BatteryCurrent.readVisibleCurrent(
-                    preferAverage = true,
-                    read = { average, guardedPrivileged ->
-                        BatteryCurrent.readWithSource(
-                            average,
-                            readAndroid = { requestedAverage ->
-                                nativeReads += requestedAverage
-                                when {
-                                    requestedAverage && !averageAvailable -> null
-                                    requestedAverage -> -390_000L
-                                    else -> -420_000L
-                                }
-                            },
-                            readSysfs = { null },
-                            readPrivileged = guardedPrivileged,
-                            readTime = { acquiredAt })
-                    },
-                    readPrivileged = {
-                        privilegedCalls++
-                        null
-                    },
-                    privilegedEnabled = { true })
+    fun `visible current keeps average preference and falls back to instantaneous when unavailable`() = runBlocking {
+        for (averageAvailable in listOf(true, false)) {
+            val nativeReads = mutableListOf<Boolean>()
+            val acquiredAt = BatteryMeasurementTime(1_000, 100)
+            var privilegedCalls = 0
+            val reading = BatteryCurrent.readVisibleCurrent(
+                preferAverage = true,
+                read = { average, guardedPrivileged ->
+                    BatteryCurrent.readWithSource(
+                        average,
+                        readAndroid = { requestedAverage ->
+                            nativeReads += requestedAverage
+                            when {
+                                requestedAverage && !averageAvailable -> null
+                                requestedAverage -> -390_000L
+                                else -> -420_000L
+                            }
+                        },
+                        readSysfs = { null },
+                        readPrivileged = guardedPrivileged,
+                        readTime = { acquiredAt },
+                    )
+                },
+                readPrivileged = {
+                    privilegedCalls++
+                    null
+                },
+                privilegedEnabled = { true },
+            )
 
-                assertEquals(
-                    if (averageAvailable) listOf(true) else listOf(true, false), nativeReads
-                )
-                assertEquals(if (averageAvailable) 0 else 1, privilegedCalls)
-                assertEquals(if (averageAvailable) -390_000L else -420_000L, reading?.microAmps)
-                assertEquals(acquiredAt, reading?.acquiredAt)
-            }
+            assertEquals(
+                if (averageAvailable) listOf(true) else listOf(true, false),
+                nativeReads,
+            )
+            assertEquals(if (averageAvailable) 0 else 1, privilegedCalls)
+            assertEquals(if (averageAvailable) -390_000L else -420_000L, reading?.microAmps)
+            assertEquals(acquiredAt, reading?.acquiredAt)
         }
+    }
 
     @Test
     fun `battery power uses volts and amps preserves direction and requires both readings`() {
@@ -281,15 +305,18 @@ class BatteryCurrentTest {
         assertEquals(
             -4.8,
             BatteryCurrent.powerWatts(4000, BatteryCurrent.scaleMicroAmps(1200000, -1))!!,
-            0.000001
+            0.000001,
         )
         assertNull(BatteryCurrent.powerWatts(null, 1200.0))
         assertNull(BatteryCurrent.powerWatts(4000, null))
-        for (voltage in listOf(0, 499, 20001)) assertNull(
-            BatteryCurrent.powerWatts(
-                voltage, 1200.0
+        for (voltage in listOf(0, 499, 20001)) {
+            assertNull(
+                BatteryCurrent.powerWatts(
+                    voltage,
+                    1200.0,
+                ),
             )
-        )
+        }
         for (current in listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)) {
             assertNull(BatteryCurrent.powerWatts(4000, current))
         }
@@ -319,13 +346,13 @@ class BatteryCurrentTest {
                 "battery",
                 "Battery",
                 currentNow = "-293000",
-                currentAverage = Int.MIN_VALUE.toString()
+                currentAverage = Int.MIN_VALUE.toString(),
             )
             assertNull(BatteryCurrent.findCurrentFile(root, average = true))
             createSupply(root, "vendor-fuelgauge", "Unknown", currentAverage = "-500000")
             assertEquals(
                 "vendor-fuelgauge/current_avg",
-                BatteryCurrent.findCurrentFile(root, average = true)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = true)?.relativeTo(root)?.path,
             )
         }
     }
@@ -354,7 +381,7 @@ class BatteryCurrentTest {
 
             assertEquals(
                 "vendor-pack/current_now",
-                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path,
             )
         }
     }
@@ -367,7 +394,7 @@ class BatteryCurrentTest {
 
             assertEquals(
                 "battery/current_now",
-                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path,
             )
         }
     }
@@ -376,14 +403,20 @@ class BatteryCurrentTest {
     fun `selects only the requested current measurement`() {
         withSysfsRoot { root ->
             createSupply(
-                root, "battery", "Battery", currentNow = "-420000", currentAverage = "-390000"
+                root,
+                "battery",
+                "Battery",
+                currentNow = "-420000",
+                currentAverage = "-390000",
             )
 
             assertEquals(
-                "current_now", BatteryCurrent.findCurrentFile(root, average = false)?.name
+                "current_now",
+                BatteryCurrent.findCurrentFile(root, average = false)?.name,
             )
             assertEquals(
-                "current_avg", BatteryCurrent.findCurrentFile(root, average = true)?.name
+                "current_avg",
+                BatteryCurrent.findCurrentFile(root, average = true)?.name,
             )
         }
     }
@@ -406,7 +439,7 @@ class BatteryCurrentTest {
 
             assertEquals(
                 "vendor-pack/current_now",
-                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path,
             )
         }
     }
@@ -418,7 +451,7 @@ class BatteryCurrentTest {
 
             assertEquals(
                 "bms/current_now",
-                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path,
             )
         }
     }
@@ -428,7 +461,7 @@ class BatteryCurrentTest {
         withSysfsRoot { root ->
             val directory = File(root, "oem-pack").apply { check(mkdirs()) }
             File(directory, "uevent").writeText(
-                "POWER_SUPPLY_NAME=oem-pack\nPOWER_SUPPLY_TYPE=Battery\n"
+                "POWER_SUPPLY_NAME=oem-pack\nPOWER_SUPPLY_TYPE=Battery\n",
             )
             File(directory, "current_now").writeText("-420000")
 
@@ -438,7 +471,7 @@ class BatteryCurrentTest {
             File(battery, "current_now").writeText("-410000")
             assertEquals(
                 "battery/current_now",
-                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path
+                BatteryCurrent.findCurrentFile(root, average = false)?.relativeTo(root)?.path,
             )
         }
     }
@@ -476,7 +509,7 @@ class BatteryCurrentTest {
         name: String,
         type: String,
         currentNow: String? = null,
-        currentAverage: String? = null
+        currentAverage: String? = null,
     ) {
         val directory = File(root, name).apply { check(mkdirs()) }
         File(directory, "type").writeText(type)

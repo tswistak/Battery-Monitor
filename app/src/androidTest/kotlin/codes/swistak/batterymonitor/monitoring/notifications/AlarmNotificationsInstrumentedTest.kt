@@ -50,12 +50,16 @@ class AlarmNotificationsInstrumentedTest {
 
     private val snapshot = AlarmSnapshot(
         rules = listOf(
-            AlarmRule(inheritedId, true, type, "20"), AlarmRule(customId, true, type, "15")
-        ), shared = mapOf(type to AlarmConfiguration(channelId = shared)), custom = mapOf(
+            AlarmRule(inheritedId, true, type, "20"),
+            AlarmRule(customId, true, type, "15"),
+        ),
+        shared = mapOf(type to AlarmConfiguration(channelId = shared)),
+        custom = mapOf(
             customId to AlarmConfiguration(
-                AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.ALARMS), dedicated
-            )
-        )
+                AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.ALARMS),
+                dedicated,
+            ),
+        ),
     )
 
     @Before
@@ -70,23 +74,27 @@ class AlarmNotificationsInstrumentedTest {
         }
         if (Build.VERSION.SDK_INT >= 33 && !manager.areNotificationsEnabled()) {
             instrumentation.uiAutomation.grantRuntimePermission(
-                context.packageName, Manifest.permission.POST_NOTIFICATIONS
+                context.packageName,
+                Manifest.permission.POST_NOTIFICATIONS,
             )
         }
         assertTrue(manager.areNotificationsEnabled())
         for (channel in listOf(shared, dedicated)) {
             manager.createNotificationChannel(
                 NotificationChannel(
-                    channel, channel, NotificationManager.IMPORTANCE_DEFAULT
+                    channel,
+                    channel,
+                    NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply {
                     val usage = if (channel == dedicated) AudioAttributes.USAGE_ALARM
                     else AudioAttributes.USAGE_NOTIFICATION
                     setSound(
                         null,
                         AudioAttributes.Builder().setUsage(usage)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
                     )
-                })
+                },
+            )
         }
     }
 
@@ -137,23 +145,26 @@ class AlarmNotificationsInstrumentedTest {
         postBoth()
         val disabled = snapshot.copy(
             rules = listOf(
-                snapshot.rules[0].copy(enabled = false), snapshot.rules[1]
-            )
+                snapshot.rules[0].copy(enabled = false),
+                snapshot.rules[1],
+            ),
         )
         AlarmNotifications.reconcileConfiguration(context, disabled)
         await("Disabling the shared threshold should remove its notification") { active(shared) == null }
         assertTrue(active(dedicated) != null)
 
         AlarmNotifications.reconcileConfiguration(
-            context, disabled.copy(rules = listOf(disabled.rules[0]))
+            context,
+            disabled.copy(rules = listOf(disabled.rules[0])),
         )
         await("Deleting the custom threshold should remove its notification") { active(dedicated) == null }
 
         postBoth()
         val edited = snapshot.copy(
             rules = listOf(
-                snapshot.rules[0], snapshot.rules[1].copy(threshold = "17")
-            )
+                snapshot.rules[0],
+                snapshot.rules[1].copy(threshold = "17"),
+            ),
         )
         AlarmNotifications.reconcileConfiguration(context, edited)
         await("Editing the custom threshold should remove the old event") { active(dedicated) == null }
@@ -168,10 +179,9 @@ class AlarmNotificationsInstrumentedTest {
         }
     }
 
-    private fun active(channelId: String): StatusBarNotification? =
-        manager.activeNotifications.singleOrNull {
-            it.notification.channelId == channelId && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
-        }
+    private fun active(channelId: String): StatusBarNotification? = manager.activeNotifications.singleOrNull {
+        it.notification.channelId == channelId && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+    }
 
     private fun sendStop(action: PendingIntent) {
         val finished = CountDownLatch(1)

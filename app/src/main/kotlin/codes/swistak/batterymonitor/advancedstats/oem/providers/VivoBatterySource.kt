@@ -32,16 +32,15 @@ internal object VivoBatterySource : OemDataSource {
 
     override fun matches(device: OemDevice) = device.isBrand("vivo", "iqoo")
 
-    override fun collect(access: OemReadAccess): List<OemRaw> =
-        access.batteryExtras(fields).map { reading ->
-            val number = reading.value?.toIntOrNull()
-            when {
-                reading.availability != OemAvailability.SUCCESS -> reading
-                number == null -> reading.copy(availability = OemAvailability.MALFORMED)
-                number < 0 -> reading.copy(availability = OemAvailability.NOT_READY)
-                else -> reading
-            }
+    override fun collect(access: OemReadAccess): List<OemRaw> = access.batteryExtras(fields).map { reading ->
+        val number = reading.value?.toIntOrNull()
+        when {
+            reading.availability != OemAvailability.SUCCESS -> reading
+            number == null -> reading.copy(availability = OemAvailability.MALFORMED)
+            number < 0 -> reading.copy(availability = OemAvailability.NOT_READY)
+            else -> reading
         }
+    }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.mapNotNull { reading ->
         val number = reading.value?.toIntOrNull()?.takeIf { it >= 0 } ?: return@mapNotNull null
@@ -56,7 +55,7 @@ internal object VivoBatterySource : OemDataSource {
             OemUnit.NONE,
             OemKind.STATE,
             OemScope.CHARGER,
-            note = "vivo charging state code"
+            note = "vivo charging state code",
         )
     }
 }

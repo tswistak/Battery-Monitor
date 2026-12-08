@@ -42,7 +42,7 @@ class DiagnosticsModelTest {
             val groups = DiagnosticsProjectionCache().groups(
                 listOf(snapshot),
                 DiagnosticsFormat(1, false, Locale.US),
-                tab = DiagnosticsTab.BATTERY
+                tab = DiagnosticsTab.BATTERY,
             )
             val row =
                 groups.flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }
@@ -57,8 +57,10 @@ class DiagnosticsModelTest {
             assertFalse(diagnosticReport(groups, { it.toString() }, false).contains("technology:"))
             assertTrue(
                 diagnosticReport(
-                    groups, { it.toString() }, true
-                ).contains("technology: $chemistry")
+                    groups,
+                    { it.toString() },
+                    true,
+                ).contains("technology: $chemistry"),
             )
         }
     }
@@ -83,7 +85,7 @@ class DiagnosticsModelTest {
         fun technology() = DiagnosticsProjectionCache().groups(
             listOf(broadcast, privileged),
             DiagnosticsFormat(1, false, Locale.US),
-            tab = DiagnosticsTab.BATTERY
+            tab = DiagnosticsTab.BATTERY,
         ).flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }
 
         val sysfs = technology()
@@ -120,7 +122,10 @@ class DiagnosticsModelTest {
             accessMethod = "Android"
             capturedAtMillis = 300
             recordCheck(
-                "ACTION_BATTERY_CHANGED", emptyList(), BatteryMeasurementTime(200, 200), true
+                "ACTION_BATTERY_CHANGED",
+                emptyList(),
+                BatteryMeasurementTime(200, 200),
+                true,
             )
         }.retainFailedReadingsFrom(previous)
         val row = normalizedDiagnosticGroups(failed, 1).flatMap { it.rows }
@@ -153,8 +158,10 @@ class DiagnosticsModelTest {
         assertFalse(report.contains("raw=3723999"))
         assertTrue(
             diagnosticReport(
-                groups, units, includeRaw = true
-            ).contains("raw=3723999; unit=ms")
+                groups,
+                units,
+                includeRaw = true,
+            ).contains("raw=3723999; unit=ms"),
         )
     }
 
@@ -171,7 +178,10 @@ class DiagnosticsModelTest {
             metadataLabels.add(api)
             metadataValues.add("0")
             recordCheck(
-                source, listOf("charge_time_remaining"), BatteryMeasurementTime(100, 100), false
+                source,
+                listOf("charge_time_remaining"),
+                BatteryMeasurementTime(100, 100),
+                false,
             )
             if (status != null) {
                 serviceLabels.add("status")
@@ -188,7 +198,7 @@ class DiagnosticsModelTest {
             80 to BatteryInfo.STATUS_FULLY_CHARGED,
             100 to BatteryInfo.STATUS_CHARGING,
             100 to null,
-            null to BatteryInfo.STATUS_FULLY_CHARGED
+            null to BatteryInfo.STATUS_FULLY_CHARGED,
         )) {
             val sample = snapshot(level, status)
             val normalized = chargeTime(sample)
@@ -207,7 +217,7 @@ class DiagnosticsModelTest {
                 mergedDiagnosticGroups(listOf(sample), 1) + rawGroups,
                 Int::toString,
                 includeRaw = true,
-                locale = Locale.US
+                locale = Locale.US,
             )
             assertTrue(report.contains("$api: 0\n"))
             assertFalse(report.contains("charge_time_remaining: 0"))
@@ -291,7 +301,7 @@ class DiagnosticsModelTest {
             "0" to R.string.diag_charging_source_disconnected,
             "1" to R.string.diag_mains_supply,
             "2" to R.string.diag_usb_supply,
-            "4" to R.string.diag_wireless_supply
+            "4" to R.string.diag_wireless_supply,
         )) {
             val snapshot = acquiredSnapshot {
                 accessMethod = "Android"
@@ -302,7 +312,7 @@ class DiagnosticsModelTest {
             val groups = DiagnosticsProjectionCache().groups(
                 listOf(snapshot),
                 DiagnosticsFormat(1, false, Locale.US),
-                tab = DiagnosticsTab.CHARGING
+                tab = DiagnosticsTab.CHARGING,
             )
             val row = groups.flatMap { it.rows }.single { it.rawKey == "plugged" }
             assertEquals(R.string.diag_charging_source, row.label)
@@ -315,8 +325,10 @@ class DiagnosticsModelTest {
             assertTrue(deviceDiagnosticGroups(listOf(snapshot), charging = true).isEmpty())
             assertTrue(
                 diagnosticReport(
-                    groups, { it.toString() }, false
-                ).contains(label.toString())
+                    groups,
+                    { it.toString() },
+                    false,
+                ).contains(label.toString()),
             )
         }
     }
@@ -369,8 +381,12 @@ class DiagnosticsModelTest {
             capturedAtMillis = 100
             serviceLabels.addAll(
                 listOf(
-                    "hv_charger", "plugged", "status", "charger_type", "online"
-                )
+                    "hv_charger",
+                    "plugged",
+                    "status",
+                    "charger_type",
+                    "online",
+                ),
             )
             serviceValues.addAll(listOf("true", "1", "2", "1", "9"))
         }
@@ -390,20 +406,25 @@ class DiagnosticsModelTest {
             serviceValues.add("false")
         }
         assertEquals(
-            row, mergedDiagnosticGroups(
-                listOf(older, snapshot), 1
-            )[2].rows.single { it.rawKey == "fast_charging" })
+            row,
+            mergedDiagnosticGroups(
+                listOf(older, snapshot),
+                1,
+            )[2].rows.single { it.rawKey == "fast_charging" },
+        )
         val groups = DiagnosticsProjectionCache().groups(
             listOf(older, snapshot),
             DiagnosticsFormat(1, false, Locale.US),
-            tab = DiagnosticsTab.CHARGING
+            tab = DiagnosticsTab.CHARGING,
         )
         assertEquals(R.string.diag_section_charging, groups.single().title)
         assertEquals(row, groups.single().rows.single { it.rawKey == "fast_charging" })
         assertTrue(
             diagnosticReport(
-                groups, { it.toString() }, false
-            ).contains("fast_charging: ${R.string.yes}")
+                groups,
+                { it.toString() },
+                false,
+            ).contains("fast_charging: ${R.string.yes}"),
         )
 
         for ((flag, plugged, status) in listOf(
@@ -412,13 +433,14 @@ class DiagnosticsModelTest {
             Triple("1", "1", "2"),
             Triple("true", "0", "3"),
             Triple("true", "4", "2"),
-            Triple("true", "1", "4")
+            Triple("true", "1", "4"),
         )) {
             snapshot.serviceValues[0] = flag
             snapshot.serviceValues[1] = plugged
             snapshot.serviceValues[2] = status
             val missing = normalizedDiagnosticGroups(
-                snapshot, 1
+                snapshot,
+                1,
             )[2].rows.single { it.rawKey == "fast_charging" }
             assertNull(formattedDiagnosticValue(missing) { it.toString() })
         }
@@ -429,21 +451,26 @@ class DiagnosticsModelTest {
         val enabled = DiagnosticsState(privilegedEnabled = true)
         assertEquals(R.string.diag_status_no_access, enabled.privilegedAccessStatus)
         assertEquals(
-            R.string.diag_status_no_access, enabled.copy(loading = true).privilegedAccessStatus
+            R.string.diag_status_no_access,
+            enabled.copy(loading = true).privilegedAccessStatus,
         )
-        val available = enabled.copy(advanced = acquiredSnapshot {
-            accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
-            currentNowUa = -900000
-        })
+        val available = enabled.copy(
+            advanced = acquiredSnapshot {
+                accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
+                currentNowUa = -900000
+            },
+        )
         assertEquals(R.string.yes, available.privilegedAccessStatus)
         assertEquals(
-            R.string.diag_status_no_access, available.copy(
-                status = R.string.diag_status_no_access, stale = true
-            ).privilegedAccessStatus
+            R.string.diag_status_no_access,
+            available.copy(
+                status = R.string.diag_status_no_access,
+                stale = true,
+            ).privilegedAccessStatus,
         )
         assertEquals(
             R.string.currently_disabled,
-            available.copy(privilegedEnabled = false).privilegedAccessStatus
+            available.copy(privilegedEnabled = false).privilegedAccessStatus,
         )
     }
 
@@ -454,8 +481,9 @@ class DiagnosticsModelTest {
         assertFalse(enabled.allowsPrivilegedCollection(active = false, statsVisible = true))
         assertFalse(
             enabled.copy(privilegedEnabled = false).allowsPrivilegedCollection(
-                active = true, statsVisible = true
-            )
+                active = true,
+                statsVisible = true,
+            ),
         )
         assertTrue(enabled.allowsPrivilegedCollection(active = true, statsVisible = true))
     }
@@ -480,7 +508,8 @@ class DiagnosticsModelTest {
             currentNowUa = -900000
         }
         for (pending in listOf(
-            R.string.diag_status_loading, R.string.diag_status_waiting_permission
+            R.string.diag_status_loading,
+            R.string.diag_status_waiting_permission,
         )) {
             val stopped = DiagnosticsState(
                 basic = basic,
@@ -488,7 +517,7 @@ class DiagnosticsModelTest {
                 privilegedEnabled = true,
                 loading = true,
                 rawLoading = true,
-                status = pending
+                status = pending,
             ).withoutPendingLoad()
             assertFalse(stopped.loading)
             assertFalse(stopped.rawLoading)
@@ -497,7 +526,8 @@ class DiagnosticsModelTest {
             assertEquals(advanced, stopped.advanced)
             assertEquals(R.string.yes, stopped.privilegedAccessStatus)
             assertEquals(
-                R.string.diag_status_no_access, stopped.copy(advanced = null).privilegedAccessStatus
+                R.string.diag_status_no_access,
+                stopped.copy(advanced = null).privilegedAccessStatus,
             )
         }
     }
@@ -508,10 +538,12 @@ class DiagnosticsModelTest {
             advanced = acquiredSnapshot { currentNowUa = -900000 },
             privilegedEnabled = true,
             status = R.string.diag_timeout,
-            stale = true
+            stale = true,
         )
         val overview = failed.startingRefresh(
-            PrivilegedAccessSettings(root = true), emptySet(), statsVisible = false
+            PrivilegedAccessSettings(root = true),
+            emptySet(),
+            statsVisible = false,
         )
         assertEquals(R.string.diag_timeout, overview.privilegedAccessStatus)
         assertEquals(R.string.diag_timeout, overview.withoutPendingLoad().privilegedAccessStatus)
@@ -535,7 +567,9 @@ class DiagnosticsModelTest {
         }
         val state = DiagnosticsState(advanced = shizuku, adb = adb, adbGrants = grants)
         val adbOnly = state.startingRefresh(
-            PrivilegedAccessSettings(adb = true), grants, statsVisible = false
+            PrivilegedAccessSettings(adb = true),
+            grants,
+            statsVisible = false,
         )
         assertNull(adbOnly.advanced)
         assertEquals(adb, adbOnly.adb)
@@ -544,13 +578,15 @@ class DiagnosticsModelTest {
         val reduced = adbOnly.startingRefresh(
             PrivilegedAccessSettings(adb = true),
             setOf(AdbBatteryPermission.DUMP),
-            statsVisible = false
+            statsVisible = false,
         )
         assertNull(reduced.adb)
         assertEquals(R.string.diagnostics_adb, reduced.privilegedAccessStatus)
         assertEquals(R.string.diag_status_no_stats, reduced.statusWithoutShellAccess())
         val shellOnly = state.startingRefresh(
-            PrivilegedAccessSettings(shizuku = true), emptySet(), statsVisible = true
+            PrivilegedAccessSettings(shizuku = true),
+            emptySet(),
+            statsVisible = true,
         )
         assertEquals(shizuku, shellOnly.advanced)
         assertNull(shellOnly.adb)
@@ -621,8 +657,10 @@ class DiagnosticsModelTest {
         assertFalse(diagnosticReport(groups, { it.toString() }, false).contains("private serial"))
         assertTrue(
             diagnosticReport(
-                groups, { it.toString() }, true
-            ).contains("  private serial\nsecond line\n")
+                groups,
+                { it.toString() },
+                true,
+            ).contains("  private serial\nsecond line\n"),
         )
     }
 
@@ -651,11 +689,15 @@ class DiagnosticsModelTest {
                 listOf("current_average"),
                 attempt,
                 failed = false,
-                unsupported = true
+                unsupported = true,
             )
             recordCheck("BatteryManager / $model", emptyList(), attempt, failed = true)
             recordCheck(
-                "BatteryManager / $serial", emptyList(), attempt, failed = false, unsupported = true
+                "BatteryManager / $serial",
+                emptyList(),
+                attempt,
+                failed = false,
+                unsupported = true,
             )
         }
 
@@ -732,7 +774,10 @@ class DiagnosticsModelTest {
         val failedAfterUnavailable = AdvancedBatterySnapshot().apply {
             accessMethod = "App UID"
             recordCheck(
-                "BatteryManager / $current", emptyList(), BatteryMeasurementTime(300, 300), true
+                "BatteryManager / $current",
+                emptyList(),
+                BatteryMeasurementTime(300, 300),
+                true,
             )
         }.retainFailedReadingsFrom(snapshot)
         val failedRaw = rawDiagnosticGroups(failedAfterUnavailable).flatMap { it.rows }
@@ -750,7 +795,7 @@ class DiagnosticsModelTest {
             "BATTERY_PROPERTY_PART_STATUS",
             "BATTERY_PROPERTY_MANUFACTURER",
             "BATTERY_PROPERTY_MODEL_NAME",
-            "BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN"
+            "BATTERY_PROPERTY_VOLTAGE_MIN_DESIGN",
         )
         val attempt = BatteryMeasurementTime(200, 200)
         val snapshot = AdvancedBatterySnapshot().apply {
@@ -761,7 +806,7 @@ class DiagnosticsModelTest {
                     emptyList(),
                     attempt,
                     failed = false,
-                    unsupported = true
+                    unsupported = true,
                 )
             }
         }
@@ -778,19 +823,23 @@ class DiagnosticsModelTest {
             },
             getLongProperty = { 0L },
             getChargeTimeRemaining = { throw InvocationTargetException(SecurityException()) },
-            now = { attempt })
+            now = { attempt },
+        )
         val groups = mergedRawDiagnosticGroups(listOf(snapshot))
         val raw = filterRawGroups(groups, "").flatMap { it.rows }.associateBy { it.rawKey }
         val report = diagnosticReport(groups, Int::toString, includeRaw = true)
         for (missing in unavailable + listOf(
-            denied, "computeChargeTimeRemaining", "BATTERY_PROPERTY_STATUS"
+            denied,
+            "computeChargeTimeRemaining",
+            "BATTERY_PROPERTY_STATUS",
         )) {
             assertFalse(missing in raw)
             assertFalse(report.contains(missing))
         }
         assertEquals("0", raw.getValue("BATTERY_PROPERTY_CHARGE_COUNTER").rawValue)
         assertEquals(
-            Int.MIN_VALUE.toString(), raw.getValue("BATTERY_PROPERTY_CURRENT_NOW").rawValue
+            Int.MIN_VALUE.toString(),
+            raw.getValue("BATTERY_PROPERTY_CURRENT_NOW").rawValue,
         )
 
         val previous = acquiredSnapshot {
@@ -822,7 +871,7 @@ class DiagnosticsModelTest {
                 "/sys/class/power_supply/battery/current_avg",
                 listOf("current_average"),
                 BatteryMeasurementTime(200, 20),
-                failed = true
+                failed = true,
             )
         }
         val sameAccessDifferentSource = AdvancedBatterySnapshot().apply {
@@ -832,7 +881,7 @@ class DiagnosticsModelTest {
                 listOf("current_average"),
                 BatteryMeasurementTime(300, 30),
                 failed = false,
-                unsupported = true
+                unsupported = true,
             )
         }
         val sameSourceDifferentAccess = AdvancedBatterySnapshot().apply {
@@ -845,8 +894,12 @@ class DiagnosticsModelTest {
         val reading = normalized.flatMap { it.rows }.single { it.rawKey == "current_average" }
         val rawReading =
             raw.flatMap { it.rows }.single { it.rawKey == "BATTERY_PROPERTY_CURRENT_AVERAGE" }
-        for ((_, _, _, rawValue, _, source1, observedAtMillis, accessMethod, _, _, checkedAtMillis, checkedElapsedMillis, checkFailed, retained, checkUnsupported) in listOf(
-            reading, rawReading
+        for ((
+            _, _, _, rawValue, _, source1, observedAtMillis, accessMethod, _, _, checkedAtMillis,
+            checkedElapsedMillis, checkFailed, retained, checkUnsupported,
+        ) in listOf(
+            reading,
+            rawReading,
         )) {
             assertEquals("-540000", rawValue)
             assertEquals(source, source1)
@@ -879,7 +932,10 @@ class DiagnosticsModelTest {
         val failedRoot = AdvancedBatterySnapshot().apply {
             accessMethod = AdvancedBatterySnapshot.ACCESS_ROOT
             recordCheck(
-                "dumpsys battery / voltage", emptyList(), BatteryMeasurementTime(200, 20), true
+                "dumpsys battery / voltage",
+                emptyList(),
+                BatteryMeasurementTime(200, 20),
+                true,
             )
         }.retainFailedReadingsFrom(previousRoot)
         val raw =
@@ -903,15 +959,15 @@ class DiagnosticsModelTest {
             val groups = normalizedDiagnosticGroups(snapshot, 1000)
             assertEquals(
                 "-900\u00A0mA",
-                groups[0].rows.single { it.label == R.string.diag_field_current_now }.value
+                groups[0].rows.single { it.label == R.string.diag_field_current_now }.value,
             )
             assertEquals(
                 "2000\u00A0mA",
-                groups[2].rows.single { it.label == R.string.diag_field_max_charging_current }.value
+                groups[2].rows.single { it.label == R.string.diag_field_max_charging_current }.value,
             )
             assertEquals(
                 "-900",
-                groups[0].rows.single { it.label == R.string.diag_field_current_now }.rawValue
+                groups[0].rows.single { it.label == R.string.diag_field_current_now }.rawValue,
             )
         } finally {
             Locale.setDefault(previousLocale)
@@ -948,7 +1004,8 @@ class DiagnosticsModelTest {
         assertEquals(200L, current.observedAtMillis)
         assertEquals("2651000", rows.single { it.rawKey == "charge_counter" }.rawValue)
         assertEquals(
-            "ACTION_BATTERY_CHANGED / level / scale", rows.single { it.rawKey == "capacity" }.source
+            "ACTION_BATTERY_CHANGED / level / scale",
+            rows.single { it.rawKey == "capacity" }.source,
         )
         val full = rows.single { it.rawKey == "charge_full" }
         assertEquals("3000000", full.rawValue)
@@ -961,9 +1018,11 @@ class DiagnosticsModelTest {
         shizuku.capturedAtMillis = 300
         stampAcquisitionTimes(shizuku, 300)
         assertEquals(
-            "-600000", mergedDiagnosticGroups(
-                listOf(android, shizuku), 1
-            )[0].rows.single { it.rawKey == "current_now" }.rawValue
+            "-600000",
+            mergedDiagnosticGroups(
+                listOf(android, shizuku),
+                1,
+            )[0].rows.single { it.rawKey == "current_now" }.rawValue,
         )
         assertTrue(mergedDiagnosticGroups(emptyList(), 1).isEmpty())
     }
@@ -992,11 +1051,11 @@ class DiagnosticsModelTest {
         assertEquals("Android", diagnosticSourceName("Android · App UID"))
         assertEquals(
             "Root · Shizuku · Android",
-            diagnosticSourceName("Root · Shizuku · App UID · Android · Root")
+            diagnosticSourceName("Root · Shizuku · App UID · Android · Root"),
         )
         assertEquals(
             "Root · Shizuku · ADB · Android",
-            diagnosticSourceName("root · shizuku · adb · App UID · Shizuku · ADB")
+            diagnosticSourceName("root · shizuku · adb · App UID · Shizuku · ADB"),
         )
         val rawValue = " 00012\n"
         val app = acquiredSnapshot {
@@ -1059,15 +1118,17 @@ class DiagnosticsModelTest {
                 assertEquals("", reading.source)
                 assertFalse(
                     diagnosticReport(
-                        merged, { it.toString() }, false
-                    ).contains("charge_counter:")
+                        merged,
+                        { it.toString() },
+                        false,
+                    ).contains("charge_counter:"),
                 )
                 val raw = snapshots.flatMap(::rawDiagnosticGroups).flatMap { it.rows }
                 assertEquals("0", raw.single { it.rawKey == "Charge counter" }.rawValue)
                 assertEquals("0", raw.single { it.rawKey == "charge_counter" }.rawValue)
                 assertEquals(
                     sentinel.toString(),
-                    raw.single { it.rawKey == "BATTERY_PROPERTY_CHARGE_COUNTER" }.rawValue
+                    raw.single { it.rawKey == "BATTERY_PROPERTY_CHARGE_COUNTER" }.rawValue,
                 )
                 assertEquals(0L, broadcast.chargeCounterUah)
                 assertEquals(0L, root.chargeCounterUah)
@@ -1094,7 +1155,7 @@ class DiagnosticsModelTest {
             "cmd battery get charge_counter" to 0L,
             "/sys/class/power_supply/battery/charge_counter" to 0L,
             "ACTION_BATTERY_CHANGED / charge_counter" to 2651000L,
-            "dumpsys battery / Charge counter" to 2651000L
+            "dumpsys battery / Charge counter" to 2651000L,
         )
         sources.forEach { (source, value) ->
             val fallback = acquiredSnapshot {
@@ -1104,16 +1165,19 @@ class DiagnosticsModelTest {
                 fieldSources["charge_counter"] = source
             }
             val reading = mergedDiagnosticGroups(
-                listOf(defaultZero, unsupported, fallback), 1
+                listOf(defaultZero, unsupported, fallback),
+                1,
             )[0].rows.single { it.rawKey == "charge_counter" }
             assertEquals(value.toString(), reading.rawValue)
             assertEquals(source, reading.source)
             assertEquals(100L, reading.observedAtMillis)
         }
         assertEquals(
-            "0", mergedDiagnosticGroups(
-                listOf(defaultZero), 1
-            )[0].rows.single { it.rawKey == "charge_counter" }.rawValue
+            "0",
+            mergedDiagnosticGroups(
+                listOf(defaultZero),
+                1,
+            )[0].rows.single { it.rawKey == "charge_counter" }.rawValue,
         )
         for (value in listOf(0L, 2651000L)) {
             val latestApi = acquiredSnapshot {
@@ -1127,7 +1191,8 @@ class DiagnosticsModelTest {
             defaultZero.capturedAtMillis = 500
             stampAcquisitionTimes(defaultZero, 500)
             val reading = mergedDiagnosticGroups(
-                listOf(defaultZero, unsupported, latestApi), 1
+                listOf(defaultZero, unsupported, latestApi),
+                1,
             )[0].rows.single { it.rawKey == "charge_counter" }
             assertEquals("0", reading.rawValue)
             assertEquals("dumpsys battery / Charge counter", reading.source)
@@ -1158,18 +1223,22 @@ class DiagnosticsModelTest {
             assertEquals("-4.50\u00A0W", power.value)
             assertEquals(
                 "ACTION_BATTERY_CHANGED / voltage × BatteryManager / BATTERY_PROPERTY_CURRENT_NOW",
-                power.source
+                power.source,
             )
             assertEquals(
-                "77.0°F", normalizedDiagnosticGroups(
-                    snapshot, 1000, fahrenheit = true
-                ).first().rows.single { it.rawKey == "temperature" }.value
+                "77.0°F",
+                normalizedDiagnosticGroups(
+                    snapshot,
+                    1000,
+                    fahrenheit = true,
+                ).first().rows.single { it.rawKey == "temperature" }.value,
             )
             snapshot.currentNowUa = null
             assertNull(
                 normalizedDiagnosticGroups(
-                    snapshot, 1000
-                ).first().rows.single { it.rawKey == "battery_power" }.value
+                    snapshot,
+                    1000,
+                ).first().rows.single { it.rawKey == "battery_power" }.value,
             )
         } finally {
             Locale.setDefault(previousLocale)
@@ -1191,8 +1260,11 @@ class DiagnosticsModelTest {
                     serviceValues.add("0")
                     sysfsLabels.addAll(
                         listOf(
-                            "battery/type", "battery/voltage_now", "usb/type", "usb/voltage_now"
-                        )
+                            "battery/type",
+                            "battery/voltage_now",
+                            "usb/type",
+                            "usb/voltage_now",
+                        ),
                     )
                     sysfsValues.addAll(listOf("Battery\n", raw, "USB\n", "5000000\n"))
                 }
@@ -1206,17 +1278,20 @@ class DiagnosticsModelTest {
                 assertEquals("Shizuku", voltage.accessMethod)
                 assertEquals(300L, voltage.observedAtMillis)
                 assertEquals(
-                    raw, rawGroups[1].rows.single { it.rawKey == "battery/voltage_now" }.rawValue
+                    raw,
+                    rawGroups[1].rows.single { it.rawKey == "battery/voltage_now" }.rawValue,
                 )
                 assertEquals("0", rawGroups[0].rows.single { it.rawKey == "voltage" }.rawValue)
                 assertEquals(
                     "-1.95\u00A0W",
-                    groups.first().rows.single { it.rawKey == "battery_power" }.value
+                    groups.first().rows.single { it.rawKey == "battery_power" }.value,
                 )
                 assertEquals(
-                    "-1.95\u00A0W", mergedDiagnosticGroups(
-                        listOf(snapshot), 1
-                    ).first().rows.single { it.rawKey == "battery_power" }.value
+                    "-1.95\u00A0W",
+                    mergedDiagnosticGroups(
+                        listOf(snapshot),
+                        1,
+                    ).first().rows.single { it.rawKey == "battery_power" }.value,
                 )
             }
             val android = acquiredSnapshot {
@@ -1236,8 +1311,9 @@ class DiagnosticsModelTest {
             }
             assertNull(
                 normalizedDiagnosticGroups(
-                    invalid, 1
-                ).first().rows.single { it.rawKey == "voltage" }.value
+                    invalid,
+                    1,
+                ).first().rows.single { it.rawKey == "voltage" }.value,
             )
             val rows = mergedDiagnosticGroups(listOf(android, invalid), 1).first().rows
             assertEquals("4.000\u00A0V", rows.single { it.rawKey == "voltage" }.value)
@@ -1264,8 +1340,8 @@ class DiagnosticsModelTest {
                         "ChargeFastCharger",
                         "PhoneTemp",
                         "temperature",
-                        "ChargerTechnology"
-                    )
+                        "ChargerTechnology",
+                    ),
                 )
                 serviceValues.addAll(listOf("4310", "true", "310", "311", "1"))
                 sysfsLabels.addAll(
@@ -1288,8 +1364,8 @@ class DiagnosticsModelTest {
                         "battery/charge_enabled",
                         "battery/input_current_max",
                         "battery/input_current_limit",
-                        "battery/input_voltage_limit"
-                    )
+                        "battery/input_voltage_limit",
+                    ),
                 )
                 sysfsValues.addAll(
                     listOf(
@@ -1311,8 +1387,8 @@ class DiagnosticsModelTest {
                         "1\n",
                         "700000\n",
                         "1500000\n",
-                        "5000000\n"
-                    )
+                        "5000000\n",
+                    ),
                 )
             }
             val newer = acquiredSnapshot {
@@ -1324,15 +1400,17 @@ class DiagnosticsModelTest {
             val snapshots = listOf(older, newer)
             val charging = deviceDiagnosticGroups(snapshots, charging = true).flatMap { it.rows }
             assertTrue(charging.all { it.label != 0 })
-            assertTrue(charging.none {
-                it.rawKey in setOf(
-                    "Charger voltage",
-                    "ChargerTechnology",
-                    "PhoneTemp",
-                    "usb/voltage_now",
-                    "battery/charge_enabled"
-                )
-            })
+            assertTrue(
+                charging.none {
+                    it.rawKey in setOf(
+                        "Charger voltage",
+                        "ChargerTechnology",
+                        "PhoneTemp",
+                        "usb/voltage_now",
+                        "battery/charge_enabled",
+                    )
+                },
+            )
             val current = charging.single { it.rawKey == "usb/current_max" }
             assertEquals(R.string.diag_field_max_charging_current, current.label)
             assertEquals("1000\u00A0mA", current.value)
@@ -1341,64 +1419,76 @@ class DiagnosticsModelTest {
             assertEquals(200L, current.observedAtMillis)
             assertEquals("/sys/class/power_supply / usb/current_max", current.source)
             assertEquals(
-                R.string.yes, normalizedDiagnosticGroups(
-                    older, 1
-                )[2].rows.single { it.rawKey == "fast_charging" }.valueLabel
+                R.string.yes,
+                normalizedDiagnosticGroups(
+                    older,
+                    1,
+                )[2].rows.single { it.rawKey == "fast_charging" }.valueLabel,
             )
             assertEquals(
                 R.string.diag_charge_fast,
-                charging.single { it.rawKey == "battery/charge_type" }.valueLabel
+                charging.single { it.rawKey == "battery/charge_type" }.valueLabel,
             )
             assertEquals(
-                R.string.health_good, charging.single { it.rawKey == "usb/health" }.valueLabel
+                R.string.health_good,
+                charging.single { it.rawKey == "usb/health" }.valueLabel,
             )
             assertEquals(
                 R.string.diag_supply_programmable,
-                charging.single { it.rawKey == "usb/online" }.valueLabel
+                charging.single { it.rawKey == "usb/online" }.valueLabel,
             )
             assertEquals(
-                "5.000\u00A0V", charging.single { it.rawKey == "usb/input_voltage_limit" }.value
+                "5.000\u00A0V",
+                charging.single { it.rawKey == "usb/input_voltage_limit" }.value,
             )
             assertEquals(
-                "1500\u00A0mA", charging.single { it.rawKey == "usb/input_current_limit" }.value
+                "1500\u00A0mA",
+                charging.single { it.rawKey == "usb/input_current_limit" }.value,
             )
             assertEquals(
                 R.string.diag_settled_input_current,
-                charging.single { it.rawKey == "battery/input_current_max" }.label
+                charging.single { it.rawKey == "battery/input_current_max" }.label,
             )
             assertEquals(
-                "700\u00A0mA", charging.single { it.rawKey == "battery/input_current_max" }.value
+                "700\u00A0mA",
+                charging.single { it.rawKey == "battery/input_current_max" }.value,
             )
             assertEquals(
-                "1500\u00A0mA", charging.single { it.rawKey == "battery/input_current_limit" }.value
+                "1500\u00A0mA",
+                charging.single { it.rawKey == "battery/input_current_limit" }.value,
             )
             assertEquals(
-                "5.000\u00A0V", charging.single { it.rawKey == "battery/input_voltage_limit" }.value
+                "5.000\u00A0V",
+                charging.single { it.rawKey == "battery/input_voltage_limit" }.value,
             )
             assertTrue(charging.none { it.rawKey == "battery/health" })
             val battery = deviceDiagnosticGroups(snapshots, charging = false).flatMap { it.rows }
             assertTrue(battery.all { it.label != 0 })
-            assertTrue(battery.none {
-                it.rawKey in setOf(
-                    "PhoneTemp",
-                    "battery/charge_now",
-                    "bms/charge_now",
-                    "bms/charge_now_raw",
-                    "battery/voltage_max",
-                    "usb/health"
-                )
-            })
+            assertTrue(
+                battery.none {
+                    it.rawKey in setOf(
+                        "PhoneTemp",
+                        "battery/charge_now",
+                        "bms/charge_now",
+                        "bms/charge_now_raw",
+                        "battery/voltage_max",
+                        "usb/health",
+                    )
+                },
+            )
             assertTrue(battery.none { it.label == R.string.diag_battery_technology })
             assertEquals(
                 "Li-ion",
                 mergedDiagnosticGroups(snapshots, 1).flatMap { it.rows }
-                    .single { it.rawKey == "technology" }.value
+                    .single { it.rawKey == "technology" }.value,
             )
             assertEquals(
-                "4.320\u00A0V", battery.single { it.rawKey == "battery/voltage_max_design" }.value
+                "4.320\u00A0V",
+                battery.single { it.rawKey == "battery/voltage_max_design" }.value,
             )
             assertEquals(
-                R.string.health_good, battery.single { it.rawKey == "battery/health" }.valueLabel
+                R.string.health_good,
+                battery.single { it.rawKey == "battery/health" }.valueLabel,
             )
             assertNull(older.chargingPolicy)
             assertNull(older.chargeCounterUah)
@@ -1423,8 +1513,7 @@ class DiagnosticsModelTest {
             fieldSources["charging_policy"] = "dumpsys battery / Charging policy"
         }
 
-        fun row(key: String) =
-            normalizedDiagnosticGroups(snapshot, 1)[2].rows.single { it.rawKey == key }
+        fun row(key: String) = normalizedDiagnosticGroups(snapshot, 1)[2].rows.single { it.rawKey == key }
         assertEquals(R.string.diag_charging_too_cold, row("charging_state").valueLabel)
         assertEquals(R.string.diag_charge_long_life, row("charging_policy").valueLabel)
         snapshot.chargingPolicy = "4"
@@ -1432,7 +1521,8 @@ class DiagnosticsModelTest {
         assertEquals(R.string.normal, row("capacity_level").valueLabel)
         assertEquals(
             "Zbyt niska temperatura",
-            formattedDiagnosticValue(row("charging_state")) { "Zbyt niska temperatura" })
+            formattedDiagnosticValue(row("charging_state")) { "Zbyt niska temperatura" },
+        )
         assertEquals("2", row("charging_state").rawValue)
         snapshot.fieldSources["charging_state"] =
             "ACTION_BATTERY_CHANGED / android.os.extra.CHARGING_STATUS"
@@ -1463,7 +1553,7 @@ class DiagnosticsModelTest {
         val merged = mergedDiagnosticGroups(listOf(snapshot, newer), 1)[2]
         assertEquals(
             R.string.status_fully_charged,
-            merged.rows.single { it.rawKey == "charging_state" }.valueLabel
+            merged.rows.single { it.rawKey == "charging_state" }.valueLabel,
         )
         assertTrue(diagnosticGroupSources(merged).contains("/sys/class/power_supply"))
     }
@@ -1528,7 +1618,7 @@ class DiagnosticsModelTest {
         assertEquals("Android · Root", mixed.accessMethod)
         assertEquals(
             "dumpsys battery (Root) · ACTION_BATTERY_CHANGED (Android)",
-            diagnosticGroupSources(mixedGroup)
+            diagnosticGroupSources(mixedGroup),
         )
     }
 
@@ -1542,13 +1632,13 @@ class DiagnosticsModelTest {
             "µA",
             "",
             42L,
-            "Android"
+            "Android",
         )
         val explanations = mapOf(
             "current_average" to R.string.diag_missing_average,
             "estimated_health" to R.string.diag_missing_estimated_health,
             "charge_time_remaining" to R.string.diag_missing_charge_time,
-            "battery_power" to R.string.battery_power_explanation
+            "battery_power" to R.string.battery_power_explanation,
         )
         explanations.forEach { (key, expected) ->
             val missing = row.copy(rawKey = key)
@@ -1569,7 +1659,8 @@ class DiagnosticsModelTest {
         }
 
         fun reading() = normalizedDiagnosticGroups(
-            snapshot, 1
+            snapshot,
+            1,
         ).first().rows.single { it.rawKey == "current_now" }
         assertEquals(0L, reading().observedAtMillis)
         assertNull(reading().observedElapsedMillis)
@@ -1597,7 +1688,8 @@ class DiagnosticsModelTest {
         val beforeClockChange = observed(-500000, 500, 10)
         val afterClockChange = observed(-600000, 100, 20)
         val row = mergedDiagnosticGroups(
-            listOf(beforeClockChange, afterClockChange), 1
+            listOf(beforeClockChange, afterClockChange),
+            1,
         ).first().rows.single { it.rawKey == "current_now" }
         assertEquals("-600000", row.rawValue)
         assertEquals(100L, row.observedAtMillis)
@@ -1622,7 +1714,8 @@ class DiagnosticsModelTest {
         }
 
         fun power() = mergedDiagnosticGroups(
-            listOf(voltage, current), 1
+            listOf(voltage, current),
+            1,
         ).first().rows.single { it.rawKey == "battery_power" }
         assertEquals("-2.0", power().rawValue)
         assertEquals(500L, power().observedAtMillis)
@@ -1660,12 +1753,14 @@ class DiagnosticsModelTest {
                 "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
                 listOf("current_average"),
                 BatteryMeasurementTime(500, 10),
-                failed = false
+                failed = false,
             )
         }
         val cache = DiagnosticsProjectionCache()
         val row = cache.groups(
-            listOf(snapshot), DiagnosticsFormat(1, false, Locale.US), DiagnosticsTab.BATTERY
+            listOf(snapshot),
+            DiagnosticsFormat(1, false, Locale.US),
+            DiagnosticsTab.BATTERY,
         ).flatMap { it.rows }.single { it.rawKey == "current_average" }
         assertNull(row.rawValue)
         assertEquals("", row.source)
@@ -1690,7 +1785,7 @@ class DiagnosticsModelTest {
                 fieldSources.getValue("current_average"),
                 listOf("current_average"),
                 BatteryMeasurementTime(500, 10),
-                false
+                false,
             )
         }
         val failed = AdvancedBatterySnapshot().apply {
@@ -1699,7 +1794,7 @@ class DiagnosticsModelTest {
                 "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
                 listOf("current_average"),
                 BatteryMeasurementTime(100, 20),
-                true
+                true,
             )
         }
         val groups = mergedDiagnosticGroups(listOf(previous, failed), 1)
@@ -1724,13 +1819,13 @@ class DiagnosticsModelTest {
                 listOf("current_average"),
                 BatteryMeasurementTime(600, 30),
                 failed = false,
-                unsupported = true
+                unsupported = true,
             )
             recordCheck(
                 "/sys/class/power_supply/battery/current_avg",
                 listOf("current_average"),
                 BatteryMeasurementTime(601, 31),
-                failed = true
+                failed = true,
             )
         }.retainFailedReadingsFrom(previous)
         assertNull(unsupported.currentAverageUa)
@@ -1758,7 +1853,7 @@ class DiagnosticsModelTest {
                 "ACTION_BATTERY_CHANGED / voltage",
                 listOf("voltage"),
                 BatteryMeasurementTime(90, 9),
-                false
+                false,
             )
         }
         val failed = AdvancedBatterySnapshot().apply {
@@ -1767,7 +1862,7 @@ class DiagnosticsModelTest {
                     success.fieldSources.getValue(field),
                     listOf(field),
                     BatteryMeasurementTime(200, 20),
-                    true
+                    true,
                 )
             }
         }
@@ -1782,7 +1877,8 @@ class DiagnosticsModelTest {
         assertEquals("75.0", health.rawValue)
         assertEquals(100L, health.observedAtMillis)
         for ((_, _, _, _, _, _, _, _, _, _, checkedAtMillis, _, checkFailed, retained) in listOf(
-            power, health
+            power,
+            health,
         )) {
             assertEquals(200L, checkedAtMillis)
             assertTrue(checkFailed)
@@ -1825,8 +1921,7 @@ class DiagnosticsModelTest {
         assertFalse(rows.getValue("voltage").checkFailed)
     }
 
-    private fun fieldSource(snapshot: AdvancedBatterySnapshot) =
-        snapshot.fieldSources.getValue("current_now")
+    private fun fieldSource(snapshot: AdvancedBatterySnapshot) = snapshot.fieldSources.getValue("current_now")
 
     private fun acquiredSnapshot(configure: AdvancedBatterySnapshot.() -> Unit): AdvancedBatterySnapshot =
         AdvancedBatterySnapshot().apply(configure)
@@ -1851,14 +1946,17 @@ class DiagnosticsModelTest {
             "max_charging_voltage",
             "charging_policy",
             "charging_state",
-            "capacity_level"
+            "capacity_level",
         )
         val fallback =
             if (snapshot.accessMethod == "Android") "BatteryManager" else "dumpsys battery"
         val sources =
-            snapshot.fieldSources.values + fields.map { "$fallback / $it" } + snapshot.serviceLabels.map { "$service / $it" } + snapshot.sysfsLabels.map { "/sys/class/power_supply/$it" } + snapshot.metadataLabels.map {
-                if (it.startsWith("cmd battery ")) it else "BatteryManager / $it"
-            }
+            snapshot.fieldSources.values + fields.map { "$fallback / $it" } +
+                snapshot.serviceLabels.map { "$service / $it" } +
+                snapshot.sysfsLabels.map { "/sys/class/power_supply/$it" } +
+                snapshot.metadataLabels.map {
+                    if (it.startsWith("cmd battery ")) it else "BatteryManager / $it"
+                }
         sources.forEach { source ->
             snapshot.sourceReadTimes[source] = BatteryMeasurementTime(time, time)
         }

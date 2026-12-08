@@ -60,13 +60,13 @@ fun SideMenuContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     showCloseButton: Boolean = true,
-    firstItemFocusRequester: FocusRequester? = null
+    firstItemFocusRequester: FocusRequester? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 16.dp)
+            .padding(horizontal = 12.dp, vertical = 16.dp),
     ) {
         Row(
             Modifier
@@ -74,7 +74,7 @@ fun SideMenuContent(
                 .padding(horizontal = 4.dp)
                 .heightIn(min = 52.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             AndroidView(
                 factory = { context ->
@@ -82,7 +82,8 @@ fun SideMenuContent(
                         setImageDrawable(context.applicationInfo.loadIcon(context.packageManager))
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     }
-                }, modifier = Modifier.size(32.dp)
+                },
+                modifier = Modifier.size(32.dp),
             )
             Text(
                 appName,
@@ -92,18 +93,21 @@ fun SideMenuContent(
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             if (showCloseButton) {
                 TooltipIconButton(
-                    label = closeLabel, onClick = onClose, modifier = Modifier.semantics {
+                    label = closeLabel,
+                    onClick = onClose,
+                    modifier = Modifier.semantics {
                         contentDescription = closeLabel
-                    }) {
+                    },
+                ) {
                     Icon(
                         painterResource(R.drawable.ui_close),
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
-                        tint = colors.onSurfaceVariant
+                        tint = colors.onSurfaceVariant,
                     )
                 }
             }
@@ -115,13 +119,14 @@ fun SideMenuContent(
                 selectedId == section.id,
                 onSelect,
                 if (index == 0 && firstItemFocusRequester != null) Modifier.focusRequester(
-                    firstItemFocusRequester
+                    firstItemFocusRequester,
                 )
-                else Modifier
+                else Modifier,
             )
         }
         HorizontalDivider(
-            Modifier.padding(top = 16.dp, bottom = 12.dp), color = colors.outlineVariant
+            Modifier.padding(top = 16.dp, bottom = 12.dp),
+            color = colors.outlineVariant,
         )
         MenuGroupHeading(toolsGroupLabel, Modifier.padding(bottom = 7.dp))
         toolSections.forEach { section ->
@@ -129,7 +134,6 @@ fun SideMenuContent(
         }
     }
 }
-
 
 @Composable
 private fun MenuGroupHeading(label: String, modifier: Modifier = Modifier) {
@@ -139,7 +143,7 @@ private fun MenuGroupHeading(label: String, modifier: Modifier = Modifier) {
         fontSize = 12.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -148,7 +152,7 @@ private fun MenuItem(
     section: MenuSection,
     isSelected: Boolean,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val foreground = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
@@ -161,7 +165,8 @@ private fun MenuItem(
             .semantics { selected = isSelected }
             .heightIn(min = 49.dp)
             .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         val drawable = when (section.id) {
             "current" -> R.drawable.ui_battery
             "history" -> R.drawable.ui_history
@@ -176,7 +181,7 @@ private fun MenuItem(
                 painterResource(drawable),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = foreground
+                tint = foreground,
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -185,7 +190,7 @@ private fun MenuItem(
             fontSize = 14.sp,
             lineHeight = 21.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            color = foreground
+            color = foreground,
         )
     }
 }

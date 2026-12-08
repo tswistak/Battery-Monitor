@@ -50,8 +50,13 @@ describe('Selective general backup import', () => {
         await expect(after.alarms).toEqual(before.alarms);
         await expect(after.logs).toEqual([
             {
-                status: 3, charge: 33, time: 1_710_000_000_000,
-                temperature: 299, voltage: 3999, current: null, remaining_charge_uah: null,
+                status: 3,
+                charge: 33,
+                time: 1_710_000_000_000,
+                temperature: 299,
+                voltage: 3999,
+                current: null,
+                remaining_charge_uah: null,
             },
         ]);
         await expect(after.logs).toEqual(before.logs);

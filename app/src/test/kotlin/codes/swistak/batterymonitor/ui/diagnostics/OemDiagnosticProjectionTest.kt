@@ -34,7 +34,7 @@ class OemDiagnosticProjectionTest {
         val reading = reading(
             "samsung.battery_service",
             source,
-            metric("equivalent_discharge_cycles", source, "133.84", OemUnit.COUNT, OemScope.PACK)
+            metric("equivalent_discharge_cycles", source, "133.84", OemUnit.COUNT, OemScope.PACK),
         ).copy(backend = AdvancedBatterySnapshot.ACCESS_SHIZUKU, uid = 2000)
         val row =
             interpretedOemDiagnosticGroups(listOf(snapshot(reading)), format).single().rows.single()
@@ -52,19 +52,19 @@ class OemDiagnosticProjectionTest {
             source,
             metric("current_now", source, "-3000", OemUnit.UA),
             metric("cell_current", source, "-1000", OemUnit.UA, OemScope.CELL, "0"),
-            metric("cell_current", source, "0", OemUnit.UA, OemScope.CELL, "1")
+            metric("cell_current", source, "0", OemUnit.UA, OemScope.CELL, "1"),
         ).copy(backend = "App UID", uid = 10213)
         val deniedPath = "$source/denied"
         val refused = reading("provider.first", deniedPath).copy(
             backend = "Shizuku",
             uid = 2000,
             raw = OemRaw(deniedPath, availability = OemAvailability.INACCESSIBLE),
-            latestAvailability = OemAvailability.INACCESSIBLE
+            latestAvailability = OemAvailability.INACCESSIBLE,
         )
         val sameLeaf = reading(
             "provider.other",
             "/sys/class/other/fuel_gauge/current",
-            metric("current_now", "/sys/class/other/fuel_gauge/current", "-2000", OemUnit.UA)
+            metric("current_now", "/sys/class/other/fuel_gauge/current", "-2000", OemUnit.UA),
         )
         val snapshots = listOf(snapshot(app), snapshot(refused, sameLeaf))
         val cache = DiagnosticsProjectionCache()
@@ -73,14 +73,15 @@ class OemDiagnosticProjectionTest {
         assertEquals(4, battery.distinctBy { it.rawKey }.size)
         assertEquals(
             setOf("-6\u00A0mA", "-4\u00A0mA", "-1\u00A0mA", "0\u00A0mA"),
-            battery.map { it.value }.toSet()
+            battery.map { it.value }.toSet(),
         )
         assertEquals(setOf("0", "1"), battery.mapNotNull { it.oem?.channel }.toSet())
         val raw = cache.groups(snapshots, format, DiagnosticsTab.RAW)
             .single { it.title == R.string.diag_section_oem_raw }.rows
         assertEquals(2, raw.distinctBy { it.rawKey }.size)
         assertEquals(
-            setOf(app.raw.path, sameLeaf.raw.path), raw.map { it.source }.toSet()
+            setOf(app.raw.path, sameLeaf.raw.path),
+            raw.map { it.source }.toSet(),
         )
         val fullReport =
             buildString { appendOemReadings(listOf(app, refused, sameLeaf), includeRaw = true) }
@@ -94,7 +95,7 @@ class OemDiagnosticProjectionTest {
         val retained = reading("provider.gauge", source).copy(
             raw = OemRaw(source, "Permission denied"),
             latestAvailability = OemAvailability.INACCESSIBLE,
-            retained = true
+            retained = true,
         )
         val row = rawOemDiagnosticGroups(listOf(snapshot(retained))).single().rows.single()
         assertEquals("Permission denied", row.rawValue)
@@ -106,7 +107,7 @@ class OemDiagnosticProjectionTest {
         val source = "/sys/class/power_supply/sc27xx-fgu/energy_full_design"
         val failed = reading("samsung.sc27xx_fgu", source).copy(
             raw = OemRaw(source, availability = OemAvailability.FAILED),
-            latestAvailability = OemAvailability.FAILED
+            latestAvailability = OemAvailability.FAILED,
         )
         assertTrue(rawOemDiagnosticGroups(listOf(snapshot(failed))).isEmpty())
         val summary = buildString { appendOemReadings(listOf(failed), includeRaw = false) }
@@ -116,7 +117,7 @@ class OemDiagnosticProjectionTest {
 
         val zero = failed.copy(
             raw = OemRaw(source, "0", availability = OemAvailability.NOT_READY),
-            latestAvailability = OemAvailability.NOT_READY
+            latestAvailability = OemAvailability.NOT_READY,
         )
         val row = rawOemDiagnosticGroups(listOf(snapshot(zero))).single().rows.single()
         assertEquals("0", row.rawValue)
@@ -129,7 +130,9 @@ class OemDiagnosticProjectionTest {
     fun `decoded OEM data without a raw payload is reported without a blank Raw row`() {
         val source = "/sys/class/oem/fuel_gauge/charge"
         val decoded = reading(
-            "provider.gauge", source, metric("charge_counter", source, "123", OemUnit.UAh)
+            "provider.gauge",
+            source,
+            metric("charge_counter", source, "123", OemUnit.UAh),
         ).copy(raw = OemRaw(source, availability = OemAvailability.SUCCESS))
 
         assertTrue(rawOemDiagnosticGroups(listOf(snapshot(decoded))).isEmpty())
@@ -143,19 +146,20 @@ class OemDiagnosticProjectionTest {
         val component = reading(
             "provider.meter",
             source,
-            metric("energy", source, "123", OemUnit.MICROJOULES, OemScope.RAIL, "rail0")
+            metric("energy", source, "123", OemUnit.MICROJOULES, OemScope.RAIL, "rail0"),
         )
         val chargerPath = "logcat / battery_tag"
         val old = reading(
             "provider.log",
             chargerPath,
             metric("input_current", chargerPath, "0", OemUnit.MA, OemScope.INPUT_PORT).copy(
-                sourceTimestampMillis = 99L, sourceClock = OemClock.BOOT
-            )
+                sourceTimestampMillis = 99L,
+                sourceClock = OemClock.BOOT,
+            ),
         ).copy(
             retained = true,
             latestAvailability = OemAvailability.NOT_READY,
-            attempt = BatteryMeasurementTime(4_000L, 400L)
+            attempt = BatteryMeasurementTime(4_000L, 400L),
         )
         val snapshots = listOf(snapshot(component, old))
         val cache = DiagnosticsProjectionCache()
@@ -179,7 +183,8 @@ class OemDiagnosticProjectionTest {
         val raw = cache.groups(snapshots, format, DiagnosticsTab.RAW)
             .single { it.title == R.string.diag_section_oem_raw }.rows
         assertEquals(
-            "energy [rail0] = 123 µJ", raw.single { it.source == source }.oem?.normalizedValue
+            "energy [rail0] = 123 µJ",
+            raw.single { it.source == source }.oem?.normalizedValue,
         )
     }
 
@@ -193,29 +198,36 @@ class OemDiagnosticProjectionTest {
                 reading(
                     "provider.charger",
                     source,
-                    metric("input_current", source, "0", OemUnit.MA, OemScope.CHARGER)
-                ), reading(
+                    metric("input_current", source, "0", OemUnit.MA, OemScope.CHARGER),
+                ),
+                reading(
                     "provider.gauge",
                     identifier,
-                    metric("serial_number", identifier, "90811", OemUnit.NONE)
+                    metric("serial_number", identifier, "90811", OemUnit.NONE),
                 ).copy(
                     raw = OemRaw(
-                        identifier, "90811", sensitivity = OemSensitivity.IDENTIFIER
-                    )
-                ), reading(
+                        identifier,
+                        "90811",
+                        sensitivity = OemSensitivity.IDENTIFIER,
+                    ),
+                ),
+                reading(
                     "provider.gauge",
                     identifierMetric,
                     metric("serial_segment", identifierMetric, "65209", OemUnit.NONE).copy(
-                        sensitivity = OemSensitivity.IDENTIFIER
-                    )
-                )
+                        sensitivity = OemSensitivity.IDENTIFIER,
+                    ),
+                ),
             ).apply {
                 sysfsLabels.addAll(listOf("bms/type", "bms/voltage_ocv", "usb/type", "usb/online"))
                 sysfsValues.addAll(listOf("BMS", "4050000", "USB", "1"))
-            })
+            },
+        )
         val cache = DiagnosticsProjectionCache()
         val groups = listOf(
-            DiagnosticsTab.RAW, DiagnosticsTab.BATTERY, DiagnosticsTab.CHARGING
+            DiagnosticsTab.RAW,
+            DiagnosticsTab.BATTERY,
+            DiagnosticsTab.CHARGING,
         ).flatMap { cache.groups(snapshots, format, it) }
         for (ordered in listOf(groups, groups.reversed())) {
             val summary = diagnosticReport(ordered, Int::toString, includeRaw = false)
@@ -243,10 +255,10 @@ class OemDiagnosticProjectionTest {
                     source,
                     metric("firmware_value", source, "123", OemUnit.UNKNOWN, OemScope.CHARGER),
                     metric("private_value", source, "456", OemUnit.COUNT, OemScope.CHARGER).copy(
-                        sensitivity = OemSensitivity.RAW
-                    )
-                ).copy(raw = OemRaw(source, "123 456"))
-            )
+                        sensitivity = OemSensitivity.RAW,
+                    ),
+                ).copy(raw = OemRaw(source, "123 456")),
+            ),
         )
         val cache = DiagnosticsProjectionCache()
         val charging = cache.groups(snapshots, format, DiagnosticsTab.CHARGING)
@@ -265,16 +277,18 @@ class OemDiagnosticProjectionTest {
                 reading(
                     "vendor.gauge",
                     resistancePath,
-                    metric("battery_esr", resistancePath, "12000", OemUnit.MICRO_OHM)
-                ), reading(
+                    metric("battery_esr", resistancePath, "12000", OemUnit.MICRO_OHM),
+                ),
+                reading(
                     "vendor.framework",
                     devicePath,
-                    metric("OEM_BatteryMode", devicePath, "Long_Life", OemUnit.NONE)
-                )
-            )
+                    metric("OEM_BatteryMode", devicePath, "Long_Life", OemUnit.NONE),
+                ),
+            ),
         )
         val rows = interpretedOemDiagnosticGroups(
-            snapshots, format
+            snapshots,
+            format,
         ).single().rows.associateBy { it.source }
         val resistance = rows.getValue(resistancePath)
         val device = rows.getValue(devicePath)
@@ -291,9 +305,7 @@ class OemDiagnosticProjectionTest {
     private fun snapshot(vararg readings: OemReading) =
         AdvancedBatterySnapshot().apply { oemReadings = readings.toList() }
 
-    private fun reading(
-        provider: String, path: String, vararg measurements: OemMeasurement
-    ): OemReading {
+    private fun reading(provider: String, path: String, vararg measurements: OemMeasurement): OemReading {
         val time = BatteryMeasurementTime(1000L, 100L)
         return OemReading(
             provider,
@@ -302,7 +314,7 @@ class OemDiagnosticProjectionTest {
             measurements.toList(),
             "Root",
             0,
-            attempt = time
+            attempt = time,
         )
     }
 
@@ -312,6 +324,6 @@ class OemDiagnosticProjectionTest {
         value: String,
         unit: OemUnit,
         scope: OemScope = OemScope.BATTERY,
-        channel: String? = null
+        channel: String? = null,
     ) = OemMeasurement(name, path, value, unit, scope = scope, channel = channel)
 }

@@ -87,17 +87,80 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
+        id: android-lint-gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run Android lint
         run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:lintDebug
+
+      - name: Run profiling Android lint
+        if: ${{ !cancelled() && steps.android-lint-gradle.outcome == 'success' }}
+        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -Pprofiling :app:lintProfile
+
+      - name: Run E2E helper Android lint
+        if: ${{ !cancelled() && steps.android-lint-gradle.outcome == 'success' }}
+        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -Pe2e :e2eHelper:lintDebug
 
       - name: Upload lint reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lint-reports
-          path: app/build/reports/lint-results-debug.*
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/reports/lint-results-profile.*
+            e2e/helper/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+
+  code-quality:
+    needs: changes
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.android == 'true')
+    name: JVM and profiling code quality
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout selected revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        id: quality-gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned Ruff
+        id: install-ruff
+        run: python -m pip install -r tools/profiling/requirements-dev.txt
+
+      - name: Run Spotless and Detekt (including Compose Rules)
+        if: ${{ !cancelled() && steps.quality-gradle.outcome == 'success' }}
+        run: ./gradlew --no-daemon --max-workers=2 --continue '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -p tools/code-quality spotlessCheck detekt
+
+      - name: Check Python formatting
+        if: ${{ !cancelled() && steps.install-ruff.outcome == 'success' }}
+        run: ruff format --check tools/profiling
+
+      - name: Run Python lint
+        if: ${{ !cancelled() && steps.install-ruff.outcome == 'success' }}
+        run: ruff check tools/profiling
+
+      - name: Upload Detekt reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-reports
+          path: tools/code-quality/build/reports/detekt/
           if-no-files-found: warn
 
   unit-tests:
@@ -175,6 +238,7 @@ jobs:
           test "${FAILED_TESTS:-0}" -eq 0
 
       - name: Install pinned E2E tooling
+        id: e2e-tooling
         run: npm ci --prefix e2e
 
       - name: Type-check E2E code
@@ -182,6 +246,10 @@ jobs:
 
       - name: Test APK preparation and fixture validation
         run: npm run test:preparation --prefix e2e
+
+      - name: Run Biome for E2E code
+        if: ${{ !cancelled() && steps.e2e-tooling.outcome == 'success' }}
+        run: npm run check:ci --prefix e2e
 
       - name: Upload unit test reports
         if: always()
@@ -199,6 +267,10 @@ jobs:
     name: Android instrumented tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      ANDROID_EMULATOR_API_LEVEL: '35'
+      ANDROID_EMULATOR_TARGET: google_apis
+      ANDROID_EMULATOR_ARCH: x86_64
 
     steps:
       - name: Checkout selected revision
@@ -237,6 +309,23 @@ jobs:
       - name: Record emulator initialization start
         run: echo "ANDROID_EMULATOR_INITIALIZATION_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
+      - name: Install instrumented system image with retries
+        run: |
+          image="system-images;android-${ANDROID_EMULATOR_API_LEVEL};${ANDROID_EMULATOR_TARGET};${ANDROID_EMULATOR_ARCH}"
+          for attempt in 1 2 3; do
+            if sdkmanager --install "$image" --channel=0; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Android system image install attempt $attempt failed. Retrying."
+              # Discard partial archives before requesting a fresh download.
+              rm -rf -- "${ANDROID_HOME:?}/.temp" "$ANDROID_HOME/.downloadIntermediates"
+              sleep "$((attempt * 5))"
+            fi
+          done
+          echo "::error::Failed to install $image after 3 attempts."
+          exit 1
+
       - name: Initialize emulator and run all non-E2E instrumented tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -257,9 +346,9 @@ jobs:
             bash .github/scripts/wait-for-emulator-home.sh
             ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:connectedDebugAndroidTest
         with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
+          api-level: ${{ env.ANDROID_EMULATOR_API_LEVEL }}
+          target: ${{ env.ANDROID_EMULATOR_TARGET }}
+          arch: ${{ env.ANDROID_EMULATOR_ARCH }}
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
@@ -409,21 +498,23 @@ jobs:
   result:
     name: Quality checks result
     if: always()
-    needs: [ changes, build, lint, unit-tests, instrumented-tests, e2e ]
+    needs: [ changes, build, lint, code-quality, unit-tests, instrumented-tests, e2e ]
     runs-on: ubuntu-24.04
     steps:
-      - name: Require successful applicable Android checks
+      - name: Require successful applicable quality checks
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           ANDROID_CHANGED: ${{ needs.changes.outputs.android }}
           BUILD_RESULT: ${{ needs.build.result }}
           LINT_RESULT: ${{ needs.lint.result }}
+          CODE_QUALITY_RESULT: ${{ needs.code-quality.result }}
           UNIT_RESULT: ${{ needs.unit-tests.result }}
           INSTRUMENTED_RESULT: ${{ needs.instrumented-tests.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
         run: |
           test "$CHANGES_RESULT" = success
-          for result in "$BUILD_RESULT" "$LINT_RESULT" "$UNIT_RESULT" "$INSTRUMENTED_RESULT" "$E2E_RESULT"; do
+          for result in "$BUILD_RESULT" "$LINT_RESULT" "$CODE_QUALITY_RESULT" "$UNIT_RESULT" \
+            "$INSTRUMENTED_RESULT" "$E2E_RESULT"; do
             if [ "$ANDROID_CHANGED" = true ]; then
               test "$result" = success
             else
@@ -431,7 +522,7 @@ jobs:
             fi
           done
           if [ "$ANDROID_CHANGED" = true ]; then
-            echo 'All Android quality checks passed.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'All code quality checks passed.' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo 'Website-only change: Android builds, tests and emulators were skipped.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Website-only change: repository code quality checks were skipped.' >> "$GITHUB_STEP_SUMMARY"
           fi

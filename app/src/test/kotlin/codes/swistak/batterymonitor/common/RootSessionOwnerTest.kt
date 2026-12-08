@@ -69,7 +69,10 @@ class RootSessionOwnerTest {
             }
         }
         val created = AtomicInteger()
-        val owner = enabledOwner { created.incrementAndGet(); session }
+        val owner = enabledOwner {
+            created.incrementAndGet()
+            session
+        }
         val first = RootExecutor(owner = owner)
         val second = RootExecutor(owner = owner)
         val firstCall = async { first.runRaw("first") }
@@ -119,7 +122,7 @@ class RootSessionOwnerTest {
             "blank" to " \r\n\t",
             "unicode" to "  Świstak 🦫\r\n",
             "no newline" to "last",
-            "newline" to "last\n"
+            "newline" to "last\n",
         )
         val session = FakeSession { RootCommandResult(0, values.getValue(it)) }
         val owner = enabledOwner { session }
@@ -290,7 +293,10 @@ class RootSessionOwnerTest {
             assertNull(executor.runRaw("after interrupt"))
             assertTrue(Thread.currentThread().isInterrupted)
         }
-        val caller = Thread(call, "root-interrupted-caller").apply { isDaemon = true; start() }
+        val caller = Thread(call, "root-interrupted-caller").apply {
+            isDaemon = true
+            start()
+        }
 
         try {
             await(started)
@@ -344,11 +350,18 @@ class RootSessionOwnerTest {
     fun `main thread and canceled caller never acquire or authorize root`() {
         val created = AtomicInteger()
         val mainOwner = RootSessionOwner(
-            factory = { created.incrementAndGet(); FakeSession() },
-            isMainThread = { true }).apply { setEnabled(true) }
+            factory = {
+                created.incrementAndGet()
+                FakeSession()
+            },
+            isMainThread = { true },
+        ).apply { setEnabled(true) }
         assertNull(RootExecutor(owner = mainOwner).run("id"))
         assertFalse(mainOwner.requestAccess({ true }))
-        val workerOwner = enabledOwner { created.incrementAndGet(); FakeSession() }
+        val workerOwner = enabledOwner {
+            created.incrementAndGet()
+            FakeSession()
+        }
         try {
             assertNull(RootExecutor(allowed = { false }, owner = workerOwner).run("id"))
             assertFalse(workerOwner.requestAccess({ false }) { error("Canceled authorization callback") })
@@ -447,7 +460,10 @@ class RootSessionOwnerTest {
             assertNull(RootExecutor(owner = owner).run("interrupted queue"))
             assertTrue(Thread.currentThread().isInterrupted)
         }
-        val caller = Thread(skipped, "root-interrupted-queue").apply { isDaemon = true; start() }
+        val caller = Thread(skipped, "root-interrupted-queue").apply {
+            isDaemon = true
+            start()
+        }
 
         try {
             await(entering)
@@ -505,7 +521,10 @@ class RootSessionOwnerTest {
             interrupted.set(Thread.currentThread().isInterrupted)
             granted
         }
-        val requester = Thread(call, "root-delayed-requester").apply { isDaemon = true; start() }
+        val requester = Thread(call, "root-delayed-requester").apply {
+            isDaemon = true
+            start()
+        }
 
         try {
             val acquisition = workers.next()
@@ -526,7 +545,10 @@ class RootSessionOwnerTest {
         RootSessionOwner(factory).apply { setEnabled(true) }
 
     private fun <T> async(operation: () -> T): FutureTask<T> = FutureTask(operation).also { task ->
-        Thread(task, "root-test-caller").apply { isDaemon = true; start() }
+        Thread(task, "root-test-caller").apply {
+            isDaemon = true
+            start()
+        }
     }
 
     private fun <T> result(task: FutureTask<T>): T = task.get(3, TimeUnit.SECONDS)
@@ -554,7 +576,7 @@ class RootSessionOwnerTest {
     private class FakeSession(
         private val onAcquire: () -> Boolean = { true },
         private val onClose: () -> Unit = {},
-        private val command: (String) -> RootCommandResult = { RootCommandResult(0, "ok") }
+        private val command: (String) -> RootCommandResult = { RootCommandResult(0, "ok") },
     ) : RootSession {
         val acquisitions = AtomicInteger()
         val commands: MutableList<String> = Collections.synchronizedList(mutableListOf())

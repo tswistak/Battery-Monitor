@@ -17,7 +17,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-
 class HistoryTimeZoneTest {
     @Test
     fun `axis labels adapt from local time through dates and months to years`() {
@@ -28,15 +27,17 @@ class HistoryTimeZoneTest {
             fun label(span: Long) = historyAxisFormatter(span, locale, zone).format(instant)
             assertEquals(
                 DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
-                    .withZone(zone).format(instant), label(day)
+                    .withZone(zone).format(instant),
+                label(day),
             )
             assertEquals(
                 DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
-                    .withZone(zone).format(instant), label(7 * day)
+                    .withZone(zone).format(instant),
+                label(7 * day),
             )
             assertEquals(
                 DateTimeFormatter.ofPattern("LLL uuuu", locale).withZone(zone).format(instant),
-                label(180 * day)
+                label(180 * day),
             )
             assertEquals("2026", label(800 * day))
             assertEquals("2026", label(Long.MAX_VALUE))

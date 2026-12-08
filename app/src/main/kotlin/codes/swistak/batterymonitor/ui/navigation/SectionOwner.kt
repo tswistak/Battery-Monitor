@@ -8,8 +8,12 @@
 package codes.swistak.batterymonitor.ui.navigation
 
 internal enum class SectionOwner(val route: String) {
-    CURRENT("current"), HISTORY("history"), ALARMS("alarms"), DIAGNOSTICS("diagnostics"), SETTINGS(
-        "settings"
+    CURRENT("current"),
+    HISTORY("history"),
+    ALARMS("alarms"),
+    DIAGNOSTICS("diagnostics"),
+    SETTINGS(
+        "settings",
     ),
-    HELP("help")
+    HELP("help"),
 }

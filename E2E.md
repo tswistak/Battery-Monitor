@@ -49,6 +49,26 @@ HISTORICAL_APK=/absolute/path/battery-monitor-1.7.3.apk E2E_ALLOW_WIPE=true npm 
 
 Its SHA-256 and size must match `e2e/fixtures.json`. Use `npm run prepare:apks --prefix e2e` to diagnose download/signing/build preparation separately. SDK Build Tools must include `aapt2` and `apksigner`.
 
+## Formatting and linting
+
+Run `npm ci --prefix e2e` to install Biome 2.2.2. It checks E2E TypeScript, JavaScript, and JSON. Fixtures, their manifest, the lockfile, and generated files are excluded.
+
+| Command from the repository root    | Action                                                    |
+|-------------------------------------|-----------------------------------------------------------|
+| `npm run format --prefix e2e`       | Format maintained files.                                  |
+| `npm run format:check --prefix e2e` | Check formatting.                                         |
+| `npm run lint --prefix e2e`         | Run the linter.                                           |
+| `npm run lint:fix --prefix e2e`     | Apply safe lint fixes.                                    |
+| `npm run check --prefix e2e`        | Check formatting, lint and imports.                       |
+| `npm run check:fix --prefix e2e`    | Format files, organize imports and apply safe lint fixes. |
+| `npm run check:ci --prefix e2e`     | Run CI checks without writing files and fail on warnings. |
+
+From `e2e/`, run `npm exec -- biome format --write <file>` to format one file. CI also runs type checking and preparation tests. Check the Android helper with `./gradlew -Pe2e :e2eHelper:lintDebug`.
+
+File-specific exceptions cover Mocha callbacks, literal `dumpsys` spacing, validated ADB and seeded-row assertions, and the imported-alarm selector's `JSON.stringify` fragment.
+
+In JetBrains IDEs, use the official Biome plugin with `e2e/node_modules/.bin/biome`. Enable format on save. Safe fixes and import sorting are optional save actions. [Biome editor setup](https://biomejs.dev/configuration/editors/#intellij)
+
 ## Fixture inputs
 
 The five immutable backup fixtures under `e2e/fixtures/historical-1.7.3/` were captured from the actual 1.7.3 exporters. Their provenance manifest pins the source APK and each file's SHA-256. Changed or missing bytes fail the normal suite. Never regenerate historical fixtures with the current exporter.

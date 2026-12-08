@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 internal class PendingDrawerNavigation(
     private val scope: CoroutineScope,
     private val closeDrawer: suspend () -> Unit,
-    private val onSelect: (SectionOwner) -> Unit
+    private val onSelect: (SectionOwner) -> Unit,
 ) {
     private var pending: Job? = null
 

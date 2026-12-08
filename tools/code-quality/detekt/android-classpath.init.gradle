@@ -1,0 +1,31 @@
+import org.gradle.work.DisableCachingByDefault
+
+@DisableCachingByDefault(because = 'The manifest contains local absolute paths')
+abstract class ExportDetektClasspath extends DefaultTask {
+    @Classpath
+    abstract ConfigurableFileCollection getLibraries()
+
+    @OutputFile
+    abstract RegularFileProperty getManifest()
+
+    @TaskAction
+    void writeManifest() {
+        def paths = libraries.files.findAll { it.exists() }.collect { it.absolutePath }
+        manifest.get().asFile.setText(paths.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+gradle.projectsEvaluated {
+    def app = gradle.rootProject.project(':app')
+    def kotlinCompile = app.tasks.named('compileDebugKotlin')
+    def javaCompile = app.tasks.named('compileDebugJavaWithJavac', JavaCompile)
+    app.tasks.register('exportDetektDebugClasspath', ExportDetektClasspath) {
+        libraries.from(
+                kotlinCompile.map { it.libraries },
+                kotlinCompile.flatMap { it.destinationDirectory },
+                javaCompile.flatMap { it.destinationDirectory }
+        )
+        manifest.set(app.layout.buildDirectory.file('detekt/debug-classpath.txt'))
+        outputs.upToDateWhen { false }
+    }
+}

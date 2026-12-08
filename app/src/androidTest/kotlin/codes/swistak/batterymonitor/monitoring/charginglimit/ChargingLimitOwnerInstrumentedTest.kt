@@ -59,7 +59,8 @@ class ChargingLimitOwnerInstrumentedTest {
     fun setUp() {
         originalPreference =
             if (preferences.contains(SettingsContract.KEY_USE_ROOT)) preferences.getBoolean(
-                SettingsContract.KEY_USE_ROOT, false
+                SettingsContract.KEY_USE_ROOT,
+                false,
             ) else null
         instrumentation.runOnMainSync {
             preferences.edit().putBoolean(SettingsContract.KEY_USE_ROOT, true).commit()
@@ -67,8 +68,8 @@ class ChargingLimitOwnerInstrumentedTest {
         instrumentation.waitForIdleSync()
         context.contentResolver.acquireContentProviderClient(
             ChargingLimitContentProvider.uri(
-                context
-            )
+                context,
+            ),
         ).use {
             owner = requireNotNull(it?.localContentProvider) as ChargingLimitContentProvider
         }
@@ -86,7 +87,8 @@ class ChargingLimitOwnerInstrumentedTest {
             preferences.edit().apply {
                 originalPreference?.let {
                     putBoolean(
-                        SettingsContract.KEY_USE_ROOT, it
+                        SettingsContract.KEY_USE_ROOT,
+                        it,
                     )
                 } ?: remove(SettingsContract.KEY_USE_ROOT)
             }.commit()
@@ -102,41 +104,51 @@ class ChargingLimitOwnerInstrumentedTest {
                 profile: DeviceProfile,
                 settings: SettingReader,
                 battery: BatteryChargingStateReader,
-                powerSupply: PowerSupplyReader
+                powerSupply: PowerSupplyReader,
             ): ChargingLimitState {
                 state?.let { return it }
                 val result =
                     settings.read(SettingNamespace.GLOBAL, "battery_monitor_a2_synthetic_limit")
                 return if (result is ReadResult.Value) ChargingLimitState.Fixed(
-                    result.value.toInt(), evidence = chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.HARDWARE_STATE, result
-                    )
+                    result.value.toInt(),
+                    evidence = chargingLimitEvidence(
+                        ChargingLimitEvidenceKind.HARDWARE_STATE,
+                        result,
+                    ),
                 ) else unavailableSettingRead(id, result)
             }
         }
         val reader = DeviceChargingLimitProvider(
-            context, privilegedAccessEnabled = {
-            preferences.getBoolean(
-                SettingsContract.KEY_USE_ROOT, false
-            ) && PrivilegedAccess.isShellEnabled()
-        }, privilegedCommand = {
-            check(Looper.myLooper() != Looper.getMainLooper())
-            commands.incrementAndGet()
-            entered.countDown()
-            if (block) {
-                check(release.await(10, TimeUnit.SECONDS))
-                elapsed.addAndGet(CHARGING_LIMIT_CACHE_MS * 2)
-            }
-            "80"
-        }, adapters = listOf(adapter), elapsedRealtime = elapsed::get
+            context,
+            privilegedAccessEnabled = {
+                preferences.getBoolean(
+                    SettingsContract.KEY_USE_ROOT,
+                    false,
+                ) && PrivilegedAccess.isShellEnabled()
+            },
+            privilegedCommand = {
+                check(Looper.myLooper() != Looper.getMainLooper())
+                commands.incrementAndGet()
+                entered.countDown()
+                if (block) {
+                    check(release.await(10, TimeUnit.SECONDS))
+                    elapsed.addAndGet(CHARGING_LIMIT_CACHE_MS * 2)
+                }
+                "80"
+            },
+            adapters = listOf(adapter),
+            elapsedRealtime = elapsed::get,
         )
         readerField.set(owner, lazyOf(reader))
     }
 
     private fun remoteRead() = requireNotNull(
         context.contentResolver.call(
-            Uri.parse("content://${context.packageName}.charging-limit-probe"), "read", null, null
-        )
+            Uri.parse("content://${context.packageName}.charging-limit-probe"),
+            "read",
+            null,
+            null,
+        ),
     )
 
     @Test
@@ -173,7 +185,9 @@ class ChargingLimitOwnerInstrumentedTest {
             }
         }
         context.contentResolver.registerContentObserver(
-            ChargingLimitContentProvider.uri(context), false, observer
+            ChargingLimitContentProvider.uri(context),
+            false,
+            observer,
         )
         try {
             instrumentation.runOnMainSync {
@@ -194,20 +208,23 @@ class ChargingLimitOwnerInstrumentedTest {
         val evidence = chargingLimitEvidence(
             ChargingLimitEvidenceKind.SETTING_AND_HARDWARE,
             ReadResult.Value("80", ReadSource.PRIVILEGED_SHELL),
-            ReadResult.Value("80", ReadSource.APP_FILE)
+            ReadResult.Value("80", ReadSource.APP_FILE),
         )
         val states = listOf(
             ChargingLimitState.Fixed(85, 80, evidence),
             ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, evidence),
             ChargingLimitState.Unavailable(
-                ChargingLimitUnavailableReason.UNKNOWN_VALUE, "synthetic", "test"
-            )
+                ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+                "synthetic",
+                "test",
+            ),
         )
         for (state in states) {
             installReader(state)
             assertEquals(state, ChargingLimitContentProvider.read(context))
             assertEquals(
-                resolveDetectedChargingTarget(state).percent, remoteRead().getInt("percent")
+                resolveDetectedChargingTarget(state).percent,
+                remoteRead().getInt("percent"),
             )
         }
         installReader(ChargingLimitState.Fixed(150, evidence = evidence))
@@ -219,7 +236,7 @@ class ChargingLimitOwnerInstrumentedTest {
         instrumentation.runOnMainSync {
             assertThrows(IllegalStateException::class.java) {
                 ChargingLimitContentProvider.read(
-                    context
+                    context,
                 )
             }
             assertThrows(IllegalStateException::class.java) { owner.call("read", null, null) }

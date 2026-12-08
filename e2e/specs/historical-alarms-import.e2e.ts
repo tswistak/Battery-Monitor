@@ -16,11 +16,7 @@
 
 import { expect } from '@wdio/globals';
 import { cleanScenario, readState, seedSentinelData } from '../support/device.js';
-import {
-    acknowledgeMessage,
-    chooseImportFile,
-    openBackupAndRestoreScreen,
-} from '../support/ui.js';
+import { acknowledgeMessage, chooseImportFile, openBackupAndRestoreScreen } from '../support/ui.js';
 
 describe('Historical alarms import', () => {
     it('restores enabled and disabled legacy alarms without replacing other data', async () => {

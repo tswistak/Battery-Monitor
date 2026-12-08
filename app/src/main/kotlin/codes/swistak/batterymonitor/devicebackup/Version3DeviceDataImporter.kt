@@ -14,7 +14,6 @@ internal object Version3DeviceDataImporter {
     const val VERSION = 3
     const val KEY_LOG_POWER_MONITORS = "powerMonitors"
 
-    fun restoreLog(
-        values: Map<String, Any?>, powerMonitors: List<PowerMonitorObservation>
-    ): LogRecord = Version2DeviceDataImporter.restoreLog(values).copy(powerMonitors = powerMonitors)
+    fun restoreLog(values: Map<String, Any?>, powerMonitors: List<PowerMonitorObservation>): LogRecord =
+        Version2DeviceDataImporter.restoreLog(values).copy(powerMonitors = powerMonitors)
 }

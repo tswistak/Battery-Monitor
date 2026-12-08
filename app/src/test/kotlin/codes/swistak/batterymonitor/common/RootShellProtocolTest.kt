@@ -33,7 +33,7 @@ class RootShellProtocolTest {
             "last line",
             "last line\n",
             "\n",
-            "a\u0000BM_fixed-test-x\u0000b"
+            "a\u0000BM_fixed-test-x\u0000b",
         )) {
             val input = frame(text.toByteArray(), 0)
             assertEquals(RootCommandResult(0, text), RootShellProtocol.readFrame(input, end))
@@ -60,7 +60,8 @@ class RootShellProtocolTest {
         for (status in listOf("", "-1", "256", "1234", "x")) {
             assertThrows(IOException::class.java) {
                 RootShellProtocol.readFrame(
-                    ByteArrayInputStream(end + "$status\u0000".toByteArray()), end
+                    ByteArrayInputStream(end + "$status\u0000".toByteArray()),
+                    end,
                 )
             }
         }
@@ -80,31 +81,32 @@ class RootShellProtocolTest {
         val ready = shell("setsid() { :; }\n" + RootShellProtocol.readiness(token))
         assertEquals(
             RootCommandResult(0, ""),
-            RootShellProtocol.readFrame(ByteArrayInputStream(ready), "\u0000$token:".toByteArray())
+            RootShellProtocol.readFrame(ByteArrayInputStream(ready), "\u0000$token:".toByteArray()),
         )
 
         // Let sh decode the real nested argument without requiring host setsid or root.
         for ((command, expected) in listOf(
             """printf '  Zażółć "quoted"\r\n'""" to "  Zażółć \"quoted\"\r\n",
-            "printf '%s' '  Zażółć 😀\r\n\t'" to "  Zażółć 😀\r\n\t"
+            "printf '%s' '  Zażółć 😀\r\n\t'" to "  Zażółć 😀\r\n\t",
         )) {
             // Keep the parent shell alive until its background stub has emitted the supervisor.
             val supervisor = shell(
                 $$"setsid() { printf '%s' \"$3\"; }\n" + RootShellProtocol.command(
-                    command, token
-                ) + "wait\n"
+                    command,
+                    token,
+                ) + "wait\n",
             ).toString(Charsets.UTF_8)
             val commandStart = supervisor.indexOf("sh -c ")
             val commandEnd = supervisor.indexOf("\n__bm_status=", commandStart)
             assertEquals(
                 expected,
-                shell(supervisor.substring(commandStart, commandEnd)).toString(Charsets.UTF_8)
+                shell(supervisor.substring(commandStart, commandEnd)).toString(Charsets.UTF_8),
             )
             val statusLine = supervisor.lineSequence().first { it.startsWith("printf ") }
             val completed = shell("__bm_status=17\n$statusLine\n")
             assertEquals(
                 RootCommandResult(17, ""),
-                RootShellProtocol.readFrame(ByteArrayInputStream(completed), end)
+                RootShellProtocol.readFrame(ByteArrayInputStream(completed), end),
             )
         }
 
@@ -120,7 +122,8 @@ class RootShellProtocolTest {
         val process = ProcessBuilder("sh", "-c", script).redirectErrorStream(true).start()
         try {
             assertTrue(
-                "Generated shell script did not finish", process.waitFor(2, TimeUnit.SECONDS)
+                "Generated shell script did not finish",
+                process.waitFor(2, TimeUnit.SECONDS),
             )
             assertEquals("Generated shell script failed", 0, process.exitValue())
             return process.inputStream.readBytes()

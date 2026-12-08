@@ -21,7 +21,8 @@ class RelativeTimeTest {
         val duration = BatteryInfo.RelativeTime()
 
         duration.update(
-            to = (27 * 60 + 45) * 60 * 1000L, from = 0L
+            to = (27 * 60 + 45) * 60 * 1000L,
+            from = 0L,
         )
 
         assertEquals(1, duration.days)

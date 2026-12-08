@@ -48,7 +48,6 @@ import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 import kotlin.time.Duration.Companion.milliseconds
 
-
 internal data class DiagnosticsState(
     val basic: AdvancedBatterySnapshot? = null,
     val advanced: AdvancedBatterySnapshot? = null,
@@ -64,7 +63,7 @@ internal data class DiagnosticsState(
     val powerProfile: SystemPowerProfileSnapshot? = null,
     val powerProfileResourcePresent: Boolean = false,
     val componentMonitor: ComponentMonitorState = ComponentMonitorState(),
-    val componentDiscoveryPending: Boolean = false
+    val componentDiscoveryPending: Boolean = false,
 ) {
     val privilegedAccessStatus: Int
         get() = when {
@@ -85,7 +84,9 @@ internal data class DiagnosticsState(
     }
 
     fun startingRefresh(
-        access: PrivilegedAccessSettings, grants: Set<AdbBatteryPermission>, statsVisible: Boolean
+        access: PrivilegedAccessSettings,
+        grants: Set<AdbBatteryPermission>,
+        statsVisible: Boolean,
     ): DiagnosticsState {
         val shell = advanced?.takeIf {
             when (it.accessMethod) {
@@ -105,23 +106,25 @@ internal data class DiagnosticsState(
             advanced = shell,
             stale = shell != null && (stale || statsVisible),
             adbGrants = grants,
-            adb = adb.takeIf { grants.isNotEmpty() && grants == adbGrants })
+            adb = adb.takeIf { grants.isNotEmpty() && grants == adbGrants },
+        )
     }
 
     fun withoutPendingLoad(): DiagnosticsState = copy(
-        status = settledStatus(), loading = false, rawLoading = false, stale = advanced != null
+        status = settledStatus(),
+        loading = false,
+        rawLoading = false,
+        stale = advanced != null,
     )
 
     private fun settledStatus(): Int = when (status) {
         R.string.currently_disabled, R.string.diag_status_loading, R.string.diag_status_waiting_permission -> 0
-
         else -> status
     }
 }
 
-internal class DiagnosticsViewModel(
-    application: Application, private val profileCache: SystemPowerProfileCache
-) : AndroidViewModel(application) {
+internal class DiagnosticsViewModel(application: Application, private val profileCache: SystemPowerProfileCache) :
+    AndroidViewModel(application) {
     constructor(application: Application) : this(application, SystemPowerProfileCache(application))
 
     private var selectedTab = DiagnosticsTab.DEFAULT
@@ -136,7 +139,14 @@ internal class DiagnosticsViewModel(
         private const val TAG = "Diagnostics"
     }
 
-    private enum class LoadState { IDLE, READING_ANDROID, CHECKING_ROOT, WAITING_FOR_SHIZUKU, WAITING_FOR_PERMISSION, BINDING_USER_SERVICE }
+    private enum class LoadState {
+        IDLE,
+        READING_ANDROID,
+        CHECKING_ROOT,
+        WAITING_FOR_SHIZUKU,
+        WAITING_FOR_PERMISSION,
+        BINDING_USER_SERVICE,
+    }
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var loadState = LoadState.IDLE
@@ -160,8 +170,8 @@ internal class DiagnosticsViewModel(
     private val mutableState = MutableStateFlow(
         DiagnosticsState(
             powerProfileResourcePresent = powerProfileResourceId(application.resources) != 0,
-            componentDiscoveryPending = Build.VERSION.SDK_INT >= 35
-        )
+            componentDiscoveryPending = Build.VERSION.SDK_INT >= 35,
+        ),
     )
 
     val state: StateFlow<DiagnosticsState> = mutableState
@@ -178,13 +188,14 @@ internal class DiagnosticsViewModel(
 
     private val timeout = Runnable {
         if (canLoadPrivileged(loadGeneration) && loadState != LoadState.IDLE) finishWithNoAccess(
-            "Snapshot timeout", status = R.string.diag_timeout
+            "Snapshot timeout",
+            status = R.string.diag_timeout,
         )
     }
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         mainHandler.post {
             if (canLoadPrivileged(loadGeneration) && loadState == LoadState.WAITING_FOR_SHIZUKU) continueViaShizuku(
-                loadGeneration
+                loadGeneration,
             )
         }
     }
@@ -196,8 +207,10 @@ internal class DiagnosticsViewModel(
             } else if (state.value.advanced?.accessMethod == AdvancedBatterySnapshot.ACCESS_SHIZUKU) {
                 publish {
                     copy(
-                        status = if (statsVisible && loadState != LoadState.IDLE) status else statusWithoutShellAccess(),
-                        stale = true
+                        status = if (statsVisible &&
+                            loadState != LoadState.IDLE
+                        ) status else statusWithoutShellAccess(),
+                        stale = true,
                     )
                 }
             }
@@ -206,9 +219,11 @@ internal class DiagnosticsViewModel(
     private val permissionListener =
         Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
             mainHandler.post {
-                if (requestCode == REQUEST_CODE_SHIZUKU && canLoadPrivileged(loadGeneration) && loadState == LoadState.WAITING_FOR_PERMISSION) {
+                if (requestCode == REQUEST_CODE_SHIZUKU && canLoadPrivileged(loadGeneration) &&
+                    loadState == LoadState.WAITING_FOR_PERMISSION
+                ) {
                     if (grantResult == PackageManager.PERMISSION_GRANTED) bindUserService(
-                        loadGeneration
+                        loadGeneration,
                     )
                     else finishWithNoAccess("Shizuku permission denied")
                 }
@@ -224,7 +239,7 @@ internal class DiagnosticsViewModel(
             copy(
                 status = if (resource == R.string.diag_status_no_access) statusWithoutShellAccess() else resource,
                 loading = resource == R.string.diag_status_loading,
-                stale = advanced != null
+                stale = advanced != null,
             )
         }
     }
@@ -316,20 +331,21 @@ internal class DiagnosticsViewModel(
                     if (discovery.available) emptyList() else componentMonitor.channels
                 }
                 copy(
-                    componentDiscoveryPending = false, componentMonitor = componentMonitor.copy(
+                    componentDiscoveryPending = false,
+                    componentMonitor = componentMonitor.copy(
                         channels = channels,
                         readings = componentMonitor.readings.filterKeys { it in channels },
                         failed = !discovery.available,
                         rawBatch = componentMonitor.rawBatch.takeIf { channels.isNotEmpty() },
                         rawReadFailed = !discovery.available,
                         checkedAtMillis = if (discovery.available) componentMonitor.checkedAtMillis
-                        else System.currentTimeMillis()
-                    )
+                        else System.currentTimeMillis(),
+                    ),
                 )
             }
             if (!discovery.available || discovery.channels.isEmpty() || !tab.readsPowerMonitors) return@launch
             val fine = tab == DiagnosticsTab.COMPONENTS && PowerMonitorReader.finePermissionDefined(
-                getApplication()
+                getApplication(),
             ) && PowerMonitorReader.finePermissionGranted(getApplication())
             while (isActive) {
                 val batch = powerMonitorReader.read()
@@ -341,15 +357,18 @@ internal class DiagnosticsViewModel(
                     copy(
                         componentMonitor = componentMonitor.copy(
                             channels = channels,
-                            readings = (componentMonitor.readings + newReadings.associateBy { it.channel }).filterKeys { it in channels },
+                            readings = (componentMonitor.readings + newReadings.associateBy { it.channel }).filterKeys {
+                                it in
+                                    channels
+                            },
                             latestChannels = batch?.samples.orEmpty()
                                 .mapTo(mutableSetOf()) { it.channel },
-                            failed = batch == null || channels.isNotEmpty() && batch.samples.isEmpty(),
+                            failed = batch == null || (channels.isNotEmpty() && batch.samples.isEmpty()),
                             rawBatch = batch ?: componentMonitor.rawBatch,
                             rawReadFailed = batch == null,
                             checkedAtMillis = batch?.collectedTimeMillis
-                                ?: System.currentTimeMillis()
-                        )
+                                ?: System.currentTimeMillis(),
+                        ),
                     )
                 }
                 if (tab == DiagnosticsTab.RAW || batch?.channels?.isEmpty() == true) return@launch
@@ -372,7 +391,8 @@ internal class DiagnosticsViewModel(
         rawWorker = Thread {
             val raw = runCatching {
                 AdvancedBatteryStatsCollector.collectAppRaw(getApplication()) {
-                    generation != rawGeneration || !active || Thread.currentThread().isInterrupted || android.os.SystemClock.elapsedRealtime() > deadline
+                    generation != rawGeneration || !active || Thread.currentThread().isInterrupted ||
+                        android.os.SystemClock.elapsedRealtime() > deadline
                 }
             }.getOrNull()
             mainHandler.post {
@@ -383,7 +403,9 @@ internal class DiagnosticsViewModel(
                             appRaw = if (timedOut) appRaw else raw?.retainFailedReadingsFrom(appRaw)
                                 ?: appRaw,
                             rawLoading = false,
-                            rawStatus = if (timedOut) R.string.diag_timeout else if (raw == null) R.string.diag_status_no_stats else 0
+                            rawStatus = if (timedOut) R.string.diag_timeout else if (raw ==
+                                null
+                            ) R.string.diag_status_no_stats else 0,
                         )
                     }
                 }
@@ -450,8 +472,8 @@ internal class DiagnosticsViewModel(
                     publish {
                         if (currentGrants == grants) copy(
                             adb = snapshot?.retainFailedReadingsFrom(
-                                adb
-                            )
+                                adb,
+                            ),
                         )
                         else copy(adbGrants = currentGrants, adb = null)
                     }
@@ -470,7 +492,8 @@ internal class DiagnosticsViewModel(
                     readBatteryManager = { snapshot ->
                         val installedApk = getApplication<Application>().applicationInfo.sourceDir
                         RootBatteryManager.collect(snapshot, executor, installedApk)
-                    }).takeIf { allowed() && executor.isValid }
+                    },
+                ).takeIf { allowed() && executor.isValid }
             }.getOrNull()
             mainHandler.post {
                 if (!canLoadPrivileged(generation)) return@post
@@ -507,7 +530,7 @@ internal class DiagnosticsViewModel(
 
         when {
             runCatching { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(
-                false
+                false,
             ) -> {
                 bindUserService(generation)
             }
@@ -546,7 +569,8 @@ internal class DiagnosticsViewModel(
                         finishWithNoAccess("Shizuku user service disconnected")
                     }
                 }
-            })
+            },
+        )
         activeConnection = connection
         loadState = LoadState.BINDING_USER_SERVICE
 
@@ -562,11 +586,11 @@ internal class DiagnosticsViewModel(
         snapshot: AdvancedBatterySnapshot,
         generation: Int,
         accessRevision: Long? = null,
-        valid: () -> Boolean = { true }
+        valid: () -> Boolean = { true },
     ) {
         mainHandler.post {
             if (!canLoadPrivileged(generation)) return@post
-            if (!valid() || accessRevision != null && accessRevision != PrivilegedAccess.accessRevision) {
+            if (!valid() || (accessRevision != null && accessRevision != PrivilegedAccess.accessRevision)) {
                 finishLoading(generation)
                 publish { withoutPendingLoad() }
                 return@post
@@ -582,12 +606,13 @@ internal class DiagnosticsViewModel(
                 val readings = snapshot.retainFailedReadingsFrom(
                     advanced?.takeIf {
                         it.accessMethod == snapshot.accessMethod && it.remoteUid == snapshot.remoteUid
-                    })
+                    },
+                )
                 copy(
                     advanced = readings,
                     status = if (hasReadings || adb?.hasStats() == true) 0 else R.string.diag_status_no_stats,
                     stale = !hasReadings && readings.hasStats(),
-                    loading = false
+                    loading = false,
                 )
             }
         }
@@ -602,7 +627,9 @@ internal class DiagnosticsViewModel(
     }
 
     private fun finishWithNoAccess(
-        message: String, error: Throwable? = null, status: Int = R.string.diag_status_no_access
+        message: String,
+        error: Throwable? = null,
+        status: Int = R.string.diag_status_no_access,
     ) {
         if (error == null) Log.w(TAG, message) else Log.e(TAG, message, error)
         loadGeneration++
@@ -628,15 +655,13 @@ internal class DiagnosticsViewModel(
         activeConnection?.let(::clearConnection)
     }
 
-    private fun collectShizukuSnapshot(
-        connection: ShizukuUserServiceConnection, service: IBinder, generation: Int
-    ) {
+    private fun collectShizukuSnapshot(connection: ShizukuUserServiceConnection, service: IBinder, generation: Int) {
         if (!canLoadPrivileged(generation) || activeConnection !== connection) return
         worker = Thread {
             try {
                 if (!canLoadPrivileged(generation)) return@Thread
                 val snapshot = AdvancedBatterySnapshot.fromBundle(
-                    requireNotNull(AdvancedStatsUserService.requestSnapshot(service))
+                    requireNotNull(AdvancedStatsUserService.requestSnapshot(service)),
                 )
                 snapshot.shizukuVersion = Shizuku.getVersion()
                 postSnapshot(snapshot, generation)

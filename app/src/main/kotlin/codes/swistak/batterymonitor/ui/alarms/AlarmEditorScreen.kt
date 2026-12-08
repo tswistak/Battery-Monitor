@@ -62,7 +62,7 @@ internal fun ThresholdDialog(
     onDismiss: () -> Unit,
     onCancel: () -> Unit,
     onEditExisting: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
 ) {
     val draft = state.draft ?: return
     val temperature = draft.type.startsWith("temp_")
@@ -80,25 +80,26 @@ internal fun ThresholdDialog(
     }
     if (!confirmDelete && dialogsAllowed) Dialog(
         properties = DialogProperties(decorFitsSystemWindows = false),
-        onDismissRequest = { if (!state.busy) onDismiss() }) {
+        onDismissRequest = { if (!state.busy) onDismiss() },
+    ) {
         Surface(
             Modifier
                 .imePadding()
                 .widthIn(max = 560.dp)
                 .fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
-            tonalElevation = 6.dp
+            tonalElevation = 6.dp,
         ) {
             Column(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     stringResource(alarmTypeLabel(draft.type)),
                     modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
                 )
                 OutlinedTextField(
                     value = draft.thresholdInput.orEmpty(),
@@ -117,37 +118,44 @@ internal fun ThresholdDialog(
                             else stringResource(
                                 if (temperature) R.string.alarms_temperature_range else R.string.alarms_numeric_range,
                                 bounds.first,
-                                bounds.last
-                            )
+                                bounds.last,
+                            ),
                         )
                     },
                     keyboardOptions = KeyboardOptions(
                         // A text keyboard keeps minus and localized separators available for temperature.
                         keyboardType = if (temperature) KeyboardType.Text else KeyboardType.Number,
-                        imeAction = ImeAction.Done
+                        imeAction = ImeAction.Done,
                     ),
-                    keyboardActions = KeyboardActions(onDone = { if (canSave) onSave() })
+                    keyboardActions = KeyboardActions(onDone = { if (canSave) onSave() }),
                 )
                 if (state.collisionId != null) TextButton(
-                    onClick = onEditExisting, enabled = state.canMutate
+                    onClick = onEditExisting,
+                    enabled = state.canMutate,
                 ) {
                     Text(stringResource(R.string.alarms_edit_existing))
                 }
                 Text(
-                    stringResource(if (draft.id == null) R.string.alarms_new_enabled else R.string.alarms_edit_keeps_enabled),
-                    style = MaterialTheme.typography.bodySmall
+                    stringResource(
+                        if (draft.id ==
+                            null
+                        ) R.string.alarms_new_enabled else R.string.alarms_edit_keeps_enabled,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
                 )
                 if (state.draftConflict) Text(
                     stringResource(R.string.alarms_conflict),
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
                 (state.readError ?: state.error)?.let {
                     Text(
-                        it, color = MaterialTheme.colorScheme.error
+                        it,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 if (state.readError != null || state.draftConflict) TextButton(
-                    onClick = onRetry, enabled = !state.busy
+                    onClick = onRetry,
+                    enabled = !state.busy,
                 ) {
                     Text(stringResource(R.string.diag_action_refresh))
                 }
@@ -156,19 +164,27 @@ internal fun ThresholdDialog(
                         focusManager.clearFocus()
                         keyboard?.hide()
                         confirmDelete = true
-                    }, enabled = state.canMutate && !state.draftConflict
+                    },
+                    enabled = state.canMutate && !state.draftConflict,
                 ) {
                     Text(
                         stringResource(R.string.menu_delete_alarm),
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(
-                        onClick = onCancel, enabled = !state.busy
+                        onClick = onCancel,
+                        enabled = !state.busy,
                     ) { Text(stringResource(R.string.cancel)) }
                     TextButton(onClick = onSave, enabled = canSave) {
-                        Text(stringResource(if (draft.id == null) R.string.alarms_add_threshold else R.string.charging_diagnostics_save))
+                        Text(
+                            stringResource(
+                                if (draft.id ==
+                                    null
+                                ) R.string.alarms_add_threshold else R.string.charging_diagnostics_save,
+                            ),
+                        )
                     }
                 }
             }
@@ -183,14 +199,14 @@ internal fun ThresholdDialog(
             val original = alarmThresholdInput(
                 draft.copy(threshold = draft.originalThreshold),
                 draft.inputFahrenheit,
-                Locale.forLanguageTag(requireNotNull(draft.inputLocale))
+                Locale.forLanguageTag(requireNotNull(draft.inputLocale)),
             )
             Text(
                 stringResource(
                     R.string.alarms_delete_threshold_confirmation,
                     stringResource(alarmTypeLabel(draft.type)),
-                    "$original $unit"
-                )
+                    "$original $unit",
+                ),
             )
         },
         confirmButton = {
@@ -198,11 +214,12 @@ internal fun ThresholdDialog(
                 onClick = {
                     confirmDelete = false
                     onDelete()
-                }, enabled = state.canMutate && !state.draftConflict
+                },
+                enabled = state.canMutate && !state.draftConflict,
             ) {
                 Text(
                     stringResource(R.string.menu_delete_alarm),
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         },
@@ -210,5 +227,6 @@ internal fun ThresholdDialog(
             TextButton(onClick = {
                 confirmDelete = false
             }) { Text(stringResource(R.string.cancel)) }
-        })
+        },
+    )
 }

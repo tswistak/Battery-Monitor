@@ -54,8 +54,8 @@ internal fun LicenseScreen(componentId: String? = null, onOpenComponent: (String
                 LicenseBody(
                     stringResource(
                         if (inventory == null) R.string.help_licenses_loading
-                        else R.string.help_licenses_unavailable
-                    )
+                        else R.string.help_licenses_unavailable,
+                    ),
                 )
             }
         }
@@ -67,7 +67,8 @@ internal fun LicenseScreen(componentId: String? = null, onOpenComponent: (String
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         for ((group, entries) in components.groupBy { it.group }) {
             item(key = "group:$group") {
@@ -77,8 +78,8 @@ internal fun LicenseScreen(componentId: String? = null, onOpenComponent: (String
                             "application" -> R.string.help_licenses_application
                             "artwork" -> R.string.help_licenses_artwork
                             else -> R.string.help_licenses_libraries
-                        }
-                    )
+                        },
+                    ),
                 )
             }
             items(entries, key = { it.id }) { component ->
@@ -86,17 +87,18 @@ internal fun LicenseScreen(componentId: String? = null, onOpenComponent: (String
                     onClick = { onOpenComponent(component.id) },
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
-                        Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+                        Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 component.name,
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Icon(
                                 painterResource(R.drawable.ui_forward),
@@ -104,13 +106,14 @@ internal fun LicenseScreen(componentId: String? = null, onOpenComponent: (String
                                 Modifier
                                     .padding(start = 12.dp)
                                     .size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         LicenseBody(
                             listOf(
-                                component.version, component.license
-                            ).filter { it.isNotEmpty() }.joinToString(" · ")
+                                component.version,
+                                component.license,
+                            ).filter { it.isNotEmpty() }.joinToString(" · "),
                         )
                         LicenseBody(component.attribution)
                     }
@@ -139,7 +142,7 @@ private fun LicenseDetail(component: LicenseComponent?) {
             Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (component == null) {
                 LicenseCard { LicenseBody(stringResource(R.string.help_licenses_unavailable)) }
@@ -148,15 +151,16 @@ private fun LicenseDetail(component: LicenseComponent?) {
                     HelpHeading(component.name)
                     LicenseBody(
                         listOf(
-                            component.version, component.license
-                        ).filter { it.isNotEmpty() }.joinToString(" · ")
+                            component.version,
+                            component.license,
+                        ).filter { it.isNotEmpty() }.joinToString(" · "),
                     )
                     LicenseBody(component.attribution)
                     for (source in component.sources) {
                         Text(
                             helpText(source),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -166,11 +170,11 @@ private fun LicenseDetail(component: LicenseComponent?) {
                             filename.removeSuffix(".txt"),
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         LicenseBody(
                             texts?.get(filename)
-                                ?: stringResource(R.string.help_licenses_unavailable)
+                                ?: stringResource(R.string.help_licenses_unavailable),
                         )
                     }
                 }
@@ -184,12 +188,12 @@ private fun LicenseCard(content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            content = content
+            content = content,
         )
     }
 }
@@ -199,6 +203,6 @@ private fun LicenseBody(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }

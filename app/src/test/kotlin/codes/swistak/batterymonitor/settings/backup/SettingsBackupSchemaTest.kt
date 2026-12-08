@@ -40,21 +40,23 @@ class SettingsBackupSchemaTest {
             SettingsContract.KEY_EXPORT_DEVICE_DATA,
             SettingsContract.KEY_IMPORT_DEVICE_DATA,
             SettingsContract.KEY_IMPORT_LOGS_CSV,
-            SettingsContract.KEY_RESET_DEFAULT_SETTINGS
+            SettingsContract.KEY_RESET_DEFAULT_SETTINGS,
         )
         val encodedSettings = setOf(
-            SettingsContract.KEY_CHIP_CONTENT, SettingsContract.KEY_VITAL_SIGNS_CONTENT
+            SettingsContract.KEY_CHIP_CONTENT,
+            SettingsContract.KEY_VITAL_SIGNS_CONTENT,
         )
         val scalarSettings = SettingsDefinitions.preferences.filter {
             it.control != SettingsControl.Action
         }
         val appearanceSettings = setOf(
-            SettingsContract.KEY_COLOR_SOURCE, SettingsContract.KEY_BRIGHTNESS
+            SettingsContract.KEY_COLOR_SOURCE,
+            SettingsContract.KEY_BRIGHTNESS,
         )
         assertEquals(
             "Include each portable user setting in the backup schema",
             SettingCatalog.routes.keys - SettingCatalog.diagnosticRoutes.keys,
-            scalarSettings.map { it.key }.toSet() + appearanceSettings + encodedSettings + actions
+            scalarSettings.map { it.key }.toSet() + appearanceSettings + encodedSettings + actions,
         )
         for ((key, _, _, control) in scalarSettings) {
             val expectedType = when (control) {
@@ -64,16 +66,20 @@ class SettingsBackupSchemaTest {
                 SettingsControl.Action -> error("Unexpected action")
             }
             assertEquals(
-                key, expectedType, Version5SettingsImporter.schema[key]
+                key,
+                expectedType,
+                Version5SettingsImporter.schema[key],
             )
         }
         for (key in appearanceSettings) {
             assertEquals(key, String::class.java, Version5SettingsImporter.schema[key])
         }
-        for (key in SettingsBackupCodec.chipContentByBackupKey.keys + SettingsBackupCodec.vitalSignsContentByBackupKey.keys) {
+        for (key in SettingsBackupCodec.chipContentByBackupKey.keys +
+            SettingsBackupCodec.vitalSignsContentByBackupKey.keys) {
             assertEquals(key, Boolean::class.java, Version5SettingsImporter.schema[key])
         }
-        for (key in SettingsBackupCodec.chipContentOrderByBackupKey.keys + SettingsBackupCodec.vitalSignsOrderByBackupKey.keys) {
+        for (key in SettingsBackupCodec.chipContentOrderByBackupKey.keys +
+            SettingsBackupCodec.vitalSignsOrderByBackupKey.keys) {
             assertEquals(key, Int::class.java, Version5SettingsImporter.schema[key])
         }
     }
@@ -89,20 +95,22 @@ class SettingsBackupSchemaTest {
     fun `version three includes explicit chip content settings`() {
         assertEquals(
             String::class.java,
-            Version3SettingsImporter.schema[SettingsContract.KEY_CHIP_SWITCHING_INTERVAL]
+            Version3SettingsImporter.schema[SettingsContract.KEY_CHIP_SWITCHING_INTERVAL],
         )
         assertFalse(Version3SettingsImporter.schema.containsKey(SettingsContract.KEY_CHIP_CONTENT))
         assertEquals(
             setOf(Boolean::class.java),
             SettingsBackupCodec.chipContentByBackupKey.keys.mapTo(linkedSetOf()) {
                 Version3SettingsImporter.schema[it]
-            })
+            },
+        )
         assertEquals(5, SettingsBackupCodec.chipContentByBackupKey.size)
         assertEquals(
             setOf(Int::class.java),
             SettingsBackupCodec.chipContentOrderByBackupKey.keys.mapTo(linkedSetOf()) {
                 Version3SettingsImporter.schema[it]
-            })
+            },
+        )
         assertEquals(5, SettingsBackupCodec.chipContentOrderByBackupKey.size)
     }
 
@@ -113,13 +121,14 @@ class SettingsBackupSchemaTest {
             SettingsContract.CHIP_CONTENT_CURRENT,
             SettingsContract.CHIP_CONTENT_PERCENTAGE,
             SettingsContract.CHIP_CONTENT_VOLTAGE,
-            SettingsContract.CHIP_CONTENT_TEMPERATURE
+            SettingsContract.CHIP_CONTENT_TEMPERATURE,
         )
         val settings = buildMap<String, Any> {
             for (key in SettingsBackupCodec.chipContentByBackupKey.keys) {
                 put(
                     key,
-                    key == SettingsBackupCodec.KEY_CHIP_CONTENT_CURRENT || key == SettingsBackupCodec.KEY_CHIP_CONTENT_CHARGE
+                    key == SettingsBackupCodec.KEY_CHIP_CONTENT_CURRENT ||
+                        key == SettingsBackupCodec.KEY_CHIP_CONTENT_CHARGE,
                 )
             }
             for ((key, contentValue) in SettingsBackupCodec.chipContentOrderByBackupKey) {
@@ -129,12 +138,14 @@ class SettingsBackupSchemaTest {
 
         assertEquals(
             setOf(
-                SettingsContract.CHIP_CONTENT_CURRENT, SettingsContract.CHIP_CONTENT_CHARGE
-            ), SettingsBackupCodec.chipContentFromBackup(settings)
+                SettingsContract.CHIP_CONTENT_CURRENT,
+                SettingsContract.CHIP_CONTENT_CHARGE,
+            ),
+            SettingsBackupCodec.chipContentFromBackup(settings),
         )
         assertEquals(
             expectedOrder + SettingsContract.CHIP_CONTENT_POWER,
-            SettingsBackupCodec.chipContentOrderFromBackup(settings)
+            SettingsBackupCodec.chipContentOrderFromBackup(settings),
         )
     }
 
@@ -142,7 +153,7 @@ class SettingsBackupSchemaTest {
     fun `missing chip content fields use application defaults`() {
         assertEquals(
             SettingsContract.DEFAULT_CHIP_CONTENT,
-            SettingsBackupCodec.chipContentFromBackup(emptyMap())
+            SettingsBackupCodec.chipContentFromBackup(emptyMap()),
         )
     }
 
@@ -159,22 +170,24 @@ class SettingsBackupSchemaTest {
     fun `version three includes remaining charge and explicit vital signs settings`() {
         assertEquals(
             Boolean::class.java,
-            Version3SettingsImporter.schema[SettingsContract.KEY_SHOW_REMAINING_CHARGE]
+            Version3SettingsImporter.schema[SettingsContract.KEY_SHOW_REMAINING_CHARGE],
         )
         assertFalse(
-            Version3SettingsImporter.schema.containsKey(SettingsContract.KEY_VITAL_SIGNS_CONTENT)
+            Version3SettingsImporter.schema.containsKey(SettingsContract.KEY_VITAL_SIGNS_CONTENT),
         )
         assertEquals(
             setOf(Boolean::class.java),
             SettingsBackupCodec.vitalSignsContentByBackupKey.keys.mapTo(linkedSetOf()) {
                 Version3SettingsImporter.schema[it]
-            })
+            },
+        )
         assertEquals(6, SettingsBackupCodec.vitalSignsContentByBackupKey.size)
         assertEquals(
             setOf(Int::class.java),
             SettingsBackupCodec.vitalSignsOrderByBackupKey.keys.mapTo(linkedSetOf()) {
                 Version3SettingsImporter.schema[it]
-            })
+            },
+        )
         assertEquals(6, SettingsBackupCodec.vitalSignsOrderByBackupKey.size)
     }
 
@@ -186,8 +199,10 @@ class SettingsBackupSchemaTest {
 
         assertEquals(
             setOf(
-                SettingsContract.VITAL_SIGN_CURRENT, SettingsContract.VITAL_SIGN_CHARGE
-            ), SettingsBackupCodec.vitalSignsContentFromBackup(settings)
+                SettingsContract.VITAL_SIGN_CURRENT,
+                SettingsContract.VITAL_SIGN_CHARGE,
+            ),
+            SettingsBackupCodec.vitalSignsContentFromBackup(settings),
         )
     }
 
@@ -195,7 +210,7 @@ class SettingsBackupSchemaTest {
     fun `missing vital signs fields use application defaults`() {
         assertEquals(
             SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT,
-            SettingsBackupCodec.vitalSignsContentFromBackup(emptyMap())
+            SettingsBackupCodec.vitalSignsContentFromBackup(emptyMap()),
         )
     }
 
@@ -207,7 +222,7 @@ class SettingsBackupSchemaTest {
             SettingsContract.VITAL_SIGN_HEALTH,
             SettingsContract.VITAL_SIGN_STATUS_DURATION,
             SettingsContract.VITAL_SIGN_VOLTAGE,
-            SettingsContract.VITAL_SIGN_TEMPERATURE
+            SettingsContract.VITAL_SIGN_TEMPERATURE,
         )
         val settings =
             SettingsBackupCodec.vitalSignsOrderByBackupKey.mapValues { (_, contentValue) ->
@@ -216,7 +231,7 @@ class SettingsBackupSchemaTest {
 
         assertEquals(
             expected + SettingsContract.VITAL_SIGN_POWER,
-            SettingsBackupCodec.vitalSignsOrderFromBackup(settings)
+            SettingsBackupCodec.vitalSignsOrderFromBackup(settings),
         )
     }
 
@@ -236,7 +251,7 @@ class SettingsBackupSchemaTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackupCodec.chipContentOrderFromBackup(
-                mapOf(SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER to SettingsContract.ALL_CHIP_CONTENT.size)
+                mapOf(SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER to SettingsContract.ALL_CHIP_CONTENT.size),
             )
         }
     }
@@ -248,7 +263,8 @@ class SettingsBackupSchemaTest {
         assertSame(Version3SettingsImporter, settingsImporterForVersion(3))
         assertSame(Version4SettingsImporter, settingsImporterForVersion(4))
         assertSame(
-            Version5SettingsImporter, settingsImporterForVersion(SettingsBackup.SCHEMA_VERSION)
+            Version5SettingsImporter,
+            settingsImporterForVersion(SettingsBackup.SCHEMA_VERSION),
         )
     }
 
@@ -256,14 +272,14 @@ class SettingsBackupSchemaTest {
     fun `version four includes long duration format`() {
         assertEquals(
             String::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_LONG_DURATION_FORMAT]
+            Version4SettingsImporter.schema[SettingsContract.KEY_LONG_DURATION_FORMAT],
         )
         assertEquals(
             String::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_TEMPERATURE_UNIT]
+            Version4SettingsImporter.schema[SettingsContract.KEY_TEMPERATURE_UNIT],
         )
         assertFalse(
-            Version4SettingsImporter.schema.containsKey(SettingsContract.LEGACY_KEY_CONVERT_F)
+            Version4SettingsImporter.schema.containsKey(SettingsContract.LEGACY_KEY_CONVERT_F),
         )
     }
 
@@ -271,24 +287,24 @@ class SettingsBackupSchemaTest {
     fun `version four includes time estimate targets`() {
         assertEquals(
             String::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_CHARGING_TARGET_MODE]
+            Version4SettingsImporter.schema[SettingsContract.KEY_CHARGING_TARGET_MODE],
         )
         assertEquals(
             Int::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_CUSTOM_CHARGING_TARGET]
+            Version4SettingsImporter.schema[SettingsContract.KEY_CUSTOM_CHARGING_TARGET],
         )
         assertEquals(
             Int::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_DISCHARGING_TARGET]
+            Version4SettingsImporter.schema[SettingsContract.KEY_DISCHARGING_TARGET],
         )
         assertEquals(
             Boolean::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_USE_PRIVILEGED_ACCESS]
+            Version4SettingsImporter.schema[SettingsContract.KEY_USE_PRIVILEGED_ACCESS],
         )
         assertFalse(
             Version4SettingsImporter.schema.containsKey(
-                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
-            )
+                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
+            ),
         )
     }
 
@@ -296,15 +312,15 @@ class SettingsBackupSchemaTest {
     fun `version four includes expanded notification details`() {
         assertEquals(
             Boolean::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS]
+            Version4SettingsImporter.schema[SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS],
         )
         assertEquals(
             Boolean::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS]
+            Version4SettingsImporter.schema[SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS],
         )
         assertEquals(
             Boolean::class.java,
-            Version4SettingsImporter.schema[SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY]
+            Version4SettingsImporter.schema[SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY],
         )
     }
 
@@ -313,7 +329,7 @@ class SettingsBackupSchemaTest {
         val restored = mutableMapOf<String, Any?>()
         val editor = java.lang.reflect.Proxy.newProxyInstance(
             SharedPreferences.Editor::class.java.classLoader,
-            arrayOf(SharedPreferences.Editor::class.java)
+            arrayOf(SharedPreferences.Editor::class.java),
         ) { proxy, method, arguments ->
             val args = arguments.orEmpty()
             when (method.name) {
@@ -335,7 +351,7 @@ class SettingsBackupSchemaTest {
             SettingsContract.KEY_CUSTOM_CHARGING_TARGET to 85,
             SettingsContract.KEY_DISCHARGING_TARGET to 15,
             SettingsContract.KEY_USE_PRIVILEGED_ACCESS to true,
-            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY to true
+            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY to true,
         )
 
         SettingsBackup.restore(editor, 4 to settings)
@@ -350,7 +366,8 @@ class SettingsBackupSchemaTest {
         assertEquals(true, restored[SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY])
         restored.clear()
         SettingsBackup.restore(
-            editor, 3 to mapOf(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true)
+            editor,
+            3 to mapOf(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true),
         )
         assertEquals(true, restored[SettingsContract.KEY_USE_ROOT])
         assertEquals(true, restored[SettingsContract.KEY_USE_SHIZUKU])

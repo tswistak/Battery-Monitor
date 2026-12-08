@@ -85,7 +85,8 @@ internal class AlarmDatabase(context: Context?) {
 
         return try {
             rdb!!.rawQuery(
-                "SELECT * FROM $ALARM_TABLE_NAME ORDER BY $KEY_ID $order", null
+                "SELECT * FROM $ALARM_TABLE_NAME ORDER BY $KEY_ID $order",
+                null
             )
         } catch (_: Exception) {
             null
@@ -142,57 +143,63 @@ internal class AlarmDatabase(context: Context?) {
         return AlarmSnapshot(rules, shared, custom)
     }
 
-    fun saveSharedSettings(
-        type: String, expected: AlarmConfiguration?, configuration: AlarmConfiguration
-    ) = withTransaction { database ->
-        require(type in SUPPORTED_TYPES)
-        if (readSettings(
-                database, type, SHARED_ALARM_ID
-            ) != expected
-        ) throw AlarmConflictException()
-        writeSettings(
-            database,
-            type,
-            SHARED_ALARM_ID,
-            configuration.takeUnless { it == AlarmConfiguration() })
-    }
+    fun saveSharedSettings(type: String, expected: AlarmConfiguration?, configuration: AlarmConfiguration) =
+        withTransaction { database ->
+            require(type in SUPPORTED_TYPES)
+            if (readSettings(
+                    database,
+                    type,
+                    SHARED_ALARM_ID
+                ) != expected
+            ) throw AlarmConflictException()
+            writeSettings(
+                database,
+                type,
+                SHARED_ALARM_ID,
+                configuration.takeUnless { it == AlarmConfiguration() }
+            )
+        }
 
-    fun saveCustomSettings(
-        alarm: LogicalAlarm, expected: AlarmConfiguration?, configuration: AlarmConfiguration?
-    ) = transaction { database, current ->
-        require(alarm.thresholdKey != null)
-        requireAlarmMembers(current, alarm.members)
-        if (readSettings(database, alarm.type, alarm.id) != expected) throw AlarmConflictException()
-        writeSettings(database, alarm.type, alarm.id, configuration)
-    }
+    fun saveCustomSettings(alarm: LogicalAlarm, expected: AlarmConfiguration?, configuration: AlarmConfiguration?) =
+        transaction { database, current ->
+            require(alarm.thresholdKey != null)
+            requireAlarmMembers(current, alarm.members)
+            if (readSettings(database, alarm.type, alarm.id) != expected) throw AlarmConflictException()
+            writeSettings(database, alarm.type, alarm.id, configuration)
+        }
 
-    private fun readSettings(
-        database: SQLiteDatabase, type: String, alarmId: Int
-    ): AlarmConfiguration? = database.query(
-        SETTINGS_TABLE_NAME,
-        arrayOf(KEY_PLAYBACK, KEY_VOLUME_CATEGORY, KEY_CHANNEL_ID),
-        "$KEY_TYPE = ? AND $KEY_ALARM_ID = ?",
-        arrayOf(type, alarmId.toString()),
-        null,
-        null,
-        null
-    ).use { cursor ->
-        if (cursor.moveToFirst()) readConfiguration(cursor) else null
-    }
+    private fun readSettings(database: SQLiteDatabase, type: String, alarmId: Int): AlarmConfiguration? =
+        database.query(
+            SETTINGS_TABLE_NAME,
+            arrayOf(KEY_PLAYBACK, KEY_VOLUME_CATEGORY, KEY_CHANNEL_ID),
+            "$KEY_TYPE = ? AND $KEY_ALARM_ID = ?",
+            arrayOf(type, alarmId.toString()),
+            null,
+            null,
+            null
+        ).use { cursor ->
+            if (cursor.moveToFirst()) readConfiguration(cursor) else null
+        }
 
     private fun readConfiguration(cursor: Cursor): AlarmConfiguration {
         val playback = cursor.getString(cursor.getColumnIndexOrThrow(KEY_PLAYBACK))
         val volumeCategory = cursor.getString(cursor.getColumnIndexOrThrow(KEY_VOLUME_CATEGORY))
         return AlarmConfiguration(
-            AlarmSoundSettings(AlarmPlayback.entries.firstOrNull { it.name == playback }
-                ?: AlarmPlayback.ONCE,
+            AlarmSoundSettings(
+                AlarmPlayback.entries.firstOrNull { it.name == playback }
+                    ?: AlarmPlayback.ONCE,
                 AlarmVolumeCategory.entries.firstOrNull { it.name == volumeCategory }
-                    ?: AlarmVolumeCategory.NOTIFICATIONS),
-            cursor.getString(cursor.getColumnIndexOrThrow(KEY_CHANNEL_ID)))
+                    ?: AlarmVolumeCategory.NOTIFICATIONS
+            ),
+            cursor.getString(cursor.getColumnIndexOrThrow(KEY_CHANNEL_ID))
+        )
     }
 
     private fun writeSettings(
-        database: SQLiteDatabase, type: String, alarmId: Int, configuration: AlarmConfiguration?
+        database: SQLiteDatabase,
+        type: String,
+        alarmId: Int,
+        configuration: AlarmConfiguration?
     ) {
         if (configuration == null) {
             database.delete(
@@ -215,14 +222,16 @@ internal class AlarmDatabase(context: Context?) {
     private fun readAlarmRules(database: SQLiteDatabase): List<AlarmRule> =
         database.rawQuery("SELECT * FROM $ALARM_TABLE_NAME ORDER BY $KEY_ID ASC", null).use {
             buildList {
-                while (it.moveToNext()) add(
-                    AlarmRule(
-                        id = it.getInt(it.getColumnIndexOrThrow(KEY_ID)),
-                        enabled = it.getInt(it.getColumnIndexOrThrow(KEY_ENABLED)) == 1,
-                        type = it.getString(it.getColumnIndexOrThrow(KEY_TYPE)) ?: "",
-                        threshold = it.getString(it.getColumnIndexOrThrow(KEY_THRESHOLD)) ?: ""
+                while (it.moveToNext()) {
+                    add(
+                        AlarmRule(
+                            id = it.getInt(it.getColumnIndexOrThrow(KEY_ID)),
+                            enabled = it.getInt(it.getColumnIndexOrThrow(KEY_ENABLED)) == 1,
+                            type = it.getString(it.getColumnIndexOrThrow(KEY_TYPE)) ?: "",
+                            threshold = it.getString(it.getColumnIndexOrThrow(KEY_THRESHOLD)) ?: ""
+                        )
                     )
-                )
+                }
             }
         }
 
@@ -240,8 +249,7 @@ internal class AlarmDatabase(context: Context?) {
             if (expected.isEmpty()) {
                 addAlarm(true, type, threshold).also { check(it >= 0) }
             } else {
-                updateMembers(
-                    database, expected, ContentValues().apply { put(KEY_THRESHOLD, threshold) })
+                updateMembers(database, expected, ContentValues().apply { put(KEY_THRESHOLD, threshold) })
                 expected.minOf(AlarmRule::id)
             }
         }
@@ -258,7 +266,8 @@ internal class AlarmDatabase(context: Context?) {
                 updateMembers(
                     database,
                     expected,
-                    ContentValues().apply { put(KEY_ENABLED, if (enabled) 1 else 0) })
+                    ContentValues().apply { put(KEY_ENABLED, if (enabled) 1 else 0) }
+                )
             }
         }
     }
@@ -268,7 +277,9 @@ internal class AlarmDatabase(context: Context?) {
             requireAlarmMembers(current, expected)
             check(
                 database.delete(
-                    ALARM_TABLE_NAME, memberSelection(expected), null
+                    ALARM_TABLE_NAME,
+                    memberSelection(expected),
+                    null
                 ) == expected.size
             )
             val alarm = LogicalAlarm(expected)
@@ -279,12 +290,13 @@ internal class AlarmDatabase(context: Context?) {
     private fun memberSelection(members: List<AlarmRule>): String =
         "$KEY_ID IN (${members.joinToString(",") { it.id.toString() }})"
 
-    private fun updateMembers(
-        database: SQLiteDatabase, members: List<AlarmRule>, values: ContentValues
-    ) {
+    private fun updateMembers(database: SQLiteDatabase, members: List<AlarmRule>, values: ContentValues) {
         check(
             database.update(
-                ALARM_TABLE_NAME, values, memberSelection(members), null
+                ALARM_TABLE_NAME,
+                values,
+                memberSelection(members),
+                null
             ) == members.size
         )
     }
@@ -305,8 +317,7 @@ internal class AlarmDatabase(context: Context?) {
         }
     }
 
-    fun replaceAllAlarms(records: List<AlarmRecord>): Boolean =
-        replaceAllAlarms(records, emptyMap(), emptyMap())
+    fun replaceAllAlarms(records: List<AlarmRecord>): Boolean = replaceAllAlarms(records, emptyMap(), emptyMap())
 
     fun replaceAllAlarms(
         records: List<AlarmRecord>,
@@ -434,7 +445,13 @@ internal class AlarmDatabase(context: Context?) {
             db.execSQL("ALTER TABLE $ALARM_TABLE_NAME RENAME TO $legacyTable")
             onCreate(db)
             val columns = listOf(
-                KEY_ID, KEY_ENABLED, KEY_TYPE, KEY_THRESHOLD, KEY_RINGTONE, KEY_VIBRATE, KEY_LIGHTS
+                KEY_ID,
+                KEY_ENABLED,
+                KEY_TYPE,
+                KEY_THRESHOLD,
+                KEY_RINGTONE,
+                KEY_VIBRATE,
+                KEY_LIGHTS
             )
             val legacyColumns = db.rawQuery("SELECT * FROM $legacyTable LIMIT 0", null).use {
                 it.columnNames.toSet()

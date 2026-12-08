@@ -39,16 +39,24 @@ internal object ComponentSamsungPmicProvider : OemDataSource {
             val (safe, excluded) = when {
                 entry == "s2mps19_adc" || entry == "s2mps22_adc" -> {
                     // The value getters assert ADC_EN and ignore register access failures.
-                    (regFields + listOf(
-                        "adc_mode", "adc_sync_mode"
-                    )) to (valueFields + listOf("adc_en", "power_val_all", "current_val_all"))
+                    (
+                        regFields + listOf(
+                            "adc_mode",
+                            "adc_sync_mode",
+                        )
+                        ) to (valueFields + listOf("adc_en", "power_val_all", "current_val_all"))
                 }
 
                 displayMeter.matches(entry) -> {
                     // The other display getters use register results even when I2C fails.
-                    listOf("adc_sync_mode") to (valueFields + listOf(
-                        "adc_val_all", "adc_mode", "adc_validity", "adc_en"
-                    ))
+                    listOf("adc_sync_mode") to (
+                        valueFields + listOf(
+                            "adc_val_all",
+                            "adc_mode",
+                            "adc_validity",
+                            "adc_en",
+                        )
+                        )
                 }
 
                 buckMeter.matches(entry) -> {
@@ -98,7 +106,7 @@ internal object ComponentSamsungPmicProvider : OemDataSource {
             unit = OemUnit.NONE,
             kind = OemKind.METADATA,
             scope = if (channel == null) OemScope.COMPONENT else OemScope.RAIL,
-            channel = channel
+            channel = channel,
         )
     }
 }

@@ -41,7 +41,7 @@ internal object ScreenshotInput {
         BatteryCurrentReading(
             it.getLong("currentMicroAmps"),
             "Synthetic screenshot input",
-            BatteryMeasurementTime.now()
+            BatteryMeasurementTime.now(),
         )
     }
 
@@ -78,7 +78,10 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
             } finally {
                 pending.finish()
             }
-        }.apply { name = "screenshot-fixture"; start() }
+        }.apply {
+            name = "screenshot-fixture"
+            start()
+        }
     }
 
     private fun seed(context: Context, intent: Intent): Bundle {
@@ -92,14 +95,18 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         val rows = demonstrationHistory(anchor, charging)
         val final = rows.last()
         check(final.charge == 68 && final.temperature == (if (charging) 330 else 290) && final.voltage == 4000)
-        check(final.currentMicroAmps == (if (charging) 1_650_000L else -140_000L) && final.remainingChargeMicroampHours == 3_060_000L)
+        check(
+            final.currentMicroAmps == (if (charging) 1_650_000L else -140_000L) &&
+                final.remainingChargeMicroampHours == 3_060_000L,
+        )
 
         val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
         check(
             settings.edit().clear().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, "2")
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1").putBoolean(
-                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, false
+                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                    false,
                 ).putBoolean(SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, false)
                 .putBoolean(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION, true)
                 .putBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true)
@@ -109,22 +116,23 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
                 .putString(SettingsContract.KEY_LIVE_UPDATE_DISPLAY, "never")
                 .putString(SettingsContract.KEY_AUTOSTART, "auto").putString(
                     SettingsContract.KEY_CHARGING_TARGET_MODE,
-                    SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+                    SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
                 ).putInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 80)
                 .putInt(SettingsContract.KEY_DISCHARGING_TARGET, 0).putStringSet(
                     SettingsContract.KEY_VITAL_SIGNS_CONTENT,
-                    SettingsContract.ALL_VITAL_SIGNS_CONTENT.toSet()
-                ).putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, true).commit()
+                    SettingsContract.ALL_VITAL_SIGNS_CONTENT.toSet(),
+                ).putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, true).commit(),
         )
         val version = PackageInfoCompat.getLongVersionCode(
             context.packageManager.getPackageInfo(
-                context.packageName, 0
-            )
+                context.packageName,
+                0,
+            ),
         )
         check(
             context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, 0).edit().clear()
                 .putBoolean(SettingsContract.KEY_FIRST_RUN, false)
-                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
         )
         val finalStatus = LogDatabase.decodeStatus(final.status)
         val sessionStart =
@@ -132,7 +140,7 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         check(
             context.getSharedPreferences(SettingsContract.SP_SERVICE_FILE, 0).edit().clear().putInt(
                 BatteryInfo.KEY_LAST_STATUS,
-                if (charging) BatteryInfo.STATUS_CHARGING else BatteryInfo.STATUS_UNPLUGGED
+                if (charging) BatteryInfo.STATUS_CHARGING else BatteryInfo.STATUS_UNPLUGGED,
             ).putInt(BatteryInfo.KEY_LAST_PLUGGED, finalStatus[1])
                 .putInt(BatteryInfo.KEY_LAST_PERCENT, checkNotNull(sessionStart.charge))
                 .putLong(BatteryInfo.KEY_LAST_STATUS_CTM, sessionStart.time)
@@ -141,8 +149,8 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
                 .putInt(BatteryInfoService.KEY_PREVIOUS_HEALTH, BatteryManager.BATTERY_HEALTH_GOOD)
                 .putLong("history_sample_elapsed", SystemClock.elapsedRealtime()).putInt(
                     "history_sample_boot",
-                    Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
-                ).commit()
+                    Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1),
+                ).commit(),
         )
 
         // Import history through the production JSON reader; predictor learning is a separate real replay.
@@ -155,7 +163,10 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
             val prepared =
                 json.toString().byteInputStream().use { DeviceDataBackup.read(it, stagedLogs) }
             DeviceDataBackup.restore(
-                context, prepared, setOf(DeviceDataType.LOGS), LogImportMode.REPLACE
+                context,
+                prepared,
+                setOf(DeviceDataType.LOGS),
+                LogImportMode.REPLACE,
             )
         } finally {
             stagedLogs.delete()
@@ -176,7 +187,9 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         averages.forEach { (key, value) -> editor.putFloat(key, value) }
         check(editor.putInt(Predictor.KEY_STATE_VERSION, Predictor.STATE_VERSION).commit())
         val eta = info.prediction.whenHappened - elapsed
-        check(eta in (if (charging) 600_000L..2_700_000L else 3_600_000L..172_800_000L)) { "Implausible $state estimate: $eta" }
+        check(eta in (if (charging) 600_000L..2_700_000L else 3_600_000L..172_800_000L)) {
+            "Implausible $state estimate: $eta"
+        }
         check(info.prediction.targetPercent == if (charging) 80 else 0)
         if (charging) check(info.fullRangePrediction.whenHappened > info.prediction.whenHappened)
         val restartedPredictor = Predictor(context)
@@ -186,22 +199,25 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
             "Implausible persisted $state estimate: $restartedEta"
         }
 
-        val alarms = JSONObject().put("version", 2).put("alarms", JSONArray().apply {
-            fun alarm(type: String, threshold: String, enabled: Boolean) {
-                put(
-                    JSONObject().put("type", type).put("threshold", threshold)
-                        .put("enabled", enabled)
-                )
-            }
-            alarm("charge_rises", "80", true)
-            alarm("charge_rises", "90", false)
-            alarm("charge_drops", "25", true)
-            alarm("temp_rises", "400", true)
-            alarm("fully_charged", "", true)
-        })
+        val alarms = JSONObject().put("version", 2).put(
+            "alarms",
+            JSONArray().apply {
+                fun alarm(type: String, threshold: String, enabled: Boolean) {
+                    put(
+                        JSONObject().put("type", type).put("threshold", threshold)
+                            .put("enabled", enabled),
+                    )
+                }
+                alarm("charge_rises", "80", true)
+                alarm("charge_rises", "90", false)
+                alarm("charge_drops", "25", true)
+                alarm("temp_rises", "400", true)
+                alarm("fully_charged", "", true)
+            },
+        )
         AlarmDatabase(context).let { database ->
             try {
-                AlarmBackup.importFromJson(database, alarms.toString())
+                AlarmBackup.importFromJson(context, database, alarms.toString())
             } finally {
                 database.close()
             }
@@ -213,7 +229,8 @@ class ScreenshotFixtureReceiver : BroadcastReceiver() {
         return Bundle().apply {
             putInt("rows", history.size)
             putInt("transitions", events)
-            putLong("anchorMillis", anchor); putLong("replayEstimateMillis", eta)
+            putLong("anchorMillis", anchor)
+            putLong("replayEstimateMillis", eta)
             putLong("persistedEstimateMillis", restartedEta)
             putString("scenario", "seven-varied-days-4500mAh-${state}68-manual80")
         }
@@ -232,7 +249,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     val points = mutableListOf<Point>()
     // Seven distinct days join at midnight; two include a short top-up and two need no charge.
     val profiles = listOf(
-        listOf( // Overnight charge, then a full day away from power.
+        listOf(
+            // Overnight charge, then a full day away from power.
             0.0 to 35.0,
             1.0 to 33.0,
             1.6 to 58.0,
@@ -244,8 +262,10 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             12.0 to 67.0,
             14.0 to 54.0,
             18.0 to 40.0,
-            21.0 to 32.0
-        ), listOf( // Late morning charge after a low overnight level.
+            21.0 to 32.0,
+        ),
+        listOf(
+            // Late morning charge after a low overnight level.
             0.0 to 29.0,
             7.0 to 23.0,
             9.0 to 17.0,
@@ -256,8 +276,10 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             13.0 to 74.0,
             17.0 to 52.0,
             19.0 to 47.0,
-            21.0 to 40.0
-        ), listOf( // A short morning top-up and a partial evening charge.
+            21.0 to 40.0,
+        ),
+        listOf(
+            // A short morning top-up and a partial evening charge.
             0.0 to 36.0,
             7.0 to 29.0,
             10.0 to 20.0,
@@ -268,8 +290,10 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             17.45 to 40.0,
             17.85 to 54.0,
             18.2 to 63.0,
-            21.0 to 51.0
-        ), listOf( // Heavier use ends with one longer evening charge.
+            21.0 to 51.0,
+        ),
+        listOf(
+            // Heavier use ends with one longer evening charge.
             0.0 to 47.0,
             7.0 to 40.0,
             10.0 to 30.0,
@@ -280,16 +304,20 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             19.2 to 60.0,
             19.8 to 78.0,
             20.3 to 88.0,
-            20.8 to 94.0
-        ), listOf( // Lighter use, with no charger connection.
+            20.8 to 94.0,
+        ),
+        listOf(
+            // Lighter use, with no charger connection.
             0.0 to 89.0,
             7.0 to 83.0,
             9.0 to 76.0,
             12.0 to 65.0,
             15.0 to 60.0,
             18.0 to 51.0,
-            21.0 to 43.0
-        ), listOf( // A brief top-up before going out, then an evening charge.
+            21.0 to 43.0,
+        ),
+        listOf(
+            // A brief top-up before going out, then an evening charge.
             0.0 to 39.0,
             7.0 to 33.0,
             8.4 to 24.0,
@@ -302,23 +330,25 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             19.25 to 62.0,
             19.8 to 77.0,
             20.3 to 86.0,
-            20.7 to 90.0
-        ), listOf( // Another day on the previous evening's charge.
+            20.7 to 90.0,
+        ),
+        listOf(
+            // Another day on the previous evening's charge.
             0.0 to 84.0,
             7.0 to 78.0,
             10.0 to 64.0,
             12.0 to 52.0,
             15.0 to 48.0,
             18.0 to 42.0,
-            21.0 to 39.0
-        )
+            21.0 to 39.0,
+        ),
     )
     for (day in 0..9) {
         val date = firstDate.plusDays(day.toLong())
         profiles[day % profiles.size].forEach { (hour, level) ->
             points += Point(
                 date.atStartOfDay(zone).toInstant().toEpochMilli() + (hour * 60 * MINUTE).toLong(),
-                level
+                level,
             )
         }
     }
@@ -327,7 +357,7 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     val last = points.maxBy { it.time }
     points += Point(
         finalStart - 90 * MINUTE,
-        last.level - (finalStart - 90 * MINUTE - last.time) / MINUTE * 0.06
+        last.level - (finalStart - 90 * MINUTE - last.time) / MINUTE * 0.06,
     )
     points += Point(finalStart, if (charging) 31.0 else 71.11111111111111)
     points += Point(anchor - 30 * MINUTE, if (charging) 49.66666666666667 else 69.55555555555556)
@@ -336,7 +366,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     val times = sortedSetOf<Long>().apply {
         var t = start
         while (t <= anchor) {
-            add(t); t += 2 * MINUTE
+            add(t)
+            t += 2 * MINUTE
         }
         addAll(points.filter { it.time in start..anchor }.map { it.time })
         add(anchor)
@@ -348,7 +379,7 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     var finalTemperatureStart: Double? = null
     val result = times.map { time ->
         while (segment + 1 < points.lastIndex && points[segment + 1].time <= time) segment++
-        val a = points[segment];
+        val a = points[segment]
         val b = points[segment + 1]
         val fraction = (time - a.time).toDouble() / (b.time - a.time)
         val level = a.level + (b.level - a.level) * fraction
@@ -363,9 +394,11 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
         if (time >= finalStart) {
             if (finalTemperatureStart == null) finalTemperatureStart = temperature
             val finalTemperature = if (charging) 330 else 290
-            temperature = checkNotNull(finalTemperatureStart) + (finalTemperature - checkNotNull(
-                finalTemperatureStart
-            )) * finalFraction
+            temperature = checkNotNull(finalTemperatureStart) + (
+                finalTemperature - checkNotNull(
+                    finalTemperatureStart,
+                )
+                ) * finalFraction
         }
         val roundedLevel = level.roundToInt()
         val statusAge = when {
@@ -380,14 +413,14 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
             LogDatabase.encodeStatus(
                 if (plugged != 0) BatteryInfo.STATUS_CHARGING else BatteryInfo.STATUS_UNPLUGGED,
                 plugged,
-                statusAge
+                statusAge,
             ),
             roundedLevel,
             time,
             temperature.roundToInt(),
             (3320 + level * 10).roundToInt(),
             current,
-            (level / 100 * 4_500_000).roundToLong()
+            (level / 100 * 4_500_000).roundToLong(),
         )
     }
     check(result.first().time == start && result.last().time == anchor)
@@ -395,7 +428,8 @@ private fun demonstrationHistory(anchor: Long, charging: Boolean): List<LogRecor
     check(result.all { it.charge in 1..100 && it.temperature in 200..400 && it.voltage in 3300..4350 })
     check(
         result.zipWithNext()
-            .all { (a, b) -> abs(checkNotNull(b.temperature) - checkNotNull(a.temperature)) <= 10 })
+            .all { (a, b) -> abs(checkNotNull(b.temperature) - checkNotNull(a.temperature)) <= 10 },
+    )
     val transitions = result.zipWithNext()
         .count { (a, b) -> LogDatabase.decodeStatus(a.status)[1] != LogDatabase.decodeStatus(b.status)[1] }
     check(result.count { LogDatabase.decodeStatus(it.status)[2] == LogDatabase.STATUS_NEW } == transitions)

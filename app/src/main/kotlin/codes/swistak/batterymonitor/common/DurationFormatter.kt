@@ -18,9 +18,7 @@ import codes.swistak.batterymonitor.settings.LongDurationFormat
 import java.util.Locale
 
 internal object DurationFormatter {
-    fun formatCompact(
-        locale: Locale, elapsedMilliseconds: Long, unitPattern: (Int) -> String
-    ): String {
+    fun formatCompact(locale: Locale, elapsedMilliseconds: Long, unitPattern: (Int) -> String): String {
         val totalSeconds = (elapsedMilliseconds / 1000L).coerceAtLeast(0L)
         val hours = totalSeconds / 3600L
         val minutes = totalSeconds % 3600L / 60L
@@ -29,8 +27,10 @@ internal object DurationFormatter {
             if (hours > 0L) add(String.format(locale, unitPattern(R.string.unit_hours), hours))
             if (minutes > 0L) add(
                 String.format(
-                    locale, unitPattern(R.string.unit_minutes), minutes
-                )
+                    locale,
+                    unitPattern(R.string.unit_minutes),
+                    minutes,
+                ),
             )
             if (seconds > 0L || isEmpty()) {
                 add(String.format(locale, unitPattern(R.string.unit_seconds), seconds))
@@ -38,27 +38,23 @@ internal object DurationFormatter {
         }.joinToString(" ")
     }
 
-    internal fun roundedDaysAndHours(
-        days: Int, hours: Int, minutes: Int
-    ): Pair<Int, Int> {
+    internal fun roundedDaysAndHours(days: Int, hours: Int, minutes: Int): Pair<Int, Int> {
         val roundedTotalHours = days * 24 + hours + if (minutes >= 30) 1 else 0
         return roundedTotalHours / 24 to roundedTotalHours % 24
     }
 
-    fun formatRoundedDaysAndHours(
-        resources: Resources, days: Int, hours: Int, minutes: Int
-    ): String {
+    fun formatRoundedDaysAndHours(resources: Resources, days: Int, hours: Int, minutes: Int): String {
         val (roundedDays, roundedHours) = roundedDaysAndHours(days, hours, minutes)
         return String.format(
-            resources.getQuantityString(R.plurals.n_days, roundedDays), roundedDays
+            resources.getQuantityString(R.plurals.n_days, roundedDays),
+            roundedDays,
         ) + String.format(
-            resources.getQuantityString(R.plurals.n_hours, roundedHours), roundedHours
+            resources.getQuantityString(R.plurals.n_hours, roundedHours),
+            roundedHours,
         )
     }
 
-    fun formatShort(
-        resources: Resources, totalMinutes: Int, longDurationFormat: LongDurationFormat
-    ): String {
+    fun formatShort(resources: Resources, totalMinutes: Int, longDurationFormat: LongDurationFormat): String {
         val safeMinutes = totalMinutes.coerceAtLeast(0)
         val totalHours = safeMinutes / 60
         val minutes = safeMinutes % 60
@@ -78,9 +74,11 @@ internal object DurationFormatter {
         }
 
         return String.format(
-            resources.getQuantityString(R.plurals.n_hours_short, totalHours), totalHours
+            resources.getQuantityString(R.plurals.n_hours_short, totalHours),
+            totalHours,
         ) + String.format(
-            resources.getQuantityString(R.plurals.n_minutes_short, minutes), minutes
+            resources.getQuantityString(R.plurals.n_minutes_short, minutes),
+            minutes,
         )
     }
 
@@ -88,18 +86,23 @@ internal object DurationFormatter {
         resources: Resources,
         status: String,
         totalHours: Int,
-        longDurationFormat: LongDurationFormat
+        longDurationFormat: LongDurationFormat,
     ): String {
         if (longDurationFormat != LongDurationFormat.DAYS_AND_HOURS || totalHours < 24) {
             return String.format(
                 resources.getQuantityString(
-                    R.plurals.notification_status_duration_hours, totalHours
-                ), totalHours, status
+                    R.plurals.notification_status_duration_hours,
+                    totalHours,
+                ),
+                totalHours,
+                status,
             )
         }
 
         val duration = formatShort(
-            resources, totalHours * 60, LongDurationFormat.DAYS_AND_HOURS
+            resources,
+            totalHours * 60,
+            LongDurationFormat.DAYS_AND_HOURS,
         )
         return resources.getString(R.string.notification_status_duration, status, duration)
     }

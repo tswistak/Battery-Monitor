@@ -26,7 +26,7 @@ class NotificationPresentationPolicyTest {
                     for (charging in listOf(false, true)) {
                         assertFalse(
                             "supported=$supported, system=$enabled, mode=$mode, charging=$charging",
-                            shouldRequestLiveUpdate(supported, enabled, mode, charging)
+                            shouldRequestLiveUpdate(supported, enabled, mode, charging),
                         )
                     }
                 }
@@ -39,12 +39,13 @@ class NotificationPresentationPolicyTest {
         for (charging in listOf(false, true)) {
             for (mode in listOf("always", "charging", "never", "invalid")) {
                 assertEquals(
-                    mode == "always" || mode == "charging" && charging, shouldRequestLiveUpdate(
+                    mode == "always" || (mode == "charging" && charging),
+                    shouldRequestLiveUpdate(
                         supported = true,
                         enabledInSystem = true,
                         mode = mode,
-                        chargingOrFull = charging
-                    )
+                        chargingOrFull = charging,
+                    ),
                 )
             }
         }

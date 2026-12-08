@@ -17,23 +17,26 @@ internal object XiaomiChargingLimitAdapter : ChargingLimitAdapter {
 
     private const val MODE_KEY = "security_pc_secure_protect_mode_key"
 
-    override fun supports(profile: DeviceProfile): Boolean =
-        profile.manufacturer.equals("Xiaomi", ignoreCase = true)
+    override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.equals("Xiaomi", ignoreCase = true)
 
     override fun readState(
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState {
         return when (val mode = settings.read(SettingNamespace.SECURE, MODE_KEY)) {
             is ReadResult.Value -> when (mode.value) {
                 "0" -> noFixedLimit(NoFixedLimitKind.DISABLED, mode)
+
                 "1" -> noFixedLimit(NoFixedLimitKind.ADAPTIVE, mode)
+
                 "2" -> ChargingLimitState.Fixed(
-                    80, evidence = chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.CONFIG_SETTING, mode
-                    )
+                    80,
+                    evidence = chargingLimitEvidence(
+                        ChargingLimitEvidenceKind.CONFIG_SETTING,
+                        mode,
+                    ),
                 )
 
                 else -> unknownValue(mode.value)
@@ -43,14 +46,15 @@ internal object XiaomiChargingLimitAdapter : ChargingLimitAdapter {
         }
     }
 
-    private fun noFixedLimit(
-        kind: NoFixedLimitKind, read: ReadResult<*>
-    ): ChargingLimitState.NoFixedLimit = ChargingLimitState.NoFixedLimit(
-        kind, chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, read)
-    )
-
-    private fun unknownValue(value: String): ChargingLimitState.Unavailable =
-        ChargingLimitState.Unavailable(
-            ChargingLimitUnavailableReason.UNKNOWN_VALUE, id, value
+    private fun noFixedLimit(kind: NoFixedLimitKind, read: ReadResult<*>): ChargingLimitState.NoFixedLimit =
+        ChargingLimitState.NoFixedLimit(
+            kind,
+            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, read),
         )
+
+    private fun unknownValue(value: String): ChargingLimitState.Unavailable = ChargingLimitState.Unavailable(
+        ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+        id,
+        value,
+    )
 }

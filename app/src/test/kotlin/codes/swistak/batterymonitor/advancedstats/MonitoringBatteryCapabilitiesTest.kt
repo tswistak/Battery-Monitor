@@ -42,12 +42,13 @@ class MonitoringBatteryCapabilitiesTest {
         assertEquals(51, second.reportedCapacityPercent)
         assertEquals(
             first.sourceReadTimes["/sys/class/power_supply/pack/type"],
-            second.sourceReadTimes["/sys/class/power_supply/pack/type"]
+            second.sourceReadTimes["/sys/class/power_supply/pack/type"],
         )
         assertTrue(
-            second.sourceReadTimes.getValue(second.fieldSources.getValue("current_now")).elapsedMillis!! > first.sourceReadTimes.getValue(
-                first.fieldSources.getValue("current_now")
-            ).elapsedMillis!!
+            second.sourceReadTimes.getValue(second.fieldSources.getValue("current_now")).elapsedMillis!! >
+                first.sourceReadTimes.getValue(
+                    first.fieldSources.getValue("current_now"),
+                ).elapsedMillis!!,
         )
         assertFalse(fixture.commands.any { it.contains("/current_avg'") || it.startsWith("cmd battery") })
         assertFalse(second.sysfsValues.any { it.contains("POWER_SUPPLY_CURRENT_NOW=") })
@@ -96,8 +97,8 @@ class MonitoringBatteryCapabilitiesTest {
             mapOf(
                 "replacement/type" to "Battery",
                 "replacement/current_now" to "-300000",
-                "replacement/charge_counter" to "1900000"
-            )
+                "replacement/charge_counter" to "1900000",
+            ),
         )
         fixture.commands.clear()
 
@@ -105,7 +106,8 @@ class MonitoringBatteryCapabilitiesTest {
 
         assertEquals(-300000L, snapshot.currentNowUa)
         assertEquals(
-            "/sys/class/power_supply/replacement/current_now", snapshot.fieldSources["current_now"]
+            "/sys/class/power_supply/replacement/current_now",
+            snapshot.fieldSources["current_now"],
         )
         assertTrue(fixture.commands.any { it.startsWith("ls /sys/class/power_supply ") })
     }
@@ -149,7 +151,7 @@ class MonitoringBatteryCapabilitiesTest {
             "pack/type" to "Battery",
             "pack/uevent" to "POWER_SUPPLY_TYPE=Battery\nPOWER_SUPPLY_CURRENT_NOW=-12345",
             "pack/current_now" to "-100000",
-            "pack/charge_counter" to "2000000"
+            "pack/charge_counter" to "2000000",
         )
         val properties = mutableMapOf<String, String>()
         val capabilities = MonitoringBatteryCapabilities { elapsed }
@@ -157,7 +159,7 @@ class MonitoringBatteryCapabilitiesTest {
         fun read(): AdvancedBatterySnapshot = AdvancedBatteryStatsCollector.collectMonitoring(
             this,
             now = { BatteryMeasurementTime(10_000 + elapsed, elapsed) },
-            capabilities = capabilities
+            capabilities = capabilities,
         )
 
         override fun run(command: String): String? = runRaw(command)?.trim()
@@ -166,17 +168,20 @@ class MonitoringBatteryCapabilitiesTest {
             commands += command
             elapsed += 10
             return when {
-                command == "dumpsys battery" -> "Current Battery Service state:\n  level: $level\n  scale: 100\n  status: 2"
+                command == "dumpsys battery" ->
+                    "Current Battery Service state:\n  level: $level\n  scale: 100\n  status: 2"
 
                 command == "ls /sys/class/power_supply 2>/dev/null" -> supplies
+
                 command.startsWith("for battery_file in ") -> Regex("'/sys/class/power_supply/([^']+)'").findAll(
-                    command
+                    command,
                 ).mapNotNull { match ->
                     val path = match.groupValues[1]
                     files[path]?.let { "\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/$path\n$it\n" }
                 }.joinToString("")
 
                 command.startsWith("cmd battery") -> properties[command] ?: "Unknown get option"
+
                 else -> error("Unexpected command: $command")
             }
         }

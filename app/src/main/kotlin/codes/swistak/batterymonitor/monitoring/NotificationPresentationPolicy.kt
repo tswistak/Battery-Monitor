@@ -13,7 +13,10 @@
 package codes.swistak.batterymonitor.monitoring
 
 internal fun shouldRequestLiveUpdate(
-    supported: Boolean, enabledInSystem: Boolean, mode: String, chargingOrFull: Boolean
+    supported: Boolean,
+    enabledInSystem: Boolean,
+    mode: String,
+    chargingOrFull: Boolean,
 ): Boolean = supported && enabledInSystem && when (mode) {
     "always" -> true
     "charging" -> chargingOrFull

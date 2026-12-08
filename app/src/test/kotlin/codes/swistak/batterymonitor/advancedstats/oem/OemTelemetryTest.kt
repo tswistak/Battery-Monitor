@@ -36,15 +36,21 @@ class OemTelemetryTest {
     private val attempted = BatteryMeasurementTime(1_002_000, 12_000)
     private val path = "/sys/class/power_supply/battery/safe_field"
     private val reading = OemReading(
-        "provider", "schema", OemRaw(path, "4200", time = measured), listOf(
+        "provider",
+        "schema",
+        OemRaw(path, "4200", time = measured),
+        listOf(
             OemMeasurement(
                 "full_charge",
                 path,
                 "4200",
                 OemUnit.MAh,
-                batteryStatistic = OemBatteryStatistic.FULL_CHARGE
-            )
-        ), "root", 0, measured
+                batteryStatistic = OemBatteryStatistic.FULL_CHARGE,
+            ),
+        ),
+        "root",
+        0,
+        measured,
     )
 
     @Test
@@ -55,9 +61,9 @@ class OemTelemetryTest {
                     raw = reading.raw.copy(
                         sourceTimestampMillis = 100L,
                         sourceClock = OemClock.BOOT,
-                        sensitivity = OemSensitivity.IDENTIFIER
-                    )
-                )
+                        sensitivity = OemSensitivity.IDENTIFIER,
+                    ),
+                ),
             )
         }
         assertTrue(previous.hasStats())
@@ -68,7 +74,7 @@ class OemTelemetryTest {
             raw = OemRaw(path, time = attempted),
             measurements = emptyList(),
             attempt = attempted,
-            latestAvailability = OemAvailability.FAILED
+            latestAvailability = OemAvailability.FAILED,
         )
         val current = AdvancedBatterySnapshot().apply {
             oemReadings =
@@ -101,7 +107,7 @@ class OemTelemetryTest {
             oemReadings = listOf(
                 reading.copy(measurements = listOf(estimate, cell)),
                 reading.copy(raw = reading.raw.copy(sourceTimestampMillis = 44)),
-                reading.copy(retained = true)
+                reading.copy(retained = true),
             )
         }
         OemTelemetry.fillBatteryStatistics(snapshot)
@@ -124,28 +130,37 @@ class OemTelemetryTest {
             "/sys/class/power_supply/battery/batt_safety",
             "/sys/class/../proc/sysrq-trigger",
             "/proc/swpm/swpm_sp_ddr_idx",
-            "/sys/class/iio:device0/reset"
+            "/sys/class/iio:device0/reset",
         )
         val positive = listOf(path, "$path-absent", "$path-denied", "$path-overflow")
-        val transport = OemReadTransport(object : CommandExecutor {
-            override fun run(command: String): String {
-                assertTrue(command.contains("head -c 8193"))
-                assertTrue(positive.all { "'$it'" in command })
-                assertTrue(forbidden.none { it in command })
-                return "\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0, -89\nsecond line\n\n__BATTERY_MONITOR_OEM_FILE__$path-absent\nMISSING\n\n__BATTERY_MONITOR_OEM_FILE__$path-denied\nINACCESSIBLE\n" + "\n__BATTERY_MONITOR_OEM_FILE__$path-overflow\nSUCCESS\n${
-                    "1".repeat(
-                        8193
-                    )
-                }\n"
-            }
-        }, OemDevice(), { measured })
+        val transport = OemReadTransport(
+            object : CommandExecutor {
+                override fun run(command: String): String {
+                    assertTrue(command.contains("head -c 8193"))
+                    assertTrue(positive.all { "'$it'" in command })
+                    assertTrue(forbidden.none { it in command })
+                    return "\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0, -89\nsecond line\n\n__BATTERY_MONITOR_OEM_FILE__$path-absent\nMISSING\n\n__BATTERY_MONITOR_OEM_FILE__$path-denied\nINACCESSIBLE\n" +
+                        "\n__BATTERY_MONITOR_OEM_FILE__$path-overflow\nSUCCESS\n${
+                            "1".repeat(
+                                8193,
+                            )
+                        }\n"
+                }
+            },
+            OemDevice(),
+            { measured },
+        )
         val raw = transport.files(forbidden + positive, multiline = true)
         assertTrue(raw.take(forbidden.size).all { it.availability == OemAvailability.EXCLUDED })
         assertEquals("0, -89\nsecond line", raw[forbidden.size].value)
         assertEquals(
             listOf(
-                OemAvailability.MISSING, OemAvailability.INACCESSIBLE, OemAvailability.TRUNCATED
-            ), raw.takeLast(3).map { it.availability })
+                OemAvailability.MISSING,
+                OemAvailability.INACCESSIBLE,
+                OemAvailability.TRUNCATED,
+            ),
+            raw.takeLast(3).map { it.availability },
+        )
         assertEquals(8192, raw.last().value?.length)
     }
 
@@ -153,18 +168,24 @@ class OemTelemetryTest {
     fun `revoked executor cannot deliver a successful read or later launch a log command`() {
         var revoked = false
         var commands = 0
-        val transport = OemReadTransport(object : CommandExecutor {
-            override val isValid: Boolean get() = !revoked
-            override fun run(command: String): String {
-                commands++
-                revoked = true
-                return "\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0\n"
-            }
-        }, OemDevice(), { measured }, allowLogs = true)
+        val transport = OemReadTransport(
+            object : CommandExecutor {
+                override val isValid: Boolean get() = !revoked
+                override fun run(command: String): String {
+                    commands++
+                    revoked = true
+                    return "\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n0\n"
+                }
+            },
+            OemDevice(),
+            { measured },
+            allowLogs = true,
+        )
         val raw = transport.files(listOf(path)).single()
         assertEquals(OemAvailability.FAILED, raw.availability)
         assertEquals(
-            OemAvailability.FAILED, transport.log(listOf("DeviceStatisticsService")).availability
+            OemAvailability.FAILED,
+            transport.log(listOf("DeviceStatisticsService")).availability,
         )
         assertEquals(1, commands)
     }
@@ -174,25 +195,33 @@ class OemTelemetryTest {
         assertFalse(PowerSupplyReadPolicy.allows("bms", "capacity", OemDevice(brand = "Redmi")))
         assertFalse(
             PowerSupplyReadPolicy.allows(
-                "battery", "charge_full", OemDevice(brand = "Huawei", soc = "kirin980")
-            )
+                "battery",
+                "charge_full",
+                OemDevice(brand = "Huawei", soc = "kirin980"),
+            ),
         )
         assertFalse(PowerSupplyReadPolicy.allows("maxfg", "status", OemDevice(brand = "Google")))
         assertFalse(PowerSupplyReadPolicy.allows("max77705-fuelgauge", "voltage_now", OemDevice()))
         assertFalse(
             PowerSupplyReadPolicy.allows(
-                "battery", "current_avg", OemDevice(brand = "Samsung")
-            )
+                "battery",
+                "current_avg",
+                OemDevice(brand = "Samsung"),
+            ),
         )
         assertTrue(
             PowerSupplyReadPolicy.allows(
-                "battery", "current_avg", OemDevice(brand = "Samsung", device = "gta8wifi")
-            )
+                "battery",
+                "current_avg",
+                OemDevice(brand = "Samsung", device = "gta8wifi"),
+            ),
         )
         assertFalse(
             PowerSupplyReadPolicy.allows(
-                "mtk-gauge", "energy_now", OemDevice(brand = "CMF")
-            )
+                "mtk-gauge",
+                "energy_now",
+                OemDevice(brand = "CMF"),
+            ),
         )
         assertTrue(PowerSupplyReadPolicy.allows("battery", "status", OemDevice(brand = "Google")))
     }
@@ -200,13 +229,21 @@ class OemTelemetryTest {
     @Test
     fun `registered framework provider uses the existing capture and report preserves pack provenance`() {
         var dumps = 0
-        val snapshot = AdvancedBatteryStatsCollector.collect(object : CommandExecutor {
-            override fun run(command: String): String? {
-                if (command != "dumpsys battery") return null
-                dumps++
-                return "Current Battery Service state:\n  mSavedBatteryAsoc: [95, 98]\n"
-            }
-        }, "root", 0, null, false, now = { measured }, device = OemDevice(brand = "Samsung"))
+        val snapshot = AdvancedBatteryStatsCollector.collect(
+            object : CommandExecutor {
+                override fun run(command: String): String? {
+                    if (command != "dumpsys battery") return null
+                    dumps++
+                    return "Current Battery Service state:\n  mSavedBatteryAsoc: [95, 98]\n"
+                }
+            },
+            "root",
+            0,
+            null,
+            false,
+            now = { measured },
+            device = OemDevice(brand = "Samsung"),
+        )
         val reading =
             snapshot.oemReadings.single { it.raw.path == "dumpsys battery / mSavedBatteryAsoc" }
         assertEquals(listOf("0", "1"), reading.measurements.map { it.channel })

@@ -26,8 +26,10 @@ class MonitoringStartupPolicyTest {
                     "Package replacement with autostart=$autostart and desired=$desired",
                     desired,
                     shouldStartMonitoringAfterSystemEvent(
-                        Intent.ACTION_MY_PACKAGE_REPLACED, autostart, desired
-                    )
+                        Intent.ACTION_MY_PACKAGE_REPLACED,
+                        autostart,
+                        desired,
+                    ),
                 )
             }
         }
@@ -39,10 +41,12 @@ class MonitoringStartupPolicyTest {
             for (autostart in listOf("always", "auto", "never")) {
                 assertEquals(
                     "Boot with autostart=$autostart and desired=$desired",
-                    autostart == "always" || autostart == "auto" && desired,
+                    autostart == "always" || (autostart == "auto" && desired),
                     shouldStartMonitoringAfterSystemEvent(
-                        Intent.ACTION_BOOT_COMPLETED, autostart, desired
-                    )
+                        Intent.ACTION_BOOT_COMPLETED,
+                        autostart,
+                        desired,
+                    ),
                 )
             }
         }
@@ -55,7 +59,7 @@ class MonitoringStartupPolicyTest {
         }
         for (autostart in listOf(null, "unknown")) {
             assertFalse(
-                shouldStartMonitoringAfterSystemEvent(Intent.ACTION_BOOT_COMPLETED, autostart, true)
+                shouldStartMonitoringAfterSystemEvent(Intent.ACTION_BOOT_COMPLETED, autostart, true),
             )
         }
     }

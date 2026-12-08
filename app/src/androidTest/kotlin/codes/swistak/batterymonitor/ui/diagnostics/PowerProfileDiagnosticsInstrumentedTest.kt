@@ -40,7 +40,10 @@ class PowerProfileDiagnosticsInstrumentedTest {
             assertFalse(Looper.getMainLooper().isCurrentThread)
             val capacity = 4000.0 + reads.incrementAndGet()
             val raw = PowerProfileRawValue(
-                "battery.capacity", null, capacity, PowerProfileSource.FRAMEWORK_RESOURCE
+                "battery.capacity",
+                null,
+                capacity,
+                PowerProfileSource.FRAMEWORK_RESOURCE,
             )
             SystemPowerProfileSnapshot(capacity, emptyList(), listOf(raw))
         })
@@ -68,7 +71,9 @@ class PowerProfileDiagnosticsInstrumentedTest {
                 model.setTab(DiagnosticsTab.RAW)
             }
             val refreshed = runBlocking {
-                withTimeout(10_000.milliseconds) { model.state.first { it.powerProfile?.nominalCapacityMah == 4002.0 }.powerProfile }
+                withTimeout(10_000.milliseconds) {
+                    model.state.first { it.powerProfile?.nominalCapacityMah == 4002.0 }.powerProfile
+                }
             }
             assertEquals(4002.0, requireNotNull(refreshed?.raw?.single()?.value), 0.0)
             assertEquals(2, reads.get())

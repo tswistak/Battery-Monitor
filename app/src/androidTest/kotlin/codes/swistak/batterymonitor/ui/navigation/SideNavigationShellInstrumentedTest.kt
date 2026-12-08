@@ -60,172 +60,169 @@ class SideNavigationShellInstrumentedTest {
     private val selections = mutableListOf<SectionOwner>()
 
     @Test
-    fun selection_starts_before_the_actual_drawer_close_and_then_focuses_the_destination_heading() =
-        withHost {
-            var drawerStart = 0f
-            var drawerRightAtSelection = Float.POSITIVE_INFINITY
-            show { owner ->
-                val drawer = pane()
-                drawerRightAtSelection = drawer.positionInRoot.x + drawer.size.width
-                selections += owner
-                selected.value = owner
-            }
-            keyboard()
-            main { assertTrue(hidden(item(SectionOwner.CURRENT))) }
-            openDrawer()
-            awaitMain { focused(item(SectionOwner.CURRENT)) }
-            main {
-                drawerStart = pane().positionInRoot.x
-                assertTrue("The open modal hides the underlying content", hidden(content()))
-                assertTrue(
-                    "Keyboard opening focuses the first destination",
-                    focused(item(SectionOwner.CURRENT))
-                )
-                click(item(SectionOwner.HISTORY))
-                assertEquals(
-                    "Selection dispatches in the input callback",
-                    listOf(SectionOwner.HISTORY),
-                    selections
-                )
-            }
-            awaitMain { selections == listOf(SectionOwner.HISTORY) }
-            main {
-                assertTrue(
-                    "Destination callback must start before the actual drawer pane leaves the screen",
-                    drawerRightAtSelection > drawerStart + POSITION_TOLERANCE_PX
-                )
-            }
-            awaitMain {
-                !hidden(content()) && hidden(item(SectionOwner.HISTORY)) && nodes().any {
-                    focused(it) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
-                        text.text == label(SectionOwner.HISTORY)
-                    } == true
-                }
+    fun selection_starts_before_the_actual_drawer_close_and_then_focuses_the_destination_heading() = withHost {
+        var drawerStart = 0f
+        var drawerRightAtSelection = Float.POSITIVE_INFINITY
+        show { owner ->
+            val drawer = pane()
+            drawerRightAtSelection = drawer.positionInRoot.x + drawer.size.width
+            selections += owner
+            selected.value = owner
+        }
+        keyboard()
+        main { assertTrue(hidden(item(SectionOwner.CURRENT))) }
+        openDrawer()
+        awaitMain { focused(item(SectionOwner.CURRENT)) }
+        main {
+            drawerStart = pane().positionInRoot.x
+            assertTrue("The open modal hides the underlying content", hidden(content()))
+            assertTrue(
+                "Keyboard opening focuses the first destination",
+                focused(item(SectionOwner.CURRENT)),
+            )
+            click(item(SectionOwner.HISTORY))
+            assertEquals(
+                "Selection dispatches in the input callback",
+                listOf(SectionOwner.HISTORY),
+                selections,
+            )
+        }
+        awaitMain { selections == listOf(SectionOwner.HISTORY) }
+        main {
+            assertTrue(
+                "Destination callback must start before the actual drawer pane leaves the screen",
+                drawerRightAtSelection > drawerStart + POSITION_TOLERANCE_PX,
+            )
+        }
+        awaitMain {
+            !hidden(content()) && hidden(item(SectionOwner.HISTORY)) && nodes().any {
+                focused(it) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
+                    text.text == label(SectionOwner.HISTORY)
+                } == true
             }
         }
+    }
 
     @Test
-    fun newer_selection_and_external_navigation_win_without_replaying_a_dispatched_request() =
-        withHost {
-            var externalAfterSelection = false
-            show { owner ->
-                selections += owner
-                selected.value = owner
-                if (externalAfterSelection) {
-                    selected.value = SectionOwner.HELP
-                    externalRequest.value++
-                }
+    fun newer_selection_and_external_navigation_win_without_replaying_a_dispatched_request() = withHost {
+        var externalAfterSelection = false
+        show { owner ->
+            selections += owner
+            selected.value = owner
+            if (externalAfterSelection) {
+                selected.value = SectionOwner.HELP
+                externalRequest.value++
             }
-            keyboard()
-            openDrawer()
-            main {
-                click(item(SectionOwner.HISTORY))
-                click(item(SectionOwner.ALARMS))
-            }
-            awaitMain { hidden(item(SectionOwner.ALARMS)) && !hidden(content()) }
-            main {
-                assertEquals(SectionOwner.ALARMS, selected.value)
-                assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.ALARMS), selections)
-            }
+        }
+        keyboard()
+        openDrawer()
+        main {
+            click(item(SectionOwner.HISTORY))
+            click(item(SectionOwner.ALARMS))
+        }
+        awaitMain { hidden(item(SectionOwner.ALARMS)) && !hidden(content()) }
+        main {
+            assertEquals(SectionOwner.ALARMS, selected.value)
+            assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.ALARMS), selections)
+        }
 
-            openDrawer()
-            main {
-                selections.clear()
-                externalAfterSelection = true
-                click(item(SectionOwner.HISTORY))
+        openDrawer()
+        main {
+            selections.clear()
+            externalAfterSelection = true
+            click(item(SectionOwner.HISTORY))
+        }
+        awaitMain {
+            hidden(item(SectionOwner.HISTORY)) && !hidden(content()) && nodes().any {
+                focused(it) && !hidden(it) && it.config.getOrNull(SemanticsProperties.Text)
+                    ?.any { text ->
+                        text.text == label(SectionOwner.HELP)
+                    } == true
             }
-            awaitMain {
-                hidden(item(SectionOwner.HISTORY)) && !hidden(content()) && nodes().any {
-                    focused(it) && !hidden(it) && it.config.getOrNull(SemanticsProperties.Text)
-                        ?.any { text ->
-                            text.text == label(SectionOwner.HELP)
-                        } == true
-                }
-            }
-            main {
-                assertEquals(SectionOwner.HELP, selected.value)
-                assertEquals(
-                    "Closing must not replay History over the external Help destination",
-                    listOf(SectionOwner.HISTORY),
-                    selections
-                )
-            }
-            openDrawer()
-            main {
-                externalAfterSelection = false
-                selections.clear()
-                click(item(SectionOwner.HISTORY))
-            }
-            awaitMain { hidden(item(SectionOwner.HISTORY)) && !hidden(content()) }
-            main {
-                assertEquals(SectionOwner.HISTORY, selected.value)
+        }
+        main {
+            assertEquals(SectionOwner.HELP, selected.value)
+            assertEquals(
+                "Closing must not replay History over the external Help destination",
+                listOf(SectionOwner.HISTORY),
+                selections,
+            )
+        }
+        openDrawer()
+        main {
+            externalAfterSelection = false
+            selections.clear()
+            click(item(SectionOwner.HISTORY))
+        }
+        awaitMain { hidden(item(SectionOwner.HISTORY)) && !hidden(content()) }
+        main {
+            assertEquals(SectionOwner.HISTORY, selected.value)
+            assertEquals(listOf(SectionOwner.HISTORY), selections)
+        }
+    }
+
+    @Test
+    fun dispatched_history_then_original_current_before_selected_publication_returns_to_current() = withHost {
+        val publishSelected = mutableStateOf(false)
+        show(selectedForComposition = {
+            if (publishSelected.value) selected.value else SectionOwner.CURRENT
+        }) { owner ->
+            selections += owner
+            selected.value = owner
+            if (owner == SectionOwner.HISTORY) {
                 assertEquals(listOf(SectionOwner.HISTORY), selections)
+                assertEquals(SectionOwner.HISTORY, selected.value)
+                val originalCurrent = item(SectionOwner.CURRENT)
+                assertTrue(originalCurrent.config[SemanticsProperties.Selected])
+                assertFalse(hidden(originalCurrent))
+                click(originalCurrent)
             }
         }
+        openDrawer()
+        main { click(item(SectionOwner.HISTORY)) }
+        awaitMain { hidden(item(SectionOwner.CURRENT)) && !hidden(content()) }
+        main {
+            assertEquals(
+                "A dispatched History must not cause a later Current action to be dropped",
+                listOf(SectionOwner.HISTORY, SectionOwner.CURRENT),
+                selections,
+            )
+            assertEquals(SectionOwner.CURRENT, selected.value)
+            publishSelected.value = true
+        }
+        awaitMain {
+            !hidden(content()) && nodes().any {
+                !hidden(it) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
+                    text.text == label(SectionOwner.CURRENT)
+                } == true
+            }
+        }
+    }
 
     @Test
-    fun dispatched_history_then_original_current_before_selected_publication_returns_to_current() =
-        withHost {
-            val publishSelected = mutableStateOf(false)
-            show(selectedForComposition = {
-                if (publishSelected.value) selected.value else SectionOwner.CURRENT
-            }) { owner ->
-                selections += owner
-                selected.value = owner
-                if (owner == SectionOwner.HISTORY) {
-                    assertEquals(listOf(SectionOwner.HISTORY), selections)
-                    assertEquals(SectionOwner.HISTORY, selected.value)
-                    val originalCurrent = item(SectionOwner.CURRENT)
-                    assertTrue(originalCurrent.config[SemanticsProperties.Selected])
-                    assertFalse(hidden(originalCurrent))
-                    click(originalCurrent)
-                }
-            }
-            openDrawer()
-            main { click(item(SectionOwner.HISTORY)) }
-            awaitMain { hidden(item(SectionOwner.CURRENT)) && !hidden(content()) }
-            main {
-                assertEquals(
-                    "A dispatched History must not cause a later Current action to be dropped",
-                    listOf(SectionOwner.HISTORY, SectionOwner.CURRENT),
-                    selections
-                )
-                assertEquals(SectionOwner.CURRENT, selected.value)
-                publishSelected.value = true
-            }
-            awaitMain {
-                !hidden(content()) && nodes().any {
-                    !hidden(it) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
-                        text.text == label(SectionOwner.CURRENT)
-                    } == true
-                }
-            }
+    fun escape_and_reselecting_the_current_destination_return_focus_without_navigation() = withHost {
+        show()
+        keyboard()
+        openDrawer()
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+        awaitMain {
+            hidden(item(SectionOwner.CURRENT)) && !hidden(content()) && focused(menu())
         }
+        main { assertTrue(selections.isEmpty()) }
 
-    @Test
-    fun escape_and_reselecting_the_current_destination_return_focus_without_navigation() =
-        withHost {
-            show()
-            keyboard()
-            openDrawer()
-            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
-            awaitMain {
-                hidden(item(SectionOwner.CURRENT)) && !hidden(content()) && focused(menu())
-            }
-            main { assertTrue(selections.isEmpty()) }
-
-            openDrawer()
-            main { click(item(SectionOwner.CURRENT)) }
-            awaitMain {
-                hidden(item(SectionOwner.CURRENT)) && !hidden(content()) && focused(menu())
-            }
-            main {
-                assertFalse(hidden(menu()))
-                assertTrue(
-                    "Reselecting the current destination must not navigate", selections.isEmpty()
-                )
-            }
+        openDrawer()
+        main { click(item(SectionOwner.CURRENT)) }
+        awaitMain {
+            hidden(item(SectionOwner.CURRENT)) && !hidden(content()) && focused(menu())
         }
+        main {
+            assertFalse(hidden(menu()))
+            assertTrue(
+                "Reselecting the current destination must not navigate",
+                selections.isEmpty(),
+            )
+        }
+    }
 
     private fun withHost(test: () -> Unit) {
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
@@ -239,7 +236,7 @@ class SideNavigationShellInstrumentedTest {
         onSelect: (SectionOwner) -> Unit = { owner ->
             selections += owner
             selected.value = owner
-        }
+        },
     ) {
         main {
             activity.setContent {
@@ -249,14 +246,16 @@ class SideNavigationShellInstrumentedTest {
                     Box(
                         Modifier
                             .width(MODAL_FIXTURE_WIDTH)
-                            .fillMaxHeight()
+                            .fillMaxHeight(),
                     ) {
                         SideNavigationShell(
                             selected = selectedForComposition(),
                             externalNavigationRequest = externalRequest.value,
-                            onSelect = { owner -> if (owner != selected.value) onSelect(owner) }) { modifier ->
+                            onSelect = { owner -> if (owner != selected.value) onSelect(owner) },
+                        ) { modifier ->
                             Text(
-                                "Navigation content", modifier.testTag(CONTENT_TAG)
+                                "Navigation content",
+                                modifier.testTag(CONTENT_TAG),
                             )
                         }
                     }
@@ -294,7 +293,7 @@ class SideNavigationShellInstrumentedTest {
     }
 
     private fun label(owner: SectionOwner) = target.getString(
-        SectionRegistry.destinations.first { it.owner == owner }.label
+        SectionRegistry.destinations.first { it.owner == owner }.label,
     )
 
     private fun item(owner: SectionOwner) = nodes().first {
@@ -302,8 +301,7 @@ class SideNavigationShellInstrumentedTest {
             ?.any { text -> text.text == label(owner) } == true
     }
 
-    private fun focused(node: SemanticsNode) =
-        node.config.getOrNull(SemanticsProperties.Focused) == true
+    private fun focused(node: SemanticsNode) = node.config.getOrNull(SemanticsProperties.Focused) == true
 
     private fun hidden(node: SemanticsNode): Boolean =
         node.config.contains(SemanticsProperties.HideFromAccessibility) || node.parent?.let(::hidden) == true

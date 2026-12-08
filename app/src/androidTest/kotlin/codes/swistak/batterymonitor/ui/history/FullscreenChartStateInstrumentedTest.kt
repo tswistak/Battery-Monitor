@@ -99,7 +99,7 @@ class FullscreenChartStateInstrumentedTest {
         val host = instrumentation.addMonitor(FullscreenChartActivity::class.java.name, null, false)
         instrumentation.startActivitySync(
             FullscreenChartActivity.intent(target, HistoryMetric.LEVEL, range, "custom")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         fun nodes(): List<SemanticsNode> = composeWindowNodes { it.hasWindowFocus() }
 
@@ -120,8 +120,10 @@ class FullscreenChartStateInstrumentedTest {
 
         fun control(label: Int): SemanticsNode? {
             var node = labelNode(label)
-            while (node != null && !node.config.contains(SemanticsActions.OnClick)) node =
-                node.parent
+            while (node != null && !node.config.contains(SemanticsActions.OnClick)) {
+                node =
+                    node.parent
+            }
             return node
         }
 
@@ -131,7 +133,7 @@ class FullscreenChartStateInstrumentedTest {
                 main {
                     ready = control(label) != null
                     if (!ready) nodes().firstOrNull { it.config.contains(SemanticsActions.ScrollBy) }?.config?.get(
-                        SemanticsActions.ScrollBy
+                        SemanticsActions.ScrollBy,
                     )?.action?.invoke(0f, 200f)
                 }
                 ready
@@ -172,7 +174,9 @@ class FullscreenChartStateInstrumentedTest {
             lateinit var viewer: FullscreenChartViewModel
             main {
                 viewer =
-                    ViewModelProvider(host.lastActivity as FullscreenChartActivity)[FullscreenChartViewModel::class.java]
+                    ViewModelProvider(
+                        host.lastActivity as FullscreenChartActivity,
+                    )[FullscreenChartViewModel::class.java]
             }
             await { viewer.state.value != null }
             assertEquals(ChartDrawingStyle.CONNECTED, viewer.state.value!!.style)
@@ -230,15 +234,18 @@ class FullscreenChartStateInstrumentedTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
         val parent = instrumentation.addMonitor(
-            "codes.swistak.batterymonitor.app.BatteryInfoActivity", null, false
+            "codes.swistak.batterymonitor.app.BatteryInfoActivity",
+            null,
+            false,
         )
         val viewer =
             instrumentation.addMonitor(FullscreenChartActivity::class.java.name, null, false)
         main {
             target.startActivity(
                 Intent(
-                    target, codes.swistak.batterymonitor.app.BatteryInfoActivity::class.java
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    target,
+                    codes.swistak.batterymonitor.app.BatteryInfoActivity::class.java,
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
         }
         try {
@@ -256,12 +263,20 @@ class FullscreenChartStateInstrumentedTest {
                             .isVisible(WindowInsetsCompat.Type.statusBars())
                     } else null
                     initialState =
-                        "activity=${System.identityHashCode(activity)}, " + "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " + "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " + "orientation=${activity?.resources?.configuration?.orientation}, " + "requestedOrientation=${activity?.requestedOrientation}, " + "insets=${insets != null}, statusBarVisible=$statusBarVisible"
-                    if (activity != null && !activity.isFinishing && !activity.isDestroyed && activity.lifecycle.currentState == Lifecycle.State.RESUMED && statusBarVisible != null) {
+                        "activity=${System.identityHashCode(activity)}, " +
+                        "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " +
+                        "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " +
+                        "orientation=${activity?.resources?.configuration?.orientation}, " +
+                        "requestedOrientation=${activity?.requestedOrientation}, " +
+                        "insets=${insets != null}, statusBarVisible=$statusBarVisible"
+                    if (activity != null && !activity.isFinishing && !activity.isDestroyed &&
+                        activity.lifecycle.currentState == Lifecycle.State.RESUMED &&
+                        statusBarVisible != null
+                    ) {
                         expected = Triple(
                             activity.resources.configuration.orientation,
                             activity.requestedOrientation,
-                            statusBarVisible
+                            statusBarVisible,
                         )
                         ready = true
                     }
@@ -273,8 +288,11 @@ class FullscreenChartStateInstrumentedTest {
                 main {
                     parent.lastActivity.startActivity(
                         FullscreenChartActivity.intent(
-                            target, HistoryMetric.LEVEL, range, "custom"
-                        )
+                            target,
+                            HistoryMetric.LEVEL,
+                            range,
+                            "custom",
+                        ),
                     )
                 }
                 var viewerState = "No fullscreen viewer observed"
@@ -289,9 +307,24 @@ class FullscreenChartStateInstrumentedTest {
                                 .isVisible(WindowInsetsCompat.Type.statusBars())
                         } else null
                         viewerState =
-                            "activity=${System.identityHashCode(activity)}, " + "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " + "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " + "orientation=${activity?.resources?.configuration?.orientation}, " + "insets=${insets != null}, statusBarVisible=$statusBarVisible"
+                            "activity=${System.identityHashCode(activity)}, " +
+                            "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " +
+                            "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " +
+                            "orientation=${activity?.resources?.configuration?.orientation}, " +
+                            "insets=${insets != null}, statusBarVisible=$statusBarVisible"
                         ready =
-                            activity != null && !activity.isFinishing && !activity.isDestroyed && activity.lifecycle.currentState == Lifecycle.State.RESUMED && activity.hasWindowFocus() && (activity.isInMultiWindowMode || android.os.Build.VERSION.SDK_INT >= 36 && activity.resources.configuration.smallestScreenWidthDp >= 600 || activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) && statusBarVisible == false
+                            activity != null && !activity.isFinishing && !activity.isDestroyed &&
+                            activity.lifecycle.currentState == Lifecycle.State.RESUMED &&
+                            activity.hasWindowFocus() &&
+                            (
+                                activity.isInMultiWindowMode ||
+                                    (
+                                        android.os.Build.VERSION.SDK_INT >= 36 &&
+                                            activity.resources.configuration.smallestScreenWidthDp >= 600
+                                        ) ||
+                                    activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                                ) &&
+                            statusBarVisible == false
                     }
                     ready
                 }
@@ -299,7 +332,9 @@ class FullscreenChartStateInstrumentedTest {
                 else assertTrue(clickFixtureText(target.getString(R.string.nav_up)))
                 var returnedState = "No returned parent Activity observed"
                 await({
-                    "Parent restoration after ${if (back) "Back" else "Close"} did not settle; " + "expected orientation=$orientation, requestedOrientation=$requested, statusBarVisible=$bars; " + "actual $returnedState"
+                    "Parent restoration after ${if (back) "Back" else "Close"} did not settle; " +
+                        "expected orientation=$orientation, requestedOrientation=$requested, statusBarVisible=$bars; " +
+                        "actual $returnedState"
                 }) {
                     var restored = false
                     main {
@@ -312,9 +347,18 @@ class FullscreenChartStateInstrumentedTest {
                                 .isVisible(WindowInsetsCompat.Type.statusBars())
                         } else null
                         returnedState =
-                            "activity=${System.identityHashCode(activity)}, " + "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " + "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " + "orientation=${activity?.resources?.configuration?.orientation}, " + "requestedOrientation=${activity?.requestedOrientation}, " + "insets=${insets != null}, statusBarVisible=$statusBarVisible"
+                            "activity=${System.identityHashCode(activity)}, " +
+                            "finishing=${activity?.isFinishing}, destroyed=${activity?.isDestroyed}, " +
+                            "lifecycle=${activity?.lifecycle?.currentState}, focus=${activity?.hasWindowFocus()}, " +
+                            "orientation=${activity?.resources?.configuration?.orientation}, " +
+                            "requestedOrientation=${activity?.requestedOrientation}, " +
+                            "insets=${insets != null}, statusBarVisible=$statusBarVisible"
                         restored =
-                            activity != null && !activity.isFinishing && !activity.isDestroyed && activity.lifecycle.currentState == Lifecycle.State.RESUMED && activity.resources.configuration.orientation == orientation && activity.requestedOrientation == requested && statusBarVisible == bars
+                            activity != null && !activity.isFinishing && !activity.isDestroyed &&
+                            activity.lifecycle.currentState == Lifecycle.State.RESUMED &&
+                            activity.resources.configuration.orientation == orientation &&
+                            activity.requestedOrientation == requested &&
+                            statusBarVisible == bars
                     }
                     restored
                 }
@@ -335,8 +379,11 @@ class FullscreenChartStateInstrumentedTest {
         val host = instrumentation.addMonitor(FullscreenChartActivity::class.java.name, null, false)
         instrumentation.startActivitySync(
             FullscreenChartActivity.intent(
-                instrumentation.targetContext, HistoryMetric.LEVEL, range, "custom"
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                instrumentation.targetContext,
+                HistoryMetric.LEVEL,
+                range,
+                "custom",
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         try {
             await { host.lastActivity?.hasWindowFocus() == true && !host.lastActivity.isDestroyed }
@@ -357,11 +404,14 @@ class FullscreenChartStateInstrumentedTest {
             await { host.lastActivity !== first && host.lastActivity?.hasWindowFocus() == true }
             val recreated = host.lastActivity as FullscreenChartActivity
             main {
-                instrumentation.sendStatus(0, Bundle().apply {
-                    putBoolean("multiWindow", recreated.isInMultiWindowMode)
-                    putInt("orientation", recreated.resources.configuration.orientation)
-                    putInt("requestedOrientation", recreated.requestedOrientation)
-                })
+                instrumentation.sendStatus(
+                    0,
+                    Bundle().apply {
+                        putBoolean("multiWindow", recreated.isInMultiWindowMode)
+                        putInt("orientation", recreated.resources.configuration.orientation)
+                        putInt("requestedOrientation", recreated.requestedOrientation)
+                    },
+                )
                 val restored = ViewModelProvider(recreated)[FullscreenChartViewModel::class.java]
                 assertSame(model, restored)
                 val after = restored.state.value!!
@@ -376,16 +426,20 @@ class FullscreenChartStateInstrumentedTest {
                 if (recreated.isInMultiWindowMode) {
                     assertEquals(
                         android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED,
-                        recreated.requestedOrientation
+                        recreated.requestedOrientation,
                     )
-                } else if ((android.os.Build.VERSION.SDK_INT < 36 || recreated.resources.configuration.smallestScreenWidthDp < 600)) {
+                } else if ((
+                    android.os.Build.VERSION.SDK_INT < 36 ||
+                        recreated.resources.configuration.smallestScreenWidthDp < 600
+                    )
+                ) {
                     assertEquals(
                         android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
-                        recreated.requestedOrientation
+                        recreated.requestedOrientation,
                     )
                     assertEquals(
                         Configuration.ORIENTATION_LANDSCAPE,
-                        recreated.resources.configuration.orientation
+                        recreated.resources.configuration.orientation,
                     )
                 }
             }
@@ -400,11 +454,13 @@ class FullscreenChartStateInstrumentedTest {
         val late = 1_800_000_000_000L
         val hour = 3_600_000L
         val retained = HistoryRangeState(0, late + 48 * hour)
-        database.addLogs((0..2880).map { index ->
-            observation.copy(time = late - 24 * hour + index * 60_000L, charge = 45 + index % 20)
-        } + (0..120).map { index ->
-            observation.copy(time = index * 60_000L, charge = 45 + index % 20)
-        })
+        database.addLogs(
+            (0..2880).map { index ->
+                observation.copy(time = late - 24 * hour + index * 60_000L, charge = 45 + index % 20)
+            } + (0..120).map { index ->
+                observation.copy(time = index * 60_000L, charge = 45 + index % 20)
+            },
+        )
         val model = model(HistoryMetric.LEVEL, retained, "custom")
         val initialViewport = HistoryRangeState(0, hour)
         // Near a history edge, the old moving coordinate window also changed its X span.
@@ -435,9 +491,14 @@ class FullscreenChartStateInstrumentedTest {
                                     activity::finish,
                                     onViewportObserved = { viewport, width, command ->
                                         observeFixtureViewport(
-                                            activity, model, viewport, width, command
+                                            activity,
+                                            model,
+                                            viewport,
+                                            width,
+                                            command,
                                         )
-                                    })
+                                    },
+                                )
                             }
                         }
                     }
@@ -447,7 +508,7 @@ class FullscreenChartStateInstrumentedTest {
                 activity,
                 model,
                 "Initial touch-pan loading, restoration and width reload",
-                initialViewport
+                initialViewport,
             )
             assertFixtureViewport(activity, model, initialViewport)
             lateinit var chart: LineChart
@@ -480,13 +541,16 @@ class FullscreenChartStateInstrumentedTest {
             database.addLogs(
                 listOf(
                     observation.copy(
-                        time = dragged.start + duration / 2, charge = 97
-                    )
-                )
+                        time = dragged.start + duration / 2,
+                        charge = 97,
+                    ),
+                ),
             )
             main { model.historyChanged() }
             awaitFixtureChart(
-                activity, model, "Touch refresh while finger is down; requested=$dragged"
+                activity,
+                model,
+                "Touch refresh while finger is down; requested=$dragged",
             ) { state, _ ->
                 state.chart !== beforeLoad && !state.loading
             }
@@ -498,11 +562,11 @@ class FullscreenChartStateInstrumentedTest {
             assertDuration(chart, duration)
             assertTrue(
                 "Dragging must continue after loading",
-                visibleTimes(chart).start > loadedPosition.start
+                visibleTimes(chart).start > loadedPosition.start,
             )
             assertTrue(
                 "Loading moved a stationary viewport: $dragged to $loadedPosition",
-                abs(dragged.start - loadedPosition.start) <= 5
+                abs(dragged.start - loadedPosition.start) <= 5,
             )
             lateinit var released: HistoryRangeState
             main {
@@ -520,7 +584,7 @@ class FullscreenChartStateInstrumentedTest {
             }
             assertTrue(
                 "ACTION_UP must exercise native fling deceleration",
-                visibleTimes(chart).start > released.start + 5
+                visibleTimes(chart).start > released.start + 5,
             )
             // Reverse direction while native deceleration may still be running.
             val beforeReverse = visibleTimes(chart)
@@ -533,7 +597,7 @@ class FullscreenChartStateInstrumentedTest {
             }
             assertTrue(
                 "Reversal must move timestamps backward",
-                visibleTimes(chart).start < beforeReverse.start
+                visibleTimes(chart).start < beforeReverse.start,
             )
             touch(chart, down, MotionEvent.ACTION_UP, 0.68f)
             repeat(40) {
@@ -545,7 +609,8 @@ class FullscreenChartStateInstrumentedTest {
             main { model.viewport(earlyViewport, 1000) }
             val earlyDiagnostic = {
                 "Early explicit viewport did not settle; requested=$earlyViewport; " + fixtureChartDiagnostic(
-                    activity, model
+                    activity,
+                    model,
                 )
             }
             loaded(model, earlyDiagnostic)
@@ -561,7 +626,8 @@ class FullscreenChartStateInstrumentedTest {
             main { model.viewport(lateViewport, 1000) }
             val lateDiagnostic = {
                 "Late explicit viewport did not settle; requested=$lateViewport; " + fixtureChartDiagnostic(
-                    activity, model
+                    activity,
+                    model,
                 )
             }
             loaded(model, lateDiagnostic)
@@ -575,7 +641,7 @@ class FullscreenChartStateInstrumentedTest {
             }
             assertTrue(
                 "A late viewport must keep precise relative timestamps",
-                visibleTimes(chart).start > late
+                visibleTimes(chart).start > late,
             )
             touch(chart, down, MotionEvent.ACTION_UP, 0.2f)
         } finally {
@@ -595,7 +661,12 @@ class FullscreenChartStateInstrumentedTest {
 
     private fun dispatchTouchAt(chart: LineChart, down: Long, action: Int, x: Float, y: Float) {
         val event = MotionEvent.obtain(
-            down, android.os.SystemClock.uptimeMillis(), action, x, y, 0
+            down,
+            android.os.SystemClock.uptimeMillis(),
+            action,
+            x,
+            y,
+            0,
         )
         event.source = InputDevice.SOURCE_TOUCHSCREEN
         try {
@@ -617,7 +688,7 @@ class FullscreenChartStateInstrumentedTest {
         val origin = (entry.data as HistoryKey).time - (entry.x.toDouble() * 1000).toLong()
         return HistoryRangeState(
             origin + (chart.lowestVisibleX.toDouble() * 1000).toLong(),
-            origin + (chart.highestVisibleX.toDouble() * 1000).toLong()
+            origin + (chart.highestVisibleX.toDouble() * 1000).toLong(),
         )
     }
 
@@ -626,7 +697,7 @@ class FullscreenChartStateInstrumentedTest {
         // Relative floats round at sub-ms resolution in this hour-wide fixture; allow 5 ms end-to-end.
         assertTrue(
             "X duration changed: expected $expected, actual $actual",
-            abs(actual.end - actual.start - expected) <= 5
+            abs(actual.end - actual.start - expected) <= 5,
         )
     }
 
@@ -662,17 +733,18 @@ class FullscreenChartStateInstrumentedTest {
                 target.getSharedPreferences("${directory.name}-$name", mode)
 
             override fun getDatabasePath(name: String) = File(directory, name)
-            override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
-            ) = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
+            override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?) =
+                SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: DatabaseErrorHandler?
+                errorHandler: DatabaseErrorHandler?,
             ) = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
         application = object : Application() {
@@ -692,7 +764,6 @@ class FullscreenChartStateInstrumentedTest {
         }
         directory.deleteRecursively()
     }
-
 
     @Test
     fun history_refresh_retains_viewport_and_exact_selection_for_an_unchanged_level_sample() {
@@ -743,7 +814,8 @@ class FullscreenChartStateInstrumentedTest {
                     CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                         HistoryChangeEffect(
                             onActivated = { activated.incrementAndGet() },
-                            onChanged = { changed.incrementAndGet() })
+                            onChanged = { changed.incrementAndGet() },
+                        )
                     }
                 }
             }
@@ -752,8 +824,8 @@ class FullscreenChartStateInstrumentedTest {
                 repeat(20) {
                     target.sendBroadcast(
                         Intent(LogDatabase.ACTION_HISTORY_CHANGED).setPackage(
-                            target.packageName
-                        )
+                            target.packageName,
+                        ),
                     )
                 }
             }
@@ -846,14 +918,15 @@ class FullscreenChartStateInstrumentedTest {
                 observation.copy(time = 20_500, voltage = 4100),
                 observation.copy(time = 21_000, voltage = 4200),
                 observation.copy(time = 21_500, voltage = 4300),
-                observation.copy(time = 22_000, voltage = 4400)
-            )
+                observation.copy(time = 22_000, voltage = 4400),
+            ),
         )
         val model = model()
         main {
             repeat(12) { index ->
                 model.range(
-                    if (index % 2 == 0) range else HistoryRangeState(20_000, 30_000), "custom"
+                    if (index % 2 == 0) range else HistoryRangeState(20_000, 30_000),
+                    "custom",
                 )
                 model.metric(if (index % 2 == 0) HistoryMetric.LEVEL else HistoryMetric.CURRENT)
             }
@@ -888,8 +961,8 @@ class FullscreenChartStateInstrumentedTest {
             listOf(
                 observation.copy(time = 0),
                 observation.copy(time = late),
-                observation.copy(time = late + hour / 2)
-            )
+                observation.copy(time = late + hour / 2),
+            ),
         )
         val model = model(HistoryMetric.LEVEL, retained, "custom")
         main { model.viewport(initial, 1000) }
@@ -902,12 +975,15 @@ class FullscreenChartStateInstrumentedTest {
             model.observeViewport(initial, 1878, observedCommand)
             val after = model.state.value!!
             assertEquals(
-                "Observation from command $observedCommand must not replace pending command " + "${pending.viewportCommand}; requested=$requested; actual=${after.viewport}",
+                "Observation from command $observedCommand must not replace pending command " +
+                    "${pending.viewportCommand}; requested=$requested; actual=${after.viewport}",
                 requested,
-                after.viewport
+                after.viewport,
             )
             assertSame(
-                "A stale observation must not mutate or restart the pending request", pending, after
+                "A stale observation must not mutate or restart the pending request",
+                pending,
+                after,
             )
         }
         loaded(model)
@@ -918,7 +994,7 @@ class FullscreenChartStateInstrumentedTest {
         assertEquals(
             "A current-command gesture must still update the viewport",
             dragged,
-            model.state.value!!.viewport
+            model.state.value!!.viewport,
         )
         assertEquals(dragged, model.state.value!!.chart!!.viewport)
     }
@@ -928,8 +1004,8 @@ class FullscreenChartStateInstrumentedTest {
         database.addLogs(
             listOf(
                 observation.copy(currentMicroAmps = 100_000),
-                observation.copy(time = 2_000, currentMicroAmps = 200_000)
-            )
+                observation.copy(time = 2_000, currentMicroAmps = 200_000),
+            ),
         )
         val model = model()
         loaded(model)
@@ -970,10 +1046,12 @@ class FullscreenChartStateInstrumentedTest {
         main { model.comparison(HistoryMetric.POWER) }
         loaded(model)
         assertEquals(
-            listOf(HistoryMetric.CURRENT, HistoryMetric.POWER), model.state.value!!.metrics
+            listOf(HistoryMetric.CURRENT, HistoryMetric.POWER),
+            model.state.value!!.metrics,
         )
         assertEquals(
-            setOf(HistoryMetric.CURRENT, HistoryMetric.POWER), model.state.value!!.charts.keys
+            setOf(HistoryMetric.CURRENT, HistoryMetric.POWER),
+            model.state.value!!.charts.keys,
         )
         main { model.comparison(null) }
         loaded(model)
@@ -1043,7 +1121,7 @@ class FullscreenChartStateInstrumentedTest {
             observation.copy(
                 time = 1_000L + index * 10,
                 charge = 1 + (index * 37) % 100,
-                currentMicroAmps = 100_000L + index * 100
+                currentMicroAmps = 100_000L + index * 100,
             )
         }
         database.addLogs(records)
@@ -1076,12 +1154,12 @@ class FullscreenChartStateInstrumentedTest {
         assertEquals(
             expected.charge!!.toDouble(),
             historyObservationValue(HistoryMetric.LEVEL, selected.record)!!,
-            0.0
+            0.0,
         )
         assertEquals(
             expected.currentMicroAmps!! / 1000.0,
             historyObservationValue(HistoryMetric.CURRENT, selected.record)!!,
-            0.0
+            0.0,
         )
         lateinit var saved: Bundle
         main { saved = model.save() }
@@ -1105,8 +1183,8 @@ class FullscreenChartStateInstrumentedTest {
         database.addLogs(
             listOf(
                 observation.copy(currentMicroAmps = 100_000),
-                observation.copy(currentMicroAmps = null, charge = 51)
-            )
+                observation.copy(currentMicroAmps = null, charge = 51),
+            ),
         )
         val model = model()
         main { model.comparison(HistoryMetric.CURRENT) }
@@ -1138,8 +1216,8 @@ class FullscreenChartStateInstrumentedTest {
             listOf(
                 observation.copy(status = 22, time = 100),
                 observation.copy(time = 20_000),
-                observation.copy(time = 20_000, charge = 51)
-            )
+                observation.copy(time = 20_000, charge = 51),
+            ),
         )
         main { model.refresh() }
         loaded(model)
@@ -1184,8 +1262,8 @@ class FullscreenChartStateInstrumentedTest {
                 observation.copy(time = 2_000, charge = 60, currentMicroAmps = 200_000),
                 observation.copy(time = 3_000, status = LogDatabase.STATUS_BOOT_COMPLETED),
                 observation.copy(time = 4_000, charge = 70, currentMicroAmps = 300_000),
-                observation.copy(time = 5_000, charge = 80, currentMicroAmps = 400_000)
-            )
+                observation.copy(time = 5_000, charge = 80, currentMicroAmps = 400_000),
+            ),
         )
         val model = model()
         main { model.comparison(HistoryMetric.CURRENT) }
@@ -1202,7 +1280,7 @@ class FullscreenChartStateInstrumentedTest {
                     valueScale,
                     false,
                     1,
-                    800
+                    800,
                 )
                 val sets = data.dataSets.filterIsInstance<LineDataSet<*>>()
                 assertEquals(4, sets.size)
@@ -1210,7 +1288,7 @@ class FullscreenChartStateInstrumentedTest {
                     val metric = HistoryMetric.valueOf(set.label)
                     assertEquals(
                         if (metric == HistoryMetric.LEVEL) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT,
-                        set.axisDependency
+                        set.axisDependency,
                     )
                     assertEquals(2, set.entries.size)
                     for (entry in set.entries) {
@@ -1219,8 +1297,14 @@ class FullscreenChartStateInstrumentedTest {
                         assertEquals((point.key.time / 1000.0).toFloat(), entry.x, 0f)
                         assertEquals(
                             fullscreenChartValue(
-                                point.value!!, metric, false, 1, valueScale
-                            ).toFloat(), entry.y, 0f
+                                point.value!!,
+                                metric,
+                                false,
+                                1,
+                                valueScale,
+                            ).toFloat(),
+                            entry.y,
+                            0f,
                         )
                     }
                     if (style == ChartDrawingStyle.POINTS) {
@@ -1240,10 +1324,12 @@ class FullscreenChartStateInstrumentedTest {
             ChartValueScale.LINEAR,
             false,
             1,
-            800
+            800,
         )
-        assertTrue(swapped.dataSets.filter { it.label == "CURRENT" }
-            .all { it.axisDependency == YAxis.AxisDependency.LEFT })
+        assertTrue(
+            swapped.dataSets.filter { it.label == "CURRENT" }
+                .all { it.axisDependency == YAxis.AxisDependency.LEFT },
+        )
         val single = fullscreenLineData(
             state.charts,
             HistoryMetric.LEVEL,
@@ -1253,7 +1339,7 @@ class FullscreenChartStateInstrumentedTest {
             ChartValueScale.LINEAR,
             false,
             1,
-            800
+            800,
         )
         assertEquals(2, single.dataSets.size)
         assertTrue(single.dataSets.all { it.label == "LEVEL" && it.axisDependency == YAxis.AxisDependency.LEFT })
@@ -1266,10 +1352,10 @@ class FullscreenChartStateInstrumentedTest {
         val viewport = HistoryRangeState(late, late + 60_000)
         val points = listOf(
             HistoryPoint(HistoryKey(late - 60_000, 1), 50.0),
-            HistoryPoint(HistoryKey(late + 60_000, 2), 51.0)
+            HistoryPoint(HistoryKey(late + 60_000, 2), 51.0),
         )
         val chart = DetailedHistoryChartModel(
-            all, viewport, HistoryMetric.LEVEL, 0, points, emptyList(), null, null, true
+            all, viewport, HistoryMetric.LEVEL, 0, points, emptyList(), null, null, true,
         )
         val data = fullscreenLineData(
             mapOf(HistoryMetric.LEVEL to chart),
@@ -1280,7 +1366,7 @@ class FullscreenChartStateInstrumentedTest {
             ChartValueScale.LINEAR,
             false,
             1,
-            800
+            800,
         )
         val entries = (data.dataSets.single() as LineDataSet<*>).entries
         assertEquals(-60f, entries[0].x, 0f)
@@ -1294,13 +1380,17 @@ class FullscreenChartStateInstrumentedTest {
         val hour = 3_600_000L
         val start = System.currentTimeMillis() - 3 * 24 * hour
         val fullRange = HistoryRangeState(start, start + 24 * hour)
-        database.addLogs((0 until 48).map { index ->
-            observation.copy(time = start + index * hour / 2, voltage = 4000)
-        })
+        database.addLogs(
+            (0 until 48).map { index ->
+                observation.copy(time = start + index * hour / 2, voltage = 4000)
+            },
+        )
         val model = model(HistoryMetric.VOLTAGE, fullRange, "custom")
         loaded(model)
         val selected =
-            model.state.value!!.charts.getValue(HistoryMetric.VOLTAGE).points.single { it.key.time == start + 10 * hour }.key
+            model.state.value!!.charts.getValue(HistoryMetric.VOLTAGE).points.single {
+                it.key.time == start + 10 * hour
+            }.key
         val requested = HistoryRangeState(start + 8 * hour, start + 14 * hour)
         main {
             model.viewport(requested, 1000)
@@ -1332,16 +1422,24 @@ class FullscreenChartStateInstrumentedTest {
                                     activity::finish,
                                     onViewportObserved = { viewport, width, command ->
                                         observeFixtureViewport(
-                                            activity, model, viewport, width, command
+                                            activity,
+                                            model,
+                                            viewport,
+                                            width,
+                                            command,
                                         )
-                                    })
+                                    },
+                                )
                             }
                         }
                     }
                 }
             }
             assertFixtureRendered(
-                activity, model, "Initial voltage loading, restoration and width reload", requested
+                activity,
+                model,
+                "Initial voltage loading, restoration and width reload",
+                requested,
             )
             assertFixtureViewport(activity, model, requested)
             var retainedViewport = requested
@@ -1358,14 +1456,17 @@ class FullscreenChartStateInstrumentedTest {
                 val highlight = requireNotNull(chart.highlighted.singleOrNull())
                 val set =
                     requireNotNull(chart.data).dataSets[highlight.dataSetIndex] as LineDataSet<*>
-                assertEquals(selected, set.entries.single {
-                    it.x == highlight.x && it.y == highlight.y
-                }.data)
+                assertEquals(
+                    selected,
+                    set.entries.single {
+                        it.x == highlight.x && it.y == highlight.y
+                    }.data,
+                )
             }
             val inserted = observation.copy(time = start + 11 * hour + 971, voltage = 19_999)
             database.addLogs(listOf(inserted))
             val insertedKey = database.readHistory(
-                codes.swistak.batterymonitor.logs.historyQuery(fullRange)
+                codes.swistak.batterymonitor.logs.historyQuery(fullRange),
             ) { rows -> rows.single { it.record.time == inserted.time }.key }
             main { model.historyChanged() }
             await {
@@ -1375,7 +1476,10 @@ class FullscreenChartStateInstrumentedTest {
                 } == true
             }
             assertFixtureRendered(
-                activity, model, "Refreshed in-range voltage publication", retainedViewport
+                activity,
+                model,
+                "Refreshed in-range voltage publication",
+                retainedViewport,
             )
             await {
                 var updatedGeometry = false
@@ -1387,9 +1491,11 @@ class FullscreenChartStateInstrumentedTest {
                                 it.data == insertedKey && abs(it.y - 19.999f) < 0.0001f
                             } == true
                     updatedGeometry =
-                        renderedInsertedPoint && chart.axisLeft.axisMaximum > oldAxisMaximum && (abs(
-                            chart.viewPortHandler.contentRect.left - contentLeft
-                        ) > 0.5f || abs(chart.viewPortHandler.contentRect.width() - contentWidth) > 0.5f)
+                        renderedInsertedPoint && chart.axisLeft.axisMaximum > oldAxisMaximum && (
+                            abs(
+                                chart.viewPortHandler.contentRect.left - contentLeft,
+                            ) > 0.5f || abs(chart.viewPortHandler.contentRect.width() - contentWidth) > 0.5f
+                            )
                 }
                 updatedGeometry
             }
@@ -1409,7 +1515,9 @@ class FullscreenChartStateInstrumentedTest {
                     requireNotNull(chart.data).dataSets[highlight.dataSetIndex] as LineDataSet<*>
                 val entry = set.entries.single { it.x == highlight.x && it.y == highlight.y }
                 assertEquals(
-                    "The native highlight must retain the exact selected key", selected, entry.data
+                    "The native highlight must retain the exact selected key",
+                    selected,
+                    entry.data,
                 )
                 assertEquals(4f, entry.y, 0.0001f)
             }
@@ -1419,9 +1527,7 @@ class FullscreenChartStateInstrumentedTest {
         }
     }
 
-    private fun withFullscreenChart(
-        model: FullscreenChartViewModel, check: (ComposeTestActivity) -> Unit
-    ) {
+    private fun withFullscreenChart(model: FullscreenChartViewModel, check: (ComposeTestActivity) -> Unit) {
         ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
             lateinit var activity: ComposeTestActivity
             scenario.onActivity { host ->
@@ -1443,7 +1549,7 @@ class FullscreenChartStateInstrumentedTest {
                                     model::select,
                                     model::refresh,
                                     activity::finish,
-                                    onViewportObserved = model::observeViewport
+                                    onViewportObserved = model::observeViewport,
                                 )
                             }
                         }
@@ -1518,16 +1624,17 @@ class FullscreenChartStateInstrumentedTest {
                     }
                     for (visible in model.state.value!!.metrics) {
                         val label = activity.getString(
-                            if (visible == HistoryMetric.LEVEL) R.string.history_level else R.string.current_voltage
+                            if (visible == HistoryMetric.LEVEL) R.string.history_level else R.string.current_voltage,
                         )
                         val value = historyValue(
                             historyObservationValue(visible as HistoryMetric, sample),
                             visible,
                             false,
-                            locale
+                            locale,
                         )
                         assertTrue(
-                            "Missing selected reading: $label: $value", "$label: $value" in readouts
+                            "Missing selected reading: $label: $value",
+                            "$label: $value" in readouts,
                         )
                     }
                 }
@@ -1550,21 +1657,29 @@ class FullscreenChartStateInstrumentedTest {
                 charge = if (index == 200) 0 else 25 + index % 60,
                 temperature = 300 + index % 80,
                 voltage = 3900 + index % 200,
-                currentMicroAmps = 100_000L + index * 137
+                currentMicroAmps = 100_000L + index * 137,
             )
         }
         val rebootTime = samples[100].time + 30_000
         database.addLogs(
-            (listOf(
-                observation.copy(
-                    time = start, status = 22, charge = 35, currentMicroAmps = 100_000
-                ), observation.copy(
-                    time = start + 3 * 3_600_000L,
-                    status = 22,
-                    charge = 30,
-                    currentMicroAmps = 120_000
-                ), observation.copy(time = rebootTime, status = LogDatabase.STATUS_BOOT_COMPLETED)
-            ) + samples).sortedBy { it.time })
+            (
+                listOf(
+                    observation.copy(
+                        time = start,
+                        status = 22,
+                        charge = 35,
+                        currentMicroAmps = 100_000,
+                    ),
+                    observation.copy(
+                        time = start + 3 * 3_600_000L,
+                        status = 22,
+                        charge = 30,
+                        currentMicroAmps = 120_000,
+                    ),
+                    observation.copy(time = rebootTime, status = LogDatabase.STATUS_BOOT_COMPLETED),
+                ) + samples
+                ).sortedBy { it.time },
+        )
         context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE).edit()
             .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
             .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
@@ -1594,7 +1709,7 @@ class FullscreenChartStateInstrumentedTest {
                                     model::select,
                                     model::refresh,
                                     activity::finish,
-                                    onViewportObserved = model::observeViewport
+                                    onViewportObserved = model::observeViewport,
                                 )
                             }
                         }
@@ -1624,18 +1739,21 @@ class FullscreenChartStateInstrumentedTest {
             val requestedViewport = HistoryRangeState(samples[95].time, samples[107].time)
             main {
                 model.viewport(requestedViewport, 1000)
-                model.select(model.state.value!!.charts.getValue(HistoryMetric.LEVEL).points.first {
-                    it.value != null && it.key.time > rebootTime
-                }.key)
+                model.select(
+                    model.state.value!!.charts.getValue(HistoryMetric.LEVEL).points.first {
+                        it.value != null && it.key.time > rebootTime
+                    }.key,
+                )
             }
             assertFixtureRendered(activity, model)
             assertFixtureViewport(activity, model, requestedViewport)
             database.addLogs(
                 listOf(
                     observation.copy(
-                        time = start - 3_600_000L, currentMicroAmps = 100_000
-                    )
-                )
+                        time = start - 3_600_000L,
+                        currentMicroAmps = 100_000,
+                    ),
+                ),
             )
             main { model.refresh() }
             assertFixtureRendered(activity, model)
@@ -1644,11 +1762,29 @@ class FullscreenChartStateInstrumentedTest {
             main { model.scale(ChartScaleMode.MANUAL) }
             assertFixtureRendered(activity, model)
             awaitFixtureChart(
-                activity, model, "Manual Y configuration was not applied"
+                activity,
+                model,
+                "Manual Y configuration was not applied",
             ) { state, chart ->
-                state.scaleMode == ChartScaleMode.MANUAL && !state.loading && !state.error && chart.isAttachedToWindow && chart.isLaidOut && !chart.isLayoutRequested && chart.width > 0 && chart.height > 0 && chart.viewPortHandler.contentWidth > 0 && chart.viewPortHandler.contentHeight > 0 && chart.isScaleYEnabled && chart.isDragYEnabled && chart.viewPortHandler.maxScaleY > 1.5f && chart.axisLeft.axisMinimum == 0f && chart.axisLeft.axisMaximum == 100f && chart.axisRight.isEnabled && fixtureViewportMatches(
-                    state, chart, requestedViewport
-                )
+                state.scaleMode == ChartScaleMode.MANUAL && !state
+                    .loading && !state.error && chart.isAttachedToWindow &&
+                    chart.isLaidOut &&
+                    !chart.isLayoutRequested &&
+                    chart.width > 0 &&
+                    chart.height > 0 &&
+                    chart.viewPortHandler.contentWidth > 0 &&
+                    chart.viewPortHandler.contentHeight > 0 &&
+                    chart.isScaleYEnabled &&
+                    chart.isDragYEnabled &&
+                    chart.viewPortHandler.maxScaleY > 1.5f &&
+                    chart.axisLeft.axisMinimum == 0f &&
+                    chart.axisLeft.axisMaximum == 100f &&
+                    chart.axisRight.isEnabled &&
+                    fixtureViewportMatches(
+                        state,
+                        chart,
+                        requestedViewport,
+                    )
             }
             // Model state can precede the AndroidView update that lifts the native Y-scale limit.
             main {
@@ -1669,15 +1805,17 @@ class FullscreenChartStateInstrumentedTest {
                         chart.lowestVisibleX,
                         movedTopY,
                         chart.getTransformer(YAxis.AxisDependency.LEFT),
-                        chart
-                    )
+                        chart,
+                    ),
                 )
             }
             awaitFixtureChart(
-                activity, model, "The queued vertical move was not applied"
+                activity,
+                model,
+                "The queued vertical move was not applied",
             ) { _, chart ->
                 abs(chart.viewPortHandler.scaleY - zoomedScaleY) <= 0.001f && abs(
-                    fullscreenChartTopY(chart) - movedTopY
+                    fullscreenChartTopY(chart) - movedTopY,
                 ) <= 0.01f
             }
             var beforeScaleY = 0f
@@ -1690,9 +1828,11 @@ class FullscreenChartStateInstrumentedTest {
             assertTrue(
                 "Manual Y zoom did not survive the vertical move: ${
                     fixtureChartDiagnostic(
-                        activity, model
+                        activity,
+                        model,
                     )
-                }", beforeScaleY > 1.5f
+                }",
+                beforeScaleY > 1.5f,
             )
             val shiftedViewport =
                 HistoryRangeState(requestedViewport.start + 60_000, requestedViewport.end + 60_000)
@@ -1706,13 +1846,13 @@ class FullscreenChartStateInstrumentedTest {
                     "Horizontal viewport change lost manual Y zoom: $diagnostic",
                     beforeScaleY,
                     chart.viewPortHandler.scaleY,
-                    0.001f
+                    0.001f,
                 )
                 assertEquals(
                     "Horizontal viewport change lost manual Y position: $diagnostic",
                     beforeTopY,
                     fullscreenChartTopY(chart),
-                    0.01f
+                    0.01f,
                 )
             }
             main {
@@ -1830,8 +1970,8 @@ class FullscreenChartStateInstrumentedTest {
             listOf(
                 observation.copy(status = 22, time = 100),
                 observation.copy(time = 20_000),
-                observation.copy(time = 20_000, charge = 51)
-            )
+                observation.copy(time = 20_000, charge = 51),
+            ),
         )
         lateinit var saved: Bundle
         main {
@@ -1885,8 +2025,9 @@ class FullscreenChartStateInstrumentedTest {
 
         database.replaceAllLogs(
             listOf(
-                observation.copy(time = 100), observation.copy(time = now + 3_600_000L)
-            )
+                observation.copy(time = 100),
+                observation.copy(time = now + 3_600_000L),
+            ),
         )
         main { history.refresh() }
         await { !history.state.value.loading }
@@ -1896,7 +2037,8 @@ class FullscreenChartStateInstrumentedTest {
         main { history.refresh() }
         await { !history.state.value.loading }
         assertEquals(
-            HistoryRangeState(now + 3_600_000L, now + 3_600_001L), history.state.value.range
+            HistoryRangeState(now + 3_600_000L, now + 3_600_001L),
+            history.state.value.range,
         )
         database.deleteHistory(null)
         main { history.refresh() }
@@ -1908,9 +2050,11 @@ class FullscreenChartStateInstrumentedTest {
 
     @Test
     fun all_history_keeps_bounded_event_pagination_sorting_and_measurement_filters() {
-        database.addLogs((0..299).map { index ->
-            observation.copy(time = 1_000L + index, status = if (index % 2 == 0) 22 else 200)
-        })
+        database.addLogs(
+            (0..299).map { index ->
+                observation.copy(time = 1_000L + index, status = if (index % 2 == 0) 22 else 200)
+            },
+        )
         lateinit var history: HistoryViewModel
         main {
             history = HistoryViewModel(application)
@@ -1943,7 +2087,8 @@ class FullscreenChartStateInstrumentedTest {
         assertTrue(filtered.page.all { LogDatabase.decodeStatus(it.record.status)[2] == LogDatabase.STATUS_SAMPLE })
         assertTrue(
             filtered.page.zipWithNext()
-                .all { (first, second) -> first.record.time <= second.record.time })
+                .all { (first, second) -> first.record.time <= second.record.time },
+        )
         assertEquals(HistoryRangeState(1_000, 1_300), filtered.range)
         assertEquals("all", filtered.rangeLabel)
     }
@@ -1952,7 +2097,7 @@ class FullscreenChartStateInstrumentedTest {
         metric: HistoryMetric = HistoryMetric.LEVEL,
         range: HistoryRangeState = this.range,
         label: String = "custom",
-        saved: Bundle? = null
+        saved: Bundle? = null,
     ): FullscreenChartViewModel {
         lateinit var model: FullscreenChartViewModel
         main {
@@ -1975,7 +2120,7 @@ class FullscreenChartStateInstrumentedTest {
         activity: Activity,
         model: FullscreenChartViewModel,
         phase: String = "Native chart rendering",
-        requestedViewport: HistoryRangeState? = null
+        requestedViewport: HistoryRangeState? = null,
     ) {
         val deadline = System.nanoTime() + 10_000_000_000
         val handler = Handler(Looper.getMainLooper())
@@ -2003,22 +2148,27 @@ class FullscreenChartStateInstrumentedTest {
                 val requested = requestedViewport ?: state?.viewport
                 if (activity.isDestroyed || activity.isFinishing) {
                     throw AssertionError(
-                        "$phase: Chart Activity is finishing or destroyed; requested=$requested; " + fixtureChartDiagnostic(
-                            state, chart
-                        )
+                        "$phase: Chart Activity is finishing or destroyed; requested=$requested; " +
+                            fixtureChartDiagnostic(
+                                state,
+                                chart,
+                            ),
                     )
                 }
                 if (state?.error == true) {
                     throw AssertionError(
                         "$phase: Chart model failed; requested=$requested; " + fixtureChartDiagnostic(
-                            state, chart
-                        )
+                            state,
+                            chart,
+                        ),
                     )
                 }
                 val failure = fixtureRenderedMismatch(state, chart)
                 val viewportMatches =
                     state != null && chart != null && requested != null && fixtureViewportMatches(
-                        state, chart, requested
+                        state,
+                        chart,
+                        requested,
                     )
                 if (failure == null && viewportMatches) {
                     val geometry = listOf(
@@ -2031,7 +2181,7 @@ class FullscreenChartStateInstrumentedTest {
                         chart.axisLeft.axisMinimum,
                         chart.axisLeft.axisMaximum,
                         chart.axisRight.axisMinimum,
-                        chart.axisRight.axisMaximum
+                        chart.axisRight.axisMaximum,
                     )
                     matchingFrames =
                         if (state == previousState && geometry == previousGeometry) matchingFrames + 1 else 1
@@ -2050,9 +2200,11 @@ class FullscreenChartStateInstrumentedTest {
                     else -> "awaiting stable UI frames and settled chart width"
                 }
                 mismatch =
-                    "$stage; requested=$requested; stableFrames=$matchingFrames; " + "datasetMismatch=${failure ?: "none"}; ${
+                    "$stage; requested=$requested; stableFrames=$matchingFrames; " +
+                    "datasetMismatch=${failure ?: "none"}; ${
                         fixtureChartDiagnostic(
-                            state, chart
+                            state,
+                            chart,
                         )
                     }"
             }
@@ -2061,13 +2213,15 @@ class FullscreenChartStateInstrumentedTest {
         }
     }
 
-    private fun fixtureRenderedMismatch(
-        state: FullscreenChartUiState?, chart: LineChart?
-    ): String? {
+    private fun fixtureRenderedMismatch(state: FullscreenChartUiState?, chart: LineChart?): String? {
         if (state == null) return "Model state is unavailable"
         if (state.loading) return "Model is still loading"
         if (chart == null) return "Native chart is unavailable"
-        if (!chart.isAttachedToWindow || !chart.isLaidOut || chart.isLayoutRequested || chart.width <= 0 || chart.height <= 0 || chart.viewPortHandler.contentWidth <= 0 || chart.viewPortHandler.contentHeight <= 0) return "Native chart is not attached and laid out with a nonempty plot"
+        if (!chart.isAttachedToWindow || !chart.isLaidOut || chart.isLayoutRequested || chart.width <= 0 ||
+            chart.height <= 0 ||
+            chart.viewPortHandler.contentWidth <= 0 ||
+            chart.viewPortHandler.contentHeight <= 0
+        ) return "Native chart is not attached and laid out with a nonempty plot"
         val data = chart.data ?: return "Native chart data is unavailable"
         val sets = data.dataSets.filterIsInstance<LineDataSet<*>>()
         if (sets.size != data.dataSets.size) return "Native chart has unsupported dataset types"
@@ -2077,11 +2231,16 @@ class FullscreenChartStateInstrumentedTest {
             return "Metric labels expected=$expectedMetrics actual=$actualMetrics"
         }
         if (!chart.axisLeft.isEnabled || chart.axisRight.isEnabled != (state.comparison != null)) {
-            return "Axes expected left=true right=${state.comparison != null}, " + "actual left=${chart.axisLeft.isEnabled} right=${chart.axisRight.isEnabled}"
+            return "Axes expected left=true right=${state.comparison != null}, " +
+                "actual left=${chart.axisLeft.isEnabled} right=${chart.axisRight.isEnabled}"
         }
         val valueScale =
             if (state.valueScale == ChartValueScale.LOGARITHMIC && !fullscreenLogAvailable(
-                    state.metrics, state.boundsByMetric, false, 1, state.charts
+                    state.metrics,
+                    state.boundsByMetric,
+                    false,
+                    1,
+                    state.charts,
                 )
             ) ChartValueScale.LINEAR else state.valueScale
         for (metric in state.metrics) {
@@ -2092,7 +2251,10 @@ class FullscreenChartStateInstrumentedTest {
             if (segments.size != metricSets.size) {
                 val expectedKeys = segments.flatMap { it.value }.map { it.key }
                 val actualKeys = metricSets.flatMap { it.entries }.map { it.data }
-                return "$metric segment count expected=${segments.size} actual=${metricSets.size}, " + "expected segment IDs=${segments.map { it.key }}, " + "first missing=${expectedKeys.firstOrNull { it !in actualKeys }}, " + "first unexpected=${actualKeys.firstOrNull { it !in expectedKeys }}"
+                return "$metric segment count expected=${segments.size} actual=${metricSets.size}, " +
+                    "expected segment IDs=${segments.map { it.key }}, " +
+                    "first missing=${expectedKeys.firstOrNull { it !in actualKeys }}, " +
+                    "first unexpected=${actualKeys.firstOrNull { it !in expectedKeys }}"
             }
             for (segmentIndex in segments.indices) {
                 val (segmentId, points) = segments[segmentIndex]
@@ -2101,14 +2263,23 @@ class FullscreenChartStateInstrumentedTest {
                 if (points.size != entries.size) {
                     val expectedKeys = points.map { it.key }
                     val actualKeys = entries.map { it.data }
-                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry count expected=${points.size} actual=${entries.size}, " + "segment count expected=${segments.size} actual=${metricSets.size}, " + "first missing=${expectedKeys.firstOrNull { it !in actualKeys }}, " + "first unexpected=${actualKeys.firstOrNull { it !in expectedKeys }}"
+                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry count expected=${points.size} actual=${entries.size}, " +
+                        "segment count expected=${segments.size} actual=${metricSets.size}, " +
+                        "first missing=${expectedKeys.firstOrNull { it !in actualKeys }}, " +
+                        "first unexpected=${actualKeys.firstOrNull { it !in expectedKeys }}"
                 }
                 val expectedAxis =
                     if (metric == state.metric) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT
                 if (set.axisDependency != expectedAxis) {
                     return "$metric segmentIndex=$segmentIndex segmentId=$segmentId axis expected=$expectedAxis actual=${set.axisDependency}"
                 }
-                if (!set.isVisible || state.style == ChartDrawingStyle.POINTS && (set.color != Color.TRANSPARENT || !set.isDrawCirclesEnabled) || state.style == ChartDrawingStyle.CONNECTED && set.color == Color.TRANSPARENT) return "$metric segmentIndex=$segmentIndex segmentId=$segmentId does not render style=${state.style}"
+                if (!set.isVisible ||
+                    (
+                        state.style == ChartDrawingStyle.POINTS &&
+                            (set.color != Color.TRANSPARENT || !set.isDrawCirclesEnabled)
+                        ) ||
+                    (state.style == ChartDrawingStyle.CONNECTED && set.color == Color.TRANSPARENT)
+                ) return "$metric segmentIndex=$segmentIndex segmentId=$segmentId does not render style=${state.style}"
                 for (index in points.indices) {
                     val point = points[index]
                     val entry = entries[index]
@@ -2116,10 +2287,15 @@ class FullscreenChartStateInstrumentedTest {
                         return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry=$index ordered key expected=${point.key} actual=${entry.data}"
                     }
                     val expectedY = fullscreenChartValue(
-                        point.value!!, metric, false, 1, valueScale
+                        point.value!!,
+                        metric,
+                        false,
+                        1,
+                        valueScale,
                     ).toFloat()
                     if (!expectedY.isFinite() || !entry.y.isFinite() || abs(expectedY - entry.y) > 0.0001f) {
-                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry=$index key=${point.key} " + "transformed Y expected=$expectedY actual=${entry.y} scale=$valueScale"
+                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry=$index key=${point.key} " +
+                            "transformed Y expected=$expectedY actual=${entry.y} scale=$valueScale"
                     }
                 }
             }
@@ -2128,7 +2304,9 @@ class FullscreenChartStateInstrumentedTest {
     }
 
     private fun assertFixtureViewport(
-        activity: Activity, model: FullscreenChartViewModel, requested: HistoryRangeState
+        activity: Activity,
+        model: FullscreenChartViewModel,
+        requested: HistoryRangeState,
     ) {
         awaitFixtureChart(activity, model, "Requested viewport was not applied") { state, chart ->
             !state.loading && !state.error && fixtureViewportMatches(state, chart, requested)
@@ -2144,54 +2322,58 @@ class FullscreenChartStateInstrumentedTest {
             val precision = maxOf(
                 Math.ulp(axis.x(requested.start)),
                 Math.ulp(axis.x(requested.end)),
-                Math.ulp(chart.xAxis.axisRange)
+                Math.ulp(chart.xAxis.axisRange),
             )
             // Forward/inverse zoom and move matrices round across the full coordinate span.
             val tolerance = maxOf(5L, kotlin.math.ceil(precision * 8000.0).toLong() + 1)
             assertTrue(
                 "Requested start drifted: ${state.viewport} / $requested",
-                abs(state.viewport.start - requested.start) <= tolerance
+                abs(state.viewport.start - requested.start) <= tolerance,
             )
             assertTrue(
                 "Requested end drifted: ${state.viewport} / $requested",
-                abs(state.viewport.end - requested.end) <= tolerance
+                abs(state.viewport.end - requested.end) <= tolerance,
             )
             assertTrue(
                 "Native start drifted",
-                abs(axis.time(chart.lowestVisibleX) - requested.start) <= tolerance
+                abs(axis.time(chart.lowestVisibleX) - requested.start) <= tolerance,
             )
             assertTrue(
                 "Native end drifted",
-                abs(axis.time(chart.highestVisibleX) - requested.end) <= tolerance
+                abs(axis.time(chart.highestVisibleX) - requested.end) <= tolerance,
             )
         }
     }
 
     private fun fixtureViewportMatches(
-        state: FullscreenChartUiState, chart: LineChart, requested: HistoryRangeState
+        state: FullscreenChartUiState,
+        chart: LineChart,
+        requested: HistoryRangeState,
     ): Boolean {
         val entry = chart.data?.dataSets?.filterIsInstance<LineDataSet<*>>()?.flatMap { it.entries }
             ?.firstOrNull { it.data is HistoryKey } ?: return false
         val origin = (entry.data as HistoryKey).time - (entry.x.toDouble() * 1000).toLong()
         val axis = DetailedHistoryTimeAxis(
-            HistoryRangeState(origin.coerceAtLeast(0), state.range.end)
+            HistoryRangeState(origin.coerceAtLeast(0), state.range.end),
         )
         val precision = maxOf(
             Math.ulp(axis.x(requested.start)),
             Math.ulp(axis.x(requested.end)),
-            Math.ulp(chart.xAxis.axisRange)
+            Math.ulp(chart.xAxis.axisRange),
         )
         val tolerance = maxOf(5L, kotlin.math.ceil(precision * 8000.0).toLong() + 1)
-        return abs(state.viewport.start - requested.start) <= tolerance && abs(state.viewport.end - requested.end) <= tolerance && abs(
-            axis.time(chart.lowestVisibleX) - requested.start
-        ) <= tolerance && abs(axis.time(chart.highestVisibleX) - requested.end) <= tolerance
+        return abs(state.viewport.start - requested.start) <= tolerance &&
+            abs(state.viewport.end - requested.end) <= tolerance &&
+            abs(
+                axis.time(chart.lowestVisibleX) - requested.start,
+            ) <= tolerance && abs(axis.time(chart.highestVisibleX) - requested.end) <= tolerance
     }
 
     private fun awaitFixtureChart(
         activity: Activity,
         model: FullscreenChartViewModel,
         phase: String,
-        ready: (FullscreenChartUiState, LineChart) -> Boolean
+        ready: (FullscreenChartUiState, LineChart) -> Boolean,
     ) {
         await({ "$phase: ${fixtureChartDiagnostic(activity, model)}" }) {
             var matches = false
@@ -2209,19 +2391,21 @@ class FullscreenChartStateInstrumentedTest {
         model: FullscreenChartViewModel,
         observed: HistoryRangeState,
         width: Int,
-        observedCommand: Long
+        observedCommand: Long,
     ) {
         val before = model.state.value
         val chart = nativeChart(activity.window.decorView)
         val observation =
-            "atUptimeMillis=${android.os.SystemClock.uptimeMillis()} observed=$observed width=$width observedCommand=$observedCommand; " + "nativeX=${chart?.lowestVisibleX}..${chart?.highestVisibleX}; " + "nativeDataId=${
-                System.identityHashCode(chart?.data)
-            }; " + fixtureChartDiagnostic(before, chart, includeCallbacks = false)
+            "atUptimeMillis=${android.os.SystemClock.uptimeMillis()} observed=$observed width=$width observedCommand=$observedCommand; " +
+                "nativeX=${chart?.lowestVisibleX}..${chart?.highestVisibleX}; " +
+                "nativeDataId=${
+                    System.identityHashCode(chart?.data)
+                }; " + fixtureChartDiagnostic(before, chart, includeCallbacks = false)
         model.observeViewport(observed, width, observedCommand)
         val after = model.state.value
         if (fixtureViewportCallbacks.size == 16) fixtureViewportCallbacks.removeFirst()
         fixtureViewportCallbacks.addLast(
-            "$observation; afterModelViewport=${after?.viewport}; afterCommand=${after?.viewportCommand}; afterLoading=${after?.loading}"
+            "$observation; afterModelViewport=${after?.viewport}; afterCommand=${after?.viewportCommand}; afterLoading=${after?.loading}",
         )
     }
 
@@ -2230,14 +2414,13 @@ class FullscreenChartStateInstrumentedTest {
         main { trace = fixtureViewportCallbacks.toList() }
         trace.forEachIndexed { index, record ->
             android.util.Log.i(
-                "FullscreenChartTest", "$phase viewportCallback[$index/${trace.size}]: $record"
+                "FullscreenChartTest",
+                "$phase viewportCallback[$index/${trace.size}]: $record",
             )
         }
     }
 
-    private fun fixtureChartDiagnostic(
-        activity: Activity, model: FullscreenChartViewModel
-    ): String {
+    private fun fixtureChartDiagnostic(activity: Activity, model: FullscreenChartViewModel): String {
         var diagnostic = ""
         main {
             diagnostic =
@@ -2247,34 +2430,49 @@ class FullscreenChartStateInstrumentedTest {
     }
 
     private fun fixtureChartDiagnostic(
-        state: FullscreenChartUiState?, chart: LineChart?, includeCallbacks: Boolean = true
+        state: FullscreenChartUiState?,
+        chart: LineChart?,
+        includeCallbacks: Boolean = true,
     ): String {
         val nativeViewport =
             chart?.data?.dataSets?.filterIsInstance<LineDataSet<*>>()?.flatMap { it.entries }
                 ?.firstOrNull { it.data is HistoryKey }?.let { entry ->
                     val origin =
                         (entry.data as HistoryKey).time - (entry.x.toDouble() * 1000).toLong()
-                    "${origin + (chart.lowestVisibleX.toDouble() * 1000).toLong()}.." + "${origin + (chart.highestVisibleX.toDouble() * 1000).toLong()}"
+                    "${origin + (chart.lowestVisibleX.toDouble() * 1000).toLong()}.." +
+                        "${origin + (chart.highestVisibleX.toDouble() * 1000).toLong()}"
                 } ?: "unavailable"
-        return "mode=${state?.scaleMode}, loading=${state?.loading}, error=${state?.error}, " + "modelViewport=${state?.viewport}, command=${state?.viewportCommand}, " + "chartViewports=${state?.charts?.mapValues { it.value.viewport }}, nativeViewport=$nativeViewport, " + "nativeX=${chart?.lowestVisibleX}..${chart?.highestVisibleX}, nativeDataId=${
-            System.identityHashCode(
-                chart?.data
-            )
-        }, " + "scaleYEnabled=${chart?.isScaleYEnabled}, dragYEnabled=${chart?.isDragYEnabled}, " + "scaleY=${chart?.viewPortHandler?.scaleY}, maxScaleY=${chart?.viewPortHandler?.maxScaleY}, " + "leftY=${chart?.axisLeft?.axisMinimum}..${chart?.axisLeft?.axisMaximum}, " + "rightY=${chart?.axisRight?.axisMinimum}..${chart?.axisRight?.axisMaximum}, " + "topY=${
-            chart?.let(
-                ::fullscreenChartTopY
-            )
-        }, " + "chartWidth=${chart?.width}, size=${chart?.width}x${chart?.height}, attached=${chart?.isAttachedToWindow}, " + "laidOut=${chart?.isLaidOut}, layoutRequested=${chart?.isLayoutRequested}" + if (includeCallbacks) "; viewportCallbacks=${
-            fixtureViewportCallbacks.joinToString(
-                " | "
-            )
-        }" else ""
+        return "mode=${state?.scaleMode}, loading=${state?.loading}, error=${state?.error}, " +
+            "modelViewport=${state?.viewport}, command=${state?.viewportCommand}, " +
+            "chartViewports=${state?.charts?.mapValues { it.value.viewport }}, nativeViewport=$nativeViewport, " +
+            "nativeX=${chart?.lowestVisibleX}..${chart?.highestVisibleX}, nativeDataId=${
+                System.identityHashCode(
+                    chart?.data,
+                )
+            }, " + "scaleYEnabled=${chart?.isScaleYEnabled}, dragYEnabled=${chart?.isDragYEnabled}, " +
+            "scaleY=${chart?.viewPortHandler?.scaleY}, maxScaleY=${chart?.viewPortHandler?.maxScaleY}, " +
+            "leftY=${chart?.axisLeft?.axisMinimum}..${chart?.axisLeft?.axisMaximum}, " +
+            "rightY=${chart?.axisRight?.axisMinimum}..${chart?.axisRight?.axisMaximum}, " +
+            "topY=${
+                chart?.let(
+                    ::fullscreenChartTopY,
+                )
+            }, " +
+            "chartWidth=${chart?.width}, size=${chart?.width}x${chart?.height}, attached=${chart?.isAttachedToWindow}, " +
+            "laidOut=${chart?.isLaidOut}, layoutRequested=${chart?.isLayoutRequested}" +
+            if (includeCallbacks) "; viewportCallbacks=${
+                fixtureViewportCallbacks.joinToString(
+                    " | ",
+                )
+            }" else ""
     }
 
     private fun clickFixtureText(text: String): Boolean {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         fun find(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-            if (node.isVisibleToUser && (node.text?.toString() == text || node.contentDescription?.toString() == text)) {
+            if (node.isVisibleToUser &&
+                (node.text?.toString() == text || node.contentDescription?.toString() == text)
+            ) {
                 return node
             }
             for (index in 0 until node.childCount) {
@@ -2295,7 +2493,8 @@ class FullscreenChartStateInstrumentedTest {
             lookup =
                 "root=${root != null}, visibleNode=${node != null}, bounds=$candidate, window=$windowBounds"
             val available = node != null && !candidate.isEmpty && windowBounds.contains(
-                candidate.centerX(), candidate.centerY()
+                candidate.centerX(),
+                candidate.centerY(),
             )
             if (available) bounds.set(candidate)
             available
@@ -2307,7 +2506,7 @@ class FullscreenChartStateInstrumentedTest {
             MotionEvent.ACTION_DOWN,
             bounds.exactCenterX(),
             bounds.exactCenterY(),
-            0
+            0,
         )
         down.source = InputDevice.SOURCE_TOUCHSCREEN
         val pressed = automation.injectInputEvent(down, true)
@@ -2319,7 +2518,7 @@ class FullscreenChartStateInstrumentedTest {
             MotionEvent.ACTION_UP,
             bounds.exactCenterX(),
             bounds.exactCenterY(),
-            0
+            0,
         )
         up.source = InputDevice.SOURCE_TOUCHSCREEN
         val released = automation.injectInputEvent(up, true)
@@ -2328,16 +2527,16 @@ class FullscreenChartStateInstrumentedTest {
     }
 
     private fun loaded(
-        model: FullscreenChartViewModel, diagnostic: () -> String = {
+        model: FullscreenChartViewModel,
+        diagnostic: () -> String = {
             "History loading did not finish; " + fixtureChartDiagnostic(model.state.value, null)
-        }
+        },
     ) {
         await(diagnostic) { model.state.value?.loading == false }
         val error = model.state.value!!.error
         assertFalse(if (error) diagnostic() else "History load failed", error)
     }
 
-    private fun await(
-        diagnostic: () -> String = { "History loading did not finish" }, ready: () -> Boolean
-    ) = awaitCondition(diagnostic, ready)
+    private fun await(diagnostic: () -> String = { "History loading did not finish" }, ready: () -> Boolean) =
+        awaitCondition(diagnostic, ready)
 }

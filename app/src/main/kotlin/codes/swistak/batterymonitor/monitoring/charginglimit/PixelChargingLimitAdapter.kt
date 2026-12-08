@@ -25,20 +25,20 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
 
     private fun DeviceProfile.isGoogleEmulator(): Boolean = model.startsWith(
         "sdk_gphone",
-        ignoreCase = true
+        ignoreCase = true,
     ) || model.startsWith(
         "Android SDK built for",
-        ignoreCase = true
+        ignoreCase = true,
     ) || device.startsWith("generic", ignoreCase = true) || device.startsWith(
         "emu",
-        ignoreCase = true
+        ignoreCase = true,
     )
 
     override fun readState(
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState {
         val batteryRead = battery.read()
         val mode = settings.read(SettingNamespace.SECURE, MODE_KEY)
@@ -51,13 +51,16 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
                 return unavailableConflict()
             }
             return ChargingLimitState.Fixed(
-                configuredPercent = 80, evidence = chargingLimitEvidence(
+                configuredPercent = 80,
+                evidence = chargingLimitEvidence(
                     if (mode is ReadResult.Value && mode.value == "1") {
                         ChargingLimitEvidenceKind.SETTING_AND_HARDWARE
                     } else {
                         ChargingLimitEvidenceKind.HARDWARE_STATE
-                    }, batteryRead, mode
-                )
+                    },
+                    batteryRead,
+                    mode,
+                ),
             )
         }
 
@@ -66,25 +69,31 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
                 return unavailableConflict()
             }
             return ChargingLimitState.NoFixedLimit(
-                NoFixedLimitKind.ADAPTIVE, chargingLimitEvidence(
+                NoFixedLimitKind.ADAPTIVE,
+                chargingLimitEvidence(
                     if (adaptive is ReadResult.Value && adaptive.value == "1") {
                         ChargingLimitEvidenceKind.SETTING_AND_HARDWARE
                     } else {
                         ChargingLimitEvidenceKind.HARDWARE_STATE
-                    }, batteryRead, adaptive
-                )
+                    },
+                    batteryRead,
+                    adaptive,
+                ),
             )
         }
 
         return when (mode) {
             is ReadResult.Value -> when (mode.value) {
                 "1" -> ChargingLimitState.Fixed(
-                    80, evidence = chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.CONFIG_SETTING, mode
-                    )
+                    80,
+                    evidence = chargingLimitEvidence(
+                        ChargingLimitEvidenceKind.CONFIG_SETTING,
+                        mode,
+                    ),
                 )
 
                 "0" -> readNonFixedMode(mode, adaptive)
+
                 else -> unknownValue(mode.value)
             }
 
@@ -92,22 +101,25 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
         }
     }
 
-    private fun readNonFixedMode(
-        mode: ReadResult.Value<String>, adaptive: ReadResult<String>
-    ): ChargingLimitState {
+    private fun readNonFixedMode(mode: ReadResult.Value<String>, adaptive: ReadResult<String>): ChargingLimitState {
         return when (adaptive) {
             is ReadResult.Value -> when (adaptive.value) {
                 "1" -> ChargingLimitState.NoFixedLimit(
-                    NoFixedLimitKind.ADAPTIVE, chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.CONFIG_SETTING, mode, adaptive
-                    )
+                    NoFixedLimitKind.ADAPTIVE,
+                    chargingLimitEvidence(
+                        ChargingLimitEvidenceKind.CONFIG_SETTING,
+                        mode,
+                        adaptive,
+                    ),
                 )
 
                 "0" -> disabled(mode, adaptive)
+
                 else -> unknownValue(adaptive.value)
             }
 
             is ReadResult.Absent -> disabled(mode, adaptive)
+
             is ReadResult.Failed -> unavailableSettingRead(id, adaptive)
         }
     }
@@ -115,16 +127,17 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
     private fun disabled(vararg reads: ReadResult<*>): ChargingLimitState.NoFixedLimit =
         ChargingLimitState.NoFixedLimit(
             NoFixedLimitKind.DISABLED,
-            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, *reads)
+            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, *reads),
         )
 
-    private fun unavailableConflict(): ChargingLimitState.Unavailable =
-        ChargingLimitState.Unavailable(
-            ChargingLimitUnavailableReason.CONFLICTING_SIGNALS, id
-        )
+    private fun unavailableConflict(): ChargingLimitState.Unavailable = ChargingLimitState.Unavailable(
+        ChargingLimitUnavailableReason.CONFLICTING_SIGNALS,
+        id,
+    )
 
-    private fun unknownValue(value: String): ChargingLimitState.Unavailable =
-        ChargingLimitState.Unavailable(
-            ChargingLimitUnavailableReason.UNKNOWN_VALUE, id, value
-        )
+    private fun unknownValue(value: String): ChargingLimitState.Unavailable = ChargingLimitState.Unavailable(
+        ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+        id,
+        value,
+    )
 }

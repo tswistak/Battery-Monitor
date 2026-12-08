@@ -57,10 +57,12 @@ internal object Version3AlarmImporter : AlarmImporter {
         return backup.copy(shared = shared, custom = custom)
     }
 
-    private fun readSoundSettings(json: JSONObject) =
-        AlarmSoundSettings(playback = AlarmPlayback.entries.firstOrNull {
+    private fun readSoundSettings(json: JSONObject) = AlarmSoundSettings(
+        playback = AlarmPlayback.entries.firstOrNull {
             it.name == json.opt(KEY_PLAYBACK)
-        } ?: AlarmPlayback.ONCE, volumeCategory = AlarmVolumeCategory.entries.firstOrNull {
+        } ?: AlarmPlayback.ONCE,
+        volumeCategory = AlarmVolumeCategory.entries.firstOrNull {
             it.name == json.opt(KEY_VOLUME_CATEGORY)
-        } ?: AlarmVolumeCategory.NOTIFICATIONS)
+        } ?: AlarmVolumeCategory.NOTIFICATIONS,
+    )
 }

@@ -111,7 +111,6 @@ import java.text.NumberFormat
 import java.time.Instant
 import java.util.Date
 
-
 private fun DiagnosticOemDetails.toBundle() = Bundle().apply {
     putString("provider", provider)
     putString("schema", schema)
@@ -143,7 +142,7 @@ private fun Bundle.toOemDetails() = DiagnosticOemDetails(
     sourceClock = getString("sourceClock"),
     durationMillis = getLong("durationMillis").takeIf { containsKey("durationMillis") },
     counterEpochMillis = getLong("counterEpochMillis").takeIf { containsKey("counterEpochMillis") },
-    normalizedValue = getString("normalizedValue")
+    normalizedValue = getString("normalizedValue"),
 )
 
 internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
@@ -193,7 +192,7 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
         oem = saved.getBundle("oem")?.toOemDetails(),
         intervalMillis = saved.getLong("intervalMillis")
             .takeIf { saved.containsKey("intervalMillis") },
-        unconfirmedKey = saved.getBoolean("unconfirmedKey")
+        unconfirmedKey = saved.getBoolean("unconfirmedKey"),
     )
 })
 
@@ -201,7 +200,7 @@ internal data class SavedPredictorDiagnostics(
     val data: PredictorStoredState? = null,
     val checkedAtMillis: Long = 0,
     val loading: Boolean = false,
-    val failed: Boolean = false
+    val failed: Boolean = false,
 )
 
 @Composable
@@ -209,12 +208,13 @@ internal fun DiagnosticsRoute(
     viewModel: DiagnosticsViewModel,
     onMonitor: () -> Unit,
     onChargingTools: () -> Unit,
-    monitoring: kotlinx.coroutines.flow.StateFlow<codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState>,
+    monitoring:
+    kotlinx.coroutines.flow.StateFlow<codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState>,
     monitorActions: Map<String, MonitorAction>,
     onPrivilegedAccessSettings: () -> Unit,
     onRefreshAppOperation: (() -> Unit) -> Unit,
     appOperationRefreshing: Boolean,
-    monitoringStopped: Boolean
+    monitoringStopped: Boolean,
 ) {
     val context = LocalContext.current
     var savedTabId by rememberSaveable { mutableIntStateOf(DiagnosticsTab.DEFAULT.savedId) }
@@ -230,7 +230,7 @@ internal fun DiagnosticsRoute(
         resumed,
         livePredictor,
         needsPredictor,
-        predictorRevision
+        predictorRevision,
     ) {
         if (resumed && needsPredictor && !livePredictor) {
             value = value.copy(loading = true, failed = false)
@@ -241,7 +241,8 @@ internal fun DiagnosticsRoute(
             }
             value = result.fold(
                 { SavedPredictorDiagnostics(it, checkedAt) },
-                { value.copy(checkedAtMillis = checkedAt, loading = false, failed = true) })
+                { value.copy(checkedAtMillis = checkedAt, loading = false, failed = true) },
+            )
         } else if (!needsPredictor || livePredictor) value = value.copy(loading = false)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -275,7 +276,7 @@ internal fun DiagnosticsRoute(
         tab,
         savedPredictor,
         appOperationRefreshing,
-        monitoringStopped
+        monitoringStopped,
     )
 }
 
@@ -289,11 +290,13 @@ internal fun DiagnosticsScreen(
     onTab: (DiagnosticsTab) -> Unit = {},
     monitor: codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot? = null,
     monitorActions: Map<String, MonitorAction> = emptyMap(),
-    monitorAvailability: MonitoringAvailability = if (monitor == null) MonitoringAvailability.WAITING else MonitoringAvailability.LIVE,
+    monitorAvailability: MonitoringAvailability = if (monitor ==
+        null
+    ) MonitoringAvailability.WAITING else MonitoringAvailability.LIVE,
     tab: DiagnosticsTab = DiagnosticsTab.DEFAULT,
     savedPredictor: SavedPredictorDiagnostics = SavedPredictorDiagnostics(),
     appOperationRefreshing: Boolean = false,
-    monitoringStopped: Boolean = monitorActions["monitor_start"]?.isVisible == true
+    monitoringStopped: Boolean = monitorActions["monitor_start"]?.isVisible == true,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -303,7 +306,9 @@ internal fun DiagnosticsScreen(
     var displayRevision by remember { mutableIntStateOf(0) }
     DisposableEffect(preferences) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == SettingsContract.KEY_TEMPERATURE_UNIT || key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER) {
+            if (key == null || key == SettingsContract.KEY_TEMPERATURE_UNIT ||
+                key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+            ) {
                 displayRevision++
             }
         }
@@ -316,7 +321,7 @@ internal fun DiagnosticsScreen(
             preferences.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
                 ?.toIntOrNull() ?: 1,
             preferences.temperatureUnit(defaultTemperatureUnit).convertToFahrenheit,
-            locale
+            locale,
         )
     }
     val snapshots = remember(state.basic, state.appRaw, state.adb, state.advanced) {
@@ -326,7 +331,9 @@ internal fun DiagnosticsScreen(
     val hasPowerProfile = state.powerProfile?.components?.isNotEmpty() == true
     val liveComponents = state.componentMonitor.channels.isNotEmpty()
     val componentsVisible =
-        liveComponents || hasOemComponents || hasPowerProfile || (state.powerProfile == null && state.powerProfileResourcePresent) || (tab == DiagnosticsTab.COMPONENTS && state.componentDiscoveryPending)
+        liveComponents || hasOemComponents || hasPowerProfile ||
+            (state.powerProfile == null && state.powerProfileResourcePresent) ||
+            (tab == DiagnosticsTab.COMPONENTS && state.componentDiscoveryPending)
     val visibleTabs = remember(componentsVisible) {
         DiagnosticsTab.entries.filter { it != DiagnosticsTab.COMPONENTS || componentsVisible }
     }
@@ -348,7 +355,7 @@ internal fun DiagnosticsScreen(
                     display,
                     visibleTab,
                     state.powerProfile,
-                    componentMonitor = rawMonitor
+                    componentMonitor = rawMonitor,
                 )
             }
         }
@@ -359,7 +366,9 @@ internal fun DiagnosticsScreen(
     val projectedGroups = projections.getValue(visibleTab).value
     val liveGroups = remember(state.componentMonitor, locale, resources, componentsTab) {
         if (componentsTab) componentMonitorGroups(
-            state.componentMonitor, locale, resources::getString
+            state.componentMonitor,
+            locale,
+            resources::getString,
         )
         else emptyList()
     }
@@ -377,7 +386,7 @@ internal fun DiagnosticsScreen(
         predictorTime,
         storedPredictorTime,
         locale,
-        savedPredictor.loading
+        savedPredictor.loading,
     ) {
         if (needsPredictor) {
             value = withContext(Dispatchers.Default) {
@@ -387,7 +396,7 @@ internal fun DiagnosticsScreen(
                     predictorTime,
                     locale,
                     resources::getString,
-                    storedPredictorTime
+                    storedPredictorTime,
                 )
             }
             if (!savedPredictor.loading) predictorReady = true
@@ -438,26 +447,32 @@ internal fun DiagnosticsScreen(
         Row(
             Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 painterResource(R.drawable.ui_shield),
                 null,
                 Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.primary,
             )
             val sources =
                 (if (overview) listOfNotNull(state.basic) else snapshots).filter { it.hasStats() }
             Text(
                 stringResource(
-                    R.string.current_detail_source, diagnosticSourceName(
+                    R.string.current_detail_source,
+                    diagnosticSourceName(
                         sources.joinToString(
-                            " · ", transform = ::diagnosticAccessName
-                        )
-                    ).ifEmpty { "Android" }) + " · " + (sources.maxOfOrNull { it.capturedAtMillis }
-                    ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"),
+                            " · ",
+                            transform = ::diagnosticAccessName,
+                        ),
+                    ).ifEmpty { "Android" },
+                ) + " · " + (
+                    sources.maxOfOrNull { it.capturedAtMillis }
+                        ?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "—"
+                    ),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         BoxWithConstraints {
             val tabs: @Composable () -> Unit = {
@@ -470,9 +485,10 @@ internal fun DiagnosticsScreen(
                                 stringResource(destination.label),
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
-                                fontWeight = if (visibleTab == destination) FontWeight.SemiBold else FontWeight.Normal
+                                fontWeight = if (visibleTab == destination) FontWeight.SemiBold else FontWeight.Normal,
                             )
-                        })
+                        },
+                    )
                 }
             }
             if (maxWidth < (120 * visibleTabs.size).dp * LocalDensity.current.fontScale) {
@@ -480,7 +496,7 @@ internal fun DiagnosticsScreen(
                     selectedTabIndex = selectedIndex,
                     edgePadding = 12.dp,
                     containerColor = MaterialTheme.colorScheme.background,
-                    tabs = tabs
+                    tabs = tabs,
                 )
             } else SecondaryTabRow(
                 selectedTabIndex = selectedIndex,
@@ -488,11 +504,13 @@ internal fun DiagnosticsScreen(
                 indicator = {
                     TabRowDefaults.PrimaryIndicator(
                         Modifier.tabIndicatorOffset(
-                            selectedIndex, matchContentSize = false
-                        ), width = 46.dp
+                            selectedIndex,
+                            matchContentSize = false,
+                        ),
+                        width = 46.dp,
                     )
                 },
-                tabs = tabs
+                tabs = tabs,
             )
         }
         if (rawTab) Row(
@@ -500,7 +518,7 @@ internal fun DiagnosticsScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedTextField(
                 value = query,
@@ -510,39 +528,43 @@ internal fun DiagnosticsScreen(
                 trailingIcon = {
                     if (query.isNotEmpty()) TooltipIconButton(
                         label = stringResource(
-                            R.string.search_clear
-                        ), onClick = {
+                            R.string.search_clear,
+                        ),
+                        onClick = {
                             query = ""
-                        }) {
+                        },
+                    ) {
                         Icon(
                             painterResource(R.drawable.ui_close),
-                            stringResource(R.string.search_clear)
+                            stringResource(R.string.search_clear),
                         )
                     }
                 },
                 singleLine = true,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             TooltipIconButton(
                 label = stringResource(R.string.diag_action_refresh),
                 onClick = onRefresh,
-                enabled = !state.loading && !state.rawLoading && !appOperationRefreshing && !savedPredictor.loading
+                enabled = !state.loading && !state.rawLoading && !appOperationRefreshing && !savedPredictor.loading,
             ) {
                 Icon(
                     painterResource(R.drawable.ui_refresh),
-                    stringResource(R.string.diag_action_refresh)
+                    stringResource(R.string.diag_action_refresh),
                 )
             }
         }
-        if (state.loading || state.rawLoading || appOperationRefreshing || savedPredictor.loading) LinearProgressIndicator(
-            Modifier.fillMaxWidth()
+        if (state.loading || state.rawLoading || appOperationRefreshing ||
+            savedPredictor.loading
+        ) LinearProgressIndicator(
+            Modifier.fillMaxWidth(),
         )
         // Wait for real rows so a restored scroll position is not clamped to an empty projection.
-        if (overview || projectedGroups != null && (!rawTab || predictorReady)) LazyColumn(
+        if (overview || (projectedGroups != null && (!rawTab || predictorReady))) LazyColumn(
             Modifier.weight(1f),
             state = scrollStates.getValue(visibleTab),
             contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(if (rawTab) 0.dp else 16.dp)
+            verticalArrangement = Arrangement.spacedBy(if (rawTab) 0.dp else 16.dp),
         ) {
             if (rawTab) item(key = "raw:start", contentType = "rawStart") {
                 Spacer(Modifier.height(1.dp))
@@ -568,59 +590,67 @@ internal fun DiagnosticsScreen(
                         if (monitoringStopped) 0 else predictorTime,
                         monitorAvailability != MonitoringAvailability.LIVE,
                         onSelect = ::selectRow,
-                        loading = appOperationRefreshing && !monitoringStopped
+                        loading = appOperationRefreshing && !monitoringStopped,
                     )
                 }
                 item(key = "predictor:stored") {
                     PredictorDiagnosticCard(
                         R.string.diag_predictor_stored_title,
                         predictor,
-                        if (savedPredictor.failed) R.string.diag_predictor_read_failed else R.string.diag_value_not_available,
+                        if (savedPredictor.failed) R.string.diag_predictor_read_failed
+                        else R.string.diag_value_not_available,
                         storedPredictorTime,
                         !livePredictor && savedPredictor.failed,
                         onSelect = ::selectRow,
                         loading = !livePredictor && savedPredictor.loading,
-                        error = if (!livePredictor && savedPredictor.failed) R.string.diag_predictor_read_failed else 0
+                        error = if (!livePredictor && savedPredictor.failed) R.string.diag_predictor_read_failed else 0,
                     )
                 }
             }
             if (visibleTab in setOf(
-                    DiagnosticsTab.BATTERY, DiagnosticsTab.CHARGING
+                    DiagnosticsTab.BATTERY,
+                    DiagnosticsTab.CHARGING,
                 ) && state.status != 0 && state.status != R.string.currently_disabled
             ) item {
                 Text(
-                    stringResource(state.status), color = MaterialTheme.colorScheme.onSurfaceVariant
+                    stringResource(state.status),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (state.advanced != null && !overview && (!componentsTab || hasOemComponents)) item {
                 Text(
                     diagnosticSourceName(diagnosticAccessName(state.advanced)) + if (rawTab) {
-                        " · UID: ${state.advanced.remoteUid}" + if (state.advanced.shizukuVersion >= 0) " · Shizuku: ${state.advanced.shizukuVersion}" else ""
+                        " · UID: ${state.advanced.remoteUid}" +
+                            if (state.advanced.shizukuVersion >=
+                                0
+                            ) " · Shizuku: ${state.advanced.shizukuVersion}" else ""
                     } else "",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     stringResource(
-                        R.string.diag_last_checked, diagnosticTime(state.advanced.capturedAtMillis)
+                        R.string.diag_last_checked,
+                        diagnosticTime(state.advanced.capturedAtMillis),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (state.stale) Text(
                     stringResource(R.string.diag_privileged_stale),
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
             if (!overview && !componentsTab && state.rawStatus != 0 && (rawTab || state.appRaw != null)) item {
                 Text(
-                    stringResource(state.rawStatus), color = MaterialTheme.colorScheme.error
+                    stringResource(state.rawStatus),
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
             if (rawTab && groups.isEmpty() && !state.rawLoading) item {
                 Text(
                     stringResource(R.string.diag_no_keys),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             groups.forEachIndexed { index, group ->
@@ -628,7 +658,7 @@ internal fun DiagnosticsScreen(
                     Text(
                         stringResource(R.string.diag_profile_title),
                         Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
                     )
                 }
                 if (rawTab) {
@@ -644,27 +674,28 @@ internal fun DiagnosticsScreen(
                                     first = true,
                                     last = false,
                                     color = MaterialTheme.colorScheme.outlineVariant,
-                                    cornerRadius = 24.dp
+                                    cornerRadius = 24.dp,
                                 )
-                                .padding(16.dp)
+                                .padding(16.dp),
                         ) {
                             Text(
                                 stringResource(rawDiagnosticGroupTitle(group)),
                                 modifier = Modifier.semantics { heading() },
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 diagnosticGroupSources(group),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     items(
                         group.rows.size,
                         key = { "raw:$groupKey:${group.rows[it].rawKey}" },
-                        contentType = { "rawValue" }) { rowIndex ->
+                        contentType = { "rawValue" },
+                    ) { rowIndex ->
                         val row = group.rows[rowIndex]
                         val last = rowIndex == group.rows.lastIndex
                         Column(
@@ -673,73 +704,81 @@ internal fun DiagnosticsScreen(
                                 .clip(
                                     RoundedCornerShape(
                                         bottomStart = if (last) 24.dp else 0.dp,
-                                        bottomEnd = if (last) 24.dp else 0.dp
-                                    )
+                                        bottomEnd = if (last) 24.dp else 0.dp,
+                                    ),
                                 )
                                 .background(MaterialTheme.colorScheme.surface)
                                 .groupedCardBorder(
-                                    false, last, MaterialTheme.colorScheme.outlineVariant, 24.dp
-                                )
+                                    false,
+                                    last,
+                                    MaterialTheme.colorScheme.outlineVariant,
+                                    24.dp,
+                                ),
                         ) {
                             DiagnosticValue(
                                 row.rawKey,
                                 row.rawValue.orEmpty(),
                                 onClick = { selectRow(row) },
-                                raw = true
+                                raw = true,
                             )
                             if (!last) HorizontalDivider(
                                 Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
+                                color = MaterialTheme.colorScheme.outlineVariant,
                             )
                         }
                     }
                 } else item(key = "${visibleTab.savedId}:$index:${group.title}") {
                     DiagnosticCard(stringResource(group.title)) {
                         if (group.title == R.string.diag_section_capacity && inconsistentCapacities(
-                                group
+                                group,
                             )
                         ) Text(
                             stringResource(R.string.diag_capacity_inconsistent),
                             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (group.rows.isEmpty()) Text(
-                            stringResource(R.string.diag_status_no_stats), Modifier.padding(16.dp)
+                            stringResource(R.string.diag_status_no_stats),
+                            Modifier.padding(16.dp),
                         )
                         group.rows.forEachIndexed { rowIndex, row ->
                             DiagnosticValue(
                                 diagnosticRowTitle(row, resources::getString),
                                 formattedDiagnosticValue(row, resources::getString, locale)
                                     ?: stringResource(R.string.diag_value_not_available),
-                                onClick = { selectRow(row) })
+                                onClick = { selectRow(row) },
+                            )
                             if (componentsTab && row.retained) Text(
                                 stringResource(R.string.diag_reading_retained),
                                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            if (rowIndex < group.rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            if (rowIndex <
+                                group.rows.lastIndex
+                            ) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                         val readings = group.rows.filter { it.value != null || it.valueLabel != 0 }
                         val sources =
                             diagnosticSourceName(readings.joinToString(" · ") { it.accessMethod })
                         if (readings.isNotEmpty()) Column(
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         ) {
                             Text(
                                 stringResource(R.string.current_detail_source, sources),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             latestDiagnosticReading(readings)?.observedAtMillis?.takeIf { it > 0 }
                                 ?.let {
                                     Text(
                                         stringResource(
-                                            R.string.current_detail_time, diagnosticTime(it)
+                                            R.string.current_detail_time,
+                                            diagnosticTime(it),
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                         }
@@ -752,19 +791,20 @@ internal fun DiagnosticsScreen(
                 if (chargingPrediction != null) {
                     DiagnosticCard(
                         stringResource(
-                            R.string.current_prediction_target, chargingPrediction.targetPercent
-                        )
+                            R.string.current_prediction_target,
+                            chargingPrediction.targetPercent,
+                        ),
                     ) {
                         Text(
                             stringResource(R.string.current_detail_source, monitor.source),
                             Modifier.padding(16.dp),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         Text(
                             stringResource(R.string.current_prediction_explanation),
                             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(Modifier.height(16.dp))
@@ -772,7 +812,7 @@ internal fun DiagnosticsScreen(
                 OutlinedButton(onClick = onChargingTools, modifier = Modifier.fillMaxWidth()) {
                     ActionLabel(
                         stringResource(R.string.charging_diagnostics_title),
-                        settingIcon("charging_diagnostics_capture")
+                        settingIcon("charging_diagnostics_capture"),
                     )
                 }
             }
@@ -782,7 +822,7 @@ internal fun DiagnosticsScreen(
                     stringResource(R.string.diag_additional_sources),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
                 DiagnosticCard {
@@ -790,14 +830,14 @@ internal fun DiagnosticsScreen(
                         stringResource(R.string.pref_cat_privileged_access),
                         stringResource(state.privilegedAccessStatus),
                         R.drawable.ui_shield,
-                        onPrivilegedAccessSettings
+                        onPrivilegedAccessSettings,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     DiagnosticsLink(
                         stringResource(R.string.diag_monitor_operation),
                         stringResource(R.string.diagnostics_summary),
                         settingIcon("background_monitoring"),
-                        onMonitor
+                        onMonitor,
                     )
                 }
             }
@@ -806,16 +846,17 @@ internal fun DiagnosticsScreen(
                 if (!rawTab) OutlinedButton(
                     onClick = onRefresh,
                     enabled = !state.loading && !state.rawLoading && !appOperationRefreshing && !savedPredictor.loading,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     ActionLabel(
-                        stringResource(R.string.diag_action_refresh), R.drawable.ui_refresh
+                        stringResource(R.string.diag_action_refresh),
+                        R.drawable.ui_refresh,
                     )
                 }
                 TextButton(onClick = { dialog = "report" }, modifier = Modifier.fillMaxWidth()) {
                     ActionLabel(
                         stringResource(R.string.diagnostics_export),
-                        settingIcon("diagnostics_export")
+                        settingIcon("diagnostics_export"),
                     )
                 }
             }
@@ -835,10 +876,11 @@ internal fun DiagnosticsScreen(
             SelectionContainer {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        value, fontFamily = if (isRaw) FontFamily.Monospace else FontFamily.Default
+                        value,
+                        fontFamily = if (isRaw) FontFamily.Monospace else FontFamily.Default,
                     )
                     if ((missing && !isRaw) || row.checkUnsupported) {
                         Text(stringResource(R.string.diag_missing_reading))
@@ -852,8 +894,9 @@ internal fun DiagnosticsScreen(
                     }
                     if (row.source.isNotEmpty()) Text(
                         stringResource(
-                            R.string.current_detail_source, source
-                        )
+                            R.string.current_detail_source,
+                            source,
+                        ),
                     )
                     row.oem?.let { details ->
                         Text(
@@ -863,7 +906,8 @@ internal fun DiagnosticsScreen(
                                 details.scope,
                                 details.kind,
                                 details.status,
-                                details.uid?.let { "UID $it" }).joinToString(" · ")
+                                details.uid?.let { "UID $it" },
+                            ).joinToString(" · "),
                         )
                         if (!isRaw && row.rawValue != null) {
                             Text(stringResource(R.string.diag_raw_values))
@@ -873,7 +917,7 @@ internal fun DiagnosticsScreen(
                             val unit = row.unit.takeUnless { isRaw || it.isBlank() }
                             Text(
                                 listOfNotNull(normalized, unit).joinToString(" "),
-                                fontFamily = FontFamily.Monospace
+                                fontFamily = FontFamily.Monospace,
                             )
                         }
                         details.sourceTimestampMillis?.let { time ->
@@ -885,7 +929,8 @@ internal fun DiagnosticsScreen(
                         }
                         val counterTiming = listOfNotNull(
                             details.durationMillis?.let { "duration_ms=$it" },
-                            details.counterEpochMillis?.let { "epoch_ms=$it" })
+                            details.counterEpochMillis?.let { "epoch_ms=$it" },
+                        )
                         if (counterTiming.isNotEmpty()) Text(counterTiming.joinToString(" · "))
                         details.note?.let { Text(it) }
                     }
@@ -893,13 +938,15 @@ internal fun DiagnosticsScreen(
                     if (row.checkFailed) Text(stringResource(R.string.diag_check_failed))
                     if (!missing && row.observedAtMillis > 0) Text(
                         stringResource(
-                            R.string.current_detail_time, diagnosticTime(row.observedAtMillis)
-                        )
+                            R.string.current_detail_time,
+                            diagnosticTime(row.observedAtMillis),
+                        ),
                     )
                     if (row.checkedAtMillis > 0) Text(
                         stringResource(
-                            R.string.diag_last_checked, diagnosticTime(row.checkedAtMillis)
-                        )
+                            R.string.diag_last_checked,
+                            diagnosticTime(row.checkedAtMillis),
+                        ),
                     )
                 }
             }
@@ -909,11 +956,11 @@ internal fun DiagnosticsScreen(
                     context,
                     title,
                     if (isRaw) "${row.rawKey}=$value" else "$title: $value",
-                    R.string.diag_value_copied
+                    R.string.diag_value_copied,
                 )
             }) {
                 Text(
-                    stringResource(R.string.charging_diagnostics_copy)
+                    stringResource(R.string.charging_diagnostics_copy),
                 )
             }
         }, dismissButton = {
@@ -933,17 +980,28 @@ internal fun DiagnosticsScreen(
                     predictorTime,
                     locale,
                     resources::getString,
-                    storedPredictorTime
+                    storedPredictorTime,
                 )
                 val readings = reportCache.groups(
-                    snapshots, display, DiagnosticsTab.BATTERY, state.powerProfile
+                    snapshots,
+                    display,
+                    DiagnosticsTab.BATTERY,
+                    state.powerProfile,
                 ) + reportCache.groups(snapshots, display, DiagnosticsTab.CHARGING)
                 val components = diagnosticReport(
                     componentMonitorGroups(
-                        state.componentMonitor, locale, resources::getString
+                        state.componentMonitor,
+                        locale,
+                        resources::getString,
                     ) + reportCache.groups(
-                        snapshots, display, DiagnosticsTab.COMPONENTS, state.powerProfile
-                    ), resources::getString, includeRaw, locale
+                        snapshots,
+                        display,
+                        DiagnosticsTab.COMPONENTS,
+                        state.powerProfile,
+                    ),
+                    resources::getString,
+                    includeRaw,
+                    locale,
                 )
                 val reportRaw = if (includeRaw) {
                     reportCache.groups(
@@ -952,14 +1010,16 @@ internal fun DiagnosticsScreen(
                         DiagnosticsTab.RAW,
                         state.powerProfile,
                         includeRawOem = false,
-                        componentMonitor = state.componentMonitor
+                        componentMonitor = state.componentMonitor,
                     ) + listOfNotNull(reportPredictor.raw)
                 } else emptyList()
                 buildString {
                     append(
                         diagnosticReportHeader(
-                            context, resources.getString(R.string.nav_diagnostics), captureTime
-                        )
+                            context,
+                            resources.getString(R.string.nav_diagnostics),
+                            captureTime,
+                        ),
                     )
                     snapshots.filter { it.capturedAtMillis > 0 }.forEach { snapshot ->
                         val access = diagnosticSourceName(diagnosticAccessName(snapshot))
@@ -981,8 +1041,8 @@ internal fun DiagnosticsScreen(
                             listOfNotNull(reportPredictor.combined) + reportRaw,
                             resources::getString,
                             includeRaw,
-                            locale
-                        )
+                            locale,
+                        ),
                     )
                     appendOemDiagnostics(snapshots, includeRaw, includeInterpreted = false)
                 }
@@ -999,25 +1059,24 @@ private fun ComponentMonitorHeader(state: ComponentMonitorState) {
         Text(
             stringResource(R.string.diag_component_energy),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
         )
         if (state.failed) {
             Text(
                 stringResource(R.string.diag_component_unavailable),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
             state.readings.values.maxOfOrNull { it.sourceTimeMillis }?.let { lastRead ->
                 Text(
                     stringResource(R.string.current_detail_time, diagnosticTime(lastRead)),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
     }
 }
-
 
 @Composable
 private fun PredictorDiagnosticCard(
@@ -1028,37 +1087,40 @@ private fun PredictorDiagnosticCard(
     stale: Boolean,
     onSelect: (DiagnosticRow) -> Unit,
     loading: Boolean = false,
-    @StringRes error: Int = 0
+    @StringRes error: Int = 0,
 ) {
     val resources = LocalResources.current
     DiagnosticCard(stringResource(title)) {
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error != 0 && group != null) Text(
-            stringResource(error), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error
+            stringResource(error),
+            Modifier.padding(16.dp),
+            color = MaterialTheme.colorScheme.error,
         )
         if (stale && group != null) Text(
             stringResource(R.string.current_stale),
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (group == null) Text(
             stringResource(if (loading) R.string.diagnostics_checking else emptyLabel),
             Modifier.padding(16.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         ) else group.rows.forEachIndexed { index, row ->
             DiagnosticValue(
                 stringResource(row.label),
                 formattedDiagnosticValue(row, resources::getString).orEmpty(),
-                onClick = { onSelect(row) })
+                onClick = { onSelect(row) },
+            )
             if (index < group.rows.lastIndex) HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
         if (checkedAtMillis > 0) Text(
             stringResource(R.string.diag_last_checked, diagnosticTime(checkedAtMillis)),
             Modifier.padding(16.dp),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -1069,7 +1131,7 @@ internal fun DiagnosticCard(title: String? = null, content: @Composable ColumnSc
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         if (title != null) Text(
             title,
@@ -1077,7 +1139,7 @@ internal fun DiagnosticCard(title: String? = null, content: @Composable ColumnSc
                 .padding(16.dp)
                 .semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
         content()
     }
@@ -1092,22 +1154,24 @@ private fun DiagnosticsLink(title: String, summary: String, icon: Int, onClick: 
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Icon(
             painterResource(icon),
             null,
             Modifier.size(22.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
         Column(Modifier.weight(1f)) {
             Text(
-                title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
             )
             Text(
                 summary,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Icon(
@@ -1116,43 +1180,42 @@ private fun DiagnosticsLink(title: String, summary: String, icon: Int, onClick: 
             Modifier
                 .size(18.dp)
                 .rotate(180f),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-internal fun DiagnosticValue(
-    label: String, value: String, onClick: (() -> Unit)? = null, raw: Boolean = false
-) {
+internal fun DiagnosticValue(label: String, value: String, onClick: (() -> Unit)? = null, raw: Boolean = false) {
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         val rawValueMaxWidth = maxWidth * .45f
         if (maxWidth < 280.dp * LocalDensity.current.fontScale) Column {
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 value,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = if (raw) 3 else Int.MAX_VALUE,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         } else Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.Top,
         ) {
             Text(
                 label,
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 value,
@@ -1161,7 +1224,7 @@ internal fun DiagnosticValue(
                 fontWeight = FontWeight.SemiBold,
                 maxLines = if (raw) 3 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.End
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )
         }
     }
@@ -1182,14 +1245,11 @@ internal fun diagnosticTime(time: Long): String =
     if (time <= 0) "—" else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
         .format(Date(time))
 
-
 // This SDK exposes primaryClip as read-only to the Kotlin compiler.
 @Suppress("UsePropertyAccessSyntax")
-internal fun copyDiagnostic(
-    context: Context, title: String, text: String, @StringRes successMessage: Int
-) {
+internal fun copyDiagnostic(context: Context, title: String, text: String, @StringRes successMessage: Int) {
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(
-        ClipData.newPlainText(title, text)
+        ClipData.newPlainText(title, text),
     )
     context.showToast(successMessage)
 }
@@ -1199,13 +1259,13 @@ internal fun DiagnosticReportDialog(
     create: (Boolean) -> String,
     optionLabel: Int = R.string.diag_include_raw,
     @StringRes titleResource: Int = R.string.diagnostics_export,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     DiagnosticReportDialog(
         primaryOptionLabel = optionLabel,
         titleResource = titleResource,
         create = { include, _ -> create(include) },
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
     )
 }
 
@@ -1215,7 +1275,7 @@ internal fun DiagnosticReportDialog(
     @StringRes secondaryOptionLabel: Int? = null,
     @StringRes titleResource: Int = R.string.diagnostics_export,
     create: (Boolean, Boolean) -> String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -1235,7 +1295,9 @@ internal fun DiagnosticReportDialog(
     val report = previewState.value?.getOrNull()
     val reportFailed = previewState.value?.isFailure == true
     fun readyReport(): String? {
-        if (include != requestedInclude || includeSecondary != requestedSecondary || currentPreviewState !== previewState) return null
+        if (include != requestedInclude || includeSecondary != requestedSecondary ||
+            currentPreviewState !== previewState
+        ) return null
         return previewState.value?.getOrNull()
     }
     // Keep large report text out of the Activity saved-state Bundle.
@@ -1268,20 +1330,23 @@ internal fun DiagnosticReportDialog(
                     (maxHeight * 0.6f).coerceAtLeast(minimumPreviewHeight).coerceAtMost(300.dp)
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SettingRow(
-                        stringResource(primaryOptionLabel), stringResource(
+                        stringResource(primaryOptionLabel),
+                        stringResource(
                             if (secondaryOptionLabel == null) R.string.diag_report_privacy
-                            else R.string.diagnostics_debug_logs_help
-                        ), { include = !include }, checked = include
+                            else R.string.diagnostics_debug_logs_help,
+                        ),
+                        { include = !include },
+                        checked = include,
                     )
                     if (secondaryOptionLabel != null) {
                         SettingRow(
                             stringResource(secondaryOptionLabel),
                             stringResource(R.string.diag_report_privacy),
                             { includeSecondary = !includeSecondary },
-                            checked = includeSecondary
+                            checked = includeSecondary,
                         )
                     }
                     OutlinedCard(
@@ -1290,22 +1355,25 @@ internal fun DiagnosticReportDialog(
                             .height(previewHeight),
                         shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
                         SelectionContainer(
                             Modifier
                                 .fillMaxSize()
-                                .padding(16.dp)
+                                .padding(16.dp),
                         ) {
                             Text(
                                 report
-                                    ?: stringResource(if (reportFailed) R.string.diagnostics_export_failed else R.string.diagnostics_checking),
+                                    ?: stringResource(
+                                        if (reportFailed) R.string.diagnostics_export_failed
+                                        else R.string.diagnostics_checking,
+                                    ),
                                 Modifier
                                     .fillMaxSize()
                                     .verticalScroll(rememberScrollState()),
                                 fontFamily = FontFamily.Monospace,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
@@ -1314,16 +1382,15 @@ internal fun DiagnosticReportDialog(
         },
         confirmButton = {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(
-                    enabled = report != null, onClick = {
-                        val preview = readyReport() ?: return@TextButton
-                        copyDiagnostic(
-                            context,
-                            resources.getString(R.string.nav_diagnostics),
-                            preview,
-                            R.string.charging_diagnostics_copied
-                        )
-                    }) { Text(stringResource(R.string.charging_diagnostics_copy)) }
+                TextButton(enabled = report != null, onClick = {
+                    val preview = readyReport() ?: return@TextButton
+                    copyDiagnostic(
+                        context,
+                        resources.getString(R.string.nav_diagnostics),
+                        preview,
+                        R.string.charging_diagnostics_copied,
+                    )
+                }) { Text(stringResource(R.string.charging_diagnostics_copy)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
                 TextButton(enabled = report != null, onClick = {
                     val preview = readyReport() ?: return@TextButton
@@ -1333,7 +1400,9 @@ internal fun DiagnosticReportDialog(
                             val success = withContext(Dispatchers.IO) {
                                 runCatching {
                                     val file = File.createTempFile(
-                                        "diagnostics-report-", ".txt", context.cacheDir
+                                        "diagnostics-report-",
+                                        ".txt",
+                                        context.cacheDir,
                                     )
                                     stagedFile = file
                                     file.writeText(preview)
@@ -1349,5 +1418,6 @@ internal fun DiagnosticReportDialog(
                     }
                 }) { Text(stringResource(R.string.charging_diagnostics_save)) }
             }
-        })
+        },
+    )
 }

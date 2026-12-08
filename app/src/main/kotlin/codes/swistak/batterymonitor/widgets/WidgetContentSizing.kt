@@ -52,7 +52,10 @@ internal fun widgetBatteryBitmap(context: Context, heightDp: Int, color: Int, le
         if (fill > 0f) {
             val bounds = RectF(5f, 9f, 31f, 53f)
             canvas.clipRect(
-                bounds.left, bounds.bottom - bounds.height() * fill, bounds.right, bounds.bottom
+                bounds.left,
+                bounds.bottom - bounds.height() * fill,
+                bounds.right,
+                bounds.bottom,
             )
             canvas.drawRoundRect(bounds, 5f, 5f, paint)
         }
@@ -65,7 +68,9 @@ private fun widgetTextPaint(context: Context, sizeSp: Float, medium: Boolean = f
             if (medium) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.DEFAULT
         textLocale = context.resources.configuration.locales[0]
         textSize = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics
+            TypedValue.COMPLEX_UNIT_SP,
+            sizeSp,
+            context.resources.displayMetrics,
         )
     }
 
@@ -74,25 +79,26 @@ internal fun widgetLineHeightDp(context: Context, sizeSp: Float, medium: Boolean
         ceil((it.descent - it.ascent) / context.resources.displayMetrics.density).toInt()
     }
 
-internal fun compactWidgetTitleFits(
-    context: Context, title: String, widthDp: Int, sizeSp: Float = 12f
-): Boolean {
+internal fun compactWidgetTitleFits(context: Context, title: String, widthDp: Int, sizeSp: Float = 12f): Boolean {
     val density = context.resources.displayMetrics.density
     val width = (widthDp * density).roundToInt()
     if (width < 1) return false
     val layout = StaticLayout.Builder.obtain(
-        title, 0, title.length, widgetTextPaint(context, sizeSp, medium = true), width
+        title,
+        0,
+        title.length,
+        widgetTextPaint(context, sizeSp, medium = true),
+        width,
     ).setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).build()
-    return layout.height <= 36 * density && layout.getLineEnd(layout.lineCount - 1) == title.length && (0 until layout.lineCount).all {
-        layout.getEllipsisCount(
-            it
-        ) == 0
-    }
+    return layout.height <= 36 * density && layout.getLineEnd(layout.lineCount - 1) == title.length &&
+        (0 until layout.lineCount).all {
+            layout.getEllipsisCount(
+                it,
+            ) == 0
+        }
 }
 
-internal fun widgetLabelHeightDp(
-    context: Context, text: String, widthDp: Int, sizeSp: Float, maxLines: Int
-): Int {
+internal fun widgetLabelHeightDp(context: Context, text: String, widthDp: Int, sizeSp: Float, maxLines: Int): Int {
     val density = context.resources.displayMetrics.density
     val width = (widthDp * density).roundToInt().coerceAtLeast(1)
     val layout =
@@ -109,18 +115,21 @@ internal fun fitWidgetText(
     heightDp: Int,
     maxSp: Float,
     minSp: Float,
-    medium: Boolean = true
+    medium: Boolean = true,
 ): Float {
     val density = context.resources.displayMetrics.density
     val paint = widgetTextPaint(context, maxSp, medium)
     var sizeSp = maxSp
     while (sizeSp > minSp) {
         paint.textSize = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics
+            TypedValue.COMPLEX_UNIT_SP,
+            sizeSp,
+            context.resources.displayMetrics,
         )
         val metrics = paint.fontMetricsInt
         if (metrics.descent - metrics.ascent <= heightDp * density && Layout.getDesiredWidth(
-                text, paint
+                text,
+                paint,
             ) <= widthDp * density
         ) return sizeSp
         sizeSp -= 1
@@ -129,7 +138,11 @@ internal fun fitWidgetText(
 }
 
 internal fun measurementValueTextSize(
-    context: Context, values: Collection<String>, widthPx: Int, heightPx: Int, maxSp: Float
+    context: Context,
+    values: Collection<String>,
+    widthPx: Int,
+    heightPx: Int,
+    maxSp: Float,
 ): Float {
     val paint = widgetTextPaint(context, maxSp, medium = true)
     val width = widthPx.coerceAtLeast(1)
@@ -148,7 +161,8 @@ internal fun measurementValueTextSize(
                         }
                     }.build()
                 layout.getLineEnd(0) == value.length && layout.getLineMax(0) <= width && layout.height <= heightPx
-            }) return paint.textSize
+            }
+        ) return paint.textSize
     }
     return 1f
 }

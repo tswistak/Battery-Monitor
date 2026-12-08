@@ -20,18 +20,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.SystemClock;
-
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot;
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess;
-
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings;
 import java.util.List;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ShellCollectorProbe {
-    private ShellCollectorProbe() {
-    }
+    private ShellCollectorProbe() {}
 
     private static JSONObject bundleJson(Bundle bundle) throws Exception {
         JSONObject result = new JSONObject();
@@ -52,22 +49,43 @@ public final class ShellCollectorProbe {
         if (iterations > 50 || Process.myUid() != 0 || Build.VERSION.SDK_INT != 33) {
             throw new IllegalArgumentException("Requires UID 0 on the API 33 profiling phone");
         }
-        System.out.println(new JSONObject().put("record", "start").put("context", "shell-root-app_process").put("uid", Process.myUid()).put("pid", Process.myPid()).put("api", Build.VERSION.SDK_INT).put("iterations", iterations));
+        System.out.println(
+                new JSONObject()
+                        .put("record", "start")
+                        .put("context", "shell-root-app_process")
+                        .put("uid", Process.myUid())
+                        .put("pid", Process.myPid())
+                        .put("api", Build.VERSION.SDK_INT)
+                        .put("iterations", iterations));
 
         boolean complete = true;
         PrivilegedAccess access = PrivilegedAccess.INSTANCE;
-        access.setEnabled(true);
+        access.setEnabled(new PrivilegedAccessSettings(true, false, false));
         try {
             for (int iteration = 0; iteration < iterations; iteration++) {
                 long start = SystemClock.elapsedRealtimeNanos();
                 AdvancedBatterySnapshot snapshot = access.readBatterySnapshot();
                 long end = SystemClock.elapsedRealtimeNanos();
-                boolean successful = snapshot != null && snapshot.hasStats() && "root".equals(snapshot.getAccessMethod()) && snapshot.getRemoteUid() == 0;
+                boolean successful =
+                        snapshot != null
+                                && snapshot.hasStats()
+                                && "root".equals(snapshot.getAccessMethod())
+                                && snapshot.getRemoteUid() == 0;
                 complete &= successful;
-                System.out.println(new JSONObject().put("record", "measurement").put("iteration", iteration).put("elapsed_nanos", end - start).put("successful_root_snapshot", successful).put("snapshot", snapshot == null ? JSONObject.NULL : bundleJson(snapshot.toBundle())));
+                System.out.println(
+                        new JSONObject()
+                                .put("record", "measurement")
+                                .put("iteration", iteration)
+                                .put("elapsed_nanos", end - start)
+                                .put("successful_root_snapshot", successful)
+                                .put(
+                                        "snapshot",
+                                        snapshot == null
+                                                ? JSONObject.NULL
+                                                : bundleJson(snapshot.toBundle())));
             }
         } finally {
-            access.setEnabled(false);
+            access.setEnabled(new PrivilegedAccessSettings());
         }
         System.out.println(new JSONObject().put("record", "end").put("complete", complete));
         if (!complete) System.exit(1);

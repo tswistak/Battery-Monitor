@@ -77,10 +77,9 @@ class DiagnosticsDialogsInstrumentedTest {
 
         val requests = LinkedBlockingQueue<Request>()
         val pending = CopyOnWriteArrayList<Request>()
-        fun nextRequest(include: Boolean): Request =
-            requireNotNull(requests.poll(10, TimeUnit.SECONDS)).also {
-                assertEquals(include, it.include)
-            }
+        fun nextRequest(include: Boolean): Request = requireNotNull(requests.poll(10, TimeUnit.SECONDS)).also {
+            assertEquals(include, it.include)
+        }
 
         fun shown(text: String): Boolean {
             var present = false
@@ -120,12 +119,13 @@ class DiagnosticsDialogsInstrumentedTest {
                     val oldCopy =
                         button(R.string.charging_diagnostics_copy).config[SemanticsActions.OnClick].action
                     assertTrue(
-                        button(R.string.diag_include_raw).config[SemanticsActions.OnClick].action?.invoke() == true
+                        button(R.string.diag_include_raw).config[SemanticsActions.OnClick].action?.invoke() == true,
                     )
                     // A queued click must not copy the old private preview before recomposition.
                     requireNotNull(oldCopy).invoke()
                     assertEquals(
-                        clipboardMarker, clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+                        clipboardMarker,
+                        clipboard.primaryClip?.getItemAt(0)?.text?.toString(),
                     )
                 }
                 val obsolete = nextRequest(false)
@@ -149,7 +149,7 @@ class DiagnosticsDialogsInstrumentedTest {
                 main {
                     assertEquals(
                         "Latest requested private report",
-                        clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+                        clipboard.primaryClip?.getItemAt(0)?.text?.toString(),
                     )
                 }
 
@@ -184,7 +184,8 @@ class DiagnosticsDialogsInstrumentedTest {
                             create = { logs, raw ->
                                 "Captured fixture, logs=$logs, raw=$raw"
                             },
-                            onDismiss = {})
+                            onDismiss = {},
+                        )
                     }
                 }
             }
@@ -205,12 +206,13 @@ class DiagnosticsDialogsInstrumentedTest {
                 Triple(
                     DiagnosticsDialog.MONITOR_REPORT,
                     R.string.diagnostics_export,
-                    R.string.charging_diagnostics_report
-                ), Triple(
+                    R.string.charging_diagnostics_report,
+                ),
+                Triple(
                     DiagnosticsDialog.CHARGING_REPORT,
                     R.string.charging_diagnostics_report,
-                    R.string.diagnostics_export
-                )
+                    R.string.diagnostics_export,
+                ),
             )) {
                 main { state.open(dialog) }
                 await { dialogs() == 1 }
@@ -226,32 +228,34 @@ class DiagnosticsDialogsInstrumentedTest {
 
     @Test
     fun capture_completion_does_not_open_or_replace_dialogs() {
-        for (actionsOnly in listOf(false, true)) withHost(actionsOnly) {
-            val monitoring = BackgroundServiceWatchdog.isServiceDesired(context)
-            val snapshots = ChargingDiagnosticStore.read(context).size
-            main {
-                activity.supportFragmentManager.beginTransaction()
-                    .setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
-                activity.supportFragmentManager.beginTransaction()
-                    .setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
-                repeat(2) {
-                    assertTrue(state.beginCapture())
-                    state.finishCapture()
-                    assertNull(state.dialog)
+        for (actionsOnly in listOf(false, true)) {
+            withHost(actionsOnly) {
+                val monitoring = BackgroundServiceWatchdog.isServiceDesired(context)
+                val snapshots = ChargingDiagnosticStore.read(context).size
+                main {
+                    activity.supportFragmentManager.beginTransaction()
+                        .setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
+                    activity.supportFragmentManager.beginTransaction()
+                        .setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+                    repeat(2) {
+                        assertTrue(state.beginCapture())
+                        state.finishCapture()
+                        assertNull(state.dialog)
+                    }
                 }
+                await { dialogs() == 0 }
+                main {
+                    fragment.monitorActions.getValue("monitor_stop").onClick()
+                    state.finishCapture()
+                }
+                await { dialogs() == 1 }
+                assertEquals(DiagnosticsDialog.STOP_MONITORING, state.dialog)
+                click(R.string.cancel)
+                await { dialogs() == 0 }
+                assertNull(state.dialog)
+                assertEquals(monitoring, BackgroundServiceWatchdog.isServiceDesired(context))
+                assertEquals(snapshots, ChargingDiagnosticStore.read(context).size)
             }
-            await { dialogs() == 0 }
-            main {
-                fragment.monitorActions.getValue("monitor_stop").onClick()
-                state.finishCapture()
-            }
-            await { dialogs() == 1 }
-            assertEquals(DiagnosticsDialog.STOP_MONITORING, state.dialog)
-            click(R.string.cancel)
-            await { dialogs() == 0 }
-            assertNull(state.dialog)
-            assertEquals(monitoring, BackgroundServiceWatchdog.isServiceDesired(context))
-            assertEquals(snapshots, ChargingDiagnosticStore.read(context).size)
         }
     }
 
@@ -310,65 +314,65 @@ class DiagnosticsDialogsInstrumentedTest {
 
     @Test
     fun condition_selection_numeric_validation_and_pause_preserve_draft_without_capture() {
-        for (actionsOnly in listOf(false, true)) withHost(actionsOnly) {
-            val snapshots = ChargingDiagnosticStore.read(context).size
-            main { fragment.monitorActions.getValue("charging_diagnostics_capture").onClick() }
-            await { dialogs() == 1 }
-            await { buttonDisabled(R.string.okay) == true }
-            main { assertTrue(button(R.string.okay).config.contains(SemanticsProperties.Disabled)) }
-            click(R.string.charging_diagnostics_condition_adaptive)
-            click(R.string.cancel)
-            await { dialogs() == 0 }
-            assertFalse(state.capturing)
-
-            main { fragment.monitorActions.getValue("charging_diagnostics_capture").onClick() }
-            await { dialogs() == 1 }
-            click(R.string.charging_diagnostics_condition_fixed)
-            click(R.string.okay)
-            await { dialogs() == 1 && fieldOrNull() != null }
-            assertEquals(DiagnosticsDialog.FIXED_CHARGING_LIMIT, state.dialog)
-            main { assertEquals("80", field().config[SemanticsProperties.EditableText].text) }
-            for (invalid in listOf("", "59", "101", "80.5", "abc")) {
-                input(invalid)
+        for (actionsOnly in listOf(false, true)) {
+            withHost(actionsOnly) {
+                val snapshots = ChargingDiagnosticStore.read(context).size
+                main { fragment.monitorActions.getValue("charging_diagnostics_capture").onClick() }
+                await { dialogs() == 1 }
                 await { buttonDisabled(R.string.okay) == true }
-                main {
-                    assertTrue(button(R.string.okay).config.contains(SemanticsProperties.Disabled))
-                    field().config[SemanticsActions.OnImeAction].action?.invoke()
-                    assertFalse(state.capturing)
+                main { assertTrue(button(R.string.okay).config.contains(SemanticsProperties.Disabled)) }
+                click(R.string.charging_diagnostics_condition_adaptive)
+                click(R.string.cancel)
+                await { dialogs() == 0 }
+                assertFalse(state.capturing)
+
+                main { fragment.monitorActions.getValue("charging_diagnostics_capture").onClick() }
+                await { dialogs() == 1 }
+                click(R.string.charging_diagnostics_condition_fixed)
+                click(R.string.okay)
+                await { dialogs() == 1 && fieldOrNull() != null }
+                assertEquals(DiagnosticsDialog.FIXED_CHARGING_LIMIT, state.dialog)
+                main { assertEquals("80", field().config[SemanticsProperties.EditableText].text) }
+                for (invalid in listOf("", "59", "101", "80.5", "abc")) {
+                    input(invalid)
+                    await { buttonDisabled(R.string.okay) == true }
+                    main {
+                        assertTrue(button(R.string.okay).config.contains(SemanticsProperties.Disabled))
+                        field().config[SemanticsActions.OnImeAction].action?.invoke()
+                        assertFalse(state.capturing)
+                    }
                 }
+                input("90")
+                await { buttonDisabled(R.string.okay) == false }
+                main {
+                    assertFalse(button(R.string.okay).config.contains(SemanticsProperties.Disabled))
+                    activity.supportFragmentManager.beginTransaction()
+                        .setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
+                }
+                await { dialogs() == 0 }
+                main {
+                    activity.supportFragmentManager.beginTransaction()
+                        .setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+                }
+                await { dialogs() == 1 && fieldOrNull() != null }
+                main { assertEquals("90", field().config[SemanticsProperties.EditableText].text) }
+                click(R.string.cancel)
+                await("Cancel must dismiss the restored fixed-limit draft (actionsOnly=$actionsOnly)") {
+                    dialogs() == 0 && main { state.dialog == null }
+                }
+                assertFalse(state.capturing)
+                assertEquals(snapshots, ChargingDiagnosticStore.read(context).size)
             }
-            input("90")
-            await { buttonDisabled(R.string.okay) == false }
-            main {
-                assertFalse(button(R.string.okay).config.contains(SemanticsProperties.Disabled))
-                activity.supportFragmentManager.beginTransaction()
-                    .setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
-            }
-            await { dialogs() == 0 }
-            main {
-                activity.supportFragmentManager.beginTransaction()
-                    .setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
-            }
-            await { dialogs() == 1 && fieldOrNull() != null }
-            main { assertEquals("90", field().config[SemanticsProperties.EditableText].text) }
-            click(R.string.cancel)
-            await("Cancel must dismiss the restored fixed-limit draft (actionsOnly=$actionsOnly)") {
-                dialogs() == 0 && main { state.dialog == null }
-            }
-            assertFalse(state.capturing)
-            assertEquals(snapshots, ChargingDiagnosticStore.read(context).size)
         }
     }
 
-    private fun withHost(
-        actionsOnly: Boolean, test: () -> Unit
-    ) {
+    private fun withHost(actionsOnly: Boolean, test: () -> Unit) {
         assumeTrue("Dialog window inspection requires Android 10", Build.VERSION.SDK_INT >= 29)
         val preferences = preferences()
         val keys = listOf(
             SettingsContract.KEY_COLOR_SOURCE,
             SettingsContract.KEY_BRIGHTNESS,
-            SettingsContract.KEY_ENABLE_LOGGING
+            SettingsContract.KEY_ENABLE_LOGGING,
         )
         val previous = keys.associateWith { preferences.all[it] }
         preferences.edit()
@@ -421,9 +425,9 @@ class DiagnosticsDialogsInstrumentedTest {
             assertTrue(
                 field().config[SemanticsActions.SetText].action?.invoke(
                     AnnotatedString(
-                        value
-                    )
-                ) == true
+                        value,
+                    ),
+                ) == true,
             )
         }
         instrumentation.waitForIdleSync()
@@ -445,7 +449,7 @@ class DiagnosticsDialogsInstrumentedTest {
         main {
             val button = nodes().firstOrNull {
                 it.config.contains(SemanticsActions.OnClick) && it.config.getOrNull(
-                    SemanticsProperties.Text
+                    SemanticsProperties.Text,
                 )?.any { text -> text.text == context.getString(label) } == true
             }
             disabled = button?.config?.contains(SemanticsProperties.Disabled)
@@ -478,9 +482,6 @@ class DiagnosticsDialogsInstrumentedTest {
 
     private fun nodes(): List<SemanticsNode> = composeWindowNodes()
 
-    private fun await(
-        message: String = "Diagnostics dialog did not reach the expected state",
-        ready: () -> Boolean
-    ) = awaitCondition({ message }, ready)
-
+    private fun await(message: String = "Diagnostics dialog did not reach the expected state", ready: () -> Boolean) =
+        awaitCondition({ message }, ready)
 }

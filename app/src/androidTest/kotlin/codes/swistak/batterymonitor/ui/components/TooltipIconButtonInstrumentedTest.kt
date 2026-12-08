@@ -68,7 +68,8 @@ class TooltipIconButtonInstrumentedTest {
                             TooltipIconButton(
                                 label = label.value,
                                 enabled = enabled.value,
-                                onClick = { clicks.incrementAndGet() }) {
+                                onClick = { clicks.incrementAndGet() },
+                            ) {
                                 Icon(painterResource(R.drawable.ui_info), label.value)
                             }
                         }
@@ -117,7 +118,7 @@ class TooltipIconButtonInstrumentedTest {
             }
             assertTrue(
                 "The disabled state must render before touching it",
-                disabledFrame.await(5, TimeUnit.SECONDS)
+                disabledFrame.await(5, TimeUnit.SECONDS),
             )
             instrumentation.waitForIdleSync()
             val disabledTarget = actions(label.value).singleOrNull()
@@ -163,7 +164,7 @@ class TooltipIconButtonInstrumentedTest {
             0,
             0,
             InputDevice.SOURCE_TOUCHSCREEN,
-            0
+            0,
         )
         try {
             assertTrue(automation.injectInputEvent(event, true))
@@ -189,12 +190,14 @@ class TooltipIconButtonInstrumentedTest {
 
     private fun await(
         message: String = "The tooltip did not reach the expected interaction state",
-        ready: () -> Boolean
+        ready: () -> Boolean,
     ) {
         awaitCondition({
             val observed = nodes().joinToString { node ->
                 val bounds = Rect().also(node::getBoundsInScreen)
-                "${node.className}(text=${node.text}, description=${node.contentDescription}, " + "clickable=${node.isClickable}, longClickable=${node.isLongClickable}, " + "enabled=${node.isEnabled}, window=${node.windowId}, bounds=$bounds)"
+                "${node.className}(text=${node.text}, description=${node.contentDescription}, " +
+                    "clickable=${node.isClickable}, longClickable=${node.isLongClickable}, " +
+                    "enabled=${node.isEnabled}, window=${node.windowId}, bounds=$bounds)"
             }
             "$message; observed nodes: $observed"
         }, ready)

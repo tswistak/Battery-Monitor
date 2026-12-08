@@ -33,20 +33,23 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 internal enum class GeneralBackupDataType {
-    SETTINGS, ALARMS, LOGS, PREDICTOR_DATA
+    SETTINGS,
+    ALARMS,
+    LOGS,
+    PREDICTOR_DATA,
 }
 
 internal data class GeneralBackupArchive(
     val schemaVersion: Int,
     val settings: Result<JSONObject>?,
     val alarms: Result<JSONObject>?,
-    val device: PreparedDeviceDataBackup?
+    val device: PreparedDeviceDataBackup?,
 )
 
 internal class GeneralBackupRestoreException(
     val completedData: Set<GeneralBackupDataType>,
     val failedData: Set<GeneralBackupDataType>,
-    cause: Exception
+    cause: Exception,
 ) : IOException("Could not completely restore the backup", cause)
 
 internal object Version1GeneralBackupSchema {
@@ -55,7 +58,9 @@ internal object Version1GeneralBackupSchema {
     const val ALARMS_FILE = "alarms.json"
     const val DEVICE_SPECIFIC_FILE = "device-specific.json"
     val expectedFiles: List<String> = listOf(
-        SETTINGS_FILE, ALARMS_FILE, DEVICE_SPECIFIC_FILE
+        SETTINGS_FILE,
+        ALARMS_FILE,
+        DEVICE_SPECIFIC_FILE,
     )
 }
 
@@ -77,7 +82,7 @@ internal object GeneralBackup {
         context: Context,
         uri: Uri,
         settingsPreferences: SharedPreferences,
-        predictorState: PredictorStoredState? = null
+        predictorState: PredictorStoredState? = null,
     ) {
         val settings = SettingsBackup.exportToJson(settingsPreferences).toString()
         val alarms = AlarmDatabase(context).let { database ->
@@ -113,7 +118,7 @@ internal object GeneralBackup {
                         context,
                         it,
                         setOf(DeviceDataType.LOGS, DeviceDataType.PREDICTOR_DATA),
-                        predictorState
+                        predictorState,
                     )
                 }
             }
@@ -130,7 +135,7 @@ internal object GeneralBackup {
         input: InputStream,
         logsFile: File,
         maxEntryBytes: Int = MAX_ENTRY_BYTES,
-        maxTotalBytes: Int = MAX_TOTAL_BYTES
+        maxTotalBytes: Int = MAX_TOTAL_BYTES,
     ): GeneralBackupArchive {
         val entries = mutableSetOf<String>()
         var headerBytes = 0
@@ -150,7 +155,8 @@ internal object GeneralBackup {
                     require(entries.add(entry.name)) { "Duplicate general backup entry" }
                     val nameBytes = entry.name.toByteArray(StandardCharsets.UTF_8).size
                     require(
-                        nameBytes in 1..MAX_ENTRY_NAME_BYTES && '/' !in entry.name && '\\' !in entry.name && '\u0000' !in entry.name
+                        nameBytes in 1..MAX_ENTRY_NAME_BYTES && '/' !in entry.name && '\\' !in entry.name &&
+                            '\u0000' !in entry.name,
                     ) {
                         "Invalid general backup entry name"
                     }
@@ -174,12 +180,16 @@ internal object GeneralBackup {
                     }
                     when (entry.name) {
                         METADATA_FILE -> metadata = entryInput.readJson().getOrThrow()
-                        Version1GeneralBackupSchema.SETTINGS_FILE -> settings =
-                            entryInput.readJson()
+
+                        Version1GeneralBackupSchema.SETTINGS_FILE ->
+                            settings =
+                                entryInput.readJson()
 
                         Version1GeneralBackupSchema.ALARMS_FILE -> alarms = entryInput.readJson()
-                        Version1GeneralBackupSchema.DEVICE_SPECIFIC_FILE -> device =
-                            DeviceDataBackup.read(entryInput, logsFile)
+
+                        Version1GeneralBackupSchema.DEVICE_SPECIFIC_FILE ->
+                            device =
+                                DeviceDataBackup.read(entryInput, logsFile)
 
                         else -> Unit
                     }
@@ -215,7 +225,8 @@ internal object GeneralBackup {
                 schemaVersion,
                 settings.takeIf { Version1GeneralBackupSchema.SETTINGS_FILE in declared },
                 alarms.takeIf { Version1GeneralBackupSchema.ALARMS_FILE in declared },
-                device.takeIf { Version1GeneralBackupSchema.DEVICE_SPECIFIC_FILE in declared })
+                device.takeIf { Version1GeneralBackupSchema.DEVICE_SPECIFIC_FILE in declared },
+            )
         } catch (failure: Exception) {
             logsFile.delete()
             throw failure
@@ -246,12 +257,17 @@ internal object GeneralBackup {
     }
 
     // A failed optional member is reported when it is selected for restoration.
-    fun containsNewerSchema(archive: GeneralBackupArchive): Boolean =
-        archive.schemaVersion > SCHEMA_VERSION || (archive.settings?.getOrNull()
+    fun containsNewerSchema(archive: GeneralBackupArchive): Boolean = archive.schemaVersion > SCHEMA_VERSION || (
+        archive.settings?.getOrNull()
             ?.optInt(KEY_VERSION, 0)
-            ?: 0) > SettingsBackup.SCHEMA_VERSION || (archive.alarms?.getOrNull()
-            ?.optInt(KEY_VERSION, 0) ?: 0) > AlarmBackup.SCHEMA_VERSION || (archive.device?.version
-            ?: 0) > DeviceDataBackup.SCHEMA_VERSION
+            ?: 0
+        ) > SettingsBackup.SCHEMA_VERSION || (
+        archive.alarms?.getOrNull()
+            ?.optInt(KEY_VERSION, 0) ?: 0
+        ) > AlarmBackup.SCHEMA_VERSION || (
+        archive.device?.version
+            ?: 0
+        ) > DeviceDataBackup.SCHEMA_VERSION
 
     fun alarmRestoreMayReplaceChannels(context: Context, archive: GeneralBackupArchive): Boolean {
         val alarmsJson = archive.alarms?.getOrNull() ?: return false
@@ -267,7 +283,7 @@ internal object GeneralBackup {
         archive: GeneralBackupArchive,
         selectedData: Set<GeneralBackupDataType>,
         logImportMode: LogImportMode,
-        allowAlarmChannelChanges: Boolean = false
+        allowAlarmChannelChanges: Boolean = false,
     ) {
         require(selectedData.isNotEmpty() && getAvailableData(archive).containsAll(selectedData)) {
             "Selected data is not available in the general backup"
@@ -308,24 +324,24 @@ internal object GeneralBackup {
             }
             if (device != null) {
                 attempted = selectedData.intersect(
-                    setOf(GeneralBackupDataType.LOGS, GeneralBackupDataType.PREDICTOR_DATA)
+                    setOf(GeneralBackupDataType.LOGS, GeneralBackupDataType.PREDICTOR_DATA),
                 )
                 DeviceDataBackup.restore(context, device, deviceSelection, logImportMode)
                 completed += attempted
             }
         } catch (error: GeneralBackupRestoreException) {
             throw GeneralBackupRestoreException(
-                completed + error.completedData, error.failedData, error
+                completed + error.completedData,
+                error.failedData,
+                error,
             )
         } catch (error: Exception) {
             throw GeneralBackupRestoreException(completed.toSet(), attempted, error)
         }
     }
 
-    private fun deviceSelection(selectedData: Set<GeneralBackupDataType>): Set<DeviceDataType> =
-        buildSet {
-            if (GeneralBackupDataType.LOGS in selectedData) add(DeviceDataType.LOGS)
-            if (GeneralBackupDataType.PREDICTOR_DATA in selectedData) add(DeviceDataType.PREDICTOR_DATA)
-        }
-
+    private fun deviceSelection(selectedData: Set<GeneralBackupDataType>): Set<DeviceDataType> = buildSet {
+        if (GeneralBackupDataType.LOGS in selectedData) add(DeviceDataType.LOGS)
+        if (GeneralBackupDataType.PREDICTOR_DATA in selectedData) add(DeviceDataType.PREDICTOR_DATA)
+    }
 }

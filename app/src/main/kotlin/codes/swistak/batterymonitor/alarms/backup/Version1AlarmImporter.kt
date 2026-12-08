@@ -25,7 +25,7 @@ internal object Version1AlarmImporter : AlarmImporter {
     override val schema: Map<String, Class<*>> = linkedMapOf(
         KEY_ENABLED to Boolean::class.java,
         KEY_TYPE to String::class.java,
-        KEY_THRESHOLD to String::class.java
+        KEY_THRESHOLD to String::class.java,
     )
 
     override fun restore(alarm: Map<String, Any?>): AlarmRecord? {

@@ -26,7 +26,6 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.RemoteViews;
 import android.widget.TextView;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -48,18 +47,20 @@ public final class WidgetHostActivity extends Activity {
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         setContentView(content);
-        host = new AppWidgetHost(this, HOST_ID) {
-            @Override
-            protected AppWidgetHostView onCreateView(Context context, int id, AppWidgetProviderInfo info) {
-                return new AppWidgetHostView(context) {
+        host =
+                new AppWidgetHost(this, HOST_ID) {
                     @Override
-                    public void updateAppWidget(RemoteViews remoteViews) {
-                        super.updateAppWidget(remoteViews);
-                        changed.countDown();
+                    protected AppWidgetHostView onCreateView(
+                            Context context, int id, AppWidgetProviderInfo info) {
+                        return new AppWidgetHostView(context) {
+                            @Override
+                            public void updateAppWidget(RemoteViews remoteViews) {
+                                super.updateAppWidget(remoteViews);
+                                changed.countDown();
+                            }
+                        };
                     }
                 };
-            }
-        };
         refresh();
     }
 
@@ -86,13 +87,19 @@ public final class WidgetHostActivity extends Activity {
             if (id <= 0) continue;
             AppWidgetProviderInfo info = manager.getAppWidgetInfo(id);
             TextView label = new TextView(this);
-            label.setText("Widget " + id + ": " + (info == null ? "MISSING PROVIDER" : info.provider.getClassName()));
+            label.setText(
+                    "Widget "
+                            + id
+                            + ": "
+                            + (info == null ? "MISSING PROVIDER" : info.provider.getClassName()));
             content.addView(label);
             if (info == null) continue;
             AppWidgetHostView view = host.createView(this, id, info);
             view.setAppWidget(id, info);
             int height = Math.round(160 * getResources().getDisplayMetrics().density);
-            content.addView(view, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height));
+            content.addView(
+                    view,
+                    new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height));
             views.put(id, view);
         }
     }

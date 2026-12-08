@@ -23,9 +23,7 @@ internal object Version2DeviceDataImporter {
 
     const val KEY_PREDICTOR_STATE_VERSION = "stateVersion"
 
-    fun restorePredictor(
-        averages: Map<String, Float>, backupVersion: Int, storedVersion: Any?
-    ): PredictorStoredState {
+    fun restorePredictor(averages: Map<String, Float>, backupVersion: Int, storedVersion: Any?): PredictorStoredState {
         val version =
             if (storedVersion == null && backupVersion == Version1DeviceDataImporter.VERSION) {
                 1
@@ -46,7 +44,8 @@ internal object Version2DeviceDataImporter {
         }
         val remainingCharge = values[KEY_LOG_REMAINING_CHARGE]
         require(
-            remainingCharge == null || remainingCharge is Byte || remainingCharge is Short || remainingCharge is Int || remainingCharge is Long
+            remainingCharge == null || remainingCharge is Byte || remainingCharge is Short || remainingCharge is Int ||
+                remainingCharge is Long,
         ) {
             "Invalid log value for '$KEY_LOG_REMAINING_CHARGE'"
         }
@@ -56,7 +55,7 @@ internal object Version2DeviceDataImporter {
         }
         return Version1DeviceDataImporter.restoreLog(values).copy(
             currentMicroAmps = (current as? Number)?.toLong(),
-            remainingChargeMicroampHours = remainingChargeMicroampHours
+            remainingChargeMicroampHours = remainingChargeMicroampHours,
         )
     }
 }

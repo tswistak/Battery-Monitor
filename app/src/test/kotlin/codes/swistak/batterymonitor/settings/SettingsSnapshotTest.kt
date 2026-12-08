@@ -24,7 +24,7 @@ class SettingsSnapshotTest {
             "int" to 2,
             "long" to 3L,
             "string" to "value",
-            "strings" to linkedSetOf("first", "second")
+            "strings" to linkedSetOf("first", "second"),
         )
 
         assertEquals(values, SettingsSnapshot.normalizedValues(values))
@@ -33,7 +33,8 @@ class SettingsSnapshotTest {
     @Test
     fun `snapshot rejects unsupported values and invalid string sets`() {
         val values = mapOf<String, Any>(
-            "list" to listOf("value"), "mixed_set" to setOf("value", 1)
+            "list" to listOf("value"),
+            "mixed_set" to setOf("value", 1),
         )
 
         assertEquals(emptyMap<String, Any>(), SettingsSnapshot.normalizedValues(values))

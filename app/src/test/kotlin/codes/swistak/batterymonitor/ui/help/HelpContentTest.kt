@@ -19,80 +19,84 @@ import org.junit.Test
 
 class HelpContentTest {
     @Test
-    fun `all ADB Help topics share the eligibility of the fine instructions and commands`() =
-        runBlocking {
-            val incompatible = powerMonitorHelp(34, false, { error("API unavailable") }) {
-                error("API unavailable")
-            }
-            val undefined = powerMonitorHelp(35, false, { false }) { error("Permission undefined") }
-            val noMonitors = powerMonitorHelp(35, false, { true }) { false }
-            val eligibleWithoutGrant = powerMonitorHelp(35, false, { true }) { true }
-            for ((eligible, expected) in listOf(
-                incompatible to false,
-                undefined to false,
-                noMonitors to false,
-                eligibleWithoutGrant to true
+    fun `all ADB Help topics share the eligibility of the fine instructions and commands`() = runBlocking {
+        val incompatible = powerMonitorHelp(34, false, { error("API unavailable") }) {
+            error("API unavailable")
+        }
+        val undefined = powerMonitorHelp(35, false, { false }) { error("Permission undefined") }
+        val noMonitors = powerMonitorHelp(35, false, { true }) { false }
+        val eligibleWithoutGrant = powerMonitorHelp(35, false, { true }) { true }
+        for ((eligible, expected) in listOf(
+            incompatible to false,
+            undefined to false,
+            noMonitors to false,
+            eligibleWithoutGrant to true,
+        )) {
+            assertEquals(expected, eligible.fine)
+            for (topic in listOf(
+                ADB_PERMISSIONS_HELP_TOPIC,
+                SettingsContract.KEY_ADVANCED_SETTINGS,
+                SettingsContract.KEY_ADVANCED_INFO_HELP,
+                MONITORING_HELP_TOPIC,
             )) {
-                assertEquals(expected, eligible.fine)
-                for (topic in listOf(
-                    ADB_PERMISSIONS_HELP_TOPIC,
-                    SettingsContract.KEY_ADVANCED_SETTINGS,
-                    SettingsContract.KEY_ADVANCED_INFO_HELP,
-                    MONITORING_HELP_TOPIC
-                )) {
-                    val paragraphs = helpSections(
-                        topic,
-                        35,
-                        null,
-                        eligible
-                    ).single { it.titleResource == R.string.diagnostics_adb }.paragraphs
-                    assertEquals(expected, paragraphs.any {
+                val paragraphs = helpSections(
+                    topic,
+                    35,
+                    null,
+                    eligible,
+                ).single { it.titleResource == R.string.diagnostics_adb }.paragraphs
+                assertEquals(
+                    expected,
+                    paragraphs.any {
                         it.textResource == R.string.adb_help_fine_power_monitors
-                    })
-                    val appId = "codes.swistak.batterymonitor.debug"
-                    val commands = paragraphs.flatMap { it.adbCommands(appId, 10) }
-                    for (verb in listOf("grant", "revoke")) {
-                        val prefix = "adb shell pm $verb --user 10 $appId "
-                        assertTrue("${prefix}android.permission.BATTERY_STATS" in commands)
-                        assertTrue("${prefix}android.permission.DUMP" in commands)
-                        assertEquals(expected, "$prefix$FINE_POWER_MONITOR_PERMISSION" in commands)
-                    }
+                    },
+                )
+                val appId = "codes.swistak.batterymonitor.debug"
+                val commands = paragraphs.flatMap { it.adbCommands(appId, 10) }
+                for (verb in listOf("grant", "revoke")) {
+                    val prefix = "adb shell pm $verb --user 10 $appId "
+                    assertTrue("${prefix}android.permission.BATTERY_STATS" in commands)
+                    assertTrue("${prefix}android.permission.DUMP" in commands)
+                    assertEquals(expected, "$prefix$FINE_POWER_MONITOR_PERMISSION" in commands)
                 }
             }
         }
+    }
 
     @Test
-    fun `Diagnostics Help explains each source and keeps optional ADB instructions separate`() =
-        runBlocking {
-            for ((sdkInt, hasMonitors, defined) in listOf(
-                Triple(34, true, true),
-                Triple(35, false, true),
-                Triple(35, true, false),
-                Triple(35, true, true)
-            )) {
-                val availability = powerMonitorHelp(sdkInt, true, { defined }) { hasMonitors }
-                val sections = helpSections(
-                    SettingsContract.KEY_ADVANCED_INFO_HELP, sdkInt, null, availability
-                )
-                val components =
-                    sections.single { it.titleResource == R.string.history_components }.paragraphs
-                val componentText = components.map { it.textResource }
-                assertTrue(R.string.diag_help_power_profile in componentText)
-                assertTrue(R.string.diag_help_oem_components in componentText)
-                assertEquals(
-                    sdkInt >= 35 && hasMonitors,
-                    R.string.diag_help_component_energy in componentText
-                )
-                assertTrue(R.string.adb_help_fine_power_monitors !in componentText)
-                assertTrue(components.all { it.adbCommands("test.package", 0).isEmpty() })
-                val adbText =
-                    sections.single { it.titleResource == R.string.diagnostics_adb }.paragraphs.map { it.textResource }
-                assertEquals(
-                    sdkInt >= 35 && hasMonitors && defined,
-                    R.string.adb_help_fine_power_monitors in adbText
-                )
-            }
+    fun `Diagnostics Help explains each source and keeps optional ADB instructions separate`() = runBlocking {
+        for ((sdkInt, hasMonitors, defined) in listOf(
+            Triple(34, true, true),
+            Triple(35, false, true),
+            Triple(35, true, false),
+            Triple(35, true, true),
+        )) {
+            val availability = powerMonitorHelp(sdkInt, true, { defined }) { hasMonitors }
+            val sections = helpSections(
+                SettingsContract.KEY_ADVANCED_INFO_HELP,
+                sdkInt,
+                null,
+                availability,
+            )
+            val components =
+                sections.single { it.titleResource == R.string.history_components }.paragraphs
+            val componentText = components.map { it.textResource }
+            assertTrue(R.string.diag_help_power_profile in componentText)
+            assertTrue(R.string.diag_help_oem_components in componentText)
+            assertEquals(
+                sdkInt >= 35 && hasMonitors,
+                R.string.diag_help_component_energy in componentText,
+            )
+            assertTrue(R.string.adb_help_fine_power_monitors !in componentText)
+            assertTrue(components.all { it.adbCommands("test.package", 0).isEmpty() })
+            val adbText =
+                sections.single { it.titleResource == R.string.diagnostics_adb }.paragraphs.map { it.textResource }
+            assertEquals(
+                sdkInt >= 35 && hasMonitors && defined,
+                R.string.adb_help_fine_power_monitors in adbText,
+            )
         }
+    }
 
     @Test
     fun `settings categories resolve to contextual help instead of the fallback overview`() {
@@ -113,10 +117,12 @@ class HelpContentTest {
             null,
             SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
             "100",
-            SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+            SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
         )) {
             val paragraphs = helpSections(
-                SettingsContract.KEY_TIME_ESTIMATES_SETTINGS, 37, mode
+                SettingsContract.KEY_TIME_ESTIMATES_SETTINGS,
+                37,
+                mode,
             ).flatMap { it.paragraphs }.map { it.textResource }.toSet()
             val expected =
                 if (mode == SettingsContract.CHARGING_TARGET_MODE_CUSTOM) customTexts else emptySet()
@@ -132,15 +138,17 @@ class HelpContentTest {
             val sections = helpSections(
                 SettingsContract.KEY_NOTIFICATION_SETTINGS,
                 sdkInt,
-                SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+                SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
             )
             assertEquals(
                 sdkInt >= 36,
-                sections.any { it.titleResource == R.string.status_bar_chip_settings })
+                sections.any { it.titleResource == R.string.status_bar_chip_settings },
+            )
             assertEquals(
                 sdkInt >= 36,
                 sections.flatMap { it.paragraphs }
-                    .any { it.textResource == R.string.pref_chip_content })
+                    .any { it.textResource == R.string.pref_chip_content },
+            )
             assertTrue(sections.any { it.titleResource == R.string.status_bar_icon_settings })
         }
     }
@@ -156,16 +164,21 @@ class HelpContentTest {
         assertEquals(R.string.settings_overview, overview.first().titleResource)
         assertEquals(
             overview,
-            helpSections("unknown-topic", 37, SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC)
+            helpSections("unknown-topic", 37, SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC),
         )
         assertTrue(overview.none { it.titleResource == R.string.diagnostics })
-        assertTrue(overview.flatMap { it.paragraphs }.none {
-            it.textResource == R.string.diag_help_overview
-        })
+        assertTrue(
+            overview.flatMap { it.paragraphs }.none {
+                it.textResource == R.string.diag_help_overview
+            },
+        )
         assertTrue(
             helpSections(
-                SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
-            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_help_overview })
+                SettingsContract.KEY_ADVANCED_INFO_HELP,
+                37,
+                null,
+            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_help_overview },
+        )
     }
 
     @Test
@@ -173,7 +186,7 @@ class HelpContentTest {
         val paragraphs = helpSections(
             SettingsContract.KEY_ADVANCED_SETTINGS,
             37,
-            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
         ).flatMap { it.paragraphs }.map { it.textResource }
         assertTrue(R.string.diagnostics_help_overview in paragraphs)
         assertTrue(R.string.charging_diagnostics_help_overview in paragraphs)
@@ -189,7 +202,9 @@ class HelpContentTest {
                 if (route == "charging-tools") CHARGING_TOOLS_HELP_TOPIC else MONITORING_HELP_TOPIC
             assertEquals(key, expected, diagnosticDetailHelpTopic("$route:$key"))
             assertEquals(
-                key, diagnosticDetailHelpTopic(route), diagnosticDetailHelpTopic("$route:$key")
+                key,
+                diagnosticDetailHelpTopic(route),
+                diagnosticDetailHelpTopic("$route:$key"),
             )
         }
     }
@@ -204,36 +219,43 @@ class HelpContentTest {
         assertTrue(R.string.diagnostics_root_help !in charging)
         assertTrue(R.string.diagnostics_shizuku_help in monitoring)
         val access = helpSections(
-            MONITORING_HELP_TOPIC, 37, null
+            MONITORING_HELP_TOPIC,
+            37,
+            null,
         ).first { it.titleResource == R.string.diagnostics_permissions }.paragraphs
         assertEquals(
             listOf(
                 HelpParagraph(
                     R.string.diagnostics_shizuku,
                     subheading = true,
-                    controlKey = "diagnostics_shizuku"
+                    controlKey = "diagnostics_shizuku",
                 ),
                 HelpParagraph(R.string.diagnostics_shizuku_help),
-                HelpParagraph(R.string.monitoring_privileged_access_help)
-            ), access.takeLast(3)
+                HelpParagraph(R.string.monitoring_privileged_access_help),
+            ),
+            access.takeLast(3),
         )
-        assertEquals(
-            1, access.count { it.textResource == R.string.monitoring_privileged_access_help })
+        assertEquals(1, access.count { it.textResource == R.string.monitoring_privileged_access_help })
         assertTrue(R.string.charging_diagnostics_help_steps in charging)
         assertTrue(R.string.charging_diagnostics_help_steps !in monitoring)
         assertTrue(R.string.diagnostics_help_report in monitoring)
         assertTrue(R.string.diag_include_debug !in monitoring)
         assertTrue(
             helpSections(
-                SettingsContract.KEY_ADVANCED_INFO_HELP, 37, null
-            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_export_report_help })
+                SettingsContract.KEY_ADVANCED_INFO_HELP,
+                37,
+                null,
+            ).flatMap { it.paragraphs }.any { it.textResource == R.string.diag_export_report_help },
+        )
     }
 
     @Test
     fun `disabled visible settings explain Android requirements and notification dependencies`() {
         for (sdk in listOf(26, 30, 31, 32, 33, 37)) {
             val general = helpSections(
-                SettingsContract.KEY_OTHER_SETTINGS, sdk, null
+                SettingsContract.KEY_OTHER_SETTINGS,
+                sdk,
+                null,
             ).flatMap { it.paragraphs }.map { it.textResource }.toSet()
             assertEquals(sdk < 31, R.string.settings_color_palette_unsupported_help in general)
             assertEquals(sdk >= 31, R.string.settings_color_palette_help in general)
@@ -244,5 +266,4 @@ class HelpContentTest {
             assertEquals(sdk >= 36, R.string.settings_live_update_help in monitor)
         }
     }
-
 }

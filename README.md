@@ -109,6 +109,23 @@ Use Android Studio for development.
 ./gradlew assembleDebug
 ```
 
+### Code quality
+
+Run the JVM quality tools from the repository root with JDK 21 and the existing Gradle wrapper.
+
+```sh
+./gradlew -p tools/code-quality spotlessApply
+./gradlew -p tools/code-quality spotlessCheck
+./gradlew -p tools/code-quality detekt
+./gradlew :app:lintDebug
+```
+
+Spotless 8.12.0 uses ktlint 1.8.0 and google-java-format 2.0.0 in AOSP mode. Detekt 2.0.0-alpha.7 matches the Gradle 9.9.3, AGP 9.5.3, and Kotlin Gradle plugin 2.4.21 toolchain and runs Compose Rules 0.6.10.
+
+CI checks the app, tests, optional modules, and standalone tools. Android Lint covers Android modules. Spotless checks standalone Java formatting. The quality build is separate from ordinary APK, AAB, and F-Droid builds.
+
+See [CONTRIBUTING.MD](CONTRIBUTING.MD) for editor setup and baselines, [E2E.md](E2E.md) for Biome, and [profiling.md](profiling.md) for Ruff.
+
 ### Tests
 
 JVM tests protect decision logic and backup/migration compatibility. Run them without an emulator:

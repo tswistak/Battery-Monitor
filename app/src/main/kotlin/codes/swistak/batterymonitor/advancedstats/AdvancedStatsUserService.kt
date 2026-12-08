@@ -75,7 +75,8 @@ class AdvancedStatsUserService : Binder {
             allowPrivilegedBatteryApi = true,
             readBatteryManager = if (context == null) {
                 { collectBatteryManagerWithoutContext(it) }
-            } else null).toBundle()
+            } else null,
+        ).toBundle()
 
     private fun destroy() {
         exitProcess(0)
@@ -90,7 +91,7 @@ class AdvancedStatsUserService : Binder {
         }
 
         if (code == TRANSACTION_GET_SNAPSHOT || code == TRANSACTION_DESTROY) data.enforceInterface(
-            DESCRIPTOR
+            DESCRIPTOR,
         )
 
         if (code == TRANSACTION_GET_SNAPSHOT) {

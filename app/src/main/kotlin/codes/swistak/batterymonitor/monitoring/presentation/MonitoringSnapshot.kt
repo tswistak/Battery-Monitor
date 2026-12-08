@@ -20,7 +20,7 @@ internal data class PredictionSnapshot(
     val targetReached: Boolean,
     val days: Int,
     val hours: Int,
-    val minutes: Int
+    val minutes: Int,
 )
 
 internal data class MonitoringSnapshot(
@@ -42,7 +42,7 @@ internal data class MonitoringSnapshot(
     val recentPredictorData: PredictorRecentState? = null,
     val fieldSources: Map<String, String> = emptyMap(),
     val fieldMeasurementTimes: Map<String, BatteryMeasurementTime> = emptyMap(),
-    val effectivePredictionTargetPercent: Int = configuredPrediction.targetPercent
+    val effectivePredictionTargetPercent: Int = configuredPrediction.targetPercent,
 ) {
     companion object {
         const val FIELD_PREDICTOR_DATA = "monitoring_predictor_data"
@@ -74,25 +74,26 @@ internal data class MonitoringSnapshot(
             putBoolean(RECENT_USES_PARTIAL, state.usesPartial)
         }
 
-        private fun recentPredictorState(bundle: Bundle): PredictorRecentState =
-            PredictorRecentState(
-                predictionType = bundle.getInt(RECENT_PREDICTION_TYPE),
-                chargingStatus = bundle.getInt(RECENT_CHARGING_STATUS),
-                effectiveMsPerPoint = bundle.getDouble(RECENT_EFFECTIVE_MS_PER_POINT),
-                fiveMinuteMsPerPoint = bundle.getDouble(RECENT_FIVE_MINUTE_MS_PER_POINT),
-                fivePointMsPerPoint = bundle.getDouble(RECENT_FIVE_POINT_MS_PER_POINT),
-                sessionMsPerPoint = bundle.getDouble(RECENT_SESSION_MS_PER_POINT),
-                longTermMsPerPoint = bundle.getDouble(RECENT_LONG_TERM_MS_PER_POINT),
-                observedPoints = bundle.getInt(RECENT_OBSERVED_POINTS),
-                observationDurationMillis = bundle.getLong(RECENT_OBSERVATION_DURATION),
-                currentLevelDurationMillis = bundle.getLong(RECENT_CURRENT_LEVEL_DURATION),
-                usesPartial = bundle.getBoolean(RECENT_USES_PARTIAL)
-            )
+        private fun recentPredictorState(bundle: Bundle): PredictorRecentState = PredictorRecentState(
+            predictionType = bundle.getInt(RECENT_PREDICTION_TYPE),
+            chargingStatus = bundle.getInt(RECENT_CHARGING_STATUS),
+            effectiveMsPerPoint = bundle.getDouble(RECENT_EFFECTIVE_MS_PER_POINT),
+            fiveMinuteMsPerPoint = bundle.getDouble(RECENT_FIVE_MINUTE_MS_PER_POINT),
+            fivePointMsPerPoint = bundle.getDouble(RECENT_FIVE_POINT_MS_PER_POINT),
+            sessionMsPerPoint = bundle.getDouble(RECENT_SESSION_MS_PER_POINT),
+            longTermMsPerPoint = bundle.getDouble(RECENT_LONG_TERM_MS_PER_POINT),
+            observedPoints = bundle.getInt(RECENT_OBSERVED_POINTS),
+            observationDurationMillis = bundle.getLong(RECENT_OBSERVATION_DURATION),
+            currentLevelDurationMillis = bundle.getLong(RECENT_CURRENT_LEVEL_DURATION),
+            usesPartial = bundle.getBoolean(RECENT_USES_PARTIAL),
+        )
 
         fun fromBundle(bundle: Bundle): MonitoringSnapshot {
             val info = BatteryInfo().apply { loadBundle(bundle) }
+
             // Predictor snapshots contain mixed primitive types, so typed getters cannot decode them generically.
-            @Suppress("DEPRECATION") val predictorData =
+            @Suppress("DEPRECATION")
+            val predictorData =
                 bundle.getBundle(FIELD_PREDICTOR_DATA)?.let { data ->
                     Predictor.readStoredState(data.keySet().associateWith { data[it] })
                 }
@@ -101,7 +102,9 @@ internal data class MonitoringSnapshot(
                 status = info.status,
                 health = info.health,
                 plugged = info.plugged,
-                temperatureTenthsCelsius = info.temperature.takeIf { bundle.containsKey(BatteryInfo.FIELD_TEMPERATURE) },
+                temperatureTenthsCelsius = info.temperature.takeIf {
+                    bundle.containsKey(BatteryInfo.FIELD_TEMPERATURE)
+                },
                 voltageMillivolts = info.voltage,
                 remainingChargeMicroampHours = info.remainingChargeUah,
                 lastStatus = info.lastStatus,
@@ -115,7 +118,7 @@ internal data class MonitoringSnapshot(
                 recentPredictorData = bundle.getBundle(FIELD_RECENT_PREDICTOR_DATA)
                     ?.let(::recentPredictorState),
                 fieldSources = info.fieldSources,
-                fieldMeasurementTimes = info.fieldMeasurementTimes
+                fieldMeasurementTimes = info.fieldMeasurementTimes,
             )
         }
     }
@@ -127,5 +130,5 @@ private fun BatteryInfo.Prediction.toSnapshot() = PredictionSnapshot(
     targetReached = targetReached,
     days = lastRTime.days,
     hours = lastRTime.hours,
-    minutes = lastRTime.minutes
+    minutes = lastRTime.minutes,
 )

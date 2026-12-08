@@ -16,7 +16,11 @@ import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingDiagnosticC
 internal const val DEFAULT_FIXED_CHARGING_LIMIT_PERCENT = 80
 
 internal enum class DiagnosticsDialog {
-    STOP_MONITORING, CHARGING_CONDITION, FIXED_CHARGING_LIMIT, MONITOR_REPORT, CHARGING_REPORT
+    STOP_MONITORING,
+    CHARGING_CONDITION,
+    FIXED_CHARGING_LIMIT,
+    MONITOR_REPORT,
+    CHARGING_REPORT,
 }
 
 internal class DiagnosticsDialogState {
@@ -51,14 +55,18 @@ internal class DiagnosticsDialogState {
         if (dialog != DiagnosticsDialog.CHARGING_CONDITION) return null
         val condition = when (selectedCondition) {
             0 -> ChargingDiagnosticCondition.Off
+
             1 -> {
                 dialog = DiagnosticsDialog.FIXED_CHARGING_LIMIT
                 return null
             }
 
             2 -> ChargingDiagnosticCondition.Adaptive
+
             3 -> ChargingDiagnosticCondition.Scheduled
+
             4 -> ChargingDiagnosticCondition.Other
+
             else -> return null
         }
         dismiss()

@@ -48,7 +48,8 @@ class PredictorBackupReaderTest {
         val state = PredictorBackupReader.parse(StringReader(xml))
 
         assertEquals(
-            Predictor.KEY_AVERAGE.zip(listOf(-1f, 1200.5f, 2400f, 3600f)).toMap(), state.averages
+            Predictor.KEY_AVERAGE.zip(listOf(-1f, 1200.5f, 2400f, 3600f)).toMap(),
+            state.averages,
         )
         assertEquals(2, state.version)
     }
@@ -63,13 +64,15 @@ class PredictorBackupReaderTest {
             file.writeText("<map><float")
             backup.writeText("<map><float name=\"key_ave_discharge\" value=\"12.0\" /></map>")
             assertEquals(
-                12f, PredictorBackupReader.read(directory).averages[Predictor.KEY_AVERAGE[0]]
+                12f,
+                PredictorBackupReader.read(directory).averages[Predictor.KEY_AVERAGE[0]],
             )
 
             file.writeText("<map><float name=\"key_ave_discharge\" value=\"75.0\" /></map>")
             backup.delete()
             assertEquals(
-                75f, PredictorBackupReader.read(directory).averages[Predictor.KEY_AVERAGE[0]]
+                75f,
+                PredictorBackupReader.read(directory).averages[Predictor.KEY_AVERAGE[0]],
             )
         } finally {
             directory.deleteRecursively()
@@ -81,7 +84,8 @@ class PredictorBackupReaderTest {
         val directory = Files.createTempDirectory("predictor-backup-test").toFile()
         try {
             assertEquals(
-                PredictorStoredState(emptyMap(), null), PredictorBackupReader.read(directory)
+                PredictorStoredState(emptyMap(), null),
+                PredictorBackupReader.read(directory),
             )
             val file = File(directory, "shared_prefs/${Predictor.STORE_NAME}.xml")
             file.parentFile!!.mkdirs()

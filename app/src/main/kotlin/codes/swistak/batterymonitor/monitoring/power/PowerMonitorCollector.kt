@@ -23,7 +23,8 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
 internal data class PowerMonitorDiscovery(
-    val channels: List<PowerMonitorChannel> = emptyList(), val available: Boolean = false
+    val channels: List<PowerMonitorChannel> = emptyList(),
+    val available: Boolean = false,
 )
 
 internal interface PowerMonitorPlatform<T> {
@@ -39,42 +40,35 @@ internal class PowerMonitorCollector<T>(
     private val scope: CoroutineScope,
     private val elapsedNow: () -> Long,
     private val wallNow: () -> Long,
-    private val timeoutMillis: Long = 1_500
+    private val timeoutMillis: Long = 1_500,
 ) {
-    private data class Registration<T>(
-        val monitor: T, val channel: PowerMonitorChannel, val identity: String?
-    )
+    private data class Registration<T>(val monitor: T, val channel: PowerMonitorChannel, val identity: String?)
 
     private data class State<T>(
         val discovery: PowerMonitorDiscovery = PowerMonitorDiscovery(),
         val monitors: List<Registration<T>> = emptyList(),
         val seen: Set<PowerMonitorChannel> = emptySet(),
-        val batch: PowerMonitorBatch? = null
+        val batch: PowerMonitorBatch? = null,
     )
 
-    private data class Request<T>(
-        val discovers: Boolean, val reads: Boolean, val result: Deferred<State<T>>
-    )
+    private data class Request<T>(val discovers: Boolean, val reads: Boolean, val result: Deferred<State<T>>)
 
     private val mutex = Mutex()
     private var state = State<T>()
     private var inFlight: Request<T>? = null
 
-    suspend fun discover(retry: Boolean): PowerMonitorDiscovery =
-        withTimeoutOrNull(timeoutMillis.milliseconds) {
-            request(read = false, retry = retry).discovery
-        } ?: mutex.withLock { state.discovery.copy(available = false) }
+    suspend fun discover(retry: Boolean): PowerMonitorDiscovery = withTimeoutOrNull(timeoutMillis.milliseconds) {
+        request(read = false, retry = retry).discovery
+    } ?: mutex.withLock { state.discovery.copy(available = false) }
 
-    suspend fun read(reuseFreshMillis: Long = 0): PowerMonitorBatch? =
-        withTimeoutOrNull(timeoutMillis.milliseconds) {
-            request(
-                read = true, reuseFreshMillis = reuseFreshMillis
-            ).batch
-        }
+    suspend fun read(reuseFreshMillis: Long = 0): PowerMonitorBatch? = withTimeoutOrNull(timeoutMillis.milliseconds) {
+        request(
+            read = true,
+            reuseFreshMillis = reuseFreshMillis,
+        ).batch
+    }
 
-    private suspend fun request(
-        read: Boolean, retry: Boolean = false, reuseFreshMillis: Long = 0
-    ): State<T> {
+    private suspend fun request(read: Boolean, retry: Boolean = false, reuseFreshMillis: Long = 0): State<T> {
         val pending = mutex.withLock {
             val current = state
             if (!read && !retry && current.discovery.available) return current
@@ -99,10 +93,12 @@ internal class PowerMonitorCollector<T>(
         val result = pending.result.await()
         return when {
             read && !pending.reads && result.discovery.available -> request(
-                read = true, reuseFreshMillis = reuseFreshMillis
+                read = true,
+                reuseFreshMillis = reuseFreshMillis,
             )
 
             retry && !pending.discovers -> request(read = read, retry = true)
+
             else -> result
         }
     }
@@ -128,14 +124,14 @@ internal class PowerMonitorCollector<T>(
                         Registration(
                             monitor,
                             channel.copy(discriminator = UUID.randomUUID().toString()),
-                            null
+                            null,
                         )
                     }
                 }
                 next = State(
                     PowerMonitorDiscovery(registrations.map { it.channel }, available = true),
                     registrations,
-                    current.seen + monitors.keys
+                    current.seen + monitors.keys,
                 )
             }
             if (read) {
@@ -150,14 +146,17 @@ internal class PowerMonitorCollector<T>(
                             registration.channel,
                             it.energyMicroJoules,
                             it.sourceElapsedMillis,
-                            registration.identity
+                            registration.identity,
                         )
                     }
                 }
                 next = next.copy(
                     batch = PowerMonitorBatch.fromRaw(
-                        rawSamples, elapsed, wall, next.discovery.channels
-                    )
+                        rawSamples,
+                        elapsed,
+                        wall,
+                        next.discovery.channels,
+                    ),
                 )
             }
             return next

@@ -1,0 +1,23 @@
+ext.repositoryRoot = rootDir
+
+def sourceRoots = [
+        app            : ['app/src/main', 'app/src/debug', 'app/src/profile'],
+        test           : ['app/src/test'],
+        androidTest    : ['app/src/androidTest'],
+        macrobenchmark : ['macrobenchmark/src'],
+        e2eHelper      : ['e2e/helper/src'],
+        standaloneTools: ['tools/profiling', 'tools/screenshots/android', 'tools/screenshots/src'],
+]
+def excluded = [
+        '**/.gradle/**', '**/build/**', '**/generated/**', '**/out/**',
+        '**/node_modules/**', '**/.venv/**', '**/venv/**',
+        '**/captures/**', '**/traces/**', '**/reports/**', '**/artifacts/**',
+        '**/fixtures/**', '**/vendor/**', '**/third_party/**',
+]
+def sources = { List<String> roots, String extension ->
+    fileTree(dir: repositoryRoot, includes: roots.collect { "${it}/**/*.${extension}".toString() }, excludes: excluded)
+}
+
+ext.kotlinSourceGroups = sourceRoots.collectEntries { name, roots -> [(name): sources(roots, 'kt')] }
+ext.kotlinSources = kotlinSourceGroups.values().inject { combined, group -> combined + group }
+ext.javaSources = sources(sourceRoots.values().flatten(), 'java')

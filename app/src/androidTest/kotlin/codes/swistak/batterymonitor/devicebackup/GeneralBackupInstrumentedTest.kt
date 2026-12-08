@@ -61,19 +61,22 @@ class GeneralBackupInstrumentedTest {
     private lateinit var preferences: SharedPreferences
     private val allData = GeneralBackupDataType.entries.toSet()
     private val expectedAlarms = listOf(
-        AlarmRecord(true, "charge_drops", "17"), AlarmRecord(false, "charge_rises", "83")
+        AlarmRecord(true, "charge_drops", "17"),
+        AlarmRecord(false, "charge_rises", "83"),
     )
     private val expectedLogs = listOf(
         LogRecord(-1, null, 1_700_000_000_000, null, null),
-        LogRecord(200, 47, 1_700_000_120_000, 317, 4110, -125_000, 2_350_000)
+        LogRecord(200, 47, 1_700_000_120_000, 317, 4110, -125_000, 2_350_000),
     )
     private val expectedPredictor = PredictorStoredState(
-        Predictor.KEY_AVERAGE.zip(listOf(731f, 127f, 193f, 251f)).toMap(), Predictor.STATE_VERSION
+        Predictor.KEY_AVERAGE.zip(listOf(731f, 127f, 193f, 251f)).toMap(),
+        Predictor.STATE_VERSION,
     )
     private val existingAlarms = listOf(AlarmRecord(false, "temp_rises", "421"))
     private val existingLogs = listOf(LogRecord(12, 81, 1_600_000_000_000, 290, 3990))
     private val existingPredictor = PredictorStoredState(
-        mapOf(Predictor.KEY_AVERAGE[1] to 999f), Predictor.STATE_VERSION
+        mapOf(Predictor.KEY_AVERAGE[1] to 999f),
+        Predictor.STATE_VERSION,
     )
 
     @Before
@@ -88,17 +91,18 @@ class GeneralBackupInstrumentedTest {
                 target.getSharedPreferences("${directory.name}-$name", mode)
 
             override fun getDatabasePath(name: String) = File(directory, name)
-            override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
-            ) = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
+            override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?) =
+                SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: android.database.DatabaseErrorHandler?
+                errorHandler: android.database.DatabaseErrorHandler?,
             ) = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
         preferences =
@@ -109,7 +113,7 @@ class GeneralBackupInstrumentedTest {
     fun tearDown() {
         for (name in listOf(SettingsContract.SETTINGS_FILE, Predictor.STORE_NAME)) {
             assertTrue(
-                context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+                context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit(),
             )
         }
         directory.deleteRecursively()
@@ -121,7 +125,7 @@ class GeneralBackupInstrumentedTest {
         assertEquals(allData, GeneralBackup.getAvailableData(archive))
         assertEquals(
             setOf("metadata.json", "settings.json", "alarms.json", "device-specific.json"),
-            exportedEntries().keys
+            exportedEntries().keys,
         )
         assertFalse(GeneralBackup.containsNewerSchema(archive))
         seedExistingData()
@@ -130,7 +134,8 @@ class GeneralBackupInstrumentedTest {
 
         assertExpectedData()
         assertEquals(
-            1_700_000_125_000L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1)
+            1_700_000_125_000L,
+            preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1),
         )
         assertTrue(preferences.getBoolean("test-local-only", false))
     }
@@ -191,7 +196,7 @@ class GeneralBackupInstrumentedTest {
             assertEquals(2, custom.members.size)
             assertEquals(
                 AlarmSoundSettings(AlarmPlayback.ONCE, AlarmVolumeCategory.MEDIA),
-                snapshot.effective(custom.type, custom.id).sound
+                snapshot.effective(custom.type, custom.id).sound,
             )
             val restoredId = requireNotNull(snapshot.custom.getValue(custom.id).channelId)
             assertNotEquals(firstId, restoredId)
@@ -199,12 +204,13 @@ class GeneralBackupInstrumentedTest {
                 requireNotNull(manager.getNotificationChannel(restoredId)).audioAttributes
             assertEquals(AudioAttributes.CONTENT_TYPE_SONIFICATION, attributes.contentType)
             assertEquals(
-                AudioAttributes.USAGE_MEDIA, attributes.usage
+                AudioAttributes.USAGE_MEDIA,
+                attributes.usage,
             )
             val inherited = thresholds.getValue(21)
             assertEquals(
                 AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.NOTIFICATIONS),
-                snapshot.effective(inherited.type, inherited.id).sound
+                snapshot.effective(inherited.type, inherited.id).sound,
             )
         } finally {
             try {
@@ -222,36 +228,40 @@ class GeneralBackupInstrumentedTest {
             seedExistingData()
 
             GeneralBackup.restore(
-                context, preferences, archive, setOf(selected), LogImportMode.REPLACE
+                context,
+                preferences,
+                archive,
+                setOf(selected),
+                LogImportMode.REPLACE,
             )
 
             assertEquals(
                 "Portable settings changed while restoring $selected",
                 selected != GeneralBackupDataType.SETTINGS,
-                preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, false)
+                preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, false),
             )
             assertEquals(
                 if (selected == GeneralBackupDataType.SETTINGS) "fahrenheit" else "celsius",
-                preferences.getString(SettingsContract.KEY_TEMPERATURE_UNIT, null)
+                preferences.getString(SettingsContract.KEY_TEMPERATURE_UNIT, null),
             )
             assertEquals(
                 if (selected == GeneralBackupDataType.SETTINGS) 83 else 91,
-                preferences.getInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, -1)
+                preferences.getInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, -1),
             )
             assertEquals(
                 "Alarms changed while restoring $selected",
                 if (selected == GeneralBackupDataType.ALARMS) expectedAlarms else existingAlarms,
-                alarms()
+                alarms(),
             )
             assertEquals(
                 "Logs changed while restoring $selected",
                 if (selected == GeneralBackupDataType.LOGS) expectedLogs else existingLogs,
-                logs()
+                logs(),
             )
             assertEquals(
                 "Predictor changed while restoring $selected",
                 if (selected == GeneralBackupDataType.PREDICTOR_DATA) expectedPredictor else existingPredictor,
-                predictor()
+                predictor(),
             )
         }
     }
@@ -263,8 +273,9 @@ class GeneralBackupInstrumentedTest {
         val invalidPayloads = listOf(
             "settings.json" to """{"version":4,"settings":{"enable_logging":"yes"}}""",
             "alarms.json" to """{"version":2,"alarms":[{"enabled":true,"type":"unsupported_type","threshold":"17"}]}""",
-            "device-specific.json" to """{"version":2,"logs":[{"status":"bad","time":1}],"predictor":{"stateVersion":2}}""",
-            "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":999}}"""
+            "device-specific.json" to
+                """{"version":2,"logs":[{"status":"bad","time":1}],"predictor":{"stateVersion":2}}""",
+            "device-specific.json" to """{"version":2,"logs":[],"predictor":{"stateVersion":999}}""",
         )
         for ((file, invalidData) in invalidPayloads) {
             seedExistingData()
@@ -285,16 +296,20 @@ class GeneralBackupInstrumentedTest {
             zip(
                 mapOf(
                     "metadata.json" to metadata(listOf("settings.json")),
-                    "settings.json" to """{"version":4,"settings":{}}"""
-                )
-            )
+                    "settings.json" to """{"version":4,"settings":{}}""",
+                ),
+            ),
         )
         seedExistingData()
         val before = storedState()
         for (selection in listOf(emptySet(), setOf(GeneralBackupDataType.LOGS))) {
             assertThrows(IllegalArgumentException::class.java) {
                 GeneralBackup.restore(
-                    context, preferences, archive, selection, LogImportMode.REPLACE
+                    context,
+                    preferences,
+                    archive,
+                    selection,
+                    LogImportMode.REPLACE,
                 )
             }
             assertEquals(before, storedState())
@@ -310,16 +325,18 @@ class GeneralBackupInstrumentedTest {
         val original = requireNotNull(archive.settings?.exceptionOrNull())
         assertFalse(GeneralBackup.containsNewerSchema(archive))
         assertSame(
-            original, assertThrows(IllegalArgumentException::class.java) {
+            original,
+            assertThrows(IllegalArgumentException::class.java) {
                 GeneralBackup.restore(context, preferences, archive, allData, LogImportMode.REPLACE)
-            })
+            },
+        )
 
         GeneralBackup.restore(
             context,
             preferences,
             archive,
             setOf(GeneralBackupDataType.ALARMS),
-            LogImportMode.REPLACE
+            LogImportMode.REPLACE,
         )
 
         assertEquals(expectedAlarms, alarms())
@@ -336,7 +353,11 @@ class GeneralBackupInstrumentedTest {
 
         val failure = assertThrows(GeneralBackupRestoreException::class.java) {
             GeneralBackup.restore(
-                context, failingCommit(preferences), archive, allData, LogImportMode.REPLACE
+                context,
+                failingCommit(preferences),
+                archive,
+                allData,
+                LogImportMode.REPLACE,
             )
         }
 
@@ -350,9 +371,13 @@ class GeneralBackupInstrumentedTest {
         val archive = exportedArchive()
         seedExistingData()
         SQLiteDatabase.openDatabase(
-            context.getDatabasePath("alarms.db").path, null, SQLiteDatabase.OPEN_READWRITE
+            context.getDatabasePath("alarms.db").path,
+            null,
+            SQLiteDatabase.OPEN_READWRITE,
         ).use {
-            it.execSQL("CREATE TRIGGER fail_restore BEFORE INSERT ON alarms BEGIN SELECT RAISE(ABORT, 'injected alarm failure'); END")
+            it.execSQL(
+                "CREATE TRIGGER fail_restore BEFORE INSERT ON alarms BEGIN SELECT RAISE(ABORT, 'injected alarm failure'); END",
+            )
         }
 
         val failure = assertThrows(GeneralBackupRestoreException::class.java) {
@@ -380,7 +405,11 @@ class GeneralBackupInstrumentedTest {
 
         val failure = assertThrows(GeneralBackupRestoreException::class.java) {
             GeneralBackup.restore(
-                failingContext, preferences, archive, allData, LogImportMode.REPLACE
+                failingContext,
+                preferences,
+                archive,
+                allData,
+                LogImportMode.REPLACE,
             )
         }
 
@@ -394,7 +423,7 @@ class GeneralBackupInstrumentedTest {
             preferences,
             archive,
             setOf(GeneralBackupDataType.PREDICTOR_DATA),
-            LogImportMode.REPLACE
+            LogImportMode.REPLACE,
         )
         assertExpectedData()
     }
@@ -412,13 +441,17 @@ class GeneralBackupInstrumentedTest {
 
         val failure = assertThrows(GeneralBackupRestoreException::class.java) {
             GeneralBackup.restore(
-                failingContext, preferences, archive, allData, LogImportMode.REPLACE
+                failingContext,
+                preferences,
+                archive,
+                allData,
+                LogImportMode.REPLACE,
             )
         }
 
         assertEquals(
             setOf(GeneralBackupDataType.SETTINGS, GeneralBackupDataType.ALARMS),
-            failure.completedData
+            failure.completedData,
         )
         assertEquals(setOf(GeneralBackupDataType.LOGS), failure.failedData)
         assertEquals(expectedAlarms, alarms())
@@ -432,7 +465,7 @@ class GeneralBackupInstrumentedTest {
             preferences.edit().clear().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false)
                 .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "fahrenheit")
                 .putInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 83)
-                .putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 1_700_000_125_000L).commit()
+                .putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 1_700_000_125_000L).commit(),
         )
         writeAlarms(expectedAlarms)
         writeLogs(expectedLogs)
@@ -443,12 +476,11 @@ class GeneralBackupInstrumentedTest {
         return GeneralBackup.readFromUri(context, destination, preparedLogs())
     }
 
-    private fun exportedEntries(): Map<String, String> =
-        ZipFile(File(directory, "general.zip")).use { zip ->
-            zip.entries().asSequence().associate { entry ->
-                entry.name to zip.getInputStream(entry).bufferedReader().use { it.readText() }
-            }
+    private fun exportedEntries(): Map<String, String> = ZipFile(File(directory, "general.zip")).use { zip ->
+        zip.entries().asSequence().associate { entry ->
+            entry.name to zip.getInputStream(entry).bufferedReader().use { it.readText() }
         }
+    }
 
     private fun preparedLogs(): File = File.createTempFile("restore-", ".logs", directory)
 
@@ -458,7 +490,7 @@ class GeneralBackupInstrumentedTest {
                 .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
                 .putInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 91)
                 .putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 42)
-                .putBoolean("test-local-only", true).commit()
+                .putBoolean("test-local-only", true).commit(),
         )
         writeAlarms(existingAlarms)
         writeLogs(existingLogs)
@@ -468,7 +500,8 @@ class GeneralBackupInstrumentedTest {
     private fun assertExpectedData() {
         assertFalse(preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true))
         assertEquals(
-            "fahrenheit", preferences.getString(SettingsContract.KEY_TEMPERATURE_UNIT, null)
+            "fahrenheit",
+            preferences.getString(SettingsContract.KEY_TEMPERATURE_UNIT, null),
         )
         assertEquals(83, preferences.getInt(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, -1))
         assertEquals(expectedAlarms, alarms())
@@ -521,31 +554,28 @@ class GeneralBackupInstrumentedTest {
     }
 
     private fun predictor(): PredictorStoredState = Predictor.readStoredState(
-        context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE).all
+        context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE).all,
     )
 
-    private fun storedState(): List<Any> =
-        listOf(preferences.all.toMap(), alarms(), logs(), predictor())
+    private fun storedState(): List<Any> = listOf(preferences.all.toMap(), alarms(), logs(), predictor())
 
-    private fun failingCommit(stored: SharedPreferences): SharedPreferences =
-        object : SharedPreferences by stored {
-            override fun edit(): SharedPreferences.Editor {
-                val editor = stored.edit()
-                return object : SharedPreferences.Editor by editor {
-                    override fun clear(): SharedPreferences.Editor = apply { editor.clear() }
-                    override fun putLong(key: String?, value: Long): SharedPreferences.Editor =
-                        apply {
-                            editor.putLong(key, value)
-                        }
-
-                    override fun remove(key: String?): SharedPreferences.Editor = apply {
-                        editor.remove(key)
-                    }
-
-                    override fun commit() = false
+    private fun failingCommit(stored: SharedPreferences): SharedPreferences = object : SharedPreferences by stored {
+        override fun edit(): SharedPreferences.Editor {
+            val editor = stored.edit()
+            return object : SharedPreferences.Editor by editor {
+                override fun clear(): SharedPreferences.Editor = apply { editor.clear() }
+                override fun putLong(key: String?, value: Long): SharedPreferences.Editor = apply {
+                    editor.putLong(key, value)
                 }
+
+                override fun remove(key: String?): SharedPreferences.Editor = apply {
+                    editor.remove(key)
+                }
+
+                override fun commit() = false
             }
         }
+    }
 
     private fun metadata(files: List<String>, version: Int = GeneralBackup.SCHEMA_VERSION): String =
         JSONObject().put("version", version).put("files", JSONArray(files)).toString()

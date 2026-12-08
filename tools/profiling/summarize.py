@@ -17,8 +17,8 @@
 """Aggregate existing legacy analysis JSON; no device access or trace reprocessing."""
 
 import argparse
-from collections import defaultdict
 import json
+from collections import defaultdict
 from pathlib import Path
 
 from analyze import distribution, unavailable
@@ -33,11 +33,18 @@ def provenance(result):
         run = json.loads((root / "run-result.json").read_text())
         config = json.loads((root / "run-config.json").read_text())
         apks = json.loads((root / "apks.json").read_text())
-        return {"run": str(root), "serial": run.get("serial"), "config": config,
-                "measurementBackend": run.get("measurementBackend"),
-                "apk_sha256": {apk["package"]: apk["sha256"] for apk in apks},
-                "condition_artifacts": [str(root / name) for name in ("conditions-before.json", "conditions-after.json")
-                                        if (root / name).is_file()]}
+        return {
+            "run": str(root),
+            "serial": run.get("serial"),
+            "config": config,
+            "measurementBackend": run.get("measurementBackend"),
+            "apk_sha256": {apk["package"]: apk["sha256"] for apk in apks},
+            "condition_artifacts": [
+                str(root / name)
+                for name in ("conditions-before.json", "conditions-after.json")
+                if (root / name).is_file()
+            ],
+        }
     return unavailable("Run provenance not found beside the source legacy JSON")
 
 
@@ -73,8 +80,11 @@ def aggregate(paths):
                 if item["am_start"].get("status") == "available":
                     add(key, value)
             gfx = item["gfxinfo"]
-            eligible = [frame["frame_completed_minus_intended_vsync_ms"]
-                        for frame in gfx.get("retained_frames", []) if not frame["exclusions"]]
+            eligible = [
+                frame["frame_completed_minus_intended_vsync_ms"]
+                for frame in gfx.get("retained_frames", [])
+                if not frame["exclusions"]
+            ]
             samples["gfxinfo_retained_FrameCompleted_minus_IntendedVsync_ms"].extend(eligible)
             observed["gfxinfo_eligible_retained_rows"] += len(eligible)
             observed["gfxinfo_excluded_retained_rows"] += gfx.get("excluded_frame_count", 0)
@@ -100,26 +110,54 @@ def aggregate(paths):
                     for phase in ("before", "after"):
                         for field in ("vsize_bytes", "rss_pages"):
                             add(f"proc_{field}_{phase}/{process}", proc.get(f"memory_{phase}", {}).get(field))
-        names = {"am_start_ThisTime_ms", "am_start_TotalTime_ms", "am_start_WaitTime_ms",
-                 "gfxinfo_retained_FrameCompleted_minus_IntendedVsync_ms",
-                 "gfxinfo_android_reported_janky_frame_percent_per_iteration"}
+        names = {
+            "am_start_ThisTime_ms",
+            "am_start_TotalTime_ms",
+            "am_start_WaitTime_ms",
+            "gfxinfo_retained_FrameCompleted_minus_IntendedVsync_ms",
+            "gfxinfo_android_reported_janky_frame_percent_per_iteration",
+        }
         for process in PROCESSES:
             names.add(f"scheduler_main_thread_cpu_ms/{process}")
             names.update(f"proc_{field}/{process}" for field in ("cpu_ms", "user_cpu_ms", "system_cpu_ms"))
-            names.update(f"proc_{field}_{phase}/{process}" for field in ("vsize_bytes", "rss_pages") for phase in ("before", "after"))
-        memory_names = [name for name in sorted(names) if name.startswith(("proc_vsize_", "proc_rss_")) and samples[name]]
+            names.update(
+                f"proc_{field}_{phase}/{process}"
+                for field in ("vsize_bytes", "rss_pages")
+                for phase in ("before", "after")
+            )
+        memory_names = [
+            name for name in sorted(names) if name.startswith(("proc_vsize_", "proc_rss_")) and samples[name]
+        ]
         summaries[scenario] = {
             "status": ("partial" if len(valid) < len(all_iterations) else "available") if valid else "unavailable",
             "valid_iterations": len(valid),
-            "recorded_iterations": len(all_iterations), "excluded_failed_iterations": len(all_iterations) - len(valid),
-            "metrics": {name: distribution(samples[name]) for name in sorted(names)}, "coverage": dict(observed),
+            "recorded_iterations": len(all_iterations),
+            "excluded_failed_iterations": len(all_iterations) - len(valid),
+            "metrics": {name: distribution(samples[name]) for name in sorted(names)},
+            "coverage": dict(observed),
             "proc_cpu_clock_ticks_per_second": sorted(counter_rates),
             "proc_cpu_basis": {process: sorted(values) for process, values in counter_bases.items()},
-            "memory": ({"status": "available", "metrics": memory_names,
-                        "definition": "Paired stat field 23 virtual bytes and field 24 resident pages before/after, with CPU's PID/starttime guard; no assumed page size; not peak, heap, or allocations"}
-                       if memory_names else unavailable("No valid paired process stat memory observations; condition artifacts contain supporting snapshots outside the timed window")),
-            "sources": [{"analysis": str(path), "legacy_json": result["path"], "sha256": result["sha256"],
-                         "provenance": provenance(result)} for path, result in inputs]}
+            "memory": (
+                {
+                    "status": "available",
+                    "metrics": memory_names,
+                    "definition": "Paired stat field 23 virtual bytes and field 24 resident pages before/after, with CPU's PID/starttime guard; no assumed page size; not peak, heap, or allocations",
+                }
+                if memory_names
+                else unavailable(
+                    "No valid paired process stat memory observations; condition artifacts contain supporting snapshots outside the timed window"
+                )
+            ),
+            "sources": [
+                {
+                    "analysis": str(path),
+                    "legacy_json": result["path"],
+                    "sha256": result["sha256"],
+                    "provenance": provenance(result),
+                }
+                for path, result in inputs
+            ],
+        }
     return summaries
 
 
@@ -139,8 +177,12 @@ def comparison_warnings(before, after):
         if None in hashes:
             warnings.append("Benchmark harness APK hash is unavailable")
         elif len(hashes) != 1:
-            warnings.append("Benchmark harness APK hashes differ; instrumentation overhead or scenario behavior can differ")
-    warnings.append("Review thermal, compilation, locale, font, animation, power and scenario settings in condition artifacts")
+            warnings.append(
+                "Benchmark harness APK hashes differ; instrumentation overhead or scenario behavior can differ"
+            )
+    warnings.append(
+        "Review thermal, compilation, locale, font, animation, power and scenario settings in condition artifacts"
+    )
     return warnings
 
 
@@ -148,8 +190,10 @@ def compare(before, after):
     result = {}
     for scenario in sorted(before.keys() | after.keys()):
         first, last = before.get(scenario), after.get(scenario)
-        entry = {"before": first or unavailable("Scenario absent before"),
-                 "after": last or unavailable("Scenario absent after")}
+        entry = {
+            "before": first or unavailable("Scenario absent before"),
+            "after": last or unavailable("Scenario absent after"),
+        }
         if first and last and first["valid_iterations"] and last["valid_iterations"]:
             entry["comparison_warnings"] = comparison_warnings(first, last)
             changes = {}
@@ -157,9 +201,13 @@ def compare(before, after):
                 other = last["metrics"].get(name, {})
                 if metric.get("status") == other.get("status") == "available":
                     delta = other["p50"] - metric["p50"]
-                    changes[name] = {"p50_change": delta, "p95_change": other["p95"] - metric["p95"],
-                                     "p50_percent_change": 100 * delta / metric["p50"] if metric["p50"] != 0
-                                     else unavailable("Before median is zero; percentage change undefined")}
+                    changes[name] = {
+                        "p50_change": delta,
+                        "p95_change": other["p95"] - metric["p95"],
+                        "p50_percent_change": 100 * delta / metric["p50"]
+                        if metric["p50"] != 0
+                        else unavailable("Before median is zero; percentage change undefined"),
+                    }
             entry["changes"] = changes
         result[scenario] = entry
     return result
@@ -172,14 +220,20 @@ def main():
     parser.add_argument("--output", required=True, type=Path, help="New summary JSON")
     args = parser.parse_args()
     before, after = aggregate(args.before), aggregate(args.after)
-    report = {"schemaVersion": 1, "measurementBackend": "legacyAtrace", "scenarios": compare(before, after),
-              "definitions": ["Only completed, analyzer-valid iterations contribute; failed partial rows are excluded",
-                              "AM fields are native am start -W timings, not TTID",
-                              "gfxinfo percentiles pool eligible retained ring rows; Android jank percentages remain per-iteration aggregate samples",
-                              "Jank p50/p95 changes use percentage points; p50_percent_change always denotes relative change",
-                              "Proc CPU uses paired process counters; scheduler CPU uses only trusted observed-PID main-thread records",
-                              "Stat memory is before/after virtual bytes and raw resident pages with the same process identity guard; not peak, heap, or allocation profiling",
-                              "Before/after deltas describe retained samples; warnings and measurement scope bound interpretation"]}
+    report = {
+        "schemaVersion": 1,
+        "measurementBackend": "legacyAtrace",
+        "scenarios": compare(before, after),
+        "definitions": [
+            "Only completed, analyzer-valid iterations contribute; failed partial rows are excluded",
+            "AM fields are native am start -W timings, not TTID",
+            "gfxinfo percentiles pool eligible retained ring rows; Android jank percentages remain per-iteration aggregate samples",
+            "Jank p50/p95 changes use percentage points; p50_percent_change always denotes relative change",
+            "Proc CPU uses paired process counters; scheduler CPU uses only trusted observed-PID main-thread records",
+            "Stat memory is before/after virtual bytes and raw resident pages with the same process identity guard; not peak, heap, or allocation profiling",
+            "Before/after deltas describe retained samples; warnings and measurement scope bound interpretation",
+        ],
+    }
     with args.output.open("x") as output:
         output.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
 

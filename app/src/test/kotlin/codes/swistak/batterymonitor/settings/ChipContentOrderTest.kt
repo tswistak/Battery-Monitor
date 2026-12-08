@@ -24,7 +24,7 @@ class ChipContentOrderTest {
             SettingsContract.CHIP_CONTENT_CURRENT,
             SettingsContract.CHIP_CONTENT_PERCENTAGE,
             SettingsContract.CHIP_CONTENT_VOLTAGE,
-            SettingsContract.CHIP_CONTENT_TEMPERATURE
+            SettingsContract.CHIP_CONTENT_TEMPERATURE,
         )
 
         assertEquals(order, ChipContentOrder.parse(ChipContentOrder.serialize(order)))
@@ -39,8 +39,9 @@ class ChipContentOrderTest {
                 SettingsContract.CHIP_CONTENT_TEMPERATURE,
                 SettingsContract.CHIP_CONTENT_VOLTAGE,
                 SettingsContract.CHIP_CONTENT_CURRENT,
-                SettingsContract.CHIP_CONTENT_POWER
-            ), ChipContentOrder.parse("unknown,charge,charge,percentage")
+                SettingsContract.CHIP_CONTENT_POWER,
+            ),
+            ChipContentOrder.parse("unknown,charge,charge,percentage"),
         )
     }
 

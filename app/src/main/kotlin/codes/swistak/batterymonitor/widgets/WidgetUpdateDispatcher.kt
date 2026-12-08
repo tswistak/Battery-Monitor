@@ -37,20 +37,22 @@ internal object WidgetUpdateDispatcher {
     private var latestSnapshot: WidgetSnapshot? = null
     private var persistedSnapshot: WidgetSnapshot? = null
 
-    private data class CachedTrend(
-        val updatedAt: Long, val gapMillis: Long?, val chart: WidgetTrend
-    )
+    private data class CachedTrend(val updatedAt: Long, val gapMillis: Long?, val chart: WidgetTrend)
 
     private val trends = mutableMapOf<Pair<Int, HistoryMetric>, CachedTrend>()
 
     suspend fun previewData(
-        context: Context, trendHours: Int?, trendMetric: HistoryMetric = HistoryMetric.LEVEL
+        context: Context,
+        trendHours: Int?,
+        trendMetric: HistoryMetric = HistoryMetric.LEVEL,
     ): WidgetPreviewData = withContext(dispatcher) {
-        WidgetPreviewData(snapshot = synchronized(lock) { latestSnapshot } ?: storedSnapshot(
-            context
-        ),
+        WidgetPreviewData(
+            snapshot = synchronized(lock) { latestSnapshot } ?: storedSnapshot(
+                context,
+            ),
             monitoringEnabled = BackgroundServiceWatchdog.isServiceDesired(context),
-            trend = trendHours?.let { trend(context, it to trendMetric) })
+            trend = trendHours?.let { trend(context, it to trendMetric) },
+        )
     }
 
     fun publish(context: Context, snapshot: WidgetSnapshot, force: Boolean = false) {
@@ -93,7 +95,7 @@ internal object WidgetUpdateDispatcher {
                         pendingIds.toIntArray(),
                         latestSnapshot,
                         pendingHistoryChange,
-                        completions.toList()
+                        completions.toList(),
                     ).also {
                         allIds = false
                         pendingIds.clear()
@@ -115,7 +117,7 @@ internal object WidgetUpdateDispatcher {
 
     internal fun finishCallbacks(
         callbacks: List<() -> Unit>,
-        onError: (Exception) -> Unit = { Log.w("WidgetDispatcher", "Widget completion failed", it) }
+        onError: (Exception) -> Unit = { Log.w("WidgetDispatcher", "Widget completion failed", it) },
     ) {
         for (callback in callbacks) {
             try {
@@ -131,14 +133,14 @@ internal object WidgetUpdateDispatcher {
         val ids: IntArray,
         val snapshot: WidgetSnapshot?,
         val historyChanged: Boolean,
-        val completions: List<() -> Unit>
+        val completions: List<() -> Unit>,
     )
 
     private fun render(context: Context, work: Work) {
         val manager = AppWidgetManager.getInstance(context)
         val targets = WidgetFamily.entries.associateWith { family ->
             val component = ComponentName(context.packageName, family.providerName)
-            val ids = if (work.all || work.historyChanged && family == WidgetFamily.TREND) {
+            val ids = if (work.all || (work.historyChanged && family == WidgetFamily.TREND)) {
                 manager.getAppWidgetIds(component)
             } else work.ids
             ids.filter { manager.getAppWidgetInfo(it)?.provider == component }
@@ -147,7 +149,8 @@ internal object WidgetUpdateDispatcher {
         val store = WidgetConfigurationStore(context)
         val snapshot = work.snapshot ?: storedSnapshot(context)
         if (snapshot != null && snapshot != persistedSnapshot && WidgetSnapshotStore.write(
-                context, snapshot
+                context,
+                snapshot,
             )
         ) {
             persistedSnapshot = snapshot
@@ -181,9 +184,12 @@ internal object WidgetUpdateDispatcher {
                             monitoringEnabled,
                             chartPixelBudget?.let {
                                 WidgetTrendChart.variantPixelBudget(
-                                    it, size, dimensions
+                                    it,
+                                    size,
+                                    dimensions,
                                 )
-                            })
+                            },
+                        )
                     }
                     manager.updateAppWidget(id, views)
                 } catch (error: Exception) {
@@ -222,5 +228,7 @@ internal object WidgetUpdateDispatcher {
 }
 
 internal data class WidgetPreviewData(
-    val snapshot: WidgetSnapshot?, val monitoringEnabled: Boolean, val trend: WidgetTrend?
+    val snapshot: WidgetSnapshot?,
+    val monitoringEnabled: Boolean,
+    val trend: WidgetTrend?,
 )

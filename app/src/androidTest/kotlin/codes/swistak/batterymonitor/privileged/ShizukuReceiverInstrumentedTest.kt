@@ -61,17 +61,18 @@ class ShizukuReceiverInstrumentedTest {
             val permission = "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
             val info = context.packageManager.getPermissionInfo(permission, 0)
             assertEquals(
-                PermissionInfo.PROTECTION_SIGNATURE, PermissionInfoCompat.getProtection(info)
+                PermissionInfo.PROTECTION_SIGNATURE,
+                PermissionInfoCompat.getProtection(info),
             )
             ParcelFileDescriptor.AutoCloseInputStream(
                 instrumentation.uiAutomation.executeShellCommand(
-                    "am broadcast -a $action -p ${context.packageName} --receiver-foreground"
-                )
+                    "am broadcast -a $action -p ${context.packageName} --receiver-foreground",
+                ),
             ).use { it.readBytes() }
             if (Build.VERSION.SDK_INT < 33) {
                 assertTrue(
                     "Control must reproduce delivery through the old unprotected overload",
-                    unprotectedDelivery.await(5, TimeUnit.SECONDS)
+                    unprotectedDelivery.await(5, TimeUnit.SECONDS),
                 )
             }
             instrumentation.waitForIdleSync()
@@ -79,7 +80,8 @@ class ShizukuReceiverInstrumentedTest {
 
             context.sendBroadcast(Intent(action).setPackage(context.packageName))
             assertTrue(
-                "Same-app Binder sharing must remain possible", delivered.await(5, TimeUnit.SECONDS)
+                "Same-app Binder sharing must remain possible",
+                delivered.await(5, TimeUnit.SECONDS),
             )
             assertEquals(1, received.get())
         } finally {
@@ -100,16 +102,14 @@ class ShizukuReceiverInstrumentedTest {
                 receiver: BroadcastReceiver?,
                 filter: IntentFilter,
                 broadcastPermission: String?,
-                scheduler: Handler?
+                scheduler: Handler?,
             ): Intent? {
                 registered = receiver
                 senderPermission = broadcastPermission
                 return super.registerReceiver(receiver, filter, broadcastPermission, scheduler)
             }
 
-            override fun registerReceiver(
-                receiver: BroadcastReceiver?, filter: IntentFilter, flags: Int
-            ): Intent? {
+            override fun registerReceiver(receiver: BroadcastReceiver?, filter: IntentFilter, flags: Int): Intent? {
                 registered = receiver
                 receiverFlags = flags
                 return super.registerReceiver(receiver, filter, flags)
@@ -122,7 +122,7 @@ class ShizukuReceiverInstrumentedTest {
             if (Build.VERSION.SDK_INT < 33) {
                 assertEquals(
                     "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-                    senderPermission
+                    senderPermission,
                 )
             } else {
                 assertTrue(receiverFlags and ContextCompat.RECEIVER_NOT_EXPORTED != 0)

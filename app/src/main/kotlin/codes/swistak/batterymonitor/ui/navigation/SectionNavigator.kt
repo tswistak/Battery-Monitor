@@ -46,7 +46,8 @@ internal class SectionNavigator(initial: SectionOwner = SectionOwner.CURRENT) {
         out.putString("nav_detail", detail)
         out.putStringArrayList("nav_detail_owners", ArrayList(detailOrigins.map { it.first.route }))
         out.putStringArrayList(
-            "nav_detail_routes", ArrayList(detailOrigins.map { it.second ?: "" })
+            "nav_detail_routes",
+            ArrayList(detailOrigins.map { it.second ?: "" }),
         )
     }
 

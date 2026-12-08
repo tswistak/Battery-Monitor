@@ -29,12 +29,14 @@ class SamsungMediaTekAndOemLogTest {
     fun `Samsung sec counters and charger fields preserve zero and avoid unsafe siblings`() {
         val source = SamsungBatterySource
         val access = FixtureAccess(
-            device = OemDevice(brand = "samsung"), dt = mapOf(
+            device = OemDevice(brand = "samsung"),
+            dt = mapOf(
                 "battery,usb_thermal_source" to "00000002",
                 "battery,usb_temp_table_adc" to "0000000300000005",
                 "battery,usb_temp_table_data" to "0000000300000005",
-                "battery,chg_thermal_source" to "00000000"
-            ), files = mapOf(
+                "battery,chg_thermal_source" to "00000000",
+            ),
+            files = mapOf(
                 "cisd_data_d_json" to "must not be read",
                 "cisd_wc_data" to "2 0x11:3 0x12:0",
                 "cisd_power_data" to "2 15:3",
@@ -42,28 +44,34 @@ class SamsungMediaTekAndOemLogTest {
                 "fg_asoc" to "-1",
                 "usb_temp" to "-55",
                 "chg_temp" to "22",
-                "batt_current_ua_now" to "-40283"
-            )
+                "batt_current_ua_now" to "-40283",
+            ),
         )
         assertTrue(source.matches(access.device))
         val raw = source.collect(access)
         val readings = source.interpret(raw)
-        assertFalse(access.requested.any {
-            it.substringAfterLast('/') in setOf(
-                "cisd_data_d_json", "batt_current_ua_avg", "chg_temp"
-            )
-        })
-        assertEquals(
-            OemAvailability.MALFORMED,
-            raw.first { it.path.endsWith("/cisd_power_data") }.availability
+        assertFalse(
+            access.requested.any {
+                it.substringAfterLast('/') in setOf(
+                    "cisd_data_d_json",
+                    "batt_current_ua_avg",
+                    "chg_temp",
+                )
+            },
         )
         assertEquals(
-            OemAvailability.NOT_READY, raw.first { it.path.endsWith("/fg_asoc") }.availability
+            OemAvailability.MALFORMED,
+            raw.first { it.path.endsWith("/cisd_power_data") }.availability,
+        )
+        assertEquals(
+            OemAvailability.NOT_READY,
+            raw.first { it.path.endsWith("/fg_asoc") }.availability,
         )
         assertEquals(
             listOf("0x11" to "3", "0x12" to "0"),
             readings.filter { it.metric == "wireless_pad_class_count" }
-                .map { it.channel to it.value })
+                .map { it.channel to it.value },
+        )
         assertEquals("0", readings.first { it.metric == "samsung_cisd_wire_count" }.value)
         assertEquals("-5.5", readings.first { it.metric == "usb_temp" }.value)
         assertEquals("-40283", readings.first { it.metric == "samsung_gauge_current" }.value)
@@ -76,19 +84,21 @@ class SamsungMediaTekAndOemLogTest {
                 "mSavedBatteryAsoc" to "[94, , 85]",
                 "mSavedBatteryBsoh" to "0",
                 "mSavedBatteryUsage" to "[0, 1575, -1]",
-                "battery FirstUseDate" to "[20240230, 20240229]"
-            )
+                "battery FirstUseDate" to "[20240230, 20240229]",
+            ),
         )
         val source = SamsungFrameworkSource
         val values = source.interpret(source.collect(access))
         assertEquals(
             listOf("0" to "94", "2" to "85"),
-            values.filter { it.metric == "samsung_saved_asoc" }.map { it.channel to it.value })
+            values.filter { it.metric == "samsung_saved_asoc" }.map { it.channel to it.value },
+        )
         assertTrue(values.none { it.metric == "samsung_saved_bsoh" })
         assertEquals(
             listOf("0" to "0", "1" to "15.75"),
             values.filter { it.metric == "equivalent_discharge_cycles" }
-                .map { it.channel to it.value })
+                .map { it.channel to it.value },
+        )
         assertEquals("2024-02-29", values.single { it.metric == "first_use_date" }.value)
         assertTrue(access.requested.isEmpty())
     }
@@ -97,12 +107,13 @@ class SamsungMediaTekAndOemLogTest {
     fun `Unisoc standard-looking energy fields represent charge and boot zero is unavailable`() {
         val source = SamsungSc27xxSource
         val access = FixtureAccess(
-            device = OemDevice(brand = "samsung", device = "gta8wifi"), files = mapOf(
+            device = OemDevice(brand = "samsung", device = "gta8wifi"),
+            files = mapOf(
                 "energy_full_design" to "7040000",
                 "energy_now" to "-582",
                 "voltage_boot" to "0",
-                "current_avg" to "-415000"
-            )
+                "current_avg" to "-415000",
+            ),
         )
         assertTrue(source.matches(access.device))
         assertFalse(SamsungBatterySource.matches(access.device))
@@ -110,7 +121,8 @@ class SamsungMediaTekAndOemLogTest {
         val raw = source.collect(access)
         val values = source.interpret(raw).associateBy { it.metric }
         assertEquals(
-            OemAvailability.NOT_READY, raw.first { it.path.endsWith("/voltage_boot") }.availability
+            OemAvailability.NOT_READY,
+            raw.first { it.path.endsWith("/voltage_boot") }.availability,
         )
         assertEquals(OemBatteryStatistic.DESIGN_CHARGE, values["design_charge"]?.batteryStatistic)
         assertEquals(OemUnit.UAh, values["design_charge"]?.unit)
@@ -122,24 +134,25 @@ class SamsungMediaTekAndOemLogTest {
     fun `vivo preserves zero enums without inventing a power unit`() {
         val source = VivoBatterySource
         val access = FixtureAccess(
-            device = OemDevice(brand = "iQOO"), extras = mapOf(
+            device = OemDevice(brand = "iQOO"),
+            extras = mapOf(
                 "charging_speed" to "0",
                 "adapter_power" to "120",
                 "wls_otg_status" to "-1",
-                "irrelevant" to "92"
-            )
+                "irrelevant" to "92",
+            ),
         )
         assertTrue(source.matches(access.device))
         val raw = source.collect(access)
         assertEquals(
             setOf("charging_speed", "adapter_power", "wls_otg_status"),
-            raw.map { it.path.substringAfterLast(" / ") }.toSet()
+            raw.map { it.path.substringAfterLast(" / ") }.toSet(),
         )
         assertEquals("0", source.interpret(raw).single().value)
         assertEquals(OemUnit.NONE, source.interpret(raw).single().unit)
         assertEquals(
             OemAvailability.NOT_READY,
-            raw.single { it.path.endsWith("wls_otg_status") }.availability
+            raw.single { it.path.endsWith("wls_otg_status") }.availability,
         )
     }
 
@@ -147,12 +160,13 @@ class SamsungMediaTekAndOemLogTest {
     fun `MT6375 gauge avoids reconfiguring hardware and keeps SOC aliases raw`() {
         val source = MediaTekMt6375Source
         val access = FixtureAccess(
-            device = OemDevice(brand = "Nothing", device = "Tetris"), files = mapOf(
+            device = OemDevice(brand = "Nothing", device = "Tetris"),
+            files = mapOf(
                 "current_now" to "-92",
                 "coulomb_get" to "2",
                 "ptim_resist_get" to "0",
-                "energy_now" to "5670"
-            )
+                "energy_now" to "5670",
+            ),
         )
         assertTrue(source.matches(access.device))
         assertFalse(source.matches(OemDevice(brand = "Nothing", soc = "mt6878")))
@@ -163,16 +177,18 @@ class SamsungMediaTekAndOemLogTest {
         assertEquals("200", values["mt6375_coulomb_accumulator"]?.value)
         assertEquals(
             OemAvailability.NOT_READY,
-            raw.first { it.path.endsWith("/ptim_resist_get") }.availability
+            raw.first { it.path.endsWith("/ptim_resist_get") }.availability,
         )
-        assertFalse(access.requested.any {
-            it.substringAfterLast('/') in setOf(
-                "bat_vol_get",
-                "battery_current_get",
-                "average_current_get",
-                "ptim_battery_voltage_get"
-            )
-        })
+        assertFalse(
+            access.requested.any {
+                it.substringAfterLast('/') in setOf(
+                    "bat_vol_get",
+                    "battery_current_get",
+                    "average_current_get",
+                    "ptim_battery_voltage_get",
+                )
+            },
+        )
     }
 
     @Test
@@ -181,8 +197,9 @@ class SamsungMediaTekAndOemLogTest {
         val access = FixtureAccess(
             files = mapOf(
                 "dram_bw" to "DRAM BW(0) R/W=0/5\nDRAM BW(1) R/W=21/0\n",
-                "core_static" to "echo <val> > /proc/swpm/core_static_replace\ndefault: 83, replaced 120 (valid:0~999)\n"
-            )
+                "core_static" to
+                    "echo <val> > /proc/swpm/core_static_replace\ndefault: 83, replaced 120 (valid:0~999)\n",
+            ),
         )
         val raw = source.collect(access)
         assertEquals(listOf("/proc/swpm/dram_bw", "/proc/swpm/core_static"), access.requested)
@@ -197,10 +214,11 @@ class SamsungMediaTekAndOemLogTest {
     fun `MT6895 SWPM validates readiness and rail schema before interpreting estimates`() {
         val source = MediaTekMt6895SwpmSource
         val access = FixtureAccess(
-            device = OemDevice(brand = "Redmi", device = "rubens"), files = mapOf(
+            device = OemDevice(brand = "Redmi", device = "rubens"),
+            files = mapOf(
                 "enable" to "SWPM status = 0x1",
-                "dump_power" to "VPROC3/VPROC2/VPROC1/VGPU/VCORE/VDRAM = 0/1/2/3/4/5 uA"
-            )
+                "dump_power" to "VPROC3/VPROC2/VPROC1/VGPU/VCORE/VDRAM = 0/1/2/3/4/5 uA",
+            ),
         )
         assertTrue(source.matches(access.device))
         assertFalse(source.matches(OemDevice(brand = "Redmi", device = "duchamp")))
@@ -212,8 +230,9 @@ class SamsungMediaTekAndOemLogTest {
         assertEquals(listOf("/proc/swpm/enable"), unused.requested)
         val incompatible = FixtureAccess(
             files = mapOf(
-                "enable" to "SWPM status = 0x1", "dump_power" to "VGPU/VCORE = 0/0 uA"
-            )
+                "enable" to "SWPM status = 0x1",
+                "dump_power" to "VGPU/VCORE = 0/0 uA",
+            ),
         )
         assertEquals(OemAvailability.MALFORMED, source.collect(incompatible).last().availability)
     }
@@ -231,16 +250,18 @@ class SamsungMediaTekAndOemLogTest {
         assertTrue(raw.all { it.sourceTimestampMillis == 1700000000845L })
         assertEquals(
             setOf("log_charger_type", "log_state_of_charge"),
-            source.interpret(raw).map { it.metric }.toSet()
+            source.interpret(raw).map { it.metric }.toSet(),
         )
         assertTrue(
             source.collect(
                 FixtureAccess(
-                    log = OemRaw("logcat", log), nowMillis = 1700000400000
-                )
+                    log = OemRaw("logcat", log),
+                    nowMillis = 1700000400000,
+                ),
             ).all {
                 it.availability == OemAvailability.STALE
-            })
+            },
+        )
         val noYear = "06-19 11:03:12.845" + log.substringAfter("1700000000.845")
         val undated = source.collect(FixtureAccess(log = OemRaw("logcat", noYear)))
         assertTrue(undated.all { it.availability == OemAvailability.STALE && it.sourceTimestampMillis == null })
@@ -265,8 +286,9 @@ class SamsungMediaTekAndOemLogTest {
             mapOf(
                 "log_remaining_charge" to "0",
                 "log_battery_current" to "-40283",
-                "log_battery_temperature" to "28.0"
-            ), values
+                "log_battery_temperature" to "28.0",
+            ),
+            values,
         )
     }
 
@@ -287,9 +309,11 @@ class SamsungMediaTekAndOemLogTest {
         val denied = source.collect(
             FixtureAccess(
                 log = OemRaw(
-                    "logcat", "transport returned an unrelated line", OemAvailability.FAILED
-                )
-            )
+                    "logcat",
+                    "transport returned an unrelated line",
+                    OemAvailability.FAILED,
+                ),
+            ),
         )
         assertEquals(OemAvailability.FAILED, denied.single().availability)
         assertEquals(null, denied.single().value)
@@ -302,18 +326,18 @@ class SamsungMediaTekAndOemLogTest {
         private val dump: Map<String, String> = emptyMap(),
         private val extras: Map<String, String> = emptyMap(),
         private val log: OemRaw = OemRaw("logcat"),
-        override val nowMillis: Long = 1700000001000
+        override val nowMillis: Long = 1700000001000,
     ) : OemReadAccess {
         val requested = mutableListOf<String>()
         val requestedTags = mutableListOf<String>()
 
-        override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> =
-            paths.map { path ->
-                requested += path
-                files[path.substringAfterLast('/')]?.let { OemRaw(path, it) } ?: OemRaw(
-                    path, availability = OemAvailability.MISSING
-                )
-            }
+        override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> = paths.map { path ->
+            requested += path
+            files[path.substringAfterLast('/')]?.let { OemRaw(path, it) } ?: OemRaw(
+                path,
+                availability = OemAvailability.MISSING,
+            )
+        }
 
         override fun entries(path: String) =
             if (path == "/sys/firmware/devicetree/base/battery") dt.keys.toList() else emptyList()

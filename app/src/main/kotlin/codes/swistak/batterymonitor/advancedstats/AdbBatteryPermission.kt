@@ -17,7 +17,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 
 internal enum class AdbBatteryPermission(val permissionName: String) {
-    BATTERY_STATS(Manifest.permission.BATTERY_STATS), DUMP(Manifest.permission.DUMP);
+    BATTERY_STATS(Manifest.permission.BATTERY_STATS),
+    DUMP(Manifest.permission.DUMP),
+    ;
 
     fun isGranted(context: Context): Boolean =
         context.checkSelfPermission(permissionName) == PackageManager.PERMISSION_GRANTED

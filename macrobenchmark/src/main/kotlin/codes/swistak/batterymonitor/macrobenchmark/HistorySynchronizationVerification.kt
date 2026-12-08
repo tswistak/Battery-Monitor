@@ -56,7 +56,7 @@ class HistorySynchronizationVerification {
     private val device = UiDevice.getInstance(instrumentation)
     private val resources: Resources by lazy {
         context.packageManager.getResourcesForApplication(
-            TARGET
+            TARGET,
         )
     }
     private val observations = JSONArray()
@@ -74,18 +74,23 @@ class HistorySynchronizationVerification {
         recordUi("normal-empty-history")
         output.put("appPid", applicationPid()).put(
             "scope",
-            "ordinary History launch and selected-range empty chart UI; host verifies the current database is empty"
+            "ordinary History launch and selected-range empty chart UI; host verifies the current database is empty",
         )
     }
 
     @Test
     fun historyMonitoringStart() = report("history-monitor-start") { output ->
         launch("diagnostics", "monitor:monitor_start")
-        check(device.wait(Condition {
-            it.hasObject(
-                By.pkg(TARGET).text(text("diag_start_monitor")).enabled(true)
-            ) || it.hasObject(By.pkg(TARGET).text(text("diag_stop_monitor")).enabled(true))
-        }, TIMEOUT) == true) { "Monitoring action did not become visible" }
+        check(
+            device.wait(
+                Condition {
+                    it.hasObject(
+                        By.pkg(TARGET).text(text("diag_start_monitor")).enabled(true),
+                    ) || it.hasObject(By.pkg(TARGET).text(text("diag_stop_monitor")).enabled(true))
+                },
+                TIMEOUT,
+            ) == true,
+        ) { "Monitoring action did not become visible" }
         val alreadyStarted =
             device.hasObject(By.pkg(TARGET).text(text("diag_stop_monitor")).enabled(true))
         if (!alreadyStarted) clickText("diag_start_monitor")
@@ -93,18 +98,23 @@ class HistorySynchronizationVerification {
         recordUi("monitor-start-observed")
         output.put("appPid", applicationPid()).put("alreadyStartedObserved", alreadyStarted).put(
             "scope",
-            "actual Start monitoring UI; owner separately verifies durable desired state and LIVE BIS"
+            "actual Start monitoring UI; owner separately verifies durable desired state and LIVE BIS",
         )
     }
 
     @Test
     fun historyMonitoringStop() = report("history-monitor-stop") { output ->
         launch("diagnostics", "monitor:monitor_stop")
-        check(device.wait(Condition {
-            it.hasObject(
-                By.pkg(TARGET).text(text("diag_start_monitor")).enabled(true)
-            ) || it.hasObject(By.pkg(TARGET).text(text("diag_stop_monitor")).enabled(true))
-        }, TIMEOUT) == true) { "Monitoring action did not become visible" }
+        check(
+            device.wait(
+                Condition {
+                    it.hasObject(
+                        By.pkg(TARGET).text(text("diag_start_monitor")).enabled(true),
+                    ) || it.hasObject(By.pkg(TARGET).text(text("diag_stop_monitor")).enabled(true))
+                },
+                TIMEOUT,
+            ) == true,
+        ) { "Monitoring action did not become visible" }
         val alreadyStopped =
             device.hasObject(By.pkg(TARGET).text(text("diag_start_monitor")).enabled(true))
         if (!alreadyStopped) {
@@ -116,7 +126,7 @@ class HistorySynchronizationVerification {
         recordUi("monitor-stop-observed")
         output.put("appPid", applicationPid()).put("alreadyStoppedObserved", alreadyStopped).put(
             "scope",
-            "actual Stop monitoring UI and confirmation; owner separately verifies durable desired=false and stopped BIS"
+            "actual Stop monitoring UI and confirmation; owner separately verifies durable desired=false and stopped BIS",
         )
     }
 
@@ -132,7 +142,8 @@ class HistorySynchronizationVerification {
         clickText("history_events")
         awaitText("history_all_types")
         val row = device.wait(
-            Until.findObject(By.pkg(TARGET).text(Pattern.compile(".*[0-9]+%.*"))), TIMEOUT
+            Until.findObject(By.pkg(TARGET).text(Pattern.compile(".*[0-9]+%.*"))),
+            TIMEOUT,
         ) ?: error("History events did not show a normal percentage row")
         row.click()
         awaitText("okay")
@@ -141,7 +152,7 @@ class HistorySynchronizationVerification {
         output.put("appPid", applicationPid())
         output.put(
             "scope",
-            "actual History rolling/all charts, Events row and reading details; no new app hooks"
+            "actual History rolling/all charts, Events row and reading details; no new app hooks",
         )
     }
 
@@ -197,17 +208,18 @@ class HistorySynchronizationVerification {
         assertEquals("STOPPED", missed.getString("activityStage"))
         assertEquals(
             stopped.getJSONObject("history").getLong("chartToken"),
-            missed.getJSONObject("history").getLong("chartToken")
+            missed.getJSONObject("history").getLong("chartToken"),
         )
         assertEquals(
             stopped.getJSONObject("history").getLong("revision"),
-            missed.getJSONObject("history").getLong("revision")
+            missed.getJSONObject("history").getLong("revision"),
         )
         observe("C-missed-while-stopped", missed)
         launch("history")
         after = awaitSnapshot(keys) {
             ready(
-                it, "history"
+                it,
+                "history",
             ) && it.getString("activityStage") == "RESUMED" && it.getJSONObject("history")
                 .getLong("revision") >= write.getLong("revision") && it.getJSONObject("history")
                 .getLong("count") >= stopped.getJSONObject("history").getLong("count") + 3
@@ -227,7 +239,8 @@ class HistorySynchronizationVerification {
         val zone = ZoneId.of(before.getString("zoneId"))
         assertEquals(day.atStartOfDay(zone).toInstant().toEpochMilli(), range.getLong("start"))
         assertEquals(
-            day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(), range.getLong("end")
+            day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
+            range.getLong("end"),
         )
         observe("D-closed-range-before", before)
         write = insert(before, longArrayOf(range.getLong("start") - 1))
@@ -236,21 +249,22 @@ class HistorySynchronizationVerification {
                 .getLong("revision") >= write.getLong("revision")
         }
         assertEquals(
-            range.toString(), after.getJSONObject("history").getJSONObject("range").toString()
+            range.toString(),
+            after.getJSONObject("history").getJSONObject("range").toString(),
         )
         assertEquals(
             before.getJSONObject("history").getLong("count"),
-            after.getJSONObject("history").getLong("count")
+            after.getJSONObject("history").getLong("count"),
         )
         assertEquals(
             before.getJSONObject("history").getLong("chartToken"),
-            after.getJSONObject("history").getLong("chartToken")
+            after.getJSONObject("history").getLong("chartToken"),
         )
         observe("D-outside-acknowledged-same-chart", after)
         before = after
         write = insert(
             before,
-            longArrayOf(range.getLong("start") + (range.getLong("end") - range.getLong("start")) / 2 + 471)
+            longArrayOf(range.getLong("start") + (range.getLong("end") - range.getLong("start")) / 2 + 471),
         )
         after = awaitSnapshot(write.getJSONArray("records")) {
             ready(it, "history") && it.getJSONObject("history")
@@ -259,7 +273,8 @@ class HistorySynchronizationVerification {
         }
         assertChanged(before, after, "history")
         assertEquals(
-            range.toString(), after.getJSONObject("history").getJSONObject("range").toString()
+            range.toString(),
+            after.getJSONObject("history").getJSONObject("range").toString(),
         )
         observe("D-inside-invalidates", after)
 
@@ -283,7 +298,7 @@ class HistorySynchronizationVerification {
             device.displayHeight / 2,
             device.displayWidth / 4,
             device.displayHeight / 2,
-            20
+            20,
         )
         awaitSnapshot {
             ready(it, "fullscreen") && it.getJSONObject("fullscreen").getJSONObject("viewport")
@@ -299,7 +314,10 @@ class HistorySynchronizationVerification {
         val insertTime =
             viewport.getLong("start") + (viewport.getLong("end") - viewport.getLong("start")) / 2 + 97
         write = insert(
-            before, longArrayOf(insertTime), voltage = 19_999, tuple = monitoringBeforeFullscreen
+            before,
+            longArrayOf(insertTime),
+            voltage = 19_999,
+            tuple = monitoringBeforeFullscreen,
         )
         awaitSnapshot(write.getJSONArray("records")) {
             ready(it, "fullscreen") && it.getJSONObject("fullscreen")
@@ -309,7 +327,8 @@ class HistorySynchronizationVerification {
                 .isNull("selectedRecordKey")
         }
         after = awaitStableFullscreen(
-            "E-after-insert-viewport-stability", write.getJSONArray("records")
+            "E-after-insert-viewport-stability",
+            write.getJSONArray("records"),
         )
         val finalDetailed = after.getJSONObject("fullscreen")
         assertTrue(finalDetailed.getLong("boundsCount") >= detailed.getLong("boundsCount") + 1)
@@ -318,15 +337,15 @@ class HistorySynchronizationVerification {
         assertEquals(viewport.toString(), finalDetailed.getJSONObject("viewport").toString())
         assertEquals(
             detailed.getJSONObject("selectedKey").toString(),
-            finalDetailed.getJSONObject("selectedKey").toString()
+            finalDetailed.getJSONObject("selectedKey").toString(),
         )
         assertEquals(
             detailed.getJSONObject("selectedRecordKey").toString(),
-            finalDetailed.getJSONObject("selectedRecordKey").toString()
+            finalDetailed.getJSONObject("selectedRecordKey").toString(),
         )
         assertEquals(
             detailed.getJSONObject("range").toString(),
-            finalDetailed.getJSONObject("range").toString()
+            finalDetailed.getJSONObject("range").toString(),
         )
         assertEquals(before.getInt("fullscreenIdentity"), after.getInt("fullscreenIdentity"))
         assertChanged(before, after, "fullscreen")
@@ -334,7 +353,7 @@ class HistorySynchronizationVerification {
         output.put("servicePid", servicePid)
         output.put(
             "scope",
-            "real existing main Activity ViewModels and running :BIS LogDatabase.addLogs; UI-only route/range/metric/zoom/pan/selection"
+            "real existing main Activity ViewModels and running :BIS LogDatabase.addLogs; UI-only route/range/metric/zoom/pan/selection",
         )
     }
 
@@ -352,7 +371,8 @@ class HistorySynchronizationVerification {
     @Test
     fun journalWriteCost() = report("historical-journal-sql-experiment") { output ->
         output.put(
-            "scope", "Historical synthetic SQL comparison; not production performance validation"
+            "scope",
+            "Historical synthetic SQL comparison; not production performance validation",
         )
         val pattern = requireNotNull(arguments.getString("journalPattern"))
         val initial = requireNotNull(arguments.getString("journalInitialRows")?.toIntOrNull())
@@ -364,7 +384,7 @@ class HistorySynchronizationVerification {
         }
         val json = JSONObject(checkNotNull(result.getString("reportJson")))
         observations.put(
-            JSONObject().put("stage", "historical-synthetic-journal-sql").put("result", json)
+            JSONObject().put("stage", "historical-synthetic-journal-sql").put("result", json),
         )
         output.put("appPid", json.getInt("appPid"))
         assertEquals("overhead", json.getString("mode"))
@@ -382,7 +402,7 @@ class HistorySynchronizationVerification {
         }
         val json = JSONObject(checkNotNull(result.getString("reportJson")))
         observations.put(
-            JSONObject().put("stage", "production-json-io-isolated-restore").put("result", json)
+            JSONObject().put("stage", "production-json-io-isolated-restore").put("result", json),
         )
         output.put("appPid", json.getInt("appPid"))
         assertTrue("Production JSON I/O round trip failed: $json", result.getBoolean("complete"))
@@ -394,12 +414,13 @@ class HistorySynchronizationVerification {
             putExtra("synthetic", true)
             putExtra("exportFilename", checkNotNull(arguments.getString("exportFilename")))
             putExtra(
-                "expectedExportSha256", checkNotNull(arguments.getString("expectedExportSha256"))
+                "expectedExportSha256",
+                checkNotNull(arguments.getString("expectedExportSha256")),
             )
         }
         val json = JSONObject(checkNotNull(result.getString("reportJson")))
         observations.put(
-            JSONObject().put("stage", "actual-empty-profile-production-restore").put("result", json)
+            JSONObject().put("stage", "actual-empty-profile-production-restore").put("result", json),
         )
         assertTrue(result.getBoolean("complete"))
         assertEquals(0, json.getInt("beforeCount"))
@@ -408,7 +429,7 @@ class HistorySynchronizationVerification {
         readHistoryUi(output)
         output.put(
             "scope",
-            "production JSON restore into actual empty profile logs.db, followed by actual History rolling/all charts, Events and reading details; excludes SAF picker UI"
+            "production JSON restore into actual empty profile logs.db, followed by actual History rolling/all charts, Events and reading details; excludes SAF picker UI",
         )
     }
 
@@ -416,7 +437,7 @@ class HistorySynchronizationVerification {
         state: JSONObject,
         times: LongArray,
         voltage: Int = 4000,
-        tuple: JSONObject = state.getJSONObject("monitoring")
+        tuple: JSONObject = state.getJSONObject("monitoring"),
     ): JSONObject {
         val response = fixture("HISTORY_INSERT", bis = true) {
             putExtra("synthetic", true).putExtra("times", times)
@@ -427,30 +448,32 @@ class HistorySynchronizationVerification {
         val write = JSONObject(checkNotNull(response.getString("reportJson")))
         observations.put(
             JSONObject().put("stage", "BIS-write").put("suppliedActualMonitoringTuple", tuple)
-                .put("result", write)
+                .put("result", write),
         )
         assertEquals(write.getInt("pid"), write.getInt("servicePid"))
         assertEquals(state.getInt("uid"), write.getInt("uid"))
         assertEquals(state.getInt("servicePid"), write.getInt("pid"))
         assertTrue(
             "Writer must be a separate real BIS process",
-            write.getInt("pid") != state.getInt("mainPid")
+            write.getInt("pid") != state.getInt("mainPid"),
         )
         servicePid?.let { assertEquals(it, write.getInt("pid")) }
         servicePid = write.getInt("pid")
         return write
     }
 
-    private fun snapshot(keys: JSONArray = JSONArray()): JSONObject =
-        JSONObject(checkNotNull(fixture("HISTORY_STATE") {
-            putExtra(
-                "keys", keys.toString()
-            )
-        }.getString("reportJson"))).also { lastSnapshot = it }
+    private fun snapshot(keys: JSONArray = JSONArray()): JSONObject = JSONObject(
+        checkNotNull(
+            fixture("HISTORY_STATE") {
+                putExtra(
+                    "keys",
+                    keys.toString(),
+                )
+            }.getString("reportJson"),
+        ),
+    ).also { lastSnapshot = it }
 
-    private fun awaitSnapshot(
-        keys: JSONArray = JSONArray(), condition: (JSONObject) -> Boolean
-    ): JSONObject {
+    private fun awaitSnapshot(keys: JSONArray = JSONArray(), condition: (JSONObject) -> Boolean): JSONObject {
         val end = SystemClock.elapsedRealtime() + TIMEOUT
         do {
             val state = snapshot(keys)
@@ -475,12 +498,12 @@ class HistorySynchronizationVerification {
             val now = SystemClock.elapsedRealtime()
             val usable =
                 ready(state, "fullscreen") && !candidate.isNull("selectedKey") && !candidate.isNull(
-                    "selectedRecordKey"
+                    "selectedRecordKey",
                 )
             val signature = if (usable) listOf(
                 candidate.getJSONObject("viewport").toString(),
                 candidate.getJSONObject("selectedKey").toString(),
-                candidate.getLong("chartToken")
+                candidate.getLong("chartToken"),
             ).joinToString("|") else null
             samples.put(
                 JSONObject().put("elapsedMillis", now).put("usable", usable)
@@ -488,7 +511,7 @@ class HistorySynchronizationVerification {
                     .put("selectedKey", candidate.opt("selectedKey"))
                     .put("chartToken", candidate.opt("chartToken"))
                     .put("loading", candidate.getBoolean("loading"))
-                    .put("keys", candidate.getJSONArray("keys"))
+                    .put("keys", candidate.getJSONArray("keys")),
             )
             if (signature == null || signature != lastSignature) stableSince = now
             lastSignature = signature
@@ -506,15 +529,14 @@ class HistorySynchronizationVerification {
         !it.optBoolean("loading") && !it.optBoolean("error") && !it.isNull("count") && it.getLong("count") > 0
     } == true
 
-    private fun live(state: JSONObject) =
-        state.optJSONObject("monitoring")?.optString("availability") == "LIVE"
+    private fun live(state: JSONObject) = state.optJSONObject("monitoring")?.optString("availability") == "LIVE"
 
     private fun assertTuple(before: JSONObject, after: JSONObject) {
         listOf("percent", "status", "plugged").forEach {
             assertEquals(
                 "Monitoring $it changed during the scenario",
                 before.getJSONObject("monitoring").getInt(it),
-                after.getJSONObject("monitoring").getInt(it)
+                after.getJSONObject("monitoring").getInt(it),
             )
         }
     }
@@ -522,7 +544,7 @@ class HistorySynchronizationVerification {
     private fun assertChanged(before: JSONObject, after: JSONObject, name: String) = assertTrue(
         "$name must contain a newly loaded chart object",
         before.getJSONObject(name).getLong("chartToken") != after.getJSONObject(name)
-            .getLong("chartToken")
+            .getLong("chartToken"),
     )
 
     private fun chooseRange(name: String) {
@@ -543,26 +565,30 @@ class HistorySynchronizationVerification {
             val prefix = text(label).substringBefore("%")
             checkNotNull(
                 device.wait(
-                    Until.findObject(By.pkg(TARGET).textStartsWith(prefix)), TIMEOUT
-                )
+                    Until.findObject(By.pkg(TARGET).textStartsWith(prefix)),
+                    TIMEOUT,
+                ),
             ).click()
             val switch = device.wait(
                 Until.findObject(
-                    By.pkg(TARGET).desc(text("m3c_date_picker_switch_to_input_mode"))
-                ), 500
+                    By.pkg(TARGET).desc(text("m3c_date_picker_switch_to_input_mode")),
+                ),
+                500,
             )
             switch?.click()
             val field = checkNotNull(
                 device.wait(
                     Until.findObject(
-                        By.pkg(TARGET).clazz("android.widget.EditText")
-                    ), TIMEOUT
-                )
+                        By.pkg(TARGET).clazz("android.widget.EditText"),
+                    ),
+                    TIMEOUT,
+                ),
             )
             val order = android.text.format.DateFormat.getDateFormatOrder(
                 context.createConfigurationContext(
                     android.content.res.Configuration(context.resources.configuration)
-                        .apply { setLocale(locale) })
+                        .apply { setLocale(locale) },
+                ),
             )
             field.text = order.joinToString("") { part ->
                 when (part) {
@@ -579,8 +605,9 @@ class HistorySynchronizationVerification {
         clickText("okay", last = true)
         check(
             device.wait(
-                Until.gone(By.pkg(TARGET).text(text("history_calendar_days"))), TIMEOUT
-            )
+                Until.gone(By.pkg(TARGET).text(text("history_calendar_days"))),
+                TIMEOUT,
+            ),
         ) {
             "Custom history range dialog stayed open after confirming $day"
         }
@@ -599,15 +626,18 @@ class HistorySynchronizationVerification {
     private fun zoomChartIn() {
         val wanted = text("history_chart_zoom_in")
         val overflow = text("history_chart_more")
+
         // Runtime action and overflow descriptions are distinct, although both are unknown to the IDE.
-        @Suppress("RegExpDuplicateAlternationBranch") val descriptions =
+        @Suppress("RegExpDuplicateAlternationBranch")
+        val descriptions =
             Pattern.compile("${Pattern.quote(wanted)}|${Pattern.quote(overflow)}")
         val node = checkNotNull(
             device.wait(
                 Until.findObject(
-                    By.pkg(TARGET).desc(descriptions).enabled(true)
-                ), TIMEOUT
-            )
+                    By.pkg(TARGET).desc(descriptions).enabled(true),
+                ),
+                TIMEOUT,
+            ),
         )
         val menu = node.contentDescription == overflow
         node.click()
@@ -620,19 +650,26 @@ class HistorySynchronizationVerification {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra("codes.swistak.batterymonitor.EXTRA_SECTION", route).apply {
                     if (detail != null) putExtra(
-                        "codes.swistak.batterymonitor.EXTRA_DETAIL", detail
+                        "codes.swistak.batterymonitor.EXTRA_DETAIL",
+                        detail,
                     )
-                })
+                },
+        )
         val navigationLabel = if (detail == null) "nav_open_menu" else "nav_up"
         val navigation = By.pkg(TARGET).desc(text(navigationLabel)).enabled(true)
         val prompt = By.pkg(TARGET).text(text("battery_optimized"))
-        check(device.wait(Condition {
-            it.hasObject(navigation) || it.hasObject(prompt)
-        }, TIMEOUT) == true) { "Neither navigation nor battery optimization prompt became visible" }
+        check(
+            device.wait(
+                Condition {
+                    it.hasObject(navigation) || it.hasObject(prompt)
+                },
+                TIMEOUT,
+            ) == true,
+        ) { "Neither navigation nor battery optimization prompt became visible" }
         if (device.hasObject(prompt)) {
             clickText("cancel")
             observations.put(
-                JSONObject().put("stage", "startup-battery-prompt-cancelled").put("route", route)
+                JSONObject().put("stage", "startup-battery-prompt-cancelled").put("route", route),
             )
         }
         awaitDescription(navigationLabel)
@@ -642,32 +679,43 @@ class HistorySynchronizationVerification {
         command: String,
         bis: Boolean = false,
         timeout: Long = 30_000,
-        extras: Intent.() -> Unit = {}
+        extras: Intent.() -> Unit = {},
     ): Bundle {
         val done = CountDownLatch(1)
         val result = AtomicReference<Bundle>()
         val request = Intent("$TARGET.$command").setComponent(
             ComponentName(
                 TARGET,
-                "codes.swistak.batterymonitor.profiling.${if (bis) "ProfileHistoryReceiver" else "ProfileFixtureReceiver"}"
-            )
+                "codes.swistak.batterymonitor.profiling.${if (bis) "ProfileHistoryReceiver" else "ProfileFixtureReceiver"}",
+            ),
         ).addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES).apply(extras)
-        context.sendOrderedBroadcast(request, null, object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                result.set(requireNotNull(getResultExtras(true)).apply {
-                    putInt(
-                        "resultCode", resultCode
+        context.sendOrderedBroadcast(
+            request,
+            null,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    result.set(
+                        requireNotNull(getResultExtras(true)).apply {
+                            putInt(
+                                "resultCode",
+                                resultCode,
+                            )
+                        },
                     )
-                })
-                done.countDown()
-            }
-        }, null, Activity.RESULT_CANCELED, null, null)
+                    done.countDown()
+                }
+            },
+            null,
+            Activity.RESULT_CANCELED,
+            null,
+            null,
+        )
         check(done.await(timeout, TimeUnit.MILLISECONDS)) { "$command timed out" }
         return checkNotNull(result.get()).also {
             check(it.getInt("resultCode") == Activity.RESULT_OK) {
                 "$command failed: ${
                     it.getString(
-                        "error"
+                        "error",
                     )
                 }"
             }
@@ -686,7 +734,10 @@ class HistorySynchronizationVerification {
                     "texts",
                     JSONArray(
                         device.findObjects(By.pkg(TARGET).textStartsWith("")).mapNotNull { it.text }
-                            .distinct())))
+                            .distinct(),
+                    ),
+                ),
+        )
         val root = outputDirectory()
         device.takeScreenshot(File(root, "history-${phase()}-$stage.png"))
     }
@@ -694,7 +745,7 @@ class HistorySynchronizationVerification {
     private fun report(name: String, block: (JSONObject) -> Unit) {
         assumeTrue(
             "Explicit finalVerification=true required",
-            arguments.getString("finalVerification") == "true"
+            arguments.getString("finalVerification") == "true",
         )
         require(phase().matches(Regex("[A-Za-z0-9_-]{1,64}")))
         val result = JSONObject().put("package", TARGET).put("phase", phase()).put("passed", false)
@@ -705,9 +756,11 @@ class HistorySynchronizationVerification {
             if (keyguard.isKeyguardLocked && !keyguard.isDeviceSecure) {
                 device.executeShellCommand("wm dismiss-keyguard")
                 val deadline = SystemClock.elapsedRealtime() + TIMEOUT
-                while (keyguard.isKeyguardLocked && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(
-                    50
-                )
+                while (keyguard.isKeyguardLocked && SystemClock.elapsedRealtime() < deadline) {
+                    SystemClock.sleep(
+                        50,
+                    )
+                }
             }
             check(!keyguard.isKeyguardLocked) { "Owner must unlock secured device" }
             block(result)
@@ -722,20 +775,24 @@ class HistorySynchronizationVerification {
             result.put("lastSnapshot", lastSnapshot ?: JSONObject.NULL)
             val file = File(outputDirectory(), "$name-${phase()}.json")
             file.writeText(result.toString(2))
-            instrumentation.sendStatus(0, Bundle().apply {
-                putString("profilingRecord", name)
-                putString("phase", phase())
-                putString("outputPath", file.path)
-                putString("reportJson", result.toString())
-            })
+            instrumentation.sendStatus(
+                0,
+                Bundle().apply {
+                    putString("profilingRecord", name)
+                    putString("phase", phase())
+                    putString("outputPath", file.path)
+                    putString("reportJson", result.toString())
+                },
+            )
         }
     }
 
     private fun phase() = arguments.getString("phase") ?: "verification"
-    private fun outputDirectory() =
-        File(checkNotNull(arguments.getString("additionalTestOutputDir")) {
+    private fun outputDirectory() = File(
+        checkNotNull(arguments.getString("additionalTestOutputDir")) {
             "Explicit owned additionalTestOutputDir required"
-        }).apply { check(isDirectory || mkdirs()) }
+        },
+    ).apply { check(isDirectory || mkdirs()) }
 
     private fun applicationPid(): Int {
         val output = device.executeShellCommand("pidof $TARGET").trim()

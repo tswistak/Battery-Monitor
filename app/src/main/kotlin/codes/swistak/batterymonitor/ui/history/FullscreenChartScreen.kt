@@ -169,7 +169,7 @@ internal fun FullscreenChartScreen(
     onSelect: (HistoryKey?, HistorySelection?) -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    onViewportObserved: (HistoryRangeState, Int, Long) -> Unit
+    onViewportObserved: (HistoryRangeState, Int, Long) -> Unit,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -202,15 +202,18 @@ internal fun FullscreenChartScreen(
     var requestedCoordinates by remember {
         mutableStateOf(
             detailedHistoryCoordinateRange(
-                state.range, state.viewport
-            )
+                state.range,
+                state.viewport,
+            ),
         )
     }
     var displayed by remember { mutableStateOf<PreparedChartData?>(null) }
     val coordinateRange = displayed?.coordinates ?: requestedCoordinates
     LaunchedEffect(state.range, state.viewport, motion.active) {
         if (!motion.active && fullscreenCoordinatesNeedRebase(
-                requestedCoordinates, state.range, state.viewport
+                requestedCoordinates,
+                state.range,
+                state.viewport,
             )
         ) {
             requestedCoordinates = detailedHistoryCoordinateRange(state.range, state.viewport)
@@ -229,7 +232,7 @@ internal fun FullscreenChartScreen(
     var appliedLineData by remember { mutableStateOf<LineData?>(null) }
     var appliedYBounds by remember {
         mutableStateOf<Map<out HistorySelection, HistoryChartScale>?>(
-            null
+            null,
         )
     }
     var pendingTopY by remember { mutableStateOf<Float?>(null) }
@@ -285,7 +288,7 @@ internal fun FullscreenChartScreen(
             ChartScaleMode.AUTOMATIC -> R.string.history_chart_y_auto
             ChartScaleMode.FIXED -> R.string.history_chart_y_fixed
             ChartScaleMode.MANUAL -> R.string.history_chart_y_manual
-        }
+        },
     )
     val title = metricLabel(state.metric, state.componentChannels)
     val descriptiveTitle = primaryMetricLabel(state.metric, state.componentChannels)
@@ -293,7 +296,7 @@ internal fun FullscreenChartScreen(
     val typography = MaterialTheme.typography
     val typeface = rememberTypeface(
         typography.labelSmall.fontFamily ?: FontFamily.Default,
-        typography.labelSmall.fontWeight ?: FontWeight.Normal
+        typography.labelSmall.fontWeight ?: FontWeight.Normal,
     )
     val chartTextSize = typography.labelSmall.fontSize.value * LocalDensity.current.fontScale
     val xLabelWidth = with(LocalDensity.current) { 200.dp.toPx() * fontScale }
@@ -303,7 +306,9 @@ internal fun FullscreenChartScreen(
         ChartValueScale.LINEAR
     } else state.valueScale
     LaunchedEffect(logAvailable, state.valueScale, state.loading, state.boundsByMetric) {
-        if (!logAvailable && state.valueScale == ChartValueScale.LOGARITHMIC && !state.loading && metrics.all { it in state.boundsByMetric }) {
+        if (!logAvailable && state.valueScale == ChartValueScale.LOGARITHMIC && !state.loading &&
+            metrics.all { it in state.boundsByMetric }
+        ) {
             onValueScale(ChartValueScale.LINEAR)
         }
     }
@@ -314,7 +319,7 @@ internal fun FullscreenChartScreen(
         metrics,
         fahrenheit,
         currentMultiplier,
-        valueScale
+        valueScale,
     ) {
         metrics.associateWith { metric ->
             val chart = models[metric]
@@ -329,7 +334,7 @@ internal fun FullscreenChartScreen(
                 state.boundsByMetric[metric]?.max,
                 fahrenheit,
                 currentMultiplier,
-                valueScale
+                valueScale,
             )
         }
     }
@@ -342,7 +347,7 @@ internal fun FullscreenChartScreen(
         state.style,
         metrics,
         chartWidth,
-        requestedCoordinates
+        requestedCoordinates,
     ) {
         value = models.takeIf { it.isNotEmpty() }?.let { charts ->
             withContext(Dispatchers.Default) {
@@ -364,15 +369,27 @@ internal fun FullscreenChartScreen(
                         valueScale,
                         fahrenheit,
                         currentMultiplier,
-                        chartWidth
-                    )
+                        chartWidth,
+                    ),
                 )
             }
         }
     }
     LaunchedEffect(prepared, motion.active, models, requestedCoordinates) {
         val next = prepared ?: return@LaunchedEffect
-        if (!motion.active && next !== displayed && next.coordinates == requestedCoordinates && next.range == state.range && next.metrics == metrics && next.style == state.style && next.valueScale == valueScale && next.fahrenheit == fahrenheit && next.currentMultiplier == currentMultiplier && next.models == models && (appliedCommand == state.viewportCommand && appliedRevision == viewportRevision || next.models.values.all { it.viewport == state.viewport })) {
+        if (!motion.active && next !== displayed && next.coordinates == requestedCoordinates &&
+            next.range == state.range &&
+            next.metrics == metrics &&
+            next.style == state.style &&
+            next.valueScale == valueScale &&
+            next.fahrenheit == fahrenheit &&
+            next.currentMultiplier == currentMultiplier &&
+            next.models == models &&
+            (
+                (appliedCommand == state.viewportCommand && appliedRevision == viewportRevision) ||
+                    next.models.values.all { it.viewport == state.viewport }
+                )
+        ) {
             if (viewportReady) chartView?.let { chart ->
                 pendingViewport = fullscreenVisibleViewport(chart, coordinateRange, state.range)
             }
@@ -409,6 +426,7 @@ internal fun FullscreenChartScreen(
         if (record != null) {
             when (metric) {
                 is HistoryMetric -> return historyObservationValue(metric, record.record)
+
                 is HistoryComponentSeries -> record.componentReadings.firstOrNull {
                     it.channel == metric.channel
                 }?.let { return metric.quantity.value(it) }
@@ -428,7 +446,7 @@ internal fun FullscreenChartScreen(
         R.string.history_chart_description_fullscreen,
         descriptiveTitle,
         formatter.format(Instant.ofEpochMilli(state.viewport.start)),
-        formatter.format(Instant.ofEpochMilli(state.viewport.end - 1))
+        formatter.format(Instant.ofEpochMilli(state.viewport.end - 1)),
     )
 
     fun stopNativeMotion() {
@@ -508,7 +526,7 @@ internal fun FullscreenChartScreen(
                 Triple(
                     chartState.lowestVisibleX to chartState.highestVisibleX,
                     appliedCoordinates,
-                    appliedCommand to appliedRevision
+                    appliedCommand to appliedRevision,
                 )
             } else null
         }.distinctUntilChanged().filterNotNull().collect {
@@ -518,11 +536,11 @@ internal fun FullscreenChartScreen(
             val appliedAxis = DetailedHistoryTimeAxis(coordinates)
             val precision = maxOf(
                 Math.ulp(appliedAxis.x(currentViewport.start)),
-                Math.ulp(appliedAxis.x(currentViewport.end))
+                Math.ulp(appliedAxis.x(currentViewport.end)),
             ).toDouble()
             val tolerance = maxOf(2L, (precision * 2000).toLong())
             if (kotlin.math.abs(observed.start - currentViewport.start) > tolerance || kotlin.math.abs(
-                    observed.end - currentViewport.end
+                    observed.end - currentViewport.end,
                 ) > tolerance
             ) {
                 reportViewport(observed, chartWidth, observedCommand)
@@ -540,26 +558,29 @@ internal fun FullscreenChartScreen(
                     "comparison" -> R.string.history_chart_compare
                     "scale" -> R.string.history_chart_scale
                     else -> R.string.history_chart_settings
-                }
-            )
+                },
+            ),
         )
     }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             when (editor) {
                 "metric" -> ChartSeriesRadioItems(
-                    state.componentChannels, draftMetric, excluded = null, primary = true
+                    state.componentChannels,
+                    draftMetric,
+                    excluded = null,
+                    primary = true,
                 ) { draftMetricId = it.savedName() }
 
                 "comparison" -> {
                     ChartRadioItem(
                         stringResource(R.string.history_chart_no_comparison),
-                        draftComparison == null
+                        draftComparison == null,
                     ) { draftComparisonId = null }
                     ChartSeriesRadioItems(
                         state.componentChannels,
                         draftComparison,
                         excluded = state.metric,
-                        primary = false
+                        primary = false,
                     ) { draftComparisonId = it.savedName() }
                 }
 
@@ -570,29 +591,37 @@ internal fun FullscreenChartScreen(
                 else -> {
                     Text(
                         stringResource(R.string.history_chart_display_style),
-                        style = typography.labelMedium
+                        style = typography.labelMedium,
                     )
                     ChartDrawingStyle.entries.forEach { style ->
                         ChartRadioItem(
-                            stringResource(if (style == ChartDrawingStyle.CONNECTED) R.string.history_chart_connected else R.string.history_chart_points),
-                            draftStyle == style
+                            stringResource(
+                                if (style ==
+                                    ChartDrawingStyle.CONNECTED
+                                ) R.string.history_chart_connected else R.string.history_chart_points,
+                            ),
+                            draftStyle == style,
                         ) { draftStyle = style }
                     }
                     Text(
                         stringResource(R.string.history_chart_value_scale),
-                        style = typography.labelMedium
+                        style = typography.labelMedium,
                     )
                     ChartValueScale.entries.forEach { scale ->
                         ChartRadioItem(
-                            stringResource(if (scale == ChartValueScale.LINEAR) R.string.history_chart_linear else R.string.history_chart_logarithmic),
+                            stringResource(
+                                if (scale ==
+                                    ChartValueScale.LINEAR
+                                ) R.string.history_chart_linear else R.string.history_chart_logarithmic,
+                            ),
                             draftValueScale == scale,
-                            enabled = scale == ChartValueScale.LINEAR || logAvailable
+                            enabled = scale == ChartValueScale.LINEAR || logAvailable,
                         ) { draftValueScale = scale }
                     }
                     if (!logAvailable) Text(
                         stringResource(R.string.history_chart_log_unavailable),
                         style = typography.bodySmall,
-                        color = colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
                     )
                 }
             }
@@ -605,171 +634,191 @@ internal fun FullscreenChartScreen(
                 editor = null
                 when (confirmedEditor) {
                     "metric" -> onMetric(draftMetric)
+
                     "comparison" -> onComparison(draftComparison)
+
                     "scale" -> onScale(draftScale)
+
                     "settings" -> {
                         if (draftStyle != state.style) onStyle(draftStyle)
                         if (draftValueScale != state.valueScale) onValueScale(draftValueScale)
                     }
                 }
-            }) { Text(stringResource(R.string.okay)) }
+            },
+        ) { Text(stringResource(R.string.okay)) }
     }, dismissButton = {
         TextButton(onClick = { editor = null }) { Text(stringResource(R.string.cancel)) }
     })
 
-    Scaffold(
-        containerColor = colors.background, topBar = {
-            BoxWithConstraints(
+    Scaffold(containerColor = colors.background, topBar = {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+                )
+                .padding(horizontal = BatterySpacing.xs, vertical = BatterySpacing.xs),
+        ) {
+            val available = maxWidth.value / LocalDensity.current.fontScale
+            val showZoom = available >= 800
+            val showScale = available >= 640
+            Row(
                 Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
-                    .padding(horizontal = BatterySpacing.xs, vertical = BatterySpacing.xs)
+                    .heightIn(min = BatterySpacing.touch),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
             ) {
-                val available = maxWidth.value / LocalDensity.current.fontScale
-                val showZoom = available >= 800
-                val showScale = available >= 640
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = BatterySpacing.touch),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
-                ) {
-                    ChartIcon(R.drawable.ui_back, R.string.nav_up, true, onBack)
-                    Box(Modifier.weight(1f)) {
-                        ChartSelector(
-                            title,
-                            editor == "metric",
-                            { editChart("metric") },
-                            description = descriptiveTitle
-                        )
-                    }
-                    Box(Modifier.weight(1f)) {
-                        ChartSelector(
-                            state.comparison?.let {
+                ChartIcon(R.drawable.ui_back, R.string.nav_up, true, onBack)
+                Box(Modifier.weight(1f)) {
+                    ChartSelector(
+                        title,
+                        editor == "metric",
+                        { editChart("metric") },
+                        description = descriptiveTitle,
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    ChartSelector(
+                        state.comparison?.let {
                             metricLabel(
-                                it, state.componentChannels
+                                it,
+                                state.componentChannels,
                             )
                         } ?: stringResource(R.string.history_chart_compare),
-                            editor == "comparison",
-                            { editChart("comparison") },
-                            leadingPlus = state.comparison == null
-                        )
+                        editor == "comparison",
+                        { editChart("comparison") },
+                        leadingPlus = state.comparison == null,
+                    )
+                }
+                Box(Modifier.weight(1.2f)) {
+                    HistoryRangeControl(
+                        HistoryUiState(range = state.range, rangeLabel = state.rangeLabel),
+                        { range, label ->
+                            stopNativeMotion()
+                            viewportReady = false
+                            pendingTopY = null
+                            viewportRevision++
+                            chartState.fitScreen()
+                            onRange(range, label)
+                        },
+                        zone,
+                        compact = true,
+                    )
+                }
+                if (showZoom) {
+                    ChartIcon(
+                        R.drawable.ui_plus,
+                        R.string.history_chart_zoom_in,
+                        lineData != null,
+                    ) {
+                        zoomViewport(1.4f)
                     }
-                    Box(Modifier.weight(1.2f)) {
-                        HistoryRangeControl(
-                            HistoryUiState(range = state.range, rangeLabel = state.rangeLabel),
-                            { range, label ->
-                                stopNativeMotion()
-                                viewportReady = false
-                                pendingTopY = null
-                                viewportRevision++
-                                chartState.fitScreen()
-                                onRange(range, label)
+                    ChartIcon(
+                        R.drawable.ui_minus,
+                        R.string.history_chart_zoom_out,
+                        lineData != null,
+                    ) {
+                        zoomViewport(0.7f)
+                    }
+                    ChartIcon(
+                        R.drawable.ui_refresh,
+                        R.string.history_chart_reset,
+                        lineData != null,
+                    ) {
+                        fitViewport()
+                    }
+                }
+                if (showScale) Box(Modifier.width(104.dp)) {
+                    ChartSelector(
+                        compactScaleLabel,
+                        editor == "scale",
+                        { editChart("scale") },
+                        description = currentScaleLabel,
+                    )
+                }
+                Box {
+                    if (showScale) ChartIcon(
+                        R.drawable.ui_settings,
+                        R.string.history_chart_settings,
+                        true,
+                    ) { editChart("settings") }
+                }
+                if (!showZoom) Box {
+                    ChartIcon(
+                        R.drawable.ui_more,
+                        R.string.history_chart_more,
+                        true,
+                    ) { overflowMenu = true }
+                    DropdownMenu(overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                        if (!showScale) DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_chart_settings)) },
+                            onClick = {
+                                overflowMenu = false
+                                editChart("settings")
                             },
-                            zone,
-                            compact = true
                         )
-                    }
-                    if (showZoom) {
-                        ChartIcon(
-                            R.drawable.ui_plus, R.string.history_chart_zoom_in, lineData != null
-                        ) {
-                            zoomViewport(1.4f)
-                        }
-                        ChartIcon(
-                            R.drawable.ui_minus, R.string.history_chart_zoom_out, lineData != null
-                        ) {
-                            zoomViewport(0.7f)
-                        }
-                        ChartIcon(
-                            R.drawable.ui_refresh, R.string.history_chart_reset, lineData != null
-                        ) {
-                            fitViewport()
-                        }
-                    }
-                    if (showScale) Box(Modifier.width(104.dp)) {
-                        ChartSelector(
-                            compactScaleLabel,
-                            editor == "scale",
-                            { editChart("scale") },
-                            description = currentScaleLabel
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_chart_zoom_in)) },
+                            enabled = lineData != null,
+                            onClick = {
+                                overflowMenu = false
+                                zoomViewport(1.4f)
+                            },
                         )
-                    }
-                    Box {
-                        if (showScale) ChartIcon(
-                            R.drawable.ui_settings, R.string.history_chart_settings, true
-                        ) { editChart("settings") }
-                    }
-                    if (!showZoom) Box {
-                        ChartIcon(
-                            R.drawable.ui_more, R.string.history_chart_more, true
-                        ) { overflowMenu = true }
-                        DropdownMenu(
-                            overflowMenu, onDismissRequest = { overflowMenu = false }) {
-                            if (!showScale) DropdownMenuItem(
-                                text = { Text(stringResource(R.string.history_chart_settings)) },
-                                onClick = {
-                                    overflowMenu = false
-                                    editChart("settings")
-                                })
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_chart_zoom_out)) },
+                            enabled = lineData != null,
+                            onClick = {
+                                overflowMenu = false
+                                zoomViewport(0.7f)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.history_chart_reset)) },
+                            enabled = lineData != null,
+                            onClick = {
+                                overflowMenu = false
+                                fitViewport()
+                            },
+                        )
+                        if (!showScale) {
+                            HorizontalDivider()
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.history_chart_zoom_in)) },
-                                enabled = lineData != null,
+                                text = { Text(stringResource(R.string.history_chart_scale)) },
                                 onClick = {
                                     overflowMenu = false
-                                    zoomViewport(1.4f)
-                                })
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.history_chart_zoom_out)) },
-                                enabled = lineData != null,
-                                onClick = {
-                                    overflowMenu = false
-                                    zoomViewport(0.7f)
-                                })
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.history_chart_reset)) },
-                                enabled = lineData != null,
-                                onClick = {
-                                    overflowMenu = false
-                                    fitViewport()
-                                })
-                            if (!showScale) {
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.history_chart_scale)) },
-                                    onClick = {
-                                        overflowMenu = false
-                                        editChart("scale")
-                                    })
-                            }
+                                    editChart("scale")
+                                },
+                            )
                         }
                     }
                 }
             }
-        }) { insets ->
+        }
+    }) { insets ->
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(insets)
+                .padding(insets),
         ) {
             if (state.comparison != null) FlowRow(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = BatterySpacing.normal),
                 horizontalArrangement = Arrangement.spacedBy(BatterySpacing.normal),
-                verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
+                verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
             ) {
                 metrics.forEach { metric ->
                     val color = if (metric == state.metric) colors.primary else colors.tertiary
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
                     ) {
                         Canvas(
                             Modifier
                                 .width(20.dp)
-                                .height(12.dp)
+                                .height(12.dp),
                         ) {
                             if (state.style == ChartDrawingStyle.POINTS) {
                                 if (metric == state.metric) drawCircle(color, 3.dp.toPx())
@@ -780,16 +829,19 @@ internal fun FullscreenChartScreen(
                                 androidx.compose.ui.geometry.Offset(size.width, size.height / 2),
                                 strokeWidth = 2.dp.toPx(),
                                 pathEffect = if (metric == state.metric) null else PathEffect.dashPathEffect(
-                                    floatArrayOf(5.dp.toPx(), 3.dp.toPx())
-                                )
+                                    floatArrayOf(5.dp.toPx(), 3.dp.toPx()),
+                                ),
                             )
                         }
                         Text(
                             "${metricLabel(metric, state.componentChannels)} (${
                                 historyUnit(
-                                    metric, fahrenheit
+                                    metric,
+                                    fahrenheit,
                                 )
-                            })", style = typography.labelSmall, color = color
+                            })",
+                            style = typography.labelSmall,
+                            color = color,
                         )
                     }
                 }
@@ -797,7 +849,7 @@ internal fun FullscreenChartScreen(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(BatterySpacing.xs)
+                    .height(BatterySpacing.xs),
             ) {
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -806,7 +858,7 @@ internal fun FullscreenChartScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .clipToBounds()
-                    .padding(horizontal = BatterySpacing.sm, vertical = BatterySpacing.sm)
+                    .padding(horizontal = BatterySpacing.sm, vertical = BatterySpacing.sm),
             ) {
                 if (lineData != null || chartView != null) LineChart(
                     data = lineData,
@@ -820,7 +872,8 @@ internal fun FullscreenChartScreen(
                                 CustomAccessibilityAction(previousLabel) { stepSelection(true) },
                                 CustomAccessibilityAction(nextLabel) { stepSelection(false) },
                                 CustomAccessibilityAction(panPreviousLabel) { panWindow(true) },
-                                CustomAccessibilityAction(panNextLabel) { panWindow(false) })
+                                CustomAccessibilityAction(panNextLabel) { panWindow(false) },
+                            )
                         }
                         .onKeyEvent { event ->
                             event.type == KeyEventType.KeyDown && when (event.key) {
@@ -860,12 +913,15 @@ internal fun FullscreenChartScreen(
                         if (motion.active) return@update
                         val explicitCommand =
                             appliedCommand != state.viewportCommand || appliedRevision != viewportRevision
-                        if (explicitCommand && (state.viewport.start < coordinateRange.start || state.viewport.end > coordinateRange.end)) {
+                        if (explicitCommand &&
+                            (state.viewport.start < coordinateRange.start || state.viewport.end > coordinateRange.end)
+                        ) {
                             viewportReady = false
                             return@update
                         }
                         val restoreViewport =
-                            explicitCommand || appliedCoordinates != coordinateRange || appliedLineData !== lineData || appliedYBounds != yBounds
+                            explicitCommand || appliedCoordinates != coordinateRange || appliedLineData !== lineData ||
+                                appliedYBounds != yBounds
                         val restoreTarget = if (explicitCommand || !viewportReady) state.viewport
                         else pendingViewport ?: appliedCoordinates?.let {
                             fullscreenVisibleViewport(this, it, state.range)
@@ -927,8 +983,12 @@ internal fun FullscreenChartScreen(
                                         metric,
                                         fahrenheit,
                                         currentMultiplier,
-                                        valueScale
-                                    ), metric, fahrenheit, locale, currentMultiplier
+                                        valueScale,
+                                    ),
+                                    metric,
+                                    fahrenheit,
+                                    locale,
+                                    currentMultiplier,
                                 )
                             }
                         }
@@ -941,14 +1001,18 @@ internal fun FullscreenChartScreen(
                                 val seriesColor =
                                     (if (primary) colors.primary else colors.tertiary).toArgb()
                                 color =
-                                    if (state.style == ChartDrawingStyle.POINTS) android.graphics.Color.TRANSPARENT else seriesColor
+                                    if (state.style ==
+                                        ChartDrawingStyle.POINTS
+                                    ) android.graphics.Color.TRANSPARENT else seriesColor
                                 circleColor = seriesColor
                                 circleHoleColor = colors.background.toArgb()
                                 highlightColor = seriesColor
                             }
                         }
                         (rendererXAxis as FullscreenEventRenderer).updateEvents(
-                            eventTimes, timeAxis, colors.onSurfaceVariant.toArgb()
+                            eventTimes,
+                            timeAxis,
+                            colors.onSurfaceVariant.toArgb(),
                         )
                         notifyDataSetChanged()
                         setVisibleXRangeMinimum(minOf(1f, xAxis.axisMaximum))
@@ -966,12 +1030,19 @@ internal fun FullscreenChartScreen(
                             val restoringMotion = motion.revision
                             val restoringCommand = state.viewportCommand
                             val restore = {
-                                if (!motion.active && motion.revision == restoringMotion && appliedCommand == restoringCommand && appliedCoordinates == coordinateRange && appliedViewport == restoreTarget && appliedRevision == restoringRevision && appliedLineData === lineData && appliedYBounds == yBounds) {
+                                if (!motion.active && motion.revision == restoringMotion &&
+                                    appliedCommand == restoringCommand &&
+                                    appliedCoordinates == coordinateRange &&
+                                    appliedViewport == restoreTarget &&
+                                    appliedRevision == restoringRevision &&
+                                    appliedLineData === lineData &&
+                                    appliedYBounds == yBounds
+                                ) {
                                     restoreFullscreenViewport(
                                         this,
                                         coordinateRange,
                                         restoreTarget,
-                                        preservedTopY ?: fullscreenChartTopY(this)
+                                        preservedTopY ?: fullscreenChartTopY(this),
                                     )
                                     viewportReady = true
                                     pendingTopY = null
@@ -990,11 +1061,12 @@ internal fun FullscreenChartScreen(
                             }
                         }
                         highlightValue(highlight, callListener = false)
-                    })
+                    },
+                )
                 if (state.error) Column(
                     Modifier
                         .align(Alignment.Center)
-                        .padding(BatterySpacing.normal)
+                        .padding(BatterySpacing.normal),
                 ) {
                     Text(stringResource(R.string.history_load_failed), color = colors.error)
                     TextButton(onClick = onRetry) { Text(stringResource(R.string.diag_action_refresh)) }
@@ -1002,7 +1074,7 @@ internal fun FullscreenChartScreen(
                     Text(
                         stringResource(R.string.current_unavailable),
                         Modifier.align(Alignment.Center),
-                        color = colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
                     )
                 }
             }
@@ -1010,12 +1082,14 @@ internal fun FullscreenChartScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = BatterySpacing.normal, vertical = BatterySpacing.xs),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 ChartIcon(
                     R.drawable.ui_back,
-                    if (points.isEmpty() || selectedIndex == 0) R.string.history_chart_pan_left else R.string.history_previous_point,
-                    (points.isNotEmpty() && selectedIndex != 0) || state.viewport.start > state.range.start
+                    if (points.isEmpty() ||
+                        selectedIndex == 0
+                    ) R.string.history_chart_pan_left else R.string.history_previous_point,
+                    (points.isNotEmpty() && selectedIndex != 0) || state.viewport.start > state.range.start,
                 ) {
                     stepSelection(true)
                 }
@@ -1023,12 +1097,13 @@ internal fun FullscreenChartScreen(
                     Modifier
                         .weight(1f)
                         .padding(horizontal = BatterySpacing.sm)
-                        .semantics { liveRegion = LiveRegionMode.Polite }) {
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
                     val key = state.selectedKey
                     if (key == null) Text(
                         stringResource(R.string.history_chart_select_point),
                         style = typography.labelLarge,
-                        color = colors.onSurfaceVariant
+                        color = colors.onSurfaceVariant,
                     )
                     else {
                         metrics.forEach { metric ->
@@ -1039,13 +1114,13 @@ internal fun FullscreenChartScreen(
                                         metric,
                                         fahrenheit,
                                         locale,
-                                        currentMultiplier
+                                        currentMultiplier,
                                     )
                                 }",
                                 style = typography.labelLarge,
                                 color = if (metric == state.metric) colors.primary else colors.tertiary,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         Text(
@@ -1053,21 +1128,25 @@ internal fun FullscreenChartScreen(
                             style = typography.labelSmall,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
                 ChartIcon(
                     R.drawable.ui_forward,
-                    if (points.isEmpty() || selectedIndex == points.lastIndex) R.string.history_chart_pan_right else R.string.history_next_point,
-                    (points.isNotEmpty() && selectedIndex != points.lastIndex) || state.viewport.end < state.range.end
+                    if (points.isEmpty() ||
+                        selectedIndex == points.lastIndex
+                    ) R.string.history_chart_pan_right else R.string.history_next_point,
+                    (points.isNotEmpty() && selectedIndex != points.lastIndex) || state.viewport.end < state.range.end,
                 ) {
                     stepSelection(false)
                 }
                 val events = model?.events.orEmpty()
                 if (events.isNotEmpty()) Box {
                     ChartIcon(
-                        R.drawable.ui_info, R.string.history_chart_events, true
+                        R.drawable.ui_info,
+                        R.string.history_chart_events,
+                        true,
                     ) { eventsMenu = true }
                     DropdownMenu(eventsMenu, onDismissRequest = { eventsMenu = false }) {
                         Text(
@@ -1078,11 +1157,16 @@ internal fun FullscreenChartScreen(
                                 events.filter { it.code == HistoryEvent.DISCONNECTED }
                                     .sumOf { it.count },
                                 events.filter { it.code == HistoryEvent.REBOOT }
-                                    .sumOf { it.count }), Modifier
+                                    .sumOf { it.count },
+                            ),
+                            Modifier
                                 .width(280.dp)
                                 .padding(
-                                    horizontal = BatterySpacing.normal, vertical = BatterySpacing.sm
-                                ), style = typography.bodySmall, color = colors.onSurfaceVariant
+                                    horizontal = BatterySpacing.normal,
+                                    vertical = BatterySpacing.sm,
+                                ),
+                            style = typography.bodySmall,
+                            color = colors.onSurfaceVariant,
                         )
                     }
                 }
@@ -1100,7 +1184,7 @@ private data class PreparedChartData(
     val fahrenheit: Boolean,
     val currentMultiplier: Int,
     val models: Map<out HistorySelection, DetailedHistoryChartModel>,
-    val data: LineData
+    val data: LineData,
 )
 
 private class FullscreenChartMotion : OnChartGestureListener {
@@ -1108,17 +1192,13 @@ private class FullscreenChartMotion : OnChartGestureListener {
     var touching = false
     var revision = 0L
 
-    override fun onChartGestureStart(
-        me: MotionEvent, lastPerformedGesture: ChartTouchListener.ChartGesture
-    ) {
+    override fun onChartGestureStart(me: MotionEvent, lastPerformedGesture: ChartTouchListener.ChartGesture) {
         touching = true
         active = true
         revision++
     }
 
-    override fun onChartGestureEnd(
-        me: MotionEvent, lastPerformedGesture: ChartTouchListener.ChartGesture
-    ) {
+    override fun onChartGestureEnd(me: MotionEvent, lastPerformedGesture: ChartTouchListener.ChartGesture) {
         touching = false
     }
 
@@ -1130,18 +1210,19 @@ private class FullscreenChartMotion : OnChartGestureListener {
         revision++
     }
 
-    override fun onChartFling(
-        me1: MotionEvent?, me2: MotionEvent, velocityX: Float, velocityY: Float
-    ) = Unit
+    override fun onChartFling(me1: MotionEvent?, me2: MotionEvent, velocityX: Float, velocityY: Float) = Unit
 
     override fun onChartLongPressed(me: MotionEvent) = Unit
     override fun onChartDoubleTapped(me: MotionEvent) = Unit
     override fun onChartSingleTapped(me: MotionEvent) = Unit
 }
 
-private class FullscreenEventRenderer(private val chart: LineChartView) : XAxisRenderer(
-    chart.viewPortHandler, chart.xAxis, chart.getTransformer(YAxis.AxisDependency.LEFT)
-) {
+private class FullscreenEventRenderer(private val chart: LineChartView) :
+    XAxisRenderer(
+        chart.viewPortHandler,
+        chart.xAxis,
+        chart.getTransformer(YAxis.AxisDependency.LEFT),
+    ) {
     private val position = FloatArray(2)
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val connectedLine = powerLine(ConnectedMarkerDash.value)
@@ -1155,9 +1236,7 @@ private class FullscreenEventRenderer(private val chart: LineChartView) : XAxisR
         enableDashedLine(dashDp * density, PowerMarkerGap.value * density, 0f)
     }
 
-    fun updateEvents(
-        times: Map<Int, List<Long>>, timeAxis: DetailedHistoryTimeAxis, eventColor: Int
-    ) {
+    fun updateEvents(times: Map<Int, List<Long>>, timeAxis: DetailedHistoryTimeAxis, eventColor: Int) {
         this.times = times
         this.timeAxis = timeAxis
         connectedLine.lineColor = eventColor
@@ -1188,10 +1267,14 @@ private class FullscreenEventRenderer(private val chart: LineChartView) : XAxisR
                     position[1] = 0f
                     transform.pointValuesToPixel(position)
                     position[0]
-                }) { code, x ->
+                },
+            ) { code, x ->
                 when (code) {
                     HistoryEvent.REBOOT -> forEachRebootDot(
-                        plot.top, plot.bottom, dotRadius, dotSpacing
+                        plot.top,
+                        plot.bottom,
+                        dotRadius,
+                        dotSpacing,
                     ) { y ->
                         c.drawCircle(x, y, dotRadius, dotPaint)
                     }
@@ -1209,20 +1292,30 @@ private class FullscreenEventRenderer(private val chart: LineChartView) : XAxisR
 }
 
 internal fun fullscreenCoordinatesNeedRebase(
-    coordinates: HistoryRangeState, range: HistoryRangeState, viewport: HistoryRangeState
+    coordinates: HistoryRangeState,
+    range: HistoryRangeState,
+    viewport: HistoryRangeState,
 ): Boolean {
     val span = viewport.end - viewport.start
     val coordinateSpan = coordinates.end - coordinates.start
-    return coordinates.start < range.start || coordinates.end > range.end || viewport.start < coordinates.start || viewport.end > coordinates.end || span < coordinateSpan / 10 || span > coordinateSpan / 2 || coordinates.start > range.start && viewport.start - coordinates.start < span || coordinates.end < range.end && coordinates.end - viewport.end < span
+    return coordinates.start < range.start || coordinates.end > range.end || viewport.start < coordinates.start ||
+        viewport.end > coordinates.end ||
+        span < coordinateSpan / 10 ||
+        span > coordinateSpan / 2 ||
+        (coordinates.start > range.start && viewport.start - coordinates.start < span) ||
+        (coordinates.end < range.end && coordinates.end - viewport.end < span)
 }
 
 internal fun fullscreenVisibleViewport(
-    chart: LineChartView, coordinates: HistoryRangeState, range: HistoryRangeState
+    chart: LineChartView,
+    coordinates: HistoryRangeState,
+    range: HistoryRangeState,
 ): HistoryRangeState {
     val timeAxis = DetailedHistoryTimeAxis(coordinates)
     val start = timeAxis.time(chart.lowestVisibleX).coerceIn(range.start, range.end - 1)
     return HistoryRangeState(
-        start, timeAxis.time(chart.highestVisibleX).coerceIn(start + 1, range.end)
+        start,
+        timeAxis.time(chart.highestVisibleX).coerceIn(start + 1, range.end),
     )
 }
 
@@ -1232,7 +1325,7 @@ internal fun fullscreenChartTopY(chart: LineChartView): Float {
         chart.viewPortHandler.contentLeft,
         chart.viewPortHandler.contentTop,
         YAxis.AxisDependency.LEFT,
-        topLeft
+        topLeft,
     )
     return topLeft.y.toFloat()
 }
@@ -1241,7 +1334,7 @@ internal fun restoreFullscreenViewport(
     chart: LineChartView,
     coordinates: HistoryRangeState,
     viewport: HistoryRangeState,
-    preservedTopY: Float
+    preservedTopY: Float,
 ) {
     val timeAxis = DetailedHistoryTimeAxis(coordinates)
     val span = (viewport.end - viewport.start).toDouble() / 1000
@@ -1252,7 +1345,7 @@ internal fun restoreFullscreenViewport(
         timeAxis.x(viewport.start),
         preservedTopY,
         chart.getTransformer(YAxis.AxisDependency.LEFT),
-        chart
+        chart,
     ).run()
 }
 
@@ -1265,27 +1358,37 @@ internal fun fullscreenLineData(
     valueScale: ChartValueScale,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    pixelWidth: Int
+    pixelWidth: Int,
 ): LineData {
     require(comparison != primary)
     val timeAxis = DetailedHistoryTimeAxis(coordinateRange)
     val sets = listOfNotNull(primary, comparison).flatMap { metric ->
         val chart = charts[metric] ?: return@flatMap emptyList()
         chart.points.filter { it.value != null }.groupBy { it.segment }.values.map { segment ->
-            LineDataSet(segment.map { point ->
-                Entry(
-                    timeAxis.x(point.sampleTime), fullscreenChartValue(
-                        point.value!!, metric, fahrenheit, currentMultiplier, valueScale
-                    ).toFloat(), data = point.key
-                )
-            }, metric.savedName()).apply {
+            LineDataSet(
+                segment.map { point ->
+                    Entry(
+                        timeAxis.x(point.sampleTime),
+                        fullscreenChartValue(
+                            point.value!!,
+                            metric,
+                            fahrenheit,
+                            currentMultiplier,
+                            valueScale,
+                        ).toFloat(),
+                        data = point.key,
+                    )
+                },
+                metric.savedName(),
+            ).apply {
                 axisDependency =
                     if (metric == primary) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT
                 lineWidth = 2f
                 mode = LineDataSet.Mode.LINEAR
                 isDrawValuesEnabled = false
                 isDrawCirclesEnabled =
-                    style == ChartDrawingStyle.POINTS || segment.size == 1 || (chart.raw && chart.count <= pixelWidth / 10)
+                    style == ChartDrawingStyle.POINTS || segment.size == 1 ||
+                    (chart.raw && chart.count <= pixelWidth / 10)
                 isDrawCircleHoleEnabled = metric != primary && style == ChartDrawingStyle.POINTS
                 circleRadius = if (chart.count <= pixelWidth / 4) 2.5f else 1.5f
                 circleHoleRadius = circleRadius / 2
@@ -1307,7 +1410,7 @@ private fun ChartIcon(drawable: Int, label: Int, enabled: Boolean, onClick: () -
         label = text,
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(BatterySpacing.touch)
+        modifier = Modifier.size(BatterySpacing.touch),
     ) {
         Icon(painterResource(drawable), text, Modifier.size(24.dp))
     }
@@ -1319,7 +1422,7 @@ private fun ChartSelector(
     expanded: Boolean,
     onClick: () -> Unit,
     leadingPlus: Boolean = false,
-    description: String = label
+    description: String = label,
 ) {
     Surface(
         onClick = onClick,
@@ -1331,11 +1434,12 @@ private fun ChartSelector(
             .semantics {
                 stateDescription = description
                 selected = expanded
-            }) {
+            },
+    ) {
         Row(
             Modifier.padding(horizontal = BatterySpacing.sm),
             horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leadingPlus) Icon(painterResource(R.drawable.ui_plus), null, Modifier.size(18.dp))
             Text(
@@ -1343,7 +1447,7 @@ private fun ChartSelector(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Icon(painterResource(R.drawable.ui_down), null, Modifier.size(18.dp))
         }
@@ -1351,21 +1455,20 @@ private fun ChartSelector(
 }
 
 @Composable
-private fun ChartRadioItem(
-    label: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit
-) {
+private fun ChartRadioItem(label: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label) },
         leadingIcon = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
         modifier = Modifier.semantics { this.selected = selected },
         enabled = enabled,
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
 @Composable
 private fun primaryMetricLabel(
-    metric: HistorySelection, channels: List<HistoryPowerMonitorChannel> = emptyList()
+    metric: HistorySelection,
+    channels: List<HistoryPowerMonitorChannel> = emptyList(),
 ): String = if (metric == HistoryMetric.LEVEL) stringResource(R.string.history_battery_level)
 else metricLabel(metric, channels)
 
@@ -1375,12 +1478,13 @@ private fun ChartSeriesRadioItems(
     selected: HistorySelection?,
     excluded: HistorySelection?,
     primary: Boolean,
-    onSelect: (HistorySelection) -> Unit
+    onSelect: (HistorySelection) -> Unit,
 ) {
     for (metric in HistoryMetric.entries) {
         if (metric == excluded) continue
         ChartRadioItem(
-            if (primary) primaryMetricLabel(metric) else metricLabel(metric), metric == selected
+            if (primary) primaryMetricLabel(metric) else metricLabel(metric),
+            metric == selected,
         ) { onSelect(metric) }
     }
     for ((type, group) in channels.sortedWith(historyChannelOrder).groupBy { it.channel.type }) {
@@ -1393,15 +1497,15 @@ private fun ChartSeriesRadioItems(
         Text(
             stringResource(
                 if (type == PowerMonitorChannel.TYPE_CONSUMER) R.string.history_component_subsystems
-                else R.string.history_component_rails
+                else R.string.history_component_rails,
             ),
             Modifier.padding(start = BatterySpacing.normal, top = BatterySpacing.sm),
-            style = MaterialTheme.typography.labelMedium
+            style = MaterialTheme.typography.labelMedium,
         )
         for (component in series) {
             ChartRadioItem(metricLabel(component, channels), selected == component) {
                 onSelect(
-                    component
+                    component,
                 )
             }
         }
@@ -1414,5 +1518,5 @@ private fun scaleLabel(mode: ChartScaleMode): String = stringResource(
         ChartScaleMode.AUTOMATIC -> R.string.history_chart_scale_auto
         ChartScaleMode.FIXED -> R.string.history_chart_scale_fixed
         ChartScaleMode.MANUAL -> R.string.history_chart_scale_manual
-    }
+    },
 )

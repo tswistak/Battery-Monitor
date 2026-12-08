@@ -33,13 +33,12 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-internal class LegacyAtraceBenchmark(
-    private val instrumentation: Instrumentation, private val packageName: String
-) {
+internal class LegacyAtraceBenchmark(private val instrumentation: Instrumentation, private val packageName: String) {
     private val directory = File(
         requireNotNull(
-            InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")
-        ) { "Legacy capture requires a fresh additionalTestOutputDir" })
+            InstrumentationRegistry.getArguments().getString("additionalTestOutputDir"),
+        ) { "Legacy capture requires a fresh additionalTestOutputDir" },
+    )
     private val privateAuditDirectory =
         File(instrumentation.context.filesDir, "legacy-trace-audit-${UUID.randomUUID()}")
     private var commandNumber = 0
@@ -57,13 +56,7 @@ internal class LegacyAtraceBenchmark(
         commandFramingSelfCheck()
     }
 
-    fun measure(
-        scenario: String,
-        iterations: Int,
-        startupMode: String? = null,
-        setup: () -> Unit,
-        action: () -> Unit
-    ) {
+    fun measure(scenario: String, iterations: Int, startupMode: String? = null, setup: () -> Unit, action: () -> Unit) {
         require(scenario.matches(Regex("[A-Za-z][A-Za-z0-9]+")))
         val output = File(directory, "legacy-$scenario.json")
         check(!output.exists()) { "Preserve existing results and use a fresh output directory" }
@@ -87,22 +80,24 @@ internal class LegacyAtraceBenchmark(
                     .put("cpuCountersBeforeFile", cpuBefore.name)
                     .put("cpuCountersAfterFile", cpuAfter.name).put(
                         "cpuCounterWindowDefinition",
-                        "proc snapshots immediately outside native S/F commands; includes edge overhead and CLK_TCK quantization"
+                        "proc snapshots immediately outside native S/F commands; includes edge overhead and CLK_TCK quantization",
                     ).put("traceSection", section).put("traceMarkerPid", Process.myPid())
                     .put("markerType", "nativeAsync").put("markerCookie", cookie).put(
                         "markerWindowDefinition",
-                        "root trace_marker S before action to F after action; includes shell command edge overhead"
+                        "root trace_marker S before action to F after action; includes shell command edge overhead",
                     ).put("startup", JSONObject.NULL).put("functionalStatus", "not_run")
                     .put("frameMetricsStatus", "unavailable").put(
-                        "gfxinfoWindow", JSONObject().put("clock", "SystemClock.uptimeMillis").put(
+                        "gfxinfoWindow",
+                        JSONObject().put("clock", "SystemClock.uptimeMillis").put(
                             "population",
-                            "eligible retained reset-to-dump rows; action boundaries classified separately"
-                        )
+                            "eligible retained reset-to-dump rows; action boundaries classified separately",
+                        ),
                     )
                 records.put(record)
                 iterationRecord = record
                 val pids = linkedMapOf(
-                    packageName to linkedSetOf<Int>(), "$packageName:BIS" to linkedSetOf()
+                    packageName to linkedSetOf<Int>(),
+                    "$packageName:BIS" to linkedSetOf(),
                 )
                 val tids = linkedMapOf<Int, MutableSet<Int>>()
                 val snapshots = JSONObject()
@@ -139,12 +134,16 @@ internal class LegacyAtraceBenchmark(
                         measuredStartup = null
                         try {
                             writeMarker(
-                                session, section, cookie, start = false, cpuSnapshot = cpuAfter
+                                session,
+                                section,
+                                cookie,
+                                start = false,
+                                cpuSnapshot = cpuAfter,
                             )
                         } catch (error: Throwable) {
                             val actionFailure = failure
                             if (actionFailure == null) throw error else actionFailure.addSuppressed(
-                                error
+                                error,
                             )
                         }
                     }
@@ -154,7 +153,8 @@ internal class LegacyAtraceBenchmark(
                     validateStartup(record, snapshots, startupMode)
                 } catch (error: Throwable) {
                     if (record.getString("functionalStatus") == "running") record.put(
-                        "functionalStatus", "failed"
+                        "functionalStatus",
+                        "failed",
                     )
                     failure = error
                 } finally {
@@ -190,19 +190,26 @@ internal class LegacyAtraceBenchmark(
                         record.put("processObservationFailure", error.toString())
                     }
                     record.put("processSnapshots", snapshots)
-                    record.put("processPids", JSONObject().apply {
-                        pids.forEach { (name, values) -> put(name, JSONArray(values.toList())) }
-                    })
-                    record.put("processTids", JSONObject().apply {
-                        tids.forEach { (pid, values) ->
-                            put(
-                                pid.toString(), JSONArray(values.toList())
-                            )
-                        }
-                    })
+                    record.put(
+                        "processPids",
+                        JSONObject().apply {
+                            pids.forEach { (name, values) -> put(name, JSONArray(values.toList())) }
+                        },
+                    )
+                    record.put(
+                        "processTids",
+                        JSONObject().apply {
+                            tids.forEach { (pid, values) ->
+                                put(
+                                    pid.toString(),
+                                    JSONArray(values.toList()),
+                                )
+                            }
+                        },
+                    )
                     record.put(
                         "threadCoverage",
-                        "observed task snapshots; short-lived threads may be absent"
+                        "observed task snapshots; short-lived threads may be absent",
                     )
                     record.put("status", if (failure == null) "passed" else "failed")
                     failure?.let { record.put("failureReason", it.stackTraceToString()) }
@@ -216,9 +223,7 @@ internal class LegacyAtraceBenchmark(
         }
     }
 
-    private fun captureFrameStats(
-        frames: File, record: JSONObject, scenario: String, startupMode: String?
-    ) {
+    private fun captureFrameStats(frames: File, record: JSONObject, scenario: String, startupMode: String?) {
         val window = record.getJSONObject("gfxinfoWindow")
         window.put("dumpBeforeUptimeMillis", SystemClock.uptimeMillis())
         try {
@@ -257,7 +262,7 @@ internal class LegacyAtraceBenchmark(
                 "startup",
                 JSONObject().put("requestedMode", requested).put("amStartFile", raw.name)
                     .put("reportedLaunchState", state ?: JSONObject.NULL)
-                    .put("timingSource", "am start -W; not Macrobenchmark StartupTimingMetric")
+                    .put("timingSource", "am start -W; not Macrobenchmark StartupTimingMetric"),
             )
             check(state == requested) { "Requested $requested startup but am reported $state; see ${raw.name}" }
         }
@@ -271,8 +276,10 @@ internal class LegacyAtraceBenchmark(
         val after = snapshots.getJSONObject("after").getJSONArray(packageName)
         startup.put("mainPidsBefore", before).put("mainPidsAfter", after)
         check(after.length() == 1) { "Expected one target process after startup" }
-        if ((InstrumentationRegistry.getArguments().getString("monitoring")
-                ?: "true").toBooleanStrict()
+        if ((
+                InstrumentationRegistry.getArguments().getString("monitoring")
+                    ?: "true"
+                ).toBooleanStrict()
         ) {
             check(snapshots.getJSONObject("after").getJSONArray("$packageName:BIS").length() == 1) {
                 "Expected one monitoring process after startup"
@@ -281,7 +288,9 @@ internal class LegacyAtraceBenchmark(
         if (mode == "COLD") {
             check(before.length() == 0) { "Cold startup had an existing target process" }
         } else {
-            check(before.length() == 1 && before.getInt(0) == after.getInt(0)) { "$mode startup did not preserve the target process" }
+            check(before.length() == 1 && before.getInt(0) == after.getInt(0)) {
+                "$mode startup did not preserve the target process"
+            }
         }
     }
 
@@ -290,7 +299,7 @@ internal class LegacyAtraceBenchmark(
         val state: JSONObject,
         val buffer: String,
         val clock: String,
-        val overwrite: String
+        val overwrite: String,
     )
 
     private fun acquireTrace(stateFile: File): Session {
@@ -298,8 +307,8 @@ internal class LegacyAtraceBenchmark(
         val plainQuery = query.replace(Regex("\u001B\\[[0-9;]*m"), "")
         check(
             Regex("(?m)^\\s*Tracing sessions:\\s*0\\s+\\(started:\\s*\\d+\\)\\s*$").containsMatchIn(
-                plainQuery
-            )
+                plainQuery,
+            ),
         ) {
             "Cannot prove there are zero active Perfetto sessions"
         }
@@ -307,13 +316,15 @@ internal class LegacyAtraceBenchmark(
         state.put("perfettoQuery", query)
         state.put(
             "bufferRestorationLimit",
-            "Restore allocated KiB; Linux deferred-expansion flag is one-way"
+            "Restore allocated KiB; Linux deferred-expansion flag is one-way",
         )
         stateFile.writeText(JSONObject().put("before", state).toString(2) + "\n")
         requireIdle(state)
         val buffer =
-            Regex("^(\\d+)(?: \\(expanded: \\d+\\))?$").matchEntire(state.getString("buffer_size_kb"))?.groupValues?.get(
-                1
+            Regex(
+                "^(\\d+)(?: \\(expanded: \\d+\\))?$",
+            ).matchEntire(state.getString("buffer_size_kb"))?.groupValues?.get(
+                1,
             ) ?: error("Unsupported saved trace buffer size")
         val clock = Regex("\\[([a-z_]+)]").find(state.getString("trace_clock"))?.groupValues?.get(1)
             ?: error("Unsupported saved trace clock")
@@ -327,7 +338,7 @@ internal class LegacyAtraceBenchmark(
             val previous = fresh("$prefix-stopped-trace-before.atrace")
             command(
                 "${ownerCheck(session)}\ncat $TRACE_ROOT/trace > ${quote(previous.absolutePath)}",
-                root = true
+                root = true,
             )
             return session
         } catch (error: Throwable) {
@@ -343,8 +354,9 @@ internal class LegacyAtraceBenchmark(
     private fun startTrace(session: Session, scenario: String) {
         val available = Regex("(?m)^\\s*([a-z_]+)\\s+-\\s+").findAll(
             command(
-                "atrace --list_categories", root = true
-            )
+                "atrace --list_categories",
+                root = true,
+            ),
         ).map { it.groupValues[1] }.toSet()
         val required = setOf("sched", "gfx", "view", "am", "wm")
         check(available.containsAll(required)) { "Missing required atrace categories: ${required - available}" }
@@ -359,7 +371,7 @@ internal class LegacyAtraceBenchmark(
             "idle",
             "dalvik",
             "database",
-            "binder_driver"
+            "binder_driver",
         ).filter { it in available }
         session.state.put("captureCategories", JSONArray(categories))
         iterationRecord?.put("captureCategories", JSONArray(categories))
@@ -371,14 +383,16 @@ internal class LegacyAtraceBenchmark(
         val output = command(
             "${ownerCheck(session)}\necho 0 > $TRACE_ROOT/tracing_on\n" + "atrace --async_start -b $bufferSizeKb -a ${
                 quote(
-                    apps
+                    apps,
                 )
             } ${
                 categories.joinToString(
-                    " "
+                    " ",
                 )
-            }\n" + "test \"$(cat $TRACE_ROOT/tracing_on)\" = 1\n" + "printf '\\nbuffer_size_kb:'; cat $TRACE_ROOT/buffer_size_kb\n" + "printf 'buffer_total_size_kb:'; cat $TRACE_ROOT/buffer_total_size_kb",
-            root = true
+            }\n" + "test \"$(cat $TRACE_ROOT/tracing_on)\" = 1\n" +
+                "printf '\\nbuffer_size_kb:'; cat $TRACE_ROOT/buffer_size_kb\n" +
+                "printf 'buffer_total_size_kb:'; cat $TRACE_ROOT/buffer_total_size_kb",
+            root = true,
         )
         val sizes = traceBufferSizes(output, bufferSizeKb)
         sizes.forEach { (key, value) -> buffer.put(key, value) }
@@ -394,7 +408,9 @@ internal class LegacyAtraceBenchmark(
     }
 
     private fun traceBufferSizeKb(scenario: String): Int = when (scenario) {
-        "settingsAlarmsAndUnsavedDraft", "drawerFirstAndRepeatedNavigation", "historyRangesTabsAndSameLevelInsertion" -> LONG_SCENARIO_TRACE_BUFFER_KB
+        "settingsAlarmsAndUnsavedDraft", "drawerFirstAndRepeatedNavigation",
+        "historyRangesTabsAndSameLevelInsertion",
+        -> LONG_SCENARIO_TRACE_BUFFER_KB
 
         else -> DEFAULT_TRACE_BUFFER_KB
     }
@@ -402,29 +418,41 @@ internal class LegacyAtraceBenchmark(
     private fun stopTrace(session: Session, output: File) {
         command(
             "${ownerCheck(session)}\natrace --async_stop -o ${quote(output.absolutePath)}",
-            root = true
+            root = true,
         )
         val stopped = traceState()
         check(stopped.getString("tracing_on") == "0") { "Owned atrace did not stop" }
         requireIdle(stopped)
     }
 
-    private fun writeMarker(
-        session: Session, section: String, cookie: Int, start: Boolean, cpuSnapshot: File
-    ) {
+    private fun writeMarker(session: Session, section: String, cookie: Int, start: Boolean, cpuSnapshot: File) {
         val marker = "${if (start) "S" else "F"}|${Process.myPid()}|$section|$cookie"
         val emitMarker = "echo ${quote(marker)} > $TRACE_ROOT/trace_marker"
         val snapshot =
-            "{\n" + $$"if ticks=$(getconf CLK_TCK); then echo \"clockTicksPerSecond:$ticks\"; " + "else echo 'clockTicksPerSecond:unavailable'; fi\n" + $$"if uptime=$(cat /proc/uptime); then echo \"snapshotUptime:$uptime\"; " + "else echo 'snapshotUptime:unavailable'; fi\n" + "for name in ${
-                quote(packageName)
-            } ${quote("$packageName:BIS")}; do\n" + $$"echo \"process:$name\"\n" + $$"for pid in $(pidof \"$name\" || true); do\n" + $$"case \"$pid\" in ''|*[!0-9]*) echo 'Invalid pidof result' >&2; exit 1;; esac\n" + $$"echo \"pid:$pid\"\n" + $$"if stamp=$(cat /proc/uptime); then echo \"statReadStartUptime:$stamp\"; " + "else echo 'statReadStartUptime:unavailable'; fi\n" + $$"if stat=$(cat /proc/$pid/stat); then echo \"stat:$stat\"; " + "else echo 'stat:unavailable'; fi\n" + $$"if stamp=$(cat /proc/uptime); then echo \"statReadEndUptime:$stamp\"; " + "else echo 'statReadEndUptime:unavailable'; fi\n" + "done\ndone\n} > ${
-                quote(
-                    cpuSnapshot.absolutePath
-                )
-            }"
+            "{\n" + $$"if ticks=$(getconf CLK_TCK); then echo \"clockTicksPerSecond:$ticks\"; " +
+                "else echo 'clockTicksPerSecond:unavailable'; fi\n" +
+                $$"if uptime=$(cat /proc/uptime); then echo \"snapshotUptime:$uptime\"; " +
+                "else echo 'snapshotUptime:unavailable'; fi\n" +
+                "for name in ${
+                    quote(packageName)
+                } ${quote("$packageName:BIS")}; do\n" + $$"echo \"process:$name\"\n" +
+                $$"for pid in $(pidof \"$name\" || true); do\n" +
+                $$"case \"$pid\" in ''|*[!0-9]*) echo 'Invalid pidof result' >&2; exit 1;; esac\n" +
+                $$"echo \"pid:$pid\"\n" +
+                $$"if stamp=$(cat /proc/uptime); then echo \"statReadStartUptime:$stamp\"; " +
+                "else echo 'statReadStartUptime:unavailable'; fi\n" +
+                $$"if stat=$(cat /proc/$pid/stat); then echo \"stat:$stat\"; " +
+                "else echo 'stat:unavailable'; fi\n" +
+                $$"if stamp=$(cat /proc/uptime); then echo \"statReadEndUptime:$stamp\"; " +
+                "else echo 'statReadEndUptime:unavailable'; fi\n" +
+                "done\ndone\n} > ${
+                    quote(
+                        cpuSnapshot.absolutePath,
+                    )
+                }"
         command(
             "${ownerCheck(session)}\n" + if (start) "$snapshot\n$emitMarker" else "$emitMarker\n$snapshot",
-            root = true
+            root = true,
         )
     }
 
@@ -453,8 +481,10 @@ internal class LegacyAtraceBenchmark(
         val bit = session.state.getString("tracing_on")
         require(bit == "0" || bit == "1")
         command(
-            "${ownerCheck(session)}\necho ${session.buffer} > $TRACE_ROOT/buffer_size_kb\n" + "echo ${session.clock} > $TRACE_ROOT/trace_clock\n" + "echo ${session.overwrite} > $TRACE_ROOT/options/overwrite\necho $bit > $TRACE_ROOT/tracing_on",
-            root = true
+            "${ownerCheck(session)}\necho ${session.buffer} > $TRACE_ROOT/buffer_size_kb\n" +
+                "echo ${session.clock} > $TRACE_ROOT/trace_clock\n" +
+                "echo ${session.overwrite} > $TRACE_ROOT/options/overwrite\necho $bit > $TRACE_ROOT/tracing_on",
+            root = true,
         )
         val restored = traceState()
         requireIdle(restored)
@@ -463,7 +493,9 @@ internal class LegacyAtraceBenchmark(
         check(restored.getString("trace_clock").contains("[${session.clock}]"))
         check(restored.getString("options/overwrite") == session.overwrite)
         OPTIONAL_TRACE_PATHS.forEach { path ->
-            check(session.state.isNull(path) || !restored.isNull(path)) { "Previously present trace option disappeared: $path" }
+            check(session.state.isNull(path) || !restored.isNull(path)) {
+                "Previously present trace option disappeared: $path"
+            }
         }
         command("${ownerCheck(session)}\nrm $LOCK/owner\nrmdir $LOCK", root = true)
         iterationRecord?.put("traceRestorationStatus", "restored_allocated_buffer_clock_and_bit")
@@ -478,7 +510,8 @@ internal class LegacyAtraceBenchmark(
                 .put("privateFile", retained.absolutePath).put("externalFailure", error.toString())
             runCatching { retained.writeText(audit) }.onFailure {
                 fallback.put(
-                    "privateWriteFailure", it.toString()
+                    "privateWriteFailure",
+                    it.toString(),
                 )
             }
             iterationRecord?.put("traceStatePublicationFallback", fallback)
@@ -494,19 +527,22 @@ internal class LegacyAtraceBenchmark(
             "buffer_size_kb",
             "buffer_total_size_kb",
             "trace_clock",
-            "options/overwrite"
+            "options/overwrite",
         )
         val properties = listOf(
             "debug.atrace.user_initiated",
             "debug.atrace.tags.enableflags",
-            "debug.atrace.app_number"
+            "debug.atrace.app_number",
         )
         val script =
-            paths.joinToString("\n") { "echo ${quote(it)}; cat $TRACE_ROOT/$it" } + "\n" + OPTIONAL_TRACE_PATHS.joinToString(
-                "\n"
-            ) { path ->
-                "echo ${quote(path)}\nif [ -e $TRACE_ROOT/$path ]; then\n" + $$"test -r $$TRACE_ROOT/$$path\nvalue=$(tr '\\n' '\\t' < $$TRACE_ROOT/$$path)\n" + $$"echo \"1:$value\"\nelse\necho '0:'\nfi"
-            } + "\n" + properties.joinToString("\n") { "echo $it; getprop $it" }
+            paths.joinToString("\n") { "echo ${quote(it)}; cat $TRACE_ROOT/$it" } + "\n" +
+                OPTIONAL_TRACE_PATHS.joinToString(
+                    "\n",
+                ) { path ->
+                    "echo ${quote(path)}\nif [ -e $TRACE_ROOT/$path ]; then\n" +
+                        $$"test -r $$TRACE_ROOT/$$path\nvalue=$(tr '\\n' '\\t' < $$TRACE_ROOT/$$path)\n" +
+                        $$"echo \"1:$value\"\nelse\necho '0:'\nfi"
+                } + "\n" + properties.joinToString("\n") { "echo $it; getprop $it" }
         val lines = command(script, root = true).lines()
         val names = paths + OPTIONAL_TRACE_PATHS + properties
         check(lines.size >= names.size * 2) { "Incomplete trace state" }
@@ -525,32 +561,38 @@ internal class LegacyAtraceBenchmark(
     private fun requireIdle(state: JSONObject) {
         check(
             state.getString("tracing_on") in setOf(
-                "0", "1"
+                "0",
+                "1",
             ) && state.getString("current_tracer") == "nop" && state.getString("events/enable") == "0" && listOf(
                 "debug.atrace.user_initiated",
                 "debug.atrace.tags.enableflags",
-                "debug.atrace.app_number"
-            ).all { state.getString(it) in setOf("", "0", "0x0") }) {
+                "debug.atrace.app_number",
+            ).all { state.getString(it) in setOf("", "0", "0x0") },
+        ) {
             "Tracing is configured by another session; refusing to replace it"
         }
         check(
             listOf(
-                "options/print-tgid", "options/record-tgid"
-            ).all { state.isNull(it) || state.getString(it) == "0" } && (state.isNull("set_ftrace_filter") || state.getString(
-                "set_ftrace_filter"
-            ) in setOf("", "#### all functions enabled ####"))) {
+                "options/print-tgid",
+                "options/record-tgid",
+            ).all { state.isNull(it) || state.getString(it) == "0" } &&
+                (
+                    state.isNull("set_ftrace_filter") || state.getString(
+                        "set_ftrace_filter",
+                    ) in setOf("", "#### all functions enabled ####")
+                    ),
+        ) {
             "Nondefault TGID option or function filter would be overwritten by atrace"
         }
     }
 
-    private fun ownerCheck(session: Session) =
-        "test \"$(cat $LOCK/owner)\" = ${quote(session.token)}"
+    private fun ownerCheck(session: Session) = "test \"$(cat $LOCK/owner)\" = ${quote(session.token)}"
 
     private fun observeProcesses(
         stage: String,
         processes: MutableMap<String, LinkedHashSet<Int>>,
         threads: MutableMap<Int, MutableSet<Int>>,
-        snapshots: JSONObject
+        snapshots: JSONObject,
     ) {
         val snapshot = JSONObject()
         processes.forEach { (name, known) ->
@@ -593,11 +635,11 @@ internal class LegacyAtraceBenchmark(
         val wrapped =
             "exec 2> ${quote(stderr.absolutePath)}\n(\nset -eu\n$script\n)\n" + $$"status=$?\necho\necho $${
                 quote(
-                    EXIT_MARKER
+                    EXIT_MARKER,
                 )
             }$status\n"
         val descriptors = instrumentation.uiAutomation.executeShellCommandRw(
-            if (root) "toybox timeout 20 su -mm -c sh" else "toybox timeout 20 sh"
+            if (root) "toybox timeout 20 su -mm -c sh" else "toybox timeout 20 sh",
         )
         val reader = FutureTask {
             ParcelFileDescriptor.AutoCloseInputStream(descriptors[0]).use { input ->
@@ -608,7 +650,9 @@ internal class LegacyAtraceBenchmark(
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
-                        check(total <= MAX_COMMAND_OUTPUT_BYTES) { "Unexpectedly large shell output; retained partial $stem.stdout" }
+                        check(total <= MAX_COMMAND_OUTPUT_BYTES) {
+                            "Unexpectedly large shell output; retained partial $stem.stdout"
+                        }
                         destination.write(buffer, 0, count)
                     }
                 }
@@ -634,7 +678,8 @@ internal class LegacyAtraceBenchmark(
                         .put("externalFile", File(directory, retained.name).absolutePath)
                     runCatching {
                         retained.copyTo(
-                            File(directory, retained.name), overwrite = true
+                            File(directory, retained.name),
+                            overwrite = true,
                         )
                     }.onSuccess { mirror.put("status", "mirrored") }.onFailure {
                         mirror.put("status", "retained_private").put("failure", it.toString())
@@ -648,7 +693,10 @@ internal class LegacyAtraceBenchmark(
     }
 
     private data class CommandArtifacts(
-        val stderr: File, val stdout: File, val script: File, val fallback: JSONObject? = null
+        val stderr: File,
+        val stdout: File,
+        val script: File,
+        val fallback: JSONObject? = null,
     )
 
     private fun commandArtifacts(base: File, stem: String, script: String): CommandArtifacts {
@@ -660,8 +708,7 @@ internal class LegacyAtraceBenchmark(
 
     private fun reportPrivateAudit(audit: JSONObject) {
         runCatching {
-            instrumentation.sendStatus(
-                0, Bundle().apply { putString("legacyPrivateAudit", audit.toString()) })
+            instrumentation.sendStatus(0, Bundle().apply { putString("legacyPrivateAudit", audit.toString()) })
         }
     }
 
@@ -689,13 +736,19 @@ internal class LegacyAtraceBenchmark(
                 val start = columns.getOrNull(intended)?.toLongOrNull()
                 val end = columns.getOrNull(completed)?.toLongOrNull()
                 columns.getOrNull(flags)
-                    ?.toLongOrNull() == 0L && start != null && start > 0 && end != null && end != Long.MAX_VALUE && end >= start
+                    ?.toLongOrNull() == 0L && start != null && start > 0 && end != null && end != Long.MAX_VALUE &&
+                    end >= start
             } else false
         }
     }
 
     private fun frameParserSelfCheck() {
-        check(usableFrames("Flags,IntendedVsync,FrameCompleted\n0,100,150\n1,100,200\n0,100,9223372036854775807\n0,100,99\n0,0,50\n") == 1)
+        check(
+            usableFrames(
+                "Flags,IntendedVsync,FrameCompleted\n0,100,150\n1,100,200\n0,100,9223372036854775807\n0,100,99\n0,0,50\n",
+            ) ==
+                1,
+        )
         check(usableFrames("No process found for package") == 0)
     }
 
@@ -709,8 +762,9 @@ internal class LegacyAtraceBenchmark(
     private fun commandFramingSelfCheck() {
         check(
             commandOutput(
-                "capturing trace...\n${EXIT_MARKER}0\n", "self-check"
-            ) == "capturing trace..."
+                "capturing trace...\n${EXIT_MARKER}0\n",
+                "self-check",
+            ) == "capturing trace...",
         )
         check(commandOutput("complete\n\n${EXIT_MARKER}0\n", "self-check") == "complete\n")
         check(runCatching { commandOutput("partial", "self-check") }.isFailure)
@@ -718,15 +772,19 @@ internal class LegacyAtraceBenchmark(
         val bufferOutput = "capturing trace...\nbuffer_size_kb:16384\nbuffer_total_size_kb:131072\n"
         check(
             traceBufferSizes(bufferOutput, LONG_SCENARIO_TRACE_BUFFER_KB) == mapOf(
-                "buffer_size_kb" to LONG_SCENARIO_TRACE_BUFFER_KB, "buffer_total_size_kb" to 131072
-            )
+                "buffer_size_kb" to LONG_SCENARIO_TRACE_BUFFER_KB,
+                "buffer_total_size_kb" to 131072,
+            ),
         )
         check(runCatching { traceBufferSizes(bufferOutput, DEFAULT_TRACE_BUFFER_KB) }.isFailure)
-        check(runCatching {
-            traceBufferSizes(
-                bufferOutput.replace("...\n", "..."), LONG_SCENARIO_TRACE_BUFFER_KB
-            )
-        }.isFailure)
+        check(
+            runCatching {
+                traceBufferSizes(
+                    bufferOutput.replace("...\n", "..."),
+                    LONG_SCENARIO_TRACE_BUFFER_KB,
+                )
+            }.isFailure,
+        )
     }
 
     companion object {

@@ -21,7 +21,9 @@ import org.junit.Test
 
 class HistoryComponentSelectionTest {
     private val rail = PowerMonitorChannel(
-        PowerMonitorChannel.TYPE_MEASUREMENT, "CPU | big, \"0\" 🟦", "duplicate-1"
+        PowerMonitorChannel.TYPE_MEASUREMENT,
+        "CPU | big, \"0\" 🟦",
+        "duplicate-1",
     )
     private val consumer = PowerMonitorChannel(PowerMonitorChannel.TYPE_CONSUMER, rail.name)
     private val averagePower = HistoryComponentSeries(rail, HistoryComponentQuantity.AVERAGE_POWER)
@@ -32,16 +34,17 @@ class HistoryComponentSelectionTest {
     fun `existing battery names and component identity survive fullscreen navigation`() {
         val range = HistoryRangeState(100, 1_000)
         assertEquals(
-            HistoryMetric.CURRENT, fullscreenChartRequest("CURRENT", range.start, range.end)?.metric
+            HistoryMetric.CURRENT,
+            fullscreenChartRequest("CURRENT", range.start, range.end)?.metric,
         )
         assertEquals(
             averagePower,
-            fullscreenChartRequest(averagePower.savedName(), range.start, range.end)?.metric
+            fullscreenChartRequest(averagePower.savedName(), range.start, range.end)?.metric,
         )
         assertEquals(cumulativeEnergy, savedHistorySelection(cumulativeEnergy.savedName()))
         assertNotEquals(
             averagePower.savedName(),
-            HistoryComponentSeries(consumer, averagePower.quantity).savedName()
+            HistoryComponentSeries(consumer, averagePower.quantity).savedName(),
         )
         assertNull(savedHistorySelection("component|AVERAGE_POWER|1|%F|"))
     }
@@ -73,22 +76,34 @@ class HistoryComponentSelectionTest {
             sample(4, 600, 610, 3_600, "b"),
             sample(5, 800, 810, 3_600, "b", interval = 200, delta = 0),
             sample(6, 9_000, 9_010, 3_600, "b", interval = 8_200, delta = 0),
-            sample(7, 9_200, 9_210, 3_600, "b", interval = 200, delta = 0, bootId = 99L)
+            sample(7, 9_200, 9_210, 3_600, "b", interval = 200, delta = 0, bootId = 99L),
         )
         val points = historyComponentPoints(
-            averagePower, rows.asSequence(), 1000
+            averagePower,
+            rows.asSequence(),
+            1000,
         ).filter { it.value != null }.toList()
         assertEquals(listOf(120.0, 0.0, 0.0, 0.0), points.map { it.value })
         assertEquals(listOf(400L, 800L, 9_000L, 9_200L), points.map { it.sampleTime })
         assertEquals(
             listOf(
-                HistoryKey(410, 2), HistoryKey(810, 5), HistoryKey(9_010, 6), HistoryKey(9_210, 7)
-            ), points.map { it.key })
+                HistoryKey(410, 2),
+                HistoryKey(810, 5),
+                HistoryKey(9_010, 6),
+                HistoryKey(9_210, 7),
+            ),
+            points.map { it.key },
+        )
         assertEquals(4, points.map { it.segment }.distinct().size)
 
         val range = HistoryRangeState(100, 10_000)
         val chart = detailedComponentChart(
-            range, range, averagePower, 300, points.asSequence(), emptySequence()
+            range,
+            range,
+            averagePower,
+            300,
+            points.asSequence(),
+            emptySequence(),
         )
         assertEquals(points, chart.points)
         val energy = historyComponentPoints(cumulativeEnergy, rows.asSequence(), 1000).toList()
@@ -104,10 +119,10 @@ class HistoryComponentSelectionTest {
         segment: String,
         interval: Long? = null,
         delta: Long? = null,
-        bootId: Long? = null
+        bootId: Long? = null,
     ) = HistoryPowerMonitorSample(
         HistoryKey(parent, id),
         PowerMonitorObservation(rail, segment, energy, source, source, interval, delta),
-        bootId
+        bootId,
     )
 }

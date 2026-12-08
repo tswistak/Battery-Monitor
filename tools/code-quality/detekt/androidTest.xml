@@ -1,0 +1,94 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$!chart.isAttachedToWindow || !chart.isLaidOut || chart.isLayoutRequested || chart.width &lt;= 0 || chart.height &lt;= 0 || chart.viewPortHandler.contentWidth &lt;= 0 || chart.viewPortHandler.contentHeight &lt;= 0</ID>
+    <ID>ComplexCondition:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$!set.isVisible || ( state.style == ChartDrawingStyle.POINTS &amp;&amp; (set.color != Color.TRANSPARENT || !set.isDrawCirclesEnabled) ) || (state.style == ChartDrawingStyle.CONNECTED &amp;&amp; set.color == Color.TRANSPARENT)</ID>
+    <ID>ComplexCondition:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$activity != null &amp;&amp; !activity.isFinishing &amp;&amp; !activity.isDestroyed &amp;&amp; activity.lifecycle.currentState == Lifecycle.State.RESUMED &amp;&amp; statusBarVisible != null</ID>
+    <ID>ComplexCondition:WidgetMeasurementsInstrumentedTest.kt:WidgetMeasurementsInstrumentedTest$text.text.toString() != expected || layout.lineCount !in 1..allowedLines || lineEnds.lastOrNull() != text.text.length || ellipses.any { it != 0 } || layout.height &gt; text.height - paddingHeight || (0 until layout.lineCount).any { layout.getLineMax( it, ) &gt; text.width - paddingWidth + 1f } || text.left &lt; cell.paddingLeft || text.right &gt; cell.width - cell.paddingRight || text.top &lt; 0 || text.bottom &gt; cell.height</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@SuppressLint("RestrictedApi") @Test fun chart_editors_discard_cancel_and_back_and_retain_uncommitted_drafts_on_recreation</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun close_and_back_return_to_the_previous_orientation_and_system_bars</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun isolated_real_viewer_renders_dense_sparse_reboot_and_presentation_fixtures</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun assertFixtureRendered</ID>
+    <ID>CyclomaticComplexMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun fixtureRenderedMismatch: String?</ID>
+    <ID>CyclomaticComplexMethod:LicenseScreenInstrumentedTest.kt:LicenseScreenInstrumentedTest$private fun reportReadinessTimeout</ID>
+    <ID>CyclomaticComplexMethod:MonitoringDiagnosticsInstrumentedTest.kt:MonitoringDiagnosticsInstrumentedTest$@Test fun visible_enabled_monitor_refreshes_and_explicit_stop_rejects_further_diagnostic_requests</ID>
+    <ID>CyclomaticComplexMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Suppress("UsePropertyAccessSyntax") @Test fun technology_details_and_copy_preserve_android_and_battery_sysfs_readings</ID>
+    <ID>CyclomaticComplexMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Test fun appearance_summaries_keep_one_localized_prefix_when_choices_change</ID>
+    <ID>CyclomaticComplexMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Test fun automatic_export_preserves_folder_step_drafts_and_only_confirms_the_current_session_once</ID>
+    <ID>CyclomaticComplexMethod:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest$@Test fun dirty_alarm_drawer_navigation_survives_activity_recreation_and_cancel_or_discard</ID>
+    <ID>CyclomaticComplexMethod:WidgetMeasurementsInstrumentedTest.kt:WidgetMeasurementsInstrumentedTest$private fun inspect: List&lt;String&gt;</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DetailedHistoryInstrumentedTest.kt:DetailedHistoryInstrumentedTest$(_, _, _, count, points, events, _, _, raw)</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DetailedHistoryInstrumentedTest.kt:DetailedHistoryInstrumentedTest$(_, _, metric, count, points, events, min, max, raw)</ID>
+    <ID>LargeClass:AlarmDatabaseInstrumentedTest.kt:AlarmDatabaseInstrumentedTest</ID>
+    <ID>LargeClass:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest</ID>
+    <ID>LargeClass:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest</ID>
+    <ID>LargeClass:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest</ID>
+    <ID>LargeClass:MonitoringRegressionInstrumentedTest.kt:MonitoringRegressionInstrumentedTest</ID>
+    <ID>LargeClass:SettingsBackupDialogStateInstrumentedTest.kt:SettingsBackupDialogStateInstrumentedTest</ID>
+    <ID>LargeClass:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest</ID>
+    <ID>LargeClass:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest</ID>
+    <ID>LongMethod:AlarmDatabaseInstrumentedTest.kt:AlarmDatabaseInstrumentedTest$@Test fun migrating_a_version_five_database_preserves_all_rows_ids_flags_and_legacy_columns</ID>
+    <ID>LongMethod:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest$@Test fun history_import_failures_remain_pending_until_acknowledged_and_keep_read_errors_distinct</ID>
+    <ID>LongMethod:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest$@Test fun history_samples_resume_and_mutations_refresh_without_resetting_the_existing_context</ID>
+    <ID>LongMethod:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest$@Test fun required_export_failure_retains_expired_samples_and_watermarks</ID>
+    <ID>LongMethod:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest$@Test fun selecting_a_cached_point_during_refresh_keeps_it_after_new_extrema_replace_its_bucket_role</ID>
+    <ID>LongMethod:BatteryHistoryInstrumentedTest.kt:BatteryHistoryInstrumentedTest$@Test fun sql_filters_match_Kotlin_and_samples_can_be_revealed_by_ID_and_paginated</ID>
+    <ID>LongMethod:CurrentDemandLifecycleInstrumentedTest.kt:CurrentDemandLifecycleInstrumentedTest$@Test fun finishing_the_activity_clears_its_fragments_demand_and_rejects_a_queued_reading</ID>
+    <ID>LongMethod:CurrentStateLayoutInstrumentedTest.kt:CurrentStateLayoutInstrumentedTest$@Test fun current_actions_remain_usable_on_small_wide_large_font_and_rtl_layouts</ID>
+    <ID>LongMethod:CurrentStateLayoutInstrumentedTest.kt:CurrentStateLayoutInstrumentedTest$@Test fun overview_percentage_points_keep_their_physical_height_as_samples_arrive</ID>
+    <ID>LongMethod:CurrentStateLayoutInstrumentedTest.kt:CurrentStateLayoutInstrumentedTest$@Test fun paused_target_card_switches_without_a_zero_target_duplicate_or_invented_ETA</ID>
+    <ID>LongMethod:CurrentStateLayoutInstrumentedTest.kt:CurrentStateLayoutInstrumentedTest$private fun render</ID>
+    <ID>LongMethod:DiagnosticsDialogsInstrumentedTest.kt:DiagnosticsDialogsInstrumentedTest$@Suppress("UsePropertyAccessSyntax") @Test fun report_option_changes_hide_private_content_and_only_the_latest_result_can_be_copied</ID>
+    <ID>LongMethod:DiagnosticsScrollInstrumentedTest.kt:DiagnosticsScrollInstrumentedTest$@Test fun raw_search_exposes_original_power_monitor_values_and_source_timestamps</ID>
+    <ID>LongMethod:DiagnosticsScrollInstrumentedTest.kt:DiagnosticsScrollInstrumentedTest$@Test fun staged_raw_groups_keep_entry_at_top_but_preserve_a_readers_position</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@SuppressLint("RestrictedApi") @Test fun chart_editors_discard_cancel_and_back_and_retain_uncommitted_drafts_on_recreation</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun actual_activity_recreation_retains_window_independent_chart_state</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun close_and_back_return_to_the_previous_orientation_and_system_bars</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun comparison_swaps_and_removes_while_presentation_changes_reuse_loaded_observations</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun exact_selection_resolves_both_physical_values_even_when_comparison_lod_omits_the_record</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun in_range_voltage_refresh_retains_native_viewport_and_selection_when_y_labels_change</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun isolated_real_viewer_renders_dense_sparse_reboot_and_presentation_fixtures</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun native_datasets_keep_physical_axes_segments_exact_keys_and_real_log_coordinates</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$@Test fun touch_pan_keeps_duration_through_finger_down_load_fling_and_reversal</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun assertFixtureRendered</ID>
+    <ID>LongMethod:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun fixtureRenderedMismatch: String?</ID>
+    <ID>LongMethod:GeneralBackupInstrumentedTest.kt:GeneralBackupInstrumentedTest$private fun assertAlarmSettingsRoundTrip</ID>
+    <ID>LongMethod:HelpNavigationInstrumentedTest.kt:HelpNavigationInstrumentedTest$@Test fun detail_toolbar_help_and_back_follow_the_destination_including_search_highlights</ID>
+    <ID>LongMethod:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest$@Test fun component_picker_applies_only_valid_series_and_preserves_its_source_time_and_parent</ID>
+    <ID>LongMethod:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest$@Test fun date_picker_replaces_parent_and_recreation_and_cancellation_preserve_custom_draft</ID>
+    <ID>LongMethod:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest$@Test fun filters_cancel_and_back_leave_preferences_unchanged_and_ok_applies_once</ID>
+    <ID>LongMethod:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest$@Test fun preset_selection_changes_only_the_draft_until_ok_and_reopening_discards_cancelled_choices</ID>
+    <ID>LongMethod:LicenseScreenInstrumentedTest.kt:LicenseScreenInstrumentedTest$@Test fun list_and_individual_license_scroll_positions_survive_navigation_and_recreation</ID>
+    <ID>LongMethod:MonitoringDiagnosticsInstrumentedTest.kt:MonitoringDiagnosticsInstrumentedTest$@Test fun visible_enabled_monitor_refreshes_and_explicit_stop_rejects_further_diagnostic_requests</ID>
+    <ID>LongMethod:MonitoringRegressionInstrumentedTest.kt:MonitoringRegressionInstrumentedTest$@Test fun alarm_notification_action_opens_current_state_from_the_alarms_screen</ID>
+    <ID>LongMethod:PowerMonitorHistoryInstrumentedTest.kt:PowerMonitorHistoryInstrumentedTest$@Test fun reads_selected_channel_by_source_time_and_links_its_parent_and_boot_marker</ID>
+    <ID>LongMethod:SavedPredictorDiagnosticsInstrumentedTest.kt:SavedPredictorDiagnosticsInstrumentedTest$@Test fun stopped_monitor_keeps_saved_data_readable_and_refresh_reads_storage_without_starting_monitoring</ID>
+    <ID>LongMethod:SettingsBackupDialogStateInstrumentedTest.kt:SettingsBackupDialogStateInstrumentedTest$@Test fun general_backup_preview_restores_valid_sections_independently_after_recreation</ID>
+    <ID>LongMethod:SettingsBackupDialogStateInstrumentedTest.kt:SettingsBackupDialogStateInstrumentedTest$@Test fun settings_and_alarm_limits_apply_during_cache_copy_and_again_after_recreation</ID>
+    <ID>LongMethod:SettingsCompatibilityInstrumentedTest.kt:SettingsCompatibilityInstrumentedTest$@Test fun failed_android_commit_keeps_migrations_pending_and_retry_preserves_choices</ID>
+    <ID>LongMethod:SettingsCompatibilityInstrumentedTest.kt:SettingsCompatibilityInstrumentedTest$@Test fun stored_preferences_export_and_restore_all_portable_effective_settings</ID>
+    <ID>LongMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Suppress("UsePropertyAccessSyntax") @Test fun technology_details_and_copy_preserve_android_and_battery_sysfs_readings</ID>
+    <ID>LongMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Test fun appearance_summaries_keep_one_localized_prefix_when_choices_change</ID>
+    <ID>LongMethod:SettingsNavigationInstrumentedTest.kt:SettingsNavigationInstrumentedTest$@Test fun contextual_help_content_is_reachable_at_large_font_size</ID>
+    <ID>LongMethod:SideMenuContrastInstrumentedTest.kt:SideMenuContrastInstrumentedTest$@Test fun selected_drawer_text_and_icon_use_the_role_paired_with_the_rendered_container</ID>
+    <ID>LongMethod:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest$@Test fun a_measurement_intent_does_not_stack_its_sheet_under_the_upgrade_changelog</ID>
+    <ID>LongMethod:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest$@Test fun changelog_is_non_dismissable_and_acknowledges_only_on_confirmation</ID>
+    <ID>LongMethod:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest$@Test fun dirty_alarm_drawer_navigation_survives_activity_recreation_and_cancel_or_discard</ID>
+    <ID>LongMethod:TooltipIconButtonInstrumentedTest.kt:TooltipIconButtonInstrumentedTest$@Test fun long_press_shows_the_action_without_clicking_and_a_normal_tap_fires_once</ID>
+    <ID>LongMethod:WidgetLocalizationInstrumentedTest.kt:WidgetLocalizationInstrumentedTest$@Test fun status_widget_uses_operating_state_instead_of_connection_event_in_both_layouts</ID>
+    <ID>LongMethod:WidgetMeasurementsInstrumentedTest.kt:WidgetMeasurementsInstrumentedTest$private fun inspect: List&lt;String&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:LicenseScreenInstrumentedTest.kt:LicenseScreenInstrumentedTest$for</ID>
+    <ID>MutableStateAutoboxing:SideNavigationShellInstrumentedTest.kt:SideNavigationShellInstrumentedTest$mutableStateOf(0)</ID>
+    <ID>ReturnCount:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$fun find: AccessibilityNodeInfo?</ID>
+    <ID>ReturnCount:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun fixtureRenderedMismatch: String?</ID>
+    <ID>ReturnCount:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun nativeChart: LineChart?</ID>
+    <ID>ReturnCount:HistoryRangeDialogInstrumentedTest.kt:HistoryRangeDialogInstrumentedTest$fun search: AccessibilityNodeInfo?</ID>
+    <ID>ReturnCount:LicenseScreenInstrumentedTest.kt:LicenseScreenInstrumentedTest$fun find: AccessibilityNodeInfo?</ID>
+    <ID>ReturnCount:SavedPredictorDiagnosticsInstrumentedTest.kt:SavedPredictorDiagnosticsInstrumentedTest$fun search: AccessibilityNodeInfo?</ID>
+    <ID>ReturnCount:StartupDialogsInstrumentedTest.kt:StartupDialogsInstrumentedTest$fun search: AccessibilityNodeInfo?</ID>
+    <ID>StringShouldBeRawString:AlarmDatabaseInstrumentedTest.kt:AlarmDatabaseInstrumentedTest$"{\"version\":2,\"alarms\":[]}"</ID>
+    <ID>StringShouldBeRawString:AlarmDatabaseInstrumentedTest.kt:AlarmDatabaseInstrumentedTest$"{\"version\":2,\"alarms\":[{\"type\":\"unknown\"}]}"</ID>
+    <ID>ThrowsCount:FullscreenChartStateInstrumentedTest.kt:FullscreenChartStateInstrumentedTest$private fun assertFixtureRendered</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -30,8 +30,15 @@ class BatteryHistoryObservationTest {
         assertArrayEquals(intArrayOf(1, 3, 0), LogDatabase.decodeStatus(reading.status))
         val invalid = batteryHistoryObservation(
             mapOf(
-                "level" to -1, "scale" to 0, "voltage" to 0, "temperature" to Int.MIN_VALUE
-            ), 123, Long.MIN_VALUE, -1, 50
+                "level" to -1,
+                "scale" to 0,
+                "voltage" to 0,
+                "temperature" to Int.MIN_VALUE,
+            ),
+            123,
+            Long.MIN_VALUE,
+            -1,
+            50,
         )
         assertEquals(reading, invalid)
     }
@@ -40,7 +47,7 @@ class BatteryHistoryObservationTest {
     fun `resolved standard and privileged fields preserve actual readings and valid zeros`() {
         val fields = mergeBatteryFields(
             mapOf("level" to 50, "scale" to 100, "plugged" to 0),
-            PrivilegedBatteryReading(status = 3, temperatureTenthsC = 0, voltageMillivolts = 4000)
+            PrivilegedBatteryReading(status = 3, temperatureTenthsC = 0, voltageMillivolts = 4000),
         )
         val observation = batteryHistoryObservation(fields, 123, 0, 0, 50)
         assertEquals(50, observation.charge)

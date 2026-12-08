@@ -15,7 +15,6 @@ package codes.swistak.batterymonitor.settings.backup
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.settings.SettingsContract
 
-
 internal object Version2SettingsImporter : SettingsImporter {
     const val VERSION = 2
 
@@ -36,9 +35,7 @@ internal object Version2SettingsImporter : SettingsImporter {
         put(SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, Boolean::class.java)
     }
 
-    override fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) {
+    override fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         for ((key, value) in settings) {
             if (key == SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT) {
                 editor.putBoolean(SettingsContract.KEY_USE_PRIVILEGED_ACCESS, value as Boolean)

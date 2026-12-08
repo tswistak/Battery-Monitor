@@ -45,7 +45,7 @@ class BackgroundHistorySamplingTest {
         Handler(main),
         { requestedMode },
         { lastSample },
-        sampled::add
+        sampled::add,
     )
 
     @Test
@@ -56,7 +56,8 @@ class BackgroundHistorySamplingTest {
 
         sampling.reconcile()
         val original = checkNotNull(alarms.peekNextScheduledAlarm())
-        @Suppress("DEPRECATION") assertEquals(AlarmManager.ELAPSED_REALTIME_WAKEUP, original.type)
+        @Suppress("DEPRECATION")
+        assertEquals(AlarmManager.ELAPSED_REALTIME_WAKEUP, original.type)
         assertEquals(ShadowAlarmManager.WINDOW_EXACT, original.windowLengthMs)
         advance(30_000)
         sampling.reconcile()
@@ -68,7 +69,8 @@ class BackgroundHistorySamplingTest {
         val aligned = checkNotNull(alarms.peekNextScheduledAlarm())
         assertEquals(committed + HISTORY_SAMPLE_INTERVAL_MS, aligned.triggerAtMs)
         advance(90_000)
-        @Suppress("DEPRECATION") checkNotNull(original.onAlarmListener).onAlarm()
+        @Suppress("DEPRECATION")
+        checkNotNull(original.onAlarmListener).onAlarm()
         assertTrue(sampled.isEmpty())
 
         advance(30_000)
@@ -78,7 +80,7 @@ class BackgroundHistorySamplingTest {
         assertTrue(lock.isHeld)
         assertEquals(
             SystemClock.elapsedRealtime() + HISTORY_SAMPLE_INTERVAL_MS,
-            alarms.peekNextScheduledAlarm()?.triggerAtMs
+            alarms.peekNextScheduledAlarm()?.triggerAtMs,
         )
 
         sampling.stop()

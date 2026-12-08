@@ -62,8 +62,7 @@ import codes.swistak.batterymonitor.ui.theme.BatterySpacing
 import java.io.Serializable
 import java.util.Collections
 
-internal data class SettingsOrderItem(val value: String, val label: String, val selected: Boolean) :
-    Serializable
+internal data class SettingsOrderItem(val value: String, val label: String, val selected: Boolean) : Serializable
 
 internal sealed interface SettingsDialog {
     data class Choices(
@@ -74,7 +73,7 @@ internal sealed interface SettingsDialog {
         val multiple: Boolean = true,
         val allowEmpty: Boolean = false,
         val supportingText: String? = null,
-        val onConfirm: (Set<Int>) -> Unit
+        val onConfirm: (Set<Int>) -> Unit,
     ) : SettingsDialog
 
     data class Number(
@@ -84,7 +83,7 @@ internal sealed interface SettingsDialog {
         val min: Int,
         val max: Int,
         val error: String,
-        val onConfirm: (Int) -> Unit
+        val onConfirm: (Int) -> Unit,
     ) : SettingsDialog
 
     data class Ordered(
@@ -92,7 +91,7 @@ internal sealed interface SettingsDialog {
         val message: String?,
         val items: List<SettingsOrderItem>,
         val allowEmpty: Boolean,
-        val onConfirm: (List<SettingsOrderItem>) -> Unit
+        val onConfirm: (List<SettingsOrderItem>) -> Unit,
     ) : SettingsDialog
 
     data class AutoExport(
@@ -108,23 +107,21 @@ internal sealed interface SettingsDialog {
         val configured: Boolean,
         val onConfirm: (Int, Int, Int) -> Unit,
         val onChooseDirectory: (Int, Int, Int) -> Unit,
-        val onDisable: () -> Unit
+        val onDisable: () -> Unit,
     ) : SettingsDialog
 
     data class Confirm(
         val message: String,
         val title: String? = null,
         val confirmLabel: Int = R.string.yes,
-        val onConfirm: () -> Unit
+        val onConfirm: () -> Unit,
     ) : SettingsDialog
 
     data class Message(val message: String) : SettingsDialog
 }
 
 @Composable
-internal fun SettingsDialogs(
-    dialog: SettingsDialog?, busy: Boolean, onDismiss: () -> Unit, beforeConfirm: () -> Unit
-) {
+internal fun SettingsDialogs(dialog: SettingsDialog?, busy: Boolean, onDismiss: () -> Unit, beforeConfirm: () -> Unit) {
     if (busy) {
         if (applicationDialogsAllowed()) AlertDialog(
             onDismissRequest = {},
@@ -132,12 +129,13 @@ internal fun SettingsDialogs(
             text = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.md)
+                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.md),
                 ) {
                     CircularProgressIndicator()
                     Text(stringResource(R.string.settings_operation_processing))
                 }
-            })
+            },
+        )
         return
     }
     if (dialog == null) return
@@ -152,19 +150,25 @@ internal fun SettingsDialogs(
     key(dialog.javaClass.name, identity) {
         when (dialog) {
             is SettingsDialog.Choices -> ChoicesDialog(dialog, onDismiss, beforeConfirm)
+
             is SettingsDialog.Number -> NumberDialog(dialog, onDismiss)
+
             is SettingsDialog.Ordered -> OrderedDialog(dialog, onDismiss)
+
             is SettingsDialog.AutoExport -> AutoExportDialog(dialog, onDismiss)
+
             is SettingsDialog.Confirm -> SettingsAlert(
                 title = dialog.title,
                 onDismiss = onDismiss,
                 onConfirm = dialog.onConfirm,
                 beforeConfirm = beforeConfirm,
-                confirmLabel = dialog.confirmLabel
+                confirmLabel = dialog.confirmLabel,
             ) { Text(dialog.message) }
 
             is SettingsDialog.Message -> SettingsAlert(
-                onDismiss = onDismiss, onConfirm = {}, cancellable = false
+                onDismiss = onDismiss,
+                onConfirm = {},
+                cancellable = false,
             ) { Text(dialog.message) }
         }
     }
@@ -179,7 +183,7 @@ private fun SettingsAlert(
     enabled: Boolean = true,
     confirmLabel: Int = R.string.okay,
     cancellable: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     var handled by remember { mutableStateOf(false) }
     fun dismiss() {
@@ -198,7 +202,7 @@ private fun SettingsAlert(
                 Modifier
                     .heightIn(max = 440.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
             ) { content() }
         },
         confirmButton = {
@@ -212,13 +216,12 @@ private fun SettingsAlert(
         },
         dismissButton = if (cancellable) {
             { TextButton(onClick = ::dismiss) { Text(stringResource(R.string.cancel)) } }
-        } else null)
+        } else null,
+    )
 }
 
 @Composable
-private fun ChoicesDialog(
-    dialog: SettingsDialog.Choices, onDismiss: () -> Unit, beforeConfirm: () -> Unit
-) {
+private fun ChoicesDialog(dialog: SettingsDialog.Choices, onDismiss: () -> Unit, beforeConfirm: () -> Unit) {
     var selected by rememberSaveable {
         mutableStateOf(dialog.selected.filter { it in dialog.options.indices }.toSet())
     }
@@ -227,7 +230,7 @@ private fun ChoicesDialog(
         onDismiss = onDismiss,
         onConfirm = { dialog.onConfirm(selected) },
         beforeConfirm = beforeConfirm,
-        enabled = dialog.allowEmpty || selected.isNotEmpty()
+        enabled = dialog.allowEmpty || selected.isNotEmpty(),
     ) {
         dialog.message?.let { Text(it) }
         Column(if (dialog.multiple) Modifier else Modifier.selectableGroup()) {
@@ -247,7 +250,7 @@ private fun ChoicesDialog(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
                 ) {
                     if (dialog.multiple) Checkbox(checked, onCheckedChange = null)
                     else RadioButton(checked, onClick = null)
@@ -279,7 +282,7 @@ private fun NumberDialog(dialog: SettingsDialog.Number, onDismiss: () -> Unit) {
             onDismiss()
             dialog.onConfirm(it)
         },
-        onCancel = onDismiss
+        onCancel = onDismiss,
     )
 }
 
@@ -290,7 +293,8 @@ private fun OrderedDialog(dialog: SettingsDialog.Ordered, onDismiss: () -> Unit)
         title = dialog.title,
         onDismiss = onDismiss,
         onConfirm = { dialog.onConfirm(items) },
-        enabled = dialog.allowEmpty || items.any { it.selected }) {
+        enabled = dialog.allowEmpty || items.any { it.selected },
+    ) {
         dialog.message?.let { Text(it) }
         items.forEachIndexed { index, item ->
             key(item.value) {
@@ -304,7 +308,7 @@ private fun OrderedDialog(dialog: SettingsDialog.Ordered, onDismiss: () -> Unit)
                                     items.map { if (it.value == item.value) it.copy(selected = checked) else it }
                             },
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
                     ) {
                         Checkbox(item.selected, onCheckedChange = null)
                         Text(item.label)
@@ -315,11 +319,11 @@ private fun OrderedDialog(dialog: SettingsDialog.Ordered, onDismiss: () -> Unit)
                             items = items.toMutableList()
                                 .apply { Collections.swap(this, index, index - 1) }
                         },
-                        enabled = index > 0
+                        enabled = index > 0,
                     ) {
                         Icon(
                             painterResource(R.drawable.ui_up),
-                            stringResource(R.string.settings_move_item_up, item.label)
+                            stringResource(R.string.settings_move_item_up, item.label),
                         )
                     }
                     TooltipIconButton(
@@ -328,11 +332,11 @@ private fun OrderedDialog(dialog: SettingsDialog.Ordered, onDismiss: () -> Unit)
                             items = items.toMutableList()
                                 .apply { Collections.swap(this, index, index + 1) }
                         },
-                        enabled = index < items.lastIndex
+                        enabled = index < items.lastIndex,
                     ) {
                         Icon(
                             painterResource(R.drawable.ui_down),
-                            stringResource(R.string.settings_move_item_down, item.label)
+                            stringResource(R.string.settings_move_item_down, item.label),
                         )
                     }
                 }
@@ -351,8 +355,8 @@ private fun AutoExportDialog(dialog: SettingsDialog.AutoExport, onDismiss: () ->
         onDismiss = onDismiss,
         onConfirm = { dialog.onConfirm(frequency, mode, format) },
         enabled = frequency in dialog.frequencyLabels.indices && dialog.frequencyEnabled.getOrNull(
-            frequency
-        ) == true && mode in dialog.modeLabels.indices && format in dialog.formatLabels.indices
+            frequency,
+        ) == true && mode in dialog.modeLabels.indices && format in dialog.formatLabels.indices,
     ) {
         SettingsDropdown(
             SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
@@ -360,24 +364,26 @@ private fun AutoExportDialog(dialog: SettingsDialog.AutoExport, onDismiss: () ->
             dialog.frequencyLabels,
             frequency,
             { frequency = it },
-            dialog.frequencyEnabled
+            dialog.frequencyEnabled,
         )
         SettingsDropdown(
             SettingsContract.KEY_AUTO_LOG_EXPORT_MODE,
             stringResource(R.string.pref_auto_log_export_mode),
             dialog.modeLabels,
             mode,
-            { mode = it })
+            { mode = it },
+        )
         SettingsDropdown(
             SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT,
             stringResource(R.string.pref_auto_log_export_format),
             dialog.formatLabels,
             format,
-            { format = it })
+            { format = it },
+        )
         Text(
             stringResource(R.string.pref_auto_log_export_path, dialog.directoryLabel),
             modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
         )
         TextButton(onClick = {
             dialog.onChooseDirectory(frequency, mode, format)
@@ -385,7 +391,7 @@ private fun AutoExportDialog(dialog: SettingsDialog.AutoExport, onDismiss: () ->
             Icon(
                 painterResource(settingIcon(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY)),
                 null,
-                Modifier.size(20.dp)
+                Modifier.size(20.dp),
             )
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.pref_auto_log_export_directory))
@@ -398,12 +404,12 @@ private fun AutoExportDialog(dialog: SettingsDialog.AutoExport, onDismiss: () ->
                 painterResource(R.drawable.ui_close),
                 null,
                 Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.error
+                tint = MaterialTheme.colorScheme.error,
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 stringResource(R.string.pref_disable_auto_log_export),
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -416,7 +422,7 @@ private fun SettingsDropdown(
     options: List<String>,
     selected: Int,
     onSelect: (Int) -> Unit,
-    enabled: List<Boolean> = List(options.size) { true }
+    enabled: List<Boolean> = List(options.size) { true },
 ) {
     var expanded by remember { mutableStateOf(false) }
     Column {
@@ -431,14 +437,16 @@ private fun SettingsDropdown(
             DropdownMenu(
                 expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier.heightIn(max = 320.dp)
+                modifier = Modifier.heightIn(max = 320.dp),
             ) {
                 options.forEachIndexed { index, option ->
                     DropdownMenuItem(
-                        text = { Text(option) }, onClick = {
-                        expanded = false
-                        onSelect(index)
-                    }, enabled = enabled.getOrNull(index) == true
+                        text = { Text(option) },
+                        onClick = {
+                            expanded = false
+                            onSelect(index)
+                        },
+                        enabled = enabled.getOrNull(index) == true,
                     )
                 }
             }

@@ -54,10 +54,10 @@ class CurrentDemandLifecycleTest {
         assertTrue(fragment.monitoring.current.value.connected)
         val sample = CurrentSample(BatteryCurrentReading(-400_000, "fake"), null)
         assertTrue(
-            fragment.monitoring.publishCurrent(nextGeneration, "second", 0, token, sample)
+            fragment.monitoring.publishCurrent(nextGeneration, "second", 0, token, sample),
         )
         assertFalse(
-            fragment.monitoring.publishCurrent(firstGeneration, "first", 1, token, sample)
+            fragment.monitoring.publishCurrent(firstGeneration, "first", 1, token, sample),
         )
         shadowOf(Looper.getMainLooper()).idle()
         val restored =
@@ -89,8 +89,8 @@ class CurrentDemandLifecycleTest {
                 "second",
                 0,
                 oldToken,
-                CurrentSample(BatteryCurrentReading(-400_000, "fake"), null)
-            )
+                CurrentSample(BatteryCurrentReading(-400_000, "fake"), null),
+            ),
         )
         fragment.onStop()
         fragment.onDestroy()
@@ -106,23 +106,22 @@ class CurrentDemandLifecycleTest {
         monitoring.start()
     }
 
-    private fun service(messages: MutableList<Pair<Int, Bundle>>) =
-        Messenger(object : Handler(Looper.getMainLooper()) {
-            override fun handleMessage(message: Message) {
-                messages += message.what to Bundle(message.data)
-            }
-        })
+    private fun service(messages: MutableList<Pair<Int, Bundle>>) = Messenger(object : Handler(Looper.getMainLooper()) {
+        override fun handleMessage(message: Message) {
+            messages += message.what to Bundle(message.data)
+        }
+    })
 
-    private fun handshake(
-        fragment: PersistentFragment, service: Messenger, generation: Int, process: String
-    ) {
+    private fun handshake(fragment: PersistentFragment, service: Messenger, generation: Int, process: String) {
         val handler = field(fragment, "messageHandler") as Handler
-        handler.handleMessage(Message.obtain().apply {
-            what = BatteryInfoService.RemoteConnection.CLIENT_SERVICE_CONNECTED
-            replyTo = service
-            arg1 = generation
-            data = Bundle().apply { putString(MonitoringConnection.FIELD_PROCESS_ID, process) }
-        })
+        handler.handleMessage(
+            Message.obtain().apply {
+                what = BatteryInfoService.RemoteConnection.CLIENT_SERVICE_CONNECTED
+                replyTo = service
+                arg1 = generation
+                data = Bundle().apply { putString(MonitoringConnection.FIELD_PROCESS_ID, process) }
+            },
+        )
     }
 
     private fun disconnect(fragment: PersistentFragment) {

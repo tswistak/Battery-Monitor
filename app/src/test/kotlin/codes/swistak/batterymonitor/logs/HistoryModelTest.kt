@@ -44,7 +44,7 @@ class HistoryModelTest {
             val trend = historyChart(range, records, metrics = level)
             assertEquals(
                 full.copy(series = mapOf(HistoryMetric.LEVEL to full.series.getValue(HistoryMetric.LEVEL))),
-                trend
+                trend,
             )
         }
     }
@@ -60,7 +60,9 @@ class HistoryModelTest {
         assertFalse(ordinary.series.getValue(HistoryMetric.LEVEL).points.any { it.key == selected })
         val refreshed = historyChart(range, records.asSequence(), selected)
         for (metric in listOf(
-            HistoryMetric.LEVEL, HistoryMetric.TEMPERATURE, HistoryMetric.VOLTAGE
+            HistoryMetric.LEVEL,
+            HistoryMetric.TEMPERATURE,
+            HistoryMetric.VOLTAGE,
         )) {
             assertEquals(1, refreshed.series.getValue(metric).points.count { it.key == selected })
         }
@@ -79,7 +81,7 @@ class HistoryModelTest {
         }
         assertEquals(
             HistoryEvent.TYPE_COUNT,
-            mappings.map { HistoryEvent.indexFor(it.second.first) }.toSet().size
+            mappings.map { HistoryEvent.indexFor(it.second.first) }.toSet().size,
         )
         for (code in listOf(null, -2, 1, 3, Int.MAX_VALUE)) {
             assertNull(HistoryEvent.indexFor(code))
@@ -97,26 +99,33 @@ class HistoryModelTest {
                 val expectedWatts = 4.8 * direction
                 val record = LogRecord(100, 50, 100, 300, 4000, rawCurrent)
                 assertEquals(
-                    expectedWatts, BatteryCurrent.powerWatts(
-                        record.voltage, BatteryCurrent.scaleMicroAmps(rawCurrent, multiplier)
-                    )!!, 0.000001
+                    expectedWatts,
+                    BatteryCurrent.powerWatts(
+                        record.voltage,
+                        BatteryCurrent.scaleMicroAmps(rawCurrent, multiplier),
+                    )!!,
+                    0.000001,
                 )
                 val series = historyChart(
-                    HistoryRangeState(0, 1000), sequenceOf(HistoryRecord(1, record))
+                    HistoryRangeState(0, 1000),
+                    sequenceOf(HistoryRecord(1, record)),
                 ).series.getValue(HistoryMetric.POWER)
                 assertEquals(
-                    if (direction > 0) "+4.80\u00A0W" else "-4.80\u00A0W", historyValue(
+                    if (direction > 0) "+4.80\u00A0W" else "-4.80\u00A0W",
+                    historyValue(
                         series.points.single().value,
                         HistoryMetric.POWER,
                         false,
                         Locale.US,
-                        multiplier
-                    )
+                        multiplier,
+                    ),
                 )
                 val scale = historyChartScale(series, HistoryMetric.POWER, false, multiplier)
                 assertTrue(scale.minimum <= expectedWatts && scale.maximum >= expectedWatts)
                 assertEquals(
-                    expectedWatts, LogExport.csvPowerField(record, multiplier).toDouble(), 0.000001
+                    expectedWatts,
+                    LogExport.csvPowerField(record, multiplier).toDouble(),
+                    0.000001,
                 )
                 assertEquals(rawCurrent, record.currentMicroAmps)
             }
@@ -129,21 +138,24 @@ class HistoryModelTest {
             LogRecord(100, 50, 100, 300, 4000, -250_000, 2_500_125),
             LogRecord(100, 45, 300, 300, null, 500_000, null),
             LogRecord(22, 60, 500, 300, 4000, 1_000_000, 3_000_000),
-            LogRecord(22, 60, 700, 300, 4000, 0, 0)
+            LogRecord(22, 60, 700, 300, 4000, 0, 0),
         )
         val chart = historyChart(
-            HistoryRangeState(0, 1000), records.asSequence().mapIndexed { index, record ->
+            HistoryRangeState(0, 1000),
+            records.asSequence().mapIndexed { index, record ->
                 HistoryRecord(index.toLong(), record)
-            })
+            },
+        )
         val power = chart.series.getValue(HistoryMetric.POWER)
         assertEquals(listOf(-1.0, null, 4.0, 0.0), power.points.map { it.value })
         assertEquals(
             listOf(2500.125, null, 3000.0, 0.0),
-            chart.series.getValue(HistoryMetric.REMAINING_CHARGE).points.map { it.value })
+            chart.series.getValue(HistoryMetric.REMAINING_CHARGE).points.map { it.value },
+        )
         assertNotEquals(power.points.first().segment, power.points.last().segment)
         assertEquals(
             "-4.00–+1.00\u00A0W",
-            historyRangeValue(power, HistoryMetric.POWER, false, Locale.US, -1)
+            historyRangeValue(power, HistoryMetric.POWER, false, Locale.US, -1),
         )
         val scale = historyChartScale(power, HistoryMetric.POWER, false, -1)
         assertTrue(scale.minimum <= -4 && scale.maximum >= 1)
@@ -151,9 +163,14 @@ class HistoryModelTest {
         assertEquals("", LogExport.csvPowerField(records[1], -1))
         assertEquals("0.0", LogExport.csvPowerField(records[3], -1))
         assertEquals(
-            "0.00\u00A0W", historyValue(
-                0.0, HistoryMetric.POWER, false, Locale.US, -1
-            )
+            "0.00\u00A0W",
+            historyValue(
+                0.0,
+                HistoryMetric.POWER,
+                false,
+                Locale.US,
+                -1,
+            ),
         )
         assertEquals(-250_000L, records.first().currentMicroAmps)
         assertEquals(2_500_125L, records.first().remainingChargeMicroampHours)
@@ -163,12 +180,14 @@ class HistoryModelTest {
     fun `current charts preserve signed fractions zero and gaps without applying an average`() {
         val readings = listOf(-240.125, null, 1200.25, 0.0)
         val chart = historyChart(
-            HistoryRangeState(0, 1000), readings.asSequence().mapIndexed { index, current ->
+            HistoryRangeState(0, 1000),
+            readings.asSequence().mapIndexed { index, current ->
                 HistoryRecord(
-                    index.toLong(), LogRecord(
-                        100, 50, index * 200L, 300, 4000, current?.let { (it * 1000).toLong() })
+                    index.toLong(),
+                    LogRecord(100, 50, index * 200L, 300, 4000, current?.let { (it * 1000).toLong() }),
                 )
-            })
+            },
+        )
         val series = chart.series.getValue(HistoryMetric.CURRENT)
         assertEquals(readings, series.points.map { it.value })
         assertEquals(-240.125, series.min)
@@ -176,7 +195,7 @@ class HistoryModelTest {
         assertNotEquals(series.points.first().segment, series.points.last().segment)
         assertEquals(
             "-240,125–1200,25\u00A0mA",
-            historyRangeValue(series, HistoryMetric.CURRENT, false, Locale.forLanguageTag("pl"))
+            historyRangeValue(series, HistoryMetric.CURRENT, false, Locale.forLanguageTag("pl")),
         )
         val scale = historyChartScale(series, HistoryMetric.CURRENT, false)
         assertTrue(scale.minimum <= -240.125)
@@ -184,7 +203,7 @@ class HistoryModelTest {
         assertTrue(scale.ticks.any { it == 0.0 })
         assertEquals(
             "-1200,25–240,125\u00A0mA",
-            historyRangeValue(series, HistoryMetric.CURRENT, false, Locale.forLanguageTag("pl"), -1)
+            historyRangeValue(series, HistoryMetric.CURRENT, false, Locale.forLanguageTag("pl"), -1),
         )
         val calibrated = historyChartScale(series, HistoryMetric.CURRENT, false, -1000)
         assertTrue(calibrated.minimum <= -1200250)
@@ -200,43 +219,64 @@ class HistoryModelTest {
         temperature: Int? = 300,
         voltage: Int? = 4000,
         status: Int = 100,
-        currentMicroAmps: Long? = null
+        currentMicroAmps: Long? = null,
     ) = HistoryRecord(id, LogRecord(status, charge, time, temperature, voltage, currentMicroAmps))
 
     @Test
     fun `reading range shows one unit and preserves localization unknown values and constant readings`() {
         assertEquals(
-            "42–80%", historyRangeValue(
-                HistorySeries(emptyList(), 42.0, 80.0), HistoryMetric.LEVEL, false, Locale.US
-            )
+            "42–80%",
+            historyRangeValue(
+                HistorySeries(emptyList(), 42.0, 80.0),
+                HistoryMetric.LEVEL,
+                false,
+                Locale.US,
+            ),
         )
         assertEquals(
-            "29,8–36,4°C", historyRangeValue(
+            "29,8–36,4°C",
+            historyRangeValue(
                 HistorySeries(emptyList(), 29.8, 36.4),
                 HistoryMetric.TEMPERATURE,
                 false,
-                Locale.forLanguageTag("pl")
-            ).filterNot(Char::isWhitespace)
+                Locale.forLanguageTag("pl"),
+            ).filterNot(Char::isWhitespace),
         )
         assertEquals(
-            "85.6–97.5°F", historyRangeValue(
-                HistorySeries(emptyList(), 29.8, 36.4), HistoryMetric.TEMPERATURE, true, Locale.US
-            ).filterNot(Char::isWhitespace)
+            "85.6–97.5°F",
+            historyRangeValue(
+                HistorySeries(emptyList(), 29.8, 36.4),
+                HistoryMetric.TEMPERATURE,
+                true,
+                Locale.US,
+            ).filterNot(Char::isWhitespace),
         )
         assertEquals(
-            "3.88–4.20\u00A0V", historyRangeValue(
-                HistorySeries(emptyList(), 3.88, 4.20), HistoryMetric.VOLTAGE, false, Locale.US
-            )
+            "3.88–4.20\u00A0V",
+            historyRangeValue(
+                HistorySeries(emptyList(), 3.88, 4.20),
+                HistoryMetric.VOLTAGE,
+                false,
+                Locale.US,
+            ),
         )
         assertEquals(
-            "33%", historyRangeValue(
-                HistorySeries(emptyList(), 33.0, 33.0), HistoryMetric.LEVEL, false, Locale.US
-            )
+            "33%",
+            historyRangeValue(
+                HistorySeries(emptyList(), 33.0, 33.0),
+                HistoryMetric.LEVEL,
+                false,
+                Locale.US,
+            ),
         )
         assertEquals(
-            "—", historyRangeValue(
-                HistorySeries(emptyList(), null, null), HistoryMetric.LEVEL, false, Locale.US
-            )
+            "—",
+            historyRangeValue(
+                HistorySeries(emptyList(), null, null),
+                HistoryMetric.LEVEL,
+                false,
+                Locale.US,
+            ),
         )
     }
 
@@ -248,7 +288,7 @@ class HistoryModelTest {
         val single = historyChart(range, sequenceOf(entry(1, 500)))
         assertEquals(
             listOf(HistoryPoint(HistoryKey(500, 1), 50.0)),
-            single.series.getValue(HistoryMetric.LEVEL).points
+            single.series.getValue(HistoryMetric.LEVEL).points,
         )
         assertEquals(30.0, single.series.getValue(HistoryMetric.TEMPERATURE).min)
         assertEquals(4.0, single.series.getValue(HistoryMetric.VOLTAGE).min)
@@ -258,14 +298,15 @@ class HistoryModelTest {
     fun `analytical range includes start and excludes end while legacy export has the same records`() {
         val records = sequenceOf(entry(1, 99), entry(2, 100), entry(3, 999), entry(4, 1000))
         val result = historyChart(range, records)
-        assertEquals(
-            listOf(2L, 3L), result.series.getValue(HistoryMetric.LEVEL).points.map { it.key.id })
+        assertEquals(listOf(2L, 3L), result.series.getValue(HistoryMetric.LEVEL).points.map { it.key.id })
         assertEquals(99, range.exportAfter)
         assertEquals(999, range.exportThrough)
-        for (time in 98L..1001L) assertEquals(
-            (time >= range.start && time < range.end),
-            (time > range.exportAfter && time <= range.exportThrough)
-        )
+        for (time in 98L..1001L) {
+            assertEquals(
+                (time >= range.start && time < range.end),
+                (time > range.exportAfter && time <= range.exportThrough),
+            )
+        }
     }
 
     @Test
@@ -273,10 +314,8 @@ class HistoryModelTest {
         val zone = ZoneId.of("Europe/Warsaw")
         val spring = LocalDate.of(2026, 3, 29)
         val autumn = LocalDate.of(2026, 10, 25)
-        assertEquals(
-            23 * 3_600_000L, HistoryRangeState.days(spring, spring, zone).let { it.end - it.start })
-        assertEquals(
-            25 * 3_600_000L, HistoryRangeState.days(autumn, autumn, zone).let { it.end - it.start })
+        assertEquals(23 * 3_600_000L, HistoryRangeState.days(spring, spring, zone).let { it.end - it.start })
+        assertEquals(25 * 3_600_000L, HistoryRangeState.days(autumn, autumn, zone).let { it.end - it.start })
         val rolling = HistoryRangeState.lastHours(168, 2_000_000_000L)
         assertEquals(168 * 3_600_000L, rolling.end - rolling.start)
     }
@@ -284,12 +323,13 @@ class HistoryModelTest {
     @Test
     fun `nulls and reboot stay missing rather than zero and sparse records remain observations`() {
         val result = historyChart(
-            range, sequenceOf(
+            range,
+            sequenceOf(
                 entry(1, 100),
                 entry(2, 500, null, null, null, -1),
                 entry(3, 800, voltage = null),
-                entry(4, 999, temperature = 0)
-            )
+                entry(4, 999, temperature = 0),
+            ),
         )
         assertTrue(result.series.getValue(HistoryMetric.LEVEL).points.any { it.value == null && it.key.id == 2L })
         assertEquals(50.0, result.series.getValue(HistoryMetric.LEVEL).min)
@@ -304,13 +344,14 @@ class HistoryModelTest {
     @Test
     fun `line segments never bridge repeated missing readings within one reduction bucket`() {
         val result = historyChart(
-            range, sequenceOf(
+            range,
+            sequenceOf(
                 entry(1, 100),
                 entry(2, 101, voltage = null),
                 entry(3, 102),
                 entry(4, 103, voltage = null),
-                entry(5, 104)
-            )
+                entry(5, 104),
+            ),
         )
         val voltage =
             result.series.getValue(HistoryMetric.VOLTAGE).points.filter { it.value != null }
@@ -325,7 +366,9 @@ class HistoryModelTest {
             historyChartScale(HistorySeries(emptyList(), 42.0, 80.0), HistoryMetric.LEVEL, false)
         assertEquals(listOf(100.0, 80.0, 60.0, 40.0), level.ticks)
         val temperature = historyChartScale(
-            HistorySeries(emptyList(), 29.8, 36.4), HistoryMetric.TEMPERATURE, false
+            HistorySeries(emptyList(), 29.8, 36.4),
+            HistoryMetric.TEMPERATURE,
+            false,
         )
         assertEquals(listOf(40.0, 35.0, 30.0, 25.0), temperature.ticks)
         val voltage =
@@ -333,7 +376,9 @@ class HistoryModelTest {
         assertEquals(3.8, voltage.minimum, 0.0001)
         assertEquals(4.4, voltage.maximum, 0.0001)
         val fahrenheit = historyChartScale(
-            HistorySeries(emptyList(), 29.8, 36.4), HistoryMetric.TEMPERATURE, true
+            HistorySeries(emptyList(), 29.8, 36.4),
+            HistoryMetric.TEMPERATURE,
+            true,
         )
         assertTrue(fahrenheit.minimum <= 29.8 * 1.8 + 32)
         assertTrue(fahrenheit.maximum >= 36.4 * 1.8 + 32)
@@ -347,16 +392,18 @@ class HistoryModelTest {
     @Test
     fun `duplicate timestamps retain stable IDs for selection and keyset pagination`() {
         val result = historyChart(range, sequenceOf(entry(9, 500, 30), entry(10, 500, 90)))
-        assertEquals(
-            listOf(9L, 10L), result.series.getValue(HistoryMetric.LEVEL).points.map { it.key.id })
+        assertEquals(listOf(9L, 10L), result.series.getValue(HistoryMetric.LEVEL).points.map { it.key.id })
         val ascending =
             historyQuery(range, ascending = true, anchor = HistoryKey(500, 9), limit = 129)
         assertTrue(ascending.sql.contains("time > ? OR (time = ? AND _id > ?)"))
         assertEquals(listOf("100", "1000", "500", "500", "9"), ascending.args.toList())
         assertTrue(
             historyQuery(
-                range, ascending = false, anchor = HistoryKey(500, 10), limit = 129
-            ).sql.contains("_id < ?")
+                range,
+                ascending = false,
+                anchor = HistoryKey(500, 10),
+                limit = 129,
+            ).sql.contains("_id < ?"),
         )
     }
 
@@ -383,7 +430,7 @@ class HistoryModelTest {
                 ascending = ascending,
                 anchor = HistoryKey(500, 9),
                 limit = 129,
-                includeAnchor = true
+                includeAnchor = true,
             )
             assertTrue(query.sql.contains("time $op ? OR (time = ? AND _id $op= ?)"))
             assertEquals(listOf("100", "1000", "500", "500", "9"), query.args.toList())
@@ -395,15 +442,23 @@ class HistoryModelTest {
     fun `revealing a filtered chart observation adds only its ID and preserves the selected range and filters`() {
         val filters = setOf("boot_completed")
         val query = historyQuery(
-            range, filters, false, HistoryKey(500, 9), 129, includeAnchor = true, revealedId = 9
+            range,
+            filters,
+            false,
+            HistoryKey(500, 9),
+            129,
+            includeAnchor = true,
+            revealedId = 9,
         )
         assertTrue(query.sql.contains("time >= ? AND time < ? AND (status = -1 OR _id = ?)"))
         assertEquals(listOf("100", "1000", "9", "500", "500", "9"), query.args.toList())
         assertEquals(setOf("boot_completed"), filters)
         assertTrue(
             historyQuery(
-                range, emptySet(), revealedId = 9
-            ).sql.contains("AND (0 OR _id = ?)")
+                range,
+                emptySet(),
+                revealedId = 9,
+            ).sql.contains("AND (0 OR _id = ?)"),
         )
         assertFalse(historyQuery(range, filters).sql.contains("OR _id = ?"))
     }
@@ -411,28 +466,33 @@ class HistoryModelTest {
     @Test
     fun `a million periodic observations over a year keep bounded series extrema and dense event boundaries`() {
         val year = HistoryRangeState.days(
-            LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31), ZoneId.of("UTC")
+            LocalDate.of(2026, 1, 1),
+            LocalDate.of(2026, 12, 31),
+            ZoneId.of("UTC"),
         )
-        val result = historyChart(year, sequence {
-            repeat(1_000_000) { index ->
-                yield(
-                    entry(
-                        index.toLong(),
-                        year.start + index * 30_000L,
-                        index % 101,
-                        temperature = if (index % 13 == 0) null else index % 1000,
-                        voltage = 3000 + index % 2000,
-                        currentMicroAmps = if (index % 13 == 0) null else (index % 2001 - 1000) * 1000L,
-                        status = when (index % 1000) {
-                            0 -> 22
-                            1 -> 0
-                            2 -> -1
-                            else -> 200
-                        }
+        val result = historyChart(
+            year,
+            sequence {
+                repeat(1_000_000) { index ->
+                    yield(
+                        entry(
+                            index.toLong(),
+                            year.start + index * 30_000L,
+                            index % 101,
+                            temperature = if (index % 13 == 0) null else index % 1000,
+                            voltage = 3000 + index % 2000,
+                            currentMicroAmps = if (index % 13 == 0) null else (index % 2001 - 1000) * 1000L,
+                            status = when (index % 1000) {
+                                0 -> 22
+                                1 -> 0
+                                2 -> -1
+                                else -> 200
+                            },
+                        ),
                     )
-                )
-            }
-        })
+                }
+            },
+        )
         assertEquals(1_000_000, result.count)
         result.series.values.forEach { assertTrue(it.points.size <= 500) }
         assertTrue(result.events.size <= 300)
@@ -446,14 +506,13 @@ class HistoryModelTest {
         assertEquals(HistoryEvent(100, 101, 2, 2), dense.events.single())
     }
 
-
     @Test
     fun `a failed or cancelled write cannot advance the export watermark`() {
         var watermark = HistoryKey(10, 1)
         val request = HistoryExportRequest(10, 20, LogExportFormat.CSV, advanceWatermark = true)
         for (failure in listOf(
             IOException("write or close failed"),
-            java.util.concurrent.CancellationException("cancelled")
+            java.util.concurrent.CancellationException("cancelled"),
         )) {
             try {
                 completeHistoryExport(request, { throw failure }, { watermark = it })
@@ -470,7 +529,8 @@ class HistoryModelTest {
         completeHistoryExport(
             request.copy(through = 100, advanceWatermark = false),
             { HistoryKey(100, 3) },
-            { watermark = it })
+            { watermark = it },
+        )
         assertEquals(HistoryKey(17, 2), watermark)
     }
 
@@ -479,9 +539,12 @@ class HistoryModelTest {
         val observations = listOf(200, 212, 224, 225, 231, 243).mapIndexed { index, code ->
             entry(index.toLong(), 100L + index * 100, status = code, currentMicroAmps = 1000)
         }
-        for ((_, record1) in observations) assertEquals(
-            "battery_measurement", historyFilterKey(record1.status)
-        )
+        for ((_, record1) in observations) {
+            assertEquals(
+                "battery_measurement",
+                historyFilterKey(record1.status),
+            )
+        }
         val chart = historyChart(range, observations.asSequence())
         assertEquals(6L, chart.count)
         assertTrue(chart.events.isEmpty())
@@ -522,7 +585,7 @@ class HistoryModelTest {
             entry(1, 1, status = 100),
             entry(2, 1_200_001, status = 100),
             entry(3, 2_400_002, status = 200),
-            entry(4, 2_520_002, status = 200)
+            entry(4, 2_520_002, status = 200),
         )
         val points = historyChart(range, records).series.getValue(HistoryMetric.LEVEL).points
         assertEquals(listOf(0L, 0L, 1L, 1L), points.map { it.segment })
@@ -537,7 +600,7 @@ class HistoryModelTest {
             entry(3, 2_000_000, status = 200),
             entry(4, 3_000_000, status = 100),
             entry(5, 4_000_000, status = 100),
-            entry(6, 5_000_000, status = 22)
+            entry(6, 5_000_000, status = 22),
         )
         val points =
             historyChart(range, records.asSequence()).series.getValue(HistoryMetric.LEVEL).points
@@ -550,13 +613,12 @@ class HistoryModelTest {
         val start = LocalDate.of(2026, 10, 13).atStartOfDay(ZoneId.of("Europe/Warsaw")).toInstant()
             .toEpochMilli()
         val range = HistoryRangeState(start, start + 86_400_000)
-        fun time(hour: Int, minute: Int, second: Int) =
-            start + (hour * 3600 + minute * 60 + second) * 1000L
+        fun time(hour: Int, minute: Int, second: Int) = start + (hour * 3600 + minute * 60 + second) * 1000L
 
         val records = listOf(
             HistoryRecord(1, LogRecord(200, 42, time(14, 2, 11), 327, 3790, -18_000, 1_471_000)),
             HistoryRecord(2, LogRecord(200, 42, time(14, 12, 52), 295, 3830, -11_000, 1_461_000)),
-            HistoryRecord(3, LogRecord(200, 42, time(14, 14, 52), 293, 3810, -13_000, 1_452_000))
+            HistoryRecord(3, LogRecord(200, 42, time(14, 14, 52), 293, 3810, -13_000, 1_452_000)),
         )
         val chart = historyChart(range, records.asSequence())
         assertEquals(3L, chart.count)
@@ -569,8 +631,7 @@ class HistoryModelTest {
             assertEquals(1L, series.points.first().key.id)
             assertEquals(3L, series.points.last().key.id)
             assertEquals(1, series.points.map { it.segment }.distinct().size)
-            assertTrue(
-                series.points.zipWithNext().all { (first, last) -> first.segment == last.segment })
+            assertTrue(series.points.zipWithNext().all { (first, last) -> first.segment == last.segment })
         }
         assertTrue(chart.series.getValue(HistoryMetric.VOLTAGE).points.any { it.key.id == 2L })
         assertTrue(chart.series.getValue(HistoryMetric.CURRENT).points.any { it.key.id == 2L })
@@ -594,5 +655,4 @@ class HistoryModelTest {
             assertNotEquals(points.first().segment, points.last().segment)
         }
     }
-
 }

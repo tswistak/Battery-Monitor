@@ -16,7 +16,7 @@ internal data class MonitoringUiState(
     val availability: MonitoringAvailability = MonitoringAvailability.WAITING,
     val snapshot: MonitoringSnapshot? = null,
     val processId: String? = null,
-    val sequence: Long = -1L
+    val sequence: Long = -1L,
 )
 
 internal class MonitoringRepository {
@@ -28,7 +28,7 @@ internal class MonitoringRepository {
             availability = MonitoringAvailability.LIVE,
             snapshot = snapshot,
             processId = processId,
-            sequence = sequence
+            sequence = sequence,
         )
     }
 
@@ -38,7 +38,7 @@ internal class MonitoringRepository {
                 MonitoringAvailability.WAITING
             } else {
                 MonitoringAvailability.STALE
-            }
+            },
         )
     }
 }

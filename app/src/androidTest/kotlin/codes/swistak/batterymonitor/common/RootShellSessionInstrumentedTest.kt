@@ -31,7 +31,7 @@ class RootShellSessionInstrumentedTest {
         assumeTrue(
             "Run only with an explicit rooted-device test flag and matching Magisk policy",
             if (denied) deniedMode
-            else !deniedMode && arguments.getString("rootSessionTests") == "true"
+            else !deniedMode && arguments.getString("rootSessionTests") == "true",
         )
     }
 
@@ -46,7 +46,7 @@ class RootShellSessionInstrumentedTest {
             assertEquals(
                 "The test package needs an existing Magisk root grant",
                 "0",
-                root().runRaw("id -u")?.trim()
+                root().runRaw("id -u")?.trim(),
             )
             assertEquals(opens + 1, RootShellSession.openCount.get())
             for (text in listOf("", "  Zażółć 😀\r\n\t", "last line", "last line\n")) {
@@ -57,7 +57,8 @@ class RootShellSessionInstrumentedTest {
             assertEquals("unset", root().runRaw($$"printf '%s' \"${BM_TEST_STATE-unset}\""))
             assertEquals(150000, root().runRaw("head -c 150000 /dev/zero | tr '\\000' x")?.length)
             assertEquals(
-                256 * 1024, root().runRaw("head -c 262144 /dev/zero | tr '\\000' x")?.length
+                256 * 1024,
+                root().runRaw("head -c 262144 /dev/zero | tr '\\000' x")?.length,
             )
             assertNull(root().runRaw("head -c 262145 /dev/zero"))
             assertEquals("still alive", root().runRaw("printf 'still alive'"))
@@ -93,13 +94,13 @@ class RootShellSessionInstrumentedTest {
         for (mode in listOf("timeout", "disable", "interrupt")) {
             val directory = File(
                 InstrumentationRegistry.getInstrumentation().targetContext.cacheDir,
-                "root-session-$mode-${System.nanoTime()}"
+                "root-session-$mode-${System.nanoTime()}",
             ).apply { mkdirs() }
             val started = File(directory, "started")
             val late = File(directory, "late")
             val owner = RootSessionOwner(
                 factory = { RootShellSession() },
-                timeoutMillis = if (mode == "timeout") 1_000 else 10_000
+                timeoutMillis = if (mode == "timeout") 1_000 else 10_000,
             )
             owner.setEnabled(true)
             var result: String? = "pending"
@@ -108,18 +109,21 @@ class RootShellSessionInstrumentedTest {
                 result = owner.run(
                     "printf started > ${quote(started.absolutePath)}; sleep 2; printf late > ${
                         quote(
-                            late.absolutePath
+                            late.absolutePath,
                         )
-                    }", owner.generation
+                    }",
+                    owner.generation,
                 ) { true }
                 interrupted = Thread.currentThread().isInterrupted
             }
             try {
                 worker.start()
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
-                while (!started.exists() && worker.isAlive && System.nanoTime() < deadline) Thread.sleep(
-                    10
-                )
+                while (!started.exists() && worker.isAlive && System.nanoTime() < deadline) {
+                    Thread.sleep(
+                        10,
+                    )
+                }
                 assertTrue("$mode command did not start", started.exists())
                 when (mode) {
                     "disable" -> owner.setEnabled(false)
@@ -152,19 +156,22 @@ class RootShellSessionInstrumentedTest {
             owner.setEnabled(true)
             assertNull(
                 "Magisk must deny root to the test package",
-                owner.run("id", owner.generation) { true })
+                owner.run("id", owner.generation) { true },
+            )
             repeat(10) {
                 assertNull(owner.run("id", owner.generation) { true })
             }
             assertEquals(
                 "Automatic denial must latch after one acquisition",
                 opens + 1,
-                RootShellSession.openCount.get()
+                RootShellSession.openCount.get(),
             )
 
             assertFalse(owner.requestAccess(allowed = { true }))
             assertEquals(
-                "Explicit retry must attempt root once", opens + 2, RootShellSession.openCount.get()
+                "Explicit retry must attempt root once",
+                opens + 2,
+                RootShellSession.openCount.get(),
             )
             repeat(10) {
                 assertNull(owner.run("id", owner.generation) { true })
@@ -172,7 +179,7 @@ class RootShellSessionInstrumentedTest {
             assertEquals(
                 "Explicit denial must stop subsequent automatic retries",
                 opens + 2,
-                RootShellSession.openCount.get()
+                RootShellSession.openCount.get(),
             )
         } finally {
             owner.setEnabled(false)

@@ -122,19 +122,25 @@ class WidgetConfigurationActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
         widgetId = intent.getIntExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID,
         )
         val providerInfo = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
         val family = providerInfo?.provider?.let { provider ->
             WidgetFamily.entries.firstOrNull {
                 provider == ComponentName(
-                    packageName, it.providerName
+                    packageName,
+                    it.providerName,
                 )
             }
         }
-        if (widgetId <= 0 || providerInfo == null || family == null || savedInstanceState != null && savedInstanceState.getInt(
-                STATE_WIDGET_ID, widgetId
-            ) != widgetId
+        if (widgetId <= 0 || providerInfo == null || family == null ||
+            (
+                savedInstanceState != null && savedInstanceState.getInt(
+                    STATE_WIDGET_ID,
+                    widgetId,
+                ) != widgetId
+                )
         ) {
             Toast.makeText(this, R.string.widget_invalid_instance, Toast.LENGTH_SHORT).show()
             finish()
@@ -154,15 +160,19 @@ class WidgetConfigurationActivity : ComponentActivity() {
                     onSave = { configuration ->
                         if (familyForWidget(widgetId) != family) {
                             Toast.makeText(
-                                this, R.string.widget_invalid_instance, Toast.LENGTH_SHORT
+                                this,
+                                R.string.widget_invalid_instance,
+                                Toast.LENGTH_SHORT,
                             ).show()
                             finish()
                             false
                         } else if (!withContext(Dispatchers.IO) {
                                 store.save(
-                                    widgetId, configuration
+                                    widgetId,
+                                    configuration,
                                 )
-                            }) {
+                            }
+                        ) {
                             false
                         } else {
                             suspendCancellableCoroutine { continuation ->
@@ -172,12 +182,13 @@ class WidgetConfigurationActivity : ComponentActivity() {
                             }
                             setResult(
                                 RESULT_OK,
-                                Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                                Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
                             )
                             finish()
                             true
                         }
-                    })
+                    },
+                )
             }
         }
     }
@@ -209,7 +220,7 @@ private fun WidgetConfigurationScreen(
     providerInfo: AppWidgetProviderInfo,
     initial: WidgetConfiguration,
     onCancel: () -> Unit,
-    onSave: suspend (WidgetConfiguration) -> Boolean
+    onSave: suspend (WidgetConfiguration) -> Boolean,
 ) {
     var draftRecord by rememberSaveable(widgetId) { mutableStateOf(initial.encode()) }
     val draft = WidgetConfiguration.decode(draftRecord) ?: initial
@@ -230,13 +241,24 @@ private fun WidgetConfigurationScreen(
         }
     }
     val preview by produceState<Pair<WidgetSize, RemoteViews>?>(
-        null, context, family, draft, previewData, targetSize, deviceConfiguration
+        null,
+        context,
+        family,
+        draft,
+        previewData,
+        targetSize,
+        deviceConfiguration,
     ) {
         val data = previewData ?: return@produceState
         val size = targetSize ?: return@produceState
         value = withContext(Dispatchers.IO) {
             size to WidgetRenderer.preview(
-                context, family, draft, data, size.widthDp, size.heightDp
+                context,
+                family,
+                draft,
+                data,
+                size.widthDp,
+                size.heightDp,
             )
         }
     }
@@ -260,25 +282,28 @@ private fun WidgetConfigurationScreen(
             title = { Text(stringResource(R.string.widget_configure_title)) },
             navigationIcon = {
                 TooltipIconButton(
-                    label = stringResource(R.string.cancel), onClick = onCancel, enabled = !saving
+                    label = stringResource(R.string.cancel),
+                    onClick = onCancel,
+                    enabled = !saving,
                 ) {
                     Icon(
                         painterResource(R.drawable.ui_close),
-                        contentDescription = stringResource(R.string.cancel)
+                        contentDescription = stringResource(R.string.cancel),
                     )
                 }
-            })
+            },
+        )
     }, bottomBar = {
         Surface(tonalElevation = 2.dp) {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(20.dp)
+                    .padding(20.dp),
             ) {
                 if (saveFailed) Text(
                     stringResource(R.string.widget_save_failed),
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
                 Button(
                     onClick = {
@@ -292,7 +317,7 @@ private fun WidgetConfigurationScreen(
                     enabled = !saving && opacity != null && draft.isValid(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = 48.dp),
                 ) { Text(stringResource(R.string.charging_diagnostics_save)) }
             }
         }
@@ -302,19 +327,20 @@ private fun WidgetConfigurationScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             WidgetPreview(providerInfo, Color(0xFFE1E8EF), previewSize, remoteViews)
             if (draft.backgroundOpacityPercent == 0) {
                 WidgetPreview(providerInfo, Color(0xFF17232D), previewSize, remoteViews)
                 Text(
                     stringResource(R.string.widget_transparent_warning),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Text(
                 stringResource(R.string.widget_preview_note),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             HorizontalDivider()
             when (family) {
@@ -327,9 +353,10 @@ private fun WidgetConfigurationScreen(
                                 WidgetStatusExtra.NONE -> R.string.settings_restore_none
                                 WidgetStatusExtra.TEMPERATURE -> R.string.current_temperature
                                 WidgetStatusExtra.REMAINING_CHARGE -> R.string.remaining_charge
-                            }
+                            },
                         )
-                    }) { update(draft.copy(statusExtra = it)) }
+                    },
+                ) { update(draft.copy(statusExtra = it)) }
 
                 WidgetFamily.MEASUREMENTS -> MetricSelection(draft, update)
 
@@ -337,19 +364,25 @@ private fun WidgetConfigurationScreen(
                     ChoiceField(
                         stringResource(R.string.current_measurements),
                         draft.trendMetric,
-                        HistoryMetric.entries.map { it to stringResource(trendMetricLabel(it)) }) {
+                        HistoryMetric.entries.map { it to stringResource(trendMetricLabel(it)) },
+                    ) {
                         update(
-                            draft.copy(trendMetric = it)
+                            draft.copy(trendMetric = it),
                         )
                     }
                     ChoiceField(
-                        stringResource(R.string.history_range), draft.trendHours, listOf(
-                            24, 72, 168
-                        ).map { it to stringResource(trendRangeLabel(it)) }) {
+                        stringResource(R.string.history_range),
+                        draft.trendHours,
+                        listOf(
+                            24,
+                            72,
+                            168,
+                        ).map { it to stringResource(trendRangeLabel(it)) },
+                    ) {
                         update(
                             draft.copy(
-                                trendHours = it
-                            )
+                                trendHours = it,
+                            ),
                         )
                     }
                     Row(
@@ -359,9 +392,10 @@ private fun WidgetConfigurationScreen(
                             .toggleable(
                                 value = draft.showYAxisLabels,
                                 role = Role.Checkbox,
-                                onValueChange = { update(draft.copy(showYAxisLabels = it)) }),
+                                onValueChange = { update(draft.copy(showYAxisLabels = it)) },
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
                     ) {
                         Checkbox(checked = draft.showYAxisLabels, onCheckedChange = null)
                         Text(stringResource(R.string.widget_y_axis_labels))
@@ -370,41 +404,53 @@ private fun WidgetConfigurationScreen(
             }
             if (family != WidgetFamily.TREND || draft.trendMetric == HistoryMetric.TEMPERATURE) {
                 ChoiceField(
-                    stringResource(R.string.pref_temperature_unit), draft.temperatureUnit, listOf(
+                    stringResource(R.string.pref_temperature_unit),
+                    draft.temperatureUnit,
+                    listOf(
                         null to stringResource(R.string.widget_follow_app),
                         WidgetConfiguration.TEMPERATURE_CELSIUS to stringResource(R.string.celsius),
-                        WidgetConfiguration.TEMPERATURE_FAHRENHEIT to stringResource(R.string.fahrenheit)
-                    )
+                        WidgetConfiguration.TEMPERATURE_FAHRENHEIT to stringResource(R.string.fahrenheit),
+                    ),
                 ) { update(draft.copy(temperatureUnit = it)) }
             }
             ChoiceField(
-                stringResource(R.string.settings_brightness), draft.brightness, listOf(
+                stringResource(R.string.settings_brightness),
+                draft.brightness,
+                listOf(
                     null to stringResource(R.string.widget_follow_app),
                     Brightness.System to stringResource(R.string.settings_brightness_system),
                     Brightness.Light to stringResource(R.string.settings_brightness_light),
                     Brightness.Dark to stringResource(R.string.settings_brightness_dark),
-                    Brightness.TrueBlack to stringResource(R.string.settings_brightness_true_black)
-                )
+                    Brightness.TrueBlack to stringResource(R.string.settings_brightness_true_black),
+                ),
             ) { update(draft.copy(brightness = it)) }
             ChoiceField(
-                stringResource(R.string.settings_color_palette), draft.colorSource, listOf(
+                stringResource(R.string.settings_color_palette),
+                draft.colorSource,
+                listOf(
                     null to stringResource(R.string.widget_follow_app),
                     ColorSource.Dynamic to stringResource(R.string.settings_color_palette_material_you),
-                    ColorSource.BatteryBlue to stringResource(R.string.settings_color_palette_battery_blue)
-                )
+                    ColorSource.BatteryBlue to stringResource(R.string.settings_color_palette_battery_blue),
+                ),
             ) { update(draft.copy(colorSource = it)) }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) Text(
                 stringResource(R.string.settings_color_palette_unavailable),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Column {
                 OutlinedTextField(
                     value = opacityInput,
                     onValueChange = {
                         opacityInput = it
-                        (parseLocalizedInt(
-                            it, locale, 0, 100, 1
-                        ) as? NumericInputResult.Valid)?.let { value ->
+                        (
+                            parseLocalizedInt(
+                                it,
+                                locale,
+                                0,
+                                100,
+                                1,
+                            ) as? NumericInputResult.Valid
+                            )?.let { value ->
                             update(draft.copy(backgroundOpacityPercent = value.value))
                         }
                     },
@@ -412,16 +458,21 @@ private fun WidgetConfigurationScreen(
                     suffix = {
                         Text(
                             NumberFormat.getPercentInstance(locale).format(1)
-                                .filterNot(Char::isDigit).trim()
+                                .filterNot(Char::isDigit).trim(),
                         )
                     },
                     isError = opacity == null,
-                    supportingText = { if (opacity == null) Text(stringResource(R.string.widget_background_opacity_error)) },
+                    supportingText = {
+                        if (opacity ==
+                            null
+                        ) Text(stringResource(R.string.widget_background_opacity_error))
+                    },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Slider(
                     value = draft.backgroundOpacityPercent.toFloat(),
@@ -432,14 +483,15 @@ private fun WidgetConfigurationScreen(
                     },
                     valueRange = 0f..100f,
                     steps = 99,
-                    modifier = Modifier.semantics { contentDescription = opacityLabel })
+                    modifier = Modifier.semantics { contentDescription = opacityLabel },
+                )
             }
             val tapOptions = buildList {
                 addAll(
                     listOf(
                         WidgetTapAction.CURRENT_STATE to stringResource(R.string.tab_current_info),
-                        WidgetTapAction.HISTORY to stringResource(R.string.tab_history)
-                    )
+                        WidgetTapAction.HISTORY to stringResource(R.string.tab_history),
+                    ),
                 )
                 if (family != WidgetFamily.STATUS) {
                     add(WidgetTapAction.MEASUREMENT to stringResource(R.string.widget_measurement_details))
@@ -449,15 +501,14 @@ private fun WidgetConfigurationScreen(
                 stringResource(R.string.widget_tap_action),
                 draft.tapAction.takeIf { action -> tapOptions.any { it.first == action } }
                     ?: WidgetTapAction.CURRENT_STATE,
-                tapOptions) { update(draft.copy(tapAction = it)) }
+                tapOptions,
+            ) { update(draft.copy(tapAction = it)) }
         }
     }
 }
 
 @Composable
-private fun <T> ChoiceField(
-    title: String, selected: T, options: List<Pair<T, String>>, onSelect: (T) -> Unit
-) {
+private fun <T> ChoiceField(title: String, selected: T, options: List<Pair<T, String>>, onSelect: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge)
@@ -466,7 +517,7 @@ private fun <T> ChoiceField(
                 onClick = { expanded = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 48.dp),
             ) {
                 Text(options.first { it.first == selected }.second, modifier = Modifier.weight(1f))
                 Icon(painterResource(R.drawable.ui_chev), contentDescription = null)
@@ -484,17 +535,15 @@ private fun <T> ChoiceField(
 }
 
 @Composable
-private fun MetricSelection(
-    draft: WidgetConfiguration, onChange: (WidgetConfiguration) -> Unit
-) {
+private fun MetricSelection(draft: WidgetConfiguration, onChange: (WidgetConfiguration) -> Unit) {
     Column {
         Text(
             stringResource(R.string.widget_metric_selection),
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
         )
         Text(
             stringResource(R.string.widget_metric_selection_hint),
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
         )
         draft.metricOrder.forEachIndexed { index, metric ->
             key(metric) {
@@ -512,9 +561,10 @@ private fun MetricSelection(
                                 value = checked,
                                 enabled = canToggle,
                                 role = Role.Checkbox,
-                                onValueChange = { onChange(draft.toggleMetric(metric)) }),
+                                onValueChange = { onChange(draft.toggleMetric(metric)) },
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
                     ) {
                         Checkbox(checked = checked, enabled = canToggle, onCheckedChange = null)
                         Text(label)
@@ -522,14 +572,14 @@ private fun MetricSelection(
                     TooltipIconButton(
                         label = moveUp,
                         onClick = { onChange(draft.moveMetric(metric, -1)) },
-                        enabled = index > 0
+                        enabled = index > 0,
                     ) {
                         Icon(painterResource(R.drawable.ui_up), contentDescription = moveUp)
                     }
                     TooltipIconButton(
                         label = moveDown,
                         onClick = { onChange(draft.moveMetric(metric, 1)) },
-                        enabled = index < draft.metricOrder.lastIndex
+                        enabled = index < draft.metricOrder.lastIndex,
                     ) {
                         Icon(painterResource(R.drawable.ui_down), contentDescription = moveDown)
                     }
@@ -546,7 +596,7 @@ private fun metricLabel(metric: WidgetMetric): String = stringResource(
         WidgetMetric.VOLTAGE -> R.string.current_voltage
         WidgetMetric.CURRENT -> R.string.pref_cat_battery_current_main
         WidgetMetric.REMAINING_CHARGE -> R.string.remaining_charge
-    }
+    },
 )
 
 @Composable
@@ -554,7 +604,7 @@ private fun WidgetPreview(
     providerInfo: AppWidgetProviderInfo,
     wallpaper: Color,
     size: WidgetSize,
-    remoteViews: RemoteViews?
+    remoteViews: RemoteViews?,
 ) {
     val description = stringResource(R.string.widget_preview)
     Box(
@@ -562,7 +612,8 @@ private fun WidgetPreview(
             .fillMaxWidth()
             .background(wallpaper, MaterialTheme.shapes.medium)
             .padding(12.dp)
-            .semantics { contentDescription = description }, contentAlignment = Alignment.Center
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
     ) {
         AndroidView(
             factory = { viewContext ->
@@ -590,6 +641,7 @@ private fun WidgetPreview(
                         scaleY = scale
                     }
                 }
-            })
+            },
+        )
     }
 }

@@ -29,18 +29,22 @@ class StartupDialogPolicyTest {
     @Test
     fun `enabled Live Updates use the battery chip explanation`() {
         assertEquals(
-            NotificationOnboarding.LIVE_UPDATES_ON, notificationOnboarding(
-                supportsLiveUpdates = true, liveUpdatesEnabled = true
-            )
+            NotificationOnboarding.LIVE_UPDATES_ON,
+            notificationOnboarding(
+                supportsLiveUpdates = true,
+                liveUpdatesEnabled = true,
+            ),
         )
     }
 
     @Test
     fun `disabled Live Updates offer the system settings explanation`() {
         assertEquals(
-            NotificationOnboarding.LIVE_UPDATES_OFF, notificationOnboarding(
-                supportsLiveUpdates = true, liveUpdatesEnabled = false
-            )
+            NotificationOnboarding.LIVE_UPDATES_OFF,
+            notificationOnboarding(
+                supportsLiveUpdates = true,
+                liveUpdatesEnabled = false,
+            ),
         )
     }
 
@@ -48,7 +52,7 @@ class StartupDialogPolicyTest {
     fun `a genuine clean installation establishes a baseline without a changelog`() {
         assertEquals(
             ChangelogVersionDecision(20L, false),
-            changelogVersionDecision(20L, null, true, 100L, 100L)
+            changelogVersionDecision(20L, null, true, 100L, 100L),
         )
     }
 
@@ -57,7 +61,7 @@ class StartupDialogPolicyTest {
         for (firstRun in listOf(false, true)) {
             assertEquals(
                 ChangelogVersionDecision(null, true),
-                changelogVersionDecision(20L, null, firstRun, 100L, 200L)
+                changelogVersionDecision(20L, null, firstRun, 100L, 200L),
             )
         }
     }
@@ -66,7 +70,7 @@ class StartupDialogPolicyTest {
     fun `completed legacy onboarding prevents an apparent fresh-install baseline`() {
         assertEquals(
             ChangelogVersionDecision(null, true),
-            changelogVersionDecision(20L, null, false, 100L, 100L)
+            changelogVersionDecision(20L, null, false, 100L, 100L),
         )
     }
 
@@ -75,7 +79,7 @@ class StartupDialogPolicyTest {
         for (installed in listOf(21L, 30L)) {
             assertEquals(
                 ChangelogVersionDecision(null, true),
-                changelogVersionDecision(installed, 20L, false, 100L, 200L)
+                changelogVersionDecision(installed, 20L, false, 100L, 200L),
             )
         }
     }
@@ -84,7 +88,7 @@ class StartupDialogPolicyTest {
     fun `an acknowledged installed version has no pending changelog`() {
         assertEquals(
             ChangelogVersionDecision(null, false),
-            changelogVersionDecision(20L, 20L, false, 100L, 200L)
+            changelogVersionDecision(20L, 20L, false, 100L, 200L),
         )
     }
 
@@ -109,7 +113,7 @@ class StartupDialogPolicyTest {
         for (installed in listOf(19L, 20L)) {
             assertEquals(
                 ChangelogVersionDecision(null, false),
-                changelogVersionDecision(installed, 20L, false, 100L, 200L)
+                changelogVersionDecision(installed, 20L, false, 100L, 200L),
             )
         }
         assertEquals(20L, acknowledgeVersion(19L, 20L))
@@ -134,10 +138,11 @@ class StartupDialogPolicyTest {
     @Test
     fun `a fresh launch needing notification permission starts with onboarding`() {
         assertEquals(
-            StartupPresentation.ONBOARDING, nextStartupPresentation(
+            StartupPresentation.ONBOARDING,
+            nextStartupPresentation(
                 StartupProgress(firstRun = true, changelogPending = false),
-                environment(notificationsGranted = false)
-            )
+                environment(notificationsGranted = false),
+            ),
         )
     }
 
@@ -147,10 +152,11 @@ class StartupDialogPolicyTest {
             for (granted in listOf(false, true)) {
                 for (optimized in listOf(false, true)) {
                     assertEquals(
-                        StartupPresentation.CHANGELOG, nextStartupPresentation(
+                        StartupPresentation.CHANGELOG,
+                        nextStartupPresentation(
                             StartupProgress(firstRun = false, changelogPending = true),
-                            StartupEnvironment(notificationRequired, granted, optimized)
-                        )
+                            StartupEnvironment(notificationRequired, granted, optimized),
+                        ),
                     )
                 }
             }
@@ -160,10 +166,11 @@ class StartupDialogPolicyTest {
     @Test
     fun `returning users keep notification denial after acknowledging the changelog`() {
         assertEquals(
-            StartupPresentation.BATTERY_OPTIMIZATION, nextStartupPresentation(
+            StartupPresentation.BATTERY_OPTIMIZATION,
+            nextStartupPresentation(
                 StartupProgress(firstRun = false, changelogPending = false),
-                environment(notificationsGranted = false)
-            )
+                environment(notificationsGranted = false),
+            ),
         )
     }
 
@@ -173,17 +180,20 @@ class StartupDialogPolicyTest {
             StartupEnvironment(
                 notificationPermissionRequired = false,
                 notificationsGranted = false,
-                batteryOptimized = true
-            ), StartupEnvironment(
+                batteryOptimized = true,
+            ),
+            StartupEnvironment(
                 notificationPermissionRequired = true,
                 notificationsGranted = true,
-                batteryOptimized = true
-            )
+                batteryOptimized = true,
+            ),
         )) {
             assertEquals(
-                StartupPresentation.BATTERY_OPTIMIZATION, nextStartupPresentation(
-                    StartupProgress(firstRun = true, changelogPending = false), environment
-                )
+                StartupPresentation.BATTERY_OPTIMIZATION,
+                nextStartupPresentation(
+                    StartupProgress(firstRun = true, changelogPending = false),
+                    environment,
+                ),
             )
         }
     }
@@ -192,10 +202,11 @@ class StartupDialogPolicyTest {
     fun `notification denial does not request twice within the same startup`() {
         for (firstRun in listOf(false, true)) {
             assertEquals(
-                StartupPresentation.BATTERY_OPTIMIZATION, nextStartupPresentation(
+                StartupPresentation.BATTERY_OPTIMIZATION,
+                nextStartupPresentation(
                     StartupProgress(firstRun, false, notificationAttempted = true),
-                    environment(notificationsGranted = false)
-                )
+                    environment(notificationsGranted = false),
+                ),
             )
         }
     }
@@ -203,40 +214,48 @@ class StartupDialogPolicyTest {
     @Test
     fun `unrestricted background execution skips the battery explanation`() {
         assertEquals(
-            StartupPresentation.NONE, nextStartupPresentation(
+            StartupPresentation.NONE,
+            nextStartupPresentation(
                 StartupProgress(firstRun = false, changelogPending = false),
-                environment(batteryOptimized = false)
-            )
+                environment(batteryOptimized = false),
+            ),
         )
     }
 
     @Test
     fun `cancelled battery explanation does not appear again within the same startup`() {
         assertEquals(
-            StartupPresentation.NONE, nextStartupPresentation(
+            StartupPresentation.NONE,
+            nextStartupPresentation(
                 StartupProgress(
-                    firstRun = false, changelogPending = false, batteryPromptShown = true
-                ), environment()
-            )
+                    firstRun = false,
+                    changelogPending = false,
+                    batteryPromptShown = true,
+                ),
+                environment(),
+            ),
         )
     }
 
     @Test
     fun `completed startup prompts leave no presentation`() {
         assertEquals(
-            StartupPresentation.NONE, nextStartupPresentation(
+            StartupPresentation.NONE,
+            nextStartupPresentation(
                 StartupProgress(
-                    firstRun = false, changelogPending = false, batteryPromptShown = true
-                ), environment()
-            )
+                    firstRun = false,
+                    changelogPending = false,
+                    batteryPromptShown = true,
+                ),
+                environment(),
+            ),
         )
     }
 
-    private fun environment(
-        notificationsGranted: Boolean = true, batteryOptimized: Boolean = true
-    ) = StartupEnvironment(
-        notificationPermissionRequired = true,
-        notificationsGranted = notificationsGranted,
-        batteryOptimized = batteryOptimized
-    )
+    private fun environment(notificationsGranted: Boolean = true, batteryOptimized: Boolean = true) =
+        StartupEnvironment(
+            notificationPermissionRequired = true,
+            notificationsGranted = notificationsGranted,
+            batteryOptimized = batteryOptimized,
+        )
 }

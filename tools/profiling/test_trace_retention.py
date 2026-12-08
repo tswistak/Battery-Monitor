@@ -21,19 +21,27 @@ import analyze
 
 class TraceRetentionTest(unittest.TestCase):
     def retention(self, retained, written):
-        return analyze.legacy_ftrace_retention([
-            f"# entries-in-buffer/entries-written: {retained}/{written}   #P:2",
-            "app-100 [000] .... 1.002000: sched_switch: prev_pid=100 next_pid=0",
-            "root-200 [001] .... 1.003000: tracing_mark_write: F|50|section|1",
-        ])
+        return analyze.legacy_ftrace_retention(
+            [
+                f"# entries-in-buffer/entries-written: {retained}/{written}   #P:2",
+                "app-100 [000] .... 1.002000: sched_switch: prev_pid=100 next_pid=0",
+                "root-200 [001] .... 1.003000: tracing_mark_write: F|50|section|1",
+            ]
+        )
 
     def test_reported_overwrite_gates_only_scheduler_cpu(self):
         retention = self.retention(2, 5)
         self.assertEqual(retention["classification"], "reported_overwrite")
         self.assertEqual(retention["reported_overwritten_entries"], 3)
-        rows = {"legacy_ftrace_retention": retention, "trace_health": [],
-                "cpu": [{"cpu_ms": 2}], "proc_cpu": {"cpu_ms": 3},
-                "gfxinfo": {"frames": 4}, "am_start": {"total_ms": 5}, "window": [1]}
+        rows = {
+            "legacy_ftrace_retention": retention,
+            "trace_health": [],
+            "cpu": [{"cpu_ms": 2}],
+            "proc_cpu": {"cpu_ms": 3},
+            "gfxinfo": {"frames": 4},
+            "am_start": {"total_ms": 5},
+            "window": [1],
+        }
         analyze.gate_scheduler_cpu(rows, ("cpu",))
         self.assertEqual(rows["cpu"]["status"], "unavailable")
         self.assertEqual(rows["cpu"]["untrusted_estimates"], [{"cpu_ms": 2}])

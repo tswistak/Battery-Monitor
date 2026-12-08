@@ -56,12 +56,10 @@ internal fun componentQuantityLabel(quantity: HistoryComponentQuantity): String 
     when (quantity) {
         HistoryComponentQuantity.AVERAGE_POWER -> R.string.history_component_average_power
         HistoryComponentQuantity.CUMULATIVE_ENERGY -> R.string.history_component_energy
-    }
+    },
 )
 
-internal fun componentName(
-    channel: PowerMonitorChannel, channels: List<HistoryPowerMonitorChannel>
-): String {
+internal fun componentName(channel: PowerMonitorChannel, channels: List<HistoryPowerMonitorChannel>): String {
     if (channel.discriminator == null) return channel.name
     val matching = channels.filter {
         it.channel.type == channel.type && it.channel.name == channel.name
@@ -76,11 +74,11 @@ internal fun HistoryComponentPicker(
     channels: List<HistoryPowerMonitorChannel>,
     applied: HistoryComponentSeries?,
     onDismiss: () -> Unit,
-    onApply: (HistoryComponentSeries) -> Unit
+    onApply: (HistoryComponentSeries) -> Unit,
 ) {
     var quantity by rememberSaveable {
         mutableStateOf(
-            applied?.quantity ?: HistoryComponentQuantity.AVERAGE_POWER
+            applied?.quantity ?: HistoryComponentQuantity.AVERAGE_POWER,
         )
     }
     var draftName by rememberSaveable { mutableStateOf(applied?.savedName()) }
@@ -102,7 +100,8 @@ internal fun HistoryComponentPicker(
                     Column(Modifier.selectableGroup()) {
                         for (choice in HistoryComponentQuantity.entries) {
                             MonitorRadioRow(
-                                componentQuantityLabel(choice), choice == quantity
+                                componentQuantityLabel(choice),
+                                choice == quantity,
                             ) { quantity = choice }
                         }
                     }
@@ -113,14 +112,14 @@ internal fun HistoryComponentPicker(
                         onValueChange = { filter = it },
                         label = { Text(stringResource(R.string.history_component_filter)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 if (groups.isEmpty()) item {
                     Text(
                         stringResource(R.string.history_component_no_matching),
                         Modifier.padding(vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 for ((type, entries) in groups) {
@@ -128,22 +127,23 @@ internal fun HistoryComponentPicker(
                         Text(
                             stringResource(
                                 if (type == PowerMonitorChannel.TYPE_CONSUMER) R.string.history_component_subsystems
-                                else R.string.history_component_rails
+                                else R.string.history_component_rails,
                             ),
                             Modifier
                                 .padding(top = 12.dp, bottom = 4.dp)
                                 .semantics { heading() },
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
-                    items(
-                        entries, key = {
-                            HistoryComponentSeries(
-                                it.channel, quantity
-                            ).savedName()
-                        }) { entry ->
+                    items(entries, key = {
+                        HistoryComponentSeries(
+                            it.channel,
+                            quantity,
+                        ).savedName()
+                    }) { entry ->
                         MonitorRadioRow(
-                            componentName(entry.channel, channels), draft?.channel == entry.channel
+                            componentName(entry.channel, channels),
+                            draft?.channel == entry.channel,
                         ) {
                             draftName = HistoryComponentSeries(entry.channel, quantity).savedName()
                         }
@@ -155,8 +155,10 @@ internal fun HistoryComponentPicker(
         confirmButton = {
             TextButton(
                 enabled = draft != null,
-                onClick = { draft?.let(onApply) }) { Text(stringResource(R.string.history_component_apply)) }
-        })
+                onClick = { draft?.let(onApply) },
+            ) { Text(stringResource(R.string.history_component_apply)) }
+        },
+    )
 }
 
 @Composable
@@ -168,7 +170,7 @@ private fun MonitorRadioRow(label: String, selected: Boolean, onSelect: () -> Un
             .selectable(selected, onClick = onSelect, role = Role.RadioButton)
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected, onClick = null)
         Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -180,20 +182,22 @@ internal fun HistoryComponentDetail(observation: PowerMonitorObservation, locale
     val channel = observation.channel
     val type = stringResource(
         if (channel.type == PowerMonitorChannel.TYPE_CONSUMER) R.string.history_component_subsystem
-        else R.string.history_component_rail
+        else R.string.history_component_rail,
     )
     val energy = NumberFormat.getIntegerInstance(locale).format(observation.energyMicroJoules)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             stringResource(R.string.history_component_title, channel.name, type),
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.titleSmall,
         )
         Text(
             stringResource(
-                R.string.history_component_title, componentQuantityLabel(
-                    HistoryComponentQuantity.CUMULATIVE_ENERGY
-                ), "$energy µJ"
-            )
+                R.string.history_component_title,
+                componentQuantityLabel(
+                    HistoryComponentQuantity.CUMULATIVE_ENERGY,
+                ),
+                "$energy µJ",
+            ),
         )
         val power = observation.averagePowerMilliwatts
         val interval = observation.intervalMillis
@@ -207,8 +211,8 @@ internal fun HistoryComponentDetail(observation: PowerMonitorObservation, locale
                 stringResource(
                     R.string.history_component_title,
                     componentQuantityLabel(series.quantity),
-                    stringResource(R.string.history_component_power_interval, value, duration)
-                )
+                    stringResource(R.string.history_component_power_interval, value, duration),
+                ),
             )
         }
     }

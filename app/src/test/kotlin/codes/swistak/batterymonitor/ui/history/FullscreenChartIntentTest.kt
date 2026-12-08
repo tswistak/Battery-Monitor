@@ -33,15 +33,16 @@ class FullscreenChartIntentTest {
             org.robolectric.RuntimeEnvironment.getApplication(),
             HistoryMetric.POWER,
             exact,
-            "custom"
+            "custom",
         )
         assertEquals(FullscreenChartActivity::class.java.name, intent.component!!.className)
         assertEquals(
-            FullscreenChartRequest(HistoryMetric.POWER, exact), fullscreenChartRequest(
+            FullscreenChartRequest(HistoryMetric.POWER, exact),
+            fullscreenChartRequest(
                 intent.getStringExtra("chart.metric"),
                 intent.getLongExtra("chart.start", -1),
-                intent.getLongExtra("chart.end", -1)
-            )
+                intent.getLongExtra("chart.end", -1),
+            ),
         )
         assertEquals("custom", intent.getStringExtra("chart.label"))
     }

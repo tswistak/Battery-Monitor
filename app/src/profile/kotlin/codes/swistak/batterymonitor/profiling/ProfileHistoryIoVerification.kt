@@ -46,13 +46,14 @@ internal object ProfileHistoryIoVerification {
         val output = ownedExport(context, intent)
         check(!output.exists()) { "Refusing to overwrite an existing export" }
         val owner = File(
-            context.cacheDir, "profile-history-io-${SystemClock.elapsedRealtimeNanos()}"
+            context.cacheDir,
+            "profile-history-io-${SystemClock.elapsedRealtimeNanos()}",
         ).apply { check(!exists() && mkdirs()) }
         val isolated = RestoreContext(context, owner)
         val report = JSONObject().put("complete", false).put("appPid", Process.myPid())
             .put("exportPath", output.path).put("ownedRestoreDirectory", owner.path).put(
                 "scope",
-                "real profile history exportHistory(JSON) and DeviceDataBackup.restore(REPLACE) into empty isolated database; excludes SAF UI"
+                "real profile history exportHistory(JSON) and DeviceDataBackup.restore(REPLACE) into empty isolated database; excludes SAF UI",
             )
         try {
             val through = System.currentTimeMillis()
@@ -61,9 +62,10 @@ internal object ProfileHistoryIoVerification {
                 source.readHistory(
                     historyQuery(
                         HistoryRangeState(
-                            0, through + 1
-                        )
-                    )
+                            0,
+                            through + 1,
+                        ),
+                    ),
                 ) { rows -> rows.map { it.record }.toList() }
             } finally {
                 source.close()
@@ -73,11 +75,13 @@ internal object ProfileHistoryIoVerification {
                 exportHistory(
                     context,
                     Uri.fromFile(output),
-                    HistoryExportRequest(null, through, LogExportFormat.JSON)
+                    HistoryExportRequest(null, through, LogExportFormat.JSON),
                 )
             }
             val backup = DeviceDataBackup.readFromUri(
-                context, Uri.fromFile(output), File(owner, "restore.logs")
+                context,
+                Uri.fromFile(output),
+                File(owner, "restore.logs"),
             )
             val decoded = requireNotNull(backup.logs).getOrThrow().read { it.toList() }
             check(decoded == records) { "Export did not preserve all seven record fields and duplicate rows" }
@@ -88,7 +92,10 @@ internal object ProfileHistoryIoVerification {
                 restore.close()
             }
             DeviceDataBackup.restore(
-                isolated, backup, setOf(DeviceDataType.LOGS), LogImportMode.REPLACE
+                isolated,
+                backup,
+                setOf(DeviceDataType.LOGS),
+                LogImportMode.REPLACE,
             )
             val restored = LogDatabase(isolated)
             val result = try {
@@ -102,15 +109,19 @@ internal object ProfileHistoryIoVerification {
                 .put("restoredRecordsSha256", digest(result))
                 .put("exportFileSha256", sha256(output.readBytes()))
                 .put("exportBytes", output.length()).put("throughMillis", through)
-                .put("nullableCounts", JSONObject().apply {
-                    put("charge", records.count { it.charge == null })
-                    put("temperature", records.count { it.temperature == null })
-                    put("voltage", records.count { it.voltage == null })
-                    put("current", records.count { it.currentMicroAmps == null })
-                    put(
-                        "remainingCharge",
-                        records.count { it.remainingChargeMicroampHours == null })
-                }).put("complete", true)
+                .put(
+                    "nullableCounts",
+                    JSONObject().apply {
+                        put("charge", records.count { it.charge == null })
+                        put("temperature", records.count { it.temperature == null })
+                        put("voltage", records.count { it.voltage == null })
+                        put("current", records.count { it.currentMicroAmps == null })
+                        put(
+                            "remainingCharge",
+                            records.count { it.remainingChargeMicroampHours == null },
+                        )
+                    },
+                ).put("complete", true)
         } catch (error: Exception) {
             report.put("failure", error.stackTraceToString())
         } finally {
@@ -150,7 +161,9 @@ internal object ProfileHistoryIoVerification {
             before.close()
         }
         val schema = SQLiteDatabase.openDatabase(
-            context.getDatabasePath("logs.db").path, null, SQLiteDatabase.OPEN_READONLY
+            context.getDatabasePath("logs.db").path,
+            null,
+            SQLiteDatabase.OPEN_READONLY,
         ).use { it.version }
         check(schema == LogDatabase.DATABASE_VERSION)
         check(!MonitoringDesiredState.read(context))
@@ -160,7 +173,10 @@ internal object ProfileHistoryIoVerification {
             val records = requireNotNull(backup.logs).getOrThrow().read { it.toList() }
             check(records.isNotEmpty())
             DeviceDataBackup.restore(
-                context, backup, setOf(DeviceDataType.LOGS), LogImportMode.REPLACE
+                context,
+                backup,
+                setOf(DeviceDataType.LOGS),
+                LogImportMode.REPLACE,
             )
             records
         } finally {
@@ -181,7 +197,7 @@ internal object ProfileHistoryIoVerification {
             .put("restoredRecordsSha256", digest(restored))
             .put("monitoringDesired", MonitoringDesiredState.read(context)).put(
                 "scope",
-                "production DeviceDataBackup JSON REPLACE into actual initially empty profile logs.db; excludes SAF picker UI"
+                "production DeviceDataBackup JSON REPLACE into actual initially empty profile logs.db; excludes SAF picker UI",
             )
         check(!report.getBoolean("monitoringDesired"))
         return Bundle().apply {
@@ -194,15 +210,16 @@ internal object ProfileHistoryIoVerification {
         val name = checkNotNull(intent.getStringExtra("exportFilename"))
         require(name.matches(Regex("final-history-[A-Za-z0-9_-]{1,64}\\.json")))
         val directory = File(
-            context.filesDir, "profiling/final-verification"
+            context.filesDir,
+            "profiling/final-verification",
         ).apply { check(isDirectory || mkdirs()) }
         return File(
-            directory, name
+            directory,
+            name,
         ).also { check(it.canonicalFile.parentFile == directory.canonicalFile) }
     }
 
-    private class RestoreContext(target: Context, private val directory: File) :
-        ContextWrapper(target) {
+    private class RestoreContext(target: Context, private val directory: File) : ContextWrapper(target) {
         val preferenceNames = linkedSetOf<String>()
         override fun getApplicationContext(): Context = this
         override fun getDatabasePath(name: String): File {
@@ -211,16 +228,17 @@ internal object ProfileHistoryIoVerification {
         }
 
         override fun openOrCreateDatabase(
-            name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
+            name: String,
+            mode: Int,
+            factory: SQLiteDatabase.CursorFactory?,
         ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
         override fun openOrCreateDatabase(
             name: String,
             mode: Int,
             factory: SQLiteDatabase.CursorFactory?,
-            errorHandler: DatabaseErrorHandler?
-        ): SQLiteDatabase =
-            SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name).path, factory, errorHandler)
+            errorHandler: DatabaseErrorHandler?,
+        ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name).path, factory, errorHandler)
 
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
             val owned = "${directory.name}_$name"
@@ -231,8 +249,8 @@ internal object ProfileHistoryIoVerification {
         override fun sendBroadcast(intent: Intent) = Unit
     }
 
-    private fun digest(records: List<LogRecord>): String =
-        sha256(records.joinToString("\n", postfix = "\n") {
+    private fun digest(records: List<LogRecord>): String = sha256(
+        records.joinToString("\n", postfix = "\n") {
             listOf(
                 it.status,
                 it.charge,
@@ -240,9 +258,10 @@ internal object ProfileHistoryIoVerification {
                 it.temperature,
                 it.voltage,
                 it.currentMicroAmps,
-                it.remainingChargeMicroampHours
+                it.remainingChargeMicroampHours,
             ).joinToString("\t") { value -> value?.toString() ?: "NULL" }
-        }.toByteArray(Charsets.UTF_8))
+        }.toByteArray(Charsets.UTF_8),
+    )
 
     private fun sha256(bytes: ByteArray) =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

@@ -36,7 +36,7 @@ internal object Version1DeviceDataImporter {
         KEY_AVERAGE_DISCHARGE to Predictor.KEY_AVERAGE[0],
         KEY_AVERAGE_RECHARGE_AC to Predictor.KEY_AVERAGE[1],
         KEY_AVERAGE_RECHARGE_WIRELESS to Predictor.KEY_AVERAGE[2],
-        KEY_AVERAGE_RECHARGE_USB to Predictor.KEY_AVERAGE[3]
+        KEY_AVERAGE_RECHARGE_USB to Predictor.KEY_AVERAGE[3],
     )
 
     fun restoreLog(values: Map<String, Any?>): LogRecord = LogRecord(
@@ -44,7 +44,7 @@ internal object Version1DeviceDataImporter {
         charge = values.optionalInt(KEY_LOG_CHARGE),
         time = values.requiredTime(),
         temperature = values.optionalInt(KEY_LOG_TEMPERATURE),
-        voltage = values.optionalInt(KEY_LOG_VOLTAGE)
+        voltage = values.optionalInt(KEY_LOG_VOLTAGE),
     )
 
     fun restorePredictor(values: Map<String, Any?>): Map<String, Float> = buildMap {
@@ -87,7 +87,8 @@ internal fun Any?.backupTimestamp(): Long? {
     if (this is Int) return toLong()
     if (this !is Number) return null
     val value = toString().toBigDecimalOrNull() ?: return null
-    return if (value >= BigDecimal.valueOf(Long.MIN_VALUE) && value <= BigDecimal.valueOf(Long.MAX_VALUE) && value.stripTrailingZeros()
+    return if (value >= BigDecimal.valueOf(Long.MIN_VALUE) && value <= BigDecimal.valueOf(Long.MAX_VALUE) &&
+        value.stripTrailingZeros()
             .scale() <= 0
     ) value.toLong() else null
 }

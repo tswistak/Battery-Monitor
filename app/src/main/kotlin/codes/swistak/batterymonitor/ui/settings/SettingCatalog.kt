@@ -19,50 +19,55 @@ import java.text.Normalizer
 import java.util.Locale
 
 internal enum class SettingsCategory(
-    val route: String, val title: Int, val summary: Int, val icon: Int, val legacyKey: String
+    val route: String,
+    val title: Int,
+    val summary: Int,
+    val icon: Int,
+    val legacyKey: String,
 ) {
     General(
         "general",
         R.string.other_settings,
         R.string.settings_general_summary,
         R.drawable.ui_settings,
-        SettingsContract.KEY_OTHER_SETTINGS
+        SettingsContract.KEY_OTHER_SETTINGS,
     ),
     Current(
         "current",
         R.string.tab_current_info,
         R.string.current_state_settings_summary,
         R.drawable.ui_battery,
-        SettingsContract.KEY_CURRENT_STATE_SETTINGS
+        SettingsContract.KEY_CURRENT_STATE_SETTINGS,
     ),
     Time(
         "time",
         R.string.time_estimates_settings,
         R.string.time_estimates_settings_summary,
         R.drawable.ui_clock,
-        SettingsContract.KEY_TIME_ESTIMATES_SETTINGS
+        SettingsContract.KEY_TIME_ESTIMATES_SETTINGS,
     ),
     Notification(
         "notification",
         R.string.notification_settings,
         R.string.notification_settings_summary,
         R.drawable.ui_bell,
-        SettingsContract.KEY_NOTIFICATION_SETTINGS
+        SettingsContract.KEY_NOTIFICATION_SETTINGS,
     ),
     Advanced(
         "advanced",
         R.string.advanced_settings,
         R.string.advanced_settings_summary,
         R.drawable.ui_shield,
-        SettingsContract.KEY_ADVANCED_SETTINGS
+        SettingsContract.KEY_ADVANCED_SETTINGS,
     ),
     Backup(
         "backup",
         R.string.pref_backup_restore,
         R.string.backup_restore_settings_summary,
         R.drawable.ui_storage,
-        SettingsContract.KEY_BACKUP_RESTORE_SETTINGS
-    );
+        SettingsContract.KEY_BACKUP_RESTORE_SETTINGS,
+    ),
+    ;
 
     companion object {
         fun fromRoute(route: String?) = entries.firstOrNull { it.route == route }
@@ -81,18 +86,17 @@ internal data class SettingDescriptor(
     val control: SettingsControl = SettingsControl.Action,
     val value: Any? = null,
     val unavailable: String? = null,
-    val diagnosticDetail: String? = null
+    val diagnosticDetail: String? = null,
 ) {
     fun matches(query: String): Boolean = matchesSettingQuery(
-        query, listOf(key, title, summary, group) + aliases
+        query,
+        listOf(key, title, summary, group) + aliases,
     )
 }
 
-
 internal fun matchesSettingQuery(query: String, fields: List<String>): Boolean {
-    fun normalize(value: String) =
-        Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-            .lowercase(Locale.ROOT).replace("ł", "l").replace("ß", "ss")
+    fun normalize(value: String) = Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        .lowercase(Locale.ROOT).replace("ł", "l").replace("ß", "ss")
 
     val text = normalize(fields.joinToString(" "))
     return normalize(query).split(Regex("\\s+")).filter(String::isNotEmpty).all { it in text }
@@ -109,25 +113,28 @@ internal object SettingCatalog {
 
     private val diagnosticEntries = listOf(
         DiagnosticEntry(
-            "background_monitoring", R.string.diag_monitor_operation, R.string.diagnostics_summary
+            "background_monitoring",
+            R.string.diag_monitor_operation,
+            R.string.diagnostics_summary,
         ),
         DiagnosticEntry(
             SettingsContract.KEY_DEBUG_LOGGING,
             R.string.diagnostics_debug_logs,
-            R.string.diagnostics_debug_logs_warning
+            R.string.diagnostics_debug_logs_warning,
         ),
         DiagnosticEntry(
-            "diagnostics_battery_optimization", R.string.diagnostics_battery_optimization
+            "diagnostics_battery_optimization",
+            R.string.diagnostics_battery_optimization,
         ),
         DiagnosticEntry(
             "diagnostics_vendor_settings",
             R.string.diagnostics_vendor_settings,
-            R.string.diagnostics_vendor_settings_summary
+            R.string.diagnostics_vendor_settings_summary,
         ),
         DiagnosticEntry(
             "diagnostics_dont_kill_my_app",
             R.string.diagnostics_dont_kill_my_app,
-            R.string.diagnostics_dont_kill_my_app_summary
+            R.string.diagnostics_dont_kill_my_app_summary,
         ),
         DiagnosticEntry("diagnostics_notifications", R.string.diagnostics_notifications),
         DiagnosticEntry("diagnostics_service", R.string.diagnostics_service),
@@ -136,28 +143,32 @@ internal object SettingCatalog {
         DiagnosticEntry("diagnostics_root", R.string.diagnostics_root),
         DiagnosticEntry("diagnostics_shizuku", R.string.diagnostics_shizuku),
         DiagnosticEntry(
-            "diagnostics_export", R.string.diagnostics_export, R.string.diagnostics_export_summary
+            "diagnostics_export",
+            R.string.diagnostics_export,
+            R.string.diagnostics_export_summary,
         ),
         DiagnosticEntry(
-            "diagnostics_clear", R.string.diagnostics_clear, R.string.diagnostics_clear_summary
+            "diagnostics_clear",
+            R.string.diagnostics_clear,
+            R.string.diagnostics_clear_summary,
         ),
         DiagnosticEntry("monitor_start", R.string.diag_start_monitor),
         DiagnosticEntry("monitor_stop", R.string.diag_stop_monitor),
         DiagnosticEntry(
             "charging_diagnostics_capture",
             R.string.charging_diagnostics_capture,
-            R.string.charging_diagnostics_capture_summary
+            R.string.charging_diagnostics_capture_summary,
         ),
         DiagnosticEntry(
             "charging_diagnostics_report",
             R.string.charging_diagnostics_report,
-            R.string.charging_diagnostics_report_summary
+            R.string.charging_diagnostics_report_summary,
         ),
         DiagnosticEntry(
             "charging_diagnostics_clear",
             R.string.charging_diagnostics_clear,
-            R.string.charging_diagnostics_clear_summary
-        )
+            R.string.charging_diagnostics_clear_summary,
+        ),
     )
     val diagnosticRoutes: Map<String, String> = diagnosticEntries.associate {
         it.key to if (it.key.startsWith("charging_diagnostics_")) "charging-tools" else "monitor"
@@ -174,20 +185,21 @@ internal object SettingCatalog {
         SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS,
         SettingsContract.KEY_CHIP_CONTENT,
         SettingsContract.KEY_CHIP_SWITCHING_INTERVAL,
-        SettingsContract.KEY_CHIP_INDICATE_CHARGING
+        SettingsContract.KEY_CHIP_INDICATE_CHARGING,
     )
 
-    internal fun isVisible(key: String, sdkInt: Int, chargingTargetMode: String?): Boolean =
-        when (key) {
-            SettingsContract.KEY_CUSTOM_CHARGING_TARGET -> chargingTargetMode == SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+    internal fun isVisible(key: String, sdkInt: Int, chargingTargetMode: String?): Boolean = when (key) {
+        SettingsContract.KEY_CUSTOM_CHARGING_TARGET ->
+            chargingTargetMode ==
+                SettingsContract.CHARGING_TARGET_MODE_CUSTOM
 
-            in chipKeys -> sdkInt >= 36
-            else -> true
-        }
+        in chipKeys -> sdkInt >= 36
+
+        else -> true
+    }
 
     internal fun aliasesFor(key: String): List<String> =
         if (key == SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS) listOf("diagnostics_live_updates") else emptyList()
-
 
     private val sharedNotificationKeys = setOf(
         SettingsContract.KEY_TOP_LINE,
@@ -196,14 +208,15 @@ internal object SettingCatalog {
         SettingsContract.KEY_VITAL_SIGNS_CONTENT,
     )
 
-    fun notificationDisabledReason(
-        key: String, sdkInt: Int, availability: NotificationAvailability
-    ): Int? {
-        if (routes[key] != SettingsCategory.Notification || key == SettingsContract.KEY_ENABLE_NOTIFS_B || key == SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS) return null
+    fun notificationDisabledReason(key: String, sdkInt: Int, availability: NotificationAvailability): Int? {
+        if (routes[key] != SettingsCategory.Notification || key == SettingsContract.KEY_ENABLE_NOTIFS_B ||
+            key == SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS
+        ) return null
         if (!availability.appEnabled) return R.string.app_notifs_disabled_summary
         val liveEnabled = sdkInt >= 36 && availability.liveEnabled
         return when (key) {
             in chipKeys -> if (liveEnabled) null else R.string.settings_live_update_summary
+
             in sharedNotificationKeys -> if (availability.mainEnabled || liveEnabled) null
             else if (sdkInt >= 36) R.string.settings_dependency_disabled
             else R.string.settings_notification_disabled
@@ -230,8 +243,10 @@ internal object SettingCatalog {
         for (category in SettingsCategory.entries) {
             val aliases = listOf(text(category.title)) + when (category) {
                 SettingsCategory.General -> listOf(text(R.string.settings_legacy_general))
+
                 SettingsCategory.Advanced -> listOf(
-                    text(R.string.pref_cat_logging), text(R.string.settings_data_permissions)
+                    text(R.string.pref_cat_logging),
+                    text(R.string.settings_data_permissions),
                 )
 
                 else -> emptyList()
@@ -246,13 +261,16 @@ internal object SettingCatalog {
                                 !notification.appEnabled -> R.string.app_notifs_disabled_summary
                                 !notification.mainEnabled -> R.string.main_notifs_disabled_summary
                                 else -> R.string.pref_manage_main_channel_summary
-                            }
+                            },
                         )
 
-                        SettingsContract.KEY_CHANGE_APP_LANGUAGE -> text(R.string.currently_set_to) + Locale.getDefault().displayLanguage
+                        SettingsContract.KEY_CHANGE_APP_LANGUAGE -> text(R.string.currently_set_to) +
+                            Locale.getDefault().displayLanguage
 
                         SettingsContract.KEY_AUTO_LOG_EXPORT -> autoExportSummary
+
                         SettingsContract.KEY_CHARGING_TARGET_MODE -> chargingTargetSummary
+
                         SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> {
                             val seconds = (value as? String)?.toIntOrNull()?.coerceIn(1, 3600) ?: 5
                             val choice = control as SettingsControl.Choice
@@ -261,18 +279,21 @@ internal object SettingCatalog {
                             val label = choice.labels(resources).getOrNull(index)
                                 ?: MeasureFormat.getInstance(
                                     resources.configuration.locales[0],
-                                    MeasureFormat.FormatWidth.WIDE
+                                    MeasureFormat.FormatWidth.WIDE,
                                 ).formatMeasures(Measure(seconds, MeasureUnit.SECOND))
                             text(R.string.currently_set_to) + label
                         }
 
-                        SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> SettingsContract.parseChartGapThresholdMinutes(
-                            value as? String
-                        )?.let { minutes ->
-                            text(R.string.currently_set_to) + resources.getQuantityString(
-                                R.plurals.n_minutes_long, minutes, minutes
-                            )
-                        }
+                        SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES ->
+                            SettingsContract.parseChartGapThresholdMinutes(
+                                value as? String,
+                            )?.let { minutes ->
+                                text(R.string.currently_set_to) + resources.getQuantityString(
+                                    R.plurals.n_minutes_long,
+                                    minutes,
+                                    minutes,
+                                )
+                            }
 
                         SettingsContract.KEY_MAX_LOG_AGE -> if (logging) null else text(R.string.currently_disabled)
 
@@ -289,19 +310,35 @@ internal object SettingCatalog {
                         is SettingsControl.Number -> resources.getString(
                             R.string.pref_target_level_summary,
                             ((value as? Int) ?: control.defaultValue).coerceIn(
-                                control.min, control.max
-                            )
+                                control.min,
+                                control.max,
+                            ),
                         )
 
                         else -> null
                     } ?: summaryResource?.let(text).orEmpty()
                     val unavailable =
                         notificationDisabledReason(key, sdkInt, notification) ?: when (key) {
-                            SettingsContract.KEY_CHANGE_APP_LANGUAGE -> R.string.settings_app_language_unavailable.takeIf { sdkInt < 33 }
+                            SettingsContract.KEY_CHANGE_APP_LANGUAGE ->
+                                R.string
+                                    .settings_app_language_unavailable.takeIf {
+                                        sdkInt <
+                                            33
+                                    }
 
-                            SettingsContract.KEY_HISTORY_SAMPLING_MODE, SettingsContract.KEY_MAX_LOG_AGE, SettingsContract.KEY_AUTO_LOG_EXPORT -> R.string.settings_dependency_disabled.takeUnless { logging }
+                            SettingsContract.KEY_HISTORY_SAMPLING_MODE, SettingsContract.KEY_MAX_LOG_AGE,
+                            SettingsContract.KEY_AUTO_LOG_EXPORT,
+                            -> R.string.settings_dependency_disabled.takeUnless {
+                                logging
+                            }
 
-                            SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> R.string.settings_dependency_disabled.takeIf { chipMetrics.size < 2 || liveDisplay == "never" }
+                            SettingsContract.KEY_CHIP_SWITCHING_INTERVAL ->
+                                R
+                                    .string.settings_dependency_disabled.takeIf {
+                                        chipMetrics.size <
+                                            2 ||
+                                            liveDisplay == "never"
+                                    }
 
                             else -> null
                         }
@@ -315,8 +352,8 @@ internal object SettingCatalog {
                             aliases + aliasesFor(key),
                             control,
                             value,
-                            unavailable?.let(text)
-                        )
+                            unavailable?.let(text),
+                        ),
                     )
                 }
             }
@@ -324,21 +361,24 @@ internal object SettingCatalog {
         addAll(diagnosticEntries(text))
     }
 
-    internal fun diagnosticEntries(text: (Int) -> String): List<SettingDescriptor> =
-        diagnosticEntries.map {
-            val route = diagnosticRoutes.getValue(it.key)
-            SettingDescriptor(
-                it.key,
-                SettingsCategory.Advanced,
-                text(it.title),
-                it.summary?.let(text).orEmpty(),
-                text(if (route == "charging-tools") R.string.charging_diagnostics_title else R.string.diag_monitor_operation),
-                listOf(
-                    text(R.string.diagnostics),
-                    text(R.string.advanced_settings),
-                    text(R.string.settings_data_permissions)
-                ),
-                diagnosticDetail = route
-            )
-        }
+    internal fun diagnosticEntries(text: (Int) -> String): List<SettingDescriptor> = diagnosticEntries.map {
+        val route = diagnosticRoutes.getValue(it.key)
+        SettingDescriptor(
+            it.key,
+            SettingsCategory.Advanced,
+            text(it.title),
+            it.summary?.let(text).orEmpty(),
+            text(
+                if (route ==
+                    "charging-tools"
+                ) R.string.charging_diagnostics_title else R.string.diag_monitor_operation,
+            ),
+            listOf(
+                text(R.string.diagnostics),
+                text(R.string.advanced_settings),
+                text(R.string.settings_data_permissions),
+            ),
+            diagnosticDetail = route,
+        )
+    }
 }

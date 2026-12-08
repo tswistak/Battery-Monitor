@@ -30,7 +30,7 @@ internal data class AlarmDraft(
     val originalThreshold: String = threshold,
     val initialInput: String? = null,
     val inputLocale: String? = null,
-    val inputFahrenheit: Boolean = false
+    val inputFahrenheit: Boolean = false,
 )
 
 internal fun editThresholdInput(draft: AlarmDraft, text: String): AlarmDraft {
@@ -69,9 +69,7 @@ internal fun alarmThresholdValue(draft: AlarmDraft, convertFahrenheit: Boolean):
     } else threshold.toDouble()
 }
 
-internal fun alarmThresholdInput(
-    draft: AlarmDraft, convertFahrenheit: Boolean, locale: Locale
-): String {
+internal fun alarmThresholdInput(draft: AlarmDraft, convertFahrenheit: Boolean, locale: Locale): String {
     if (draft.threshold.toIntOrNull() == null) return draft.thresholdInput ?: draft.threshold
     return NumberFormat.getNumberInstance(locale).apply {
         isGroupingUsed = false
@@ -81,25 +79,30 @@ internal fun alarmThresholdInput(
 }
 
 internal fun withAlarmThresholdInput(
-    draft: AlarmDraft, text: String, convertFahrenheit: Boolean, locale: Locale
+    draft: AlarmDraft,
+    text: String,
+    convertFahrenheit: Boolean,
+    locale: Locale,
 ): AlarmDraft {
     val temperature = draft.type == "temp_drops" || draft.type == "temp_rises"
     val raw = parseThreshold(text, temperature, convertFahrenheit, locale) ?: return draft.copy(
-        threshold = "", thresholdInput = text
+        threshold = "",
+        thresholdInput = text,
     )
     val threshold = if (raw == draft.threshold.toIntOrNull()) draft.threshold else raw.toString()
     val updated = draft.copy(threshold = threshold, thresholdInput = null)
     return updated.copy(
         thresholdInput = text.takeUnless {
             it == alarmThresholdInput(
-                updated, convertFahrenheit, locale
+                updated,
+                convertFahrenheit,
+                locale,
             )
-        })
+        },
+    )
 }
 
-private fun parseThreshold(
-    input: String, temperature: Boolean, convertFahrenheit: Boolean, locale: Locale
-): Int? {
+private fun parseThreshold(input: String, temperature: Boolean, convertFahrenheit: Boolean, locale: Locale): Int? {
     val text = input.trim()
     if (text.isEmpty()) return null
     val parser = (NumberFormat.getNumberInstance(locale) as DecimalFormat).apply {
@@ -110,8 +113,10 @@ private fun parseThreshold(
     val signs = parser.negativePrefix + parser.positivePrefix
     if (text.any { !it.isDigit() && it != separator && it !in signs }) return null
     val decimal = text.indexOf(separator)
-    if (decimal >= 0 && (!temperature || text.length - decimal - 1 != 1 || !text.last()
-            .isDigit())
+    if (decimal >= 0 && (
+            !temperature || text.length - decimal - 1 != 1 || !text.last()
+                .isDigit()
+            )
     ) {
         return null
     }
@@ -123,7 +128,9 @@ private fun parseThreshold(
     return try {
         when {
             !temperature -> number.intValueExact()
+
             !convertFahrenheit -> number.multiply(BigDecimal.TEN).intValueExact()
+
             else -> number.subtract(BigDecimal(32)).multiply(BigDecimal(50))
                 .divide(BigDecimal(9), 0, RoundingMode.HALF_UP).intValueExact()
         }

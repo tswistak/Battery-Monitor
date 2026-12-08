@@ -87,24 +87,30 @@ class CurrentStateLayoutInstrumentedTest {
             main {
                 density = minOf(
                     activity.window.decorView.width.toFloat() / width,
-                    activity.window.decorView.height.toFloat() / 240
+                    activity.window.decorView.height.toFloat() / 240,
                 )
                 activity.setContent {
                     CompositionLocalProvider(LocalDensity provides Density(density, 2f)) {
                         AppBatteryTheme {
                             color = MaterialTheme.colorScheme.primary.toArgb()
-                            val series = HistorySeries(values.mapIndexed { index, value ->
-                                HistoryPoint(
-                                    HistoryKey(
-                                        1_800_000L + index * 60_000, index.toLong()
-                                    ), value
-                                )
-                            }, values.minOrNull(), values.maxOrNull())
+                            val series = HistorySeries(
+                                values.mapIndexed { index, value ->
+                                    HistoryPoint(
+                                        HistoryKey(
+                                            1_800_000L + index * 60_000,
+                                            index.toLong(),
+                                        ),
+                                        value,
+                                    )
+                                },
+                                values.minOrNull(),
+                                values.maxOrNull(),
+                            )
                             val chart = HistoryChartModel(
                                 HistoryRangeState(0, 3_600_000),
                                 values.size.toLong(),
                                 mapOf(HistoryMetric.LEVEL to series),
-                                emptyList()
+                                emptyList(),
                             )
                             Box(Modifier.size(width.dp, 200.dp)) {
                                 MeasurementChart(
@@ -121,7 +127,7 @@ class CurrentStateLayoutInstrumentedTest {
                                         },
                                     compact = true,
                                     compactChartHeight = 100.dp,
-                                    fixedPercentageScale = true
+                                    fixedPercentageScale = true,
                                 )
                             }
                         }
@@ -134,7 +140,7 @@ class CurrentStateLayoutInstrumentedTest {
                 listOf(88.0, 88.0),
                 listOf(89.0, 88.0),
                 listOf(0.0),
-                listOf(100.0)
+                listOf(100.0),
             )
             for (samples in cases) {
                 main { values = samples }
@@ -149,7 +155,9 @@ class CurrentStateLayoutInstrumentedTest {
                         main {
                             val decor = activity.window.decorView
                             val bitmap = Bitmap.createBitmap(
-                                decor.width, decor.height, Bitmap.Config.ARGB_8888
+                                decor.width,
+                                decor.height,
+                                Bitmap.Config.ARGB_8888,
                             )
                             decor.draw(Canvas(bitmap))
                             val inset = 8 * density
@@ -187,8 +195,8 @@ class CurrentStateLayoutInstrumentedTest {
                 reached,
                 cleared,
                 2000,
-                effectivePredictionTargetPercent = 80
-            )
+                effectivePredictionTargetPercent = 80,
+            ),
         )
         var availability by mutableStateOf(MonitoringAvailability.LIVE)
         var available by mutableStateOf(true)
@@ -206,15 +214,17 @@ class CurrentStateLayoutInstrumentedTest {
                     hasText(
                         "$reachedText ${
                             context.getString(
-                                R.string.current_prediction_target, 80
+                                R.string.current_prediction_target,
+                                80,
                             )
-                        }"
-                    )
+                        }",
+                    ),
                 )
                 click(context.getString(R.string.current_show_to_target, 100))
                 val paused100 = "${context.getString(R.string.current_paused)} ${
                     context.getString(
-                        R.string.current_prediction_target, 100
+                        R.string.current_prediction_target,
+                        100,
                     )
                 }"
                 await { hasText(paused100) }
@@ -235,15 +245,21 @@ class CurrentStateLayoutInstrumentedTest {
                     reading = reading.copy(
                         status = BatteryInfo.STATUS_CHARGING,
                         fullRangePrediction = PredictionSnapshot(
-                            BatteryInfo.Prediction.UNTIL_CHARGED, 100, false, 0, 0, 40
-                        )
+                            BatteryInfo.Prediction.UNTIL_CHARGED,
+                            100,
+                            false,
+                            0,
+                            0,
+                            40,
+                        ),
                     )
                 }
                 await {
                     !hasText(paused100) && hasText(
                         context.getString(
-                            R.string.current_show_to_target, 80
-                        )
+                            R.string.current_show_to_target,
+                            80,
+                        ),
                     )
                 }
                 click(context.getString(R.string.current_show_to_target, 80))
@@ -252,16 +268,17 @@ class CurrentStateLayoutInstrumentedTest {
                     reading = reading.copy(
                         status = BatteryInfo.STATUS_FULLY_CHARGED,
                         levelPercent = 100,
-                        fullRangePrediction = cleared
+                        fullRangePrediction = cleared,
                     )
                 }
                 await {
                     hasText(
                         "${context.getString(R.string.status_fully_charged)} ${
                             context.getString(
-                                R.string.current_prediction_target, 80
+                                R.string.current_prediction_target,
+                                80,
                             )
-                        }"
+                        }",
                     )
                 }
                 main {
@@ -305,7 +322,7 @@ class CurrentStateLayoutInstrumentedTest {
                 R.string.current_voltage,
                 R.string.pref_cat_battery_current_main,
                 R.string.battery_power,
-                R.string.current_android_health
+                R.string.current_android_health,
             ).map { context.getString(it) }
             await { hasText(labels.first()) }
             main {
@@ -315,7 +332,8 @@ class CurrentStateLayoutInstrumentedTest {
             }
             click(labels.first())
             val detailSource = context.getString(
-                R.string.current_detail_source, "current-layout-fixture.temperature"
+                R.string.current_detail_source,
+                "current-layout-fixture.temperature",
             )
             await { hasText(detailSource) }
             assertTrue(hasText(context.getString(R.string.current_detail_unit, "°C")))
@@ -327,10 +345,12 @@ class CurrentStateLayoutInstrumentedTest {
             assertTrue(hasText(context.getString(R.string.health_good)))
             main {
                 val unitPrefix = context.getString(R.string.current_detail_unit, "")
-                assertFalse(nodes().any { node ->
-                    node.config.getOrNull(SemanticsProperties.Text)
-                        ?.any { it.text.startsWith(unitPrefix) } == true
-                })
+                assertFalse(
+                    nodes().any { node ->
+                        node.config.getOrNull(SemanticsProperties.Text)
+                            ?.any { it.text.startsWith(unitPrefix) } == true
+                    },
+                )
             }
             dismissSheet(healthExplanation)
 
@@ -374,11 +394,16 @@ class CurrentStateLayoutInstrumentedTest {
         height: Int,
         fontScale: Float = 1f,
         direction: LayoutDirection = LayoutDirection.Ltr,
-        monitorOverride: () -> MonitoringUiState? = { null }
+        monitorOverride: () -> MonitoringUiState? = { null },
     ) {
         val generation = ++requestedLayoutGeneration
         val prediction = PredictionSnapshot(
-            BatteryInfo.Prediction.UNTIL_DRAINED, 20, false, 0, 2, 20
+            BatteryInfo.Prediction.UNTIL_DRAINED,
+            20,
+            false,
+            0,
+            2,
+            20,
         )
         val snapshot = MonitoringSnapshot(
             levelPercent = 72,
@@ -394,7 +419,7 @@ class CurrentStateLayoutInstrumentedTest {
             configuredPrediction = prediction,
             fullRangePrediction = prediction,
             observedAtMillis = 2000,
-            fieldSources = mapOf("temperature" to "current-layout-fixture.temperature")
+            fieldSources = mapOf("temperature" to "current-layout-fixture.temperature"),
         )
         val model = CurrentStateModel(
             snapshot,
@@ -402,7 +427,7 @@ class CurrentStateLayoutInstrumentedTest {
             prediction,
             hasAlternative = false,
             showingFullRange = false,
-            notificationsDisabled = false
+            notificationsDisabled = false,
         )
         val preferences = CurrentPreferences(
             showRemainingCharge = true,
@@ -412,27 +437,32 @@ class CurrentStateLayoutInstrumentedTest {
             fahrenheit = false,
             longDurationFormat = LongDurationFormat.DAYS_AND_HOURS,
             predictionMethod = "-3",
-            loggingEnabled = true
+            loggingEnabled = true,
         )
         val trend = HistoryChartModel(
-            HistoryRangeState(0, 3600000), 2, mapOf(
+            HistoryRangeState(0, 3600000),
+            2,
+            mapOf(
                 HistoryMetric.LEVEL to HistorySeries(
                     listOf(
                         HistoryPoint(HistoryKey(0, 1), 72.0),
-                        HistoryPoint(HistoryKey(1800000, 2), 71.0)
-                    ), 71.0, 72.0
-                )
-            ), emptyList()
+                        HistoryPoint(HistoryKey(1800000, 2), 71.0),
+                    ),
+                    71.0,
+                    72.0,
+                ),
+            ),
+            emptyList(),
         )
         main {
             density = minOf(
                 activity.window.decorView.width.toFloat() / width,
-                activity.window.decorView.height.toFloat() / height
+                activity.window.decorView.height.toFloat() / height,
             )
             activity.setContent {
                 CompositionLocalProvider(
                     LocalDensity provides Density(density, fontScale),
-                    LocalLayoutDirection provides direction
+                    LocalLayoutDirection provides direction,
                 ) {
                     AppBatteryTheme {
                         key(width, height, fontScale, direction) {
@@ -445,18 +475,21 @@ class CurrentStateLayoutInstrumentedTest {
                                     .fillMaxSize()
                                     .onGloballyPositioned {
                                         renderedLayoutGeneration = generation
-                                    }) {
+                                    },
+                            ) {
                                 CurrentStateScreen(
                                     model = presentation,
                                     preferences = preferences,
                                     currentReading = CurrentReading(
-                                        220.0, 2000, "current-layout-fixture.current"
+                                        220.0,
+                                        2000,
+                                        "current-layout-fixture.current",
                                     ),
                                     onToggleTarget = { full = !full },
                                     onSection = { selectedSection = it },
                                     onBatteryUsage = { batteryUsageRequests++ },
                                     trend = trend,
-                                    modifier = Modifier.size(width.dp, height.dp)
+                                    modifier = Modifier.size(width.dp, height.dp),
                                 )
                             }
                         }

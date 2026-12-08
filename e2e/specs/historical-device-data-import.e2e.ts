@@ -62,8 +62,6 @@ describe('Historical device data import', () => {
             key_ave_recharge_usb: 345_678,
         });
         expect(state.settings.temperature_unit).toBe('celsius');
-        expect(state.alarms).toEqual([
-            { enabled: false, type: 'temp_rises', threshold: '444' },
-        ]);
+        expect(state.alarms).toEqual([{ enabled: false, type: 'temp_rises', threshold: '444' }]);
     });
 });

@@ -48,11 +48,12 @@ import kotlin.concurrent.withLock
 import kotlin.math.roundToInt
 
 internal enum class LogExportFormat(val preferenceValue: String, val extension: String) {
-    CSV("csv", "csv"), JSON("json", "json");
+    CSV("csv", "csv"),
+    JSON("json", "json"),
+    ;
 
     companion object {
-        fun fromPreference(value: String?): LogExportFormat =
-            entries.firstOrNull { it.preferenceValue == value } ?: CSV
+        fun fromPreference(value: String?): LogExportFormat = entries.firstOrNull { it.preferenceValue == value } ?: CSV
     }
 }
 
@@ -66,14 +67,13 @@ internal object LogExport {
     internal fun <T> withWatermarkLock(context: Context, operation: () -> T): T =
         withFileLock(context, "log-export-watermarks.lock", watermarkLock, operation)
 
-    private fun <T> withFileLock(
-        context: Context, name: String, lock: ReentrantLock, operation: () -> T
-    ): T = lock.withLock {
-        if (lock.holdCount > 1) return@withLock operation()
-        RandomAccessFile(File(context.filesDir, name), "rw").use { file ->
-            file.channel.use { channel -> channel.lock().use { operation() } }
+    private fun <T> withFileLock(context: Context, name: String, lock: ReentrantLock, operation: () -> T): T =
+        lock.withLock {
+            if (lock.holdCount > 1) return@withLock operation()
+            RandomAccessFile(File(context.filesDir, name), "rw").use { file ->
+                file.channel.use { channel -> channel.lock().use { operation() } }
+            }
         }
-    }
 
     internal fun recoverAppend(context: Context, uri: Uri) {
         JsonLogAppend.recover(context, uri)
@@ -84,15 +84,18 @@ internal object LogExport {
         context: Context,
         uri: Uri,
         records: Sequence<LogRecord>,
-        watermark: () -> AppendWatermark? = { null }
+        watermark: () -> AppendWatermark? = { null },
     ) = withDocumentLock(context) {
         recoverAppend(context, uri)
         JsonLogAppend.append(context, uri, records, watermark)
     }
 
-    internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean =
-        (columns.size == MEASUREMENT_COLUMN_COUNT || columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER) && columns[7].contains(
-            "µA"
+    internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean = (
+        columns.size == MEASUREMENT_COLUMN_COUNT ||
+            (columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER)
+        ) &&
+        columns[7].contains(
+            "µA",
         ) && columns[8].contains("µAh") && columns[9].contains("W")
 
     internal fun batteryCsvHeader(context: Context): List<String> = listOf(
@@ -102,18 +105,18 @@ internal object LogExport {
         R.string.charge,
         R.string.temperature,
         R.string.temperature_f,
-        R.string.voltage
+        R.string.voltage,
     ).map(context::getString)
 
     private fun measurementColumns(context: Context): List<String> = listOf(
         R.string.pref_cat_battery_current_main to "µA",
         R.string.remaining_charge to "µAh",
-        R.string.battery_power to "W"
+        R.string.battery_power to "W",
     ).map { (label, unit) ->
         context.getString(
             R.string.log_csv_column_with_unit,
             context.getString(label),
-            BidiFormatter.getInstance(context.resources.configuration.locales[0]).unicodeWrap(unit)
+            BidiFormatter.getInstance(context.resources.configuration.locales[0]).unicodeWrap(unit),
         )
     }
 
@@ -125,7 +128,7 @@ internal object LogExport {
         context: Context,
         uri: Uri,
         records: Sequence<LogRecord>,
-        watermark: () -> AppendWatermark? = { null }
+        watermark: () -> AppendWatermark? = { null },
     ) = withDocumentLock(context) {
         recoverAppend(context, uri)
         val original = csvRecoveryCopy(context, uri)
@@ -149,9 +152,13 @@ internal object LogExport {
     }
 
     private fun prepareCsvAppend(
-        context: Context, original: File, prepared: File, records: Sequence<LogRecord>
+        context: Context,
+        original: File,
+        prepared: File,
+        records: Sequence<LogRecord>,
     ): Boolean = InputStreamReader(
-        original.inputStream(), StandardCharsets.UTF_8.newDecoder()
+        original.inputStream(),
+        StandardCharsets.UTF_8.newDecoder(),
     ).buffered().use { reader ->
         val existing = CsvLogImporter.readCsvRows(reader).iterator()
         val empty = original.length() == 0L
@@ -160,8 +167,9 @@ internal object LogExport {
             existing.next().also {
                 require(
                     CsvLogImporter.matchesHistoryHeader(
-                        context, it
-                    )
+                        context,
+                        it,
+                    ),
                 ) { "Unrecognized CSV history header" }
             }
         }
@@ -208,7 +216,7 @@ internal object LogExport {
         rows: Iterator<List<String>>,
         columnCount: Int,
         timestampFor: (String, String) -> Long?,
-        accept: (List<String>) -> Unit
+        accept: (List<String>) -> Unit,
     ) {
         var line = 2
         for (fields in rows) {
@@ -220,18 +228,17 @@ internal object LogExport {
         }
     }
 
-    internal fun <T> withReadableCsv(context: Context, uri: Uri, read: () -> T): T =
-        withDocumentLock(context) {
-            val original = csvRecoveryCopy(context, uri)
-            if (original.exists()) {
-                throw csvRecoveryException(
-                    context,
-                    original,
-                    IllegalStateException("CSV history replacement is incomplete")
-                )
-            }
-            read()
+    internal fun <T> withReadableCsv(context: Context, uri: Uri, read: () -> T): T = withDocumentLock(context) {
+        val original = csvRecoveryCopy(context, uri)
+        if (original.exists()) {
+            throw csvRecoveryException(
+                context,
+                original,
+                IllegalStateException("CSV history replacement is incomplete"),
+            )
         }
+        read()
+    }
 
     private fun csvRecoveryCopy(context: Context, uri: Uri): File =
         File(context.filesDir, "export-recovery/${exportRecoveryKey(uri)}.csv-original")
@@ -239,10 +246,10 @@ internal object LogExport {
     private fun csvInput(context: Context, uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri) ?: error("Could not read append target")
 
-    private fun csvRecoveryException(context: Context, original: File, failure: Exception) =
-        LogExportRecoveryException(
-            context.getString(R.string.log_export_recovery_required, original.name), failure
-        )
+    private fun csvRecoveryException(context: Context, original: File, failure: Exception) = LogExportRecoveryException(
+        context.getString(R.string.log_export_recovery_required, original.name),
+        failure,
+    )
 
     internal fun documentMatches(context: Context, uri: Uri, source: File): Boolean {
         DataInputStream(csvInput(context, uri)).use { actual ->
@@ -268,20 +275,18 @@ internal object LogExport {
 
     fun fileName(format: LogExportFormat, timestamp: Long = System.currentTimeMillis()): String {
         val formattedTime = SimpleDateFormat(
-            "yyyy-MM-dd-HHmmss-SSS", Locale.getDefault()
+            "yyyy-MM-dd-HHmmss-SSS",
+            Locale.getDefault(),
         ).format(Date(timestamp))
         return "${fileNamePrefix()}-$formattedTime.${format.extension}"
     }
 
     fun appendFileName(format: LogExportFormat): String = "${fileNamePrefix()}.${format.extension}"
 
-    fun writeCsv(
-        context: Context, output: OutputStream, records: List<LogRecord>, includeHeader: Boolean
-    ) = writeCsv(context, output, records.asSequence(), includeHeader)
+    fun writeCsv(context: Context, output: OutputStream, records: List<LogRecord>, includeHeader: Boolean) =
+        writeCsv(context, output, records.asSequence(), includeHeader)
 
-    fun writeCsv(
-        context: Context, output: OutputStream, records: Sequence<LogRecord>, includeHeader: Boolean
-    ) {
+    fun writeCsv(context: Context, output: OutputStream, records: Sequence<LogRecord>, includeHeader: Boolean) {
         val resources = context.resources
         val dateFormat = android.text.format.DateFormat.getDateFormat(context)
         val statuses = resources.getStringArray(R.array.log_statuses)
@@ -307,7 +312,7 @@ internal object LogExport {
                     oldStatuses,
                     pluggedValues,
                     resources.getString(R.string.status_boot_completed),
-                    resources.getString(R.string.status_unknown)
+                    resources.getString(R.string.status_unknown),
                 ),
                 record.charge?.toString() ?: "",
                 temperature?.let { (it / 10.0).toString() } ?: "",
@@ -317,7 +322,7 @@ internal object LogExport {
                 record.remainingChargeMicroampHours?.toString() ?: "",
                 csvPowerField(record, multiplier),
                 record.powerMonitors.takeIf { it.isNotEmpty() }?.let(PowerMonitorBackup::encode)
-                    .orEmpty()
+                    .orEmpty(),
             )
             writer.writeCsvRow(values)
         }
@@ -335,7 +340,7 @@ internal object LogExport {
         oldStatuses: Array<String>,
         pluggedValues: Array<String>,
         bootLabel: String,
-        unknownLabel: String
+        unknownLabel: String,
     ): String {
         if (statusCode == LogDatabase.STATUS_BOOT_COMPLETED) return bootLabel
         val decoded = LogDatabase.decodeStatus(statusCode)
@@ -348,7 +353,6 @@ internal object LogExport {
             if (plugged in 1 until pluggedValues.size) "$label ${pluggedValues[plugged]}" else label
         return if (statusAge == LogDatabase.STATUS_SAMPLE) "[sample=$statusCode] $text" else text
     }
-
 
     private fun csvField(value: String): String {
         if (value.none { it == ',' || it == '"' || it == '\r' || it == '\n' }) return value

@@ -19,10 +19,12 @@ class LongDurationFormatTest {
     @Test
     fun `known values are parsed`() {
         assertEquals(
-            LongDurationFormat.DAYS_AND_HOURS, LongDurationFormat.fromPreference("days_and_hours")
+            LongDurationFormat.DAYS_AND_HOURS,
+            LongDurationFormat.fromPreference("days_and_hours"),
         )
         assertEquals(
-            LongDurationFormat.HOURS_ONLY, LongDurationFormat.fromPreference("hours_only")
+            LongDurationFormat.HOURS_ONLY,
+            LongDurationFormat.fromPreference("hours_only"),
         )
     }
 
@@ -30,10 +32,12 @@ class LongDurationFormatTest {
     fun `missing and unknown values use days and hours format`() {
         assertEquals(LongDurationFormat.DAYS_AND_HOURS, LongDurationFormat.fromPreference(null))
         assertEquals(
-            LongDurationFormat.DAYS_AND_HOURS, LongDurationFormat.fromPreference("unsupported")
+            LongDurationFormat.DAYS_AND_HOURS,
+            LongDurationFormat.fromPreference("unsupported"),
         )
         assertEquals(
-            LongDurationFormat.DAYS_AND_HOURS, LongDurationFormat.fromPreference("automatic")
+            LongDurationFormat.DAYS_AND_HOURS,
+            LongDurationFormat.fromPreference("automatic"),
         )
     }
 }

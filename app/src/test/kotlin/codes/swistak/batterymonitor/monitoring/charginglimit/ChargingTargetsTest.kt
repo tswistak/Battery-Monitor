@@ -24,7 +24,10 @@ class ChargingTargetsTest {
         val direct = value("1")
 
         val result = readSettingWithPrivilegedFallback(
-            direct, true, SettingNamespace.GLOBAL, "protect_battery"
+            direct,
+            true,
+            SettingNamespace.GLOBAL,
+            "protect_battery",
         ) {
             calls++
             "0"
@@ -37,17 +40,25 @@ class ChargingTargetsTest {
     @Test
     fun `privileged reader distinguishes absent key from failed command`() {
         val absent = readSettingWithPrivilegedFallback(
-            absent(), true, SettingNamespace.GLOBAL, "protect_battery"
+            absent(),
+            true,
+            SettingNamespace.GLOBAL,
+            "protect_battery",
         ) { "null" }
         val failed = readSettingWithPrivilegedFallback(
-            absent(), true, SettingNamespace.GLOBAL, "protect_battery"
+            absent(),
+            true,
+            SettingNamespace.GLOBAL,
+            "protect_battery",
         ) { null }
 
         assertEquals(ReadResult.Absent(ReadSource.PRIVILEGED_SHELL), absent)
         assertEquals(
             ReadResult.Failed(
-                ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
-            ), failed
+                ReadFailureReason.COMMAND_FAILED,
+                ReadSource.PRIVILEGED_SHELL,
+            ),
+            failed,
         )
     }
 
@@ -57,7 +68,10 @@ class ChargingTargetsTest {
         val direct = absent()
 
         val result = readSettingWithPrivilegedFallback(
-            direct, false, SettingNamespace.SECURE, "charge_optimization_mode"
+            direct,
+            false,
+            SettingNamespace.SECURE,
+            "charge_optimization_mode",
         ) {
             calls++
             "1"
@@ -70,21 +84,26 @@ class ChargingTargetsTest {
     @Test
     fun `Lineage privileged query output distinguishes value absence and invalid output`() {
         val value = parsePrivilegedSettingOutput(
-            "Row: 0 value=80", SettingNamespace.LINEAGE_SYSTEM
+            "Row: 0 value=80",
+            SettingNamespace.LINEAGE_SYSTEM,
         )
         val absent = parsePrivilegedSettingOutput(
-            "No result found.", SettingNamespace.LINEAGE_SYSTEM
+            "No result found.",
+            SettingNamespace.LINEAGE_SYSTEM,
         )
         val invalid = parsePrivilegedSettingOutput(
-            "unexpected", SettingNamespace.LINEAGE_SYSTEM
+            "unexpected",
+            SettingNamespace.LINEAGE_SYSTEM,
         )
 
         assertEquals(ReadResult.Value("80", ReadSource.PRIVILEGED_SHELL), value)
         assertEquals(ReadResult.Absent(ReadSource.PRIVILEGED_SHELL), absent)
         assertEquals(
             ReadResult.Failed(
-                ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL
-            ), invalid
+                ReadFailureReason.INVALID_OUTPUT,
+                ReadSource.PRIVILEGED_SHELL,
+            ),
+            invalid,
         )
     }
 
@@ -93,12 +112,12 @@ class ChargingTargetsTest {
         val fixed = detect(
             lineageProfile(33),
             LineageOsChargingLimitAdapter,
-            settings = lineageSettings(enabled = "1", mode = "3", limit = "80")
+            settings = lineageSettings(enabled = "1", mode = "3", limit = "80"),
         )
         val scheduled = detect(
             lineageProfile(99),
             LineageOsChargingLimitAdapter,
-            settings = lineageSettings(enabled = "1", mode = "2", limit = "80")
+            settings = lineageSettings(enabled = "1", mode = "2", limit = "80"),
         )
 
         assertFixed(80, fixed)
@@ -110,7 +129,7 @@ class ChargingTargetsTest {
         val disabled = detect(
             lineageProfile(33),
             LineageOsChargingLimitAdapter,
-            settings = lineageSettings(enabled = "0", mode = "3", limit = "80")
+            settings = lineageSettings(enabled = "0", mode = "3", limit = "80"),
         )
         assertNoFixedLimit(NoFixedLimitKind.DISABLED, disabled)
     }
@@ -126,31 +145,37 @@ class ChargingTargetsTest {
             }
         }
         assertFixed(
-            85, ChargingLimitDetector(
+            85,
+            ChargingLimitDetector(
                 samsungProfile(),
                 settings,
                 noBattery(),
                 noPowerSupply(),
-                DEFAULT_CHARGING_LIMIT_ADAPTERS
-            ).readState()
+                DEFAULT_CHARGING_LIMIT_ADAPTERS,
+            ).readState(),
         )
     }
 
     @Test
     fun `out of range Lineage setting does not become a fixed target`() {
         assertUnavailable(
-            ChargingLimitUnavailableReason.INVALID_PERCENT, detect(
+            ChargingLimitUnavailableReason.INVALID_PERCENT,
+            detect(
                 lineageProfile(35),
                 LineageOsChargingLimitAdapter,
-                settings = lineageSettings("1", "3", "101")
-            )
+                settings = lineageSettings("1", "3", "101"),
+            ),
         )
     }
 
     @Test
     fun `Graphene detection precedes Pixel and supports future Android versions`() {
         val profile = DeviceProfile(
-            "Google", "Future Pixel", "future", 99, hasGrapheneOsSystemPackage = true
+            "Google",
+            "Future Pixel",
+            "future",
+            99,
+            hasGrapheneOsSystemPackage = true,
         )
 
         val state = ChargingLimitDetector(
@@ -158,7 +183,7 @@ class ChargingTargetsTest {
             settings(SettingNamespace.GLOBAL, "battery_charge_limit", value("1")),
             noBattery(),
             noPowerSupply(),
-            listOf(GrapheneOsChargingLimitAdapter, PixelChargingLimitAdapter)
+            listOf(GrapheneOsChargingLimitAdapter, PixelChargingLimitAdapter),
         ).readState()
 
         assertFixed(80, state)
@@ -168,10 +193,15 @@ class ChargingTargetsTest {
     @Test
     fun `Graphene absent setting means its default disabled state`() {
         val profile = DeviceProfile(
-            "Google", "Pixel", "pixel", 35, hasGrapheneOsSystemPackage = true
+            "Google",
+            "Pixel",
+            "pixel",
+            35,
+            hasGrapheneOsSystemPackage = true,
         )
         assertNoFixedLimit(
-            NoFixedLimitKind.DISABLED, detect(profile, GrapheneOsChargingLimitAdapter)
+            NoFixedLimitKind.DISABLED,
+            detect(profile, GrapheneOsChargingLimitAdapter),
         )
     }
 
@@ -179,18 +209,18 @@ class ChargingTargetsTest {
     fun `Pixel adapter supports future devices but excludes Google emulators`() {
         assertTrue(
             PixelChargingLimitAdapter.supports(
-                DeviceProfile("Google", "Pixel 6", "oriole", 31)
-            )
+                DeviceProfile("Google", "Pixel 6", "oriole", 31),
+            ),
         )
         assertTrue(
             PixelChargingLimitAdapter.supports(
-                DeviceProfile("Google", "Future Pixel", "future", 99)
-            )
+                DeviceProfile("Google", "Future Pixel", "future", 99),
+            ),
         )
         assertFalse(
             PixelChargingLimitAdapter.supports(
-                DeviceProfile("Google", "sdk_gphone16k_arm64", "emu64a", 35)
-            )
+                DeviceProfile("Google", "sdk_gphone16k_arm64", "emu64a", 35),
+            ),
         )
         assertFalse(PixelChargingLimitAdapter.supports(genericProfile()))
     }
@@ -198,20 +228,24 @@ class ChargingTargetsTest {
     @Test
     fun `Pixel plugged long life state is fixed eighty with hardware evidence`() {
         val state = detect(
-            pixelProfile(), PixelChargingLimitAdapter, battery = battery(plugged = true)
+            pixelProfile(),
+            PixelChargingLimitAdapter,
+            battery = battery(plugged = true),
         )
 
         assertFixed(80, state)
         assertEquals(
             ChargingLimitEvidenceKind.HARDWARE_STATE,
-            (state as ChargingLimitState.Fixed).evidence.kind
+            (state as ChargingLimitState.Fixed).evidence.kind,
         )
     }
 
     @Test
     fun `Pixel ignores stale long life state while unplugged`() {
         val state = detect(
-            pixelProfile(), PixelChargingLimitAdapter, battery = battery(plugged = false)
+            pixelProfile(),
+            PixelChargingLimitAdapter,
+            battery = battery(plugged = false),
         )
 
         assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, state)
@@ -222,17 +256,19 @@ class ChargingTargetsTest {
         val fixed = detect(
             pixelProfile(),
             PixelChargingLimitAdapter,
-            settings = settings(SettingNamespace.SECURE, "charge_optimization_mode", value("1"))
+            settings = settings(SettingNamespace.SECURE, "charge_optimization_mode", value("1")),
         )
         val adaptive = detect(
-            pixelProfile(), PixelChargingLimitAdapter, settings = settings(
+            pixelProfile(),
+            PixelChargingLimitAdapter,
+            settings = settings(
                 SettingNamespace.SECURE,
                 "charge_optimization_mode",
                 value("0"),
                 SettingNamespace.SECURE,
                 "adaptive_charging_enabled",
-                value("1")
-            )
+                value("1"),
+            ),
         )
 
         assertFixed(80, fixed)
@@ -242,14 +278,16 @@ class ChargingTargetsTest {
     @Test
     fun `Samsung uses a valid live threshold independently of One UI version`() {
         val state = detect(
-            samsungProfile(), SamsungChargingLimitAdapter, settings = settings(
+            samsungProfile(),
+            SamsungChargingLimitAdapter,
+            settings = settings(
                 SettingNamespace.GLOBAL,
                 "protect_battery",
                 value("1"),
                 SettingNamespace.GLOBAL,
                 "battery_protection_threshold",
-                value("75")
-            )
+                value("75"),
+            ),
         )
 
         assertFixed(75, state)
@@ -259,17 +297,21 @@ class ChargingTargetsTest {
     fun `Samsung configured eighty percent limit survives plug and unplug transitions`() {
         for (plugged in listOf(false, true, false)) {
             val state = detect(
-                samsungProfile(), SamsungChargingLimitAdapter, settings = settings(
+                samsungProfile(),
+                SamsungChargingLimitAdapter,
+                settings = settings(
                     SettingNamespace.GLOBAL,
                     "protect_battery",
                     value("1"),
                     SettingNamespace.GLOBAL,
                     "battery_protection_threshold",
-                    value("80")
-                ), battery = battery(plugged)
+                    value("80"),
+                ),
+                battery = battery(plugged),
             )
             assertEquals(
-                ResolvedTarget(80, TargetSource.DEVICE), resolveDetectedChargingTarget(state)
+                ResolvedTarget(80, TargetSource.DEVICE),
+                resolveDetectedChargingTarget(state),
             )
         }
     }
@@ -277,24 +319,28 @@ class ChargingTargetsTest {
     @Test
     fun `Samsung does not guess when the live threshold is absent or fails`() {
         val absent = detect(
-            samsungProfile(), SamsungChargingLimitAdapter, settings = settings(
+            samsungProfile(),
+            SamsungChargingLimitAdapter,
+            settings = settings(
                 SettingNamespace.GLOBAL,
                 "protect_battery",
                 value("1"),
                 SettingNamespace.GLOBAL,
                 "battery_protection_threshold",
-                absent(ReadSource.PRIVILEGED_SHELL)
-            )
+                absent(ReadSource.PRIVILEGED_SHELL),
+            ),
         )
         val failed = detect(
-            samsungProfile(), SamsungChargingLimitAdapter, settings = settings(
+            samsungProfile(),
+            SamsungChargingLimitAdapter,
+            settings = settings(
                 SettingNamespace.GLOBAL,
                 "protect_battery",
                 value("1"),
                 SettingNamespace.GLOBAL,
                 "battery_protection_threshold",
-                failed()
-            )
+                failed(),
+            ),
         )
 
         assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, absent)
@@ -306,7 +352,7 @@ class ChargingTargetsTest {
         val state = detect(
             samsungProfile(),
             SamsungChargingLimitAdapter,
-            settings = settings(SettingNamespace.GLOBAL, "protect_battery", value("3"))
+            settings = settings(SettingNamespace.GLOBAL, "protect_battery", value("3")),
         )
 
         assertNoFixedLimit(NoFixedLimitKind.PAUSE_AT_FULL, state)
@@ -315,13 +361,19 @@ class ChargingTargetsTest {
     @Test
     fun `Xiaomi detection uses setting signal independently of device and OS version`() {
         val setting = settings(
-            SettingNamespace.SECURE, "security_pc_secure_protect_mode_key", value("2")
+            SettingNamespace.SECURE,
+            "security_pc_secure_protect_mode_key",
+            value("2"),
         )
         val current = detect(
-            xiaomiProfile("tanzanite", 35), XiaomiChargingLimitAdapter, settings = setting
+            xiaomiProfile("tanzanite", 35),
+            XiaomiChargingLimitAdapter,
+            settings = setting,
         )
         val future = detect(
-            xiaomiProfile("future", 99), XiaomiChargingLimitAdapter, settings = setting
+            xiaomiProfile("future", 99),
+            XiaomiChargingLimitAdapter,
+            settings = setting,
         )
 
         assertFixed(80, current)
@@ -331,12 +383,17 @@ class ChargingTargetsTest {
     @Test
     fun `Xiaomi absent and failed reads are not treated as adaptive defaults`() {
         val absent = detect(
-            xiaomiProfile(), XiaomiChargingLimitAdapter
+            xiaomiProfile(),
+            XiaomiChargingLimitAdapter,
         )
         val failed = detect(
-            xiaomiProfile(), XiaomiChargingLimitAdapter, settings = settings(
-                SettingNamespace.SECURE, "security_pc_secure_protect_mode_key", failed()
-            )
+            xiaomiProfile(),
+            XiaomiChargingLimitAdapter,
+            settings = settings(
+                SettingNamespace.SECURE,
+                "security_pc_secure_protect_mode_key",
+                failed(),
+            ),
         )
 
         assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, absent)
@@ -346,16 +403,24 @@ class ChargingTargetsTest {
     @Test
     fun `Oplus detection uses setting signals independently of ROM version`() {
         val regular = detect(
-            oplusProfile(), OplusChargingLimitAdapter, settings = oplusSettings("1", "0")
+            oplusProfile(),
+            OplusChargingLimitAdapter,
+            settings = oplusSettings("1", "0"),
         )
         val adaptive = detect(
-            oplusProfile(), OplusChargingLimitAdapter, settings = oplusSettings("0", "1")
+            oplusProfile(),
+            OplusChargingLimitAdapter,
+            settings = oplusSettings("0", "1"),
         )
         val conflict = detect(
-            oplusProfile(), OplusChargingLimitAdapter, settings = oplusSettings("1", "1")
+            oplusProfile(),
+            OplusChargingLimitAdapter,
+            settings = oplusSettings("1", "1"),
         )
         val future = detect(
-            oplusProfile(sdkInt = 37), OplusChargingLimitAdapter, settings = oplusSettings("1", "0")
+            oplusProfile(sdkInt = 37),
+            OplusChargingLimitAdapter,
+            settings = oplusSettings("1", "0"),
         )
 
         assertFixed(80, regular)
@@ -373,11 +438,13 @@ class ChargingTargetsTest {
                 profile: DeviceProfile,
                 settings: SettingReader,
                 battery: BatteryChargingStateReader,
-                powerSupply: PowerSupplyReader
+                powerSupply: PowerSupplyReader,
             ): ChargingLimitState = ChargingLimitState.Fixed(
-                150, evidence = ChargingLimitEvidence(
-                    ChargingLimitEvidenceKind.CONFIG_SETTING, emptySet()
-                )
+                150,
+                evidence = ChargingLimitEvidence(
+                    ChargingLimitEvidenceKind.CONFIG_SETTING,
+                    emptySet(),
+                ),
             )
         }
 
@@ -395,15 +462,17 @@ class ChargingTargetsTest {
     @Test
     fun `standard end threshold only corroborates an existing configured limit`() {
         val state = detect(
-            genericProfile(), fixedAdapter("configured", 80), powerSupply = powerSupply(
-                "battery/charge_control_end_threshold" to value("80", ReadSource.APP_FILE)
-            )
+            genericProfile(),
+            fixedAdapter("configured", 80),
+            powerSupply = powerSupply(
+                "battery/charge_control_end_threshold" to value("80", ReadSource.APP_FILE),
+            ),
         )
 
         assertFixed(80, state)
         assertEquals(
             ChargingLimitEvidenceKind.SETTING_AND_HARDWARE,
-            (state as ChargingLimitState.Fixed).evidence.kind
+            (state as ChargingLimitState.Fixed).evidence.kind,
         )
     }
 
@@ -413,13 +482,15 @@ class ChargingTargetsTest {
         val disabled = detect(
             profile,
             SonyChargingLimitAdapter,
-            powerSupply = powerSupply("battery/lrc_enable" to value("0", ReadSource.APP_FILE))
+            powerSupply = powerSupply("battery/lrc_enable" to value("0", ReadSource.APP_FILE)),
         )
         val fixed = detect(
-            profile, SonyChargingLimitAdapter, powerSupply = powerSupply(
+            profile,
+            SonyChargingLimitAdapter,
+            powerSupply = powerSupply(
                 "battery/lrc_enable" to value("1", ReadSource.APP_FILE),
-                "battery/lrc_socmax" to value("90", ReadSource.APP_FILE)
-            )
+                "battery/lrc_socmax" to value("90", ReadSource.APP_FILE),
+            ),
         )
 
         assertNoFixedLimit(NoFixedLimitKind.DISABLED, disabled)
@@ -429,9 +500,11 @@ class ChargingTargetsTest {
     @Test
     fun `resolver rejects invalid fixed percentage instead of clamping it`() {
         val state = ChargingLimitState.Fixed(
-            150, evidence = ChargingLimitEvidence(
-                ChargingLimitEvidenceKind.CONFIG_SETTING, emptySet()
-            )
+            150,
+            evidence = ChargingLimitEvidence(
+                ChargingLimitEvidenceKind.CONFIG_SETTING,
+                emptySet(),
+            ),
         )
 
         val target = resolveDetectedChargingTarget(state)
@@ -449,7 +522,7 @@ class ChargingTargetsTest {
             FakeSettingReader(),
             noBattery(),
             noPowerSupply(),
-            listOf(romAdapter, oemAdapter)
+            listOf(romAdapter, oemAdapter),
         ).readState()
 
         assertFixed(90, state)
@@ -460,13 +533,20 @@ class ChargingTargetsTest {
         adapter: ChargingLimitAdapter,
         settings: SettingReader = FakeSettingReader(),
         battery: BatteryChargingStateReader = noBattery(),
-        powerSupply: PowerSupplyReader = noPowerSupply()
+        powerSupply: PowerSupplyReader = noPowerSupply(),
     ): ChargingLimitState = ChargingLimitDetector(
-        profile, settings, battery, powerSupply, listOf(adapter)
+        profile,
+        settings,
+        battery,
+        powerSupply,
+        listOf(adapter),
     ).readState()
 
     private fun pixelProfile(): DeviceProfile = DeviceProfile(
-        manufacturer = "Google", model = "Pixel 8", device = "shiba", sdkInt = 35
+        manufacturer = "Google",
+        model = "Pixel 8",
+        device = "shiba",
+        sdkInt = 35,
     )
 
     private fun lineageProfile(sdk: Int): DeviceProfile = DeviceProfile(
@@ -474,24 +554,35 @@ class ChargingTargetsTest {
         model = "ONE A2003",
         device = "OnePlus2",
         sdkInt = sdk,
-        hasLineageSettingsProvider = true
+        hasLineageSettingsProvider = true,
     )
 
     private fun samsungProfile(): DeviceProfile = DeviceProfile(
-        manufacturer = "Samsung", model = "Galaxy", device = "galaxy", sdkInt = 35
+        manufacturer = "Samsung",
+        model = "Galaxy",
+        device = "galaxy",
+        sdkInt = 35,
     )
 
-    private fun xiaomiProfile(device: String = "xiaomi", sdkInt: Int = 35): DeviceProfile =
-        DeviceProfile(
-            manufacturer = "Xiaomi", model = "Xiaomi", device = device, sdkInt = sdkInt
-        )
+    private fun xiaomiProfile(device: String = "xiaomi", sdkInt: Int = 35): DeviceProfile = DeviceProfile(
+        manufacturer = "Xiaomi",
+        model = "Xiaomi",
+        device = device,
+        sdkInt = sdkInt,
+    )
 
     private fun oplusProfile(sdkInt: Int = 35): DeviceProfile = DeviceProfile(
-        manufacturer = "OnePlus", model = "OnePlus", device = "oneplus", sdkInt = sdkInt
+        manufacturer = "OnePlus",
+        model = "OnePlus",
+        device = "oneplus",
+        sdkInt = sdkInt,
     )
 
     private fun genericProfile(): DeviceProfile = DeviceProfile(
-        manufacturer = "Example", model = "Example", device = "example", sdkInt = 35
+        manufacturer = "Example",
+        model = "Example",
+        device = "example",
+        sdkInt = 35,
     )
 
     private fun settings(vararg entries: Any): SettingReader {
@@ -501,7 +592,8 @@ class ChargingTargetsTest {
             val namespace = entries[index] as SettingNamespace
             val key = entries[index + 1] as String
 
-            @Suppress("UNCHECKED_CAST") val result = entries[index + 2] as ReadResult<String>
+            @Suppress("UNCHECKED_CAST")
+            val result = entries[index + 2] as ReadResult<String>
             values[namespace to key] = result
             index += 3
         }
@@ -514,25 +606,25 @@ class ChargingTargetsTest {
         value(regular),
         SettingNamespace.SYSTEM,
         "smart_charge_protection_switch_state",
-        value(smart)
+        value(smart),
     )
 
-    private fun lineageSettings(enabled: String, mode: String, limit: String): SettingReader =
-        settings(
-            SettingNamespace.LINEAGE_SYSTEM,
-            "charging_control_enabled",
-            value(enabled),
-            SettingNamespace.LINEAGE_SYSTEM,
-            "charging_control_mode",
-            value(mode),
-            SettingNamespace.LINEAGE_SYSTEM,
-            "charging_control_charging_limit",
-            value(limit)
-        )
+    private fun lineageSettings(enabled: String, mode: String, limit: String): SettingReader = settings(
+        SettingNamespace.LINEAGE_SYSTEM,
+        "charging_control_enabled",
+        value(enabled),
+        SettingNamespace.LINEAGE_SYSTEM,
+        "charging_control_mode",
+        value(mode),
+        SettingNamespace.LINEAGE_SYSTEM,
+        "charging_control_charging_limit",
+        value(limit),
+    )
 
     private fun battery(plugged: Boolean): BatteryChargingStateReader = BatteryChargingStateReader {
         ReadResult.Value(
-            BatteryChargingSnapshot(plugged, chargingState = 4), ReadSource.SYSTEM_API
+            BatteryChargingSnapshot(plugged, chargingState = 4),
+            ReadSource.SYSTEM_API,
         )
     }
 
@@ -549,32 +641,31 @@ class ChargingTargetsTest {
         return PowerSupplyReader { path -> values[path] ?: ReadResult.Absent(ReadSource.APP_FILE) }
     }
 
-    private fun fixedAdapter(id: String, percent: Int): ChargingLimitAdapter =
-        object : ChargingLimitAdapter {
-            override val id = id
-            override fun supports(profile: DeviceProfile) = true
-            override fun readState(
-                profile: DeviceProfile,
-                settings: SettingReader,
-                battery: BatteryChargingStateReader,
-                powerSupply: PowerSupplyReader
-            ): ChargingLimitState = ChargingLimitState.Fixed(
-                percent, evidence = ChargingLimitEvidence(
-                    ChargingLimitEvidenceKind.CONFIG_SETTING, emptySet()
-                )
-            )
-        }
+    private fun fixedAdapter(id: String, percent: Int): ChargingLimitAdapter = object : ChargingLimitAdapter {
+        override val id = id
+        override fun supports(profile: DeviceProfile) = true
+        override fun readState(
+            profile: DeviceProfile,
+            settings: SettingReader,
+            battery: BatteryChargingStateReader,
+            powerSupply: PowerSupplyReader,
+        ): ChargingLimitState = ChargingLimitState.Fixed(
+            percent,
+            evidence = ChargingLimitEvidence(
+                ChargingLimitEvidenceKind.CONFIG_SETTING,
+                emptySet(),
+            ),
+        )
+    }
 
-    private fun value(
-        value: String, source: ReadSource = ReadSource.CONTENT_RESOLVER
-    ): ReadResult.Value<String> = ReadResult.Value(value, source)
+    private fun value(value: String, source: ReadSource = ReadSource.CONTENT_RESOLVER): ReadResult.Value<String> =
+        ReadResult.Value(value, source)
 
-    private fun absent(
-        source: ReadSource = ReadSource.CONTENT_RESOLVER
-    ): ReadResult.Absent = ReadResult.Absent(source)
+    private fun absent(source: ReadSource = ReadSource.CONTENT_RESOLVER): ReadResult.Absent = ReadResult.Absent(source)
 
     private fun failed(): ReadResult.Failed = ReadResult.Failed(
-        ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
+        ReadFailureReason.COMMAND_FAILED,
+        ReadSource.PRIVILEGED_SHELL,
     )
 
     private fun assertFixed(percent: Int, state: ChargingLimitState) {
@@ -587,15 +678,13 @@ class ChargingTargetsTest {
         assertEquals(kind, (state as ChargingLimitState.NoFixedLimit).kind)
     }
 
-    private fun assertUnavailable(
-        reason: ChargingLimitUnavailableReason, state: ChargingLimitState
-    ) {
+    private fun assertUnavailable(reason: ChargingLimitUnavailableReason, state: ChargingLimitState) {
         assertTrue("Expected Unavailable but was $state", state is ChargingLimitState.Unavailable)
         assertEquals(reason, (state as ChargingLimitState.Unavailable).reason)
     }
 
     private class FakeSettingReader(
-        private val values: Map<Pair<SettingNamespace, String>, ReadResult<String>> = emptyMap()
+        private val values: Map<Pair<SettingNamespace, String>, ReadResult<String>> = emptyMap(),
     ) : SettingReader {
         override fun read(namespace: SettingNamespace, key: String): ReadResult<String> =
             values[namespace to key] ?: ReadResult.Absent(ReadSource.CONTENT_RESOLVER)

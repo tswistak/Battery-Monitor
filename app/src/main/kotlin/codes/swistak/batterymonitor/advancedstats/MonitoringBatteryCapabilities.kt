@@ -17,9 +17,7 @@ package codes.swistak.batterymonitor.advancedstats
 
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 
-internal class MonitoringBatteryCapabilities(
-    private val clock: () -> Long = { System.nanoTime() / 1_000_000 }
-) {
+internal class MonitoringBatteryCapabilities(private val clock: () -> Long = { System.nanoTime() / 1_000_000 }) {
     companion object {
         private const val RETRY_INTERVAL_MS = 60_000L
     }
@@ -27,7 +25,7 @@ internal class MonitoringBatteryCapabilities(
     data class Topology(
         val supplies: List<String>,
         val metadata: Map<String, String>,
-        val sourceReadTimes: Map<String, BatteryMeasurementTime>
+        val sourceReadTimes: Map<String, BatteryMeasurementTime>,
     )
 
     private var topology: Topology? = null
@@ -46,8 +44,7 @@ internal class MonitoringBatteryCapabilities(
         missingPaths.clear()
     }
 
-    fun pathsToRead(paths: List<String>): List<String> =
-        paths.filterNot { withinRetry(missingPaths[it]) }
+    fun pathsToRead(paths: List<String>): List<String> = paths.filterNot { withinRetry(missingPaths[it]) }
 
     fun recordPaths(attempted: List<String>, values: Map<String, String>) {
         val now = clock()

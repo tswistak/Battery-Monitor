@@ -27,7 +27,7 @@ import java.io.File
 internal class AndroidSettingReader(
     context: Context,
     private val privilegedAccessEnabled: () -> Boolean,
-    private val privilegedCommand: (String) -> String?
+    private val privilegedCommand: (String) -> String?,
 ) : SettingReader {
     private val contentResolver = context.applicationContext.contentResolver
     private val packageManager = context.applicationContext.packageManager
@@ -36,17 +36,25 @@ internal class AndroidSettingReader(
         if (namespace == SettingNamespace.LINEAGE_SYSTEM) {
             return readTrustedLineageSetting(trustedProvider = {
                 DeviceProfileSignals.lineageProvider(
-                    packageManager
+                    packageManager,
                 )
             }, direct = { readDirect(namespace, key) }, privileged = {
                 readSettingWithPrivilegedFallback(
-                    it, privilegedAccessEnabled(), namespace, key, privilegedCommand
+                    it,
+                    privilegedAccessEnabled(),
+                    namespace,
+                    key,
+                    privilegedCommand,
                 )
             })
         }
         val direct = readDirect(namespace, key)
         return readSettingWithPrivilegedFallback(
-            direct, privilegedAccessEnabled(), namespace, key, privilegedCommand
+            direct,
+            privilegedAccessEnabled(),
+            namespace,
+            key,
+            privilegedCommand,
         )
     }
 
@@ -65,7 +73,8 @@ internal class AndroidSettingReader(
             }
         } catch (_: SecurityException) {
             ReadResult.Failed(
-                ReadFailureReason.ACCESS_DENIED, ReadSource.CONTENT_RESOLVER
+                ReadFailureReason.ACCESS_DENIED,
+                ReadSource.CONTENT_RESOLVER,
             )
         } catch (_: Throwable) {
             ReadResult.Failed(ReadFailureReason.EXCEPTION, ReadSource.CONTENT_RESOLVER)
@@ -90,13 +99,12 @@ internal class AndroidSettingReader(
     private companion object {
         const val LINEAGE_VALUE_COLUMN = "value"
     }
-
 }
 
 internal fun readTrustedLineageSetting(
     trustedProvider: () -> LineageProviderIdentity?,
     direct: () -> ReadResult<String>,
-    privileged: (ReadResult<String>) -> ReadResult<String>
+    privileged: (ReadResult<String>) -> ReadResult<String>,
 ): ReadResult<String> {
     val owner = trustedProvider() ?: return ReadResult.Absent(ReadSource.CONTENT_RESOLVER)
     val untrusted = ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.CONTENT_RESOLVER)
@@ -112,22 +120,22 @@ internal fun readSettingWithPrivilegedFallback(
     privilegedAccessEnabled: Boolean,
     namespace: SettingNamespace,
     key: String,
-    privilegedCommand: (String) -> String?
+    privilegedCommand: (String) -> String?,
 ): ReadResult<String> {
     if (direct is ReadResult.Value || !privilegedAccessEnabled) return direct
     val command = when (namespace) {
-        SettingNamespace.LINEAGE_SYSTEM -> "content query --uri content://${DeviceProfileSignals.LINEAGE_PROVIDER}/system/$key --projection value"
+        SettingNamespace.LINEAGE_SYSTEM ->
+            "content query --uri content://${DeviceProfileSignals.LINEAGE_PROVIDER}/system/$key --projection value"
 
         else -> "settings get ${namespace.commandName} $key"
     }
     return parsePrivilegedSettingOutput(privilegedCommand(command), namespace)
 }
 
-internal fun parsePrivilegedSettingOutput(
-    output: String?, namespace: SettingNamespace? = null
-): ReadResult<String> {
+internal fun parsePrivilegedSettingOutput(output: String?, namespace: SettingNamespace? = null): ReadResult<String> {
     output ?: return ReadResult.Failed(
-        ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
+        ReadFailureReason.COMMAND_FAILED,
+        ReadSource.PRIVILEGED_SHELL,
     )
     val value = output.trim()
     if (namespace == SettingNamespace.LINEAGE_SYSTEM) {
@@ -138,7 +146,8 @@ internal fun parsePrivilegedSettingOutput(
         val markerIndex = value.lastIndexOf(marker)
         if (markerIndex < 0) {
             return ReadResult.Failed(
-                ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL
+                ReadFailureReason.INVALID_OUTPUT,
+                ReadSource.PRIVILEGED_SHELL,
             )
         }
         val lineageValue = value.substring(markerIndex + marker.length).trim()
@@ -152,7 +161,8 @@ internal fun parsePrivilegedSettingOutput(
         value.equals("null", ignoreCase = true) -> ReadResult.Absent(ReadSource.PRIVILEGED_SHELL)
 
         value.isEmpty() -> ReadResult.Failed(
-            ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL
+            ReadFailureReason.INVALID_OUTPUT,
+            ReadSource.PRIVILEGED_SHELL,
         )
 
         else -> ReadResult.Value(value, ReadSource.PRIVILEGED_SHELL)
@@ -168,20 +178,22 @@ internal object AndroidDeviceProfile {
             device = Build.DEVICE.orEmpty(),
             sdkInt = Build.VERSION.SDK_INT,
             hasLineageSettingsProvider = DeviceProfileSignals.lineageProvider(appContext.packageManager) != null,
-            hasGrapheneOsSystemPackage = DeviceProfileSignals.hasGrapheneSystemPackage(appContext)
+            hasGrapheneOsSystemPackage = DeviceProfileSignals.hasGrapheneSystemPackage(appContext),
         )
     }
 }
 
 internal class AndroidPowerSupplyReader(
     private val privilegedAccessEnabled: () -> Boolean,
-    private val privilegedCommand: (String) -> String?
+    private val privilegedCommand: (String) -> String?,
 ) : PowerSupplyReader {
     private val device by lazy { OemDevice.current() }
 
     override fun read(relativePath: String): ReadResult<String> {
         if (!isReviewedChargingReportNode(
-                relativePath, sony = device.isBrand("Sony"), device = device
+                relativePath,
+                sony = device.isBrand("Sony"),
+                device = device,
             )
         ) {
             return ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE)
@@ -192,7 +204,8 @@ internal class AndroidPowerSupplyReader(
             else {
                 val value = path.readBoundedSysfsText(MAX_VALUE_LENGTH)
                 if (value == null) ReadResult.Failed(
-                    ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE
+                    ReadFailureReason.INVALID_OUTPUT,
+                    ReadSource.APP_FILE,
                 )
                 else ReadResult.Value(value.trim(), ReadSource.APP_FILE)
             }
@@ -204,7 +217,8 @@ internal class AndroidPowerSupplyReader(
         if (direct is ReadResult.Value || !privilegedAccessEnabled()) return direct
         val output = privilegedCommand("head -c ${MAX_VALUE_LENGTH + 1} ${path.absolutePath}")
             ?: return direct as? ReadResult.Absent ?: ReadResult.Failed(
-                ReadFailureReason.COMMAND_FAILED, ReadSource.PRIVILEGED_SHELL
+                ReadFailureReason.COMMAND_FAILED,
+                ReadSource.PRIVILEGED_SHELL,
             )
         if (output.length > MAX_VALUE_LENGTH) {
             return ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL)
@@ -224,7 +238,8 @@ internal class AndroidBatteryChargingStateReader(context: Context) : BatteryChar
     override fun read(): ReadResult<BatteryChargingSnapshot> {
         return try {
             val battery = appContext.registerReceiver(
-                null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+                null,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ) ?: return ReadResult.Failed(ReadFailureReason.NO_DATA, ReadSource.SYSTEM_API)
             ReadResult.Value(
                 BatteryChargingSnapshot(
@@ -233,8 +248,9 @@ internal class AndroidBatteryChargingStateReader(context: Context) : BatteryChar
                         readChargingState(battery)
                     } else {
                         0
-                    }
-                ), ReadSource.SYSTEM_API
+                    },
+                ),
+                ReadSource.SYSTEM_API,
             )
         } catch (_: SecurityException) {
             ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.SYSTEM_API)
@@ -244,6 +260,5 @@ internal class AndroidBatteryChargingStateReader(context: Context) : BatteryChar
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private fun readChargingState(battery: Intent): Int =
-        battery.getIntExtra(BatteryManager.EXTRA_CHARGING_STATUS, 0)
+    private fun readChargingState(battery: Intent): Int = battery.getIntExtra(BatteryManager.EXTRA_CHARGING_STATUS, 0)
 }

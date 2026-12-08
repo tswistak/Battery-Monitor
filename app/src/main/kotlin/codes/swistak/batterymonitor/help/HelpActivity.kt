@@ -1,6 +1,6 @@
 /*
     Copyright (c) 2026 Tomasz Świstak <tomasz@swistak.codes>
-    
+
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
@@ -23,9 +23,10 @@ class HelpActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         startActivity(
             Intent(
-                this, BatteryInfoActivity::class.java
+                this,
+                BatteryInfoActivity::class.java,
             ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(BatteryInfoActivity.EXTRA_SECTION, "help")
+                .putExtra(BatteryInfoActivity.EXTRA_SECTION, "help"),
         )
         finish()
     }

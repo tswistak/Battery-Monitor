@@ -60,8 +60,7 @@ class DeviceDataRestoreTest {
         assertEquals(listOf("logs", "predictor"), restored)
 
         restored.clear()
-        DeviceDataBackup.restoreData(
-            restoreLogs = null, restorePredictor = { restored += "predictor" })
+        DeviceDataBackup.restoreData(restoreLogs = null, restorePredictor = { restored += "predictor" })
         assertEquals(listOf("predictor"), restored)
     }
 }

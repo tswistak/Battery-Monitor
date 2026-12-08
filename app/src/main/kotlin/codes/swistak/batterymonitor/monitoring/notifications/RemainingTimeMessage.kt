@@ -26,7 +26,7 @@ internal object RemainingTimeMessage {
         untilCharged: Boolean,
         longDurationFormat: LongDurationFormat,
         verbosity: String,
-        expanded: Boolean = false
+        expanded: Boolean = false,
     ): String {
         val displayHours = days * 24 + hours
         val duration: String
@@ -35,7 +35,9 @@ internal object RemainingTimeMessage {
         val mixed: Boolean
         if (days > 0 && longDurationFormat == LongDurationFormat.DAYS_AND_HOURS) {
             val (roundedDays, roundedHours) = DurationFormatter.roundedDaysAndHours(
-                days, hours, minutes
+                days,
+                hours,
+                minutes,
             )
             duration = DurationFormatter.formatRoundedDaysAndHours(resources, days, hours, minutes)
             plural = R.plurals.notification_until_drained_days
@@ -53,14 +55,16 @@ internal object RemainingTimeMessage {
                 R.plurals.n_minutes_medium
             }
             duration = String.format(
-                resources.getQuantityString(hoursPlural, displayHours), displayHours
+                resources.getQuantityString(hoursPlural, displayHours),
+                displayHours,
             ) + String.format(resources.getQuantityString(minutesPlural, minutes), minutes)
             plural = R.plurals.notification_until_drained_hours
             quantity = displayHours
             mixed = minutes > 0
         } else {
             duration = String.format(
-                resources.getQuantityString(R.plurals.n_minutes_long, minutes), minutes
+                resources.getQuantityString(R.plurals.n_minutes_long, minutes),
+                minutes,
             )
             plural = R.plurals.notification_until_drained_minutes
             quantity = minutes
@@ -69,9 +73,11 @@ internal object RemainingTimeMessage {
 
         return when {
             untilCharged -> resources.getString(R.string.notification_until_charged, duration)
+
             mixed -> resources.getString(
                 if (expanded) R.string.notification_until_drained_mixed_expanded
-                else R.string.notification_until_drained_mixed, duration
+                else R.string.notification_until_drained_mixed,
+                duration,
             )
 
             else -> resources.getQuantityString(plural, quantity, duration)

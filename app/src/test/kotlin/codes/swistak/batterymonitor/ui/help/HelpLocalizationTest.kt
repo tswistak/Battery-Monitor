@@ -36,17 +36,25 @@ class HelpLocalizationTest {
                         val withoutCount = expected - setOf("%d", $$"%1$d")
                         assertTrue(
                             "$context/$quantity: $found instead of $expected",
-                            found == expected || (quantity in setOf(
-                                "zero", "one", "two"
-                            ) && found == withoutCount)
+                            found == expected || (
+                                quantity in setOf(
+                                    "zero",
+                                    "one",
+                                    "two",
+                                ) && found == withoutCount
+                                ),
                         )
                     }
                     assertEquals(
-                        context, arguments(source.textContent), arguments(actual.textContent)
+                        context,
+                        arguments(source.textContent),
+                        arguments(actual.textContent),
                     )
                 } else {
                     assertEquals(
-                        context, arguments(source.textContent), arguments(actual.textContent)
+                        context,
+                        arguments(source.textContent),
+                        arguments(actual.textContent),
                     )
                 }
             }

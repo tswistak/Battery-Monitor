@@ -21,18 +21,21 @@ import org.junit.Test
 import kotlin.math.abs
 
 class DetailedHistoryModelTest {
-    private fun detailedHistoryBounds(
-        metric: HistoryMetric, records: Sequence<HistoryRecord>
-    ): DetailedHistoryBounds = detailedHistoryBounds(listOf(metric), records).getValue(metric)
+    private fun detailedHistoryBounds(metric: HistoryMetric, records: Sequence<HistoryRecord>): DetailedHistoryBounds =
+        detailedHistoryBounds(listOf(metric), records).getValue(metric)
 
     private fun detailedHistoryChart(
         range: HistoryRangeState,
         viewport: HistoryRangeState,
         metric: HistoryMetric,
         pixelWidth: Int,
-        records: Sequence<HistoryRecord>
+        records: Sequence<HistoryRecord>,
     ): DetailedHistoryChartModel = detailedHistoryCharts(
-        range, viewport, listOf(metric), pixelWidth, records
+        range,
+        viewport,
+        listOf(metric),
+        pixelWidth,
+        records,
     ).getValue(metric)
 
     private val observation = LogRecord(200, 50, 1_000, 300, 4000, -100_000, 2_500_000)
@@ -53,25 +56,31 @@ class DetailedHistoryModelTest {
             HistoryRecord(4, observation.copy(time = 26 * minute + 1)),
             HistoryRecord(5, observation.copy(time = 70 * minute)),
             HistoryRecord(
-                6, observation.copy(time = 100 * minute, status = LogDatabase.STATUS_BOOT_COMPLETED)
+                6,
+                observation.copy(time = 100 * minute, status = LogDatabase.STATUS_BOOT_COMPLETED),
             ),
-            HistoryRecord(7, observation.copy(time = 110 * minute))
+            HistoryRecord(7, observation.copy(time = 110 * minute)),
         )
         for ((choice, expected) in listOf(
             "5" to listOf(0L, 0L, 1L, 2L, 3L, 5L),
             "7" to listOf(0L, 0L, 0L, 1L, 2L, 4L),
             "never" to listOf(0L, 0L, 0L, 0L, 0L, 1L),
-            "1" to listOf(0L, 0L, 0L, 0L, 1L, 2L)
+            "1" to listOf(0L, 0L, 0L, 0L, 1L, 2L),
         )) {
             val threshold = chartGapThresholdMillis(choice)
             val compact = historyChart(
                 range,
                 records.asSequence(),
                 metrics = listOf(metric),
-                gapThresholdMillis = threshold
+                gapThresholdMillis = threshold,
             ).series.getValue(metric)
             val detailed = detailedHistoryCharts(
-                range, range, listOf(metric), 800, records.asSequence(), threshold
+                range,
+                range,
+                listOf(metric),
+                800,
+                records.asSequence(),
+                threshold,
             ).getValue(metric)
             assertEquals(expected, compact.points.filter { it.value != null }.map { it.segment })
             assertEquals(expected, detailed.points.filter { it.value != null }.map { it.segment })
@@ -117,12 +126,13 @@ class DetailedHistoryModelTest {
                         100 -> 2_000_000
                         101 -> -3_000_000
                         else -> -100_000
-                    }, status = when (index) {
+                    },
+                    status = when (index) {
                         300 -> 12
                         400 -> 0
                         else -> 200
-                    }
-                )
+                    },
+                ),
             )
         }.toList()
         val model =
@@ -134,7 +144,8 @@ class DetailedHistoryModelTest {
         assertEquals(listOf(2, 0), model.events.map { it.code })
         assertEquals(ids.distinct(), ids)
         assertEquals(
-            model.points.sortedWith(compareBy({ it.key.time }, { it.key.id })), model.points
+            model.points.sortedWith(compareBy({ it.key.time }, { it.key.id })),
+            model.points,
         )
     }
 
@@ -147,7 +158,7 @@ class DetailedHistoryModelTest {
                     100 -> entry.record.copy(voltage = null)
                     300 -> entry.record.copy(status = -1)
                     else -> entry.record
-                }
+                },
             )
         }.toList()
         val model =
@@ -165,7 +176,7 @@ class DetailedHistoryModelTest {
         val records = listOf(
             HistoryRecord(1, observation),
             HistoryRecord(2, observation.copy(time = 121_000)),
-            HistoryRecord(3, observation.copy(time = 1_000_000))
+            HistoryRecord(3, observation.copy(time = 1_000_000)),
         )
         val model =
             detailedHistoryChart(range, range, HistoryMetric.LEVEL, 800, records.asSequence())
@@ -185,17 +196,23 @@ class DetailedHistoryModelTest {
         val range = HistoryRangeState(0, 10_000_000)
         val legacy = listOf(
             HistoryRecord(1, observation.copy(time = 1, status = 100)),
-            HistoryRecord(2, observation.copy(time = 1_000_000, status = 100))
+            HistoryRecord(2, observation.copy(time = 1_000_000, status = 100)),
         )
         val mixed = listOf(200, 100, 200, 100, 100, 22).mapIndexed { index, status ->
             HistoryRecord(
-                index + 1L, observation.copy(time = 1 + index * 1_000_000L, status = status)
+                index + 1L,
+                observation.copy(time = 1 + index * 1_000_000L, status = status),
             )
         }
         for ((records, segmentCount) in listOf(
-            legacy to 1, (legacy + HistoryRecord(
-                3, observation.copy(time = 9_000_000, status = 200)
-            )) to 2, mixed to 1
+            legacy to 1,
+            (
+                legacy + HistoryRecord(
+                    3,
+                    observation.copy(time = 9_000_000, status = 200),
+                )
+                ) to 2,
+            mixed to 1,
         )) {
             val compact = historyChart(range, records.asSequence())
             for (metric in HistoryMetric.entries) {
@@ -204,7 +221,8 @@ class DetailedHistoryModelTest {
                 assertEquals(segmentCount, chart.points.map { it.segment }.distinct().size)
                 assertEquals(
                     compact.series.getValue(metric).points.map { it.segment },
-                    chart.points.map { it.segment })
+                    chart.points.map { it.segment },
+                )
                 assertEquals(compact.events.map { it.code }, chart.events.map { it.code })
             }
         }
@@ -216,7 +234,7 @@ class DetailedHistoryModelTest {
         val gap = 12 * hour + 12 * 60_000L
         val records = rows(600).mapIndexed { index, entry ->
             if (index < 300) entry else entry.copy(
-                record = entry.record.copy(time = entry.record.time + gap - HISTORY_SAMPLE_INTERVAL_MS)
+                record = entry.record.copy(time = entry.record.time + gap - HISTORY_SAMPLE_INTERVAL_MS),
             )
         }.toList()
         val before = records[299]
@@ -224,7 +242,9 @@ class DetailedHistoryModelTest {
         val range = HistoryRangeState(0, records.last().record.time + 1)
 
         val compact = historyChart(
-            range, records.asSequence(), metrics = listOf(HistoryMetric.LEVEL)
+            range,
+            records.asSequence(),
+            metrics = listOf(HistoryMetric.LEVEL),
         ).series.getValue(HistoryMetric.LEVEL).points.associateBy { it.key }
         assertNotEquals(compact.getValue(before.key).segment, compact.getValue(after.key).segment)
 
@@ -232,13 +252,19 @@ class DetailedHistoryModelTest {
             detailedHistoryChart(range, range, HistoryMetric.LEVEL, 36, records.asSequence())
         assertFalse(reduced.raw)
         assertEquals(2, reduced.points.map { it.segment }.distinct().size)
-        assertTrue(reduced.points.zipWithNext().any { (first, second) ->
-            first.segment == second.segment && second.key.time - first.key.time > 20 * 60_000L
-        })
+        assertTrue(
+            reduced.points.zipWithNext().any { (first, second) ->
+                first.segment == second.segment && second.key.time - first.key.time > 20 * 60_000L
+            },
+        )
 
         val viewport = HistoryRangeState(before.record.time + hour, before.record.time + 8 * hour)
         val zoomed = detailedHistoryChart(
-            range, viewport, HistoryMetric.LEVEL, 800, sequenceOf(before, after)
+            range,
+            viewport,
+            HistoryMetric.LEVEL,
+            800,
+            sequenceOf(before, after),
         )
         assertTrue(zoomed.raw)
         assertEquals(0L, zoomed.count)
@@ -251,42 +277,47 @@ class DetailedHistoryModelTest {
         val range = HistoryRangeState(0, 1_000_000_000)
         val records = (0..<800).map { index ->
             HistoryRecord(
-                index + 1L, observation.copy(
+                index + 1L,
+                observation.copy(
                     time = 1_000 + index * 1_000_000L,
                     status = if (index == 400) -1 else if (index % 3 == 0) 100 else 200,
-                    currentMicroAmps = if (index == 200) null else -100_000
-                )
+                    currentMicroAmps = if (index == 200) null else -100_000,
+                ),
             )
         }
         val compact = historyChart(range, records.asSequence())
-        for (width in listOf(3, 800)) for (metric in HistoryMetric.entries) {
-            val chart = detailedHistoryChart(range, range, metric, width, records.asSequence())
-            assertEquals(width == 800, chart.raw)
-            assertEquals(800L, chart.count)
-            assertEquals(listOf(-1), chart.events.map { it.code })
-            assertEquals(1L, chart.events.sumOf { it.count })
-            val expected = compact.series.getValue(metric).points.associateBy { it.key }
-            for ((key, value, segment) in chart.points) expected[key]?.let { other ->
-                assertEquals(other.segment, segment)
-                assertEquals(other.value, value)
+        for (width in listOf(3, 800)) {
+            for (metric in HistoryMetric.entries) {
+                val chart = detailedHistoryChart(range, range, metric, width, records.asSequence())
+                assertEquals(width == 800, chart.raw)
+                assertEquals(800L, chart.count)
+                assertEquals(listOf(-1), chart.events.map { it.code })
+                assertEquals(1L, chart.events.sumOf { it.count })
+                val expected = compact.series.getValue(metric).points.associateBy { it.key }
+                for ((key, value, segment) in chart.points) {
+                    expected[key]?.let { other ->
+                        assertEquals(other.segment, segment)
+                        assertEquals(other.value, value)
+                    }
+                }
+                val validSegments =
+                    chart.points.filter { it.value != null }.map { it.segment }.distinct()
+                assertEquals(
+                    if (metric in listOf(HistoryMetric.CURRENT, HistoryMetric.POWER)) 3 else 2,
+                    validSegments.size,
+                )
             }
-            val validSegments =
-                chart.points.filter { it.value != null }.map { it.segment }.distinct()
-            assertEquals(
-                if (metric in listOf(HistoryMetric.CURRENT, HistoryMetric.POWER)) 3 else 2,
-                validSegments.size
-            )
         }
         val missingCurrent = detailedHistoryCharts(
             range,
             range,
             listOf(HistoryMetric.LEVEL, HistoryMetric.CURRENT),
             800,
-            records.asSequence().constrainOnce()
+            records.asSequence().constrainOnce(),
         )
         assertEquals(
             missingCurrent.getValue(HistoryMetric.LEVEL).count,
-            missingCurrent.getValue(HistoryMetric.CURRENT).count
+            missingCurrent.getValue(HistoryMetric.CURRENT).count,
         )
         assertEquals(0L, missingCurrent.getValue(HistoryMetric.LEVEL).points[200].segment)
         assertEquals(1L, missingCurrent.getValue(HistoryMetric.CURRENT).points[200].segment)
@@ -299,32 +330,39 @@ class DetailedHistoryModelTest {
         val records = listOf(
             HistoryRecord(1, observation.copy(time = 1, charge = 20, currentMicroAmps = 100_000)),
             HistoryRecord(2, observation.copy(time = 2, charge = 60, currentMicroAmps = null)),
-            HistoryRecord(3, observation.copy(time = 3, charge = 80, currentMicroAmps = -500_000))
+            HistoryRecord(3, observation.copy(time = 3, charge = 80, currentMicroAmps = -500_000)),
         )
         var chartReads = 0
         val charts = detailedHistoryCharts(
-            range, range, metrics, 800, records.asSequence().onEach { chartReads++ }.constrainOnce()
+            range,
+            range,
+            metrics,
+            800,
+            records.asSequence().onEach { chartReads++ }.constrainOnce(),
         )
         var boundsReads = 0
         val bounds = detailedHistoryBounds(
-            metrics, records.asSequence().onEach { boundsReads++ }.constrainOnce()
+            metrics,
+            records.asSequence().onEach { boundsReads++ }.constrainOnce(),
         )
         assertEquals(3, chartReads)
         assertEquals(3, boundsReads)
         assertEquals(metrics, charts.keys.toList())
-        assertEquals(
-            listOf(20.0, 60.0, 80.0), charts.getValue(HistoryMetric.LEVEL).points.map { it.value })
+        assertEquals(listOf(20.0, 60.0, 80.0), charts.getValue(HistoryMetric.LEVEL).points.map { it.value })
         assertEquals(
             listOf(100.0, null, -500.0),
-            charts.getValue(HistoryMetric.CURRENT).points.map { it.value })
+            charts.getValue(HistoryMetric.CURRENT).points.map { it.value },
+        )
         assertEquals(20.0, bounds.getValue(HistoryMetric.LEVEL).min!!, 0.0)
         assertEquals(-500.0, bounds.getValue(HistoryMetric.CURRENT).min!!, 0.0)
         assertEquals(100.0, bounds.getValue(HistoryMetric.CURRENT).max!!, 0.0)
         assertEquals(
-            1, charts.getValue(HistoryMetric.LEVEL).points.map { it.segment }.distinct().size
+            1,
+            charts.getValue(HistoryMetric.LEVEL).points.map { it.segment }.distinct().size,
         )
         assertEquals(
-            2, charts.getValue(HistoryMetric.CURRENT).points.map { it.segment }.distinct().size
+            2,
+            charts.getValue(HistoryMetric.CURRENT).points.map { it.segment }.distinct().size,
         )
     }
 
@@ -354,7 +392,7 @@ class DetailedHistoryModelTest {
             HistoryRecord(2, observation.copy(charge = 20, time = 100)),
             HistoryRecord(3, observation.copy(charge = 30, time = 199)),
             HistoryRecord(4, observation.copy(charge = 100, time = 200)),
-            HistoryRecord(5, observation.copy(charge = 100, time = 1_000))
+            HistoryRecord(5, observation.copy(charge = 100, time = 1_000)),
         )
         val model =
             detailedHistoryChart(range, viewport, HistoryMetric.LEVEL, 800, records.asSequence())
@@ -380,8 +418,12 @@ class DetailedHistoryModelTest {
             assertNull(detailedHistoryBounds(metric, sequenceOf(invalid)).min)
             assertNull(
                 detailedHistoryChart(
-                    range, range, metric, 800, sequenceOf(invalid)
-                ).points.single().value
+                    range,
+                    range,
+                    metric,
+                    800,
+                    sequenceOf(invalid),
+                ).points.single().value,
             )
         }
         val boot = record.copy(record = record.record.copy(status = -1))
@@ -398,8 +440,8 @@ class DetailedHistoryModelTest {
                         0 -> -1
                         1 -> 12
                         else -> 0
-                    }
-                )
+                    },
+                ),
             )
         }
         val model = detailedHistoryChart(range, range, HistoryMetric.LEVEL, 300, records)
@@ -416,7 +458,8 @@ class DetailedHistoryModelTest {
         val viewport = HistoryRangeState(range.end - 3_600_000, range.end - 3_540_000)
         val coordinates = detailedHistoryCoordinateRange(range, viewport)
         assertEquals(
-            HistoryRangeState(viewport.start - 120_000, viewport.end + 120_000), coordinates
+            HistoryRangeState(viewport.start - 120_000, viewport.end + 120_000),
+            coordinates,
         )
         val axis = DetailedHistoryTimeAxis(coordinates)
         val firstSample = viewport.start - 60_000
@@ -441,9 +484,11 @@ class DetailedHistoryModelTest {
         assertEquals(Long.MAX_VALUE, axis.time(axis.x(Long.MAX_VALUE)))
         assertEquals(range, detailedHistoryCoordinateRange(range, range))
         assertEquals(
-            range, detailedHistoryCoordinateRange(
-                range, HistoryRangeState(1, Long.MAX_VALUE - 1)
-            )
+            range,
+            detailedHistoryCoordinateRange(
+                range,
+                HistoryRangeState(1, Long.MAX_VALUE - 1),
+            ),
         )
         assertEquals(Long.MAX_VALUE, historyExclusiveEnd(Long.MAX_VALUE))
         assertEquals(Long.MAX_VALUE, historyExclusiveEnd(Long.MAX_VALUE - 1))

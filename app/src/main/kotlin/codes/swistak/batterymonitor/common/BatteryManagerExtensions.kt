@@ -15,9 +15,7 @@ package codes.swistak.batterymonitor.common
 import android.os.BatteryManager
 import android.os.Build
 
-internal fun BatteryManager.getIntPropertyCompat(
-    id: Int, useLongForIntProperties: Boolean = false
-): Int {
+internal fun BatteryManager.getIntPropertyCompat(id: Int, useLongForIntProperties: Boolean = false): Int {
     if (!useLongForIntProperties && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         return getIntProperty(id)
     }

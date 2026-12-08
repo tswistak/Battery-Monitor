@@ -41,7 +41,6 @@ internal object Version4SettingsImporter : SettingsImporter {
         put(SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES, String::class.java)
     }
 
-    override fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) = SettingsBackupCodec.restore(editor, settings)
+    override fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) =
+        SettingsBackupCodec.restore(editor, settings)
 }

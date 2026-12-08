@@ -54,7 +54,9 @@ class SideMenuContrastInstrumentedTest {
             val batteryBlue =
                 listOf(Brightness.Light, Brightness.Dark, Brightness.TrueBlack).map { brightness ->
                     "Battery Blue $brightness" to batteryColorScheme(
-                        activity, ColorSource.BatteryBlue, brightness
+                        activity,
+                        ColorSource.BatteryBlue,
+                        brightness,
                     )
                 }
             val cases = listOf(
@@ -63,13 +65,14 @@ class SideMenuContrastInstrumentedTest {
                     primary = Color.Black,
                     onPrimary = Color.White,
                     primaryContainer = Color(0xFF343434),
-                    onPrimaryContainer = Color.White
+                    onPrimaryContainer = Color.White,
                 ),
                 "Material You chromatic light" to lightColorScheme(),
                 "Material You chromatic dark" to dark,
                 "Material You True Black" to dark.copy(
-                    background = Color.Black, surface = Color(0xFF10151B)
-                )
+                    background = Color.Black,
+                    surface = Color(0xFF10151B),
+                ),
             ) + batteryBlue
 
             val palette = mutableStateOf(cases.first())
@@ -79,7 +82,7 @@ class SideMenuContrastInstrumentedTest {
                     // Use a fixed density so strokes and glyphs contain solid foreground pixels.
                     CompositionLocalProvider(
                         LocalDensity provides Density(2f),
-                        LocalLayoutDirection provides LayoutDirection.Ltr
+                        LocalLayoutDirection provides LayoutDirection.Ltr,
                     ) {
                         MaterialTheme(colorScheme = colors) {
                             Surface {
@@ -94,7 +97,7 @@ class SideMenuContrastInstrumentedTest {
                                     onSelect = {},
                                     onClose = {},
                                     modifier = Modifier.testTag(name),
-                                    showCloseButton = false
+                                    showCloseButton = false,
                                 )
                             }
                         }
@@ -117,17 +120,18 @@ class SideMenuContrastInstrumentedTest {
                 assertColor(
                     "$name selected background",
                     colors.primaryContainer.compositeOver(colors.surface),
-                    background
+                    background,
                 )
                 val foreground = colors.onPrimaryContainer.compositeOver(background)
                 assertColor("$name selected text", foreground, label)
                 assertColor("$name selected icon", foreground, icon)
                 assertTrue(
                     "$name text contrast must be at least 4.5:1",
-                    contrast(label, background) >= 4.5f
+                    contrast(label, background) >= 4.5f,
                 )
                 assertTrue(
-                    "$name icon contrast must be at least 3:1", contrast(icon, background) >= 3f
+                    "$name icon contrast must be at least 3:1",
+                    contrast(icon, background) >= 3f,
                 )
             }
         }
@@ -151,7 +155,7 @@ class SideMenuContrastInstrumentedTest {
             rowBounds.left + rowBounds.height / 8f,
             rowBounds.center.y - rowBounds.height / 6f,
             labelBounds.left,
-            rowBounds.center.y + rowBounds.height / 6f
+            rowBounds.center.y + rowBounds.height / 6f,
         )
         val image = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
         try {
@@ -161,7 +165,7 @@ class SideMenuContrastInstrumentedTest {
             return Triple(
                 background,
                 image.strongestForeground(labelBounds, background),
-                image.strongestForeground(iconBounds, background)
+                image.strongestForeground(iconBounds, background),
             )
         } finally {
             image.recycle()
@@ -188,7 +192,7 @@ class SideMenuContrastInstrumentedTest {
         val difference = maxOf(
             abs(expected.red - actual.red),
             abs(expected.green - actual.green),
-            abs(expected.blue - actual.blue)
+            abs(expected.blue - actual.blue),
         )
         assertTrue("$message expected $expected, rendered $actual", difference <= 2f / 255f)
     }

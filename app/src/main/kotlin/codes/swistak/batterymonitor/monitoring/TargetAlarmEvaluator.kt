@@ -21,10 +21,12 @@ internal data class TargetAlarmUpdate(
     val plugged: Int,
     val chargingTarget: Int?,
     val dischargingTarget: Int,
-    val automaticLimit: ChargingLimitReading? = null
+    val automaticLimit: ChargingLimitReading? = null,
 ) {
     constructor(
-        info: BatteryInfo, targets: ResolvedPredictionTargets, limit: ChargingLimitReading
+        info: BatteryInfo,
+        targets: ResolvedPredictionTargets,
+        limit: ChargingLimitReading,
     ) : this(
         info.percent,
         info.plugged,
@@ -32,12 +34,11 @@ internal data class TargetAlarmUpdate(
             limit.state == null && limit.pendingRead != null && targets.charging.source != TargetSource.CUSTOM
         },
         targets.discharging.percent,
-        limit.takeUnless { targets.charging.source == TargetSource.CUSTOM })
+        limit.takeUnless { targets.charging.source == TargetSource.CUSTOM },
+    )
 }
 
-internal data class TargetAlarmResult(
-    val chargingLimitReached: Boolean, val dischargingLimitReached: Boolean
-)
+internal data class TargetAlarmResult(val chargingLimitReached: Boolean, val dischargingLimitReached: Boolean)
 
 internal class TargetAlarmEvaluator {
     var chargingArmed: Boolean = false
@@ -62,7 +63,8 @@ internal class TargetAlarmEvaluator {
 
         if (update.dischargingTarget > 0 && dischargingSession) {
             val crossedDown =
-                dischargingArmed && lastPercent != null && lastPercent!! > update.dischargingTarget && update.percent <= update.dischargingTarget
+                dischargingArmed && lastPercent != null && lastPercent!! > update.dischargingTarget &&
+                    update.percent <= update.dischargingTarget
             if (crossedDown) {
                 dischargingLimitReached = true
                 dischargingArmed = false
@@ -93,7 +95,8 @@ internal class TargetAlarmEvaluator {
         lastChargingPercent = percent
         val target = update.chargingTarget
         val reachedWhilePending =
-            target != null && target < 100 && trackedRead != null && trackedRead == limit?.completedRead && pendingCrossings[target]
+            target != null && target < 100 && trackedRead != null && trackedRead == limit?.completedRead &&
+                pendingCrossings[target]
         if (trackedRead != limit?.pendingRead) {
             trackedRead = limit?.pendingRead
             pendingCrossings.clear()
@@ -108,7 +111,7 @@ internal class TargetAlarmEvaluator {
         }
 
         val crossedNow = previous != null && previous < target && percent >= target
-        val reached = reachedWhilePending || crossedNow && (limit != null || chargingArmed)
+        val reached = reachedWhilePending || (crossedNow && (limit != null || chargingArmed))
         if (reached) pendingCrossings.clear(target)
         chargingArmed = percent < target
         return reached
