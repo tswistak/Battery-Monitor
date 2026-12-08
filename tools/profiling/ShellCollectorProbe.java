@@ -20,19 +20,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.os.SystemClock;
-
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot;
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess;
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings;
-
 import java.util.List;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public final class ShellCollectorProbe {
-    private ShellCollectorProbe() {
-    }
+    private ShellCollectorProbe() {}
 
     private static JSONObject bundleJson(Bundle bundle) throws Exception {
         JSONObject result = new JSONObject();

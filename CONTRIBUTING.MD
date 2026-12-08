@@ -15,15 +15,13 @@ Following these rules makes triage, review, and maintenance much easier.
 
 ## Formatting in your editor
 
-Format one Kotlin or Java file with the same Spotless rules CI uses.
+From the repository root, format one Kotlin or Java file with the same Spotless rules CI uses.
 
 ```sh
 ./gradlew -p tools/code-quality spotlessApply "-PspotlessIdeHook=/absolute/path/to/File.kt"
 ```
 
-In Android Studio, use **Gradle > Link Gradle Project** to attach `tools/code-quality/build.gradle` separately with JDK 21. If [Spotless Daemon](https://plugins.jetbrains.com/plugin/29287-spotless-daemon) recognizes the linked build, enable **Settings > Tools > Actions on Save > Reformat code** and select **Whole file**.
-
-If your IDE offers [File Watchers](https://www.jetbrains.com/help/idea/using-file-watchers.html), add one under **Settings > Tools > File Watchers** for each of Kotlin and Java.
+For format-on-save in Android Studio, install the [File Watchers plugin](https://plugins.jetbrains.com/plugin/7177-file-watchers). Under **Settings > Tools > File Watchers**, add a **Custom** watcher for each file type (**Kotlin** and **Java**).
 
 | Field                   | Value                                                                                    |
 |-------------------------|------------------------------------------------------------------------------------------|
@@ -31,8 +29,11 @@ If your IDE offers [File Watchers](https://www.jetbrains.com/help/idea/using-fil
 | Arguments               | `-p tools/code-quality spotlessApply "-PspotlessIdeHook=$FilePath$"`                     |
 | Working directory       | `$ProjectFileDir$`                                                                       |
 | Output paths to refresh | `$FilePath$`                                                                             |
+| Environment variables   | `JAVA_HOME` pointing to your JDK 21 installation                                         |
 
-Use JDK 21. Disable **Auto-save edited files**, **Trigger on external changes**, **Create output file from stdout**, and built-in formatting and import optimization for those file types. If neither integration is available, use the command above.
+In **Advanced Options**, clear **Auto-save edited files to trigger the watcher**, **Trigger the watcher on external changes**, and **Create output file from stdout**.
+
+Under **Tools > Actions on Save**, exclude Kotlin and Java from **Reformat code**. Exclude XML as well to preserve Detekt baseline IDs.
 
 See the [E2E guide](E2E.md#formatting-and-linting) for Biome and the [profiling guide](profiling.md#python-formatting-and-linting) for Ruff.
 
