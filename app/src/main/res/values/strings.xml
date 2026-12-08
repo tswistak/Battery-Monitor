@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Not charging</string>
     <string name="history_status_fully_charged" formatted="false">Fully charged</string>
     <string name="history_periodic_measurement">Battery measurement</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d component reading</item>
+        <item quantity="other">%d component readings</item>
+    </plurals>
     <string name="history_raw_observations">Stored observations. Details show the available readings and their time.</string>
     <string name="history_export_selected">Export selected range</string>
     <string name="history_import_json">Import logs from JSON backup</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Auto</string>
     <string name="history_chart_y_fixed">Y: Fixed</string>
     <string name="history_chart_y_manual">Y: Manual</string>
+
+    <string name="history_components">Components</string>
+    <string name="history_component_average_power">Average power</string>
+    <string name="history_component_energy">Energy since boot</string>
+    <string name="history_component_subsystems">Subsystems</string>
+    <string name="history_component_rails">Power rails</string>
+    <string name="history_component_subsystem">Subsystem</string>
+    <string name="history_component_rail">Power rail</string>
+    <string name="history_component_filter">Filter by name</string>
+    <string name="history_component_no_matching">No matching monitors</string>
+    <string name="history_component_apply">Apply</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s over %2$ss</string>
 
     <string name="logs_empty" formatted="false">Logs Are Empty.</string>
     <string name="configure_log_filter" formatted="false">Show which log items?</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">On a rooted device, turn on this switch and approve Battery Monitor’s superuser request in Magisk or your root manager.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS can unlock the manufacture date, first-use date and, on some Android versions, battery state of health. The device must report these values.</string>
     <string name="adb_help_dump">DUMP lets Battery Monitor read Android service reports. Depending on the device, they can show battery temperature, thermal throttling status, charging limits, power source and low-battery status.</string>
+    <string name="adb_help_fine_power_monitors">On supported Android builds, this permission allows Battery Monitor to read component energy more frequently.</string>
     <string name="adb_help_grant">On a computer with Android SDK Platform Tools, connect your device with USB debugging enabled and approve the connection. Run one command for each permission you want to grant.</string>
     <string name="adb_help_persistence">The grants survive a reboot and work after you disconnect, even without Shizuku. Turn on “Use ADB-granted permissions” in “Settings” → “Advanced”. Check each grant in “Monitor operation”.</string>
     <string name="adb_help_revoke">Turning off the ADB switch keeps the grants on your device. To revoke a permission, reconnect and run its command below.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Waiting for Shizuku permission…</string>
     <string name="diag_status_no_stats" formatted="false">No advanced battery stats are available on this device right now.</string>
     <string name="diag_value_not_available" formatted="false">Not available</string>
-    <string name="diag_help_overview" formatted="false">Combines monitor reliability, saved predictor data and battery data in “App operation”, “Battery”, “Charging” and “Raw” tabs. Android data is available without root. Extra device data depends on the device and permissions available to Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Combines monitor reliability, saved predictor data and battery data. Android data is available without root. Extra device data depends on the device and permissions available to Battery Monitor.\n
     Available Android readings are collected automatically while “Diagnostics” is open. Tap a value to inspect and copy its reading, source and time. Original device keys and values are available in “Raw”. ADB-granted permissions, Shizuku and root can provide extra readings.</string>
     <string name="diag_section_counters" formatted="false">Counters</string>
     <string name="diag_help_counters" formatted="false">Battery readings are labeled and formatted as remaining charge in mAh, current in mA, energy in mWh, voltage in V, temperature in your selected unit, and power in W. The current multiplier also applies to calculated power. Average current and cycle count depend on device support.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">State of health</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Full charge capacity</string>
     <string name="diag_field_design_capacity" formatted="false">Design capacity</string>
+    <string name="diag_profile_capacity">Nominal capacity (system power profile)</string>
     <string name="diag_field_estimated_health" formatted="false">Estimated health</string>
     <string name="diag_capacity_inconsistent">Reported full capacity exceeds design capacity. A reliable health estimate cannot be calculated from these readings.</string>
     <string name="diag_field_capacity_level" formatted="false">Capacity level</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Charging state</string>
     <string name="diag_charging_too_cold">Too cold to charge</string>
     <string name="diag_charging_too_hot">Too hot to charge</string>
+
+    <string name="diag_component_energy">Component energy</string>
+    <string name="diag_help_component_energy">Each counter shows energy used since boot by a rail or subsystem. Android measures rail energy directly and may estimate subsystem energy. Average power uses the energy change and the elapsed time between two samples. Android may return a cached sample.\n
+    Device-wide counters include time on battery and on the charger. Rails and subsystems may overlap.</string>
+    <string name="diag_component_unavailable">Component energy readings are temporarily unavailable.</string>
+    <string name="diag_component_interval">Observed interval: %1$s</string>
+    <string name="diag_profile_title">System power profile</string>
+    <string name="diag_help_power_profile">The device manufacturer supplies static parameters for modeling consumption, along with properties such as nominal battery capacity.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Display</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Audio</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Camera</string>
+    <string name="diag_profile_memory">Memory</string>
+    <string name="diag_profile_other">Other components</string>
+    <string name="diag_components_oem">OEM component readings</string>
+    <string name="diag_help_oem_components">Some devices report additional energy or power through manufacturer-specific interfaces. Reading details identify the source, the channel, and whether the value is stale.</string>
+
     <string name="diag_section_service" formatted="false">Android battery service</string>
     <string name="diag_help_service" formatted="false">Shows original names and values from Android battery broadcasts and, when accessible, dumpsys battery. These can include charging source, battery status, temperature, voltage, and other battery-service state.</string>
     <string name="diag_section_oem_battery">Device battery readings</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Search keys</string>
     <string name="diag_no_keys">No matching keys in the available data</string>
     <string name="diag_raw_values">Raw values</string>
+    <string name="diag_profile_raw_resource">Power profile — framework resource</string>
+    <string name="diag_profile_raw_effective">Power profile — framework values</string>
+    <string name="diag_profile_unconfirmed">The framework returned this value without confirming the key exists.</string>
     <string name="diag_last_checked">Last checked: %1$s</string>
     <string name="diag_privileged_stale">The previous privileged readings are shown. Refresh to try again.</string>
     <string name="diag_help_troubleshooting" formatted="false">Android data is collected automatically in “Diagnostics”. For additional readings, enable the access methods you want under “Settings” → “Advanced”. Root or Shizuku can read fields that ADB grants alone cannot access. Shizuku must be running and authorized. Missing fields remain unavailable. If a refresh fails, the previous snapshot is marked stale.</string>

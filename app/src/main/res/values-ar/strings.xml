@@ -420,6 +420,14 @@
     <string name="history_status_not_charging" formatted="false">لا يشحن</string>
     <string name="history_status_fully_charged" formatted="false">تم الشحن بالكامل</string>
     <string name="history_periodic_measurement">قياس البطارية</string>
+    <plurals name="history_component_readings">
+        <item quantity="zero">لا توجد قراءات للمكوّنات</item>
+        <item quantity="one">قراءة واحدة للمكوّنات</item>
+        <item quantity="two">قراءتان للمكوّنات</item>
+        <item quantity="few">%d قراءات للمكوّنات</item>
+        <item quantity="many">%d قراءة للمكوّنات</item>
+        <item quantity="other">%d قراءة للمكوّنات</item>
+    </plurals>
     <string name="history_raw_observations">قراءات محفوظة. تعرض التفاصيل القياسات المتاحة ووقتها.</string>
     <string name="history_export_selected">تصدير النطاق المحدد</string>
     <string name="history_import_json">استيراد السجلات من نسخة JSON احتياطية</string>
@@ -458,6 +466,19 @@
     <string name="history_chart_y_auto">Y: تلقائي</string>
     <string name="history_chart_y_fixed">Y: ثابت</string>
     <string name="history_chart_y_manual">Y: يدوي</string>
+
+    <string name="history_components">المكوّنات</string>
+    <string name="history_component_average_power">متوسط القدرة</string>
+    <string name="history_component_energy">الطاقة منذ بدء التشغيل</string>
+    <string name="history_component_subsystems">الأنظمة الفرعية</string>
+    <string name="history_component_rails">خطوط الطاقة</string>
+    <string name="history_component_subsystem">نظام فرعي</string>
+    <string name="history_component_rail">خط طاقة</string>
+    <string name="history_component_filter">تصفية حسب الاسم</string>
+    <string name="history_component_no_matching">لا توجد مراقبات مطابقة</string>
+    <string name="history_component_apply">تطبيق</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s خلال %2$s ث</string>
 
     <string name="logs_empty" formatted="false">السجلات فارغة.</string>
     <string name="configure_log_filter" formatted="false">رؤية عناصر السجلات؟</string>
@@ -621,6 +642,7 @@
     <string name="pref_use_root_help">على جهاز بصلاحيات الجذر، فعّل هذا الخيار ووافق على طلب صلاحيات المستخدم الفائق لهذا التطبيق في Magisk أو مدير صلاحيات الجذر الذي تستخدمه.</string>
     <string name="adb_help_battery_stats">قد يتيح إذن BATTERY_STATS الاطّلاع على تاريخ التصنيع وتاريخ أول استخدام، وعلى حالة سلامة البطارية في بعض إصدارات Android. يجب أن يوفّر الجهاز هذه القيم.</string>
     <string name="adb_help_dump">يتيح إذن DUMP لتطبيق Battery Monitor قراءة تقارير خدمات Android. بحسب الجهاز، قد تعرض هذه التقارير درجة حرارة البطارية، وحالة خفض الأداء بسبب الحرارة، وحدود الشحن، ومصدر الطاقة، وما إذا كان شحن البطارية منخفضًا.</string>
+    <string name="adb_help_fine_power_monitors">في إصدارات Android المتوافقة، يتيح هذا الإذن لتطبيق Battery Monitor قراءة استهلاك الطاقة للمكوّنات بوتيرة أعلى.</string>
     <string name="adb_help_grant">استخدم جهاز كمبيوتر مزودًا بحزمة Android SDK Platform Tools. فعّل تصحيح أخطاء USB على جهازك ثم وصّله بالكمبيوتر ووافق على الاتصال. نفّذ أمرًا لكل إذن تريد منحه.</string>
     <string name="adb_help_persistence">تبقى الأذونات بعد إعادة التشغيل وتعمل بعد فصل الجهاز حتى من دون Shizuku. فعّل «استخدام الأذونات الممنوحة عبر ADB» ضمن «الإعدادات» ← «متقدم». يمكنك التحقق من كل إذن في «تشغيل المراقبة».</string>
     <string name="adb_help_revoke">عند إيقاف مفتاح ADB تبقى الأذونات على جهازك. لسحب أحدها، أعد توصيل الجهاز ونفّذ الأمر المقابل أدناه.</string>
@@ -633,7 +655,7 @@
     <string name="diag_status_waiting_permission" formatted="false">بانتظار إذن Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">لا تتوفر أي إحصاءات بطارية متقدمة على هذا الجهاز حاليًا.</string>
     <string name="diag_value_not_available" formatted="false">غير متاح</string>
-    <string name="diag_help_overview" formatted="false">يجمع موثوقية المراقبة وبيانات التنبؤ المحفوظة وبيانات البطارية في علامات «تشغيل التطبيق» و«البطارية» و«الشحن» و«البيانات الخام». تتوفر بيانات Android دون root. تعتمد بيانات الجهاز الإضافية على الجهاز والأذونات المتاحة لـ Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">يجمع موثوقية المراقبة وبيانات التنبؤ المحفوظة وبيانات البطارية. تتوفر بيانات Android دون root. تعتمد بيانات الجهاز الإضافية على الجهاز والأذونات المتاحة لـ Battery Monitor.\n
     تُجمع قراءات Android المتاحة تلقائيًا ما دام «التشخيص» مفتوحًا. اضغط على قيمة لفحص ونسخ قراءتها ومصدرها ووقتها. تتوفر مفاتيح الجهاز وقيمه الأصلية في «البيانات الخام». يمكن أن توفّر الأذونات الممنوحة عبر ADB وShizuku وصلاحيات الروت قراءات إضافية.</string>
     <string name="diag_section_counters" formatted="false">العدادات</string>
     <string name="diag_help_counters" formatted="false">تُسمى قراءات البطارية وتُنسق كشحنة متبقية بوحدة mAh وتيار بوحدة mA وطاقة بوحدة mWh وجهد بوحدة V وحرارة بالوحدة المختارة وقدرة بوحدة W. ينطبق مضاعف التيار أيضًا على القدرة المحسوبة. يعتمد متوسط التيار وعدد الدورات على دعم الجهاز.</string>
@@ -649,6 +671,7 @@
     <string name="diag_field_state_of_health" formatted="false">حالة الصحة</string>
     <string name="diag_field_full_charge_capacity" formatted="false">سعة الشحن الكامل</string>
     <string name="diag_field_design_capacity" formatted="false">السعة التصميمية</string>
+    <string name="diag_profile_capacity">السعة الاسمية (ملف الطاقة للنظام)</string>
     <string name="diag_field_estimated_health" formatted="false">الحالة التقديرية</string>
     <string name="diag_capacity_inconsistent">السعة الكاملة المبلغ عنها تتجاوز سعة التصميم. لا يمكن حساب تقدير موثوق للصحة من هذه القراءات.</string>
     <string name="diag_field_capacity_level" formatted="false">مستوى السعة</string>
@@ -668,6 +691,28 @@
     <string name="diag_field_charging_state" formatted="false">حالة الشحن</string>
     <string name="diag_charging_too_cold">باردة جدًا للشحن</string>
     <string name="diag_charging_too_hot">ساخنة جدًا للشحن</string>
+
+    <string name="diag_component_energy">طاقة المكوّنات</string>
+    <string name="diag_help_component_energy">يعرض كل عدّاد الطاقة المستهلكة منذ بدء التشغيل في خط طاقة أو نظام فرعي. يقيس Android طاقة خطوط التغذية مباشرةً، وقد يقدّر طاقة الأنظمة الفرعية. تُحسب القدرة المتوسطة من تغيّر الطاقة والوقت المنقضي بين عينتين. قد يعيد Android عينة مخزّنة مؤقتًا.\n
+    تشمل عدادات الجهاز بالكامل وقت التشغيل على البطارية ووقت الاتصال بالشاحن. قد تتداخل قراءات خطوط الطاقة والأنظمة الفرعية.</string>
+    <string name="diag_component_unavailable">قراءات طاقة المكوّنات غير متاحة مؤقتًا.</string>
+    <string name="diag_component_interval">فترة القياس: %1$s</string>
+    <string name="diag_profile_title">ملف الطاقة للنظام</string>
+    <string name="diag_help_power_profile">توفّر الشركة المصنّعة معلمات ثابتة لنمذجة الاستهلاك، إلى جانب خصائص مثل السعة الاسمية للبطارية.</string>
+    <string name="diag_profile_cpu">المعالج</string>
+    <string name="diag_profile_display">الشاشة</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">المودم</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">الصوت</string>
+    <string name="diag_profile_video">الفيديو</string>
+    <string name="diag_profile_camera">الكاميرا</string>
+    <string name="diag_profile_memory">الذاكرة</string>
+    <string name="diag_profile_other">مكوّنات أخرى</string>
+    <string name="diag_components_oem">قراءات المكوّنات من الشركة المصنّعة</string>
+    <string name="diag_help_oem_components">تبلّغ بعض الأجهزة عن قراءات إضافية للطاقة أو القدرة عبر واجهات خاصة بالشركة المصنّعة. تعرض تفاصيل القراءة المصدر والقناة وما إذا كانت القيمة قديمة.</string>
+
     <string name="diag_section_service" formatted="false">خدمة بطارية Android</string>
     <string name="diag_help_service" formatted="false">يعرض الأسماء والقيم الأصلية من بثوث بطارية Android، ومن dumpsys battery عند إتاحته. قد تشمل مصدر الشحن وحالة البطارية والحرارة والجهد وحالات أخرى لخدمة البطارية.</string>
     <string name="diag_section_oem_battery">قراءات بطارية الجهاز</string>
@@ -876,6 +921,9 @@
     <string name="diag_search_key">البحث في المفاتيح</string>
     <string name="diag_no_keys">لا توجد مفاتيح مطابقة في البيانات المتاحة</string>
     <string name="diag_raw_values">القيم الخام</string>
+    <string name="diag_profile_raw_resource">ملف الطاقة — مورد إطار عمل النظام</string>
+    <string name="diag_profile_raw_effective">ملف الطاقة — قيم إطار عمل النظام</string>
+    <string name="diag_profile_unconfirmed">أعاد إطار عمل النظام هذه القيمة دون تأكيد وجود المفتاح.</string>
     <string name="diag_last_checked">آخر تحقق: %1$s</string>
     <string name="diag_privileged_stale">تُعرض القراءات المميزة السابقة. حدّث للمحاولة مجددًا.</string>
     <string name="diag_help_troubleshooting" formatted="false">يجمع «التشخيص» بيانات Android تلقائيًا. للحصول على قراءات إضافية، فعّل طرق الوصول المطلوبة في «الإعدادات» ← «متقدم». تتيح صلاحيات الروت أو Shizuku قراءة حقول لا تكفي أذونات ADB وحدها للوصول إليها. يجب أن يكون Shizuku قيد التشغيل وأن يُمنح الإذن. تظل الحقول المفقودة غير متاحة. إذا تعذّر التحديث، تُعرض اللقطة السابقة مع إشارة إلى أنها قديمة.</string>

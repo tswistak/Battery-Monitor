@@ -297,19 +297,33 @@ internal object AutoLogExporter {
                     AutoLogExportMode.APPEND -> {
                         val fileName = LogExport.appendFileName(format)
                         val existingUri = findDocument(context, treeUri, fileName)
-                        val after = previous.takeIf { existingUri != null }
                         val uri = existingUri ?: createDocument(
                             context, treeUri, mimeType(format), fileName
                         )
+                        LogExport.recoverAppend(context, uri)
+                        val after = preferences.getLong(timeKey, 0)
+                            .takeIf { existingUri != null && preferences.contains(timeKey) }
                         database.readExportRecords(
                             after,
                             exportThrough,
                             preferences.exportWatermarkId(after, timeKey, idKey)
                         ) { rows ->
                             val records = rows.map(::record)
+                            val watermark = {
+                                lastWritten?.let {
+                                    AppendWatermark(
+                                        AppendWatermarkStore.AUTOMATIC, it
+                                    )
+                                }
+                            }
                             when (format) {
-                                LogExportFormat.CSV -> LogExport.appendCsv(context, uri, records)
-                                LogExportFormat.JSON -> LogExport.appendJson(context, uri, records)
+                                LogExportFormat.CSV -> LogExport.appendCsv(
+                                    context, uri, records, watermark
+                                )
+
+                                LogExportFormat.JSON -> LogExport.appendJson(
+                                    context, uri, records, watermark
+                                )
                             }
                         }
                     }
@@ -317,7 +331,7 @@ internal object AutoLogExporter {
             } finally {
                 database.close()
             }
-            lastWritten?.let { last ->
+            lastWritten?.takeIf { mode == AutoLogExportMode.NEW_FILE }?.let { last ->
                 LogExport.withWatermarkLock(context) {
                     preferences.saveExportWatermark(timeKey, idKey, last)
                 }

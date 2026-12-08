@@ -10,7 +10,9 @@ package codes.swistak.batterymonitor.ui.help
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.alarms.AlarmGroup
+import codes.swistak.batterymonitor.monitoring.power.FINE_POWER_MONITOR_PERMISSION
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.settings.SettingCatalog
 import codes.swistak.batterymonitor.ui.settings.alarmGroupIcon
@@ -20,8 +22,14 @@ internal data class HelpParagraph(
     val subheading: Boolean = false,
     val controlKey: String? = null,
     val iconResources: List<Int> = emptyList(),
-    val adbPermissionCommand: String? = null
-)
+    val adbPermissionCommand: String? = null,
+    val adbPermissions: List<String> = emptyList()
+) {
+    fun adbCommands(packageName: String, userId: Int): List<String> {
+        val command = adbPermissionCommand ?: return emptyList()
+        return adbPermissions.map { "adb shell pm $command --user $userId $packageName $it" }
+    }
+}
 
 internal data class HelpSection(
     @param:StringRes val titleResource: Int?,
@@ -34,15 +42,46 @@ internal const val MONITORING_HELP_TOPIC = "monitoring_help"
 internal const val CHARGING_TOOLS_HELP_TOPIC = "charging_tools_help"
 internal const val ADB_PERMISSIONS_HELP_TOPIC = "adb_permissions_help"
 
-private val adbPermissionsHelp = HelpSection(
-    R.string.diagnostics_adb, listOf(
-        HelpParagraph(R.string.adb_help_battery_stats),
-        HelpParagraph(R.string.adb_help_dump),
-        HelpParagraph(R.string.adb_help_grant, adbPermissionCommand = "grant"),
-        HelpParagraph(R.string.adb_help_persistence),
-        HelpParagraph(R.string.adb_help_revoke, adbPermissionCommand = "revoke"),
-    ), controlKey = "diagnostics_adb"
+internal data class PowerMonitorHelp(
+    val componentEnergy: Boolean = false, val fine: Boolean = false
 )
+
+internal suspend fun powerMonitorHelp(
+    sdkInt: Int,
+    explainsComponents: Boolean,
+    permissionDefined: () -> Boolean,
+    hasMonitors: suspend () -> Boolean
+): PowerMonitorHelp {
+    if (sdkInt < 35) return PowerMonitorHelp()
+    val fineDefined = permissionDefined()
+    val monitors = (explainsComponents || fineDefined) && hasMonitors()
+    return PowerMonitorHelp(
+        componentEnergy = monitors && explainsComponents, fine = monitors && fineDefined
+    )
+}
+
+private fun adbPermissionsHelp(showFinePowerMonitors: Boolean): HelpSection {
+    val permissions = AdbBatteryPermission.entries.map { it.permissionName } + listOfNotNull(
+        FINE_POWER_MONITOR_PERMISSION.takeIf { showFinePowerMonitors })
+    return HelpSection(
+        R.string.diagnostics_adb, listOfNotNull(
+            HelpParagraph(R.string.adb_help_battery_stats),
+            HelpParagraph(R.string.adb_help_dump),
+            HelpParagraph(R.string.adb_help_fine_power_monitors).takeIf { showFinePowerMonitors },
+            HelpParagraph(
+                R.string.adb_help_grant,
+                adbPermissionCommand = "grant",
+                adbPermissions = permissions
+            ),
+            HelpParagraph(R.string.adb_help_persistence),
+            HelpParagraph(
+                R.string.adb_help_revoke,
+                adbPermissionCommand = "revoke",
+                adbPermissions = permissions
+            ),
+        ), controlKey = "diagnostics_adb"
+    )
+}
 
 internal fun diagnosticDetailHelpTopic(detail: String?): String =
     when (detail?.substringBefore(':')) {
@@ -52,8 +91,12 @@ internal fun diagnosticDetailHelpTopic(detail: String?): String =
     }
 
 internal fun helpSections(
-    topic: String?, sdkInt: Int, chargingTargetMode: String?
+    topic: String?,
+    sdkInt: Int,
+    chargingTargetMode: String?,
+    monitorHelp: PowerMonitorHelp = PowerMonitorHelp()
 ): List<HelpSection> {
+    val adbPermissionsHelp = adbPermissionsHelp(monitorHelp.fine)
     val customTargetVisible = SettingCatalog.isVisible(
         SettingsContract.KEY_CUSTOM_CHARGING_TARGET, sdkInt, chargingTargetMode
     )
@@ -621,6 +664,37 @@ internal fun helpSections(
                 )
             ),
             HelpSection(
+                R.string.nav_battery_group, listOf(
+                    HelpParagraph(R.string.diag_section_counters, subheading = true),
+                    HelpParagraph(R.string.diag_help_counters),
+                    HelpParagraph(R.string.diag_section_capacity, subheading = true),
+                    HelpParagraph(R.string.diag_help_capacity),
+                )
+            ),
+            HelpSection(
+                R.string.diag_section_charging, listOf(
+                    HelpParagraph(R.string.diag_help_charging),
+                    HelpParagraph(
+                        R.string.charging_diagnostics_title,
+                        subheading = true,
+                        controlKey = "charging_diagnostics_capture"
+                    ),
+                    HelpParagraph(R.string.charging_diagnostics_help_overview),
+                )
+            ),
+            HelpSection(
+                R.string.history_components, listOfNotNull(
+                    HelpParagraph(
+                        R.string.diag_component_energy, subheading = true
+                    ).takeIf { monitorHelp.componentEnergy },
+                    HelpParagraph(R.string.diag_help_component_energy).takeIf { monitorHelp.componentEnergy },
+                    HelpParagraph(R.string.diag_profile_title, subheading = true),
+                    HelpParagraph(R.string.diag_help_power_profile),
+                    HelpParagraph(R.string.diag_components_oem, subheading = true),
+                    HelpParagraph(R.string.diag_help_oem_components),
+                )
+            ),
+            HelpSection(
                 R.string.diag_overview, listOfNotNull(
                     HelpParagraph(R.string.diagnostics_service, subheading = true),
                     HelpParagraph(R.string.diagnostics_service_help),
@@ -638,25 +712,6 @@ internal fun helpSections(
                     HelpParagraph(R.string.diagnostics_battery_optimization_help),
                     HelpParagraph(R.string.device_data_predictor, subheading = true),
                     HelpParagraph(R.string.diagnostics_predictor_help),
-                )
-            ),
-            HelpSection(
-                R.string.nav_battery_group, listOf(
-                    HelpParagraph(R.string.diag_section_counters, subheading = true),
-                    HelpParagraph(R.string.diag_help_counters),
-                    HelpParagraph(R.string.diag_section_capacity, subheading = true),
-                    HelpParagraph(R.string.diag_help_capacity),
-                )
-            ),
-            HelpSection(
-                R.string.diag_section_charging, listOf(
-                    HelpParagraph(R.string.diag_help_charging),
-                    HelpParagraph(
-                        R.string.charging_diagnostics_title,
-                        subheading = true,
-                        controlKey = "charging_diagnostics_capture"
-                    ),
-                    HelpParagraph(R.string.charging_diagnostics_help_overview),
                 )
             ),
             HelpSection(

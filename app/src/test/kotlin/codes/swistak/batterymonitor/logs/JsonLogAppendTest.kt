@@ -15,6 +15,8 @@ package codes.swistak.batterymonitor.logs
 import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.ContextWrapper
+import android.content.SharedPreferences
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
@@ -25,6 +27,8 @@ import codes.swistak.batterymonitor.devicebackup.DeviceDataBackup
 import codes.swistak.batterymonitor.devicebackup.DeviceDataType
 import codes.swistak.batterymonitor.devicebackup.LogImportMode
 import codes.swistak.batterymonitor.devicebackup.Version2DeviceDataImporter
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -65,6 +69,17 @@ class JsonLogAppendTest {
         voltage = null,
         currentMicroAmps = -165_000,
         remainingChargeMicroampHours = null
+    )
+    private val component = PowerMonitorObservation(
+        channel = PowerMonitorChannel(
+            PowerMonitorChannel.TYPE_MEASUREMENT, "CPU, \"big\"\nrail", "local-1"
+        ),
+        segment = "segment-1",
+        energyMicroJoules = 9_007_199_254_740_999,
+        sourceElapsedMillis = 50_000,
+        sourceTimeMillis = 150,
+        intervalMillis = 2_000,
+        intervalMicroJoules = 240_000
     )
     private val uri = Uri.parse("content://json-append/document/history")
     private lateinit var file: File
@@ -162,15 +177,22 @@ class JsonLogAppendTest {
             }
             val preservedOld =
                 if (version == 1) old.copy(remainingChargeMicroampHours = null) else old
-            val expected = listOf(preservedOld, observation, observation.copy(charge = 49))
+            val componentLog = observation.copy(powerMonitors = listOf(component))
+            val tied = observation.copy(charge = 49)
+            val expected = listOf(preservedOld, componentLog, tied)
             file.writeText(original.toString())
 
             LogExport.appendJson(
-                context, uri, sequenceOf(observation, observation.copy(charge = 49))
+                context, uri, sequenceOf(componentLog, tied)
             )
 
             val result = JSONObject(file.readText())
-            assertEquals(2, result.getInt("version"))
+            assertEquals(3, result.getInt("version"))
+            assertEquals(
+                component.energyMicroJoules,
+                result.getJSONArray("logs").getJSONObject(1).getJSONArray("powerMonitors")
+                    .getJSONObject(0).getLong("energyMicroJoules")
+            )
             assertEquals(expected, decodedLogs(file.readText()))
             if (version == 1) {
                 val preserved = result.getJSONArray("logs").getJSONObject(0)
@@ -183,15 +205,70 @@ class JsonLogAppendTest {
             assertEquals("old device", result.getJSONObject("metadata").getString("source"))
             assertEquals("preserve", result.getJSONObject("predictor").getString("custom"))
             assertEquals(2.5, result.getJSONObject("predictor").getDouble("averageDischarge"), 0.0)
-            if (version == 1) assertEquals(
-                1, result.getJSONObject("predictor").getInt("stateVersion")
-            )
+            val predictor = result.getJSONObject("predictor")
+            if (version == 1) assertEquals(1, predictor.getInt("stateVersion"))
+            else assertFalse(predictor.has("stateVersion"))
             val backup =
                 DeviceDataBackup.readFromUri(context, Uri.fromFile(file), temporary.newFile())
             DeviceDataBackup.restore(
                 context, backup, setOf(DeviceDataType.LOGS), LogImportMode.REPLACE
             )
             assertEquals(expected, storedLogs())
+        }
+    }
+
+    @Test
+    fun old_target_is_migrated_with_no_pending_rows_and_current_noop_keeps_its_bytes() =
+        runBlocking {
+            val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+            val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+            val request = HistoryExportRequest(
+                100, 200, LogExportFormat.JSON, append = true, advanceWatermark = true
+            )
+            preferences.edit().putLong(timeKey, 100).putLong(idKey, 17).commit()
+            for (version in listOf(1, 2)) {
+                val before = provider.writes
+                // The old record is present only in the file. The unknown integer exceeds Long's range.
+                file.writeText(
+                    document(old).replace(
+                        "\"version\":3", "\"data\":18446744073709551617,\"version\":$version"
+                    )
+                )
+                exportHistory(context, uri, request)
+                val migrated = file.readText()
+                assertTrue(migrated.contains("\"data\":18446744073709551617"))
+                assertEquals(3, JSONObject(migrated).getInt("version"))
+                assertEquals(listOf(old), decodedLogs(migrated))
+                exportHistory(context, uri, request)
+                assertEquals(migrated, file.readText())
+                assertEquals(before + 1, provider.writes)
+                assertEquals(100L, preferences.getLong(timeKey, -1))
+                assertEquals(17L, preferences.getLong(idKey, -1))
+            }
+        }
+
+    @Test
+    fun component_fields_can_precede_the_parent_and_are_validated_only_for_history_restore() {
+        val original = """{"logs":[{"powerMonitors":[{"segment":"s","intervalMicroJoules":0,
+            "sourceTimeMillis":9007199254740997,"name":"Custom rail","intervalMillis":12,"type":1,
+            "energyMicroJoules":9007199254740999,"sourceElapsedMillis":1000}],"time":100,"status":100}],
+            "version":3,"predictor":{"stateVersion":2}}"""
+        val restored = decodedLogs(original).single().powerMonitors.single()
+        assertEquals(9_007_199_254_740_999L, restored.energyMicroJoules)
+        assertEquals(9_007_199_254_740_997L, restored.sourceTimeMillis)
+        assertEquals(0.0, requireNotNull(restored.averagePowerMilliwatts), 0.0)
+        val invalid = original.replace("\"intervalMillis\":12", "\"intervalMillis\":0")
+        val backup = DeviceDataBackup.read(invalid.byteInputStream(), temporary.newFile())
+        DeviceDataBackup.validate(backup, setOf(DeviceDataType.PREDICTOR_DATA))
+        assertThrows(IllegalArgumentException::class.java) {
+            DeviceDataBackup.validate(backup, setOf(DeviceDataType.LOGS))
+        }
+        val invalidPredictor = original.replace("\"stateVersion\":2", "\"stateVersion\":[]")
+        val backupWithLogs =
+            DeviceDataBackup.read(invalidPredictor.byteInputStream(), temporary.newFile())
+        DeviceDataBackup.validate(backupWithLogs, setOf(DeviceDataType.LOGS))
+        assertThrows(IllegalArgumentException::class.java) {
+            DeviceDataBackup.validate(backupWithLogs, setOf(DeviceDataType.PREDICTOR_DATA))
         }
     }
 
@@ -254,14 +331,14 @@ class JsonLogAppendTest {
             "[]",
             "{\"version\":2}",
             "{\"version\":2,\"logs\":null}",
-            "{\"version\":3,\"logs\":[]}",
+            "{\"version\":4,\"logs\":[]}",
+            "{\"version\":3,\"logs\":[{\"status\":100,\"time\":1,\"powerMonitors\":[{}]}]}",
             "{\"version\":2.5,\"logs\":[]}",
             "{\"version\":\"2\",\"logs\":[]}",
             "{\"version\":2,\"logs\":[{\"status\":100,\"time\":\"bad\"}]}",
             "$good {}",
             "$good trailing",
             "{version:2,logs:[]}",
-            "{\"version\":2,\"logs\":[],\"metadata\":18446744073709551617}",
             "{\"version\":2,\"logs\":[],\"metadata\":{\"x\":1,\"x\":2}}"
         )
         for (original in rejected) {
@@ -318,9 +395,10 @@ class JsonLogAppendTest {
 
     @Test
     fun failed_replacement_restores_original_and_does_not_advance_manual_watermark() {
-        val original = document(old)
+        val original = JSONObject(document(old)).put("version", 2).toString()
         file.writeText(original)
-        preferences.edit().putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 100).commit()
+        preferences.edit().putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 100)
+            .putLong(SettingsContract.KEY_LAST_LOG_EXPORT_ID, 17).commit()
         addObservation()
         provider.failWrites = 1
 
@@ -335,47 +413,144 @@ class JsonLogAppendTest {
         }
         assertEquals(original, file.readText())
         assertEquals(100L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 0))
+        assertEquals(17L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_ID, -1))
         assertTrue(
             File(context.filesDir, "export-recovery").listFiles().orEmpty()
                 .none { it.extension == "original" })
     }
 
     @Test
-    fun interrupted_or_failed_restoration_keeps_original_and_retry_restores_using_tree_uri() {
-        val original = document(old)
+    fun interrupted_replacement_recovers_original_and_retries_using_tree_uri() = runBlocking {
+        val original = JSONObject(document(old)).put("version", 2).toString()
+        val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+        val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+        val request = HistoryExportRequest(
+            100, 200, LogExportFormat.JSON, append = true, advanceWatermark = true
+        )
+        preferences.edit().putLong(timeKey, 100).putLong(idKey, 17).commit()
+        addObservation()
         file.writeText(original)
         provider.failWrites = 2
         assertThrows(LogExportRecoveryException::class.java) {
-            LogExport.appendJson(context, uri, sequenceOf(observation))
+            runBlocking { exportHistory(context, uri, request) }
         }
         val copies = File(context.filesDir, "export-recovery").listFiles().orEmpty()
             .filter { it.extension == "original" }
         assertEquals(1, copies.size)
         assertEquals(original, copies.single().readText())
+        assertEquals("partial replacement", file.readText())
+        assertEquals(100L, preferences.getLong(timeKey, -1))
+        assertEquals(17L, preferences.getLong(idKey, -1))
 
         val treeUri = Uri.parse("content://json-append/tree/root/document/history")
-        LogExport.appendJson(context, treeUri, emptySequence())
-        assertEquals(original, file.readText())
+        exportHistory(context, treeUri, request)
+        assertEquals(3, JSONObject(file.readText()).getInt("version"))
+        assertEquals(listOf(old, observation), decodedLogs(file.readText()))
         assertFalse(copies.single().exists())
+        assertEquals(200L, preferences.getLong(timeKey, -1))
+        assertTrue(preferences.getLong(idKey, -1) != 17L)
     }
 
     @Test
-    fun successful_write_with_failed_watermark_stays_visible_and_retry_keeps_all_observations() {
-        file.writeText(document(old))
+    fun verified_migration_recovers_failed_watermark_without_reappending_same_rows() = runBlocking {
+        val original = JSONObject(document(old)).put("version", 2).toString()
+        file.writeText(original)
+        val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+        val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+        preferences.edit().putLong(timeKey, 100).putLong(idKey, 17).commit()
+        addObservation()
         val request = HistoryExportRequest(
             100, 200, LogExportFormat.JSON, append = true, advanceWatermark = true
         )
-        assertThrows(IllegalStateException::class.java) {
-            completeHistoryExport(request, write = {
-                LogExport.appendJson(context, uri, sequenceOf(observation))
-                HistoryKey(observation.time, 1)
-            }, saveWatermark = { error("Watermark storage unavailable") })
+        assertThrows(LogExportRecoveryException::class.java) {
+            runBlocking { exportHistory(failedWatermarkContext(), uri, request) }
         }
-        assertEquals(listOf(old, observation), decodedLogs(file.readText()))
-        LogExport.appendJson(context, uri, sequenceOf(observation))
-        assertEquals(
-            listOf(old, observation, observation), decodedLogs(file.readText())
+        val written = file.readText()
+        assertEquals(listOf(old, observation), decodedLogs(written))
+        assertEquals(100L, preferences.getLong(timeKey, -1))
+        assertEquals(17L, preferences.getLong(idKey, -1))
+        val copy = File(context.filesDir, "export-recovery/${exportRecoveryKey(uri)}.original")
+        assertEquals(original, copy.readText())
+
+        exportHistory(context, uri, request)
+        assertEquals(written, file.readText())
+        assertEquals(1, provider.writes)
+        val database = LogDatabase(context)
+        try {
+            val key = database.readExportRecords(null, Long.MAX_VALUE, null) { it.single().key }
+            assertEquals(key.time, preferences.getLong(timeKey, -1))
+            assertEquals(key.id, preferences.getLong(idKey, -1))
+        } finally {
+            database.close()
+        }
+        assertFalse(copy.exists())
+    }
+
+    @Test
+    fun retry_uses_receipts_original_watermark_store_and_preserves_a_newer_watermark() =
+        runBlocking {
+            val autoTime = SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME
+            val autoId = SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID
+            val manualTime = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
+            val manualId = SettingsContract.KEY_LAST_LOG_EXPORT_ID
+            val request = HistoryExportRequest(
+                100, 200, LogExportFormat.JSON, append = true, advanceWatermark = true
+            )
+            preferences.edit().putLong(manualTime, 100).putLong(manualId, 17).commit()
+            for (latest in listOf(HistoryKey(100, 9), HistoryKey(200, 21))) {
+                file.writeText(document(old))
+                preferences.edit().putLong(autoTime, 100).putLong(autoId, 9).commit()
+                val appended = HistoryKey(200, 20)
+                assertThrows(LogExportRecoveryException::class.java) {
+                    LogExport.appendJson(failedWatermarkContext(), uri, sequenceOf(observation)) {
+                        AppendWatermark(AppendWatermarkStore.AUTOMATIC, appended)
+                    }
+                }
+                val written = file.readText()
+                preferences.edit().putLong(autoTime, latest.time).putLong(autoId, latest.id)
+                    .commit()
+                exportHistory(context, uri, request)
+                val expected = if (latest.time < appended.time) appended else latest
+                assertEquals(expected.time, preferences.getLong(autoTime, -1))
+                assertEquals(expected.id, preferences.getLong(autoId, -1))
+                assertEquals(100L, preferences.getLong(manualTime, -1))
+                assertEquals(17L, preferences.getLong(manualId, -1))
+                assertEquals(written, file.readText())
+            }
+        }
+
+    @Test
+    fun two_manual_appends_prepared_with_the_same_watermark_export_a_row_once() = runBlocking {
+        file.writeText(document(old))
+        addObservation()
+        val request = HistoryExportRequest(
+            100, 200, LogExportFormat.JSON, append = true, advanceWatermark = true
         )
+        exportHistory(context, uri, request)
+        val written = file.readText()
+        exportHistory(context, uri, request)
+        assertEquals(written, file.readText())
+        assertEquals(listOf(old, observation), decodedLogs(written))
+        assertEquals(1, provider.writes)
+    }
+
+    private fun failedWatermarkContext(): ContextWrapper = object : ContextWrapper(context) {
+        override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
+            val underlying = super.getSharedPreferences(name, mode)
+            return object : SharedPreferences by underlying {
+                override fun edit(): SharedPreferences.Editor {
+                    val editor = underlying.edit()
+                    return object : SharedPreferences.Editor by editor {
+                        override fun putLong(key: String?, value: Long): SharedPreferences.Editor =
+                            apply {
+                                editor.putLong(key, value)
+                            }
+
+                        override fun commit(): Boolean = false
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -447,7 +622,8 @@ class JsonLogAppendTest {
 
     @Test
     fun automatic_export_retries_rows_committed_after_a_previous_run_including_timestamp_ties() {
-        file.writeText(document())
+        val fileOnly = old.copy(time = 50)
+        file.writeText(JSONObject(document(fileOnly)).put("version", 2).toString())
         preferences.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
             .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, "24").putString(
                 SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, "content://json-append/tree/root"
@@ -461,11 +637,20 @@ class JsonLogAppendTest {
                 old.time, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1)
             )
 
-            val tied = old.copy(charge = 49)
+            val tied = old.copy(charge = 49, powerMonitors = listOf(component))
             database.addLogs(sequenceOf(tied, observation))
             AutoLogExporter.exportInMainProcess(context)
+            val exported = file.readText()
+            val latest = database.readExportRecords(null, Long.MAX_VALUE, null) { it.last().key }
+            assertEquals(
+                latest.time, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1)
+            )
+            assertEquals(
+                latest.id, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID, -1)
+            )
             AutoLogExporter.exportInMainProcess(context)
-            assertEquals(listOf(old, tied, observation), decodedLogs(file.readText()))
+            assertEquals(exported, file.readText())
+            assertEquals(listOf(fileOnly, old, tied, observation), decodedLogs(file.readText()))
         } finally {
             database.close()
         }

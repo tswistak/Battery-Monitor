@@ -18,6 +18,7 @@ package codes.swistak.batterymonitor.ui.diagnostics
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsDurationFormatter
+import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
 import codes.swistak.batterymonitor.monitoring.PredictorRecentState
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import java.util.Locale
@@ -36,40 +37,66 @@ internal class DiagnosticsProjectionCache {
     private var battery: List<DiagnosticGroup>? = null
     private var charging: List<DiagnosticGroup>? = null
     private var raw: List<DiagnosticGroup>? = null
+    private var components: List<DiagnosticGroup>? = null
 
     @Synchronized
     fun groups(
-        sources: List<AdvancedBatterySnapshot>, display: DiagnosticsFormat, tab: Int
+        sources: List<AdvancedBatterySnapshot>,
+        display: DiagnosticsFormat,
+        tab: DiagnosticsTab,
+        profile: SystemPowerProfileSnapshot? = null,
+        includeRawOem: Boolean = true,
+        componentMonitor: ComponentMonitorState? = null
     ): List<DiagnosticGroup> {
-        require(tab in 0..3)
-        if (tab == 0) return emptyList()
+        if (tab == DiagnosticsTab.OVERVIEW) return emptyList()
         if (snapshots != sources) {
             snapshots = sources.toList()
             normalized = null
             battery = null
             charging = null
             raw = null
+            components = null
         }
-        if (tab == 3) return raw ?: mergedRawDiagnosticGroups(sources).also { raw = it }
+        if (tab == DiagnosticsTab.RAW) {
+            val base = if (includeRawOem) {
+                raw ?: mergedRawDiagnosticGroups(sources).also { raw = it }
+            } else mergedRawDiagnosticGroups(sources, includeOem = false)
+            val componentGroups =
+                componentMonitor?.let(::rawComponentMonitorGroups).orEmpty() + profileRawGroups(
+                    profile
+                )
+            return if (componentGroups.isEmpty()) base else base + componentGroups
+        }
         if (format != display) {
             format = display
             normalized = null
             battery = null
             charging = null
+            components = null
         }
         val merged = normalized ?: (mergedDiagnosticGroups(
             sources, display.multiplier, display.fahrenheit, display.locale
         ) + interpretedOemDiagnosticGroups(sources, display)).also { normalized = it }
-        return if (tab == 1) {
-            battery
-                ?: (merged.filter { it.section == DiagnosticSection.BATTERY } + deviceDiagnosticGroups(
-                    sources, charging = false, locale = display.locale
-                )).also { battery = it }
-        } else {
-            charging
+        return when (tab) {
+            DiagnosticsTab.BATTERY -> {
+                val base = battery
+                    ?: (merged.filter { it.section == DiagnosticSection.BATTERY } + deviceDiagnosticGroups(
+                        sources, charging = false, locale = display.locale
+                    )).also { battery = it }
+                withNominalCapacity(base, profile, display.locale)
+            }
+
+            DiagnosticsTab.CHARGING -> charging
                 ?: (merged.filter { it.section == DiagnosticSection.CHARGING } + deviceDiagnosticGroups(
                     sources, charging = true, locale = display.locale
                 )).also { charging = it }
+
+            DiagnosticsTab.COMPONENTS -> profileComponentGroups(
+                profile, display.locale
+            ) + (components ?: merged.filter { it.section == DiagnosticSection.COMPONENTS }
+                .also { components = it })
+
+            DiagnosticsTab.OVERVIEW, DiagnosticsTab.RAW -> error("Tab was already handled")
         }
     }
 }

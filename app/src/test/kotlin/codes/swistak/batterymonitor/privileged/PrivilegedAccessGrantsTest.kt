@@ -14,8 +14,11 @@ package codes.swistak.batterymonitor.privileged
 
 import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
 import codes.swistak.batterymonitor.common.CommandExecutor
+import codes.swistak.batterymonitor.monitoring.power.FINE_POWER_MONITOR_PERMISSION
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -30,6 +33,27 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class PrivilegedAccessGrantsTest {
+    @Test
+    fun `fine Power Monitor grant alone does not enable privileged battery collection`() {
+        val app = RuntimeEnvironment.getApplication()
+        val permissions = shadowOf(app)
+        val previous = PrivilegedAccess.settings
+        PrivilegedAccess.initialize(app)
+        try {
+            permissions.denyPermissions(Manifest.permission.BATTERY_STATS, Manifest.permission.DUMP)
+            permissions.grantPermissions(FINE_POWER_MONITOR_PERMISSION)
+            assertEquals(
+                PackageManager.PERMISSION_GRANTED,
+                app.checkSelfPermission(FINE_POWER_MONITOR_PERMISSION)
+            )
+            PrivilegedAccess.setEnabled(PrivilegedAccessSettings(adb = true))
+            assertFalse(PrivilegedAccess.isEnabled())
+            assertFalse(PrivilegedAccess.isMonitoringEnabled())
+        } finally {
+            PrivilegedAccess.setEnabled(previous)
+        }
+    }
+
     @Test
     fun `changing grants invalidates cached readings without authorizing a root command`() {
         val app = RuntimeEnvironment.getApplication()

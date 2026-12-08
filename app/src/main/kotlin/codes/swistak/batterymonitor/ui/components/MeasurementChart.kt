@@ -50,8 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.logs.HistoryChartModel
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryEvent
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.HistorySeries
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import java.text.NumberFormat
@@ -69,7 +71,7 @@ import kotlin.math.roundToInt
 
 internal fun historyValue(
     value: Double?,
-    metric: HistoryMetric,
+    metric: HistorySelection,
     fahrenheit: Boolean,
     locale: Locale,
     currentMultiplier: Int = 1
@@ -94,17 +96,22 @@ internal fun historyValue(
         HistoryMetric.REMAINING_CHARGE -> NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = 3
         }.format(value) + "\u00A0mAh"
+
+        is HistoryComponentSeries -> NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = 6
+        }.format(value) + "\u00A0" + metric.quantity.unit
     }
 }
 
 
-internal fun historyUnit(metric: HistoryMetric, fahrenheit: Boolean): String = when (metric) {
+internal fun historyUnit(metric: HistorySelection, fahrenheit: Boolean): String = when (metric) {
     HistoryMetric.LEVEL -> "%"
     HistoryMetric.TEMPERATURE -> if (fahrenheit) "°F" else "°C"
     HistoryMetric.VOLTAGE -> "V"
     HistoryMetric.CURRENT -> "mA"
     HistoryMetric.POWER -> "W"
     HistoryMetric.REMAINING_CHARGE -> "mAh"
+    is HistoryComponentSeries -> metric.quantity.unit
 }
 
 internal fun historyAxisFormatter(
@@ -123,7 +130,7 @@ internal fun historyAxisFormatter(
 
 internal fun historyRangeValue(
     series: HistorySeries,
-    metric: HistoryMetric,
+    metric: HistorySelection,
     fahrenheit: Boolean,
     locale: Locale,
     currentMultiplier: Int = 1
@@ -145,7 +152,7 @@ internal data class HistoryChartScale(
 )
 
 internal fun chartValue(
-    value: Double, metric: HistoryMetric, fahrenheit: Boolean, currentMultiplier: Int
+    value: Double, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int
 ) = when (metric) {
     HistoryMetric.TEMPERATURE -> if (fahrenheit) value * 1.8 + 32 else value
     HistoryMetric.CURRENT, HistoryMetric.POWER -> value * currentMultiplier
@@ -153,7 +160,7 @@ internal fun chartValue(
 }
 
 internal fun historyChartScale(
-    series: HistorySeries, metric: HistoryMetric, fahrenheit: Boolean, currentMultiplier: Int = 1
+    series: HistorySeries, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int = 1
 ): HistoryChartScale {
     val first = chartValue(series.min ?: 0.0, metric, fahrenheit, currentMultiplier)
     val last = chartValue(series.max ?: series.min ?: 0.0, metric, fahrenheit, currentMultiplier)
@@ -165,6 +172,7 @@ internal fun historyChartScale(
         HistoryMetric.VOLTAGE -> 0.2
         HistoryMetric.CURRENT, HistoryMetric.REMAINING_CHARGE -> 100.0
         HistoryMetric.POWER -> 0.5
+        is HistoryComponentSeries -> maxOf(abs(maximum) / 10.0, 0.0001)
     }
     val rawStep = maxOf((maximum - minimum) / 3, fallback / 4)
     val magnitude = 10.0.pow(floor(log10(rawStep)))
@@ -184,7 +192,7 @@ internal fun historyChartScale(
 @Composable
 internal fun MeasurementChart(
     model: HistoryChartModel,
-    metric: HistoryMetric,
+    metric: HistorySelection,
     fahrenheit: Boolean,
     selectedId: Long?,
     onSelect: (Long) -> Unit,
@@ -229,8 +237,10 @@ internal fun MeasurementChart(
     val axisFormatter = remember(locale, model.range, compact, zone) {
         historyAxisFormatter(model.range.end - model.range.start, locale, zone, compact)
     }
-    val numberFormat = remember(locale) {
-        NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 2 }
+    val numberFormat = remember(locale, metric) {
+        NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = if (metric is HistoryComponentSeries) 6 else 2
+        }
     }
     val description = stringResource(
         if (linksToEvents) R.string.history_chart_linked_description else R.string.history_chart_description,
@@ -289,7 +299,7 @@ internal fun MeasurementChart(
                 Text(
                     stringResource(
                         if (it == points.lastOrNull()) R.string.history_last_reading else R.string.history_selected_reading,
-                        axisFormatter.format(Instant.ofEpochMilli(it.key.time))
+                        axisFormatter.format(Instant.ofEpochMilli(it.sampleTime))
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -324,7 +334,7 @@ internal fun MeasurementChart(
                         .semantics {
                             contentDescription = description
                             stateDescription = selected?.let {
-                                "${time(it.key.time)}, ${
+                                "${time(it.sampleTime)}, ${
                                     historyValue(
                                         it.value, metric, fahrenheit, locale, currentMultiplier
                                     )
@@ -350,7 +360,7 @@ internal fun MeasurementChart(
                                     )
                                 val timestamp =
                                     model.range.start + fraction.toDouble() * (model.range.end - model.range.start)
-                                points.minByOrNull { abs(it.key.time - timestamp) }
+                                points.minByOrNull { abs(it.sampleTime - timestamp) }
                                     ?.let { onSelect(it.key.id) }
                             }
                         }) {
@@ -412,10 +422,10 @@ internal fun MeasurementChart(
                     points.zipWithNext().forEach { (first, last) ->
                         if (first.segment == last.segment) drawLine(
                             line, Offset(
-                                x(first.key.time),
+                                x(first.sampleTime),
                                 y(chartValue(first.value!!, metric, fahrenheit, currentMultiplier))
                             ), Offset(
-                                x(last.key.time),
+                                x(last.sampleTime),
                                 y(chartValue(last.value!!, metric, fahrenheit, currentMultiplier))
                             ), if (compact) 2.5.dp.toPx() else 3.dp.toPx(), cap = StrokeCap.Round
                         )
@@ -427,7 +437,7 @@ internal fun MeasurementChart(
                             )?.segment != point.segment
                         if (point == selected || isolated) drawCircle(
                             line, if (point == selected) 4.dp.toPx() else 2.5.dp.toPx(), Offset(
-                                x(point.key.time),
+                                x(point.sampleTime),
                                 y(chartValue(point.value!!, metric, fahrenheit, currentMultiplier))
                             )
                         )

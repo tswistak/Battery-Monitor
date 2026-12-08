@@ -18,11 +18,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import codes.swistak.batterymonitor.logs.DetailedHistoryBounds
 import codes.swistak.batterymonitor.logs.DetailedHistoryChartModel
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryKey
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistoryPowerMonitorChannel
 import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.logs.HistoryRecord
+import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.LogsRepository
+import codes.swistak.batterymonitor.logs.containsSeries
+import codes.swistak.batterymonitor.logs.savedHistorySelection
+import codes.swistak.batterymonitor.logs.savedName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,26 +45,27 @@ internal enum class ChartValueScale { LINEAR, LOGARITHMIC }
 internal data class FullscreenChartUiState(
     val range: HistoryRangeState,
     val rangeLabel: String,
-    val metric: HistoryMetric,
-    val comparison: HistoryMetric? = null,
+    val metric: HistorySelection,
+    val comparison: HistorySelection? = null,
     val viewport: HistoryRangeState = range,
     val scaleMode: ChartScaleMode = ChartScaleMode.AUTOMATIC,
     val selectedKey: HistoryKey? = null,
-    val charts: Map<HistoryMetric, DetailedHistoryChartModel> = emptyMap(),
-    val boundsByMetric: Map<HistoryMetric, DetailedHistoryBounds> = emptyMap(),
+    val charts: Map<HistorySelection, DetailedHistoryChartModel> = emptyMap(),
+    val boundsByMetric: Map<HistorySelection, DetailedHistoryBounds> = emptyMap(),
     val style: ChartDrawingStyle = ChartDrawingStyle.CONNECTED,
     val valueScale: ChartValueScale = ChartValueScale.LINEAR,
     val selectedRecord: HistoryRecord? = null,
     val loading: Boolean = false,
     val error: Boolean = false,
     val viewportCommand: Long = 0,
-    val selectedMetric: HistoryMetric? = null
+    val selectedMetric: HistorySelection? = null,
+    val componentChannels: List<HistoryPowerMonitorChannel> = emptyList()
 ) {
-    val metrics: List<HistoryMetric> get() = listOfNotNull(metric, comparison)
+    val metrics: List<HistorySelection> get() = listOfNotNull(metric, comparison)
     val chart: DetailedHistoryChartModel? get() = charts[metric]
     val bounds: DetailedHistoryBounds? get() = boundsByMetric[metric]
 
-    fun withMetric(next: HistoryMetric): FullscreenChartUiState {
+    fun withMetric(next: HistorySelection): FullscreenChartUiState {
         val nextComparison = if (next == comparison) metric else comparison
         return copy(
             metric = next,
@@ -66,10 +73,27 @@ internal data class FullscreenChartUiState(
             selectedMetric = selectedMetric?.takeIf { it == next || it == nextComparison })
     }
 
-    fun withComparison(next: HistoryMetric?): FullscreenChartUiState =
+    fun withComparison(next: HistorySelection?): FullscreenChartUiState =
         if (next == metric) this else copy(
             comparison = next,
             selectedMetric = selectedMetric?.takeIf { it == metric || it == next })
+
+    fun withAvailableComponents(channels: List<HistoryPowerMonitorChannel>): FullscreenChartUiState {
+        fun available(selection: HistorySelection) =
+            selection !is HistoryComponentSeries || channels.containsSeries(selection)
+
+        val primary = metric.takeIf(::available) ?: HistoryMetric.LEVEL
+        val secondary = comparison?.takeIf { it != primary && available(it) }
+        val keepSelection =
+            selectedMetric?.let { it == primary || it == secondary } ?: (primary == metric)
+        return copy(
+            metric = primary,
+            comparison = secondary,
+            componentChannels = channels,
+            selectedKey = selectedKey.takeIf { keepSelection },
+            selectedRecord = selectedRecord.takeIf { keepSelection },
+            selectedMetric = selectedMetric.takeIf { keepSelection })
+    }
 }
 
 internal fun boundedChartViewport(
@@ -88,6 +112,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
     private var generation = 0L
     private var pixelWidth = 800
     private var boundsStale = true
+    private var componentChannelRange: HistoryRangeState? = null
     private var appliedRevision: Long? = null
     private var appliedChartGapMillis: Long? = null
     private var freshness: Job? = null
@@ -124,15 +149,14 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         }
     }
 
-    fun initialize(metric: HistoryMetric, range: HistoryRangeState, label: String, saved: Bundle?) {
+    fun initialize(
+        metric: HistorySelection, range: HistoryRangeState, label: String, saved: Bundle?
+    ) {
         if (mutable.value != null) return
         val restoredRange = saved?.validRange("start", "end") ?: range
-        val restoredMetric = saved?.getString("metric")?.let { name ->
-            HistoryMetric.entries.firstOrNull { it.name == name }
-        } ?: metric
-        val restoredComparison = HistoryMetric.entries.firstOrNull {
-            it.name == saved?.getString("comparison") && it != restoredMetric
-        }
+        val restoredMetric = savedHistorySelection(saved?.getString("metric")) ?: metric
+        val restoredComparison =
+            savedHistorySelection(saved?.getString("comparison"))?.takeIf { it != restoredMetric }
         val restoredKey = saved?.takeIf { it.containsKey("selectedId") }?.let {
             HistoryKey(it.getLong("selectedTime"), it.getLong("selectedId"))
         }
@@ -153,20 +177,24 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             selectedKey = restoredKey,
             selectedMetric = restoredKey?.let {
                 val name = saved.getString("selectedMetric")
-                listOfNotNull(restoredMetric, restoredComparison).firstOrNull { it.name == name }
+                listOfNotNull(
+                    restoredMetric, restoredComparison
+                ).firstOrNull { it.savedName() == name }
             })
         refresh()
     }
 
-    fun metric(metric: HistoryMetric) {
+    fun metric(metric: HistorySelection) {
         val before = mutable.value ?: return
         if (before.metric == metric) return
+        if (metric is HistoryComponentSeries && !before.componentChannels.containsSeries(metric)) return
         mutable.value = before.withMetric(metric)
         load(debounce = false)
     }
 
-    fun comparison(metric: HistoryMetric?) {
+    fun comparison(metric: HistorySelection?) {
         val before = mutable.value ?: return
+        if (metric is HistoryComponentSeries && !before.componentChannels.containsSeries(metric)) return
         val after = before.withComparison(metric)
         if (before == after) return
         mutable.value = after
@@ -183,6 +211,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             selectedKey = null,
             selectedRecord = null,
             selectedMetric = null,
+            componentChannels = emptyList(),
             charts = emptyMap(),
             boundsByMetric = emptyMap()
         )
@@ -222,7 +251,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         mutable.value = mutable.value?.copy(valueScale = scale)
     }
 
-    fun select(key: HistoryKey?, metric: HistoryMetric? = null) {
+    fun select(key: HistoryKey?, metric: HistorySelection? = null) {
         val current = mutable.value ?: return
         if (metric != null && metric !in current.metrics) return
         mutable.value = current.copy(
@@ -234,6 +263,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
 
     fun refresh() {
         boundsStale = true
+        componentChannelRange = null
         load(debounce = false, forceBounds = true)
     }
 
@@ -265,6 +295,10 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                         )
                     }
                 }
+                if (componentChannelRange != resolved.range || changes.affectsRange) {
+                    resolved =
+                        resolved.withAvailableComponents(repository.componentChannels(resolved.range))
+                }
                 val bounds = if (resolved.metrics.all { it in resolved.boundsByMetric }) {
                     resolved.boundsByMetric.filterKeys { it in resolved.metrics }
                 } else repository.detailedBounds(resolved.range, resolved.metrics)
@@ -281,13 +315,15 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                 if (requestGeneration == generation) {
                     appliedRevision = revision
                     appliedChartGapMillis = gapMillis
-                    mutable.value = mutable.value?.copy(
-                        range = resolved.range,
-                        viewport = resolved.viewport,
-                        charts = charts,
-                        boundsByMetric = bounds,
-                        loading = false
-                    )
+                    componentChannelRange = resolved.range
+                    mutable.value =
+                        mutable.value?.withAvailableComponents(resolved.componentChannels)?.copy(
+                            range = resolved.range,
+                            viewport = resolved.viewport,
+                            charts = charts,
+                            boundsByMetric = bounds,
+                            loading = false
+                        )
                     loadSelection(mutable.value?.selectedKey)
                     historyChanged()
                 }
@@ -308,7 +344,9 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         if (key == null) return
         selectionQuery = viewModelScope.launch {
             try {
-                val record = repository.detailedSelection(key)
+                val includeComponents =
+                    mutable.value?.metrics?.any { it is HistoryComponentSeries } == true
+                val record = repository.detailedSelection(key, includeComponents)
                 val current = mutable.value ?: return@launch
                 if (current.selectedKey == key) {
                     mutable.value = current.copy(
@@ -329,8 +367,8 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         putLong("start", current.range.start)
         putLong("end", current.range.end)
         putString("label", current.rangeLabel)
-        putString("metric", current.metric.name)
-        putString("comparison", current.comparison?.name)
+        putString("metric", current.metric.savedName())
+        putString("comparison", current.comparison?.savedName())
         putLong("visibleStart", current.viewport.start)
         putLong("visibleEnd", current.viewport.end)
         putString("scale", current.scaleMode.name)
@@ -339,7 +377,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         current.selectedKey?.let {
             putLong("selectedId", it.id)
             putLong("selectedTime", it.time)
-            putString("selectedMetric", current.selectedMetric?.name)
+            putString("selectedMetric", current.selectedMetric?.savedName())
         }
     }
 

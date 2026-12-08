@@ -412,6 +412,12 @@
     <string name="history_status_not_charging" formatted="false">Nenabíja</string>
     <string name="history_status_fully_charged" formatted="false">Plne nabitá</string>
     <string name="history_periodic_measurement">Meranie batérie</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d meranie komponentu</item>
+        <item quantity="few">%d merania komponentov</item>
+        <item quantity="many">%d merania komponentov</item>
+        <item quantity="other">%d meraní komponentov</item>
+    </plurals>
     <string name="history_raw_observations">Uložené pozorovania. Podrobnosti ukazujú dostupné merania a ich čas.</string>
     <string name="history_export_selected">Exportovať vybraný rozsah</string>
     <string name="history_import_json">Importovať záznamy zo zálohy JSON</string>
@@ -450,6 +456,19 @@
     <string name="history_chart_y_auto">Y: Automatická</string>
     <string name="history_chart_y_fixed">Y: Pevná</string>
     <string name="history_chart_y_manual">Y: Ručná</string>
+
+    <string name="history_components">Komponenty</string>
+    <string name="history_component_average_power">Priemerný výkon</string>
+    <string name="history_component_energy">Energia od spustenia</string>
+    <string name="history_component_subsystems">Podsystémy</string>
+    <string name="history_component_rails">Napájacie vetvy</string>
+    <string name="history_component_subsystem">Podsystém</string>
+    <string name="history_component_rail">Napájacia vetva</string>
+    <string name="history_component_filter">Filtrovať podľa názvu</string>
+    <string name="history_component_no_matching">Žiadne zodpovedajúce monitory</string>
+    <string name="history_component_apply">Použiť</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s za %2$s s</string>
 
     <string name="logs_empty" formatted="false">Záznamy sú prázdne.</string>
     <string name="configure_log_filter" formatted="false">Zobraziť, ktoré položky denníka?</string>
@@ -613,6 +632,7 @@
     <string name="pref_use_root_help">Na zariadení s rootom zapnite tento prepínač a v Magisku alebo inom správcovi rootu schváľte žiadosť tejto aplikácie o oprávnenia superpoužívateľa.</string>
     <string name="adb_help_battery_stats">Povolenie BATTERY_STATS môže sprístupniť dátum výroby batérie, dátum prvého použitia a v niektorých verziách Androidu aj stav zdravia batérie. Tieto údaje musí poskytovať samotné zariadenie.</string>
     <string name="adb_help_dump">Povolenie DUMP umožňuje aplikácii Battery Monitor čítať správy systémových služieb Androidu. V závislosti od zariadenia môžu uvádzať teplotu batérie, limity nabíjania a zdroj napájania, ako aj to, či je výkon obmedzený pre vysokú teplotu a či je úroveň nabitia batérie nízka.</string>
+    <string name="adb_help_fine_power_monitors">V podporovaných zostavách Androidu toto povolenie umožňuje aplikácii Battery Monitor častejšie čítať údaje o spotrebe energie komponentov.</string>
     <string name="adb_help_grant">Na zariadení povoľte ladenie cez USB, pripojte ho k počítaču s nástrojmi Android SDK Platform Tools a potvrďte pripojenie. Pre každé povolenie, ktoré chcete udeliť, spustite príslušný príkaz.</string>
     <string name="adb_help_persistence">Povolenia zostávajú v platnosti po reštarte aj po odpojení zariadenia, a to aj bez Shizuku. V časti „Nastavenia“ → „Rozšírené“ zapnite „Použiť povolenia udelené cez ADB“. Stav jednotlivých povolení skontrolujete v časti „Prevádzka monitorovania“.</string>
     <string name="adb_help_revoke">Vypnutím prepínača ADB zostanú udelené povolenia v zariadení. Ak chcete povolenie odobrať, znova pripojte zariadenie a spustite príslušný príkaz uvedený nižšie.</string>
@@ -625,7 +645,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Čaká sa na povolenie Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Na tomto zariadení momentálne nie sú dostupné žiadne pokročilé štatistiky batérie.</string>
     <string name="diag_value_not_available" formatted="false">Nedostupné</string>
-    <string name="diag_help_overview" formatted="false">Spája spoľahlivosť monitorovania, uložené údaje predpovede a údaje batérie v kartách „Prevádzka aplikácie“, „Batéria“, „Nabíjanie“ a „Nespracované údaje“. Údaje Androidu sú dostupné bez rootu. Ďalšie údaje závisia od zariadenia a povolení aplikácie Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Spája spoľahlivosť monitorovania, uložené údaje predpovede a údaje batérie. Údaje Androidu sú dostupné bez rootu. Ďalšie údaje závisia od zariadenia a povolení aplikácie Battery Monitor.\n
     Dostupné merania Androidu sa zhromažďujú automaticky, keď je otvorená „Diagnostika“. Klepnutím na hodnotu zobrazíte a skopírujete meranie, zdroj a čas. Pôvodné kľúče a hodnoty zariadenia sú v časti „Nespracované údaje“. Povolenia udelené cez ADB, Shizuku a prístup root môžu sprístupniť ďalšie merania.</string>
     <string name="diag_section_counters" formatted="false">Počítadlá</string>
     <string name="diag_help_counters" formatted="false">Merania batérie sú označené a formátované ako zostávajúci náboj v mAh, prúd v mA, energia v mWh, napätie vo V, teplota vo zvolenej jednotke a výkon vo W. Násobiteľ prúdu platí aj pre vypočítaný výkon. Priemerný prúd a počet cyklov závisia od podpory zariadenia.</string>
@@ -641,6 +661,7 @@
     <string name="diag_field_state_of_health" formatted="false">Stav zdravia</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Kapacita plného nabitia</string>
     <string name="diag_field_design_capacity" formatted="false">Návrhová kapacita</string>
+    <string name="diag_profile_capacity">Menovitá kapacita (profil spotreby systému)</string>
     <string name="diag_field_estimated_health" formatted="false">Odhadované zdravie</string>
     <string name="diag_capacity_inconsistent">Hlásená plná kapacita prekračuje konštrukčnú kapacitu. Z týchto meraní nemožno vypočítať spoľahlivý odhad zdravia batérie.</string>
     <string name="diag_field_capacity_level" formatted="false">Úroveň kapacity</string>
@@ -660,6 +681,28 @@
     <string name="diag_field_charging_state" formatted="false">Stav nabíjania</string>
     <string name="diag_charging_too_cold">Príliš chladno na nabíjanie</string>
     <string name="diag_charging_too_hot">Príliš horúco na nabíjanie</string>
+
+    <string name="diag_component_energy">Energia komponentov</string>
+    <string name="diag_help_component_energy">Každé počítadlo zobrazuje energiu spotrebovanú napájacou vetvou alebo subsystémom od spustenia. Android meria energiu napájacích vetiev priamo a energiu subsystémov môže odhadovať. Priemerný výkon sa počíta zo zmeny energie a času medzi dvomi vzorkami. Android môže vrátiť vzorku z vyrovnávacej pamäte.\n
+    Počítadlá celého zariadenia zahŕňajú prevádzku na batériu aj s pripojenou nabíjačkou. Napájacie vetvy a subsystémy sa môžu prekrývať.</string>
+    <string name="diag_component_unavailable">Údaje o energii komponentov sú dočasne nedostupné.</string>
+    <string name="diag_component_interval">Interval merania: %1$s</string>
+    <string name="diag_profile_title">Profil spotreby systému</string>
+    <string name="diag_help_power_profile">Výrobca zariadenia dodáva nemenné parametre na modelovanie spotreby aj vlastnosti, ako je menovitá kapacita batérie.</string>
+    <string name="diag_profile_cpu">Procesor</string>
+    <string name="diag_profile_display">Displej</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Zvuk</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Fotoaparát</string>
+    <string name="diag_profile_memory">Pamäť</string>
+    <string name="diag_profile_other">Ostatné komponenty</string>
+    <string name="diag_components_oem">Údaje o komponentoch od výrobcu</string>
+    <string name="diag_help_oem_components">Niektoré zariadenia poskytujú ďalšie údaje o energii alebo výkone cez rozhrania výrobcu. Podrobnosti uvádzajú zdroj, kanál a to, či hodnota pochádza zo staršieho odčítania.</string>
+
     <string name="diag_section_service" formatted="false">Služba batérie Androidu</string>
     <string name="diag_help_service" formatted="false">Zobrazuje pôvodné názvy a hodnoty z hlásení batérie Androidu a, ak je dostupný, príkazu dumpsys battery. Môžu zahŕňať zdroj nabíjania, stav batérie, teplotu, napätie a ďalší stav služby batérie.</string>
     <string name="diag_section_oem_battery">Údaje o batérii zariadenia</string>
@@ -868,6 +911,9 @@
     <string name="diag_search_key">Hľadať kľúče</string>
     <string name="diag_no_keys">V dostupných údajoch nie sú zodpovedajúce kľúče</string>
     <string name="diag_raw_values">Nespracované hodnoty</string>
+    <string name="diag_profile_raw_resource">Profil spotreby — systémový zdroj</string>
+    <string name="diag_profile_raw_effective">Profil spotreby — systémové hodnoty</string>
+    <string name="diag_profile_unconfirmed">Systém vrátil túto hodnotu bez potvrdenia, že kľúč existuje.</string>
     <string name="diag_last_checked">Posledná kontrola: %1$s</string>
     <string name="diag_privileged_stale">Sú zobrazené predchádzajúce privilegované merania. Obnovte pre ďalší pokus.</string>
     <string name="diag_help_troubleshooting" formatted="false">Ak chcete získať ďalšie merania, zapnite požadované spôsoby prístupu v časti „Nastavenia“ → „Rozšírené“. Prístup root alebo Shizuku môže sprístupniť polia, na ktoré samotné povolenia ADB nestačia. Shizuku musí byť spustené a musí mať udelené povolenie. Ak sa obnovenie nepodarí, skontrolujte zdroj a čas posledného merania.</string>

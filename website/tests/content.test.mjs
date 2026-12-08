@@ -273,6 +273,34 @@ test('unsupported optional features cannot inject their available source explana
   assert(omitted.some((reason) => reason.includes('unsupported feature')));
 });
 
+test('battery readings Help includes the fine grant only with the imported resource', async () => {
+  const resourcePath = 'app/src/main/res/values/strings.xml';
+  const old = await fixtureSnapshot('tests/fixtures/content');
+  const current = await readFile(new URL(`../../${resourcePath}`, import.meta.url), 'utf8');
+  const key = 'adb_help_fine_power_monitors';
+  const command =
+    'adb shell pm grant --user current codes.swistak.batterymonitor android.permission.ACCESS_FINE_POWER_MONITORS';
+  const explanation = normalizeAndroid(parseAndroidStrings(current, context).get(key));
+  assert.match(explanation, /supported Android builds.*more frequently/);
+  const readme = old.files.get('README.md').toString();
+  for (const [xml, expected] of [
+    [old.files.get(resourcePath).toString(), 0],
+    [current, 1],
+  ]) {
+    const strings = parseAndroidStrings(xml, context);
+    const { html, sources } = buildArticles({
+      strings,
+      readme,
+      capabilities: capabilitiesFrom(strings, readme),
+      commit,
+      omitted: [],
+    }).find((article) => article.id === 'battery-readings');
+    assert.equal(html.split(command).length - 1, expected);
+    assert.equal(html.split(explanation).length - 1, expected);
+    assert.equal(sources.filter((source) => source === key).length, expected);
+  }
+});
+
 test('shared help keeps settings labeled across current and legacy resource structures', async () => {
   const older = await fixtureSnapshot('tests/fixtures/content');
   const currentStrings = await readFile(

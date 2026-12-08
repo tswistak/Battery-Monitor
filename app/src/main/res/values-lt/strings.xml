@@ -412,6 +412,12 @@
     <string name="history_status_not_charging" formatted="false">Ne kraunama</string>
     <string name="history_status_fully_charged" formatted="false">Pilnai įkrauta</string>
     <string name="history_periodic_measurement">Akumuliatoriaus matavimas</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d komponento rodmuo</item>
+        <item quantity="few">%d komponentų rodmenys</item>
+        <item quantity="many">%d komponento rodmens</item>
+        <item quantity="other">%d komponentų rodmenų</item>
+    </plurals>
     <string name="history_raw_observations">Išsaugoti stebėjimai. Informacijoje pateikiami pasiekiami rodmenys ir jų laikas.</string>
     <string name="history_export_selected">Eksportuoti pasirinktą intervalą</string>
     <string name="history_import_json">Importuoti žurnalus iš JSON atsarginės kopijos</string>
@@ -450,6 +456,19 @@
     <string name="history_chart_y_auto">Y: Automatinis</string>
     <string name="history_chart_y_fixed">Y: Fiksuotas</string>
     <string name="history_chart_y_manual">Y: Rankinis</string>
+
+    <string name="history_components">Komponentai</string>
+    <string name="history_component_average_power">Vidutinė galia</string>
+    <string name="history_component_energy">Energija nuo paleidimo</string>
+    <string name="history_component_subsystems">Posistemės</string>
+    <string name="history_component_rails">Maitinimo linijos</string>
+    <string name="history_component_subsystem">Posistemė</string>
+    <string name="history_component_rail">Maitinimo linija</string>
+    <string name="history_component_filter">Filtruoti pagal pavadinimą</string>
+    <string name="history_component_no_matching">Nėra atitinkančių matuoklių</string>
+    <string name="history_component_apply">Taikyti</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s per %2$s s</string>
 
     <string name="logs_empty" formatted="false">Įrašai tušti.</string>
     <string name="configure_log_filter" formatted="false">Rodyti kuriuos žurnalo elementus?</string>
@@ -613,6 +632,7 @@
     <string name="pref_use_root_help">Įrenginyje su „root“ teisėmis įjunkite šį jungiklį ir patvirtinkite programėlės prašymą suteikti supernaudotojo teises „Magisk“ arba kitoje „root“ teisių tvarkyklėje.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS gali suteikti prieigą prie akumuliatoriaus pagaminimo ir pirmojo naudojimo datų, o kai kuriose „Android“ versijose – ir jo būklės. Šiuos duomenis turi pateikti pats įrenginys.</string>
     <string name="adb_help_dump">DUMP leidžia programai „Battery Monitor“ skaityti „Android“ tarnybų ataskaitas. Priklausomai nuo įrenginio, jose gali būti nurodyta akumuliatoriaus temperatūra, ar dėl kaitimo ribojamas našumas, įkrovimo ribos, maitinimo šaltinis ir ar akumuliatoriaus įkrova maža.</string>
+    <string name="adb_help_fine_power_monitors">Palaikomose „Android“ laidose šis leidimas leidžia „Battery Monitor“ dažniau nuskaityti komponentų energijos suvartojimo duomenis.</string>
     <string name="adb_help_grant">Įrenginyje įjunkite USB derinimą, prijunkite jį prie kompiuterio su „Android SDK Platform Tools“ ir patvirtinkite ryšį. Kiekvienam norimam leidimui suteikti paleiskite atitinkamą komandą.</string>
     <string name="adb_help_persistence">Leidimai išlieka paleidus įrenginį iš naujo ir veikia jį atjungus, net be Shizuku. Skiltyje „Nustatymai“ → „Išplėstiniai“ įjunkite „Naudoti per ADB suteiktus leidimus“. Kiekvieno leidimo būseną rasite skiltyje „Stebėjimo veikimas“.</string>
     <string name="adb_help_revoke">Išjungus ADB jungiklį suteikti leidimai lieka galioti. Norėdami atšaukti leidimą, prijunkite įrenginį dar kartą ir paleiskite toliau pateiktą atitinkamą komandą.</string>
@@ -625,7 +645,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Laukiama Shizuku leidimo…</string>
     <string name="diag_status_no_stats" formatted="false">Šiuo metu šiame įrenginyje nėra jokios išplėstinės baterijos statistikos.</string>
     <string name="diag_value_not_available" formatted="false">Nėra</string>
-    <string name="diag_help_overview" formatted="false">Sujungia stebėjimo patikimumą, išsaugotus prognozavimo duomenis ir akumuliatoriaus duomenis kortelėse „Programos veikimas“, „Akumuliatorius“, „Įkrovimas“ ir „Neapdoroti duomenys“. „Android“ duomenys pasiekiami be root. Papildomi duomenys priklauso nuo įrenginio ir Battery Monitor leidimų.\n
+    <string name="diag_help_overview" formatted="false">Sujungia stebėjimo patikimumą, išsaugotus prognozavimo duomenis ir akumuliatoriaus duomenis. „Android“ duomenys pasiekiami be root. Papildomi duomenys priklauso nuo įrenginio ir Battery Monitor leidimų.\n
     Pasiekiami „Android“ rodmenys renkami automatiškai, kol atverta „Diagnostika“. Palieskite vertę, kad peržiūrėtumėte ir nukopijuotumėte rodmenį, šaltinį ir laiką. Pradiniai įrenginio raktai ir vertės pateikiami skiltyje „Neapdoroti duomenys“. Per ADB suteikti leidimai, Shizuku ir root prieiga gali suteikti papildomų rodmenų.</string>
     <string name="diag_section_counters" formatted="false">Skaitikliai</string>
     <string name="diag_help_counters" formatted="false">Akumuliatoriaus rodmenys pažymėti ir formatuojami kaip likęs krūvis mAh, srovė mA, energija mWh, įtampa V, temperatūra pasirinktais vienetais ir galia W. Srovės daugiklis taikomas ir apskaičiuotai galiai. Vidutinė srovė ir ciklų skaičius priklauso nuo įrenginio palaikymo.</string>
@@ -641,6 +661,7 @@
     <string name="diag_field_state_of_health" formatted="false">Baterijos būklė</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Pilnos įkrovos talpa</string>
     <string name="diag_field_design_capacity" formatted="false">Projektinė talpa</string>
+    <string name="diag_profile_capacity">Vardinė talpa (sistemos energijos profilis)</string>
     <string name="diag_field_estimated_health" formatted="false">Numatoma būklė</string>
     <string name="diag_capacity_inconsistent">Pateikta pilna talpa viršija projektinę. Pagal šiuos rodmenis negalima patikimai įvertinti akumuliatoriaus būklės.</string>
     <string name="diag_field_capacity_level" formatted="false">Talpos lygis</string>
@@ -660,6 +681,28 @@
     <string name="diag_field_charging_state" formatted="false">Įkrovimo būsena</string>
     <string name="diag_charging_too_cold">Per šalta įkrauti</string>
     <string name="diag_charging_too_hot">Per karšta įkrauti</string>
+
+    <string name="diag_component_energy">Komponentų energija</string>
+    <string name="diag_help_component_energy">Kiekvienas skaitiklis rodo, kiek energijos maitinimo linija ar posistemė sunaudojo nuo įrenginio paleidimo. „Android“ maitinimo linijų energiją matuoja tiesiogiai, o posistemių energiją gali įvertinti apytiksliai. Vidutinė galia skaičiuojama pagal energijos pokytį ir laiką tarp dviejų rodmenų. „Android“ gali pateikti anksčiau įrašytą rodmenį.\n
+    Įrenginio skaitikliai apima veikimo laiką naudojant akumuliatorių ir prijungus kroviklį. Maitinimo linijų ir posistemių rodmenys gali persidengti.</string>
+    <string name="diag_component_unavailable">Komponentų energijos rodmenys laikinai nepasiekiami.</string>
+    <string name="diag_component_interval">Matavimo intervalas: %1$s</string>
+    <string name="diag_profile_title">Sistemos energijos profilis</string>
+    <string name="diag_help_power_profile">Įrenginio gamintojas pateikia pastovius parametrus sąnaudų modeliui ir tokias savybes kaip vardinė akumuliatoriaus talpa.</string>
+    <string name="diag_profile_cpu">Procesorius</string>
+    <string name="diag_profile_display">Ekranas</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modemas</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Garsas</string>
+    <string name="diag_profile_video">Vaizdas</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Atmintis</string>
+    <string name="diag_profile_other">Kiti komponentai</string>
+    <string name="diag_components_oem">Gamintojo pateikti komponentų rodmenys</string>
+    <string name="diag_help_oem_components">Kai kurie įrenginiai pateikia papildomus energijos ar galios rodmenis per gamintojo sąsajas. Rodmens informacijoje nurodyta, iš kur ir iš kurio kanalo gauta reikšmė, taip pat ar ji pasenusi.</string>
+
     <string name="diag_section_service" formatted="false">Android baterijos paslauga</string>
     <string name="diag_help_service" formatted="false">Rodo pradinius pavadinimus ir vertes iš „Android“ akumuliatoriaus pranešimų bei, kai pasiekiama, dumpsys battery. Tai gali būti įkrovimo šaltinis, akumuliatoriaus būsena, temperatūra, įtampa ir kita akumuliatoriaus tarnybos būsena.</string>
     <string name="diag_section_oem_battery">Įrenginio akumuliatoriaus rodmenys</string>
@@ -868,6 +911,9 @@
     <string name="diag_search_key">Ieškoti raktų</string>
     <string name="diag_no_keys">Pasiekiamuose duomenyse nėra atitinkančių raktų</string>
     <string name="diag_raw_values">Neapdorotos vertės</string>
+    <string name="diag_profile_raw_resource">Energijos profilis — sistemos išteklius</string>
+    <string name="diag_profile_raw_effective">Energijos profilis — sistemos reikšmės</string>
+    <string name="diag_profile_unconfirmed">Sistema pateikė šią reikšmę nepatvirtinusi, kad raktas yra.</string>
     <string name="diag_last_checked">Paskutinį kartą tikrinta: %1$s</string>
     <string name="diag_privileged_stale">Rodomi ankstesni privilegijuoti rodmenys. Atnaujinkite, kad bandytumėte dar kartą.</string>
     <string name="diag_help_troubleshooting" formatted="false">Norėdami gauti papildomų rodmenų, skiltyje „Nustatymai“ → „Išplėstiniai“ įjunkite norimus prieigos būdus. Naudojant root arba Shizuku gali būti pasiekiami laukai, kuriems vien ADB leidimų nepakanka. Shizuku turi veikti ir turėti leidimą. Jei nepavyksta atnaujinti, patikrinkite paskutinio rodmens šaltinį ir laiką.</string>

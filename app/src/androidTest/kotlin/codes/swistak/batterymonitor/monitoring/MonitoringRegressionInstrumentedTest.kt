@@ -31,6 +31,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.SystemClock
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
@@ -49,6 +50,10 @@ import codes.swistak.batterymonitor.logs.historyQuery
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
 import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBaseline
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorSample
 import codes.swistak.batterymonitor.monitoring.presentation.CurrentDemand
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
@@ -105,6 +110,7 @@ class MonitoringRegressionInstrumentedTest {
         }
         database = LogDatabase(context)
         service = BatteryInfoService()
+        service.readHistoryPowerMonitorBatch = { null }
         ContextWrapper::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
             .apply { isAccessible = true }.invoke(service, context)
         set("settings", settings)
@@ -207,6 +213,67 @@ class MonitoringRegressionInstrumentedTest {
             }
         assertEquals(expected, actual)
         assertTrue(MonitoringHealthStore.read(context).databaseHeartbeatElapsedTime > 0L)
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = 35)
+    fun history_samples_eligible_rows_with_or_without_a_live_baseline() {
+        val channel = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "CPU test rail")
+        val fields = mapOf("level" to 47, "scale" to 100, "plugged" to 0, "status" to 3)
+        val worker = BatteryInfoService.monitoringPersistence
+        fun batch(energy: Long, elapsed: Long) =
+            PowerMonitorBatch(listOf(PowerMonitorSample(channel, energy, elapsed)), 10_000, 30_000)
+
+        fun log(elapsed: Long) {
+            set("now", elapsed + 1_000)
+            enqueueHistory(fields, elapsed)
+            worker.submit {}.get(5, TimeUnit.SECONDS)
+        }
+
+        for (openDiagnostics in listOf(false, true)) {
+            database.deleteHistory(null)
+            set("historySampler", BatteryHistorySampler())
+            var platformRead = batch(0, 100)
+            var historyReads = 0
+            service.readHistoryPowerMonitorBatch = {
+                assertFalse(Looper.myLooper() == Looper.getMainLooper())
+                historyReads++
+                platformRead
+            }
+
+            log(0)
+            if (openDiagnostics) {
+                val live = PowerMonitorBaseline()
+                live.commit(live.preview(platformRead))
+                live.commit(live.preview(batch(180_000, 1_600)))
+            }
+            log(5_000)
+            assertEquals(1, historyReads)
+
+            assertTrue(
+                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
+            )
+            log(120_000)
+            assertEquals(1, historyReads)
+            assertEquals(1, database.readLogRecords { it.count() })
+            assertTrue(
+                settings.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true).commit()
+            )
+
+            platformRead = batch(240_000, 2_100)
+            log(120_000)
+            log(240_000)
+            assertEquals(3, historyReads)
+            val rows = database.readLogRecords { it.toList() }
+            assertEquals(3, rows.size)
+            val first = rows[0].powerMonitors.single()
+            val second = rows[1].powerMonitors.single()
+            assertEquals(first.segment, second.segment)
+            assertEquals(2_000L, second.intervalMillis)
+            assertEquals(120.0, requireNotNull(second.averagePowerMilliwatts), 0.0)
+            assertEquals(22_100L, second.sourceTimeMillis)
+            assertTrue(rows[2].powerMonitors.isEmpty())
+        }
     }
 
     @Test

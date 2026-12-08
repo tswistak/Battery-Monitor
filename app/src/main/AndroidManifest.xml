@@ -23,7 +23,10 @@
     <uses-permission
         android:name="android.permission.DUMP"
         tools:ignore="ProtectedPermissions" />
-    
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_POWER_MONITORS"
+        tools:ignore="ProtectedPermissions" />
+
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <queries>
@@ -114,6 +117,12 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Continuous battery monitoring and user-visible battery status information." />
         </service>
+
+        <provider
+            android:name=".monitoring.power.PowerMonitorProvider"
+            android:authorities="${applicationId}.power-monitors"
+            android:exported="false"
+            android:process="codes.swistak.batterymonitor.BIS" />
 
         <receiver
             android:name=".monitoring.notifications.AlarmStopReceiver"

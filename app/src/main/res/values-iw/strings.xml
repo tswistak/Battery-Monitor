@@ -408,6 +408,11 @@
     <string name="history_status_not_charging" formatted="false">לא בטעינה</string>
     <string name="history_status_fully_charged" formatted="false">טעינה מלאה</string>
     <string name="history_periodic_measurement">מדידת סוללה</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">מדידת רכיב אחת</item>
+        <item quantity="two">שתי מדידות רכיבים</item>
+        <item quantity="other">%d מדידות רכיבים</item>
+    </plurals>
     <string name="history_raw_observations">תצפיות שמורות. הפרטים מציגים את הקריאות הזמינות ואת זמנן.</string>
     <string name="history_export_selected">ייצוא הטווח הנבחר</string>
     <string name="history_import_json">ייבוא יומנים מגיבוי JSON</string>
@@ -446,6 +451,19 @@
     <string name="history_chart_y_auto">Y: אוטומטי</string>
     <string name="history_chart_y_fixed">Y: קבוע</string>
     <string name="history_chart_y_manual">Y: ידני</string>
+
+    <string name="history_components">רכיבים</string>
+    <string name="history_component_average_power">הספק ממוצע</string>
+    <string name="history_component_energy">אנרגיה מאז האתחול</string>
+    <string name="history_component_subsystems">מערכות משנה</string>
+    <string name="history_component_rails">קווי הזנה</string>
+    <string name="history_component_subsystem">מערכת משנה</string>
+    <string name="history_component_rail">קו הזנה</string>
+    <string name="history_component_filter">סינון לפי שם</string>
+    <string name="history_component_no_matching">אין מוניטורים תואמים</string>
+    <string name="history_component_apply">החלה</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s במשך %2$s שנ׳</string>
 
     <string name="logs_empty" formatted="false">יומני הרישום ריקים.</string>
     <string name="configure_log_filter" formatted="false">אילו רישומות מיומן הרישום להציג?</string>
@@ -609,6 +627,7 @@
     <string name="pref_use_root_help">במכשיר עם גישת רוט, הפעילו את המתג הזה ואשרו את בקשת הרשאות המשתמש המיוחס של האפליקציה ב־Magisk או במנהל הרוט שלכם.</string>
     <string name="adb_help_battery_stats">ההרשאה BATTERY_STATS עשויה לאפשר גישה לתאריך הייצור, לתאריך השימוש הראשון, ובגרסאות מסוימות של Android גם למצב בריאות הסוללה. נתונים אלה זמינים רק אם המכשיר מדווח עליהם.</string>
     <string name="adb_help_dump">ההרשאה DUMP מאפשרת ל־Battery Monitor לקרוא דוחות של שירותי Android. בהתאם למכשיר, הדוחות עשויים להציג את טמפרטורת הסוללה, את מצב הגבלת הביצועים עקב חום, את מגבלות הטעינה, את מקור המתח ואם רמת הסוללה נמוכה.</string>
+    <string name="adb_help_fine_power_monitors">בגרסאות Android נתמכות, ההרשאה הזו מאפשרת ל־Battery Monitor לקרוא את צריכת האנרגיה של הרכיבים בתדירות גבוהה יותר.</string>
     <string name="adb_help_grant">הפעילו ניפוי באגים ב־USB במכשיר, חברו אותו למחשב שמותקנת בו חבילת Android SDK Platform Tools ואשרו את החיבור. הריצו את הפקודה המתאימה לכל הרשאה שברצונכם לתת.</string>
     <string name="adb_help_persistence">ההרשאות נשמרות לאחר הפעלה מחדש וממשיכות לפעול לאחר ניתוק המכשיר, גם ללא Shizuku. הפעילו את ״שימוש בהרשאות שניתנו דרך ADB״ ב״הגדרות״ ← ״מתקדם״. אפשר לבדוק כל הרשאה ב״פעולת הניטור״.</string>
     <string name="adb_help_revoke">כיבוי מתג ADB משאיר את ההרשאות במכשיר. כדי לבטל הרשאה, חברו שוב את המכשיר והריצו את הפקודה המתאימה לה בהמשך.</string>
@@ -621,7 +640,7 @@
     <string name="diag_status_waiting_permission" formatted="false">ממתין להרשאת Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">כרגע אין סטטיסטיקות סוללה מתקדמות זמינות במכשיר הזה.</string>
     <string name="diag_value_not_available" formatted="false">לא זמין</string>
-    <string name="diag_help_overview" formatted="false">משלב אמינות ניטור, נתוני חיזוי שמורים ונתוני סוללה בלשוניות ״פעולת האפליקציה״, ״סוללה״, ״טעינה״ ו״נתונים גולמיים״. נתוני Android זמינים ללא root. נתוני מכשיר נוספים תלויים במכשיר ובהרשאות הזמינות ל־Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">משלב אמינות ניטור, נתוני חיזוי שמורים ונתוני סוללה. נתוני Android זמינים ללא root. נתוני מכשיר נוספים תלויים במכשיר ובהרשאות הזמינות ל־Battery Monitor.\n
     קריאות Android הזמינות נאספות אוטומטית כשה״אבחון״ פתוח. יש להקיש על ערך כדי לבדוק ולהעתיק את הקריאה, המקור והזמן. המפתחות והערכים המקוריים של המכשיר זמינים ב״נתונים גולמיים״. הרשאות שניתנו דרך ADB, גישה דרך Shizuku וגישת root עשויות לספק קריאות נוספות.</string>
     <string name="diag_section_counters" formatted="false">מונים</string>
     <string name="diag_help_counters" formatted="false">קריאות הסוללה מוצגות עם תוויות ועיצוב כמטען שנותר ב־mAh, זרם ב־mA, אנרגיה ב־mWh, מתח ב־V, טמפרטורה ביחידה שנבחרה והספק ב־W. מכפיל הזרם חל גם על ההספק המחושב. זרם ממוצע ומספר מחזורים תלויים בתמיכת המכשיר.</string>
@@ -637,6 +656,7 @@
     <string name="diag_field_state_of_health" formatted="false">מצב בריאות</string>
     <string name="diag_field_full_charge_capacity" formatted="false">קיבולת טעינה מלאה</string>
     <string name="diag_field_design_capacity" formatted="false">קיבולת תכנונית</string>
+    <string name="diag_profile_capacity">קיבולת נומינלית (פרופיל צריכת החשמל של המערכת)</string>
     <string name="diag_field_estimated_health" formatted="false">בריאות משוערת</string>
     <string name="diag_capacity_inconsistent">הקיבולת המלאה המדווחת עולה על קיבולת התכנון. לא ניתן לחשב הערכת בריאות אמינה מקריאות אלו.</string>
     <string name="diag_field_capacity_level" formatted="false">רמת קיבולת</string>
@@ -656,6 +676,28 @@
     <string name="diag_field_charging_state" formatted="false">מצב טעינה</string>
     <string name="diag_charging_too_cold">קרה מדי לטעינה</string>
     <string name="diag_charging_too_hot">חמה מדי לטעינה</string>
+
+    <string name="diag_component_energy">אנרגיה של רכיבים</string>
+    <string name="diag_help_component_energy">כל מונה מציג את האנרגיה שצרכו מסילת מתח או תת־מערכת מאז האתחול. Android מודד ישירות את האנרגיה של מסילות המתח ויכול לאמוד את האנרגיה של תת־המערכות. ההספק הממוצע מחושב לפי השינוי באנרגיה והזמן שחלף בין שתי דגימות. Android עשוי להחזיר דגימה מהמטמון.\n
+    המונים של המכשיר כוללים את זמן הפעולה על הסוללה ובחיבור למטען. מסילות מתח ותת־מערכות עשויות לחפוף.</string>
+    <string name="diag_component_unavailable">קריאות האנרגיה של הרכיבים אינן זמינות זמנית.</string>
+    <string name="diag_component_interval">משך המדידה: %1$s</string>
+    <string name="diag_profile_title">פרופיל צריכת החשמל של המערכת</string>
+    <string name="diag_help_power_profile">יצרן המכשיר מספק פרמטרים קבועים לבניית מודל הצריכה ומאפיינים כמו הקיבולת הנומינלית של הסוללה.</string>
+    <string name="diag_profile_cpu">מעבד</string>
+    <string name="diag_profile_display">תצוגה</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">מודם</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">שמע</string>
+    <string name="diag_profile_video">וידאו</string>
+    <string name="diag_profile_camera">מצלמה</string>
+    <string name="diag_profile_memory">זיכרון</string>
+    <string name="diag_profile_other">רכיבים נוספים</string>
+    <string name="diag_components_oem">קריאות רכיבים מהיצרן</string>
+    <string name="diag_help_oem_components">מכשירים מסוימים מדווחים על נתוני אנרגיה או הספק נוספים דרך ממשקים של היצרן. פרטי הקריאה מציינים את המקור, את הערוץ ואם הערך הגיע מקריאה קודמת.</string>
+
     <string name="diag_section_service" formatted="false">שירות הסוללה של Android</string>
     <string name="diag_help_service" formatted="false">מציג שמות וערכים מקוריים משידורי הסוללה של Android, וכשהגישה אפשרית, מ־dumpsys battery. הם עשויים לכלול מקור טעינה, מצב סוללה, טמפרטורה, מתח ומצבים אחרים של שירות הסוללה.</string>
     <string name="diag_section_oem_battery">נתוני הסוללה של המכשיר</string>
@@ -864,6 +906,9 @@
     <string name="diag_search_key">חיפוש מפתחות</string>
     <string name="diag_no_keys">אין מפתחות תואמים בנתונים הזמינים</string>
     <string name="diag_raw_values">ערכים גולמיים</string>
+    <string name="diag_profile_raw_resource">פרופיל צריכת חשמל — משאב המערכת</string>
+    <string name="diag_profile_raw_effective">פרופיל צריכת חשמל — ערכי המערכת</string>
+    <string name="diag_profile_unconfirmed">המערכת החזירה את הערך הזה בלי לאשר שהמפתח קיים.</string>
     <string name="diag_last_checked">בדיקה אחרונה: %1$s</string>
     <string name="diag_privileged_stale">מוצגות הקריאות הקודמות מגישה מיוחסת. יש לרענן כדי לנסות שוב.</string>
     <string name="diag_help_troubleshooting" formatted="false">נתוני Android נאספים אוטומטית ב״אבחון״. לקריאות נוספות, הפעילו את שיטות הגישה הרצויות ב״הגדרות״ ← ״מתקדם״. גישת root או Shizuku מאפשרת לקרוא גם שדות שהרשאות ADB לבדן אינן מספיקות לקריאתם. כדי להשתמש ב־Shizuku, הוא צריך לפעול ולקבל הרשאה. שדות חסרים נשארים לא זמינים. אם הרענון נכשל, תמונת המצב הקודמת מסומנת כלא עדכנית.</string>

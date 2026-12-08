@@ -95,7 +95,7 @@ class Version1DeviceDataImporterTest {
                 Version2DeviceDataImporter.restoreLog(old + ("remainingChargeMicroampHours" to invalid))
             }
         }
-        assertEquals(2, DeviceDataBackup.SCHEMA_VERSION)
+        assertEquals(3, DeviceDataBackup.SCHEMA_VERSION)
     }
 
     @Test
@@ -120,9 +120,10 @@ class Version1DeviceDataImporterTest {
     }
 
     @Test
-    fun `version one remains supported while device data exports use version two`() {
+    fun `version one remains supported while device data exports use version three`() {
         assertEquals(1, Version1DeviceDataImporter.VERSION)
-        assertEquals(2, DeviceDataBackup.SCHEMA_VERSION)
+        assertEquals(2, Version2DeviceDataImporter.VERSION)
+        assertEquals(3, DeviceDataBackup.SCHEMA_VERSION)
         assertEquals(
             "lastLogExportTime", Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME
         )

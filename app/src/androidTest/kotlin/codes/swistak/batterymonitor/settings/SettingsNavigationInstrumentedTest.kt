@@ -59,6 +59,7 @@ import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsFormat
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsProjectionCache
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsScreen
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsState
+import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsTab
 import codes.swistak.batterymonitor.ui.diagnostics.diagnosticTime
 import codes.swistak.batterymonitor.ui.help.HelpScreen
 import codes.swistak.batterymonitor.ui.help.helpSections
@@ -249,7 +250,7 @@ class SettingsNavigationInstrumentedTest {
                         {},
                         {},
                         { navigationRequests++ },
-                        tab = 3
+                        tab = DiagnosticsTab.RAW
                     )
                 }
             }
@@ -307,17 +308,17 @@ class SettingsNavigationInstrumentedTest {
             else DiagnosticsState(basic = snapshot, privilegedEnabled = false)
             assertEquals(
                 chemistry, DiagnosticsProjectionCache().groups(
-                    listOfNotNull(state.basic, state.appRaw, state.advanced),
-                    DiagnosticsFormat(1, false, Locale.forLanguageTag(language)),
-                    tab = 1
-                ).flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }.value
+                listOfNotNull(state.basic, state.appRaw, state.advanced),
+                DiagnosticsFormat(1, false, Locale.forLanguageTag(language)),
+                tab = DiagnosticsTab.BATTERY
+            ).flatMap { it.rows }.single { it.label == R.string.diag_battery_technology }.value
             )
             val settings =
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
             val before = PrivilegedAccessSettings.read(settings)
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val previousClip = clipboard.primaryClip
-            var tab by mutableStateOf(1)
+            var tab by mutableStateOf(DiagnosticsTab.BATTERY)
 
             fun texts(node: SemanticsNode) =
                 node.config.getOrNull(SemanticsProperties.Text).orEmpty()

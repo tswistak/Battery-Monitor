@@ -27,7 +27,7 @@ import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
-import org.json.JSONTokener
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import java.io.EOFException
 import java.io.File
 import java.io.IOException
@@ -47,7 +47,7 @@ internal enum class LogImportMode {
 }
 
 internal object DeviceDataBackup {
-    const val SCHEMA_VERSION: Int = Version2DeviceDataImporter.VERSION
+    const val SCHEMA_VERSION: Int = Version3DeviceDataImporter.VERSION
 
     private const val KEY_VERSION = "version"
     private const val KEY_LOGS = "logs"
@@ -137,6 +137,10 @@ internal object DeviceDataBackup {
         name(Version1DeviceDataImporter.KEY_LOG_VOLTAGE).value(voltage as Number?)
         name(Version2DeviceDataImporter.KEY_LOG_CURRENT).value(current as Number?)
         name(Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE).value(remainingCharge as Number?)
+        if (record.powerMonitors.isNotEmpty()) {
+            name(Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS)
+            PowerMonitorBackup.write(this, record.powerMonitors)
+        }
         endObject()
     }
 
@@ -251,12 +255,16 @@ internal object DeviceDataBackup {
     ): Boolean {
         require(original.isFile && original.length() <= maxBytes) { "Invalid staged JSON history" }
         val empty = original.length() == 0L
+        val version = if (empty) SCHEMA_VERSION else original.appendVersion()
         val appended = records.iterator()
-        val writeReplacement = empty || appended.hasNext()
-        val destination = if (writeReplacement) BackupExportOutputStream(output, maxBytes)
-        else object : OutputStream() {
-            override fun write(value: Int) = Unit
-            override fun write(bytes: ByteArray, offset: Int, length: Int) = Unit
+        val writeReplacement = empty || version != SCHEMA_VERSION || appended.hasNext()
+        val destination = if (writeReplacement) {
+            BackupExportOutputStream(output, maxBytes)
+        } else {
+            object : OutputStream() {
+                override fun write(value: Int) = Unit
+                override fun write(bytes: ByteArray, offset: Int, length: Int) = Unit
+            }
         }
         val writer =
             JsonWriter(OutputStreamWriter(destination, StandardCharsets.UTF_8.newEncoder()))
@@ -267,22 +275,6 @@ internal object DeviceDataBackup {
             while (appended.hasNext()) writer.writeLogRecord(appended.next())
             writer.endArray()
         } else {
-            val version = original.appendReader().use { reader ->
-                reader.beginObject()
-                while (reader.hasNext()) {
-                    if (reader.nextName() == KEY_VERSION) {
-                        require(reader.peek() == JsonToken.NUMBER) { "Invalid JSON history version" }
-                        val value = reader.nextString().toIntOrNull()
-                        require(value != null && value in Version1DeviceDataImporter.VERSION..SCHEMA_VERSION) {
-                            "Unsupported JSON history version"
-                        }
-                        return@use value
-                    }
-                    reader.skipValue()
-                }
-                throw IllegalArgumentException("Missing JSON history version")
-            }
-
             original.appendReader().use { reader ->
                 val fields = reader.appendObjectFields { key ->
                     writer.name(key)
@@ -298,12 +290,17 @@ internal object DeviceDataBackup {
                             while (reader.hasNext()) {
                                 writer.beginObject()
                                 val log = mutableMapOf<String, Any?>()
+                                var powerMonitors = emptyList<PowerMonitorObservation>()
                                 reader.appendObjectFields { field ->
                                     writer.name(field)
-                                    val value = reader.copyAppendValue(writer)
-                                    if (field in DeviceBackupReader.logKeys) log[field] = value
+                                    if (field == Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS) {
+                                        powerMonitors = PowerMonitorBackup.read(reader, writer)
+                                    } else {
+                                        val value = reader.copyAppendValue(writer)
+                                        if (field in DeviceBackupReader.logKeys) log[field] = value
+                                    }
                                 }
-                                Version2DeviceDataImporter.restoreLog(log)
+                                Version3DeviceDataImporter.restoreLog(log, powerMonitors)
                                 writer.endObject()
                             }
                             reader.endArray()
@@ -321,7 +318,7 @@ internal object DeviceDataBackup {
                                 }
                                 val predictorVersion =
                                     Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION
-                                if (version < SCHEMA_VERSION && predictorVersion !in fields) {
+                                if (version == Version1DeviceDataImporter.VERSION && predictorVersion !in fields) {
                                     writer.name(predictorVersion).value(1L)
                                 }
                                 writer.endObject()
@@ -330,10 +327,9 @@ internal object DeviceDataBackup {
 
                         Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME -> {
                             val value = reader.copyAppendValue(writer)
-                            require(
-                                value is Number && value.toDouble()
-                                    .isFinite() && value.toDouble() == value.toLong().toDouble()
-                            ) { "Invalid last log export time" }
+                            require(value.backupTimestamp() != null) {
+                                "Invalid last log export time"
+                            }
                         }
 
                         else -> reader.copyAppendValue(writer)
@@ -351,59 +347,72 @@ internal object DeviceDataBackup {
         BoundedJsonTokens(InputStreamReader(inputStream(), StandardCharsets.UTF_8.newDecoder()))
     )
 
-    private inline fun JsonReader.appendObjectFields(copy: (String) -> Unit): Set<String> {
-        beginObject()
-        val fields = mutableSetOf<String>()
-        var nameChars = 0
-        while (hasNext()) {
-            val name = nextName()
-            nameChars += name.length
-            require(fields.size < 4096 && nameChars <= 64 * 1024) { "JSON history object has too many fields" }
-            require(fields.add(name)) { "Duplicate JSON history field" }
-            copy(name)
+    private fun File.appendVersion(): Int = appendReader().use { reader ->
+        reader.beginObject()
+        while (reader.hasNext()) {
+            if (reader.nextName() == KEY_VERSION) {
+                require(reader.peek() == JsonToken.NUMBER) { "Invalid JSON history version" }
+                val value = reader.nextString().toIntOrNull()
+                require(value != null && value in Version1DeviceDataImporter.VERSION..SCHEMA_VERSION) {
+                    "Unsupported JSON history version"
+                }
+                return@use value
+            }
+            reader.skipValue()
         }
-        endObject()
-        return fields
+        throw IllegalArgumentException("Missing JSON history version")
     }
 
-    private fun JsonReader.copyAppendValue(writer: JsonWriter): Any? = when (peek()) {
-        JsonToken.BEGIN_OBJECT -> {
-            writer.beginObject()
-            appendObjectFields { field ->
-                writer.name(field)
-                copyAppendValue(writer)
-            }
-            writer.endObject()
-            Unit
-        }
+}
 
-        JsonToken.BEGIN_ARRAY -> {
-            beginArray()
-            writer.beginArray()
-            while (hasNext()) copyAppendValue(writer)
-            endArray()
-            writer.endArray()
-            Unit
-        }
+internal inline fun JsonReader.appendObjectFields(copy: (String) -> Unit): Set<String> {
+    beginObject()
+    val fields = mutableSetOf<String>()
+    var nameChars = 0
+    while (hasNext()) {
+        val name = nextName()
+        nameChars += name.length
+        require(fields.size < 4096 && nameChars <= 64 * 1024) { "JSON history object has too many fields" }
+        require(fields.add(name)) { "Duplicate JSON history field" }
+        copy(name)
+    }
+    endObject()
+    return fields
+}
 
-        JsonToken.NUMBER -> {
-            val literal = nextString()
-            val number = JSONTokener(literal).nextValue()
-            require(number is Number && BigDecimal(literal).compareTo(BigDecimal(number.toString())) == 0) {
-                "JSON history contains a number that cannot be preserved"
-            }
-            number.also { writer.value(it) }
+internal fun JsonReader.copyAppendValue(writer: JsonWriter): Any? = when (peek()) {
+    JsonToken.BEGIN_OBJECT -> {
+        writer.beginObject()
+        appendObjectFields { field ->
+            writer.name(field)
+            copyAppendValue(writer)
         }
-
-        JsonToken.STRING -> nextString().also { writer.value(it) }
-        JsonToken.BOOLEAN -> nextBoolean().also { writer.value(it) }
-        JsonToken.NULL -> {
-            nextNull()
-            writer.nullValue()
-            null
-        }
-
-        else -> error("Invalid JSON history value")
+        writer.endObject()
+        Unit
     }
 
+    JsonToken.BEGIN_ARRAY -> {
+        beginArray()
+        writer.beginArray()
+        while (hasNext()) copyAppendValue(writer)
+        endArray()
+        writer.endArray()
+        Unit
+    }
+
+    JsonToken.NUMBER -> {
+        val literal = nextString()
+        val number: Number = literal.toLongOrNull() ?: BigDecimal(literal)
+        number.also { writer.value(it) }
+    }
+
+    JsonToken.STRING -> nextString().also { writer.value(it) }
+    JsonToken.BOOLEAN -> nextBoolean().also { writer.value(it) }
+    JsonToken.NULL -> {
+        nextNull()
+        writer.nullValue()
+        null
+    }
+
+    else -> error("Invalid JSON history value")
 }

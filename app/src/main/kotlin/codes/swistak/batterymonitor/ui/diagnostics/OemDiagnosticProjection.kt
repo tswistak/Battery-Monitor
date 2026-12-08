@@ -16,12 +16,13 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemReading
 import codes.swistak.batterymonitor.advancedstats.oem.OemScope
 import codes.swistak.batterymonitor.advancedstats.oem.OemSensitivity
 import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
+import codes.swistak.batterymonitor.advancedstats.oem.isComponentEnergyOrPower
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import java.text.NumberFormat
 import java.util.Locale
 
 internal fun rawOemDiagnosticGroups(snapshots: List<AdvancedBatterySnapshot>): List<DiagnosticGroup> {
-    val rows = oemReadings(snapshots).map { reading ->
+    val rows = oemReadings(snapshots).filter { it.raw.value != null }.map { reading ->
         reading.toRow(key = reading.key)
     }
     return if (rows.isEmpty()) emptyList() else listOf(
@@ -36,7 +37,9 @@ internal fun interpretedOemDiagnosticGroups(
         reading.measurements.mapNotNull { measurement ->
             if (!reading.isPublicInterpretation(measurement)) return@mapNotNull null
             val section = when (measurement.scope) {
-                OemScope.RAIL, OemScope.COMPONENT -> return@mapNotNull null
+                OemScope.RAIL, OemScope.COMPONENT -> DiagnosticSection.COMPONENTS.takeIf { measurement.isComponentEnergyOrPower }
+                    ?: return@mapNotNull null
+
                 OemScope.CHARGER, OemScope.INPUT_PORT -> DiagnosticSection.CHARGING
                 else -> DiagnosticSection.BATTERY
             }
@@ -60,11 +63,21 @@ internal fun interpretedOemDiagnosticGroups(
                 observations
             )
         }
-        val title = if (section == DiagnosticSection.BATTERY) R.string.diag_section_oem_battery
-        else R.string.diag_section_oem_charging
+        val title = when (section) {
+            DiagnosticSection.BATTERY -> R.string.diag_section_oem_battery
+            DiagnosticSection.CHARGING -> R.string.diag_section_oem_charging
+            else -> R.string.diag_components_oem
+        }
         DiagnosticGroup(title, selected, section)
     }
 }
+
+internal fun hasOemComponentReadings(snapshots: List<AdvancedBatterySnapshot>): Boolean =
+    oemReadings(snapshots).any { reading ->
+        reading.measurements.any { measurement ->
+            measurement.isComponentEnergyOrPower && reading.isPublicInterpretation(measurement)
+        }
+    }
 
 private fun diagnosticMetricOrder(measurement: OemMeasurement): Int = when (measurement.kind) {
     OemKind.STATE -> 0

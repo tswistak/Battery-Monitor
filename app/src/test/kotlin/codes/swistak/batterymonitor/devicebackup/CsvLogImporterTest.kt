@@ -56,44 +56,21 @@ class CsvLogImporterTest {
     }
 
     @Test
-    fun `CSV append needs a separator only when existing content has no line ending`() {
-        for ((text, expected) in listOf(
-            "" to false, "a,b\r\n" to false, "a,b\n" to false, "µA,b" to true
-        )) {
-            val bytes = text.toByteArray()
-            assertEquals(
-                LogExport.CsvTail(bytes.size, expected), LogExport.readCsvTail(bytes.inputStream())
-            )
-        }
-    }
-
-    @Test
-    fun `legacy CSV upgrade preserves quoted multiline and unquoted localized fields with empty current`() {
+    fun `CSV reads multiline quoted fields and unquoted legacy status labels`() {
         val csv =
-            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\r\n" + "date,time,\"Charging,\r\nUSB \"\"slow\"\"\",50,30,86,4.0\r\n" + "date,time,Charging, AC,75,31.5,88.7,4.125"
-        val writer = java.io.StringWriter()
-        val columns = listOf("µA (تيار البطارية)", "Charge (µAh)", "Power (W)")
-        LogExport.upgradeLegacyCsv(csv.reader().buffered(), writer, columns)
-        val original = CsvLogImporter.parseCsv(csv)
-        val upgraded = CsvLogImporter.parseCsv(writer.toString())
-        assertEquals(original.first() + columns, upgraded.first())
-        assertEquals(original.drop(1).map { it + listOf("", "", "") }, upgraded.drop(1))
-        assertEquals(
-            parseRecords(csv, { 122 }, { _, _ -> 1L }),
-            parseRecords(writer.toString(), { 122 }, { _, _ -> 1L })
-        )
-        for (invalid in listOf(
-            "a,b,c,d,e,f\n1,2,3,4,5,6",
-            "a,b,c,d,e,f,g,Current (µA)\n1,2,3,4,5,6,7,8",
-            "a,b,c,d,e,f,g\n1,2,3",
-            "a,b,c,d,e,f,g\n\"unterminated"
-        )) {
+            "Date,Time,Status,Charge,Temperature,Temperature F,Voltage\r\n" + "date,time,\"Charging,\r\nUSB \"\"slow\"\"\",50,30,86,4.0\n" + "date,time,Charging, AC,75,31.5,88.7,4.125"
+        val statuses = mutableListOf<String>()
+        val decoded = parseRecords(csv, { statuses.add(it); 122 }, { _, _ -> 1L })
+        assertEquals(listOf("Charging,\r\nUSB \"slow\"", "Charging, AC"), statuses)
+        assertEquals(listOf(50, 75), decoded.map { it.charge })
+        for (invalidRow in listOf("\"unterminated", "a,b,\"quoted\"unexpected", "a,b,un\"quoted")) {
             assertThrows(IllegalArgumentException::class.java) {
-                LogExport.upgradeLegacyCsv(
-                    invalid.reader().buffered(), java.io.StringWriter(), columns
-                )
+                CsvLogImporter.readCsvRows(invalidRow.reader()).toList()
             }
         }
+        assertEquals(
+            emptyList<List<String>>(), CsvLogImporter.readCsvRows("\r\n\n".reader()).toList()
+        )
     }
 
     @Test

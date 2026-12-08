@@ -96,12 +96,21 @@ import androidx.core.graphics.withClip
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.logs.DetailedHistoryChartModel
 import codes.swistak.batterymonitor.logs.DetailedHistoryTimeAxis
+import codes.swistak.batterymonitor.logs.HistoryComponentQuantity
+import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryEvent
 import codes.swistak.batterymonitor.logs.HistoryKey
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistoryPowerMonitorChannel
 import codes.swistak.batterymonitor.logs.HistoryRangeState
+import codes.swistak.batterymonitor.logs.HistorySelection
+import codes.swistak.batterymonitor.logs.availableFor
 import codes.swistak.batterymonitor.logs.detailedHistoryCoordinateRange
+import codes.swistak.batterymonitor.logs.historyChannelOrder
 import codes.swistak.batterymonitor.logs.historyObservationValue
+import codes.swistak.batterymonitor.logs.savedHistorySelection
+import codes.swistak.batterymonitor.logs.savedName
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.ui.components.ConnectedMarkerDash
@@ -150,14 +159,14 @@ import com.github.mikephil.charting.charts.LineChart as LineChartView
 @Composable
 internal fun FullscreenChartScreen(
     state: FullscreenChartUiState,
-    onMetric: (HistoryMetric) -> Unit,
-    onComparison: (HistoryMetric?) -> Unit,
+    onMetric: (HistorySelection) -> Unit,
+    onComparison: (HistorySelection?) -> Unit,
     onRange: (HistoryRangeState, String) -> Unit,
     onViewport: (HistoryRangeState, Int) -> Unit,
     onScale: (ChartScaleMode) -> Unit,
     onStyle: (ChartDrawingStyle) -> Unit,
     onValueScale: (ChartValueScale) -> Unit,
-    onSelect: (HistoryKey?, HistoryMetric?) -> Unit,
+    onSelect: (HistoryKey?, HistorySelection?) -> Unit,
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onViewportObserved: (HistoryRangeState, Int, Long) -> Unit
@@ -218,19 +227,25 @@ internal fun FullscreenChartScreen(
     var appliedCommand by remember { mutableLongStateOf(-1L) }
     var pendingViewport by remember { mutableStateOf<HistoryRangeState?>(null) }
     var appliedLineData by remember { mutableStateOf<LineData?>(null) }
-    var appliedYBounds by remember { mutableStateOf<Map<HistoryMetric, HistoryChartScale>?>(null) }
+    var appliedYBounds by remember {
+        mutableStateOf<Map<out HistorySelection, HistoryChartScale>?>(
+            null
+        )
+    }
     var pendingTopY by remember { mutableStateOf<Float?>(null) }
     var chartWidth by remember { mutableIntStateOf(1) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
-    var draftMetric by rememberSaveable { mutableStateOf(state.metric) }
-    var draftComparison by rememberSaveable { mutableStateOf(state.comparison) }
+    var draftMetricId by rememberSaveable { mutableStateOf(state.metric.savedName()) }
+    var draftComparisonId by rememberSaveable { mutableStateOf(state.comparison?.savedName()) }
+    val draftMetric = savedHistorySelection(draftMetricId) ?: state.metric
+    val draftComparison = savedHistorySelection(draftComparisonId)
     var draftScale by rememberSaveable { mutableStateOf(state.scaleMode) }
     var draftStyle by rememberSaveable { mutableStateOf(state.style) }
     var draftValueScale by rememberSaveable { mutableStateOf(state.valueScale) }
 
     fun editChart(selection: String) {
-        draftMetric = state.metric
-        draftComparison = state.comparison
+        draftMetricId = state.metric.savedName()
+        draftComparisonId = state.comparison?.savedName()
         draftScale = state.scaleMode
         draftStyle = state.style
         draftValueScale = state.valueScale
@@ -248,12 +263,17 @@ internal fun FullscreenChartScreen(
     val models =
         state.charts.filter { (metric, chart) -> metric in metrics && chart.range == state.range }
     val model = models[state.metric]
-    val points = remember(models) {
-        models.values.flatMap { it.points }.filter { it.value != null }.distinctBy { it.key }
-            .sortedWith(compareBy({ it.key.time }, { it.key.id }))
+    val points = remember(models, metrics) {
+        metrics.flatMap { metric ->
+            models[metric]?.points.orEmpty().filter { it.value != null }.map { metric to it }
+        }.distinctBy { (_, point) -> point.key to point.sampleTime }
+            .sortedWith(compareBy({ it.second.sampleTime }, { it.second.key.id }))
     }
-    val selectedIndex = remember(points, state.selectedKey) {
-        points.indexOfFirst { it.key == state.selectedKey }
+    val selectedIndex = remember(points, state.selectedKey, state.selectedMetric) {
+        val specific = points.indexOfFirst { (metric, point) ->
+            point.key == state.selectedKey && (state.selectedMetric == null || state.selectedMetric == metric)
+        }
+        if (specific >= 0) specific else points.indexOfFirst { it.second.key == state.selectedKey }
     }
     val previousLabel = stringResource(R.string.history_previous_point)
     val nextLabel = stringResource(R.string.history_next_point)
@@ -267,8 +287,8 @@ internal fun FullscreenChartScreen(
             ChartScaleMode.MANUAL -> R.string.history_chart_y_manual
         }
     )
-    val title = metricLabel(state.metric)
-    val descriptiveTitle = primaryMetricLabel(state.metric)
+    val title = metricLabel(state.metric, state.componentChannels)
+    val descriptiveTitle = primaryMetricLabel(state.metric, state.componentChannels)
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     val typeface = rememberTypeface(
@@ -384,10 +404,24 @@ internal fun FullscreenChartScreen(
         }
     }
 
-    fun reading(metric: HistoryMetric, key: HistoryKey): Double? {
+    fun reading(metric: HistorySelection, key: HistoryKey): Double? {
         val record = state.selectedRecord?.takeIf { it.id == key.id && it.record.time == key.time }
-        return if (record != null) historyObservationValue(metric, record.record)
-        else models[metric]?.points?.firstOrNull { it.key == key }?.value
+        if (record != null) {
+            when (metric) {
+                is HistoryMetric -> return historyObservationValue(metric, record.record)
+                is HistoryComponentSeries -> record.componentReadings.firstOrNull {
+                    it.channel == metric.channel
+                }?.let { return metric.quantity.value(it) }
+            }
+        }
+        return models[metric]?.points?.firstOrNull { it.key == key }?.value
+    }
+
+    fun readingTime(key: HistoryKey): Long {
+        val series =
+            (state.selectedMetric ?: state.metric) as? HistoryComponentSeries ?: return key.time
+        return state.selectedRecord?.componentReadings?.firstOrNull { it.channel == series.channel }?.sourceTimeMillis
+            ?: models[series]?.points?.firstOrNull { it.key == key }?.sampleTime ?: key.time
     }
 
     val chartDescription = stringResource(
@@ -438,10 +472,10 @@ internal fun FullscreenChartScreen(
         val index = if (selectedIndex < 0) {
             if (previous) points.lastIndex else 0
         } else selectedIndex + if (previous) -1 else 1
-        val point = points.getOrNull(index) ?: return panWindow(previous)
-        onSelect(point.key, null)
-        if (point.key.time < state.viewport.start || point.key.time >= state.viewport.end) {
-            moveViewport(fullscreenViewportAround(state.range, state.viewport, point.key.time))
+        val (metric, point) = points.getOrNull(index) ?: return panWindow(previous)
+        onSelect(point.key, metric.takeIf { metrics.any { it is HistoryComponentSeries } })
+        if (!state.viewport.contains(point.sampleTime)) {
+            moveViewport(fullscreenViewportAround(state.range, state.viewport, point.sampleTime))
         }
         return true
     }
@@ -512,22 +546,21 @@ internal fun FullscreenChartScreen(
     }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             when (editor) {
-                "metric" -> HistoryMetric.entries.forEach { metric ->
-                    ChartRadioItem(primaryMetricLabel(metric), draftMetric == metric) {
-                        draftMetric = metric
-                    }
-                }
+                "metric" -> ChartSeriesRadioItems(
+                    state.componentChannels, draftMetric, excluded = null, primary = true
+                ) { draftMetricId = it.savedName() }
 
                 "comparison" -> {
                     ChartRadioItem(
                         stringResource(R.string.history_chart_no_comparison),
                         draftComparison == null
-                    ) { draftComparison = null }
-                    HistoryMetric.entries.filter { it != state.metric }.forEach { metric ->
-                        ChartRadioItem(metricLabel(metric), draftComparison == metric) {
-                            draftComparison = metric
-                        }
-                    }
+                    ) { draftComparisonId = null }
+                    ChartSeriesRadioItems(
+                        state.componentChannels,
+                        draftComparison,
+                        excluded = state.metric,
+                        primary = false
+                    ) { draftComparisonId = it.savedName() }
                 }
 
                 "scale" -> ChartScaleMode.entries.forEach { mode ->
@@ -613,8 +646,11 @@ internal fun FullscreenChartScreen(
                     }
                     Box(Modifier.weight(1f)) {
                         ChartSelector(
-                            state.comparison?.let { metricLabel(it) }
-                                ?: stringResource(R.string.history_chart_compare),
+                            state.comparison?.let {
+                            metricLabel(
+                                it, state.componentChannels
+                            )
+                        } ?: stringResource(R.string.history_chart_compare),
                             editor == "comparison",
                             { editChart("comparison") },
                             leadingPlus = state.comparison == null
@@ -749,9 +785,11 @@ internal fun FullscreenChartScreen(
                             )
                         }
                         Text(
-                            "${metricLabel(metric)} (${historyUnit(metric, fahrenheit)})",
-                            style = typography.labelSmall,
-                            color = color
+                            "${metricLabel(metric, state.componentChannels)} (${
+                                historyUnit(
+                                    metric, fahrenheit
+                                )
+                            })", style = typography.labelSmall, color = color
                         )
                     }
                 }
@@ -848,7 +886,8 @@ internal fun FullscreenChartScreen(
                                 val key = e.data as? HistoryKey ?: return
                                 val set = data?.dataSets?.getOrNull(h.dataSetIndex) ?: return
                                 if (!set.isVisible) return
-                                val metric = metrics.firstOrNull { it.name == set.label } ?: return
+                                val metric =
+                                    metrics.firstOrNull { it.savedName() == set.label } ?: return
                                 selectPoint(key, metric)
                             }
 
@@ -895,8 +934,8 @@ internal fun FullscreenChartScreen(
                         }
                         lineData?.dataSets?.forEach { set ->
                             (set as? LineDataSet<*>)?.apply {
-                                val primary = label == state.metric.name
-                                isVisible = metrics.any { it.name == label }
+                                val primary = label == state.metric.savedName()
+                                isVisible = metrics.any { it.savedName() == label }
                                 axisDependency =
                                     if (primary) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT
                                 val seriesColor =
@@ -945,7 +984,7 @@ internal fun FullscreenChartScreen(
                         val highlight = state.selectedKey?.let { key ->
                             lineData?.dataSets?.withIndex()?.firstNotNullOfOrNull { (index, set) ->
                                 (set as? LineDataSet<*>)?.takeIf {
-                                    it.isVisible && (selectedMetric == null || it.label == selectedMetric.name)
+                                    it.isVisible && (selectedMetric == null || it.label == selectedMetric.savedName())
                                 }?.entries?.firstOrNull { it.data == key }
                                     ?.let { Highlight(it.x, it.y, index) }
                             }
@@ -994,7 +1033,7 @@ internal fun FullscreenChartScreen(
                     else {
                         metrics.forEach { metric ->
                             Text(
-                                "${metricLabel(metric)}: ${
+                                "${metricLabel(metric, state.componentChannels)}: ${
                                     historyValue(
                                         reading(metric, key),
                                         metric,
@@ -1010,7 +1049,7 @@ internal fun FullscreenChartScreen(
                             )
                         }
                         Text(
-                            formatter.format(Instant.ofEpochMilli(key.time)),
+                            formatter.format(Instant.ofEpochMilli(readingTime(key))),
                             style = typography.labelSmall,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,
@@ -1055,12 +1094,12 @@ internal fun FullscreenChartScreen(
 private data class PreparedChartData(
     val coordinates: HistoryRangeState,
     val range: HistoryRangeState,
-    val metrics: List<HistoryMetric>,
+    val metrics: List<HistorySelection>,
     val style: ChartDrawingStyle,
     val valueScale: ChartValueScale,
     val fahrenheit: Boolean,
     val currentMultiplier: Int,
-    val models: Map<HistoryMetric, DetailedHistoryChartModel>,
+    val models: Map<out HistorySelection, DetailedHistoryChartModel>,
     val data: LineData
 )
 
@@ -1218,9 +1257,9 @@ internal fun restoreFullscreenViewport(
 }
 
 internal fun fullscreenLineData(
-    charts: Map<HistoryMetric, DetailedHistoryChartModel>,
-    primary: HistoryMetric,
-    comparison: HistoryMetric?,
+    charts: Map<out HistorySelection, DetailedHistoryChartModel>,
+    primary: HistorySelection,
+    comparison: HistorySelection?,
     coordinateRange: HistoryRangeState,
     style: ChartDrawingStyle,
     valueScale: ChartValueScale,
@@ -1235,11 +1274,11 @@ internal fun fullscreenLineData(
         chart.points.filter { it.value != null }.groupBy { it.segment }.values.map { segment ->
             LineDataSet(segment.map { point ->
                 Entry(
-                    timeAxis.x(point.key.time), fullscreenChartValue(
+                    timeAxis.x(point.sampleTime), fullscreenChartValue(
                         point.value!!, metric, fahrenheit, currentMultiplier, valueScale
                     ).toFloat(), data = point.key
                 )
-            }, metric.name).apply {
+            }, metric.savedName()).apply {
                 axisDependency =
                     if (metric == primary) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT
                 lineWidth = 2f
@@ -1325,9 +1364,49 @@ private fun ChartRadioItem(
 }
 
 @Composable
-private fun primaryMetricLabel(metric: HistoryMetric): String =
-    if (metric == HistoryMetric.LEVEL) stringResource(R.string.history_battery_level)
-    else metricLabel(metric)
+private fun primaryMetricLabel(
+    metric: HistorySelection, channels: List<HistoryPowerMonitorChannel> = emptyList()
+): String = if (metric == HistoryMetric.LEVEL) stringResource(R.string.history_battery_level)
+else metricLabel(metric, channels)
+
+@Composable
+private fun ChartSeriesRadioItems(
+    channels: List<HistoryPowerMonitorChannel>,
+    selected: HistorySelection?,
+    excluded: HistorySelection?,
+    primary: Boolean,
+    onSelect: (HistorySelection) -> Unit
+) {
+    for (metric in HistoryMetric.entries) {
+        if (metric == excluded) continue
+        ChartRadioItem(
+            if (primary) primaryMetricLabel(metric) else metricLabel(metric), metric == selected
+        ) { onSelect(metric) }
+    }
+    for ((type, group) in channels.sortedWith(historyChannelOrder).groupBy { it.channel.type }) {
+        val series = group.flatMap { entry ->
+            HistoryComponentQuantity.entries.filter(entry::availableFor).map {
+                HistoryComponentSeries(entry.channel, it)
+            }
+        }.filter { it != excluded }
+        if (series.isEmpty()) continue
+        Text(
+            stringResource(
+                if (type == PowerMonitorChannel.TYPE_CONSUMER) R.string.history_component_subsystems
+                else R.string.history_component_rails
+            ),
+            Modifier.padding(start = BatterySpacing.normal, top = BatterySpacing.sm),
+            style = MaterialTheme.typography.labelMedium
+        )
+        for (component in series) {
+            ChartRadioItem(metricLabel(component, channels), selected == component) {
+                onSelect(
+                    component
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun scaleLabel(mode: ChartScaleMode): String = stringResource(

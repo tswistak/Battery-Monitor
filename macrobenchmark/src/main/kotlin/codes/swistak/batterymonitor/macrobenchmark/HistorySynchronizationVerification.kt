@@ -74,7 +74,7 @@ class HistorySynchronizationVerification {
         recordUi("normal-empty-history")
         output.put("appPid", applicationPid()).put(
             "scope",
-            "ordinary History launch and selected-range empty chart UI; host verifies actual database is empty schema7"
+            "ordinary History launch and selected-range empty chart UI; host verifies the current database is empty"
         )
     }
 
@@ -682,11 +682,11 @@ class HistorySynchronizationVerification {
     private fun recordUi(stage: String) {
         observations.put(
             JSONObject().put("stage", "$stage-visible")
-            .put(
-                "texts",
-                JSONArray(
-                    device.findObjects(By.pkg(TARGET).textStartsWith("")).mapNotNull { it.text }
-                        .distinct())))
+                .put(
+                    "texts",
+                    JSONArray(
+                        device.findObjects(By.pkg(TARGET).textStartsWith("")).mapNotNull { it.text }
+                            .distinct())))
         val root = outputDirectory()
         device.takeScreenshot(File(root, "history-${phase()}-$stage.png"))
     }

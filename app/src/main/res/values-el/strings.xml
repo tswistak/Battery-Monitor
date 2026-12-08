@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">Δε φορτίζει</string>
     <string name="history_status_fully_charged" formatted="false">Πλήρως φορτισμένη</string>
     <string name="history_periodic_measurement">Μέτρηση μπαταρίας</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d μέτρηση εξαρτήματος</item>
+        <item quantity="other">%d μετρήσεις εξαρτημάτων</item>
+    </plurals>
     <string name="history_raw_observations">Αποθηκευμένες παρατηρήσεις. Οι λεπτομέρειες δείχνουν τις διαθέσιμες μετρήσεις και την ώρα τους.</string>
     <string name="history_export_selected">Εξαγωγή επιλεγμένου εύρους</string>
     <string name="history_import_json">Εισαγωγή καταγραφών από αντίγραφο JSON</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: Αυτόματη</string>
     <string name="history_chart_y_fixed">Y: Σταθερή</string>
     <string name="history_chart_y_manual">Y: Χειροκίνητη</string>
+
+    <string name="history_components">Εξαρτήματα</string>
+    <string name="history_component_average_power">Μέση ισχύς</string>
+    <string name="history_component_energy">Ενέργεια από την εκκίνηση</string>
+    <string name="history_component_subsystems">Υποσυστήματα</string>
+    <string name="history_component_rails">Γραμμές τροφοδοσίας</string>
+    <string name="history_component_subsystem">Υποσύστημα</string>
+    <string name="history_component_rail">Γραμμή τροφοδοσίας</string>
+    <string name="history_component_filter">Φιλτράρισμα κατά όνομα</string>
+    <string name="history_component_no_matching">Δεν βρέθηκαν αντίστοιχοι μετρητές</string>
+    <string name="history_component_apply">Εφαρμογή</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s για %2$s δευτ.</string>
 
     <string name="logs_empty" formatted="false">Λίστες Καταγραφής Άδειες.</string>
     <string name="configure_log_filter" formatted="false">Εμφάνιση των στοιχείων καταγραφής;</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">Σε συσκευή με root, ενεργοποιήστε αυτή την επιλογή και εγκρίνετε το αίτημα δικαιωμάτων υπερχρήστη της εφαρμογής στο Magisk ή στον διαχειριστή root που χρησιμοποιείτε.</string>
     <string name="adb_help_battery_stats">Το BATTERY_STATS μπορεί να δώσει πρόσβαση στην ημερομηνία κατασκευής, την ημερομηνία πρώτης χρήσης και, σε ορισμένες εκδόσεις του Android, την κατάσταση υγείας της μπαταρίας. Η συσκευή πρέπει να παρέχει αυτές τις τιμές.</string>
     <string name="adb_help_dump">Το DUMP επιτρέπει στο Battery Monitor να διαβάζει αναφορές υπηρεσιών του Android. Ανάλογα με τη συσκευή, οι αναφορές μπορεί να δείχνουν τη θερμοκρασία της μπαταρίας, αν περιορίζεται η απόδοση λόγω θερμοκρασίας, τα όρια φόρτισης, την πηγή τροφοδοσίας και αν η στάθμη της μπαταρίας είναι χαμηλή.</string>
+    <string name="adb_help_fine_power_monitors">Στις υποστηριζόμενες εκδόσεις του Android, αυτό το δικαίωμα επιτρέπει στο Battery Monitor να διαβάζει συχνότερα την κατανάλωση ενέργειας των στοιχείων της συσκευής.</string>
     <string name="adb_help_grant">Ενεργοποιήστε τον εντοπισμό σφαλμάτων USB στη συσκευή σας, συνδέστε τη σε υπολογιστή με εγκατεστημένα τα Android SDK Platform Tools και εγκρίνετε τη σύνδεση. Εκτελέστε την αντίστοιχη εντολή για κάθε δικαίωμα που θέλετε να εκχωρήσετε.</string>
     <string name="adb_help_persistence">Τα δικαιώματα διατηρούνται μετά την επανεκκίνηση και την αποσύνδεση και λειτουργούν ακόμη και χωρίς Shizuku. Στις «Ρυθμίσεις» → «Για προχωρημένους», ενεργοποιήστε τη «Χρήση δικαιωμάτων που εκχωρήθηκαν μέσω ADB». Ελέγξτε κάθε δικαίωμα στη «Λειτουργία παρακολούθησης».</string>
     <string name="adb_help_revoke">Η απενεργοποίηση του διακόπτη ADB διατηρεί τα δικαιώματα στη συσκευή. Για να ανακαλέσετε ένα δικαίωμα, συνδέστε ξανά τη συσκευή και εκτελέστε την αντίστοιχη εντολή παρακάτω.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Αναμονή για άδεια Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">Δεν υπάρχουν διαθέσιμα προχωρημένα στατιστικά μπαταρίας σε αυτή τη συσκευή αυτή τη στιγμή.</string>
     <string name="diag_value_not_available" formatted="false">Μη διαθέσιμο</string>
-    <string name="diag_help_overview" formatted="false">Συνδυάζουν την αξιοπιστία παρακολούθησης, τα αποθηκευμένα δεδομένα πρόβλεψης και τα δεδομένα μπαταρίας στις καρτέλες «Λειτουργία εφαρμογής», «Μπαταρία», «Φόρτιση» και «Ακατέργαστα». Τα δεδομένα Android είναι διαθέσιμα χωρίς root. Πρόσθετα δεδομένα εξαρτώνται από τη συσκευή και τις άδειες που διαθέτει το Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Συνδυάζουν την αξιοπιστία παρακολούθησης, τα αποθηκευμένα δεδομένα πρόβλεψης και τα δεδομένα μπαταρίας. Τα δεδομένα Android είναι διαθέσιμα χωρίς root. Πρόσθετα δεδομένα εξαρτώνται από τη συσκευή και τις άδειες που διαθέτει το Battery Monitor.\n
     Οι διαθέσιμες μετρήσεις Android συλλέγονται αυτόματα όσο είναι ανοικτά τα «Διαγνωστικά». Πατήστε μια τιμή για έλεγχο και αντιγραφή της μέτρησης, της πηγής και της ώρας της. Τα αρχικά κλειδιά και οι τιμές της συσκευής βρίσκονται στα «Ακατέργαστα». Δικαιώματα μέσω ADB, Shizuku και πρόσβαση root μπορούν να παρέχουν πρόσθετες μετρήσεις.</string>
     <string name="diag_section_counters" formatted="false">Μετρητές</string>
     <string name="diag_help_counters" formatted="false">Οι μετρήσεις μπαταρίας επισημαίνονται και μορφοποιούνται ως υπολειπόμενο φορτίο σε mAh, ρεύμα σε mA, ενέργεια σε mWh, τάση σε V, θερμοκρασία στην επιλεγμένη μονάδα και ισχύς σε W. Ο πολλαπλασιαστής ρεύματος εφαρμόζεται και στην υπολογισμένη ισχύ. Το μέσο ρεύμα και ο αριθμός κύκλων εξαρτώνται από την υποστήριξη της συσκευής.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">Κατάσταση υγείας</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Χωρητικότητα πλήρους φόρτισης</string>
     <string name="diag_field_design_capacity" formatted="false">Ονομαστική χωρητικότητα</string>
+    <string name="diag_profile_capacity">Ονομαστική χωρητικότητα (προφίλ ισχύος συστήματος)</string>
     <string name="diag_field_estimated_health" formatted="false">Εκτιμώμενη υγεία</string>
     <string name="diag_capacity_inconsistent">Η αναφερόμενη πλήρης χωρητικότητα υπερβαίνει τη χωρητικότητα σχεδιασμού. Δεν μπορεί να υπολογιστεί αξιόπιστη εκτίμηση υγείας από αυτές τις μετρήσεις.</string>
     <string name="diag_field_capacity_level" formatted="false">Επίπεδο χωρητικότητας</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">Κατάσταση φόρτισης</string>
     <string name="diag_charging_too_cold">Πολύ κρύα για φόρτιση</string>
     <string name="diag_charging_too_hot">Πολύ ζεστή για φόρτιση</string>
+
+    <string name="diag_component_energy">Ενέργεια στοιχείων</string>
+    <string name="diag_help_component_energy">Κάθε μετρητής δείχνει την ενέργεια που κατανάλωσε μια γραμμή τροφοδοσίας ή ένα υποσύστημα μετά την εκκίνηση. Το Android μετρά απευθείας την ενέργεια των γραμμών τροφοδοσίας και μπορεί να εκτιμά την ενέργεια των υποσυστημάτων. Η μέση ισχύς υπολογίζεται από τη μεταβολή της ενέργειας και τον χρόνο μεταξύ δύο δειγμάτων. Το Android μπορεί να επιστρέψει δείγμα από την προσωρινή μνήμη.\n
+    Οι μετρητές της συσκευής περιλαμβάνουν τον χρόνο λειτουργίας με την μπαταρία και με συνδεδεμένο φορτιστή. Οι γραμμές τροφοδοσίας και τα υποσυστήματα ενδέχεται να αλληλεπικαλύπτονται.</string>
+    <string name="diag_component_unavailable">Οι ενδείξεις ενέργειας των στοιχείων δεν είναι προσωρινά διαθέσιμες.</string>
+    <string name="diag_component_interval">Διάστημα μέτρησης: %1$s</string>
+    <string name="diag_profile_title">Προφίλ ισχύος συστήματος</string>
+    <string name="diag_help_power_profile">Ο κατασκευαστής παρέχει σταθερές παραμέτρους για τη μοντελοποίηση της κατανάλωσης και χαρακτηριστικά όπως η ονομαστική χωρητικότητα της μπαταρίας.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Οθόνη</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Μόντεμ</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Ήχος</string>
+    <string name="diag_profile_video">Βίντεο</string>
+    <string name="diag_profile_camera">Κάμερα</string>
+    <string name="diag_profile_memory">Μνήμη</string>
+    <string name="diag_profile_other">Άλλα στοιχεία</string>
+    <string name="diag_components_oem">Ενδείξεις στοιχείων από τον κατασκευαστή</string>
+    <string name="diag_help_oem_components">Ορισμένες συσκευές αναφέρουν πρόσθετες τιμές ενέργειας ή ισχύος μέσω διεπαφών του κατασκευαστή. Στις λεπτομέρειες εμφανίζονται η πηγή, το κανάλι και αν η τιμή είναι παλιά.</string>
+
     <string name="diag_section_service" formatted="false">Υπηρεσία μπαταρίας Android</string>
     <string name="diag_help_service" formatted="false">Εμφανίζει τα αρχικά ονόματα και τις τιμές από τις εκπομπές μπαταρίας Android και, όταν είναι προσβάσιμο, το dumpsys battery. Μπορούν να περιλαμβάνουν πηγή φόρτισης, κατάσταση μπαταρίας, θερμοκρασία, τάση και άλλες καταστάσεις της υπηρεσίας μπαταρίας.</string>
     <string name="diag_section_oem_battery">Ενδείξεις μπαταρίας συσκευής</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">Αναζήτηση κλειδιών</string>
     <string name="diag_no_keys">Δεν υπάρχουν κλειδιά που ταιριάζουν στα διαθέσιμα δεδομένα</string>
     <string name="diag_raw_values">Ακατέργαστες τιμές</string>
+    <string name="diag_profile_raw_resource">Προφίλ ισχύος — πόρος του πλαισίου</string>
+    <string name="diag_profile_raw_effective">Προφίλ ισχύος — τιμές του πλαισίου</string>
+    <string name="diag_profile_unconfirmed">Το πλαίσιο επέστρεψε αυτήν την τιμή χωρίς να επιβεβαιώσει ότι υπάρχει το κλειδί.</string>
     <string name="diag_last_checked">Τελευταίος έλεγχος: %1$s</string>
     <string name="diag_privileged_stale">Εμφανίζονται οι προηγούμενες προνομιακές μετρήσεις. Ανανεώστε για νέα προσπάθεια.</string>
     <string name="diag_help_troubleshooting" formatted="false">Τα δεδομένα του Android συλλέγονται αυτόματα στα «Διαγνωστικά». Για πρόσθετες μετρήσεις, ενεργοποιήστε τις μεθόδους πρόσβασης που θέλετε στις «Ρυθμίσεις» → «Για προχωρημένους». Η πρόσβαση root ή το Shizuku επιτρέπουν την ανάγνωση πεδίων για τα οποία δεν αρκούν τα δικαιώματα μέσω ADB. Το Shizuku πρέπει να εκτελείται και να έχει λάβει άδεια. Τα πεδία που λείπουν παραμένουν μη διαθέσιμα. Αν η ανανέωση αποτύχει, το προηγούμενο στιγμιότυπο επισημαίνεται ως παλιό.</string>

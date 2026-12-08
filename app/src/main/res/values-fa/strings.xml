@@ -404,6 +404,10 @@
     <string name="history_status_not_charging" formatted="false">شارژ نشدن</string>
     <string name="history_status_fully_charged" formatted="false">کاملا شارژ شده</string>
     <string name="history_periodic_measurement">اندازه‌گیری باتری</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d خوانش اجزا</item>
+        <item quantity="other">%d خوانش اجزا</item>
+    </plurals>
     <string name="history_raw_observations">مشاهدات ذخیره‌شده. جزئیات، خوانش‌های موجود و زمان آن‌ها را نشان می‌دهند.</string>
     <string name="history_export_selected">برون‌ریزی بازه انتخاب‌شده</string>
     <string name="history_import_json">درون‌ریزی گزارش‌ها از پشتیبان JSON</string>
@@ -442,6 +446,19 @@
     <string name="history_chart_y_auto">Y: خودکار</string>
     <string name="history_chart_y_fixed">Y: ثابت</string>
     <string name="history_chart_y_manual">Y: دستی</string>
+
+    <string name="history_components">اجزا</string>
+    <string name="history_component_average_power">توان متوسط</string>
+    <string name="history_component_energy">انرژی از زمان راه‌اندازی</string>
+    <string name="history_component_subsystems">زیرسامانه‌ها</string>
+    <string name="history_component_rails">خطوط تغذیه</string>
+    <string name="history_component_subsystem">زیرسامانه</string>
+    <string name="history_component_rail">خط تغذیه</string>
+    <string name="history_component_filter">فیلتر بر اساس نام</string>
+    <string name="history_component_no_matching">هیچ پایشگر مطابقی نیست</string>
+    <string name="history_component_apply">اعمال</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s در %2$s ثانیه</string>
 
     <string name="logs_empty" formatted="false">سیاههها خالی هستند.</string>
     <string name="configure_log_filter" formatted="false">کدام موارد گزارش را نشان دهید؟</string>
@@ -605,6 +622,7 @@
     <string name="pref_use_root_help">در دستگاه روت‌شده، این گزینه را روشن کنید و درخواست دسترسی کاربر ارشد برای این برنامه را در Magisk یا مدیر روت خود تأیید کنید.</string>
     <string name="adb_help_battery_stats">مجوز BATTERY_STATS می‌تواند دسترسی به تاریخ ساخت، تاریخ نخستین استفاده و در برخی نسخه‌های Android، میزان سلامت باتری را فراهم کند. دستگاه باید این مقادیر را گزارش کند.</string>
     <string name="adb_help_dump">مجوز DUMP به Battery Monitor اجازه می‌دهد گزارش‌های سرویس‌های Android را بخواند. بسته به دستگاه، این گزارش‌ها می‌توانند دمای باتری، وضعیت محدودسازی عملکرد به‌دلیل گرما، محدودیت‌های شارژ، منبع تغذیه و پایین بودن شارژ باتری را نشان دهند.</string>
+    <string name="adb_help_fine_power_monitors">در نسخه‌های سازگار Android، این مجوز به Battery Monitor اجازه می‌دهد مصرف انرژی قطعات را با دفعات بیشتری بخواند.</string>
     <string name="adb_help_grant">اشکال‌زدایی USB را روی دستگاه فعال کنید. دستگاه را به رایانه‌ای که Android SDK Platform Tools روی آن نصب است وصل کنید و اتصال را تأیید کنید. برای هر مجوزی که می‌خواهید بدهید، فرمان مربوط را اجرا کنید.</string>
     <string name="adb_help_persistence">مجوزها پس از راه‌اندازی مجدد یا قطع اتصال نیز معتبرند و حتی بدون Shizuku کار می‌کنند. در «تنظیمات» ← «پیشرفته»، «استفاده از مجوزهای اعطاشده با ADB» را روشن کنید. وضعیت هر مجوز در «عملکرد پایشگر» دیده می‌شود.</string>
     <string name="adb_help_revoke">با خاموش کردن کلید ADB، مجوزها روی دستگاه باقی می‌مانند. برای لغو هر مجوز، دستگاه را دوباره وصل کنید و فرمان مربوط به آن را از فهرست زیر اجرا کنید.</string>
@@ -617,7 +635,7 @@
     <string name="diag_status_waiting_permission" formatted="false">در انتظار مجوز Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">در حال حاضر هیچ آمار پیشرفته‌ای از باتری روی این دستگاه در دسترس نیست.</string>
     <string name="diag_value_not_available" formatted="false">در دسترس نیست</string>
-    <string name="diag_help_overview" formatted="false">قابلیت اطمینان پایشگر، داده‌های پیش‌بینی ذخیره‌شده و داده‌های باتری را در زبانه‌های «عملکرد برنامه»، «باتری»، «شارژ» و «خام» ترکیب می‌کند. داده‌های Android بدون root موجودند. داده‌های اضافی دستگاه به دستگاه و مجوزهای در دسترس Battery Monitor بستگی دارند.\n
+    <string name="diag_help_overview" formatted="false">قابلیت اطمینان پایشگر، داده‌های پیش‌بینی ذخیره‌شده و داده‌های باتری را ترکیب می‌کند. داده‌های Android بدون root موجودند. داده‌های اضافی دستگاه به دستگاه و مجوزهای در دسترس Battery Monitor بستگی دارند.\n
     خوانش‌های موجود Android هنگام باز بودن «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای بررسی و کپی خوانش، منبع و زمان آن، روی یک مقدار بزنید. کلیدها و مقادیر اصلی دستگاه در بخش «خام» موجودند. مجوزهای اعطاشده با ADB، دسترسی Shizuku و دسترسی روت می‌توانند خوانش‌های بیشتری فراهم کنند.</string>
     <string name="diag_section_counters" formatted="false">شمارنده‌ها</string>
     <string name="diag_help_counters" formatted="false">خوانش‌های باتری با برچسب و قالب مناسب به صورت شارژ باقی‌مانده با mAh، جریان با mA، انرژی با mWh، ولتاژ با V، دما با واحد انتخابی و توان با W نمایش داده می‌شوند. ضریب جریان بر توان محاسبه‌شده نیز اعمال می‌شود. جریان میانگین و تعداد چرخه‌ها به پشتیبانی دستگاه بستگی دارند.</string>
@@ -633,6 +651,7 @@
     <string name="diag_field_state_of_health" formatted="false">وضعیت سلامت</string>
     <string name="diag_field_full_charge_capacity" formatted="false">ظرفیت شارژ کامل</string>
     <string name="diag_field_design_capacity" formatted="false">ظرفیت طراحی</string>
+    <string name="diag_profile_capacity">ظرفیت اسمی (نمایه توان سیستم)</string>
     <string name="diag_field_estimated_health" formatted="false">سلامت تخمینی</string>
     <string name="diag_capacity_inconsistent">ظرفیت کامل گزارش‌شده از ظرفیت طراحی بیشتر است. از این خوانش‌ها نمی‌توان تخمین سلامت قابل اعتمادی محاسبه کرد.</string>
     <string name="diag_field_capacity_level" formatted="false">سطح ظرفیت</string>
@@ -652,6 +671,28 @@
     <string name="diag_field_charging_state" formatted="false">وضعیت شارژ</string>
     <string name="diag_charging_too_cold">برای شارژ بیش از حد سرد است</string>
     <string name="diag_charging_too_hot">برای شارژ بیش از حد گرم است</string>
+
+    <string name="diag_component_energy">انرژی قطعات</string>
+    <string name="diag_help_component_energy">هر شمارنده انرژی مصرف‌شده در یک مسیر تغذیه یا زیرسامانه را از زمان راه‌اندازی نشان می‌دهد. Android انرژی مسیرهای تغذیه را مستقیماً اندازه می‌گیرد و ممکن است انرژی زیرسامانه‌ها را تخمین بزند. توان متوسط از تغییر انرژی و زمان میان دو نمونه به دست می‌آید. Android ممکن است نمونه‌ای را از حافظهٔ نهان برگرداند.\n
+    شمارنده‌های کل دستگاه زمان کار با باتری و زمان اتصال به شارژر را در بر می‌گیرند. ممکن است مسیرهای تغذیه و زیرسامانه‌ها هم‌پوشانی داشته باشند.</string>
+    <string name="diag_component_unavailable">خوانش انرژی قطعات موقتاً در دسترس نیست.</string>
+    <string name="diag_component_interval">بازه اندازه‌گیری: %1$s</string>
+    <string name="diag_profile_title">نمایه توان سیستم</string>
+    <string name="diag_help_power_profile">سازندهٔ دستگاه پارامترهای ثابت برای مدل‌سازی مصرف و ویژگی‌هایی مانند ظرفیت اسمی باتری را ارائه می‌کند.</string>
+    <string name="diag_profile_cpu">پردازنده</string>
+    <string name="diag_profile_display">نمایشگر</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">مودم</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">صدا</string>
+    <string name="diag_profile_video">ویدیو</string>
+    <string name="diag_profile_camera">دوربین</string>
+    <string name="diag_profile_memory">حافظه</string>
+    <string name="diag_profile_other">سایر قطعات</string>
+    <string name="diag_components_oem">خوانش قطعات از سازنده</string>
+    <string name="diag_help_oem_components">برخی دستگاه‌ها انرژی یا توان بیشتری را از طریق رابط‌های ویژهٔ سازنده گزارش می‌کنند. جزئیات خوانش منبع، کانال و قدیمی بودن مقدار را مشخص می‌کند.</string>
+
     <string name="diag_section_service" formatted="false">سرویس باتری Android</string>
     <string name="diag_help_service" formatted="false">نام‌ها و مقادیر اصلی پخش‌های باتری Android و، در صورت دسترسی، dumpsys battery را نشان می‌دهد. این داده‌ها می‌توانند منبع شارژ، وضعیت باتری، دما، ولتاژ و سایر وضعیت‌های سرویس باتری باشند.</string>
     <string name="diag_section_oem_battery">خوانش‌های باتری دستگاه</string>
@@ -860,6 +901,9 @@
     <string name="diag_search_key">جستجوی کلیدها</string>
     <string name="diag_no_keys">کلید منطبقی در داده‌های موجود نیست</string>
     <string name="diag_raw_values">مقادیر خام</string>
+    <string name="diag_profile_raw_resource">نمایه توان — منبع چارچوب</string>
+    <string name="diag_profile_raw_effective">نمایه توان — مقادیر چارچوب</string>
+    <string name="diag_profile_unconfirmed">چارچوب این مقدار را بدون تأیید وجود کلید برگرداند.</string>
     <string name="diag_last_checked">آخرین بررسی: %1$s</string>
     <string name="diag_privileged_stale">خوانش‌های قبلی با دسترسی ویژه نمایش داده می‌شوند. برای تلاش دوباره تازه‌سازی کنید.</string>
     <string name="diag_help_troubleshooting" formatted="false">داده‌های Android در «عیب‌یابی» خودکار جمع‌آوری می‌شوند. برای خوانش‌های بیشتر، روش‌های دسترسی دلخواه را در «تنظیمات» ← «پیشرفته» فعال کنید. دسترسی روت یا Shizuku امکان خواندن فیلدهایی را می‌دهد که مجوزهای ADB به‌تنهایی برای آن‌ها کافی نیست. Shizuku باید در حال اجرا باشد و مجوز داشته باشد. فیلدهای مفقود در دسترس نخواهند بود. اگر نوسازی ناموفق باشد، داده‌های ثبت‌شدهٔ قبلی با علامت قدیمی نمایش داده می‌شوند.</string>

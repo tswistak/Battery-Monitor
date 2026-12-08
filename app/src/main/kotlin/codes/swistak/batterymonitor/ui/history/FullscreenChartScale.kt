@@ -16,6 +16,7 @@ import codes.swistak.batterymonitor.logs.DetailedHistoryBounds
 import codes.swistak.batterymonitor.logs.DetailedHistoryChartModel
 import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.logs.HistoryRangeState
+import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.HistorySeries
 import codes.swistak.batterymonitor.ui.components.HistoryChartScale
 import codes.swistak.batterymonitor.ui.components.historyChartScale
@@ -23,7 +24,7 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 internal fun fullscreenDisplayValue(
-    value: Double, metric: HistoryMetric, fahrenheit: Boolean, currentMultiplier: Int
+    value: Double, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int
 ): Double = when (metric) {
     HistoryMetric.TEMPERATURE -> if (fahrenheit) value * 1.8 + 32 else value
     HistoryMetric.CURRENT, HistoryMetric.POWER -> value * currentMultiplier
@@ -32,7 +33,7 @@ internal fun fullscreenDisplayValue(
 
 internal fun fullscreenChartValue(
     value: Double,
-    metric: HistoryMetric,
+    metric: HistorySelection,
     fahrenheit: Boolean,
     currentMultiplier: Int,
     valueScale: ChartValueScale
@@ -46,7 +47,7 @@ internal fun fullscreenChartValue(
 
 internal fun fullscreenRawValue(
     value: Double,
-    metric: HistoryMetric,
+    metric: HistorySelection,
     fahrenheit: Boolean,
     currentMultiplier: Int,
     valueScale: ChartValueScale
@@ -67,11 +68,11 @@ internal fun fullscreenRawValue(
 }
 
 internal fun fullscreenLogAvailable(
-    metrics: List<HistoryMetric>,
-    boundsByMetric: Map<HistoryMetric, DetailedHistoryBounds>,
+    metrics: List<HistorySelection>,
+    boundsByMetric: Map<out HistorySelection, DetailedHistoryBounds>,
     fahrenheit: Boolean,
     currentMultiplier: Int,
-    charts: Map<HistoryMetric, DetailedHistoryChartModel> = emptyMap()
+    charts: Map<out HistorySelection, DetailedHistoryChartModel> = emptyMap()
 ): Boolean {
     var hasValues = false
     for (metric in metrics) {
@@ -106,7 +107,7 @@ internal fun fullscreenViewportAround(
 }
 
 internal fun fullscreenYBounds(
-    metric: HistoryMetric,
+    metric: HistorySelection,
     scaleMode: ChartScaleMode,
     visibleMinimum: Double?,
     visibleMaximum: Double?,

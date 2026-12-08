@@ -164,6 +164,16 @@ export const ARTICLE_MAPPINGS = [
         readmeHeading: 'Appearance and Advanced Information',
         capability: 'privileged',
       },
+      {
+        title: 'Component energy',
+        keys: [
+          {
+            helpKey: 'adb_help_fine_power_monitors',
+            command:
+              'adb shell pm grant --user current codes.swistak.batterymonitor android.permission.ACCESS_FINE_POWER_MONITORS',
+          },
+        ],
+      },
     ],
   },
   {

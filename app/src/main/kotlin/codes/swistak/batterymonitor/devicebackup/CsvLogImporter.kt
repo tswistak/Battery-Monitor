@@ -33,8 +33,12 @@ import kotlin.math.roundToInt
 import android.text.format.DateFormat as AndroidDateFormat
 
 internal object CsvLogImporter {
-    private const val LEGACY_COLUMN_COUNT = 7
-    private const val COLUMN_COUNT = 10
+    internal const val LEGACY_COLUMN_COUNT = 7
+    internal const val MEASUREMENT_COLUMN_COUNT = 10
+    internal const val COMPONENT_COLUMN_COUNT = 11
+    internal const val COMPONENT_HEADER = "power_monitors_v1"
+
+    internal const val MAX_ROW_CHARS = 64 * 1024 + 2 * PowerMonitorBackup.MAX_PAYLOAD_CHARS
 
     private val supportedLocaleTags = listOf(
         "en",
@@ -70,19 +74,12 @@ internal object CsvLogImporter {
     @Throws(IllegalArgumentException::class, IllegalStateException::class)
     fun importFromReader(context: Context, reader: Reader, logImportMode: LogImportMode): Int {
         val statusCodes = localizedStatusCodes(context)
-        val timestampFormats = timestampFormats(context)
-        var selectedTimestampFormat: DateFormat? = null
         var restored = 0
         val records = decodeRecords(
             rows = readCsvRows(reader),
             statusCodeFor = { statusCodes[it.trim()] },
-            timestampFor = { date, time ->
-                val value = "$date $time"
-                selectedTimestampFormat?.parseFully(value)
-                    ?: timestampFormats.firstNotNullOfOrNull { format ->
-                        format.parseFully(value)?.also { selectedTimestampFormat = format }
-                    }
-            }).onEach { restored++ }.iterator()
+            timestampFor = historyTimestampParser(context)
+        ).onEach { restored++ }.iterator()
         if (!records.hasNext()) return 0
 
         val database = LogDatabase(context)
@@ -105,44 +102,107 @@ internal object CsvLogImporter {
         val source = rows.filterNot { row -> row.all(String::isBlank) }.iterator()
         require(source.hasNext()) { "The CSV file contains no log header" }
         val header = source.next()
-        val columnCount = header.size
-        require(columnCount == LEGACY_COLUMN_COUNT || columnCount == COLUMN_COUNT) {
-            "Unsupported CSV columns"
-        }
+        val columnCount = historyColumnCount(header)
         // Current empty exports contain a header. Importing one must not clear existing history.
-        require(source.hasNext() || LogExport.hasMeasurementCsvHeader(header)) {
+        require(source.hasNext() || columnCount >= MEASUREMENT_COLUMN_COUNT) {
             "The CSV file contains no log entries"
         }
-        val hasMeasurements = columnCount == COLUMN_COUNT
-        val trailingColumnCount = columnCount - 3
-        return source.asSequence().mapIndexed { index, row ->
-            require(row.size >= columnCount) { "Invalid CSV row ${index + 2}" }
-            val trailingColumnStart = row.size - trailingColumnCount
-            val statusLabel = row.subList(2, trailingColumnStart).joinToString(",")
+        val hasMeasurements = columnCount >= MEASUREMENT_COLUMN_COUNT
+        return source.asSequence().mapIndexed { index, fields ->
+            val row = normalizeHistoryRow(fields, columnCount, index + 2)
+            val statusLabel = row[2]
             val statusCode = sampleStatusCode(statusLabel) ?: statusCodeFor(statusLabel)
             ?: throw IllegalArgumentException("Unknown status in CSV row ${index + 2}")
             val timestamp = timestampFor(row[0].trim(), row[1].trim())
                 ?: throw IllegalArgumentException("Invalid timestamp in CSV row ${index + 2}")
             val isBoot = statusCode == LogDatabase.STATUS_BOOT_COMPLETED
 
+            val powerMonitors = if (columnCount == COMPONENT_COLUMN_COUNT) {
+                row[10].takeIf(String::isNotBlank)?.let(PowerMonitorBackup::decode).orEmpty()
+            } else emptyList()
+            require(!isBoot || powerMonitors.isEmpty()) { "Invalid component readings in boot row" }
             LogRecord(
                 status = statusCode,
-                charge = if (isBoot || row[trailingColumnStart].isBlank()) null
-                else row[trailingColumnStart].trim().toIntOrNull()
+                charge = if (isBoot || row[3].isBlank()) null
+                else row[3].trim().toIntOrNull()
                     ?: throw IllegalArgumentException("Invalid charge in CSV row ${index + 2}"),
                 time = timestamp,
                 temperature = if (isBoot) null else parseScaledDecimal(
-                    row[trailingColumnStart + 1], 10.0, "temperature", index + 2
+                    row[4], 10.0, "temperature", index + 2
                 ),
                 voltage = if (isBoot) null else parseScaledDecimal(
-                    row[trailingColumnStart + 3], 1000.0, "voltage", index + 2
+                    row[6], 1000.0, "voltage", index + 2
                 ),
                 currentMicroAmps = if (isBoot || !hasMeasurements) null
-                else parseOptionalLong(row[trailingColumnStart + 4], "current", index + 2),
+                else parseOptionalLong(row[7], "current", index + 2),
                 remainingChargeMicroampHours = if (isBoot || !hasMeasurements) null
                 else parseOptionalLong(
-                    row[trailingColumnStart + 5], "remaining charge", index + 2
-                )?.also { require(it >= 0) { "Invalid remaining charge in CSV row ${index + 2}" } })
+                    row[8], "remaining charge", index + 2
+                )?.also { require(it >= 0) { "Invalid remaining charge in CSV row ${index + 2}" } },
+                powerMonitors = powerMonitors
+            )
+        }
+    }
+
+    internal fun historyColumnCount(header: List<String>): Int {
+        require(header.size == LEGACY_COLUMN_COUNT || LogExport.hasMeasurementCsvHeader(header)) {
+            "Unsupported CSV columns"
+        }
+        return header.size
+    }
+
+    internal fun matchesHistoryHeader(context: Context, header: List<String>): Boolean {
+        val fields = header.take(LEGACY_COLUMN_COUNT).mapIndexed { index, value ->
+            (if (index == 0) value.removePrefix("\uFEFF") else value).trim().lowercase(Locale.ROOT)
+        }
+        if (fields.size != LEGACY_COLUMN_COUNT) return false
+        val englishAliases = listOf(
+            setOf("date"),
+            setOf("time"),
+            setOf("status"),
+            setOf("charge", "charge_percentage"),
+            setOf("temperature", "degrees_celsius", "c"),
+            setOf("temperature f", "degrees_fahrenheit", "f"),
+            setOf("voltage", "volts", "v")
+        )
+        return fields.indices.all { fields[it] in englishAliases[it] } || supportedLocaleTags.any { localeTag ->
+            fields == LogExport.batteryCsvHeader(localizedContext(context, localeTag))
+                .map { it.trim().lowercase(Locale.ROOT) }
+        }
+    }
+
+    internal fun normalizeHistoryRow(row: List<String>, columnCount: Int, line: Int): List<String> {
+        require(row.size >= columnCount && (columnCount != COMPONENT_COLUMN_COUNT || row.size == columnCount)) {
+            "Invalid CSV row $line"
+        }
+        if (row.size == columnCount) return row
+        val endOfStatus = row.size - (columnCount - 3)
+        return row.take(2) + row.subList(2, endOfStatus).joinToString(",") + row.drop(endOfStatus)
+    }
+
+    internal fun validateAppendRow(row: List<String>, line: Int) {
+        require(row.take(3).none(String::isBlank)) { "Incomplete CSV row $line" }
+        sampleStatusCode(row[2])
+        require(row[3].isBlank() || row[3].trim().toIntOrNull() != null) {
+            "Invalid charge in CSV row $line"
+        }
+        for (index in 4..6) {
+            require(
+                row[index].isBlank() || row[index].trim().toDoubleOrNull()?.isFinite() == true
+            ) {
+                "Invalid measurement in CSV row $line"
+            }
+        }
+        if (row.size >= MEASUREMENT_COLUMN_COUNT) {
+            parseOptionalLong(row[7], "current", line)
+            val charge = parseOptionalLong(row[8], "remaining charge", line)
+            require(charge == null || charge >= 0) { "Invalid remaining charge in CSV row $line" }
+            require(row[9].isBlank() || row[9].trim().toDoubleOrNull()?.isFinite() == true) {
+                "Invalid power in CSV row $line"
+            }
+        }
+        if (row.size == COMPONENT_COLUMN_COUNT && row[10].isNotBlank()) {
+            PowerMonitorBackup.decode(row[10])
         }
     }
 
@@ -163,7 +223,9 @@ internal object CsvLogImporter {
             val input = context.contentResolver.openInputStream(uri)
                 ?: throw IOException("Could not open CSV source")
             BufferedReader(
-                InputStreamReader(BackupImportInputStream(input), StandardCharsets.UTF_8)
+                InputStreamReader(
+                    BackupImportInputStream(input), StandardCharsets.UTF_8.newDecoder()
+                )
             ).use(read)
         }
 
@@ -171,11 +233,7 @@ internal object CsvLogImporter {
     @SuppressLint("AppBundleLocaleChanges")
     private fun localizedStatusCodes(context: Context): Map<String, Int> = buildMap {
         for (localeTag in supportedLocaleTags) {
-            val locale = Locale.forLanguageTag(localeTag)
-            val configuration = Configuration(context.resources.configuration).apply {
-                setLocale(locale)
-            }
-            val resources = context.createConfigurationContext(configuration).resources
+            val resources = localizedContext(context, localeTag).resources
             val newStatuses = resources.getStringArray(R.array.log_statuses)
             val oldStatuses = resources.getStringArray(R.array.log_statuses_old)
             val pluggedValues = resources.getStringArray(R.array.pluggeds)
@@ -211,12 +269,13 @@ internal object CsvLogImporter {
     private fun timestampFormats(context: Context): List<DateFormat> {
         val formats = mutableListOf<DateFormat>()
         val seenPatterns = mutableSetOf<String>()
-        for (localeTag in supportedLocaleTags) {
+        val localeTags = supportedLocaleTags + listOf(
+            context.resources.configuration.locales[0].toLanguageTag(),
+            Locale.getDefault().toLanguageTag()
+        )
+        for (localeTag in localeTags.distinct()) {
             val locale = Locale.forLanguageTag(localeTag)
-            val configuration = Configuration(context.resources.configuration).apply {
-                setLocale(locale)
-            }
-            val localeContext = context.createConfigurationContext(configuration)
+            val localeContext = localizedContext(context, localeTag)
             val datePatterns = buildSet {
                 (AndroidDateFormat.getDateFormat(localeContext) as? SimpleDateFormat)?.toPattern()
                     ?.let(::add)
@@ -225,13 +284,17 @@ internal object CsvLogImporter {
                 ) as? SimpleDateFormat)?.toPattern()?.let(::add)
                 add("yyyy-MM-dd")
             }
-            val timePatterns = setOf(
+            val baseTimePatterns = setOf(
                 AndroidDateFormat.getBestDateTimePattern(locale, "Hms"),
-                AndroidDateFormat.getBestDateTimePattern(locale, "hms")
+                AndroidDateFormat.getBestDateTimePattern(locale, "hms"),
+                "HH:mm:ss",
+                "h:mm:ss a"
             )
+            val timePatterns =
+                baseTimePatterns + baseTimePatterns.map { it.replace("ss", "ss.SSS") }
             for (datePattern in datePatterns) {
                 for (timePattern in timePatterns) {
-                    val combinedPattern = "$datePattern $timePattern"
+                    val combinedPattern = "$datePattern $timePattern".normalizeTimestampSpaces()
                     val identity = "$localeTag:$combinedPattern"
                     if (seenPatterns.add(identity)) {
                         formats += SimpleDateFormat(combinedPattern, locale).apply {
@@ -243,6 +306,26 @@ internal object CsvLogImporter {
         }
         return formats
     }
+
+    @SuppressLint("AppBundleLocaleChanges")
+    private fun localizedContext(context: Context, localeTag: String): Context =
+        context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag(localeTag))
+        })
+
+    internal fun historyTimestampParser(context: Context): (String, String) -> Long? {
+        val formats by lazy { timestampFormats(context) }
+        var selected: DateFormat? = null
+        return { date, time ->
+            val value = "${date.trim()} ${time.trim()}".normalizeTimestampSpaces()
+            selected?.parseFully(value) ?: formats.firstNotNullOfOrNull { format ->
+                format.parseFully(value)?.also { selected = format }
+            }
+        }
+    }
+
+    private fun String.normalizeTimestampSpaces(): String =
+        replace('\u00A0', ' ').replace('\u202F', ' ')
 
     private fun DateFormat.parseFully(value: String): Long? {
         val position = ParsePosition(0)
@@ -268,64 +351,62 @@ internal object CsvLogImporter {
     }
 
     internal fun readCsvRows(reader: Reader): Sequence<List<String>> = sequence {
-        val record = StringBuilder()
+        var row = mutableListOf<String>()
+        val field = StringBuilder()
         var quoted = false
+        var afterQuote = false
+        var rowLength = 0
+        fun endField() {
+            require(row.size < 256) { "CSV record has too many fields" }
+            row += field.toString()
+            field.clear()
+            afterQuote = false
+        }
         while (true) {
             val next = reader.read()
             if (next == -1) break
             val character = next.toChar()
-            if (character == '"') quoted = !quoted
-            if (!quoted && (character == '\r' || character == '\n')) {
-                if (record.isNotBlank()) yield(parseCsv(record.toString()).single())
-                record.clear()
-            } else {
-                require(record.length < 64 * 1024) { "CSV record is too large" }
-                record.append(character)
-            }
-        }
-        require(!quoted) { "Unterminated quoted CSV field" }
-        if (record.isNotBlank()) yield(parseCsv(record.toString()).single())
-    }
-
-    internal fun parseCsv(csv: String): List<List<String>> {
-        val rows = mutableListOf<MutableList<String>>()
-        var row = mutableListOf<String>()
-        val field = StringBuilder()
-        var quoted = false
-        var index = 0
-        while (index < csv.length) {
-            val character = csv[index]
-            when {
-                quoted && character == '"' && index + 1 < csv.length && csv[index + 1] == '"' -> {
-                    field.append('"')
-                    index++
-                }
-
-                character == '"' -> quoted = !quoted
-                !quoted && character == ',' -> {
-                    row += field.toString()
-                    field.clear()
-                }
-
-                !quoted && (character == '\n' || character == '\r') -> {
-                    row += field.toString()
-                    field.clear()
-                    rows += row
+            if (!quoted && (character == '\n' || character == '\r')) {
+                if (rowLength != 0) {
+                    endField()
+                    if (row.size > 1 || row.any(String::isNotBlank)) yield(row)
                     row = mutableListOf()
-                    if (character == '\r' && index + 1 < csv.length && csv[index + 1] == '\n') {
-                        index++
-                    }
+                    rowLength = 0
+                }
+                continue
+            }
+            require(++rowLength <= MAX_ROW_CHARS) { "CSV record is too large" }
+            require(character != '\u0000') { "Invalid character in CSV record" }
+            when {
+                quoted && character == '"' -> {
+                    quoted = false
+                    afterQuote = true
                 }
 
-                else -> field.append(character)
+                character == '"' && afterQuote -> {
+                    field.append('"')
+                    quoted = true
+                    afterQuote = false
+                }
+
+                character == '"' -> {
+                    require(field.isEmpty()) { "Unexpected quote in CSV field" }
+                    quoted = true
+                }
+
+                !quoted && character == ',' -> endField()
+                else -> {
+                    require(!afterQuote) { "Unexpected text after quoted CSV field" }
+                    field.append(character)
+                }
             }
-            index++
         }
         require(!quoted) { "Unterminated quoted CSV field" }
-        if (field.isNotEmpty() || row.isNotEmpty()) {
-            row += field.toString()
-            rows += row
+        if (rowLength != 0) {
+            endField()
+            if (row.size > 1 || row.any(String::isNotBlank)) yield(row)
         }
-        return rows
     }
+
+    internal fun parseCsv(csv: String): List<List<String>> = readCsvRows(csv.reader()).toList()
 }

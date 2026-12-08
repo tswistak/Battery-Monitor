@@ -408,6 +408,11 @@
     <string name="history_status_not_charging" formatted="false">Nu se incarca</string>
     <string name="history_status_fully_charged" formatted="false">Incarcat complet</string>
     <string name="history_periodic_measurement">Măsurătoare a bateriei</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d citire a componentelor</item>
+        <item quantity="few">%d citiri ale componentelor</item>
+        <item quantity="other">%d de citiri ale componentelor</item>
+    </plurals>
     <string name="history_raw_observations">Observații salvate. Detaliile arată citirile disponibile și ora lor.</string>
     <string name="history_export_selected">Exportă intervalul selectat</string>
     <string name="history_import_json">Importă jurnale dintr-o copie de rezervă JSON</string>
@@ -446,6 +451,19 @@
     <string name="history_chart_y_auto">Y: Automată</string>
     <string name="history_chart_y_fixed">Y: Fixă</string>
     <string name="history_chart_y_manual">Y: Manuală</string>
+
+    <string name="history_components">Componente</string>
+    <string name="history_component_average_power">Putere medie</string>
+    <string name="history_component_energy">Energie de la pornire</string>
+    <string name="history_component_subsystems">Subsisteme</string>
+    <string name="history_component_rails">Linii de alimentare</string>
+    <string name="history_component_subsystem">Subsistem</string>
+    <string name="history_component_rail">Linie de alimentare</string>
+    <string name="history_component_filter">Filtrează după nume</string>
+    <string name="history_component_no_matching">Nu există monitoare potrivite</string>
+    <string name="history_component_apply">Aplică</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s în %2$s s</string>
 
     <string name="logs_empty" formatted="false">Nu sunt loguri/loguri goale.</string>
     <string name="configure_log_filter" formatted="false">Afișați ce elemente de jurnal?</string>
@@ -609,6 +627,7 @@
     <string name="pref_use_root_help">Pe un dispozitiv cu acces root, activați această opțiune și aprobați cererea acestei aplicații de acces ca superutilizator în Magisk sau în managerul root pe care îl folosiți.</string>
     <string name="adb_help_battery_stats">Permisiunea BATTERY_STATS poate oferi acces la data fabricației bateriei, la data primei utilizări și, pe unele versiuni Android, la starea ei de sănătate. Dispozitivul trebuie să raporteze aceste valori.</string>
     <string name="adb_help_dump">DUMP permite aplicației Battery Monitor să citească rapoartele serviciilor Android. În funcție de dispozitiv, acestea pot indica temperatura bateriei, limitele de încărcare și sursa de alimentare, precum și dacă performanța este limitată din cauza temperaturii și dacă nivelul bateriei este scăzut.</string>
+    <string name="adb_help_fine_power_monitors">În versiunile compatibile de Android, această permisiune îi permite aplicației Battery Monitor să citească mai des consumul de energie al componentelor.</string>
     <string name="adb_help_grant">Activează depanarea USB pe dispozitiv, conectează-l la un computer cu Android SDK Platform Tools și autorizează conexiunea. Rulează comanda corespunzătoare fiecărei permisiuni pe care vrei să o acorzi.</string>
     <string name="adb_help_persistence">Permisiunile rămân valabile după repornire și după deconectare, chiar și fără Shizuku. Activează „Folosește permisiunile acordate prin ADB” în „Setări” → „Avansat”. Verifică fiecare permisiune în „Funcționarea monitorului”.</string>
     <string name="adb_help_revoke">Dezactivarea comutatorului ADB păstrează permisiunile pe dispozitiv. Pentru a revoca o permisiune, reconectează dispozitivul și rulează comanda corespunzătoare de mai jos.</string>
@@ -621,7 +640,7 @@
     <string name="diag_status_waiting_permission" formatted="false">Se așteaptă permisiunea Shizuku…</string>
     <string name="diag_status_no_stats" formatted="false">În acest moment nu sunt disponibile statistici avansate ale bateriei pe acest dispozitiv.</string>
     <string name="diag_value_not_available" formatted="false">Indisponibil</string>
-    <string name="diag_help_overview" formatted="false">Combină fiabilitatea monitorului, datele de predicție salvate și datele bateriei în filele „Funcționarea aplicației”, „Baterie”, „Încărcare” și „Date brute”. Datele Android sunt disponibile fără root. Datele suplimentare depind de dispozitiv și de permisiunile disponibile pentru Battery Monitor.\n
+    <string name="diag_help_overview" formatted="false">Combină fiabilitatea monitorului, datele de predicție salvate și datele bateriei. Datele Android sunt disponibile fără root. Datele suplimentare depind de dispozitiv și de permisiunile disponibile pentru Battery Monitor.\n
     Citirile Android disponibile sunt colectate automat cât timp „Diagnosticare” este deschisă. Atinge o valoare pentru a examina și copia citirea, sursa și ora. Cheile și valorile originale ale dispozitivului sunt disponibile în „Date brute”. Permisiunile acordate prin ADB, Shizuku și accesul root pot furniza citiri suplimentare.</string>
     <string name="diag_section_counters" formatted="false">Contoare</string>
     <string name="diag_help_counters" formatted="false">Citirile bateriei sunt etichetate și formatate ca încărcare rămasă în mAh, curent în mA, energie în mWh, tensiune în V, temperatură în unitatea selectată și putere în W. Multiplicatorul de curent se aplică și puterii calculate. Curentul mediu și numărul de cicluri depind de suportul dispozitivului.</string>
@@ -637,6 +656,7 @@
     <string name="diag_field_state_of_health" formatted="false">Stare de sănătate</string>
     <string name="diag_field_full_charge_capacity" formatted="false">Capacitate la încărcare completă</string>
     <string name="diag_field_design_capacity" formatted="false">Capacitate proiectată</string>
+    <string name="diag_profile_capacity">Capacitate nominală (profil energetic al sistemului)</string>
     <string name="diag_field_estimated_health" formatted="false">Stare estimată</string>
     <string name="diag_capacity_inconsistent">Capacitatea completă raportată o depășește pe cea de proiectare. Nu se poate calcula o estimare fiabilă a sănătății din aceste citiri.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivel de capacitate</string>
@@ -656,6 +676,28 @@
     <string name="diag_field_charging_state" formatted="false">Stare de încărcare</string>
     <string name="diag_charging_too_cold">Prea rece pentru încărcare</string>
     <string name="diag_charging_too_hot">Prea fierbinte pentru încărcare</string>
+
+    <string name="diag_component_energy">Energia componentelor</string>
+    <string name="diag_help_component_energy">Fiecare contor arată energia consumată de o linie de alimentare sau de un subsistem de la pornire. Android măsoară direct energia liniilor de alimentare și poate estima energia subsistemelor. Puterea medie se calculează din variația energiei și timpul dintre două eșantioane. Android poate returna un eșantion din memoria cache.\n
+    Contoarele dispozitivului iau în calcul atât utilizarea pe baterie, cât și utilizarea cu încărcătorul conectat. Liniile de alimentare și subsistemele se pot suprapune.</string>
+    <string name="diag_component_unavailable">Valorile de energie ale componentelor sunt temporar indisponibile.</string>
+    <string name="diag_component_interval">Interval observat: %1$s</string>
+    <string name="diag_profile_title">Profil energetic al sistemului</string>
+    <string name="diag_help_power_profile">Producătorul dispozitivului furnizează parametri ficși pentru modelarea consumului și caracteristici precum capacitatea nominală a bateriei.</string>
+    <string name="diag_profile_cpu">Procesor</string>
+    <string name="diag_profile_display">Ecran</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Audio</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Cameră</string>
+    <string name="diag_profile_memory">Memorie</string>
+    <string name="diag_profile_other">Alte componente</string>
+    <string name="diag_components_oem">Valori pentru componente furnizate de producător</string>
+    <string name="diag_help_oem_components">Unele dispozitive raportează valori suplimentare de energie sau de putere prin interfețe ale producătorului. Detaliile indică sursa, canalul și dacă valoarea provine dintr-o citire anterioară.</string>
+
     <string name="diag_section_service" formatted="false">Serviciul de baterie Android</string>
     <string name="diag_help_service" formatted="false">Afișează numele și valorile originale din mesajele de difuzare privind bateria Android și, când este accesibil, din dumpsys battery. Acestea pot include sursa de încărcare, starea bateriei, temperatura, tensiunea și alte stări ale serviciului de baterie.</string>
     <string name="diag_section_oem_battery">Citiri ale bateriei dispozitivului</string>
@@ -864,6 +906,9 @@
     <string name="diag_search_key">Caută chei</string>
     <string name="diag_no_keys">Nicio cheie potrivită în datele disponibile</string>
     <string name="diag_raw_values">Valori brute</string>
+    <string name="diag_profile_raw_resource">Profil energetic — resursă a sistemului</string>
+    <string name="diag_profile_raw_effective">Profil energetic — valori ale sistemului</string>
+    <string name="diag_profile_unconfirmed">Sistemul a returnat această valoare fără să confirme existența cheii.</string>
     <string name="diag_last_checked">Ultima verificare: %1$s</string>
     <string name="diag_privileged_stale">Sunt afișate citirile privilegiate anterioare. Reîmprospătează pentru a încerca din nou.</string>
     <string name="diag_help_troubleshooting" formatted="false">Pentru citiri suplimentare, activează metodele de acces dorite în „Setări” → „Avansat”. Accesul root sau Shizuku poate permite citirea unor câmpuri inaccesibile doar cu permisiunile ADB. Shizuku trebuie să ruleze și să fie autorizat. Dacă reîmprospătarea eșuează, verifică sursa și ora ultimei citiri.</string>

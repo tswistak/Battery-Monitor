@@ -14,15 +14,24 @@
     along with this program. If not, see <https://www.gnu.org/licenses/>.
 */
 import { browser, expect } from '@wdio/globals';
+import assert from 'node:assert/strict';
+import { expectedComponentHistory, parseExactJson } from '../support/component-history.js';
 import {
     appId,
     cleanScenario,
+    cleanInstallCurrent,
+    directory,
+    helperProbe,
+    readLogRows,
+    shell,
+    stopMonitoring,
     pullSharedFile,
     pushSharedFile,
     readLivePreferences,
     seedBackupData,
 } from '../support/device.js';
 import {
+    chooseAutomaticExportFolder,
     chooseImportFile,
     clickText,
     completeOnboarding,
@@ -36,17 +45,10 @@ const oldRecord = {
     status: 3, charge: 62, time: 1_600_000_000_000, temperature: null, voltage: null,
     currentMicroAmps: null, remainingChargeMicroampHours: null,
 };
-const currentRecords = [
-    {
-        status: 3, charge: 72, time: 1_700_000_000_000, temperature: 287, voltage: 4011,
-        currentMicroAmps: -120_000, remainingChargeMicroampHours: 2_100_000,
-    },
-    {
-        status: 3, charge: 71, time: 1_700_000_060_000, temperature: 291, voltage: 4007,
-        currentMicroAmps: -140_000, remainingChargeMicroampHours: 2_070_000,
-    },
-];
-const csvHeader = 'Date,Time,Status,Charge,Temperature,Temperature F,Voltage,Current (µA),Remaining charge (µAh),Power (W)';
+const componentHistoryTime = 1_700_000_000_000;
+const currentRecords = expectedComponentHistory(componentHistoryTime);
+const csvHeader = 'date,time,status,charge_percentage,degrees_celsius,degrees_fahrenheit,volts,Current (µA),Remaining charge (µAh),Power (W)';
+const csvComponentHeader = 'power_monitors_v1';
 const oldCsvRow = '9/13/20,2:26:40 PM,Discharging,62,,,,,,';
 
 async function openExport(format: string) {
@@ -56,27 +58,62 @@ async function openExport(format: string) {
     await clickText(format);
 }
 
-async function exported(expectedWatermark: number) {
+type ExportWatermark = {time: number; id: number};
+
+async function exported(expectedWatermark: ExportWatermark) {
     // The action becomes enabled when the export finishes; file assertions below verify its result.
     await browser.$('~More actions').waitForEnabled({ timeout: 20_000 });
-    await browser.waitUntil(async () =>
-    await watermark() === expectedWatermark,
-    { timeout: 20_000, timeoutMsg: `Expected manual export watermark ${expectedWatermark}` });
+    await browser.waitUntil(async () => {
+        const actual = await watermark();
+        return actual.time === expectedWatermark.time && actual.id === expectedWatermark.id;
+    }, { timeout: 20_000, timeoutMsg: `Expected manual export watermark ${JSON.stringify(expectedWatermark)}` });
 }
 
-async function watermark() {
-    return Number((await readLivePreferences(settingsFile)).last_log_export_time ?? 0);
+async function watermark(automatic = false): Promise<ExportWatermark> {
+    const prefs = await readLivePreferences(settingsFile);
+    const prefix = automatic ? 'last_auto_log_export' : 'last_log_export';
+    return {time: Number(prefs[`${prefix}_time`] ?? 0), id: Number(prefs[`${prefix}_id`] ?? 0)};
 }
 
-function csvRows(bytes: Buffer) {
-    return bytes.toString('utf8').trimEnd().split(/\r?\n/).slice(1).map(row => row.split(','));
+function parseCsv(bytes: Buffer): string[][] {
+    const text = bytes.toString('utf8');
+    const field = /("(?:[^"]|"")*"|[^,"\r\n]*)(,|\r\n|[\r\n]|$)/gy;
+    const rows: string[][] = [];
+    let row: string[] = [];
+    while (field.lastIndex < text.length) {
+        const offset = field.lastIndex;
+        const match = field.exec(text);
+        assert(match && field.lastIndex > offset, `Invalid CSV field at byte ${offset}`);
+        const [, value, separator] = match;
+        row.push(value.startsWith('"') ? value.slice(1, -1).replaceAll('""', '"') : value);
+        if (separator !== ',' || field.lastIndex === text.length) {
+            if (separator === ',') row.push('');
+            rows.push(row);
+            row = [];
+        }
+    }
+    return rows;
+}
+
+function expectCsvMeasurements(rows: string[][]) {
+    expect(rows).toHaveLength(2);
+    expect(rows[0].slice(0, 2)).toEqual(rows[1].slice(0, 2));
+    expect(rows.map(row => row.slice(3, 9))).toEqual([
+        ['72', '28.7', '83.7', '4.011', '-120000', '2100000'],
+        ['71', '29.1', '84.4', '4.007', '-140000', '2070000'],
+    ]);
+    expect(Number(rows[0][9])).toBeCloseTo(-0.48132, 8);
+    expect(Number(rows[1][9])).toBeCloseTo(-0.56098, 8);
+    expect(rows.map(row => parseExactJson(row[10]))).toEqual(currentRecords.map(row => row.powerMonitors));
 }
 
 describe('Manual history export format and scope', () => {
     for (const format of ['CSV', 'JSON']) {
         it(`uses ${format} for append and every new-file scope through DocumentsUI`, async () => {
             await cleanScenario();
-            await seedBackupData();
+            await seedBackupData(componentHistoryTime);
+            const lastRow = (await readLogRows()).at(-1)!;
+            const lastExported = {time: componentHistoryTime, id: lastRow._id};
             const filename = `manual-append.${format.toLowerCase()}`;
             const metadata = { note: 'older history retained outside the current database' };
             const predictor = { averageDischarge: 456_789, stateVersion: 2 };
@@ -103,34 +140,29 @@ describe('Manual history export format and scope', () => {
                 await browser.back();
             }
             expect(await browser.getCurrentPackage()).toBe(appId);
-            expect(await watermark()).toBe(before);
+            expect(await watermark()).toEqual(before);
 
             await openExport(format);
             await chooseImportFile('Append to an existing file', filename);
-            const lastExportedTime = currentRecords[currentRecords.length - 1].time;
-            await exported(lastExportedTime);
+            await exported(lastExported);
             const appended = await pullSharedFile(filename);
             if (format === 'JSON') {
-                const document = JSON.parse(appended.toString('utf8'));
-                expect(document.version).toBe(2);
+                const document = parseExactJson(appended.toString('utf8'));
+                expect(document.version).toBe(3);
                 expect(document.logs).toEqual([oldRecord, ...currentRecords]);
                 expect(document.predictor).toEqual(predictor);
                 expect(document.metadata).toEqual(metadata);
             } else {
-                expect(appended.toString('utf8').startsWith(`${csvHeader}\r\n${oldCsvRow}\r\n`)).toBe(true);
-                const rows = csvRows(appended);
-                expect(rows).toHaveLength(3);
-                expect(rows.slice(1).map(row => row.slice(3, 9))).toEqual([
-                    ['72', '28.7', '83.7', '4.011', '-120000', '2100000'],
-                    ['71', '29.1', '84.4', '4.007', '-140000', '2070000'],
-                ]);
-                expect(Number(rows[1][9])).toBeCloseTo(-0.48132, 8);
-                expect(Number(rows[2][9])).toBeCloseTo(-0.56098, 8);
+                const [oldHeader, oldRow] = parseCsv(original);
+                const [header, retained, ...rows] = parseCsv(appended);
+                expect(header).toEqual([...oldHeader, csvComponentHeader]);
+                expect(retained).toEqual([...oldRow, '']);
+                expectCsvMeasurements(rows);
             }
 
             await openExport(format);
             await chooseImportFile('Append to an existing file', filename);
-            await exported(lastExportedTime);
+            await exported(lastExported);
             expect(await pullSharedFile(filename)).toEqual(appended);
 
             // The default selected range is the last 24 hours; seeded records are historical.
@@ -141,18 +173,80 @@ describe('Manual history export format and scope', () => {
                 await openExport(format);
                 await clickText(action);
                 await saveBackupThroughFilePicker(output);
-                await exported(lastExportedTime);
+                await exported(lastExported);
                 const bytes = await pullSharedFile(output);
                 if (format === 'JSON') {
-                    const document = JSON.parse(bytes.toString('utf8'));
-                    expect(document.version).toBe(2);
+                    const document = parseExactJson(bytes.toString('utf8'));
+                    expect(document.version).toBe(3);
                     expect(document.logs).toEqual(count ? currentRecords : []);
                 } else {
-                    expect(bytes.toString('utf8').split(/\r?\n/)[0]).toContain('µA');
-                    expect(csvRows(bytes)).toHaveLength(count);
-                    if (count) expect(csvRows(bytes).map(row => row[3])).toEqual(['72', '71']);
+                    const [header, ...rows] = parseCsv(bytes);
+                    expect(header[7]).toContain('µA');
+                    expect(header[10]).toBe(csvComponentHeader);
+                    expect(rows).toHaveLength(count);
+                    if (count) expectCsvMeasurements(rows);
                 }
             }
         });
     }
+});
+
+describe('Configured automatic history append', () => {
+    it('migrates a localized destination with no pending rows and exports later IDs at the same time', async () => {
+        await cleanInstallCurrent();
+        await stopMonitoring();
+        await launchApplication('settings', 'settings:advanced');
+        await completeOnboarding();
+        await clickText('Periodically save new logs to a folder');
+        await chooseAutomaticExportFolder();
+        await clickText('Create a new file');
+        await clickText('Append new logs to the existing file');
+        await clickText('Okay');
+
+        await browser.waitUntil(async () => {
+            const prefs = await readLivePreferences(settingsFile);
+            return prefs.auto_log_export_mode === 'append' && Number(prefs.next_auto_log_export_time) > 0;
+        }, {timeout: 20_000, timeoutMsg: 'Automatic export setup did not complete its initial run'});
+        const files = (await shell('ls', [directory])).trim().split('\n').filter(name => name.endsWith('.csv'));
+        expect(files).toHaveLength(1);
+        const [filename] = files;
+        const oldHeader = ['data', 'godzina', 'stan', 'poziom_naładowania', 'stopnie_celsjusza', 'stopnie_fahrenheita', 'wolty'];
+        const oldRow = ['13.09.2020', '14:26:40', 'Rozładowywanie', '62', '26.4', '79.5', '4.050'];
+        await pushSharedFile(filename, Buffer.from(`${oldHeader.join(',')}\n${oldRow.join(',')}\n`));
+        const before = await watermark(true);
+        expect(before).toEqual({time: 0, id: 0});
+
+        // The scheduled receiver calls this same synchronous provider-backed exporter.
+        await helperProbe('Storage', 'runAutomaticAppend');
+        const migrated = await pullSharedFile(filename);
+        const [header, retained, ...pending] = parseCsv(migrated);
+        expect(header.slice(0, 7)).toEqual(oldHeader);
+        expect(header.slice(7)).toEqual(['Battery current (µA)', 'Remaining charge (µAh)', 'Battery power (W)', csvComponentHeader]);
+        expect(retained).toEqual([...oldRow, '', '', '', '']);
+        expect(pending).toEqual([]);
+        expect(await watermark(true)).toEqual(before);
+        await helperProbe('Storage', 'runAutomaticAppend');
+        expect(await pullSharedFile(filename)).toEqual(migrated);
+
+        await helperProbe('Storage', 'seedComponentHistory', {componentHistoryTime, firstComponentRecordOnly: true});
+        const firstRow = (await readLogRows()).at(-1)!;
+        await helperProbe('Storage', 'runAutomaticAppend');
+        expect(await watermark(true)).toEqual({time: componentHistoryTime, id: firstRow._id});
+
+        await helperProbe('Storage', 'appendComponentHistory', {componentHistoryTime});
+        const lastRow = (await readLogRows()).at(-1)!;
+        expect(lastRow._id).toBeGreaterThan(firstRow._id);
+        const expected = {time: componentHistoryTime, id: lastRow._id};
+        await helperProbe('Storage', 'runAutomaticAppend');
+        const appended = await pullSharedFile(filename);
+        const [appendedHeader, appendedOldRow, ...rows] = parseCsv(appended);
+        expect(appendedHeader).toEqual(header);
+        expect(appendedOldRow).toEqual(retained);
+        expectCsvMeasurements(rows);
+        expect(await watermark(true)).toEqual(expected);
+
+        await helperProbe('Storage', 'runAutomaticAppend');
+        expect(await pullSharedFile(filename)).toEqual(appended);
+        expect(await watermark(true)).toEqual(expected);
+    });
 });

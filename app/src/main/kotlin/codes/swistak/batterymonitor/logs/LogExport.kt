@@ -15,14 +15,17 @@ package codes.swistak.batterymonitor.logs
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.core.text.BidiFormatter
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.common.DisplayStrings
 import codes.swistak.batterymonitor.devicebackup.BackupExportOutputStream
 import codes.swistak.batterymonitor.devicebackup.BackupImportInputStream
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter
-import codes.swistak.batterymonitor.devicebackup.GeneralBackup
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_COLUMN_COUNT
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_HEADER
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.LEGACY_COLUMN_COUNT
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.MEASUREMENT_COLUMN_COUNT
+import codes.swistak.batterymonitor.devicebackup.PowerMonitorBackup
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.settings.SettingsContract
 import java.io.BufferedWriter
@@ -35,7 +38,6 @@ import java.io.InputStreamReader
 import java.io.OutputStream
 import java.io.OutputStreamWriter
 import java.io.RandomAccessFile
-import java.io.Reader
 import java.io.Writer
 import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
@@ -73,16 +75,35 @@ internal object LogExport {
         }
     }
 
-    fun appendJson(context: Context, uri: Uri, records: Sequence<LogRecord>) =
-        withDocumentLock(context) {
-            recoverCsv(context, uri, csvRecoveryCopy(context, uri))
-            JsonLogAppend.append(context, uri, records)
-        }
+    internal fun recoverAppend(context: Context, uri: Uri) {
+        JsonLogAppend.recover(context, uri)
+        AppendReplacement.recover(context, uri, csvRecoveryCopy(context, uri))
+    }
+
+    fun appendJson(
+        context: Context,
+        uri: Uri,
+        records: Sequence<LogRecord>,
+        watermark: () -> AppendWatermark? = { null }
+    ) = withDocumentLock(context) {
+        recoverAppend(context, uri)
+        JsonLogAppend.append(context, uri, records, watermark)
+    }
 
     internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean =
-        columns.size == 10 && columns[7].contains("µA") && columns[8].contains("µAh") && columns[9].contains(
-            "W"
-        )
+        (columns.size == MEASUREMENT_COLUMN_COUNT || columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER) && columns[7].contains(
+            "µA"
+        ) && columns[8].contains("µAh") && columns[9].contains("W")
+
+    internal fun batteryCsvHeader(context: Context): List<String> = listOf(
+        R.string.date,
+        R.string.time,
+        R.string.status,
+        R.string.charge,
+        R.string.temperature,
+        R.string.temperature_f,
+        R.string.voltage
+    ).map(context::getString)
 
     private fun measurementColumns(context: Context): List<String> = listOf(
         R.string.pref_cat_battery_current_main to "µA",
@@ -100,81 +121,104 @@ internal object LogExport {
         context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
             .getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")?.toIntOrNull() ?: 1
 
-    internal fun upgradeLegacyCsv(
-        reader: Reader, writer: Writer, measurementColumns: List<String>
-    ) {
-        val rows = CsvLogImporter.readCsvRows(reader).iterator()
-        require(rows.hasNext()) { "Missing CSV header" }
-        val header = rows.next()
-        require(header.size == 7) { "Unsupported CSV columns" }
-        require(measurementColumns.size == 3)
-        fun write(row: List<String>) {
-            writer.write(row.joinToString(",", transform = ::csvField))
-            writer.write("\r\n")
-        }
-        write(header + measurementColumns)
-        for (row in rows) {
-            require(row.size >= header.size) { "Incomplete CSV row" }
-            write(row + listOf("", "", ""))
-        }
-        writer.flush()
-    }
-
-    internal data class CsvTail(val size: Int, val needsSeparator: Boolean)
-
-    internal fun readCsvTail(input: InputStream): CsvTail {
-        val bounded = BackupImportInputStream(input)
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var size = 0
-        var last = -1
-        while (true) {
-            val count = bounded.read(buffer)
-            if (count == -1) break
-            if (count > 0) {
-                size += count
-                last = buffer[count - 1].toInt() and 0xff
-            }
-        }
-        return CsvTail(size, last != -1 && last != '\r'.code && last != '\n'.code)
-    }
-
-    fun appendCsv(context: Context, uri: Uri, records: Sequence<LogRecord>) =
-        withDocumentLock(context) {
-            val resolver = context.contentResolver
-            val original = csvRecoveryCopy(context, uri)
-            recoverCsv(context, uri, original)
-            val header = csvInput(context, uri).use { input ->
-                BackupImportInputStream(input).bufferedReader(StandardCharsets.UTF_8).use {
-                    CsvLogImporter.readCsvRows(it).firstOrNull().orEmpty()
+    fun appendCsv(
+        context: Context,
+        uri: Uri,
+        records: Sequence<LogRecord>,
+        watermark: () -> AppendWatermark? = { null }
+    ) = withDocumentLock(context) {
+        recoverAppend(context, uri)
+        val original = csvRecoveryCopy(context, uri)
+        val directory = requireNotNull(original.parentFile)
+        check(directory.isDirectory || directory.mkdirs()) { "Could not create export recovery directory" }
+        val reading = File(directory, "csv.read")
+        val prepared = File(directory, "csv.prepared")
+        try {
+            csvInput(context, uri).use { input ->
+                FileOutputStream(reading).use { output ->
+                    BackupImportInputStream(input).copyTo(output)
+                    output.fd.sync()
                 }
             }
-            val prepared = File(context.cacheDir, "csv-append.prepared")
-            try {
-                if (header.isNotEmpty() && !hasMeasurementCsvHeader(header)) {
-                    migrateCsv(context, uri, records, original, prepared)
-                } else {
-                    val rows = records.iterator()
-                    if (header.isNotEmpty() && !rows.hasNext()) return@withDocumentLock
-                    val tail = if (header.isEmpty()) CsvTail(0, false)
-                    else csvInput(context, uri).use(::readCsvTail)
-                    prepared.outputStream().use { file ->
-                        val output = BackupExportOutputStream(
-                            file, GeneralBackup.MAX_ENTRY_BYTES - tail.size
-                        )
-                        if (tail.needsSeparator) output.write("\r\n".toByteArray(StandardCharsets.UTF_8))
-                        writeCsv(
-                            context, output, rows.asSequence(), includeHeader = header.isEmpty()
-                        )
+            if (!prepareCsvAppend(context, reading, prepared, records)) return@withDocumentLock
+            AppendReplacement.install(context, uri, reading, original, prepared, watermark())
+        } finally {
+            reading.delete()
+            prepared.delete()
+        }
+    }
+
+    private fun prepareCsvAppend(
+        context: Context, original: File, prepared: File, records: Sequence<LogRecord>
+    ): Boolean = InputStreamReader(
+        original.inputStream(), StandardCharsets.UTF_8.newDecoder()
+    ).buffered().use { reader ->
+        val existing = CsvLogImporter.readCsvRows(reader).iterator()
+        val empty = original.length() == 0L
+        val header = if (empty) emptyList() else {
+            require(existing.hasNext()) { "Missing CSV history header" }
+            existing.next().also {
+                require(
+                    CsvLogImporter.matchesHistoryHeader(
+                        context, it
+                    )
+                ) { "Unrecognized CSV history header" }
+            }
+        }
+        val columnCount = if (empty) 0 else CsvLogImporter.historyColumnCount(header)
+        val pending = records.iterator()
+        val current = columnCount == COMPONENT_COLUMN_COUNT
+        val timestampFor = CsvLogImporter.historyTimestampParser(context)
+        if (current) {
+            validateCsvRows(existing, columnCount, timestampFor) {}
+            if (!pending.hasNext()) return@use false
+        }
+        FileOutputStream(prepared).use { file ->
+            val output = BackupExportOutputStream(file)
+            when {
+                current -> {
+                    original.inputStream().use { it.copyTo(output) }
+                    RandomAccessFile(original, "r").use { source ->
+                        source.seek(source.length() - 1)
+                        if (source.read() !in listOf('\r'.code, '\n'.code)) {
+                            output.write("\r\n".toByteArray(StandardCharsets.UTF_8))
+                        }
                     }
-                    resolver.openOutputStream(uri, if (header.isEmpty()) "wt" else "wa")
-                        ?.use { output ->
-                            prepared.inputStream().use { it.copyTo(output) }
-                        } ?: error("Could not open append target")
                 }
-            } finally {
-                prepared.delete()
+
+                !empty -> {
+                    val writer = OutputStreamWriter(output, StandardCharsets.UTF_8).buffered()
+                    val legacy = columnCount == LEGACY_COLUMN_COUNT
+                    val newHeaders = if (legacy) measurementColumns(context) else emptyList()
+                    val newFields = List(COMPONENT_COLUMN_COUNT - columnCount) { "" }
+                    writer.writeCsvRow(header + newHeaders + COMPONENT_HEADER)
+                    validateCsvRows(existing, columnCount, timestampFor) { row ->
+                        writer.writeCsvRow(row + newFields)
+                    }
+                    writer.flush()
+                }
             }
+            writeCsv(context, output, pending.asSequence(), includeHeader = empty)
+            file.fd.sync()
         }
+        true
+    }
+
+    private inline fun validateCsvRows(
+        rows: Iterator<List<String>>,
+        columnCount: Int,
+        timestampFor: (String, String) -> Long?,
+        accept: (List<String>) -> Unit
+    ) {
+        var line = 2
+        for (fields in rows) {
+            val row = CsvLogImporter.normalizeHistoryRow(fields, columnCount, line)
+            CsvLogImporter.validateAppendRow(row, line)
+            require(timestampFor(row[0], row[1]) != null) { "Invalid timestamp in CSV row $line" }
+            accept(row)
+            line++
+        }
+    }
 
     internal fun <T> withReadableCsv(context: Context, uri: Uri, read: () -> T): T =
         withDocumentLock(context) {
@@ -195,78 +239,12 @@ internal object LogExport {
     private fun csvInput(context: Context, uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri) ?: error("Could not read append target")
 
-    private fun migrateCsv(
-        context: Context, uri: Uri, records: Sequence<LogRecord>, original: File, prepared: File
-    ) {
-        val directory = requireNotNull(original.parentFile)
-        check(directory.isDirectory || directory.mkdirs()) { "Could not create export recovery directory" }
-        val reading = File(directory, "csv.read")
-        try {
-            csvInput(context, uri).use { input ->
-                FileOutputStream(reading).use { output ->
-                    BackupImportInputStream(input).copyTo(output)
-                    output.fd.sync()
-                }
-            }
-            prepared.outputStream().use { file ->
-                val output = BackupExportOutputStream(file)
-                InputStreamReader(
-                    reading.inputStream(), StandardCharsets.UTF_8.newDecoder()
-                ).buffered().use { input ->
-                    val writer = OutputStreamWriter(output, StandardCharsets.UTF_8).buffered()
-                    upgradeLegacyCsv(input, writer, measurementColumns(context))
-                }
-                writeCsv(context, output, records, includeHeader = false)
-            }
-            // Only the renamed copy marks a migration that may have modified the SAF document.
-            check(reading.renameTo(original)) { "Could not preserve CSV history" }
-            try {
-                replaceCsv(context, uri, prepared)
-            } catch (failure: Exception) {
-                try {
-                    recoverCsv(context, uri, original)
-                } catch (recoveryFailure: LogExportRecoveryException) {
-                    recoveryFailure.addSuppressed(failure)
-                    throw recoveryFailure
-                }
-                throw failure
-            }
-            if (!original.delete()) csvRecoveryFailure(
-                context, original, IllegalStateException("Could not finish CSV history replacement")
-            )
-        } finally {
-            reading.delete()
-        }
-    }
-
-    private fun recoverCsv(context: Context, uri: Uri, original: File) {
-        if (!original.exists()) return
-        try {
-            if (!csvMatches(context, uri, original)) replaceCsv(context, uri, original)
-            check(original.delete()) { "Could not finish CSV history recovery" }
-        } catch (failure: Exception) {
-            csvRecoveryFailure(context, original, failure)
-        }
-    }
-
-    private fun csvRecoveryFailure(context: Context, original: File, failure: Exception): Nothing {
-        Log.e("LogExport", "Original CSV retained in ${original.name}", failure)
-        throw csvRecoveryException(context, original, failure)
-    }
-
     private fun csvRecoveryException(context: Context, original: File, failure: Exception) =
         LogExportRecoveryException(
             context.getString(R.string.log_export_recovery_required, original.name), failure
         )
 
-    private fun replaceCsv(context: Context, uri: Uri, source: File) {
-        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
-            source.inputStream().use { it.copyTo(output) }
-        } ?: error("Could not replace CSV history")
-        check(csvMatches(context, uri, source)) { "CSV history did not match the prepared file" }
-    }
-
-    private fun csvMatches(context: Context, uri: Uri, source: File): Boolean {
+    internal fun documentMatches(context: Context, uri: Uri, source: File): Boolean {
         DataInputStream(csvInput(context, uri)).use { actual ->
             source.inputStream().use { expected ->
                 val expectedBytes = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -312,18 +290,7 @@ internal object LogExport {
         val writer = BufferedWriter(OutputStreamWriter(output, StandardCharsets.UTF_8))
 
         if (includeHeader) {
-            writer.write(
-                listOf(
-                    resources.getString(R.string.date),
-                    resources.getString(R.string.time),
-                    resources.getString(R.string.status),
-                    resources.getString(R.string.charge),
-                    resources.getString(R.string.temperature),
-                    resources.getString(R.string.temperature_f),
-                    resources.getString(R.string.voltage)
-                ).plus(measurementColumns(context)).joinToString(",", transform = ::csvField)
-            )
-            writer.write("\r\n")
+            writer.writeCsvRow(batteryCsvHeader(context) + measurementColumns(context) + COMPONENT_HEADER)
         }
 
         val date = Date()
@@ -348,9 +315,11 @@ internal object LogExport {
                 csvVoltageField(record.voltage),
                 record.currentMicroAmps?.toString() ?: "",
                 record.remainingChargeMicroampHours?.toString() ?: "",
-                csvPowerField(record, multiplier))
-            writer.write(values.joinToString(",", transform = ::csvField))
-            writer.write("\r\n")
+                csvPowerField(record, multiplier),
+                record.powerMonitors.takeIf { it.isNotEmpty() }?.let(PowerMonitorBackup::encode)
+                    .orEmpty()
+            )
+            writer.writeCsvRow(values)
         }
         writer.flush()
     }
@@ -384,6 +353,13 @@ internal object LogExport {
     private fun csvField(value: String): String {
         if (value.none { it == ',' || it == '"' || it == '\r' || it == '\n' }) return value
         return "\"${value.replace("\"", "\"\"")}\""
+    }
+
+    private fun Writer.writeCsvRow(values: List<String>) {
+        val record = values.joinToString(",", transform = ::csvField)
+        require(record.length <= CsvLogImporter.MAX_ROW_CHARS) { "CSV record is too large" }
+        write(record)
+        write("\r\n")
     }
 
     internal fun csvVoltageField(millivolts: Int?): String {

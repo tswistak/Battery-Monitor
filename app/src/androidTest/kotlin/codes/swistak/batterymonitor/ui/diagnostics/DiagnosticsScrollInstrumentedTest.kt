@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -37,6 +37,9 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorSample
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
@@ -56,7 +59,7 @@ class DiagnosticsScrollInstrumentedTest {
     fun staged_raw_groups_keep_entry_at_top_but_preserve_a_readers_position() {
         val context = instrumentation.targetContext
         val scenario = ActivityScenario.launch(ComposeTestActivity::class.java)
-        var tab by mutableIntStateOf(0)
+        var tab by mutableStateOf(DiagnosticsTab.OVERVIEW)
         var visible by mutableStateOf(true)
         var stopped by mutableStateOf(false)
         var savedPredictor by mutableStateOf(SavedPredictorDiagnostics())
@@ -95,7 +98,7 @@ class DiagnosticsScrollInstrumentedTest {
                 }
             }
             instrumentation.waitForIdleSync()
-            main { tab = 3 }
+            main { tab = DiagnosticsTab.RAW }
             await { indexOf("raw:${R.string.device_data_predictor}:header") >= 0 }
             assertTop()
             main { state = state.copy(basic = snapshot("Android", "basic")) }
@@ -164,19 +167,92 @@ class DiagnosticsScrollInstrumentedTest {
             instrumentation.waitForIdleSync()
             assertEquals(bottomBefore, scroll(), 0.01f)
             main { savedPredictor = savedPredictor.copy(loading = false) }
-            main { tab = 1 }
+            main { tab = DiagnosticsTab.BATTERY }
             await { indexOf("1:0:${R.string.diag_section_counters}") >= 0 }
             main { list().config[SemanticsActions.ScrollToIndex].action!!.invoke(2) }
             await { scroll() > 0f }
-            main { tab = 3 }
+            main { tab = DiagnosticsTab.RAW }
             await { indexOf("raw:${R.string.diag_section_service}:basic_0") >= 0 }
             assertTop()
-            main { tab = 0 }
+            main { tab = DiagnosticsTab.OVERVIEW }
             instrumentation.waitForIdleSync()
-            main { tab = 3 }
+            main { tab = DiagnosticsTab.RAW }
             assertTop()
         }
     }
+
+    @Test
+    fun raw_search_exposes_original_power_monitor_values_and_source_timestamps() {
+        val rail = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "Fixture rail")
+        val subsystem = PowerMonitorChannel(PowerMonitorChannel.TYPE_CONSUMER, "Fixture subsystem")
+        val channels = listOf(rail, subsystem)
+        val state = DiagnosticsState(
+            basic = snapshot("Android", "other"), componentMonitor = ComponentMonitorState(
+                channels = channels, rawBatch = PowerMonitorBatch.fromRaw(
+                    listOf(
+                        PowerMonitorSample(rail, 0, 8_941), PowerMonitorSample(subsystem, -1, 8_499)
+                    ),
+                    collectedElapsedMillis = 10_000,
+                    collectedTimeMillis = 1_700_000_000_000,
+                    channels = channels
+                )
+            )
+        )
+        var tab by mutableStateOf(DiagnosticsTab.OVERVIEW)
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { testActivity ->
+                activity = testActivity
+                activity.setContent {
+                    AppBatteryTheme {
+                        DiagnosticsScreen(state, {}, {}, {}, {}, onTab = { tab = it }, tab = tab)
+                    }
+                }
+            }
+            main { tab = DiagnosticsTab.RAW }
+            val unrelatedKey = "raw:${R.string.diag_section_service}:other_0"
+            val railEnergy = "PowerMonitor/rail/Fixture rail/energy_uj"
+            val rawGroup = "raw:${R.string.diag_component_energy}"
+            awaitCondition({ "Raw Diagnostics rows did not load" }) {
+                indexOf(unrelatedKey) >= 0 && indexOf("$rawGroup:$railEnergy") >= 0
+            }
+            main {
+                val search = nodes().first { it.config.contains(SemanticsActions.SetText) }
+                assertTrue(search.config[SemanticsActions.SetText].action?.invoke(AnnotatedString("PowerMonitor")) == true)
+            }
+            awaitCondition({ "Searching Raw did not retain only the matching monitor rows" }) {
+                indexOf(unrelatedKey) < 0 && indexOf("$rawGroup:$railEnergy") >= 0
+            }
+            val readings = mapOf(
+                railEnergy to "0",
+                "PowerMonitor/rail/Fixture rail/timestamp_elapsed_ms" to "8941",
+                "PowerMonitor/subsystem/Fixture subsystem/energy_uj" to "-1",
+                "PowerMonitor/subsystem/Fixture subsystem/timestamp_elapsed_ms" to "8499"
+            )
+            for ((readingKey, readingValue) in readings) {
+                val rowIndex = indexOf("$rawGroup:$readingKey")
+                assertTrue("Missing filtered Raw reading $readingKey", rowIndex >= 0)
+                main {
+                    assertTrue(
+                        list().config[SemanticsActions.ScrollToIndex].action?.invoke(
+                            rowIndex
+                        ) == true
+                    )
+                }
+                awaitCondition({ "Expected Raw row $readingKey to expose $readingValue" }) {
+                    main {
+                        nodes().any { row ->
+                            row.config.contains(SemanticsActions.OnClick) && row.rawRowTexts()
+                                .let { readingKey in it && readingValue in it }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun SemanticsNode.rawRowTexts(): List<String> =
+        config.getOrNull(SemanticsProperties.Text).orEmpty()
+            .map { it.text } + children.flatMap { it.rawRowTexts() }
 
     private fun snapshot(access: String, prefix: String, value: String = "original") =
         AdvancedBatterySnapshot().apply {

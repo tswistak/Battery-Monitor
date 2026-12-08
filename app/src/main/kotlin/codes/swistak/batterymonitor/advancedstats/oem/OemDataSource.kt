@@ -84,6 +84,22 @@ internal enum class OemKind { MEASUREMENT, ESTIMATE, LIMIT, METADATA, COUNTER, S
 
 internal enum class OemScope { BATTERY, PACK, CELL, INPUT_PORT, CHARGER, RAIL, COMPONENT }
 
+internal val OemMeasurement.isComponentEnergyOrPower: Boolean
+    get() = (scope == OemScope.RAIL || scope == OemScope.COMPONENT) && kind in componentReadingKinds && unit in componentReadingUnits
+
+private val componentReadingKinds = setOf(OemKind.MEASUREMENT, OemKind.ESTIMATE, OemKind.COUNTER)
+private val componentReadingUnits = setOf(
+    OemUnit.MICROWATTS,
+    OemUnit.MILLIWATTS,
+    OemUnit.WATTS,
+    OemUnit.NANOJOULES,
+    OemUnit.MICROJOULES,
+    OemUnit.MILLIJOULES,
+    OemUnit.JOULES,
+    OemUnit.MWATT_HOURS,
+    OemUnit.NWATT_HOURS
+)
+
 internal enum class OemBatteryStatistic { FULL_CHARGE, DESIGN_CHARGE, CYCLE_COUNT, STATE_OF_HEALTH }
 
 @Suppress("unused")
@@ -142,6 +158,8 @@ internal data class OemReading(
     val latestAvailability: OemAvailability = raw.availability
 ) {
     val key: String get() = "$provider / $schema / $backend / $uid / ${raw.path}"
+
+    val hasReading: Boolean get() = raw.value != null || measurements.isNotEmpty()
 
     fun isPublicInterpretation(measurement: OemMeasurement): Boolean =
         measurement.sensitivity == OemSensitivity.PUBLIC && raw.sensitivity != OemSensitivity.IDENTIFIER && measurement.unit != OemUnit.UNKNOWN
