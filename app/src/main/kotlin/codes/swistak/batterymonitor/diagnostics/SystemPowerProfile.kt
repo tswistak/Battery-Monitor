@@ -28,7 +28,17 @@ import org.xmlpull.v1.XmlPullParser
 import java.util.concurrent.atomic.AtomicInteger
 
 internal enum class PowerProfileComponent {
-    CPU, DISPLAY, WIFI, BLUETOOTH, MODEM, GNSS, AUDIO, VIDEO, CAMERA, MEMORY, OTHER
+    CPU,
+    DISPLAY,
+    WIFI,
+    BLUETOOTH,
+    MODEM,
+    GNSS,
+    AUDIO,
+    VIDEO,
+    CAMERA,
+    MEMORY,
+    OTHER,
 }
 
 internal enum class PowerProfileUnit { MILLIAMPS, MILLIVOLTS, KILOHERTZ, COUNT, UNITLESS }
@@ -109,12 +119,11 @@ private val KNOWN_KEYS = listOf(
     "camera.avg", "camera.flashlight", "memory.bandwidths",
 ) + BLUETOOTH_CONFIG_KEYS.keys
 
-private fun readSystemPowerProfile(context: Context): SystemPowerProfileSnapshot =
-    collectPowerProfile(
-        resource = { readFrameworkPowerProfile(context.resources) },
-        reflected = { readEffectivePowerProfile(context, it) },
-        config = { readBluetoothConfig(context.resources, it) },
-    )
+private fun readSystemPowerProfile(context: Context): SystemPowerProfileSnapshot = collectPowerProfile(
+    resource = { readFrameworkPowerProfile(context.resources) },
+    reflected = { readEffectivePowerProfile(context, it) },
+    config = { readBluetoothConfig(context.resources, it) },
+)
 
 internal fun collectPowerProfile(
     resource: () -> List<PowerProfileRawValue>,
@@ -157,21 +166,29 @@ internal fun collectPowerProfile(
 private val LEGACY_DISPLAY_KEYS = listOf("screen.on", "screen.full", "ambient.on")
 
 private val KNOWN_ARRAYS = setOf(
-    "wifi.controller.tx_levels", "wifi.batchedscan", "modem.controller.tx",
-    "gps.signalqualitybased", "memory.bandwidths",
+    "wifi.controller.tx_levels",
+    "wifi.batchedscan",
+    "modem.controller.tx",
+    "gps.signalqualitybased",
+    "memory.bandwidths",
 )
 
 private fun expectsIndexedProfileValues(key: String): Boolean =
     key in KNOWN_ARRAYS || key.startsWith("cpu.core_speeds.") || key.startsWith("cpu.speeds.") || key.startsWith(
-        "cpu.core_power."
+        "cpu.core_power.",
     ) || key.startsWith("cpu.scaling_step_power.") || key.startsWith("cpu.power_brackets.")
 
 private fun powerProfileUnit(key: String): PowerProfileUnit = when {
     key.endsWith(".voltage") || key.endsWith(".voltage_mv") -> PowerProfileUnit.MILLIVOLTS
+
     key == "cpu.clusters.cores" || key.endsWith(".count") -> PowerProfileUnit.COUNT
-    key.startsWith("cpu.core_speeds.") || key.startsWith("cpu.speeds.") || key.endsWith("_khz") -> PowerProfileUnit.KILOHERTZ
+
+    key.startsWith(
+        "cpu.core_speeds.",
+    ) || key.startsWith("cpu.speeds.") || key.endsWith("_khz") -> PowerProfileUnit.KILOHERTZ
 
     key.startsWith("cpu.power_brackets.") -> PowerProfileUnit.UNITLESS
+
     else -> PowerProfileUnit.MILLIAMPS
 }
 
@@ -206,8 +223,11 @@ internal fun parsePowerProfile(parser: XmlPullParser): List<PowerProfileRawValue
                 if (array != null && arrayIndex == 0) {
                     add(
                         PowerProfileRawValue(
-                            array, null, null, PowerProfileSource.FRAMEWORK_RESOURCE
-                        )
+                            array,
+                            null,
+                            null,
+                            PowerProfileSource.FRAMEWORK_RESOURCE,
+                        ),
                     )
                 }
                 array = null
@@ -221,6 +241,7 @@ internal fun parsePowerProfile(parser: XmlPullParser): List<PowerProfileRawValue
         when (depth) {
             2 -> when (tag) {
                 "item" -> readValue(parser.getAttributeValue(null, "name"))
+
                 "array" -> {
                     array = parser.getAttributeValue(null, "name")
                     arrayIndex = 0
@@ -231,7 +252,9 @@ internal fun parsePowerProfile(parser: XmlPullParser): List<PowerProfileRawValue
 
             3 -> when {
                 array != null && tag == "value" -> readValue(array, arrayIndex++)
+
                 inModem && tag in listOf("sleep", "idle") -> readValue("modem/$tag")
+
                 inModem && tag == "active" -> {
                     val qualifiers = listOfNotNull(
                         parser.getAttributeValue(null, "rat")?.let { "rat=$it" },
@@ -239,7 +262,9 @@ internal fun parsePowerProfile(parser: XmlPullParser): List<PowerProfileRawValue
                     )
                     modemActivePath = if (qualifiers.isEmpty()) "modem/active" else "modem/active${
                         qualifiers.joinToString(
-                            ",", "[", "]"
+                            ",",
+                            "[",
+                            "]",
                         )
                     }"
                 }
@@ -248,8 +273,10 @@ internal fun parsePowerProfile(parser: XmlPullParser): List<PowerProfileRawValue
             4 -> modemActivePath?.let { path ->
                 when (tag) {
                     "receive" -> readValue("$path/receive")
+
                     "transmit" -> readValue(
-                        "$path/transmit", parser.getAttributeValue(null, "level")?.toIntOrNull()
+                        "$path/transmit",
+                        parser.getAttributeValue(null, "level")?.toIntOrNull(),
                     )
 
                     else -> Unit
@@ -269,13 +296,17 @@ internal fun readEffectivePowerProfile(
     val getScalar = profileAccess { type.getMethod("getAveragePower", String::class.java) }
     val getIndexed = profileAccess {
         type.getMethod(
-            "getAveragePower", String::class.java, Int::class.javaPrimitiveType
+            "getAveragePower",
+            String::class.java,
+            Int::class.javaPrimitiveType,
         )
     }
     val getCount = profileAccess { type.getMethod("getNumElements", String::class.java) }
     val getOrDefault = profileAccess {
         type.getMethod(
-            "getAveragePowerOrDefault", String::class.java, Double::class.javaPrimitiveType
+            "getAveragePowerOrDefault",
+            String::class.java,
+            Double::class.javaPrimitiveType,
         )
     }
 
@@ -315,8 +346,8 @@ internal fun readEffectivePowerProfile(
                             index,
                             value.toDouble(),
                             PowerProfileSource.FRAMEWORK_EFFECTIVE,
-                            confirmed
-                        )
+                            confirmed,
+                        ),
                     )
                 }
             }
@@ -329,15 +360,21 @@ internal fun readEffectivePowerProfile(
             val knownArray = expectsIndexedProfileValues(key)
             when {
                 mapScalar != null -> addReading(null, mapScalar, true)
+
                 mapArray?.isEmpty() == true -> add(
                     PowerProfileRawValue(
-                        key, null, null, PowerProfileSource.FRAMEWORK_EFFECTIVE
-                    )
+                        key,
+                        null,
+                        null,
+                        PowerProfileSource.FRAMEWORK_EFFECTIVE,
+                    ),
                 )
 
                 mapArray != null -> mapArray.forEachIndexed { index, value ->
                     addReading(
-                        index, value as? Number, true
+                        index,
+                        value as? Number,
+                        true,
                     )
                 }
 
@@ -345,16 +382,22 @@ internal fun readEffectivePowerProfile(
                     val indices = count?.let { 0 until it } ?: xmlIndexes
                     if (getIndexed == null && indices.any()) {
                         addReading(
-                            0, profileAccess { getScalar?.invoke(profile, key) as? Number }, true
+                            0,
+                            profileAccess { getScalar?.invoke(profile, key) as? Number },
+                            true,
                         )
                     } else {
                         for (index in indices) {
                             addReading(
-                                index, profileAccess {
+                                index,
+                                profileAccess {
                                     getIndexed?.invoke(
-                                        profile, key, index
+                                        profile,
+                                        key,
+                                        index,
                                     ) as? Number
-                                }, true
+                                },
+                                true,
                             )
                         }
                     }
@@ -363,7 +406,9 @@ internal fun readEffectivePowerProfile(
                 else -> {
                     val explicit = profileAccess {
                         getOrDefault?.invoke(
-                            profile, key, Double.NaN
+                            profile,
+                            key,
+                            Double.NaN,
                         ) as? Double
                     }?.takeIf { it.isFinite() }
                     val value =
@@ -372,7 +417,9 @@ internal fun readEffectivePowerProfile(
                     val confirmed =
                         explicit != null || count == 1 || (value != null && value != 0.0)
                     addReading(
-                        if (arrayWithoutShape) 0 else null, value, confirmed && !arrayWithoutShape
+                        if (arrayWithoutShape) 0 else null,
+                        value,
+                        confirmed && !arrayWithoutShape,
                     )
                 }
             }
@@ -381,25 +428,29 @@ internal fun readEffectivePowerProfile(
 }
 
 @SuppressLint("DiscouragedApi")
-private fun readBluetoothConfig(
-    resources: Resources, known: List<PowerProfileRawValue>
-): List<PowerProfileRawValue> = BLUETOOTH_CONFIG_KEYS.mapNotNull { (key, name) ->
-    if (known.any {
-            it.key == key && it.presenceConfirmed && (it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE || (it.value
-                ?: 0.0) > 0)
-        }) return@mapNotNull null
-    val id = resources.getIdentifier(name, "integer", "android")
-    if (id == 0) return@mapNotNull null
-    val value =
-        profileAccess { resources.getInteger(id) }?.takeIf { it > 0 } ?: return@mapNotNull null
-    PowerProfileRawValue(
-        key,
-        null,
-        value.toDouble(),
-        PowerProfileSource.FRAMEWORK_EFFECTIVE,
-        originKey = "android:integer/$name"
-    )
-}
+private fun readBluetoothConfig(resources: Resources, known: List<PowerProfileRawValue>): List<PowerProfileRawValue> =
+    BLUETOOTH_CONFIG_KEYS.mapNotNull { (key, name) ->
+        if (known.any {
+                it.key == key && it.presenceConfirmed && (
+                    it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE || (
+                        it.value
+                            ?: 0.0
+                        ) > 0
+                    )
+            }
+        ) return@mapNotNull null
+        val id = resources.getIdentifier(name, "integer", "android")
+        if (id == 0) return@mapNotNull null
+        val value =
+            profileAccess { resources.getInteger(id) }?.takeIf { it > 0 } ?: return@mapNotNull null
+        PowerProfileRawValue(
+            key,
+            null,
+            value.toDouble(),
+            PowerProfileSource.FRAMEWORK_EFFECTIVE,
+            originKey = "android:integer/$name",
+        )
+    }
 
 private inline fun <T> profileAccess(read: () -> T): T? = try {
     read()

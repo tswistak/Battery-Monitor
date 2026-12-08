@@ -26,10 +26,16 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
 private const val BATTERY = "/sys/class/power_supply/battery"
 private const val GAUGE = "/sys/class/power_supply/maxfg"
 
-internal fun OemDevice.hasPixelBattery() =
-    isBrand("Google") && (model.startsWith("Pixel", ignoreCase = true) || matchesHardware(
-        "gs101", "gs201", "zuma", "zumapro", "lga", "malibu"
-    ))
+internal fun OemDevice.hasPixelBattery() = isBrand("Google") && (
+    model.startsWith("Pixel", ignoreCase = true) || matchesHardware(
+        "gs101",
+        "gs201",
+        "zuma",
+        "zumapro",
+        "lga",
+        "malibu",
+    )
+    )
 
 /** google_battery and the MAX17x0x / MAX77779 supplies. */
 internal object PixelBatterySource : OemDataSource {
@@ -106,7 +112,7 @@ internal object PixelBatterySource : OemDataSource {
         if (reading.path == "$BATTERY/swelling_data") return@flatMap swelling(reading.path, value)
         if (reading.path == "$BATTERY/charge_details") {
             return@flatMap sessionSummary.matchEntire(
-                value.lineSequence().first().trim()
+                value.lineSequence().first().trim(),
             )?.groupValues?.get(1)?.let {
                 listOf(
                     OemMeasurement(
@@ -117,7 +123,7 @@ internal object PixelBatterySource : OemDataSource {
                         OemKind.METADATA,
                         OemScope.CHARGER,
                         note = "Adapter type from the current kernel charging-session record.",
-                    )
+                    ),
                 )
             }.orEmpty()
         }
@@ -129,7 +135,12 @@ internal object PixelBatterySource : OemDataSource {
         val number = value.toLongOrNull()
         return when {
             path == "$BATTERY/charge_stage" && value in stageNames -> OemMeasurement(
-                field, path, value, OemUnit.NONE, OemKind.STATE, OemScope.CHARGER
+                field,
+                path,
+                value,
+                OemUnit.NONE,
+                OemKind.STATE,
+                OemScope.CHARGER,
             )
 
             path == "$BATTERY/charge_limit" && number in 0L..100L -> OemMeasurement(
@@ -139,7 +150,7 @@ internal object PixelBatterySource : OemDataSource {
                 OemUnit.PERCENT,
                 OemKind.LIMIT,
                 OemScope.CHARGER,
-                note = "Adaptive charging's always-on SOC threshold."
+                note = "Adaptive charging's always-on SOC threshold.",
             )
 
             path == "$BATTERY/charge_deadline" && number != null && number >= 0 -> OemMeasurement(
@@ -149,11 +160,18 @@ internal object PixelBatterySource : OemDataSource {
                 OemUnit.SECONDS,
                 OemKind.ESTIMATE,
                 OemScope.CHARGER,
-                note = "Time remaining. Zero also denotes an expired or inactive session."
+                note = "Time remaining. Zero also denotes an expired or inactive session.",
             )
 
-            path.startsWith("$BATTERY/power_metrics_") && field !in metricsFields && number != null && number > 0 -> OemMeasurement(
-                field, path, value, OemUnit.SECONDS, OemKind.METADATA, OemScope.CHARGER
+            path.startsWith(
+                "$BATTERY/power_metrics_",
+            ) && field !in metricsFields && number != null && number > 0 -> OemMeasurement(
+                field,
+                path,
+                value,
+                OemUnit.SECONDS,
+                OemKind.METADATA,
+                OemScope.CHARGER,
             )
 
             path == "$BATTERY/health_indi_cap" && number in 0L..100L -> OemMeasurement(
@@ -162,7 +180,7 @@ internal object PixelBatterySource : OemDataSource {
                 value,
                 OemUnit.PERCENT,
                 OemKind.LIMIT,
-                note = "Configured capacity threshold for the health indicator."
+                note = "Configured capacity threshold for the health indicator.",
             )
 
             path == "$BATTERY/health_get_cal_state" && number != null && number >= 0 -> OemMeasurement(
@@ -171,7 +189,7 @@ internal object PixelBatterySource : OemDataSource {
                 value,
                 OemUnit.NONE,
                 OemKind.STATE,
-                note = "Google Battery driver recalibration state code."
+                note = "Google Battery driver recalibration state code.",
             )
 
             path == "$BATTERY/health_safety_margin" && number != null && number >= 0 -> OemMeasurement(
@@ -181,20 +199,27 @@ internal object PixelBatterySource : OemDataSource {
                 OemUnit.SECONDS,
                 OemKind.LIMIT,
                 OemScope.CHARGER,
-                note = "Time buffer for the adaptive charging deadline."
+                note = "Time buffer for the adaptive charging deadline.",
             )
 
             path in setOf(
-                "$BATTERY/resistance", "$BATTERY/resistance_avg", "$GAUGE/act_impedance"
+                "$BATTERY/resistance",
+                "$BATTERY/resistance_avg",
+                "$GAUGE/act_impedance",
             ) && number != null && number > 0 -> OemMeasurement(
-                field, path, value, OemUnit.MICRO_OHM, note = when (field) {
+                field,
+                path,
+                value,
+                OemUnit.MICRO_OHM,
+                note = when (field) {
                     "resistance_avg" -> "Filtered gauge resistance. The driver has applied its scale."
                     "act_impedance" -> "Gauge reference impedance established after activation."
                     else -> "Gauge-reported resistance."
-                }
+                },
             )
 
             path.startsWith("$GAUGE/") && number != null -> gaugeMetric(field, path, number)
+
             else -> null
         }
     }
@@ -212,7 +237,7 @@ internal object PixelBatterySource : OemDataSource {
                 number.toString(),
                 unit,
                 OemKind.COUNTER,
-                batteryStatistic = OemBatteryStatistic.CYCLE_COUNT
+                batteryStatistic = OemBatteryStatistic.CYCLE_COUNT,
             )
         } else {
             OemMeasurement(
@@ -221,14 +246,16 @@ internal object PixelBatterySource : OemDataSource {
                 number.toString(),
                 unit,
                 OemKind.ESTIMATE,
-                note = "Gauge-derived remaining charge. The driver can reuse its last value."
+                note = "Gauge-derived remaining charge. The driver can reuse its last value.",
             )
         }
     }
 
     private fun hasSwellingHeader(value: String) =
         value.lineSequence().first().trim().split(Regex("""\s+""")) == listOf(
-            "temp/soc", "charge(s)", "discharge(s)"
+            "temp/soc",
+            "charge(s)",
+            "discharge(s)",
         )
 
     private fun swelling(path: String, value: String): List<OemMeasurement> {
@@ -238,7 +265,8 @@ internal object PixelBatterySource : OemDataSource {
                 val (_, temperature, soc, charging, discharging) = row.groupValues
                 val channel = "$temperature °C / $soc%"
                 listOf(
-                    "charging_exposure" to charging, "discharging_exposure" to discharging
+                    "charging_exposure" to charging,
+                    "discharging_exposure" to discharging,
                 ).mapNotNull { (metric, seconds) ->
                     seconds.toLongOrNull()?.let {
                         OemMeasurement(
@@ -286,7 +314,11 @@ internal object PixelBatteryLifecycleSource : OemDataSource {
         val field = reading.path.substringAfterLast('/')
         if (!validDate(field, seconds)) return@mapNotNull null
         OemMeasurement(
-            field, reading.path, seconds.toString(), OemUnit.UNIX_SECONDS, OemKind.METADATA
+            field,
+            reading.path,
+            seconds.toString(),
+            OemUnit.UNIX_SECONDS,
+            OemKind.METADATA,
         )
     }
 

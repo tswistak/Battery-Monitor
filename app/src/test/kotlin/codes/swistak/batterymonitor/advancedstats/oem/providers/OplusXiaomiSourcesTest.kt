@@ -39,7 +39,8 @@ class OplusXiaomiSourcesTest {
         val old = source.interpret(listOf(OemRaw("$battery/bcc_parms", legacy)))
         assertEquals(
             listOf("3800", "3760"),
-            old.filter { it.metric == "cell_voltage" }.map { it.value })
+            old.filter { it.metric == "cell_voltage" }.map { it.value },
+        )
         assertEquals(OemUnit.MA, old.single { it.metric == "bcc_gauge_current" }.unit)
         assertEquals("-1450", old.single { it.metric == "bcc_gauge_current" }.value)
 
@@ -49,12 +50,12 @@ class OplusXiaomiSourcesTest {
         val incompatible = Fixture(mapOf("$battery/bcc_parms" to "$modernSingle,7"))
         assertEquals(
             OemAvailability.UNSUPPORTED,
-            source.collect(incompatible).single { it.path.endsWith("bcc_parms") }.availability
+            source.collect(incompatible).single { it.path.endsWith("bcc_parms") }.availability,
         )
         val malformed = Fixture(mapOf("$battery/bcc_parms" to legacy.replace("3800", "error")))
         assertEquals(
             OemAvailability.MALFORMED,
-            source.collect(malformed).single { it.path.endsWith("bcc_parms") }.availability
+            source.collect(malformed).single { it.path.endsWith("bcc_parms") }.availability,
         )
     }
 
@@ -66,7 +67,7 @@ class OplusXiaomiSourcesTest {
             "$battery/battery_soh" to "0",
             "$battery/battery_sn" to "8341856462",
             "/sys/class/oplus_chg/common/device_power" to "100000",
-            "/sys/class/oplus_chg/wireless/real_type" to "0"
+            "/sys/class/oplus_chg/wireless/real_type" to "0",
         )
         val access = Fixture(fields)
         val raw = OplusConfigfsSource.collect(access) + OplusLifecycleSource.collect(access)
@@ -78,10 +79,12 @@ class OplusXiaomiSourcesTest {
         assertEquals(OemKind.LIMIT, metrics.getValue("device_charge_power_limit").kind)
         assertEquals("0", metrics.getValue("wireless_charging_type").value)
         assertEquals(
-            OemSensitivity.IDENTIFIER, raw.single { it.path.endsWith("battery_sn") }.sensitivity
+            OemSensitivity.IDENTIFIER,
+            raw.single { it.path.endsWith("battery_sn") }.sensitivity,
         )
         assertEquals(
-            OemAvailability.NOT_READY, raw.single { it.path.endsWith("battery_soh") }.availability
+            OemAvailability.NOT_READY,
+            raw.single { it.path.endsWith("battery_soh") }.availability,
         )
         assertFalse(access.requested.any { it.endsWith("cp_voltage_now") || it.endsWith("tx_current_now") })
     }
@@ -90,7 +93,7 @@ class OplusXiaomiSourcesTest {
     fun `OPlus CSV follows names and keeps partial rows local without assigning Qmax units`() {
         val fields = mapOf(
             "$battery/battery_log_head" to ",batt_fcc,vbat_mv,batt_qmax,ibat_ma,fcc_ma,batt_soc,wired_ibus_ma,extra\n",
-            "$battery/battery_log_content" to ",4900,3840,49000,-800,3500,0,invalid,3\n"
+            "$battery/battery_log_content" to ",4900,3840,49000,-800,3500,0,invalid,3\n",
         )
         val access = Fixture(fields)
         val source = OplusBatteryLogSource
@@ -107,8 +110,10 @@ class OplusXiaomiSourcesTest {
         assertFalse(metrics.keys.any { it.contains("qmax") })
 
         val duplicate = Fixture(
-            fields + ("$battery/battery_log_head" to fields.getValue("$battery/battery_log_head")
-                .replace("extra", "fcc_ma"))
+            fields + (
+                "$battery/battery_log_head" to fields.getValue("$battery/battery_log_head")
+                    .replace("extra", "fcc_ma")
+                ),
         )
         val badRaw = source.collect(duplicate)
         assertEquals(OemAvailability.UNSUPPORTED, badRaw.single().availability)
@@ -122,14 +127,14 @@ class OplusXiaomiSourcesTest {
         val source = OplusTermCoefficientSource
         val access = Fixture(
             mapOf(
-                "$battery/battery_type" to "../escape", coefficients to "00000e74 ffffffff 00000003"
-            )
+                "$battery/battery_type" to "../escape",
+                coefficients to "00000e74 ffffffff 00000003",
+            ),
         )
         val raw = source.collect(access)
         assertFalse(access.requested.any { it.contains("escape") })
         assertEquals(listOf("3700", "-1", "3"), source.interpret(raw).map { it.value })
-        assertTrue(
-            source.interpret(raw).all { it.kind == OemKind.MODEL && it.unit == OemUnit.UNKNOWN })
+        assertTrue(source.interpret(raw).all { it.kind == OemKind.MODEL && it.unit == OemUnit.UNKNOWN })
         val partial = source.collect(Fixture(mapOf(coefficients to "00000e74 ffffffff")))
         assertEquals(OemAvailability.MALFORMED, partial.single().availability)
     }
@@ -143,7 +148,7 @@ class OplusXiaomiSourcesTest {
             "$bms/resistance" to "100000",
             "$bms/resistance_id" to "42000",
             "$bms/soh" to "-22",
-            "$bms/soc_reporting_ready" to "1"
+            "$bms/soc_reporting_ready" to "1",
         )
         val source = XiaomiLegacyGaugeSource
         val raw = source.collect(Fixture(values))
@@ -153,14 +158,15 @@ class OplusXiaomiSourcesTest {
         assertEquals(OemUnit.OHM, readings.getValue("resistance_id").unit)
         assertEquals(OemAvailability.NOT_READY, raw.single { it.path.endsWith("soh") }.availability)
         assertEquals(
-            OemBatteryStatistic.DESIGN_CHARGE, readings.getValue("design_charge").batteryStatistic
+            OemBatteryStatistic.DESIGN_CHARGE,
+            readings.getValue("design_charge").batteryStatistic,
         )
         assertEquals("DRIVER=qcom,qpnp-qg", raw.single { it.path.endsWith("uevent") }.value)
 
         val learned = source.collect(Fixture(values + ("$bms/charge_full" to "4200000")))
         assertEquals(
             OemBatteryStatistic.FULL_CHARGE,
-            source.interpret(learned).single { it.metric == "full_charge" }.batteryStatistic
+            source.interpret(learned).single { it.metric == "full_charge" }.batteryStatistic,
         )
         val incompatible = Fixture(values + ("$bms/device/uevent" to "DRIVER=bq28z610"))
         assertTrue(source.collect(incompatible).isEmpty())
@@ -182,36 +188,45 @@ class OplusXiaomiSourcesTest {
             "$bms/device/qmax0" to "2800",
             "$bms/device/qmax1" to "2860",
             "$bms/soh" to "50",
-            "$bms/i2c_error_count" to "0"
+            "$bms/i2c_error_count" to "0",
         )
         val access = Fixture(values)
         val source = XiaomiMtkGaugeSource
         val raw = source.collect(access)
         val measurements = source.interpret(raw)
         assertEquals(
-            "5400000", measurements.single { it.metric == "gauge_reported_full_charge" }.value
+            "5400000",
+            measurements.single { it.metric == "gauge_reported_full_charge" }.value,
         )
         assertEquals(
-            "2700", measurements.single { it.metric == "unscaled_gauge_full_charge" }.value
+            "2700",
+            measurements.single { it.metric == "unscaled_gauge_full_charge" }.value,
         )
         assertEquals(
             OemKind.ESTIMATE,
-            measurements.single { it.metric == "gauge_pack_voltage_estimate" }.kind
+            measurements.single { it.metric == "gauge_pack_voltage_estimate" }.kind,
         )
         assertEquals("-287000", measurements.single { it.metric == "gauge_current" }.value)
         assertEquals("-2.0", measurements.single { it.metric == "gauge_temperature" }.value)
         assertEquals(
             listOf("3950", "3880"),
-            measurements.filter { it.metric == "cell_voltage" }.map { it.value })
+            measurements.filter { it.metric == "cell_voltage" }.map { it.value },
+        )
         assertTrue(access.requested.indexOf("$bms/device/qmax0") < access.requested.indexOf("$bms/device/qmax1"))
         assertEquals(
-            OemAvailability.NOT_READY, raw.single { it.path.endsWith("/soh") }.availability
+            OemAvailability.NOT_READY,
+            raw.single { it.path.endsWith("/soh") }.availability,
         )
-        assertFalse(access.requested.any {
-            it in setOf(
-                "$bms/charge_counter", "$bms/capacity", "$bms/resistance", "$bms/resistance_id"
-            )
-        })
+        assertFalse(
+            access.requested.any {
+                it in setOf(
+                    "$bms/charge_counter",
+                    "$bms/capacity",
+                    "$bms/resistance",
+                    "$bms/resistance_id",
+                )
+            },
+        )
 
         val singleCell = Fixture(values + ("$bms/model_name" to "nfg1000a"))
         val singleMeasurements = source.interpret(source.collect(singleCell))
@@ -229,8 +244,8 @@ class OplusXiaomiSourcesTest {
             mapOf(
                 "$master/model_name" to "bq2597x-master",
                 "$master/ti_vbus_present" to "0",
-                "$master/ti_bus_current" to "-72"
-            )
+                "$master/ti_bus_current" to "-72",
+            ),
         )
         val source = XiaomiChargePumpSource
         val raw = source.collect(access)
@@ -250,7 +265,7 @@ class OplusXiaomiSourcesTest {
             "$device/uevent" to "DRIVER=charger\nOF_COMPATIBLE_0=mediatek,charger_gl\n",
             "$device/ADC_Charger_Voltage" to "9020",
             "$device/ADC_Charging_Current" to "-100",
-            "$usb/charge_full" to "1"
+            "$usb/charge_full" to "1",
         )
         val access = Fixture(values, mapOf(root to listOf("bind", "mtk-charger.4", "../bad")))
         val source = XiaomiMtkChargerSource
@@ -279,26 +294,27 @@ class OplusXiaomiSourcesTest {
         assertEquals(OemSensitivity.IDENTIFIER, raw.single { it.path == serial }.sensitivity)
         assertEquals("25", raw.single { it.path == wireless }.value)
         assertTrue(XiaomiXmPowerSource.interpret(raw).isEmpty())
-        assertFalse(access.requested.any {
-            it.contains("start_learning") || it.contains("shipmode") || it.contains(
-                "request_vdm_cmd"
-            )
-        })
+        assertFalse(
+            access.requested.any {
+                it.contains("start_learning") || it.contains("shipmode") || it.contains(
+                    "request_vdm_cmd",
+                )
+            },
+        )
     }
 
     private class Fixture(
         private val data: Map<String, String>,
-        private val directories: Map<String, List<String>> = emptyMap()
+        private val directories: Map<String, List<String>> = emptyMap(),
     ) : OemReadAccess {
         override val device = OemDevice()
         val requested = mutableListOf<String>()
 
-        override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> =
-            paths.map { path ->
-                requested += path
-                data[path]?.let { OemRaw(path, if (multiline) it else it.substringBefore('\n')) }
-                    ?: OemRaw(path, availability = OemAvailability.MISSING)
-            }
+        override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> = paths.map { path ->
+            requested += path
+            data[path]?.let { OemRaw(path, if (multiline) it else it.substringBefore('\n')) }
+                ?: OemRaw(path, availability = OemAvailability.MISSING)
+        }
 
         override fun entries(path: String): List<String> = directories[path].orEmpty()
 

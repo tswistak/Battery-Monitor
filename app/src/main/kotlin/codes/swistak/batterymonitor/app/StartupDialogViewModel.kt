@@ -20,15 +20,15 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 
 internal enum class StartupSystemAction { NOTIFICATIONS, LIVE_UPDATE_SETTINGS, BATTERY_SETTINGS }
 
-internal class StartupDialogViewModel(
-    application: Application, private val savedState: SavedStateHandle
-) : AndroidViewModel(application) {
+internal class StartupDialogViewModel(application: Application, private val savedState: SavedStateHandle) :
+    AndroidViewModel(application) {
     companion object {
         const val KEY_ACKNOWLEDGED_VERSION = "last_acknowledged_version_code"
     }
 
     private val preferences = application.getSharedPreferences(
-        SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+        SettingsContract.SP_MAIN_FILE,
+        Context.MODE_PRIVATE,
     )
 
     private val installed = application.packageManager.getPackageInfo(application.packageName, 0)
@@ -38,12 +38,12 @@ internal class StartupDialogViewModel(
 
     var presentation by mutableStateOf(
         StartupPresentation.valueOf(
-            savedState["startup_presentation"] ?: StartupPresentation.NONE.name
-        )
+            savedState["startup_presentation"] ?: StartupPresentation.NONE.name,
+        ),
     )
         private set
     var systemAction by mutableStateOf(
-        savedState.get<String>("startup_action")?.let(StartupSystemAction::valueOf)
+        savedState.get<String>("startup_action")?.let(StartupSystemAction::valueOf),
     )
         private set
     private var waitingForSystemState by mutableStateOf(savedState["startup_waiting"] ?: false)
@@ -79,12 +79,14 @@ internal class StartupDialogViewModel(
             acknowledgedVersion(),
             preferences.getBoolean(SettingsContract.KEY_FIRST_RUN, true),
             installed.firstInstallTime,
-            installed.lastUpdateTime
+            installed.lastUpdateTime,
         )
         decision.baselineVersion?.let {
             preferences.edit(commit = true) { putLong(KEY_ACKNOWLEDGED_VERSION, it) }
         }
-        if ((!decision.pending && presentation == StartupPresentation.CHANGELOG) || (decision.pending && presentation != StartupPresentation.CHANGELOG)) {
+        if ((!decision.pending && presentation == StartupPresentation.CHANGELOG) ||
+            (decision.pending && presentation != StartupPresentation.CHANGELOG)
+        ) {
             show(StartupPresentation.NONE)
         }
     }
@@ -113,7 +115,10 @@ internal class StartupDialogViewModel(
                     firstRun = preferences.getBoolean(SettingsContract.KEY_FIRST_RUN, true),
                     changelogPending = acknowledgedVersion()?.let { versionCode > it } ?: true,
                     notificationAttempted = notificationAttempted,
-                    batteryPromptShown = batteryPromptShown), environment)
+                    batteryPromptShown = batteryPromptShown,
+                ),
+                environment,
+            )
         when (next) {
             StartupPresentation.BATTERY_OPTIMIZATION -> {
                 batteryPromptShown = true
@@ -126,7 +131,8 @@ internal class StartupDialogViewModel(
 
     fun acknowledgeChangelog(): Boolean {
         val saved = preferences.edit().putLong(
-            KEY_ACKNOWLEDGED_VERSION, acknowledgeVersion(versionCode, acknowledgedVersion())
+            KEY_ACKNOWLEDGED_VERSION,
+            acknowledgeVersion(versionCode, acknowledgedVersion()),
         ).commit()
         if (saved) show(StartupPresentation.NONE)
         return saved

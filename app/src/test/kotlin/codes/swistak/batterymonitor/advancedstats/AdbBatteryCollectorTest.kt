@@ -49,7 +49,9 @@ class AdbBatteryCollectorTest {
         val stats = AdbBatteryPermission.BATTERY_STATS
         val dump = AdbBatteryPermission.DUMP
         fun collect() = AdvancedBatteryStatsCollector.collectAdb(
-            app, AdbBatteryPermission.granted(app), executor
+            app,
+            AdbBatteryPermission.granted(app),
+            executor,
         )
         shadow.denyPermissions(stats.permissionName, dump.permissionName)
         assertFalse(collect().hasStats())
@@ -59,7 +61,7 @@ class AdbBatteryCollectorTest {
         assertEquals("adaptive_aon", statsOnly.chargingPolicy)
         assertEquals(
             "1700000000",
-            statsOnly.metadataValues[statsOnly.metadataLabels.indexOf("BATTERY_PROPERTY_MANUFACTURING_DATE")]
+            statsOnly.metadataValues[statsOnly.metadataLabels.indexOf("BATTERY_PROPERTY_MANUFACTURING_DATE")],
         )
         assertNull(statsOnly.currentNowUa)
         assertNull(statsOnly.chargeCounterUah)
@@ -112,7 +114,9 @@ class AdbBatteryCollectorTest {
         }
 
         fun collect() = AdvancedBatteryStatsCollector.collectAdb(
-            app, setOf(AdbBatteryPermission.DUMP), executor
+            app,
+            setOf(AdbBatteryPermission.DUMP),
+            executor,
         )
 
         val snapshot = collect()
@@ -122,11 +126,15 @@ class AdbBatteryCollectorTest {
         assertFalse(snapshot.metadataLabels.any { "mLastSleepReason" in it })
         assertEquals(
             302 to "dumpsys thermalservice / battery / temperature",
-            snapshot.thermalBatteryTemperature()
+            snapshot.thermalBatteryTemperature(),
         )
         assertEquals(
             "1",
-            snapshot.metadataValues[snapshot.metadataLabels.indexOf("dumpsys thermalservice / battery / throttling status")]
+            snapshot.metadataValues[
+                snapshot.metadataLabels.indexOf(
+                    "dumpsys thermalservice / battery / throttling status",
+                ),
+            ],
         )
         assertFalse(snapshot.metadataLabels.any { "CPU" in it })
 
@@ -149,7 +157,12 @@ class AdbBatteryCollectorTest {
             }
         }
         val snapshot = AdvancedBatteryStatsCollector.collect(
-            executor, "App UID", 12_345, null, false, readServiceDump = false
+            executor,
+            "App UID",
+            12_345,
+            null,
+            false,
+            readServiceDump = false,
         )
         assertNull(snapshot.checks["dumpsys battery / voltage"])
         assertNull(snapshot.checks["voltage"])
@@ -172,7 +185,7 @@ class AdbBatteryCollectorTest {
             remoteUid = 2_000,
             context = app,
             allowPrivilegedBatteryApi = true,
-            readServiceDump = false
+            readServiceDump = false,
         )
 
         assertNull(snapshot.reportedCapacityPercent)

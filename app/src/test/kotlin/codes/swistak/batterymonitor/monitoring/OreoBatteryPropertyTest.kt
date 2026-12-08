@@ -43,21 +43,25 @@ class OreoBatteryPropertyTest {
                 manager.setLongProperty(property, Long.MIN_VALUE)
                 val sysfs = BatteryCurrentReading(-420_000, "sysfs", acquiredAt)
                 assertEquals(
-                    sysfs, BatteryCurrent.readWithSource(
+                    sysfs,
+                    BatteryCurrent.readWithSource(
                         average,
                         readSysfs = { sysfs },
-                        readPrivileged = { error("Sysfs reading should win") })
+                        readPrivileged = { error("Sysfs reading should win") },
+                    ),
                 )
 
                 val privileged = PrivilegedBatteryReading(
-                    currentNowUa = -350_000, currentAverageUa = -370_000
+                    currentNowUa = -350_000,
+                    currentAverageUa = -370_000,
                 )
                 assertEquals(
                     if (average) -370_000L else -350_000L,
                     BatteryCurrent.readWithSource(
                         average,
                         readSysfs = { null },
-                        readPrivileged = { privileged })?.microAmps
+                        readPrivileged = { privileged },
+                    )?.microAmps,
                 )
 
                 manager.setLongProperty(property, 0)
@@ -69,7 +73,8 @@ class OreoBatteryPropertyTest {
                         average,
                         readSysfs = { error("Zero is a valid Android reading") },
                         readPrivileged = { error("Zero is a valid Android reading") },
-                        readTime = { acquiredAt })
+                        readTime = { acquiredAt },
+                    ),
                 )
             }
         }

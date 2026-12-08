@@ -19,9 +19,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 
-internal class BackupImportInputStream(
-    private val source: InputStream, maxBytes: Int = GeneralBackup.MAX_ENTRY_BYTES
-) : InputStream() {
+internal class BackupImportInputStream(private val source: InputStream, maxBytes: Int = GeneralBackup.MAX_ENTRY_BYTES) :
+    InputStream() {
     private var remaining = maxBytes.toLong()
 
     init {
@@ -46,7 +45,8 @@ internal class BackupImportInputStream(
 }
 
 internal class BackupExportOutputStream(
-    private val destination: OutputStream, private val maxBytes: Int = GeneralBackup.MAX_ENTRY_BYTES
+    private val destination: OutputStream,
+    private val maxBytes: Int = GeneralBackup.MAX_ENTRY_BYTES,
 ) : OutputStream() {
     var bytesWritten = 0
         private set
@@ -70,9 +70,7 @@ internal class BackupExportOutputStream(
     }
 }
 
-internal fun writeStagedBackupExport(
-    context: Context, destination: () -> Uri, write: (OutputStream) -> Unit
-) {
+internal fun writeStagedBackupExport(context: Context, destination: () -> Uri, write: (OutputStream) -> Unit) {
     val prepared = File.createTempFile("backup-export-", ".tmp", context.cacheDir)
     try {
         prepared.outputStream().buffered().use(write)

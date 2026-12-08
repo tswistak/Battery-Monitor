@@ -14,17 +14,17 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {browser} from '@wdio/globals';
-import {apks, directory, helperId, reports, resetBattery, shell} from './device.js';
-import {checkSystemAppError} from './ui.js';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { browser } from '@wdio/globals';
+import { apks, directory, helperId, reports, resetBattery, shell } from './device.js';
+import { checkSystemAppError } from './ui.js';
 
 // Per-test root hooks run inside the scenario suite so JUnit includes setup and cleanup failures.
 export const mochaHooks = {
     async beforeEach() {
         const started = Date.now();
-        await browser.installApp(apks().helper.path, {replace: true, allowTestPackages: true});
+        await browser.installApp(apks().helper.path, { replace: true, allowTestPackages: true });
         await shell('mkdir', ['-p', directory]);
         await shell('settings', ['put', 'global', 'auto_time_zone', '0']);
         await shell('cmd', ['alarm', 'set-timezone', 'Europe/Warsaw']);
@@ -32,7 +32,7 @@ export const mochaHooks = {
         await shell('wm', ['user-rotation', 'lock', '0']);
         await shell('input', ['keyevent', 'KEYCODE_WAKEUP']);
         await shell('wm', ['dismiss-keyguard']);
-        await checkSystemAppError({dismissBootLauncherAnr: true});
+        await checkSystemAppError({ dismissBootLauncherAnr: true });
         console.log(`Test APK installation and device preparation: ${(Date.now() - started) / 1000}s`);
     },
     async afterEach() {

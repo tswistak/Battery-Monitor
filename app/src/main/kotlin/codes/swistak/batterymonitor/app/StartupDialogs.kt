@@ -35,20 +35,20 @@ internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -
         StartupPresentation.CHANGELOG -> AlertDialog(
             onDismissRequest = {},
             properties = DialogProperties(
-                dismissOnBackPress = false, dismissOnClickOutside = false
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
             ),
             title = {
-                Text(
-                    stringResource(R.string.changelog_title), Modifier.semantics { heading() })
+                Text(stringResource(R.string.changelog_title), Modifier.semantics { heading() })
             },
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
                         stringResource(R.string.changelog_version, controller.versionName),
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Text(stringResource(R.string.latest_release_changelog))
                 }
@@ -58,25 +58,29 @@ internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -
                     if (controller.acknowledgeChangelog()) onContinue()
                     else context.showToast(R.string.monitoring_state_save_failed)
                 }) { Text(stringResource(R.string.changelog_got_it)) }
-            })
+            },
+        )
 
         StartupPresentation.ONBOARDING -> {
             val onboarding = notificationOnboarding(
                 BatteryInfoService.supportsLiveUpdates(),
-                BatteryInfoService.isLiveUpdateEnabledInSystem(context)
+                BatteryInfoService.isLiveUpdateEnabledInSystem(context),
             )
             AlertDialog(
                 modifier = Modifier.imePadding(),
                 onDismissRequest = {},
                 properties = DialogProperties(
-                    dismissOnBackPress = false, dismissOnClickOutside = false
+                    dismissOnBackPress = false,
+                    dismissOnClickOutside = false,
                 ),
                 title = {
                     Text(
                         stringResource(
                             if (onboarding == NotificationOnboarding.LEGACY) R.string.app_full_name
-                            else R.string.live_updates_onboarding_title
-                        ), Modifier.semantics { heading() })
+                            else R.string.live_updates_onboarding_title,
+                        ),
+                        Modifier.semantics { heading() },
+                    )
                 },
                 text = {
                     Text(
@@ -85,8 +89,9 @@ internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -
                                 NotificationOnboarding.LEGACY -> R.string.notifications_onboarding_message
                                 NotificationOnboarding.LIVE_UPDATES_ON -> R.string.live_updates_onboarding_message_on
                                 NotificationOnboarding.LIVE_UPDATES_OFF -> R.string.live_updates_onboarding_message_off
-                            }
-                        ), Modifier.verticalScroll(rememberScrollState())
+                            },
+                        ),
+                        Modifier.verticalScroll(rememberScrollState()),
                     )
                 },
                 confirmButton = {
@@ -98,10 +103,16 @@ internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -
                             stringResource(
                                 when (onboarding) {
                                     NotificationOnboarding.LEGACY -> android.R.string.ok
-                                    NotificationOnboarding.LIVE_UPDATES_ON -> R.string.live_updates_onboarding_positive_on
-                                    NotificationOnboarding.LIVE_UPDATES_OFF -> R.string.live_updates_onboarding_positive_off
-                                }
-                            )
+
+                                    NotificationOnboarding.LIVE_UPDATES_ON ->
+                                        R
+                                            .string.live_updates_onboarding_positive_on
+
+                                    NotificationOnboarding.LIVE_UPDATES_OFF ->
+                                        R
+                                            .string.live_updates_onboarding_positive_off
+                                },
+                            ),
                         )
                     }
                 },
@@ -116,23 +127,23 @@ internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -
                         Text(
                             stringResource(
                                 if (onboarding == NotificationOnboarding.LEGACY) R.string.cancel
-                                else R.string.live_updates_onboarding_negative_off
-                            )
+                                else R.string.live_updates_onboarding_negative_off,
+                            ),
                         )
                     }
-                })
+                },
+            )
         }
 
         StartupPresentation.BATTERY_OPTIMIZATION -> AlertDialog(onDismissRequest = {
             controller.dismissBatteryPrompt()
             onContinue()
         }, title = {
-            Text(
-                stringResource(R.string.battery_optimized), Modifier.semantics { heading() })
+            Text(stringResource(R.string.battery_optimized), Modifier.semantics { heading() })
         }, text = {
             Text(
                 stringResource(R.string.battery_optimized_message),
-                Modifier.verticalScroll(rememberScrollState())
+                Modifier.verticalScroll(rememberScrollState()),
             )
         }, confirmButton = {
             TextButton(onClick = controller::openBatterySettings) { Text(stringResource(android.R.string.ok)) }

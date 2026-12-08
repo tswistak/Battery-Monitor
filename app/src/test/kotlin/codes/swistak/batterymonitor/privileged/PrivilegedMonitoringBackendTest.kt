@@ -66,7 +66,8 @@ class PrivilegedMonitoringBackendTest {
                 if (cycle == 3) fixture.revision++
                 val revision = fixture.revision
                 val executor = RootExecutor(
-                    allowed = { fixture.allowed && fixture.revision == revision }, owner = owner
+                    allowed = { fixture.allowed && fixture.revision == revision },
+                    owner = owner,
                 )
                 requireNotNull(fixture.read(executor = executor))
             }
@@ -76,9 +77,11 @@ class PrivilegedMonitoringBackendTest {
                 it.sourceReadTimes.getValue(it.fieldSources.getValue("current_now"))
             }
             assertEquals(3, times.distinct().size)
-            assertTrue(times.zipWithNext().all { (first, next) ->
-                next.wallMillis > first.wallMillis && next.elapsedMillis!! > first.elapsedMillis!!
-            })
+            assertTrue(
+                times.zipWithNext().all { (first, next) ->
+                    next.wallMillis > first.wallMillis && next.elapsedMillis!! > first.elapsedMillis!!
+                },
+            )
             assertEquals(1, acquisitions)
             assertEquals(0, closes)
             assertEquals(2, fixture.commands.count { it == "id" })
@@ -89,9 +92,9 @@ class PrivilegedMonitoringBackendTest {
                 fixture.read(
                     executor = RootExecutor(
                         allowed = { fixture.allowed && fixture.revision == staleRevision },
-                        owner = owner
-                    )
-                )
+                        owner = owner,
+                    ),
+                ),
             )
             assertEquals(0, closes)
             fixture.onDump = {}
@@ -100,8 +103,9 @@ class PrivilegedMonitoringBackendTest {
             val revision = fixture.revision
             val fresh = fixture.read(
                 executor = RootExecutor(
-                    allowed = { fixture.allowed && fixture.revision == revision }, owner = owner
-                )
+                    allowed = { fixture.allowed && fixture.revision == revision },
+                    owner = owner,
+                ),
             )
             assertEquals(-400_000L, fresh?.currentNowUa)
             assertEquals(1, acquisitions)
@@ -144,7 +148,8 @@ class PrivilegedMonitoringBackendTest {
                 assertNull(fixture.read(executor = stale))
                 assertEquals(1, fixture.commands.count { it == "dumpsys battery" })
                 assertTrue(
-                    fixture.commands.indexOf("dumpsys battery") < fixture.commands.indexOf("ls /sys/class/power_supply 2>/dev/null")
+                    fixture.commands.indexOf("dumpsys battery") <
+                        fixture.commands.indexOf("ls /sys/class/power_supply 2>/dev/null"),
                 )
                 assertFalse(stale.isValid)
                 fixture.elapsed += 1_000
@@ -329,7 +334,8 @@ class PrivilegedMonitoringBackendTest {
         fun newBackend(requireRoot: Boolean = true) = PrivilegedMonitoringBackend(
             requireRoot,
             clock = { elapsed },
-            measurementTime = { BatteryMeasurementTime(10_000 + elapsed, elapsed) })
+            measurementTime = { BatteryMeasurementTime(10_000 + elapsed, elapsed) },
+        )
 
         fun read(callingPid: Int = 111, executor: CommandExecutor = executor()) =
             backend.read(executor, revision, { allowed }, callingPid = callingPid)
@@ -342,12 +348,14 @@ class PrivilegedMonitoringBackendTest {
                 elapsed += 10
                 return when {
                     command == "id" -> if (rootGranted) "uid=0(root)" else null
+
                     command == "dumpsys battery" -> {
                         onDump()
                         if (dumpAvailable) "Current Battery Service state:\n  level: 50\n  scale: 100" else null
                     }
 
                     command == "ls /sys/class/power_supply 2>/dev/null" -> "pack"
+
                     command.startsWith("for battery_file in ") -> {
                         val values = if (command.contains("/type'")) mapOf("type" to "Battery")
                         else if (measurementsAvailable) mapOf(
@@ -358,7 +366,7 @@ class PrivilegedMonitoringBackendTest {
                             "temp" to "250",
                             "health" to "Good",
                             "status" to "Charging",
-                            "capacity" to "50"
+                            "capacity" to "50",
                         ) else emptyMap()
                         values.entries.joinToString("") { (key, value) ->
                             "\n__BATTERY_MONITOR_FILE__/sys/class/power_supply/pack/$key\n$value\n"
@@ -366,6 +374,7 @@ class PrivilegedMonitoringBackendTest {
                     }
 
                     command.startsWith("cmd battery get ") -> null
+
                     else -> error("Unexpected command: $command")
                 }
             }

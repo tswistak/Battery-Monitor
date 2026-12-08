@@ -19,9 +19,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.RandomAccessFile
 
-internal data class MonitoringHealthState(
-    val serviceHeartbeatElapsedTime: Long, val databaseHeartbeatElapsedTime: Long
-)
+internal data class MonitoringHealthState(val serviceHeartbeatElapsedTime: Long, val databaseHeartbeatElapsedTime: Long)
 
 internal object MonitoringHealthStore {
     private const val LOG_TAG = "MonitoringHealthStore"
@@ -45,10 +43,13 @@ internal object MonitoringHealthStore {
                 val current = readFile(file, boot, allowLegacy = false) ?: empty
                 val next = MonitoringHealthState(
                     serviceHeartbeatElapsedTime = maxOf(
-                        current.serviceHeartbeatElapsedTime, serviceElapsed
-                    ), databaseHeartbeatElapsedTime = maxOf(
-                        current.databaseHeartbeatElapsedTime, databaseElapsed
-                    )
+                        current.serviceHeartbeatElapsedTime,
+                        serviceElapsed,
+                    ),
+                    databaseHeartbeatElapsedTime = maxOf(
+                        current.databaseHeartbeatElapsedTime,
+                        databaseElapsed,
+                    ),
                 )
                 if (next != current) write(file, boot, next)
             }
@@ -60,9 +61,7 @@ internal object MonitoringHealthStore {
     private fun bootCount(context: Context): Int =
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
 
-    private fun readFile(
-        file: AtomicFile, boot: Int, allowLegacy: Boolean = true
-    ): MonitoringHealthState? {
+    private fun readFile(file: AtomicFile, boot: Int, allowLegacy: Boolean = true): MonitoringHealthState? {
         return try {
             DataInputStream(file.openRead().buffered()).use { input ->
                 if (input.readInt() != FILE_MAGIC) return empty
@@ -73,7 +72,7 @@ internal object MonitoringHealthStore {
                 }
                 MonitoringHealthState(
                     serviceHeartbeatElapsedTime = input.readLong(),
-                    databaseHeartbeatElapsedTime = input.readLong()
+                    databaseHeartbeatElapsedTime = input.readLong(),
                 )
             }
         } catch (_: FileNotFoundException) {
@@ -86,14 +85,18 @@ internal object MonitoringHealthStore {
 
     private fun readLegacyPreferences(context: Context): MonitoringHealthState {
         val preferences = context.getSharedPreferences(
-            SettingsContract.SP_SERVICE_FILE, Context.MODE_PRIVATE
+            SettingsContract.SP_SERVICE_FILE,
+            Context.MODE_PRIVATE,
         )
         return MonitoringHealthState(
             serviceHeartbeatElapsedTime = preferences.getLong(
-                BackgroundServiceWatchdog.KEY_LAST_HEARTBEAT_ELAPSED_TIME, 0L
-            ), databaseHeartbeatElapsedTime = preferences.getLong(
-                BackgroundServiceWatchdog.KEY_LAST_SUCCESSFUL_LOG_CHECK_ELAPSED_TIME, 0L
-            )
+                BackgroundServiceWatchdog.KEY_LAST_HEARTBEAT_ELAPSED_TIME,
+                0L,
+            ),
+            databaseHeartbeatElapsedTime = preferences.getLong(
+                BackgroundServiceWatchdog.KEY_LAST_SUCCESSFUL_LOG_CHECK_ELAPSED_TIME,
+                0L,
+            ),
         )
     }
 

@@ -65,9 +65,12 @@ class PrivilegedCommandGuardTest {
             revision.incrementAndGet()
             "late Binder output"
         }
-        val executor = GuardedPrivilegedCommandExecutor(object : CommandExecutor {
-            override fun run(command: String): String = error("Stale revision launched a command")
-        }, allowed)
+        val executor = GuardedPrivilegedCommandExecutor(
+            object : CommandExecutor {
+                override fun run(command: String): String = error("Stale revision launched a command")
+            },
+            allowed,
+        )
 
         assertEquals(1L, revision.get())
         assertNull(output)

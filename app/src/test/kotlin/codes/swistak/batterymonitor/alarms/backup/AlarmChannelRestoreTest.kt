@@ -29,7 +29,7 @@ import org.robolectric.shadows.ShadowNotificationManager
 @Config(
     sdk = [36],
     application = Application::class,
-    shadows = [AlarmChannelRestoreTest.RejectingNotificationManager::class]
+    shadows = [AlarmChannelRestoreTest.RejectingNotificationManager::class],
 )
 class AlarmChannelRestoreTest {
     @Test
@@ -49,14 +49,16 @@ class AlarmChannelRestoreTest {
             manager.createNotificationChannel(
                 NotificationChannel(id, id, NotificationManager.IMPORTANCE_LOW).apply {
                     setSound(
-                        null, audio
+                        null,
+                        audio,
                     )
-                })
+                },
+            )
             val backup = JSONObject(
                 """{
                 "version":3, "alarms":[{"enabled":true,"type":"charge_drops","threshold":"17"}],
                 "customSettings":[{"type":"charge_drops","threshold":17,"volumeCategory":"ALARMS"}]
-            }"""
+            }""",
             )
             val preview = AlarmBackup.parseImport(backup)
 
@@ -87,19 +89,28 @@ class AlarmChannelRestoreTest {
                 projectAlarms(database.getAlarmRules()).types.single { it.definition.type == type }.alarms.single()
             val settings = AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.MEDIA)
             database.saveCustomSettings(
-                alarm, null, AlarmConfiguration(settings, missingId)
+                alarm,
+                null,
+                AlarmConfiguration(settings, missingId),
             )
             val recoveredId = "alarm_settings_existing_shared"
             database.saveSharedSettings(
-                "fully_charged", null, AlarmConfiguration(channelId = recoveredId)
+                "fully_charged",
+                null,
+                AlarmConfiguration(channelId = recoveredId),
             )
             shadow.rememberedChannel = NotificationChannel(
-                recoveredId, "Independent shared alarm", NotificationManager.IMPORTANCE_LOW
+                recoveredId,
+                "Independent shared alarm",
+                NotificationManager.IMPORTANCE_LOW,
             )
             manager.createNotificationChannel(
                 NotificationChannel(
-                    type, type, NotificationManager.IMPORTANCE_NONE
-                ).apply { setSound(null, null) })
+                    type,
+                    type,
+                    NotificationManager.IMPORTANCE_NONE,
+                ).apply { setSound(null, null) },
+            )
             val before = database.getSnapshot()
             val backup = """{
                 "version":3, "alarms":[{"enabled":false,"type":"charge_drops","threshold":"17"}],
@@ -113,11 +124,12 @@ class AlarmChannelRestoreTest {
             }
             assertEquals(before, database.getSnapshot())
             assertEquals(
-                setOf(type, recoveredId), manager.notificationChannels.map { it.id }.toSet()
+                setOf(type, recoveredId),
+                manager.notificationChannels.map { it.id }.toSet(),
             )
             assertEquals(
                 NotificationManager.IMPORTANCE_LOW,
-                manager.getNotificationChannel(recoveredId).importance
+                manager.getNotificationChannel(recoveredId).importance,
             )
 
             shadow.rejectId = null
@@ -125,13 +137,13 @@ class AlarmChannelRestoreTest {
                 context,
                 database,
                 backup.replace("MEDIA", "NOTIFICATIONS"),
-                allowChannelChanges = true
+                allowChannelChanges = true,
             )
             val restored = database.getSnapshot()
             assertFalse(restored.rules.single().enabled)
             for ((configuration, usage) in listOf(
                 restored.shared.getValue(type) to AudioAttributes.USAGE_ALARM,
-                restored.custom.values.single() to AudioAttributes.USAGE_NOTIFICATION
+                restored.custom.values.single() to AudioAttributes.USAGE_NOTIFICATION,
             )) {
                 val channel =
                     requireNotNull(manager.getNotificationChannel(requireNotNull(configuration.channelId)))
@@ -139,7 +151,8 @@ class AlarmChannelRestoreTest {
                 assertNull(channel.sound)
                 assertEquals(usage, channel.audioAttributes.usage)
                 assertEquals(
-                    AudioAttributes.CONTENT_TYPE_SONIFICATION, channel.audioAttributes.contentType
+                    AudioAttributes.CONTENT_TYPE_SONIFICATION,
+                    channel.audioAttributes.contentType,
                 )
             }
         } finally {
@@ -161,11 +174,15 @@ class AlarmChannelRestoreTest {
             // The original shared channel is audible. Android remembers different settings for the retained ID.
             manager.createNotificationChannel(
                 NotificationChannel(
-                    type, type, NotificationManager.IMPORTANCE_HIGH
-                )
+                    type,
+                    type,
+                    NotificationManager.IMPORTANCE_HIGH,
+                ),
             )
             shadow.rememberedChannel = NotificationChannel(
-                retainedId, type, NotificationManager.IMPORTANCE_NONE
+                retainedId,
+                type,
+                NotificationManager.IMPORTANCE_NONE,
             ).apply { setSound(null, null) }
             val backup =
                 """{"version":3,"alarms":[],"sharedSettings":{"charge_drops":{"volumeCategory":"ALARMS"}}}"""
@@ -190,8 +207,10 @@ class AlarmChannelRestoreTest {
         @Implementation
         public override fun createNotificationChannel(channel: NotificationChannel) {
             if (channel.id != rejectId) {
-                super.createNotificationChannel(rememberedChannel?.takeIf { it.id == channel.id }
-                    ?: channel)
+                super.createNotificationChannel(
+                    rememberedChannel?.takeIf { it.id == channel.id }
+                        ?: channel,
+                )
             }
         }
     }

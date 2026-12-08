@@ -27,7 +27,7 @@ internal object LineageOsChargingLimitAdapter : ChargingLimitAdapter {
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState {
         val enabledRead = settings.read(SettingNamespace.LINEAGE_SYSTEM, ENABLED_KEY)
         val enabled = readValue(enabledRead) ?: return unavailableSettingRead(id, enabledRead)
@@ -35,7 +35,7 @@ internal object LineageOsChargingLimitAdapter : ChargingLimitAdapter {
         if (enabled == "0") {
             return ChargingLimitState.NoFixedLimit(
                 NoFixedLimitKind.DISABLED,
-                chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, enabledRead)
+                chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, enabledRead),
             )
         }
 
@@ -43,9 +43,12 @@ internal object LineageOsChargingLimitAdapter : ChargingLimitAdapter {
         val mode = readValue(modeRead) ?: return unavailableSettingRead(id, modeRead)
         if (mode in SCHEDULED_MODES) {
             return ChargingLimitState.NoFixedLimit(
-                NoFixedLimitKind.SCHEDULED, chargingLimitEvidence(
-                    ChargingLimitEvidenceKind.CONFIG_SETTING, enabledRead, modeRead
-                )
+                NoFixedLimitKind.SCHEDULED,
+                chargingLimitEvidence(
+                    ChargingLimitEvidenceKind.CONFIG_SETTING,
+                    enabledRead,
+                    modeRead,
+                ),
             )
         }
         if (mode != LIMIT_MODE) return unknownValue(MODE_KEY, mode)
@@ -54,9 +57,13 @@ internal object LineageOsChargingLimitAdapter : ChargingLimitAdapter {
         val limitValue = readValue(limitRead) ?: return unavailableSettingRead(id, limitRead)
         val limit = limitValue.toIntOrNull() ?: return unknownValue(LIMIT_KEY, limitValue)
         return ChargingLimitState.Fixed(
-            configuredPercent = limit, evidence = chargingLimitEvidence(
-                ChargingLimitEvidenceKind.CONFIG_SETTING, enabledRead, modeRead, limitRead
-            )
+            configuredPercent = limit,
+            evidence = chargingLimitEvidence(
+                ChargingLimitEvidenceKind.CONFIG_SETTING,
+                enabledRead,
+                modeRead,
+                limitRead,
+            ),
         )
     }
 
@@ -64,6 +71,8 @@ internal object LineageOsChargingLimitAdapter : ChargingLimitAdapter {
 
     private fun unknownValue(key: String, value: String): ChargingLimitState.Unavailable =
         ChargingLimitState.Unavailable(
-            ChargingLimitUnavailableReason.UNKNOWN_VALUE, id, "$key=$value"
+            ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+            id,
+            "$key=$value",
         )
 }

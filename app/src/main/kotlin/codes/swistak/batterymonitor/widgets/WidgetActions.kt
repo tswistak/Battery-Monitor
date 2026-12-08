@@ -27,24 +27,27 @@ internal data class WidgetDestination(
     val section: SectionOwner,
     val measurement: CurrentMeasurement? = null,
     val historyHours: Int? = null,
-    val historyMetric: HistoryMetric? = null
+    val historyMetric: HistoryMetric? = null,
 )
 
 internal object WidgetActions {
     fun destination(family: WidgetFamily, configuration: WidgetConfiguration): WidgetDestination =
         when (configuration.tapAction) {
             WidgetTapAction.CURRENT_STATE -> WidgetDestination(SectionOwner.CURRENT)
+
             WidgetTapAction.HISTORY -> WidgetDestination(
                 SectionOwner.HISTORY,
                 historyHours = configuration.trendHours.takeIf { it in setOf(24, 72, 168) } ?: 24,
-                historyMetric = configuration.trendMetric)
+                historyMetric = configuration.trendMetric,
+            )
 
             WidgetTapAction.MEASUREMENT -> WidgetDestination(
-                SectionOwner.CURRENT, measurement = when (family) {
+                SectionOwner.CURRENT,
+                measurement = when (family) {
                     WidgetFamily.STATUS -> null
                     WidgetFamily.MEASUREMENTS -> CurrentMeasurement.CURRENT
                     WidgetFamily.TREND -> configuration.trendMetric.currentMeasurement()
-                }
+                },
             )
         }
 
@@ -64,9 +67,8 @@ internal object WidgetActions {
         WidgetMetric.REMAINING_CHARGE -> CurrentMeasurement.REMAINING_CHARGE
     }
 
-    fun open(
-        context: Context, id: Int, family: WidgetFamily, config: WidgetConfiguration
-    ): PendingIntent = open(context, id, destination(family, config), "open")
+    fun open(context: Context, id: Int, family: WidgetFamily, config: WidgetConfiguration): PendingIntent =
+        open(context, id, destination(family, config), "open")
 
     fun openMeasurement(context: Context, id: Int, metric: WidgetMetric): PendingIntent {
         val measurement = metric.currentMeasurement()
@@ -74,13 +76,11 @@ internal object WidgetActions {
             context,
             id,
             WidgetDestination(SectionOwner.CURRENT, measurement),
-            "measurement/${measurement.route}"
+            "measurement/${measurement.route}",
         )
     }
 
-    private fun open(
-        context: Context, id: Int, destination: WidgetDestination, path: String
-    ): PendingIntent {
+    private fun open(context: Context, id: Int, destination: WidgetDestination, path: String): PendingIntent {
         val intent = Intent(context, BatteryInfoActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             data = "batterymonitor://widget/$id/$path".toUri()
@@ -88,23 +88,30 @@ internal object WidgetActions {
             putExtra(BatteryInfoActivity.EXTRA_SECTION, destination.section.route)
             putExtra(
                 BatteryInfoActivity.EXTRA_DETAIL,
-                destination.measurement?.let { "measurement:${it.route}" })
+                destination.measurement?.let { "measurement:${it.route}" },
+            )
             destination.historyHours?.let { putExtra(BatteryInfoActivity.EXTRA_HISTORY_HOURS, it) }
             destination.historyMetric?.let {
                 putExtra(BatteryInfoActivity.EXTRA_HISTORY_METRIC, it.name)
             }
         }
         return PendingIntent.getActivity(
-            context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
     fun configure(context: Context, id: Int): PendingIntent = PendingIntent.getActivity(
-        context, id, Intent(context, WidgetConfigurationActivity::class.java).apply {
+        context,
+        id,
+        Intent(context, WidgetConfigurationActivity::class.java).apply {
             action = AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
             data = "batterymonitor://widget/$id/configure".toUri()
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-        }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }

@@ -34,13 +34,19 @@ internal class MonitoringConnection {
         bundle.getString(FIELD_PROCESS_ID),
         bundle.getLong("current_sequence", -1),
         bundle.getLong("current_token", -1),
-        currentSampleFromBundle(bundle)
+        currentSampleFromBundle(bundle),
     )
 
     internal fun publishCurrent(
-        generation: Int, processId: String?, sequence: Long, token: Long, sample: CurrentSample
+        generation: Int,
+        processId: String?,
+        sequence: Long,
+        token: Long,
+        sample: CurrentSample,
     ): Boolean {
-        if (!accepts(generation) || processId == null || processId != expectedProcessId || sequence < 0 || token != currentToken) return false
+        if (!accepts(generation) || processId == null || processId != expectedProcessId || sequence < 0 ||
+            token != currentToken
+        ) return false
         val old = current.value
         if (old.processId == processId && sequence < old.sequence) return false
         mutableCurrent.value = MonitoringCurrentState(true, sample, processId, sequence)
@@ -105,12 +111,18 @@ internal class MonitoringConnection {
         val processId = bundle.getString(FIELD_PROCESS_ID) ?: return false
         val sequence = bundle.getLong(FIELD_SEQUENCE, -1L)
         return acceptsSnapshot(generation, processId, sequence) && publishSnapshot(
-            generation, processId, sequence, MonitoringSnapshot.fromBundle(bundle)
+            generation,
+            processId,
+            sequence,
+            MonitoringSnapshot.fromBundle(bundle),
         )
     }
 
     internal fun publishSnapshot(
-        generation: Int, processId: String, sequence: Long, snapshot: MonitoringSnapshot
+        generation: Int,
+        processId: String,
+        sequence: Long,
+        snapshot: MonitoringSnapshot,
     ): Boolean {
         if (!acceptsSnapshot(generation, processId, sequence)) return false
         repository.publish(snapshot, processId, sequence)

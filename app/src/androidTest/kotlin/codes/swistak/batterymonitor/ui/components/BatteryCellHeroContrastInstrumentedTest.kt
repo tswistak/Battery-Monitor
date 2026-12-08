@@ -47,7 +47,7 @@ class BatteryCellHeroContrastInstrumentedTest {
                 activity.setContent {
                     CompositionLocalProvider(
                         LocalDensity provides Density(PIXELS_PER_DP.toFloat()),
-                        LocalLayoutDirection provides LayoutDirection.Ltr
+                        LocalLayoutDirection provides LayoutDirection.Ltr,
                     ) {
                         MaterialTheme(colorScheme = monochromaticDarkColorScheme) {
                             BatteryCellHero(
@@ -59,7 +59,7 @@ class BatteryCellHeroContrastInstrumentedTest {
                                 onLevelClick = {},
                                 modifier = Modifier.width(320.dp),
                                 targetPercent = if (showTarget.value) 50 else null,
-                                charging = !showTarget.value
+                                charging = !showTarget.value,
                             )
                         }
                     }
@@ -98,14 +98,16 @@ class BatteryCellHeroContrastInstrumentedTest {
         runOnMain {
             val card = checkNotNull(cardBounds())
             val image = Bitmap.createBitmap(
-                60 * PIXELS_PER_DP, 120 * PIXELS_PER_DP, Bitmap.Config.ARGB_8888
+                60 * PIXELS_PER_DP,
+                120 * PIXELS_PER_DP,
+                Bitmap.Config.ARGB_8888,
             )
             try {
                 // Crop to the non-expanded cell interior, excluding the terminal, border and inset.
                 val canvas = Canvas(image)
                 canvas.translate(
                     90f * PIXELS_PER_DP - card.right,
-                    56f * PIXELS_PER_DP - card.center.y.roundToInt()
+                    56f * PIXELS_PER_DP - card.center.y.roundToInt(),
                 )
                 decor.draw(canvas)
                 inspect(image)
@@ -115,8 +117,7 @@ class BatteryCellHeroContrastInstrumentedTest {
         }
     }
 
-    private fun Bitmap.colorAt(xDp: Int, yDp: Int): Color =
-        Color(getPixel(xDp * PIXELS_PER_DP, yDp * PIXELS_PER_DP))
+    private fun Bitmap.colorAt(xDp: Int, yDp: Int): Color = Color(getPixel(xDp * PIXELS_PER_DP, yDp * PIXELS_PER_DP))
 
     private fun Bitmap.assertFeature(name: String, boundsDp: Rect, background: Color) {
         var best = 1f

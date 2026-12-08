@@ -23,7 +23,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val key = intent.getStringExtra(SettingsContract.EXTRA_SCREEN)
         val destination = Intent(this, BatteryInfoActivity::class.java).addFlags(
-            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
         )
         if (key == SettingsContract.KEY_DIAGNOSTICS_SETTINGS) {
             destination.putExtra(BatteryInfoActivity.EXTRA_SECTION, "diagnostics")

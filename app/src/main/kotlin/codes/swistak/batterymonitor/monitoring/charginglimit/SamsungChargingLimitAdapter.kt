@@ -18,14 +18,13 @@ internal object SamsungChargingLimitAdapter : ChargingLimitAdapter {
     private const val PROTECTION_KEY = "protect_battery"
     private const val THRESHOLD_KEY = "battery_protection_threshold"
 
-    override fun supports(profile: DeviceProfile): Boolean =
-        profile.manufacturer.equals("Samsung", ignoreCase = true)
+    override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.equals("Samsung", ignoreCase = true)
 
     override fun readState(
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState {
         val protect = settings.read(SettingNamespace.GLOBAL, PROTECTION_KEY)
         if (protect !is ReadResult.Value) return unavailableSettingRead(id, protect)
@@ -38,9 +37,7 @@ internal object SamsungChargingLimitAdapter : ChargingLimitAdapter {
         }
     }
 
-    private fun readEnabledState(
-        settings: SettingReader, protect: ReadResult.Value<String>
-    ): ChargingLimitState {
+    private fun readEnabledState(settings: SettingReader, protect: ReadResult.Value<String>): ChargingLimitState {
         return when (val threshold = settings.read(SettingNamespace.GLOBAL, THRESHOLD_KEY)) {
             is ReadResult.Value -> {
                 val percent = threshold.value.toIntOrNull() ?: return unknownValue(threshold.value)
@@ -51,22 +48,23 @@ internal object SamsungChargingLimitAdapter : ChargingLimitAdapter {
         }
     }
 
-    private fun fixed(
-        percent: Int, vararg reads: ReadResult<*>
-    ): ChargingLimitState.Fixed = ChargingLimitState.Fixed(
-        percent, evidence = chargingLimitEvidence(
-            ChargingLimitEvidenceKind.CONFIG_SETTING, *reads
-        )
+    private fun fixed(percent: Int, vararg reads: ReadResult<*>): ChargingLimitState.Fixed = ChargingLimitState.Fixed(
+        percent,
+        evidence = chargingLimitEvidence(
+            ChargingLimitEvidenceKind.CONFIG_SETTING,
+            *reads,
+        ),
     )
 
-    private fun noFixedLimit(
-        kind: NoFixedLimitKind, vararg reads: ReadResult<*>
-    ): ChargingLimitState.NoFixedLimit = ChargingLimitState.NoFixedLimit(
-        kind, chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, *reads)
-    )
-
-    private fun unknownValue(value: String): ChargingLimitState.Unavailable =
-        ChargingLimitState.Unavailable(
-            ChargingLimitUnavailableReason.UNKNOWN_VALUE, id, value
+    private fun noFixedLimit(kind: NoFixedLimitKind, vararg reads: ReadResult<*>): ChargingLimitState.NoFixedLimit =
+        ChargingLimitState.NoFixedLimit(
+            kind,
+            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, *reads),
         )
+
+    private fun unknownValue(value: String): ChargingLimitState.Unavailable = ChargingLimitState.Unavailable(
+        ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+        id,
+        value,
+    )
 }

@@ -100,7 +100,9 @@ class PrivilegedCommandUserService : Binder {
             return true
         }
         if (code !in setOf(
-                TRANSACTION_RUN_COMMAND, TRANSACTION_GET_BATTERY_SNAPSHOT, TRANSACTION_DESTROY
+                TRANSACTION_RUN_COMMAND,
+                TRANSACTION_GET_BATTERY_SNAPSHOT,
+                TRANSACTION_DESTROY,
             )
         ) {
             return super.onTransact(code, data, reply, flags)
@@ -125,7 +127,8 @@ class PrivilegedCommandUserService : Binder {
                     getCallingPid(),
                     readBatteryManager = if (context == null) {
                         { collectBatteryManagerWithoutContext(it, forMonitoring = true) }
-                    } else null)?.apply {
+                    } else null,
+                )?.apply {
                     accessMethod = AdvancedBatterySnapshot.ACCESS_SHIZUKU
                     remoteUid = Process.myUid()
                 }?.toBundle()

@@ -27,7 +27,7 @@ class WidgetConfigurationTest {
         val actions = mapOf(
             WidgetFamily.STATUS to WidgetTapAction.CURRENT_STATE,
             WidgetFamily.MEASUREMENTS to WidgetTapAction.MEASUREMENT,
-            WidgetFamily.TREND to WidgetTapAction.HISTORY
+            WidgetFamily.TREND to WidgetTapAction.HISTORY,
         )
         for ((family, action) in actions) {
             val configuration = WidgetConfiguration.defaults(family)
@@ -53,14 +53,14 @@ class WidgetConfigurationTest {
                 WidgetMetric.CURRENT,
                 WidgetMetric.VOLTAGE,
                 WidgetMetric.TEMPERATURE,
-                WidgetMetric.REMAINING_CHARGE
+                WidgetMetric.REMAINING_CHARGE,
             ),
             selectedMetrics = setOf(WidgetMetric.CURRENT, WidgetMetric.TEMPERATURE),
             statusExtra = WidgetStatusExtra.REMAINING_CHARGE,
             tapAction = WidgetTapAction.HISTORY,
             trendHours = 168,
             showYAxisLabels = false,
-            trendMetric = HistoryMetric.POWER
+            trendMetric = HistoryMetric.POWER,
         )
         assertEquals(configuration, WidgetConfiguration.decode(configuration.encode()))
         for (family in WidgetFamily.entries) {
@@ -85,7 +85,7 @@ class WidgetConfigurationTest {
         assertEquals(arranged.metricOrder, rechecked.metricOrder)
         assertEquals(
             listOf(WidgetMetric.REMAINING_CHARGE, WidgetMetric.VOLTAGE, WidgetMetric.CURRENT),
-            rechecked.metrics
+            rechecked.metrics,
         )
 
         val moved = rechecked.moveMetric(WidgetMetric.TEMPERATURE, 1)
@@ -95,8 +95,9 @@ class WidgetConfigurationTest {
                 WidgetMetric.REMAINING_CHARGE,
                 WidgetMetric.TEMPERATURE,
                 WidgetMetric.VOLTAGE,
-                WidgetMetric.CURRENT
-            ), moved.toggleMetric(WidgetMetric.TEMPERATURE).metrics
+                WidgetMetric.CURRENT,
+            ),
+            moved.toggleMetric(WidgetMetric.TEMPERATURE).metrics,
         )
     }
 
@@ -107,14 +108,14 @@ class WidgetConfigurationTest {
         assertFalse(defaults.copy(selectedMetrics = setOf(WidgetMetric.CURRENT)).isValid())
         assertFalse(defaults.copy(metricOrder = listOf(WidgetMetric.CURRENT)).isValid())
         assertFalse(
-            defaults.copy(metricOrder = List(4) { WidgetMetric.CURRENT }).isValid()
+            defaults.copy(metricOrder = List(4) { WidgetMetric.CURRENT }).isValid(),
         )
         assertFalse(
-            defaults.copy(metricOrder = WidgetMetric.entries + WidgetMetric.CURRENT).isValid()
+            defaults.copy(metricOrder = WidgetMetric.entries + WidgetMetric.CURRENT).isValid(),
         )
         assertTrue(
             defaults.copy(selectedMetrics = setOf(WidgetMetric.CURRENT, WidgetMetric.VOLTAGE))
-                .isValid()
+                .isValid(),
         )
     }
 
@@ -122,18 +123,28 @@ class WidgetConfigurationTest {
     fun `configuration accepts only supported ranges units and background opacity boundaries`() {
         val defaults = WidgetConfiguration()
         for (opacity in listOf(
-            -1, 101
-        )) assertFalse(defaults.copy(backgroundOpacityPercent = opacity).isValid())
+            -1,
+            101,
+        )) {
+            assertFalse(defaults.copy(backgroundOpacityPercent = opacity).isValid())
+        }
         for (opacity in listOf(
-            0, 1, 99, 100
-        )) assertTrue(defaults.copy(backgroundOpacityPercent = opacity).isValid())
-        for (hours in listOf(0, 1, 48, 169)) assertFalse(
-            defaults.copy(trendHours = hours).isValid()
-        )
+            0,
+            1,
+            99,
+            100,
+        )) {
+            assertTrue(defaults.copy(backgroundOpacityPercent = opacity).isValid())
+        }
+        for (hours in listOf(0, 1, 48, 169)) {
+            assertFalse(
+                defaults.copy(trendHours = hours).isValid(),
+            )
+        }
         for (hours in listOf(24, 72, 168)) assertTrue(defaults.copy(trendHours = hours).isValid())
         assertFalse(defaults.copy(temperatureUnit = "kelvin").isValid())
         assertTrue(
-            defaults.copy(temperatureUnit = WidgetConfiguration.TEMPERATURE_CELSIUS).isValid()
+            defaults.copy(temperatureUnit = WidgetConfiguration.TEMPERATURE_CELSIUS).isValid(),
         )
     }
 
@@ -147,7 +158,7 @@ class WidgetConfigurationTest {
             record.replaceFirst("TEMPERATURE,VOLTAGE", "TEMPERATURE,TEMPERATURE"),
             record.replace(
                 "|TEMPERATURE,VOLTAGE,CURRENT,REMAINING_CHARGE|LEVEL",
-                "|TEMPERATURE,VOLTAGE,VOLTAGE,CURRENT|LEVEL"
+                "|TEMPERATURE,VOLTAGE,VOLTAGE,CURRENT|LEVEL",
             ),
             record.substringBeforeLast('|') + "|UNKNOWN",
             record.replace("|true", "|yes"),
@@ -155,7 +166,9 @@ class WidgetConfigurationTest {
             record.replace("|100|", "|invalid|"),
             record.replace("TEMPERATURE,VOLTAGE,CURRENT,REMAINING_CHARGE", "UNKNOWN,VOLTAGE"),
             record.replace("|CURRENT_STATE|", "|UNKNOWN|"),
-            "$record|extra"
-        )) assertNull(invalid, WidgetConfiguration.decode(invalid))
+            "$record|extra",
+        )) {
+            assertNull(invalid, WidgetConfiguration.decode(invalid))
+        }
     }
 }

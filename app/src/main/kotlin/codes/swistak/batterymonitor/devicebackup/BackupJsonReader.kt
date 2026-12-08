@@ -44,9 +44,10 @@ internal fun readBackupJson(input: InputStream): JSONObject = try {
     JsonReader(
         BoundedJsonTokens(
             InputStreamReader(
-                input, Charsets.UTF_8.newDecoder()
-            )
-        )
+                input,
+                Charsets.UTF_8.newDecoder(),
+            ),
+        ),
     ).use { reader ->
         var valuesLeft = 250_000
         val value = reader.readValue {
@@ -84,10 +85,13 @@ private fun JsonReader.readValue(count: () -> Unit): Any {
         }
 
         JsonToken.NUMBER -> JSONTokener(nextString()).nextValue()
+
         JsonToken.STRING -> nextString()
+
         JsonToken.BOOLEAN -> nextBoolean()
+
         JsonToken.NULL -> nextNull().let { JSONObject.NULL }
+
         else -> throw IllegalArgumentException("Invalid backup JSON value")
     }
 }
-

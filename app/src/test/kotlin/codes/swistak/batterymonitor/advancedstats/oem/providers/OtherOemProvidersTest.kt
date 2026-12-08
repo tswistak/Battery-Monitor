@@ -60,19 +60,22 @@ class OtherOemProvidersTest {
         val values = OtherAsusRog7Source.interpret(
             listOf(
                 OemRaw(
-                    cell, "cell1 voltage=4018, cell2 voltage=4030"
-                )
-            )
+                    cell,
+                    "cell1 voltage=4018, cell2 voltage=4030",
+                ),
+            ),
         )
         assertEquals(listOf("4018", "4030"), values.map { it.value })
         assertEquals(listOf("1", "2"), values.map { it.channel })
-        assertTrue(values.all {
-            it.scope == OemScope.CELL && it.unit == OemUnit.UNKNOWN && it.sensitivity == OemSensitivity.RAW
-        })
+        assertTrue(
+            values.all {
+                it.scope == OemScope.CELL && it.unit == OemUnit.UNKNOWN && it.sensitivity == OemSensitivity.RAW
+            },
+        )
         val access = FakeOtherAccess(mapOf(cell to "cell1 voltage=4018"))
         assertEquals(
             OemAvailability.MALFORMED,
-            OtherAsusRog7Source.collect(access).single { it.path == cell }.availability
+            OtherAsusRog7Source.collect(access).single { it.path == cell }.availability,
         )
     }
 
@@ -90,7 +93,7 @@ class OtherOemProvidersTest {
             OemRaw("$root/gaugelog", data),
             OemRaw("/sys/class/power_supply/Battery/present", "1"),
             OemRaw("/sys/class/power_supply/Battery/charge_full", "3980"),
-            OemRaw("/sys/class/power_supply/Battery/charge_now", "0")
+            OemRaw("/sys/class/power_supply/Battery/charge_now", "0"),
         )
         val values = OtherHuaweiKirin980Source.interpret(raw).associateBy { it.metric }
         assertEquals("-350000", values.getValue("current_now").value)
@@ -111,21 +114,23 @@ class OtherOemProvidersTest {
         assertEquals(
             setOf(
                 "/sys/class/hw_power/soh/soh_data/acr_raw",
-                "/sys/class/hw_power/soh/soh_data/dcr_raw"
-            ), access.binaryPaths
+                "/sys/class/hw_power/soh/soh_data/dcr_raw",
+            ),
+            access.binaryPaths,
         )
         assertFalse(access.requested.any { it.endsWith("cali_adc") || it.endsWith("future_avg_curr") })
         val incompatible = FakeOtherAccess(
             mapOf(
                 header to "voltage raw_current",
-                "/sys/class/power_supply/Battery/charge_full" to "3980"
-            )
+                "/sys/class/power_supply/Battery/charge_full" to "3980",
+            ),
         )
         val raw = OtherHuaweiKirin980Source.collect(incompatible)
         assertEquals(access.binaryPaths, incompatible.binaryPaths)
         assertEquals(OemAvailability.MALFORMED, raw.single { it.path == header }.availability)
         assertEquals(
-            "3980", raw.single { it.path == "/sys/class/power_supply/Battery/charge_full" }.value
+            "3980",
+            raw.single { it.path == "/sys/class/power_supply/Battery/charge_full" }.value,
         )
         assertTrue(OtherHuaweiKirin980Source.interpret(raw).isEmpty())
     }
@@ -135,17 +140,22 @@ class OtherOemProvidersTest {
         val path = "/sys/kernel/debug/dpm_hwmon/dpm_debug"
         val raw = listOf(
             OemRaw(
-                path, "g_dpm_report_enabled : 1\nDSS : 50\nGPU : 18446744073709551615\nNPU : 0\n"
-            )
+                path,
+                "g_dpm_report_enabled : 1\nDSS : 50\nGPU : 18446744073709551615\nNPU : 0\n",
+            ),
         )
         val values = OtherHuaweiDpmSource.interpret(raw)
         assertEquals(listOf("DSS", "GPU"), values.map { it.channel })
         assertEquals("18446744073709551615", values.last().value)
-        assertTrue(values.all { it.kind == OemKind.COUNTER && it.scope == OemScope.COMPONENT && it.unit == OemUnit.UNKNOWN })
         assertTrue(
-            OtherHuaweiDpmSource.interpret(
-                raw.map { it.copy(value = it.value?.replace("enabled : 1", "enabled : 0")) })
-                .isEmpty()
+            values.all {
+                it.kind == OemKind.COUNTER && it.scope == OemScope.COMPONENT &&
+                    it.unit == OemUnit.UNKNOWN
+            },
+        )
+        assertTrue(
+            OtherHuaweiDpmSource.interpret(raw.map { it.copy(value = it.value?.replace("enabled : 1", "enabled : 0")) })
+                .isEmpty(),
         )
     }
 
@@ -154,12 +164,14 @@ class OtherOemProvidersTest {
         val lg = "/sys/devices/platform/lge-unified-nodes"
         val bms = "/sys/class/power_supply/bms"
         val inputs = mapOf(
-            "$lg/battery_age" to "0", "$lg/battery_cycle" to "0", "$lg/charging_completed" to "0"
+            "$lg/battery_age" to "0",
+            "$lg/battery_cycle" to "0",
+            "$lg/charging_completed" to "0",
         )
         val unready = OtherLgSm8150Source.collect(FakeOtherAccess(inputs))
         assertEquals(
             OemAvailability.NOT_READY,
-            unready.single { it.path.endsWith("battery_cycle") }.availability
+            unready.single { it.path.endsWith("battery_cycle") }.availability,
         )
         assertEquals("1", OtherLgSm8150Source.interpret(unready).single().value)
 
@@ -167,10 +179,10 @@ class OtherOemProvidersTest {
             "$lg/battery_age" to "90",
             "$bms/charge_full" to "3600000",
             "$bms/charge_full_design" to "4000000",
-            "$bms/cycle_count" to "0"
+            "$bms/cycle_count" to "0",
         )
         val values = OtherLgSm8150Source.interpret(
-            OtherLgSm8150Source.collect(FakeOtherAccess(inputs + bmsValues))
+            OtherLgSm8150Source.collect(FakeOtherAccess(inputs + bmsValues)),
         ).associateBy { it.metric }
         assertEquals("90", values.getValue("capacity_retention").value)
         assertEquals("0", values.getValue("cycle_count").value)
@@ -181,8 +193,9 @@ class OtherOemProvidersTest {
         val lg = "/sys/devices/platform/lge-unified-nodes"
         val values = OtherLgSm8150Source.interpret(
             listOf(
-                OemRaw("$lg/thermald_iusb", "2147483640"), OemRaw("$lg/thermald_idc", "0")
-            )
+                OemRaw("$lg/thermald_iusb", "2147483640"),
+                OemRaw("$lg/thermald_idc", "0"),
+            ),
         ).associateBy { it.channel }
         assertEquals(OemKind.STATE, values.getValue("usb").kind)
         assertEquals("released", values.getValue("usb").value)
@@ -196,14 +209,16 @@ class OtherOemProvidersTest {
         val bms = "/sys/class/power_supply/bms"
         val readiness = OemRaw("$bms/soc_reporting_ready", "1")
         val data = listOf(
-            readiness, OemRaw("$bms/capacity_raw", "8436"), OemRaw("$bms/charge_now_raw", "-280")
+            readiness,
+            OemRaw("$bms/capacity_raw", "8436"),
+            OemRaw("$bms/charge_now_raw", "-280"),
         )
         val values = OtherSonyToneSource.interpret(data).associateBy { it.metric }
         assertEquals("84.36", values.getValue("gauge_raw_soc").value)
         assertEquals("-280", values.getValue("gauge_coulomb_counter").value)
         assertTrue(
             OtherSonyToneSource.interpret(listOf(readiness.copy(value = "0")) + data.drop(1))
-                .isEmpty()
+                .isEmpty(),
         )
     }
 
@@ -222,7 +237,8 @@ class OtherOemProvidersTest {
     fun fairphoneMainlineCounterIsRemainingChargeAndBackupNeverBecomesLiveSonyStatistics() {
         val current = OemRaw("/sys/class/power_supply/qcom-battmgr-bat/charge_counter", "2434614")
         assertEquals(
-            "charge_remaining", OtherFairphone5Source.interpret(listOf(current)).single().metric
+            "charge_remaining",
+            OtherFairphone5Source.interpret(listOf(current)).single().metric,
         )
         val backup = OemRaw("/mnt/vendor/persist/battery/battery_charge_full", "4000000")
         assertNull(OtherSonyHealthSource.interpret(listOf(backup)).single().batteryStatistic)

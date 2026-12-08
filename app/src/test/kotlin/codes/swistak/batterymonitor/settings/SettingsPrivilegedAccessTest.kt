@@ -41,7 +41,8 @@ class SettingsPrivilegedAccessTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val preferences
         get() = context.getSharedPreferences(
-            "privileged-retry-test", Context.MODE_PRIVATE
+            "privileged-retry-test",
+            Context.MODE_PRIVATE,
         )
 
     @Before
@@ -50,7 +51,9 @@ class SettingsPrivilegedAccessTest {
         val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
         fragment = SettingsFragment()
         val host = object : FragmentHostCallback<FragmentActivity>(
-            activity, Handler(Looper.getMainLooper()), 0
+            activity,
+            Handler(Looper.getMainLooper()),
+            0,
         ) {
             override fun onGetHost() = activity
         }
@@ -80,7 +83,8 @@ class SettingsPrivilegedAccessTest {
             call("requestShizukuAccess")
             assertEquals(ShadowToast.shownToastCount(), retry + 2)
             assertEquals(
-                ShadowToast.getTextOfLatestToast(), context.getString(R.string.shizuku_not_running)
+                ShadowToast.getTextOfLatestToast(),
+                context.getString(R.string.shizuku_not_running),
             )
             assertSame(listener, pendingListener())
             assertEquals(generation, field("privilegedAccessRequestGeneration").getLong(fragment))
@@ -140,9 +144,12 @@ class SettingsPrivilegedAccessTest {
         shadowOf(Looper.getMainLooper()).pause()
         field("privilegedAccessRequestInProgress").setBoolean(fragment, true)
         val permissionListener =
-            field("privilegedShizukuPermissionListener").get(fragment) as rikka.shizuku.Shizuku.OnRequestPermissionResultListener
+            field(
+                "privilegedShizukuPermissionListener",
+            ).get(fragment) as rikka.shizuku.Shizuku.OnRequestPermissionResultListener
         permissionListener.onRequestPermissionResult(
-            7001, android.content.pm.PackageManager.PERMISSION_GRANTED
+            7001,
+            android.content.pm.PackageManager.PERMISSION_GRANTED,
         )
         assertFalse(preferences.getBoolean(SettingsContract.KEY_USE_SHIZUKU, false))
 
@@ -163,8 +170,7 @@ class SettingsPrivilegedAccessTest {
     private fun pendingListener() =
         field("pendingPrivilegedShizukuBinderListener").get(fragment) as OnBinderReceivedListener?
 
-    private fun field(name: String) =
-        SettingsFragment::class.java.getDeclaredField(name).apply { isAccessible = true }
+    private fun field(name: String) = SettingsFragment::class.java.getDeclaredField(name).apply { isAccessible = true }
 
     private fun call(name: String) {
         SettingsFragment::class.java.getDeclaredMethod(name).apply { isAccessible = true }

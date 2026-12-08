@@ -23,8 +23,8 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.MonitoringBatteryCapabilities
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.RootExecutor
-import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -55,10 +55,9 @@ internal object PrivilegedProfilingProbe {
         var timedOut = false
         for (index in 0 until REPETITIONS) {
             val sessionOpensBeforeReading = RootExecutor.sessionOpenCount
-            val executor = TimedExecutor(
-                RootExecutor(), mayStartCommand = {
-                    deadline - SystemClock.elapsedRealtimeNanos() >= COMMAND_RESERVE_NS
-                })
+            val executor = TimedExecutor(RootExecutor(), mayStartCommand = {
+                deadline - SystemClock.elapsedRealtimeNanos() >= COMMAND_RESERVE_NS
+            })
             val started = SystemClock.elapsedRealtimeNanos()
             var hasRoot = false
             var failure: String? = null
@@ -83,27 +82,32 @@ internal object PrivilegedProfilingProbe {
             val collectorCommands = executor.commands.filter { it.stage != "root_identity" }
             val collectorCommandDuration = collectorCommands.sumOf { it.durationNanos }
             val collectorDuration = finished - started - identityDuration
-            repetitions.put(JSONObject().apply {
-                put("repetition", index + 1)
-                put("rootAvailable", hasRoot)
-                put("rootIdentityDurationNs", identityDuration)
-                put("acquisitionDurationNs", finished - started)
-                put("collectorDurationNs", collectorDuration)
-                put("collectorCommandDurationNs", collectorCommandDuration)
-                put("collectorNonCommandOverheadNs", collectorDuration - collectorCommandDuration)
-                put("rootExecutorInvocationCount", executor.commands.size)
-                put(
-                    "rootSessionOpenCount",
-                    RootExecutor.sessionOpenCount - sessionOpensBeforeReading
-                )
-                put("collectorCommandCount", collectorCommands.size)
-                put("nullResultCommandCount", executor.commands.count { !it.returnedOutput })
-                put("commands", JSONArray().apply {
-                    executor.commands.forEach { put(it.toJson()) }
-                })
-                put("snapshot", snapshot?.measurementJson() ?: JSONObject.NULL)
-                put("failure", failure ?: JSONObject.NULL)
-            })
+            repetitions.put(
+                JSONObject().apply {
+                    put("repetition", index + 1)
+                    put("rootAvailable", hasRoot)
+                    put("rootIdentityDurationNs", identityDuration)
+                    put("acquisitionDurationNs", finished - started)
+                    put("collectorDurationNs", collectorDuration)
+                    put("collectorCommandDurationNs", collectorCommandDuration)
+                    put("collectorNonCommandOverheadNs", collectorDuration - collectorCommandDuration)
+                    put("rootExecutorInvocationCount", executor.commands.size)
+                    put(
+                        "rootSessionOpenCount",
+                        RootExecutor.sessionOpenCount - sessionOpensBeforeReading,
+                    )
+                    put("collectorCommandCount", collectorCommands.size)
+                    put("nullResultCommandCount", executor.commands.count { !it.returnedOutput })
+                    put(
+                        "commands",
+                        JSONArray().apply {
+                            executor.commands.forEach { put(it.toJson()) }
+                        },
+                    )
+                    put("snapshot", snapshot?.measurementJson() ?: JSONObject.NULL)
+                    put("failure", failure ?: JSONObject.NULL)
+                },
+            )
             if (timedOut) break
         }
         val selfCheck = checkUnavailableSources()
@@ -120,19 +124,19 @@ internal object PrivilegedProfilingProbe {
             put("durationClock", "SystemClock.elapsedRealtimeNanos")
             put(
                 "processCountScope",
-                "Actual su process starts in this Android process during the probe, including denied acquisition and recovery; command invocations and child processes excluded"
+                "Actual su process starts in this Android process during the probe, including denied acquisition and recovery; command invocations and child processes excluded",
             )
             put(
                 "acquisitionScope",
-                "Same long-lived root monitoring backend used by PrivilegedAccess.readBatterySnapshot; Shizuku fallback and shared reader excluded"
+                "Same long-lived root monitoring backend used by PrivilegedAccess.readBatterySnapshot; Shizuku fallback and shared reader excluded",
             )
             put(
                 "collectorDurationScope",
-                "Shared root backend acquisition minus actual id command duration, including capability and guard bookkeeping"
+                "Shared root backend acquisition minus actual id command duration, including capability and guard bookkeeping",
             )
             put(
                 "overheadScope",
-                "Non-identity acquisition minus timed battery commands includes parsing, projection, allocations, cache and probe bookkeeping; not isolated parsing time"
+                "Non-identity acquisition minus timed battery commands includes parsing, projection, allocations, cache and probe bookkeeping; not isolated parsing time",
             )
             put("unavailableSourceSelfCheck", selfCheck)
             put("measurements", repetitions)
@@ -170,7 +174,8 @@ internal object PrivilegedProfilingProbe {
         repeat(2) {
             val previousCount = executor.commands.size
             val snapshot = AdvancedBatteryStatsCollector.collectMonitoring(
-                executor, capabilities = capabilities
+                executor,
+                capabilities = capabilities,
             )
             check(!snapshot.hasStats())
             val commands = executor.commands.drop(previousCount)
@@ -184,9 +189,12 @@ internal object PrivilegedProfilingProbe {
         check(discoveryCounts.getInt(1) == 0)
         check(propertyCounts.getInt(1) == 0)
         check(delegateCalls == executor.commands.size)
-        val throwingExecutor = TimedExecutor(object : CommandExecutor {
-            override fun run(command: String): String = error("Synthetic executor failure")
-        }, clock = { nanos.also { nanos += 10 } })
+        val throwingExecutor = TimedExecutor(
+            object : CommandExecutor {
+                override fun run(command: String): String = error("Synthetic executor failure")
+            },
+            clock = { nanos.also { nanos += 10 } },
+        )
         check(runCatching { throwingExecutor.run("synthetic failure") }.isFailure)
         check(throwingExecutor.commands.single().threw)
         check(throwingExecutor.commands.single().durationNanos == 10L)
@@ -207,7 +215,9 @@ internal object PrivilegedProfilingProbe {
     }
 
     private fun AdvancedBatterySnapshot.hasMonitoringReading(): Boolean =
-        currentNowUa != null || currentAverageUa != null || chargeCounterUah != null || reportedCapacityPercent != null || chargingState != null
+        currentNowUa != null || currentAverageUa != null ||
+            chargeCounterUah != null || reportedCapacityPercent != null ||
+            chargingState != null
 
     private fun AdvancedBatterySnapshot.measurementJson(): JSONObject = JSONObject().apply {
         put("hasStats", hasMonitoringReading())
@@ -216,15 +226,18 @@ internal object PrivilegedProfilingProbe {
         put("currentAverageUa", currentAverageUa ?: JSONObject.NULL)
         put("chargeCounterUah", chargeCounterUah ?: JSONObject.NULL)
         put("reportedCapacityPercent", reportedCapacityPercent ?: JSONObject.NULL)
-        put("fieldSources", JSONObject().apply {
-            fieldSources.forEach { (field, source) -> put(field, source) }
-        })
+        put(
+            "fieldSources",
+            JSONObject().apply {
+                fieldSources.forEach { (field, source) -> put(field, source) }
+            },
+        )
     }
 
     private class TimedExecutor(
         private val delegate: CommandExecutor,
         private val clock: () -> Long = SystemClock::elapsedRealtimeNanos,
-        private val mayStartCommand: () -> Boolean = { true }
+        private val mayStartCommand: () -> Boolean = { true },
     ) : CommandExecutor {
         override val isValid: Boolean get() = delegate.isValid
 
@@ -234,8 +247,7 @@ internal object PrivilegedProfilingProbe {
 
         override fun run(command: String): String? = measure(command) { delegate.run(command) }
 
-        override fun runRaw(command: String): String? =
-            measure(command) { delegate.runRaw(command) }
+        override fun runRaw(command: String): String? = measure(command) { delegate.runRaw(command) }
 
         private fun measure(command: String, operation: () -> String?): String? {
             if (!mayStartCommand()) throw ProbeDeadlineExceeded()
@@ -251,7 +263,11 @@ internal object PrivilegedProfilingProbe {
             } finally {
                 val duration = clock() - started
                 commands += CommandMeasurement(
-                    command, duration, output != null, output?.length, !completed
+                    command,
+                    duration,
+                    output != null,
+                    output?.length,
+                    !completed,
                 )
             }
         }
@@ -264,7 +280,7 @@ internal object PrivilegedProfilingProbe {
         val durationNanos: Long,
         val returnedOutput: Boolean,
         val outputCharacters: Int?,
-        val threw: Boolean
+        val threw: Boolean,
     ) {
         val stage: String
             get() = when {

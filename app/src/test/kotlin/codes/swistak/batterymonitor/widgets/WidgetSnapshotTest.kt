@@ -20,14 +20,15 @@ class WidgetSnapshotTest {
     @Test
     fun `Cached snapshot preserves raw current nullable readings and stopped state`() {
         for (snapshot in listOf(
-            reading, reading.copy(
+            reading,
+            reading.copy(
                 currentMicroAmps = null,
                 voltageMillivolts = null,
                 remainingChargeMicroampHours = null,
                 predictionMinutes = null,
                 predictionTarget = null,
-                monitoringEnabled = false
-            )
+                monitoringEnabled = false,
+            ),
         )) {
             assertEquals(snapshot, WidgetSnapshotCodec.decode(WidgetSnapshotCodec.encode(snapshot)))
         }
@@ -60,10 +61,10 @@ class WidgetSnapshotTest {
         assertTrue(policy.shouldPublish(reading.copy(levelPercent = 71), 61_001))
         assertTrue(
             policy.shouldPublish(
-                reading.copy(levelPercent = 71, monitoringEnabled = false), 61_002
-            )
+                reading.copy(levelPercent = 71, monitoringEnabled = false),
+                61_002,
+            ),
         )
         assertTrue(policy.shouldPublish(reading, 61_003, force = true))
     }
-
 }

@@ -157,7 +157,8 @@ class CurrentAcquisitionTest {
                     throw IllegalStateException("Unavailable")
                 },
                 executor = worker,
-                deliver = { it() })
+                deliver = { it() },
+            )
 
         acquisition.read(true) { error("Callback failed") }
         acquisition.read(false, results::add)
@@ -254,7 +255,8 @@ class CurrentAcquisitionTest {
             readNow = { now },
             readAverage = { average },
             executor = worker,
-            deliver = { deliveries += it })
+            deliver = { deliveries += it },
+        )
 
         acquisition.read(false) { callbacks++ }
         worker.runNext()

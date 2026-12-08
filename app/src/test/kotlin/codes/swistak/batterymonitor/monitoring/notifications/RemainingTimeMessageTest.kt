@@ -26,9 +26,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class RemainingTimeMessageTest {
-    private data class ResourceCall(
-        val id: Int, val quantity: Int? = null, val arguments: List<Any?> = emptyList()
-    )
+    private data class ResourceCall(val id: Int, val quantity: Int? = null, val arguments: List<Any?> = emptyList())
 
     @Suppress("DEPRECATION")
     private class RecordingResources(base: Resources) :
@@ -63,11 +61,12 @@ class RemainingTimeMessageTest {
         untilCharged: Boolean = false,
         longDurationFormat: LongDurationFormat = LongDurationFormat.DAYS_AND_HOURS,
         verbosity: String = "normal",
-        expanded: Boolean = false
+        expanded: Boolean = false,
     ) {
         resources.calls.clear()
         assertEquals(
-            resources.templateOutput, RemainingTimeMessage.format(
+            resources.templateOutput,
+            RemainingTimeMessage.format(
                 resources,
                 days,
                 hours,
@@ -75,18 +74,21 @@ class RemainingTimeMessageTest {
                 untilCharged,
                 longDurationFormat,
                 verbosity,
-                expanded
-            )
+                expanded,
+            ),
         )
     }
 
-    private fun assertSelection(
-        template: Int, quantity: Int? = null, vararg units: Pair<Int, Int>
-    ) {
+    private fun assertSelection(template: Int, quantity: Int? = null, vararg units: Pair<Int, Int>) {
         val duration = units.joinToString("") { (id, count) -> "[$id:$count]" }
-        assertEquals(units.map { (id, count) -> ResourceCall(id, count) } + ResourceCall(
-            template, quantity, listOf(duration)
-        ), resources.calls)
+        assertEquals(
+            units.map { (id, count) -> ResourceCall(id, count) } + ResourceCall(
+                template,
+                quantity,
+                listOf(duration),
+            ),
+            resources.calls,
+        )
     }
 
     @Test
@@ -96,7 +98,7 @@ class RemainingTimeMessageTest {
             assertSelection(
                 R.plurals.notification_until_drained_minutes,
                 minutes,
-                R.plurals.n_minutes_long to minutes
+                R.plurals.n_minutes_long to minutes,
             )
         }
     }
@@ -109,7 +111,7 @@ class RemainingTimeMessageTest {
                 R.plurals.notification_until_drained_days,
                 days,
                 R.plurals.n_days to days,
-                R.plurals.n_hours to 0
+                R.plurals.n_hours to 0,
             )
         }
         message(days = 1, hours = 23, minutes = 30)
@@ -117,14 +119,14 @@ class RemainingTimeMessageTest {
             R.plurals.notification_until_drained_days,
             2,
             R.plurals.n_days to 2,
-            R.plurals.n_hours to 0
+            R.plurals.n_hours to 0,
         )
         message(days = 1, hours = 23, minutes = 29)
         assertSelection(
             R.string.notification_until_drained_mixed,
             null,
             R.plurals.n_days to 1,
-            R.plurals.n_hours to 23
+            R.plurals.n_hours to 23,
         )
     }
 
@@ -133,7 +135,7 @@ class RemainingTimeMessageTest {
         for ((verbosity, hourUnit, minuteUnit) in listOf(
             Triple("normal", R.plurals.n_hours_long, R.plurals.n_minutes_medium),
             Triple("condensed", R.plurals.n_hours_medium, R.plurals.n_minutes_medium),
-            Triple("verbose", R.plurals.n_hours_long, R.plurals.n_minutes_long)
+            Triple("verbose", R.plurals.n_hours_long, R.plurals.n_minutes_long),
         )) {
             for (hours in listOf(1, 2, 5, 12, 21, 22)) {
                 message(hours = hours, verbosity = verbosity)
@@ -141,12 +143,12 @@ class RemainingTimeMessageTest {
                     R.plurals.notification_until_drained_hours,
                     hours,
                     hourUnit to hours,
-                    minuteUnit to 0
+                    minuteUnit to 0,
                 )
             }
             for ((expanded, template) in listOf(
                 false to R.string.notification_until_drained_mixed,
-                true to R.string.notification_until_drained_mixed_expanded
+                true to R.string.notification_until_drained_mixed_expanded,
             )) {
                 message(hours = 1, minutes = 30, verbosity = verbosity, expanded = expanded)
                 assertSelection(template, null, hourUnit to 1, minuteUnit to 30)
@@ -158,7 +160,7 @@ class RemainingTimeMessageTest {
     fun `mixed day and hour output selects the ordinary or expanded template`() {
         for ((expanded, template) in listOf(
             false to R.string.notification_until_drained_mixed,
-            true to R.string.notification_until_drained_mixed_expanded
+            true to R.string.notification_until_drained_mixed_expanded,
         )) {
             for (verbosity in listOf("normal", "condensed", "verbose")) {
                 message(days = 1, hours = 2, verbosity = verbosity, expanded = expanded)
@@ -170,20 +172,23 @@ class RemainingTimeMessageTest {
     @Test
     fun `all hours mode retains minutes without rounding into days`() {
         message(
-            days = 1, hours = 23, minutes = 30, longDurationFormat = LongDurationFormat.HOURS_ONLY
+            days = 1,
+            hours = 23,
+            minutes = 30,
+            longDurationFormat = LongDurationFormat.HOURS_ONLY,
         )
         assertSelection(
             R.string.notification_until_drained_mixed,
             null,
             R.plurals.n_hours_long to 47,
-            R.plurals.n_minutes_medium to 30
+            R.plurals.n_minutes_medium to 30,
         )
         message(days = 2, verbosity = "verbose", longDurationFormat = LongDurationFormat.HOURS_ONLY)
         assertSelection(
             R.plurals.notification_until_drained_hours,
             48,
             R.plurals.n_hours_long to 48,
-            R.plurals.n_minutes_long to 0
+            R.plurals.n_minutes_long to 0,
         )
     }
 
@@ -192,21 +197,23 @@ class RemainingTimeMessageTest {
         for (expanded in listOf(false, true)) {
             message(minutes = 1, untilCharged = true, expanded = expanded)
             assertSelection(
-                R.string.notification_until_charged, null, R.plurals.n_minutes_long to 1
+                R.string.notification_until_charged,
+                null,
+                R.plurals.n_minutes_long to 1,
             )
             message(hours = 1, minutes = 30, untilCharged = true, expanded = expanded)
             assertSelection(
                 R.string.notification_until_charged,
                 null,
                 R.plurals.n_hours_long to 1,
-                R.plurals.n_minutes_medium to 30
+                R.plurals.n_minutes_medium to 30,
             )
             message(days = 1, hours = 23, minutes = 30, untilCharged = true, expanded = expanded)
             assertSelection(
                 R.string.notification_until_charged,
                 null,
                 R.plurals.n_days to 2,
-                R.plurals.n_hours to 0
+                R.plurals.n_hours to 0,
             )
         }
     }

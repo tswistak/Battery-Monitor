@@ -82,7 +82,7 @@ internal object ProfileJournalVerification {
             put("selectedPattern", pattern ?: JSONObject.NULL)
             put(
                 "selectedSchema7InitialJournalRows",
-                if (mode == "overhead") initialJournalRows else JSONObject.NULL
+                if (mode == "overhead") initialJournalRows else JSONObject.NULL,
             )
             put("appPid", Process.myPid())
             put("appUid", Process.myUid())
@@ -90,11 +90,11 @@ internal object ProfileJournalVerification {
             put("budgetMillis", BUDGET_MILLIS)
             put(
                 "correctnessScope",
-                "Real current LogDatabase methods on new private test databases; concurrent handles share this process, not main/BIS process-boundary evidence"
+                "Real current LogDatabase methods on new private test databases; concurrent handles share this process, not main/BIS process-boundary evidence",
             )
             put(
                 "measurementScope",
-                "Optional manual historical synthetic SQL experiment: schema 6 versus schema 7; does not measure current production LogDatabase methods, APK or UI performance"
+                "Optional manual historical synthetic SQL experiment: schema 6 versus schema 7; does not measure current production LogDatabase methods, APK or UI performance",
             )
             put("backupSerializationExercised", false)
             put("hardwareOrDeviceClockChanged", false)
@@ -115,7 +115,11 @@ internal object ProfileJournalVerification {
                 val writeCost = JSONObject().put("passed", false)
                 report.put("writeCost", writeCost)
                 measureWriteCost(
-                    owner, writeCost, checkNotNull(pattern), initialJournalRows, ::budget
+                    owner,
+                    writeCost,
+                    checkNotNull(pattern),
+                    initialJournalRows,
+                    ::budget,
                 )
             }
             report.put("complete", true)
@@ -163,16 +167,17 @@ internal object ProfileJournalVerification {
         }
 
         override fun openOrCreateDatabase(
-            name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
+            name: String,
+            mode: Int,
+            factory: SQLiteDatabase.CursorFactory?,
         ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
         override fun openOrCreateDatabase(
             name: String,
             mode: Int,
             factory: SQLiteDatabase.CursorFactory?,
-            errorHandler: DatabaseErrorHandler?
-        ): SQLiteDatabase =
-            SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name).path, factory, errorHandler)
+            errorHandler: DatabaseErrorHandler?,
+        ): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name).path, factory, errorHandler)
     }
 
     private fun verifyContract(target: Context, owner: File, cases: JSONArray, budget: () -> Unit) {
@@ -224,11 +229,14 @@ internal object ProfileJournalVerification {
                 if (index in setOf(1, 127, 128, 129)) {
                     val change = database.historyChanges(consumer, closed)
                     check(change.affectsRange == (index == 129))
-                    item.put("pending$index", JSONObject().apply {
-                        put("revision", change.revision)
-                        put("affectsRange", change.affectsRange)
-                        put("journal", journal(context.file))
-                    })
+                    item.put(
+                        "pending$index",
+                        JSONObject().apply {
+                            put("revision", change.revision)
+                            put("affectsRange", change.affectsRange)
+                            put("journal", journal(context.file))
+                        },
+                    )
                 }
             }
             val latest = database.historyChanges(null, null).revision
@@ -239,13 +247,14 @@ internal object ProfileJournalVerification {
         }
         case("bulk_add_replace_delete_clear_and_noops") { database, context, item ->
             val original = listOf(
-                observation, observation.copy(
+                observation,
+                observation.copy(
                     time = 2_000,
                     charge = null,
                     temperature = null,
                     currentMicroAmps = null,
-                    remainingChargeMicroampHours = null
-                )
+                    remainingChargeMicroampHours = null,
+                ),
             )
             database.addLogs(original.asSequence())
             val beforeAdd = database.historyChanges(null, null).revision
@@ -257,8 +266,9 @@ internal object ProfileJournalVerification {
             check(!database.historyChanges(beforeAdd, HistoryRangeState(0, 3_000)).affectsRange)
             check(
                 database.historyChanges(
-                    beforeAdd, HistoryRangeState(10_000, 10_001)
-                ).affectsRange
+                    beforeAdd,
+                    HistoryRangeState(10_000, 10_001),
+                ).affectsRange,
             )
             check(digestRows(context.file, "_id <= 2") == originalDigest)
             check(database.readLogRecords { it.toList() } == original + imported)
@@ -271,26 +281,29 @@ internal object ProfileJournalVerification {
                     charge = null,
                     temperature = null,
                     currentMicroAmps = null,
-                    remainingChargeMicroampHours = null
-                )
+                    remainingChargeMicroampHours = null,
+                ),
             )
             database.replaceAllLogs(restored)
             check(database.readLogRecords { it.toList() } == restored)
             check(database.historyChanges(null, null).revision == beforeReplace + 1)
             check(
                 database.historyChanges(
-                    beforeReplace, HistoryRangeState(1_000, 1_001)
-                ).affectsRange
+                    beforeReplace,
+                    HistoryRangeState(1_000, 1_001),
+                ).affectsRange,
             )
             check(
                 database.historyChanges(
-                    beforeReplace, HistoryRangeState(31_000, 31_001)
-                ).affectsRange
+                    beforeReplace,
+                    HistoryRangeState(31_000, 31_001),
+                ).affectsRange,
             )
             check(
                 !database.historyChanges(
-                    beforeReplace, HistoryRangeState(40_000, 41_000)
-                ).affectsRange
+                    beforeReplace,
+                    HistoryRangeState(40_000, 41_000),
+                ).affectsRange,
             )
             val beforeDelete = database.historyChanges(null, null).revision
             database.deleteHistory(HistoryRangeState(31_000, 31_001))
@@ -298,8 +311,9 @@ internal object ProfileJournalVerification {
             check(database.historyChanges(null, null).revision == beforeDelete + 1)
             check(
                 database.historyChanges(
-                    beforeDelete, HistoryRangeState(31_000, 31_001)
-                ).affectsRange
+                    beforeDelete,
+                    HistoryRangeState(31_000, 31_001),
+                ).affectsRange,
             )
             val beforeClear = database.historyChanges(null, null).revision
             database.deleteHistory(null)
@@ -308,8 +322,9 @@ internal object ProfileJournalVerification {
             check(afterClear == beforeClear + 1)
             check(
                 database.historyChanges(
-                    beforeClear, HistoryRangeState(30_000, 30_001)
-                ).affectsRange
+                    beforeClear,
+                    HistoryRangeState(30_000, 30_001),
+                ).affectsRange,
             )
             val notifications = context.broadcasts.get()
             database.deleteHistory(null)
@@ -331,13 +346,18 @@ internal object ProfileJournalVerification {
             val notifications = context.broadcasts.get()
             SQLiteDatabase.openDatabase(context.file.path, null, SQLiteDatabase.OPEN_READWRITE)
                 .use { handle ->
-                    handle.execSQL("CREATE TRIGGER fail_revision BEFORE INSERT ON history_changes BEGIN SELECT RAISE(ABORT, 'expected journal verification failure'); END")
+                    handle.execSQL(
+                        "CREATE TRIGGER fail_revision BEFORE INSERT ON history_changes BEGIN SELECT RAISE(ABORT, 'expected journal verification failure'); END",
+                    )
                 }
             val sampler = BatteryHistorySampler()
             check(
                 database.logObservation(
-                    observation.copy(time = 121_000), 120_000, sampler, true
-                ) is LogResult.Failed
+                    observation.copy(time = 121_000),
+                    120_000,
+                    sampler,
+                    true,
+                ) is LogResult.Failed,
             )
             check(database.historyChanges(null, null).revision == revision)
             check(inspect(context.file).getString("rowsSha256") == before.getString("rowsSha256"))
@@ -346,8 +366,11 @@ internal object ProfileJournalVerification {
                 .use { it.execSQL("DROP TRIGGER fail_revision") }
             check(
                 database.logObservation(
-                    observation.copy(time = 121_000), 120_000, sampler, true
-                ) == LogResult.Inserted
+                    observation.copy(time = 121_000),
+                    120_000,
+                    sampler,
+                    true,
+                ) == LogResult.Inserted,
             )
             check(database.historyChanges(null, null).revision == revision + 1)
             check(sampler.lastRecordedElapsed == 120_000L && context.broadcasts.get() == notifications + 1)
@@ -389,7 +412,8 @@ internal object ProfileJournalVerification {
                 check(writerReady.await(5, TimeUnit.SECONDS))
                 failure.get()?.let {
                     throw IllegalStateException(
-                        "Writer could not open the isolated database", it
+                        "Writer could not open the isolated database",
+                        it,
                     )
                 }
                 val count =
@@ -428,7 +452,7 @@ internal object ProfileJournalVerification {
         val temperature: Int?,
         val voltage: Int?,
         val current: Long?,
-        val remaining: Long?
+        val remaining: Long?,
     ) {
         fun values(): List<Long?> = listOf(
             status.toLong(),
@@ -437,7 +461,7 @@ internal object ProfileJournalVerification {
             temperature?.toLong(),
             voltage?.toLong(),
             current,
-            remaining
+            remaining,
         )
     }
 
@@ -447,7 +471,7 @@ internal object ProfileJournalVerification {
         result: JSONObject,
         pattern: String,
         initialJournalRows: Int,
-        budget: () -> Unit
+        budget: () -> Unit,
     ) {
         result.put("experiment", "historical-synthetic-sql-schema6-vs-schema7")
         val directory = File(owner, "write-cost").apply { check(mkdirs()) }
@@ -460,7 +484,7 @@ internal object ProfileJournalVerification {
                 if (index % 11 == 0) null else 280 + index % 80,
                 if (index % 13 == 0) null else 3_700 + index % 300,
                 if (index % 7 == 0) null else if (index / 720 % 2 == 0) -100_000L - index else 200_000L + index,
-                if (index % 17 == 0) null else 1_000_000L + index
+                if (index % 17 == 0) null else 1_000_000L + index,
             )
         }
         val original = File(directory, "schema6-template.db")
@@ -473,7 +497,8 @@ internal object ProfileJournalVerification {
                 try {
                     seed.forEach {
                         bindAndInsert(
-                            statement, it
+                            statement,
+                            it,
                         )
                     }
                     database.setTransactionSuccessful()
@@ -540,7 +565,7 @@ internal object ProfileJournalVerification {
                         if (index % 11 == 0) null else 300,
                         4_000,
                         -100_000,
-                        if (index % 17 == 0) null else 2_500_000
+                        if (index % 17 == 0) null else 2_500_000,
                     )
                 }
                 val values = mutableListOf<Long>()
@@ -553,7 +578,7 @@ internal object ProfileJournalVerification {
                     put("trial", trial + 1)
                     put(
                         "actualInitialJournalRows",
-                        if (schema == 7) initialJournalRows else JSONObject.NULL
+                        if (schema == 7) initialJournalRows else JSONObject.NULL,
                     )
                     put("rowInsertions", sampleCount)
                     put("verified", false)
@@ -573,7 +598,12 @@ internal object ProfileJournalVerification {
                             try {
                                 fun measure(rows: List<Sample>) {
                                     val duration = timedTransaction(
-                                        database, insert, change, prune, rows, pattern
+                                        database,
+                                        insert,
+                                        change,
+                                        prune,
+                                        rows,
+                                        pattern,
                                     )
                                     values += duration
                                     rawDurations.put(duration)
@@ -596,14 +626,16 @@ internal object ProfileJournalVerification {
                 val firstId = if (replaces) 1L else SEED_COUNT + 1L
                 check(
                     digestRows(
-                        file, if (replaces) null else "_id > $SEED_COUNT"
-                    ) == expectedDigest(samples, firstId)
+                        file,
+                        if (replaces) null else "_id > $SEED_COUNT",
+                    ) == expectedDigest(samples, firstId),
                 )
                 val transactions = if (pattern == "periodic128") PERIODIC_COUNT else 1
                 if (schema == 7) check(
                     journal(file).getInt("count") == minOf(
-                        128, initialJournalRows + transactions
-                    )
+                        128,
+                        initialJournalRows + transactions,
+                    ),
                 )
                 else check(!after.getBoolean("hasJournalTable"))
                 durations.getValue(schema).addAll(values)
@@ -623,33 +655,38 @@ internal object ProfileJournalVerification {
         val current = durations.getValue(7)
         val oldMedian = median(old)
         val newMedian = median(current)
-        summary.put(JSONObject().apply {
-            put("pattern", pattern)
-            put("pairedSchema7InitialJournalRows", initialJournalRows)
-            put("schema6Samples", old.size)
-            put("schema7Samples", current.size)
-            put("schema6MedianNanos", oldMedian)
-            put("schema7MedianNanos", newMedian)
-            put("schema6P95Nanos", percentile(old, .95))
-            put("schema7P95Nanos", percentile(current, .95))
-            put("medianIncrementNanos", newMedian - oldMedian)
-            put(
-                "medianIncrementPerInsertedRowNanos",
-                (newMedian - oldMedian) / if (pattern.startsWith("bulk")) IMPORT_COUNT else 1
-            )
-        })
+        summary.put(
+            JSONObject().apply {
+                put("pattern", pattern)
+                put("pairedSchema7InitialJournalRows", initialJournalRows)
+                put("schema6Samples", old.size)
+                put("schema7Samples", current.size)
+                put("schema6MedianNanos", oldMedian)
+                put("schema7MedianNanos", newMedian)
+                put("schema6P95Nanos", percentile(old, .95))
+                put("schema7P95Nanos", percentile(current, .95))
+                put("medianIncrementNanos", newMedian - oldMedian)
+                put(
+                    "medianIncrementPerInsertedRowNanos",
+                    (newMedian - oldMedian) / if (pattern.startsWith("bulk")) IMPORT_COUNT else 1,
+                )
+            },
+        )
         result.apply {
             put("passed", true)
             put("seedRows", SEED_COUNT)
             put("seedRowsSha256", seedDigest)
-            put("historicalDefinition", JSONObject().apply {
-                put("archive", "baseline/source-before.tar.gz")
-                put(
-                    "member",
-                    "source-before/app/src/main/kotlin/codes/swistak/batterymonitor/logs/LogDatabase.kt"
-                )
-                put("sha256", "72ab6d6c53a7b753677293b1fd2136259a0df7dd7827ab5b9cdb7937c6540403")
-            })
+            put(
+                "historicalDefinition",
+                JSONObject().apply {
+                    put("archive", "baseline/source-before.tar.gz")
+                    put(
+                        "member",
+                        "source-before/app/src/main/kotlin/codes/swistak/batterymonitor/logs/LogDatabase.kt",
+                    )
+                    put("sha256", "72ab6d6c53a7b753677293b1fd2136259a0df7dd7827ab5b9cdb7937c6540403")
+                },
+            )
             put("seedAnchorMillis", anchor)
             put("abbaOrder", JSONArray(listOf(6, 7, 7, 6)))
             put("trialsPerBlock", 1)
@@ -658,36 +695,39 @@ internal object ProfileJournalVerification {
             put("summary", summary)
             put(
                 "percentileDefinition",
-                "Median averages the central pair for even samples; p95 uses nearest-rank. Each schema has only two independent ABBA blocks; small single/import sample counts limit inference."
+                "Median averages the central pair for even samples; p95 uses nearest-rank. Each schema has only two independent ABBA blocks; small single/import sample counts limit inference.",
             )
             put(
-                "sql", JSONObject().apply {
+                "sql",
+                JSONObject().apply {
                     put("logs", LOG_DDL)
                     put("journal", JOURNAL_DDL)
                     put("insertLog", INSERT_LOG)
                     put("insertJournal", INSERT_CHANGE)
                     put("pruneJournal", PRUNE_CHANGES)
                     put("replaceAffectedTimes", AFFECTED_TIMES)
-                })
+                },
+            )
             put(
                 "includedInTiming",
-                "BEGIN/COMMIT, identical logs SQL, prior status/charge SELECT for single/periodic, and schema7 journal INSERT/prune. Batch schema7 also computes incoming min/max; REPLACE additionally queries old min/max before common DELETE WHERE 1."
+                "BEGIN/COMMIT, identical logs SQL, prior status/charge SELECT for single/periodic, and schema7 journal INSERT/prune. Batch schema7 also computes incoming min/max; REPLACE additionally queries old min/max before common DELETE WHERE 1.",
             )
             put(
                 "excludedFromTiming",
-                "Dataset creation, database copies, opening/migration, statement preparation, integrity/digest/configuration verification, JSON serialization, broadcasts and UI"
+                "Dataset creation, database copies, opening/migration, statement preparation, integrity/digest/configuration verification, JSON serialization, broadcasts and UI",
             )
             put(
-                "limits", JSONArray(
+                "limits",
+                JSONArray(
                     listOf(
                         "SQL-path control uses schema6 DDL and matched current log SQL, not execution of the preserved original APK methods.",
                         "Common DELETE WHERE 1 deliberately isolates journal costs; historical original REPLACE used an unqualified DELETE.",
                         "Initially empty/128-entry journal describes metadata occupancy, not a cold filesystem/SQLite cache.",
                         "Prepared statements omit first-use compilation; scheduler and fsync noise remain. Small ABBA sample counts, especially imports, do not establish a causal application performance result.",
                         "Negative measured increments are retained as noise/order observations, not an optimization claim.",
-                        "Synthetic periodic timestamps do not change real logging frequency or the device clock."
-                    )
-                )
+                        "Synthetic periodic timestamps do not change real logging frequency or the device clock.",
+                    ),
+                ),
             )
         }
     }
@@ -698,16 +738,18 @@ internal object ProfileJournalVerification {
         change: SQLiteStatement?,
         prune: SQLiteStatement?,
         samples: List<Sample>,
-        pattern: String
+        pattern: String,
     ): Long {
         val started = SystemClock.elapsedRealtimeNanos()
         database.transaction {
             try {
                 if (pattern == "single" || pattern == "periodic128") rawQuery(
-                    "SELECT status, charge FROM logs ORDER BY _id DESC LIMIT 1", null
+                    "SELECT status, charge FROM logs ORDER BY _id DESC LIMIT 1",
+                    null,
                 ).use { check(it.moveToFirst()) }
                 val previous = if (change != null && pattern == "bulkReplace5000") rawQuery(
-                    AFFECTED_TIMES, null
+                    AFFECTED_TIMES,
+                    null,
                 ).use { cursor ->
                     cursor.moveToFirst()
                     if (cursor.isNull(0)) null else cursor.getLong(0)..cursor.getLong(1)
@@ -718,11 +760,9 @@ internal object ProfileJournalVerification {
                     val first: Long
                     val last: Long
                     if (pattern.startsWith("bulk")) {
-                        first = listOfNotNull(
-                            previous?.first, samples.minOfOrNull { it.time }).minOrNull()
+                        first = listOfNotNull(previous?.first, samples.minOfOrNull { it.time }).minOrNull()
                             ?: Long.MIN_VALUE
-                        last = listOfNotNull(
-                            previous?.last, samples.maxOfOrNull { it.time }).maxOrNull()
+                        last = listOfNotNull(previous?.last, samples.maxOfOrNull { it.time }).maxOrNull()
                             ?: Long.MAX_VALUE
                     } else {
                         first = samples.single().time
@@ -743,7 +783,8 @@ internal object ProfileJournalVerification {
     private fun bindAndInsert(statement: SQLiteStatement, sample: Sample) {
         sample.values().forEachIndexed { index, value ->
             if (value == null) statement.bindNull(index + 1) else statement.bindLong(
-                index + 1, value
+                index + 1,
+                value,
             )
         }
         check(statement.executeInsert() >= 0)
@@ -751,10 +792,15 @@ internal object ProfileJournalVerification {
 
     private fun configuration(database: SQLiteDatabase): JSONObject = JSONObject().apply {
         for (name in listOf(
-            "journal_mode", "synchronous", "page_size", "cache_size"
-        )) database.rawQuery("PRAGMA $name", null).use { cursor ->
-            cursor.moveToFirst()
-            put(name, cursor.getString(0))
+            "journal_mode",
+            "synchronous",
+            "page_size",
+            "cache_size",
+        )) {
+            database.rawQuery("PRAGMA $name", null).use { cursor ->
+                cursor.moveToFirst()
+                put(name, cursor.getString(0))
+            }
         }
         database.rawQuery("SELECT sqlite_version()", null).use { cursor ->
             cursor.moveToFirst()
@@ -772,7 +818,7 @@ internal object ProfileJournalVerification {
                 }
                 database.rawQuery(
                     "SELECT COUNT(*), SUM(charge IS NULL), SUM(temperature IS NULL), SUM(voltage IS NULL), SUM(current IS NULL), SUM(remaining_charge_uah IS NULL) FROM logs",
-                    null
+                    null,
                 ).use { cursor ->
                     cursor.moveToFirst()
                     put("rowCount", cursor.getLong(0))
@@ -781,7 +827,7 @@ internal object ProfileJournalVerification {
                 put("rowsSha256", digestRows(file))
                 database.rawQuery(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='history_changes'",
-                    null
+                    null,
                 ).use { cursor ->
                     cursor.moveToFirst()
                     put("hasJournalTable", cursor.getInt(0) == 1)
@@ -793,17 +839,19 @@ internal object ProfileJournalVerification {
     private fun journal(file: File): JSONObject =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
             database.rawQuery(
-                "SELECT COUNT(*), MIN(revision), MAX(revision) FROM history_changes", null
+                "SELECT COUNT(*), MIN(revision), MAX(revision) FROM history_changes",
+                null,
             ).use { cursor ->
                 cursor.moveToFirst()
                 JSONObject().apply {
                     put("count", cursor.getInt(0))
                     put(
                         "firstRevision",
-                        if (cursor.isNull(1)) JSONObject.NULL else cursor.getLong(1)
+                        if (cursor.isNull(1)) JSONObject.NULL else cursor.getLong(1),
                     )
                     put(
-                        "lastRevision", if (cursor.isNull(2)) JSONObject.NULL else cursor.getLong(2)
+                        "lastRevision",
+                        if (cursor.isNull(2)) JSONObject.NULL else cursor.getLong(2),
                     )
                 }
             }
@@ -812,10 +860,14 @@ internal object ProfileJournalVerification {
     private fun digestRows(file: File, where: String? = null): String {
         val digest = MessageDigest.getInstance("SHA-256")
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
-            database.rawQuery("SELECT $LOG_COLUMNS FROM logs" + where?.let { " WHERE $it" }
-                .orEmpty() + " ORDER BY _id", null).use { cursor ->
-                while (cursor.moveToNext()) updateDigest(
-                    digest, (0 until 8).map { if (cursor.isNull(it)) null else cursor.getLong(it) })
+            database.rawQuery(
+                "SELECT $LOG_COLUMNS FROM logs" + where?.let { " WHERE $it" }
+                    .orEmpty() + " ORDER BY _id",
+                null,
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    updateDigest(digest, (0 until 8).map { if (cursor.isNull(it)) null else cursor.getLong(it) })
+                }
             }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
@@ -825,23 +877,29 @@ internal object ProfileJournalVerification {
         val digest = MessageDigest.getInstance("SHA-256")
         samples.forEachIndexed { index, sample ->
             updateDigest(
-                digest, listOf(firstId + index) + sample.values()
+                digest,
+                listOf(firstId + index) + sample.values(),
             )
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun updateDigest(digest: MessageDigest, row: List<Long?>) {
-        digest.update((row.joinToString("\t") { it?.toString() ?: "NULL" } + "\n").toByteArray(
-            Charsets.UTF_8
-        ))
+        digest.update(
+            (row.joinToString("\t") { it?.toString() ?: "NULL" } + "\n").toByteArray(
+                Charsets.UTF_8,
+            ),
+        )
     }
 
     private fun percentile(values: List<Long>, quantile: Double): Long {
         val sorted = values.sorted()
-        return sorted[(kotlin.math.ceil(quantile * sorted.size).toInt() - 1).coerceIn(
-            0, sorted.lastIndex
-        )]
+        return sorted[
+            (kotlin.math.ceil(quantile * sorted.size).toInt() - 1).coerceIn(
+                0,
+                sorted.lastIndex,
+            ),
+        ]
     }
 
     private fun median(values: List<Long>): Double {

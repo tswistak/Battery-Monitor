@@ -13,253 +13,299 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmGroup
 import codes.swistak.batterymonitor.settings.SettingsContract
 
-private data class SettingIcon(
-    val key: String, @param:StringRes val title: Int, @param:DrawableRes val drawable: Int
-)
+private data class SettingIcon(val key: String, @param:StringRes val title: Int, @param:DrawableRes val drawable: Int)
 
 private val settingIcons = listOf(
     SettingIcon(
-        SettingsContract.KEY_COLOR_SOURCE, R.string.settings_color_palette, R.drawable.ui_palette
+        SettingsContract.KEY_COLOR_SOURCE,
+        R.string.settings_color_palette,
+        R.drawable.ui_palette,
     ),
     SettingIcon(
-        SettingsContract.KEY_BRIGHTNESS, R.string.settings_brightness, R.drawable.ui_brightness
+        SettingsContract.KEY_BRIGHTNESS,
+        R.string.settings_brightness,
+        R.drawable.ui_brightness,
     ),
     SettingIcon(
         SettingsContract.KEY_CHANGE_APP_LANGUAGE,
         R.string.pref_change_app_language,
-        R.drawable.ui_language
+        R.drawable.ui_language,
     ),
     SettingIcon(
-        SettingsContract.KEY_TEMPERATURE_UNIT, R.string.pref_temperature_unit, R.drawable.ui_temp
+        SettingsContract.KEY_TEMPERATURE_UNIT,
+        R.string.pref_temperature_unit,
+        R.drawable.ui_temp,
     ),
     SettingIcon(
         SettingsContract.KEY_LONG_DURATION_FORMAT,
         R.string.pref_long_duration_format,
-        R.drawable.ui_clock
+        R.drawable.ui_clock,
     ),
     SettingIcon(
-        SettingsContract.KEY_AUTOSTART, R.string.pref_autostart_at_boot, R.drawable.ui_refresh
+        SettingsContract.KEY_AUTOSTART,
+        R.string.pref_autostart_at_boot,
+        R.drawable.ui_refresh,
     ),
     SettingIcon(
         SettingsContract.KEY_SHOW_REMAINING_CHARGE,
         R.string.pref_show_remaining_charge,
-        R.drawable.ui_battery
+        R.drawable.ui_battery,
     ),
     SettingIcon(
         SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
         R.string.pref_battery_current_multiplier,
-        R.drawable.ui_current
+        R.drawable.ui_current,
     ),
     SettingIcon(
         SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
         R.string.pref_prefer_average_battery_current,
-        R.drawable.ui_current
+        R.drawable.ui_current,
     ),
     SettingIcon(
-        SettingsContract.KEY_PREDICTION_TYPE, R.string.pref_prediction_type, R.drawable.ui_history
+        SettingsContract.KEY_PREDICTION_TYPE,
+        R.string.pref_prediction_type,
+        R.drawable.ui_history,
     ),
     SettingIcon(
         SettingsContract.KEY_CHARGING_TARGET_MODE,
         R.string.pref_charging_target_mode,
-        R.drawable.ui_target
+        R.drawable.ui_target,
     ),
     SettingIcon(
         SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
         R.string.pref_custom_charging_target,
-        R.drawable.ui_target
+        R.drawable.ui_target,
     ),
     SettingIcon(
         SettingsContract.KEY_DISCHARGING_TARGET,
         R.string.pref_discharging_target,
-        R.drawable.ui_target
+        R.drawable.ui_target,
     ),
     SettingIcon(
-        SettingsContract.KEY_ENABLE_NOTIFS_B, R.string.pref_manage_main_channel, R.drawable.ui_bell
+        SettingsContract.KEY_ENABLE_NOTIFS_B,
+        R.string.pref_manage_main_channel,
+        R.drawable.ui_bell,
     ),
     SettingIcon(
         SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
         R.string.pref_dismiss_low_battery_on_recovery,
-        R.drawable.ui_bell
+        R.drawable.ui_bell,
     ),
     SettingIcon(SettingsContract.KEY_TOP_LINE, R.string.pref_top_line_content, R.drawable.ui_text),
     SettingIcon(
-        SettingsContract.KEY_BOTTOM_LINE, R.string.pref_bottom_line_content, R.drawable.ui_text
+        SettingsContract.KEY_BOTTOM_LINE,
+        R.string.pref_bottom_line_content,
+        R.drawable.ui_text,
     ),
     SettingIcon(
         SettingsContract.KEY_TIME_REMAINING_VERBOSITY,
         R.string.pref_time_remaining_verbosity,
-        R.drawable.ui_clock
+        R.drawable.ui_clock,
     ),
     SettingIcon(
         SettingsContract.KEY_VITAL_SIGNS_CONTENT,
         R.string.pref_vital_signs_content,
-        R.drawable.ui_heart
+        R.drawable.ui_heart,
     ),
     SettingIcon(
         SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS,
         R.string.pref_expanded_notification,
-        R.drawable.ui_fullscreen
+        R.drawable.ui_fullscreen,
     ),
     SettingIcon(
-        SettingsContract.KEY_ICON_CONTENT, R.string.pref_icon_content, R.drawable.ui_battery
+        SettingsContract.KEY_ICON_CONTENT,
+        R.string.pref_icon_content,
+        R.drawable.ui_battery,
     ),
     SettingIcon(
-        SettingsContract.KEY_SHOW_ICON_UNIT, R.string.pref_show_icon_unit, R.drawable.ui_unit
+        SettingsContract.KEY_SHOW_ICON_UNIT,
+        R.string.pref_show_icon_unit,
+        R.drawable.ui_unit,
     ),
     SettingIcon(
-        SettingsContract.KEY_INDICATE_CHARGING, R.string.pref_indicate_charging, R.drawable.ui_bolt
+        SettingsContract.KEY_INDICATE_CHARGING,
+        R.string.pref_indicate_charging,
+        R.drawable.ui_bolt,
     ),
     SettingIcon(
         SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS,
         R.string.live_updates_notif_chan_name,
-        R.drawable.ui_bell
+        R.drawable.ui_bell,
     ),
     SettingIcon(
         SettingsContract.KEY_LIVE_UPDATE_DISPLAY,
         R.string.pref_live_update_display,
-        R.drawable.ui_visibility
+        R.drawable.ui_visibility,
     ),
     SettingIcon(
         SettingsContract.KEY_LIVE_UPDATE_KEEP_MAIN_NOTIFICATION,
         R.string.pref_live_update_keep_main_notification,
-        R.drawable.ui_layers
+        R.drawable.ui_layers,
     ),
     SettingIcon(
         SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS,
         R.string.pref_expanded_live_update,
-        R.drawable.ui_fullscreen
+        R.drawable.ui_fullscreen,
     ),
     SettingIcon(
-        SettingsContract.KEY_CHIP_CONTENT, R.string.pref_chip_content, R.drawable.ui_heart
+        SettingsContract.KEY_CHIP_CONTENT,
+        R.string.pref_chip_content,
+        R.drawable.ui_heart,
     ),
     SettingIcon(
         SettingsContract.KEY_CHIP_SWITCHING_INTERVAL,
         R.string.pref_chip_switching_interval,
-        R.drawable.ui_clock
+        R.drawable.ui_clock,
     ),
     SettingIcon(
         SettingsContract.KEY_CHIP_INDICATE_CHARGING,
         R.string.pref_chip_indicate_charging,
-        R.drawable.ui_bolt
+        R.drawable.ui_bolt,
     ),
     SettingIcon(
         SettingsContract.KEY_USE_ADB_PERMISSIONS,
         R.string.pref_use_adb_permissions,
-        R.drawable.ui_shield
+        R.drawable.ui_shield,
     ),
     SettingIcon(
-        SettingsContract.KEY_USE_SHIZUKU, R.string.pref_use_shizuku, R.drawable.ui_shield
+        SettingsContract.KEY_USE_SHIZUKU,
+        R.string.pref_use_shizuku,
+        R.drawable.ui_shield,
     ),
     SettingIcon(
-        SettingsContract.KEY_USE_ROOT, R.string.pref_use_root, R.drawable.ui_shield
+        SettingsContract.KEY_USE_ROOT,
+        R.string.pref_use_root,
+        R.drawable.ui_shield,
     ),
     SettingIcon(
-        SettingsContract.KEY_ENABLE_LOGGING, R.string.pref_enable_logging, R.drawable.ui_storage
+        SettingsContract.KEY_ENABLE_LOGGING,
+        R.string.pref_enable_logging,
+        R.drawable.ui_storage,
     ),
     SettingIcon(
         SettingsContract.KEY_HISTORY_SAMPLING_MODE,
         R.string.pref_history_sampling_mode,
-        R.drawable.ui_clock
+        R.drawable.ui_clock,
     ),
     SettingIcon(
         SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES,
         R.string.pref_chart_gap_threshold,
-        R.drawable.ui_history
+        R.drawable.ui_history,
     ),
     SettingIcon(
-        SettingsContract.KEY_MAX_LOG_AGE, R.string.pref_max_log_age, R.drawable.ui_calendar
+        SettingsContract.KEY_MAX_LOG_AGE,
+        R.string.pref_max_log_age,
+        R.drawable.ui_calendar,
     ),
     SettingIcon(
         SettingsContract.KEY_AUTO_LOG_EXPORT,
         R.string.pref_auto_log_export_title,
-        R.drawable.ui_export
+        R.drawable.ui_export,
     ),
     SettingIcon(
         SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
         R.string.pref_auto_log_export_frequency,
-        R.drawable.ui_clock
+        R.drawable.ui_clock,
     ),
     SettingIcon(
         SettingsContract.KEY_AUTO_LOG_EXPORT_MODE,
         R.string.pref_auto_log_export_mode,
-        R.drawable.ui_storage
+        R.drawable.ui_storage,
     ),
     SettingIcon(
         SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT,
         R.string.pref_auto_log_export_format,
-        R.drawable.ui_code
+        R.drawable.ui_code,
     ),
     SettingIcon(
         SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY,
         R.string.pref_auto_log_export_directory,
-        R.drawable.ui_folder
+        R.drawable.ui_folder,
     ),
     SettingIcon(
         SettingsContract.KEY_EXPORT_GENERAL_BACKUP,
         R.string.pref_export_general_backup,
-        R.drawable.ui_export
+        R.drawable.ui_export,
     ),
     SettingIcon(
         SettingsContract.KEY_IMPORT_GENERAL_BACKUP,
         R.string.pref_import_general_backup,
-        R.drawable.ui_import
+        R.drawable.ui_import,
     ),
     SettingIcon(
-        SettingsContract.KEY_EXPORT_SETTINGS, R.string.pref_export_settings, R.drawable.ui_export
+        SettingsContract.KEY_EXPORT_SETTINGS,
+        R.string.pref_export_settings,
+        R.drawable.ui_export,
     ),
     SettingIcon(
-        SettingsContract.KEY_IMPORT_SETTINGS, R.string.pref_import_settings, R.drawable.ui_import
+        SettingsContract.KEY_IMPORT_SETTINGS,
+        R.string.pref_import_settings,
+        R.drawable.ui_import,
     ),
     SettingIcon(
-        SettingsContract.KEY_EXPORT_ALARMS, R.string.pref_export_alarms, R.drawable.ui_export
+        SettingsContract.KEY_EXPORT_ALARMS,
+        R.string.pref_export_alarms,
+        R.drawable.ui_export,
     ),
     SettingIcon(
-        SettingsContract.KEY_IMPORT_ALARMS, R.string.pref_import_alarms, R.drawable.ui_import
+        SettingsContract.KEY_IMPORT_ALARMS,
+        R.string.pref_import_alarms,
+        R.drawable.ui_import,
     ),
     SettingIcon(
         SettingsContract.KEY_EXPORT_DEVICE_DATA,
         R.string.pref_export_device_data,
-        R.drawable.ui_export
+        R.drawable.ui_export,
     ),
     SettingIcon(
         SettingsContract.KEY_IMPORT_DEVICE_DATA,
         R.string.pref_import_device_data,
-        R.drawable.ui_import
+        R.drawable.ui_import,
     ),
     SettingIcon(
-        SettingsContract.KEY_IMPORT_LOGS_CSV, R.string.pref_import_logs_csv, R.drawable.ui_import
+        SettingsContract.KEY_IMPORT_LOGS_CSV,
+        R.string.pref_import_logs_csv,
+        R.drawable.ui_import,
     ),
     SettingIcon(
         SettingsContract.KEY_RESET_DEFAULT_SETTINGS,
         R.string.settings_reset_title,
-        R.drawable.ui_refresh
+        R.drawable.ui_refresh,
     ),
     SettingIcon("alarms_add_threshold", R.string.alarms_add_threshold, R.drawable.ui_plus),
     SettingIcon("alarms_edit_threshold", R.string.alarms_edit_threshold, R.drawable.ui_more),
     SettingIcon("background_monitoring", R.string.diag_monitor_operation, R.drawable.ui_current),
     SettingIcon(
-        SettingsContract.KEY_DEBUG_LOGGING, R.string.diagnostics_debug_logs, R.drawable.ui_code
+        SettingsContract.KEY_DEBUG_LOGGING,
+        R.string.diagnostics_debug_logs,
+        R.drawable.ui_code,
     ),
     SettingIcon(
         "diagnostics_battery_optimization",
         R.string.diagnostics_battery_optimization,
-        R.drawable.ui_battery
+        R.drawable.ui_battery,
     ),
     SettingIcon(
-        "diagnostics_vendor_settings", R.string.diagnostics_vendor_settings, R.drawable.ui_external
+        "diagnostics_vendor_settings",
+        R.string.diagnostics_vendor_settings,
+        R.drawable.ui_external,
     ),
     SettingIcon(
         "diagnostics_dont_kill_my_app",
         R.string.diagnostics_dont_kill_my_app,
-        R.drawable.ui_external
+        R.drawable.ui_external,
     ),
     SettingIcon(
-        "diagnostics_notifications", R.string.diagnostics_notifications, R.drawable.ui_bell
+        "diagnostics_notifications",
+        R.string.diagnostics_notifications,
+        R.drawable.ui_bell,
     ),
     SettingIcon("diagnostics_service", R.string.diagnostics_service, R.drawable.ui_current),
     SettingIcon("diagnostics_heartbeat", R.string.diag_heartbeat, R.drawable.ui_clock),
     SettingIcon(
-        "diagnostics_live_updates", R.string.live_updates_notif_chan_name, R.drawable.ui_bell
+        "diagnostics_live_updates",
+        R.string.live_updates_notif_chan_name,
+        R.drawable.ui_bell,
     ),
     SettingIcon("hint", R.string.charging_diagnostics_instructions_hint, R.drawable.ui_help),
     SettingIcon("diagnostics_database", R.string.diagnostics_database, R.drawable.ui_storage),
@@ -271,14 +317,20 @@ private val settingIcons = listOf(
     SettingIcon("monitor_start", R.string.diag_start_monitor, R.drawable.ui_bolt),
     SettingIcon("monitor_stop", R.string.diag_stop_monitor, R.drawable.ui_stop),
     SettingIcon(
-        "charging_diagnostics_capture", R.string.charging_diagnostics_capture, R.drawable.ui_plug
+        "charging_diagnostics_capture",
+        R.string.charging_diagnostics_capture,
+        R.drawable.ui_plug,
     ),
     SettingIcon(
-        "charging_diagnostics_report", R.string.charging_diagnostics_report, R.drawable.ui_export
+        "charging_diagnostics_report",
+        R.string.charging_diagnostics_report,
+        R.drawable.ui_export,
     ),
     SettingIcon(
-        "charging_diagnostics_clear", R.string.charging_diagnostics_clear, R.drawable.ui_delete
-    )
+        "charging_diagnostics_clear",
+        R.string.charging_diagnostics_clear,
+        R.drawable.ui_delete,
+    ),
 )
 
 private val iconsByKey = settingIcons.associate { it.key to it.drawable }

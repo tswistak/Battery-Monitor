@@ -53,7 +53,7 @@ internal class AlarmRecoveryState(
     battery: BatteryInfo,
     private val chargingTarget: Int,
     private val dischargingTarget: Int,
-    private val dismissLowBatteryOnRecovery: Boolean
+    private val dismissLowBatteryOnRecovery: Boolean,
 ) {
     private val plugged = battery.plugged != BatteryInfo.PLUGGED_UNPLUGGED
     private val status = battery.status
@@ -63,13 +63,23 @@ internal class AlarmRecoveryState(
 
     fun shouldDismiss(type: String, value: Int?, repeating: Boolean): Boolean = when (type) {
         "fully_charged" -> !plugged || (repeating && status != BatteryInfo.STATUS_FULLY_CHARGED)
+
         "charge_rises" -> !plugged || (repeating && value != null && percent < value)
+
         "charge_drops" -> dismissLowBatteryOnRecovery && value != null && value in 0..100 && percent > value
+
         "charging_limit_met" -> !plugged || value != chargingTarget || (repeating && percent < chargingTarget)
-        "discharging_limit_met" -> plugged || value != dischargingTarget || ((repeating || dismissLowBatteryOnRecovery) && percent > dischargingTarget)
+
+        "discharging_limit_met" ->
+            plugged || value != dischargingTarget ||
+                ((repeating || dismissLowBatteryOnRecovery) && percent > dischargingTarget)
+
         "temp_rises" -> repeating && value != null && temperature < value
+
         "temp_drops" -> repeating && value != null && temperature > value
+
         "health_failure" -> repeating && health == BatteryInfo.HEALTH_GOOD
+
         else -> false
     }
 }

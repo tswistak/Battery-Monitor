@@ -26,7 +26,7 @@ import codes.swistak.batterymonitor.monitoring.projectPrivilegedBatteryReading
 internal class PrivilegedMonitoringBackend(
     private val requireRoot: Boolean,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
-    private val measurementTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
+    private val measurementTime: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
 ) {
     companion object {
         private const val ROOT_IDENTITY_TTL_MS = 60_000L
@@ -46,7 +46,7 @@ internal class PrivilegedMonitoringBackend(
         allowed: () -> Boolean,
         context: Context? = null,
         callingPid: Int = 0,
-        readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null
+        readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null,
     ): AdvancedBatterySnapshot? {
         val canRead = { allowed() && executor.isValid }
         if (!canRead()) {
@@ -72,7 +72,11 @@ internal class PrivilegedMonitoringBackend(
                 }
             }
             val snapshot = AdvancedBatteryStatsCollector.collectMonitoring(
-                monitoringExecutor, context, measurementTime, capabilities, readBatteryManager
+                monitoringExecutor,
+                context,
+                measurementTime,
+                capabilities,
+                readBatteryManager,
             )
             if (backendFailed) invalidate()
             return snapshot.takeIf {

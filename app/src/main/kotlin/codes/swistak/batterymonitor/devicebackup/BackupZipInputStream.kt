@@ -15,7 +15,7 @@ import java.nio.ByteOrder
 internal class BackupZipInputStream(input: InputStream) :
     FilterInputStream(BackupImportInputStream(input, GeneralBackup.MAX_ARCHIVE_BYTES)) {
     private val tail = ByteArray(
-        2 * GeneralBackup.MAX_METADATA_BYTES + GeneralBackup.MAX_ENTRIES * CENTRAL_HEADER + END_HEADER
+        2 * GeneralBackup.MAX_METADATA_BYTES + GeneralBackup.MAX_ENTRIES * CENTRAL_HEADER + END_HEADER,
     )
     private var total = 0
 
@@ -56,11 +56,13 @@ internal class BackupZipInputStream(input: InputStream) :
         val size = directory.getInt(end + 12)
         val offset = directory.getInt(end + 16)
         require(
-            directory.getInt(end + 4) == 0 && unsignedShort(end + 8) == count && count == entryNames.size && size in count * CENTRAL_HEADER..minOf(
-                end, count * CENTRAL_HEADER + GeneralBackup.MAX_METADATA_BYTES
-            ) && offset >= 0 && offset.toLong() + size == total.toLong() - length + end && unsignedShort(
-                end + 20
-            ) <= GeneralBackup.MAX_METADATA_BYTES
+            directory.getInt(end + 4) == 0 && unsignedShort(end + 8) == count && count == entryNames.size &&
+                size in count * CENTRAL_HEADER..minOf(
+                    end,
+                    count * CENTRAL_HEADER + GeneralBackup.MAX_METADATA_BYTES,
+                ) && offset >= 0 && offset.toLong() + size == total.toLong() - length + end && unsignedShort(
+                    end + 20,
+                ) <= GeneralBackup.MAX_METADATA_BYTES,
         ) {
             "Invalid ZIP directory"
         }
@@ -78,11 +80,12 @@ internal class BackupZipInputStream(input: InputStream) :
             val next =
                 nameStart + nameLength + unsignedShort(position + 30) + unsignedShort(position + 32)
             require(
-                nameLength in 1..GeneralBackup.MAX_ENTRY_NAME_BYTES && next <= end && localOffset in 0 until offset && localOffsets.add(
-                    localOffset
-                ) && unsignedShort(
-                    position + 34
-                ) == 0
+                nameLength in 1..GeneralBackup.MAX_ENTRY_NAME_BYTES && next <= end && localOffset in 0 until offset &&
+                    localOffsets.add(
+                        localOffset,
+                    ) && unsignedShort(
+                        position + 34,
+                    ) == 0,
             ) {
                 "Invalid ZIP directory entry"
             }

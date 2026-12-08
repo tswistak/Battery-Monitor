@@ -28,12 +28,11 @@ internal object ComponentRpmhProvider : OemDataSource {
     private const val SYSTEM = "/sys/power/system_sleep/stats"
     private const val TICKS_PER_MILLISECOND = 19_200uL
     private val masters = setOf(
-        "APSS", "MPSS", "ADSP", "ADSP_ISLAND", "CDSP", "SLPI", "SLPI_ISLAND", "GPU", "DISPLAY"
+        "APSS", "MPSS", "ADSP", "ADSP_ISLAND", "CDSP", "SLPI", "SLPI_ISLAND", "GPU", "DISPLAY",
     )
     private val modes = setOf("aosd", "cxsd", "ddr")
 
-    override fun matches(device: OemDevice): Boolean =
-        device.matchesHardware("redbull", "redfin", "bramble", "barbet")
+    override fun matches(device: OemDevice): Boolean = device.matchesHardware("redbull", "redfin", "bramble", "barbet")
 
     override fun collect(access: OemReadAccess): List<OemRaw> =
         access.files(listOf(MASTER, SYSTEM), multiline = true).map { classifyRecord(it, ::parse) }
@@ -76,7 +75,7 @@ internal object ComponentRpmhProvider : OemDataSource {
                             metric,
                             rawValue / TICKS_PER_MILLISECOND,
                             OemUnit.MILLISECONDS,
-                            if (metric == "sleep_duration") OemKind.COUNTER else OemKind.METADATA
+                            if (metric == "sleep_duration") OemKind.COUNTER else OemKind.METADATA,
                         )
                     }
                 }
@@ -96,7 +95,8 @@ internal object ComponentRpmhProvider : OemDataSource {
                         else -> continue
                     }
                     val kind = if (metric in setOf(
-                            "sleep_count", "sleep_duration"
+                            "sleep_count",
+                            "sleep_duration",
                         )
                     ) OemKind.COUNTER else OemKind.MEASUREMENT
                     result += sleepValue(item.path, target, metric, number, unit, kind)
@@ -130,7 +130,7 @@ internal object ComponentQcomSleepProvider : OemDataSource {
         "gpu",
         "display",
         "apss",
-        "ddr_stats"
+        "ddr_stats",
     )
     private val core = Regex("pcpu[0-7]")
     private val coreCounters = setOf(
@@ -140,7 +140,7 @@ internal object ComponentQcomSleepProvider : OemDataSource {
         "C4_count",
         "C2_residency",
         "C3_residency",
-        "C4_residency"
+        "C4_residency",
     )
     private val l3Counters =
         setOf("D1_count", "D2D_count", "D3_count", "D4_count", "D2_residency", "D4_residency")
@@ -159,11 +159,15 @@ internal object ComponentQcomSleepProvider : OemDataSource {
             addAll(access.files(listOf("$CPUSS/stats"), multiline = true))
         } else {
             val units = cpuEntries.filter { core.matches(it) || it == "L3" }
-            addAll(access.files(units.flatMap { unit ->
-                val allowed = if (unit == "L3") l3Counters else coreCounters
-                access.entries("$CPUSS/$unit").filter { it in allowed }.distinct()
-                    .map { "$CPUSS/$unit/$it" }
-            }))
+            addAll(
+                access.files(
+                    units.flatMap { unit ->
+                        val allowed = if (unit == "L3") l3Counters else coreCounters
+                        access.entries("$CPUSS/$unit").filter { it in allowed }.distinct()
+                            .map { "$CPUSS/$unit/$it" }
+                    },
+                ),
+            )
         }
     }.map { classifyRecord(it, ::parse) }
 
@@ -187,13 +191,23 @@ internal object ComponentQcomSleepProvider : OemDataSource {
                 line.substringAfter('=', "").trim().toULongOrNull() ?: return@mapNotNull null
             when (line.substringBefore('=').trim().lowercase()) {
                 "count" -> sleepValue(item.path, channel, "sleep_count", value, OemUnit.COUNT)
+
                 "accumulated duration" -> hardwareTicks(item.path, channel, "sleep_duration", value)
+
                 "last entered at" -> hardwareTicks(
-                    item.path, channel, "sleep_last_entered", value, OemKind.METADATA
+                    item.path,
+                    channel,
+                    "sleep_last_entered",
+                    value,
+                    OemKind.METADATA,
                 )
 
                 "last exited at" -> hardwareTicks(
-                    item.path, channel, "sleep_last_exited", value, OemKind.METADATA
+                    item.path,
+                    channel,
+                    "sleep_last_exited",
+                    value,
+                    OemKind.METADATA,
                 )
 
                 else -> null
@@ -239,9 +253,7 @@ internal object ComponentQcomSleepProvider : OemDataSource {
         }.toList()
     }
 
-    private fun cpuCounter(
-        path: String, cpu: String, metric: String, value: String
-    ): OemMeasurement? {
+    private fun cpuCounter(path: String, cpu: String, metric: String, value: String): OemMeasurement? {
         val allowed = when {
             core.matches(cpu) -> coreCounters
             cpu == "L3" -> l3Counters
@@ -250,7 +262,7 @@ internal object ComponentQcomSleepProvider : OemDataSource {
         if (metric !in allowed) return null
         val number = value.trim().toULongOrNull() ?: value.trim().toLongOrNull()
             ?.toULong() // The driver formats readq using signed long.
-        ?: return null
+            ?: return null
         return if (metric.endsWith("_count")) sleepValue(path, cpu, metric, number, OemUnit.COUNT)
         else hardwareTicks(path, cpu, metric, number)
     }
@@ -259,7 +271,9 @@ internal object ComponentQcomSleepProvider : OemDataSource {
 private fun classifyRecord(item: OemRaw, parse: (OemRaw) -> List<OemMeasurement>): OemRaw {
     if (item.availability != OemAvailability.SUCCESS || parse(item).isNotEmpty()) return item
     val state =
-        if (item.value.isNullOrBlank() || item.value.trim() == "ddr_stats: Freq update failed.") OemAvailability.NOT_READY else OemAvailability.MALFORMED
+        if (item.value.isNullOrBlank() ||
+            item.value.trim() == "ddr_stats: Freq update failed."
+        ) OemAvailability.NOT_READY else OemAvailability.MALFORMED
     return item.copy(availability = state)
 }
 
@@ -273,11 +287,15 @@ private fun sleepValue(
     value: ULong,
     unit: OemUnit,
     kind: OemKind = OemKind.COUNTER,
-    note: String? = null
+    note: String? = null,
 ) = OemMeasurement(metric, path, value.toString(), unit, kind, OemScope.COMPONENT, channel, note)
 
 private fun hardwareTicks(
-    path: String, channel: String, metric: String, ticks: ULong, kind: OemKind = OemKind.COUNTER
+    path: String,
+    channel: String,
+    metric: String,
+    ticks: ULong,
+    kind: OemKind = OemKind.COUNTER,
 ) = sleepValue(
     path,
     channel,
@@ -285,5 +303,5 @@ private fun hardwareTicks(
     ticks,
     OemUnit.UNKNOWN,
     kind,
-    "Hardware ticks with unspecified clock rate"
+    "Hardware ticks with unspecified clock rate",
 )

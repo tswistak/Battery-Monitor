@@ -111,7 +111,14 @@ internal fun AlarmsScreen(
     onAdd: (String) -> Unit,
     onEnabled: (String, LogicalAlarm?, Boolean) -> Unit,
     onChannelSettings: (String, Int?) -> Unit,
-    onSaveSettings: (String, LogicalAlarm?, AlarmConfiguration?, AlarmSoundSettings, AlarmChannelSaveAction, () -> Unit) -> Unit,
+    onSaveSettings: (
+        String,
+        LogicalAlarm?,
+        AlarmConfiguration?,
+        AlarmSoundSettings,
+        AlarmChannelSaveAction,
+        () -> Unit,
+    ) -> Unit,
     onRemoveCustomSettings: (LogicalAlarm, AlarmConfiguration) -> Unit,
     onNotificationSettings: () -> Unit,
     onTargetSettings: (String) -> Unit,
@@ -120,7 +127,7 @@ internal fun AlarmsScreen(
     onDeleteInvalid: (AlarmRule) -> Unit,
     onNoticeHandled: () -> Unit,
     onRevealHandled: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     // Keep the restored position unmeasured until saved threshold rows have loaded.
@@ -185,7 +192,7 @@ internal fun AlarmsScreen(
                 .widthIn(max = 600.dp)
                 .fillMaxSize()
                 .focusRestorer(),
-            contentPadding = PaddingValues(20.dp)
+            contentPadding = PaddingValues(20.dp),
         ) {
             item(key = "summary") {
                 val count = state.enabledCount
@@ -193,18 +200,18 @@ internal fun AlarmsScreen(
                     modifier = Modifier.padding(bottom = 12.dp),
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Row(
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(painterResource(R.drawable.ui_bell), null, Modifier.size(16.dp))
                         Text(
                             if (count == null) stringResource(R.string.alarms_state_unknown)
                             else pluralStringResource(R.plurals.alarms_active_count, count, count),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -214,22 +221,31 @@ internal fun AlarmsScreen(
                     if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                     state.readError?.let {
                         Text(it, color = MaterialTheme.colorScheme.error)
-                        Text(stringResource(if (state.hasSnapshot) R.string.alarms_stale else R.string.alarms_state_unknown))
+                        Text(
+                            stringResource(
+                                if (state.hasSnapshot) R.string.alarms_stale else R.string.alarms_state_unknown,
+                            ),
+                        )
                         TextButton(onClick = onRetry, enabled = !state.busy) {
                             ActionLabel(
-                                stringResource(R.string.diag_action_refresh), R.drawable.ui_refresh
+                                stringResource(R.string.diag_action_refresh),
+                                R.drawable.ui_refresh,
                             )
                         }
                     }
                     if (state.draft == null) state.error?.let {
                         Text(it, color = MaterialTheme.colorScheme.error)
                         TextButton(
-                            onClick = onRetry, enabled = !state.busy
+                            onClick = onRetry,
+                            enabled = !state.busy,
                         ) { Text(stringResource(R.string.diag_action_refresh)) }
                     }
                     if (!state.monitoringDesired || !monitoringAvailable) Text(
-                        stringResource(if (!state.monitoringDesired) R.string.alarms_monitor_stopped else R.string.alarms_monitor_unconfirmed),
-                        style = MaterialTheme.typography.bodySmall
+                        stringResource(
+                            if (!state.monitoringDesired) R.string.alarms_monitor_stopped
+                            else R.string.alarms_monitor_unconfirmed,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
                     )
                     if (state.notificationsBlocked || state.groupBlocked) {
                         val warning = if (state.notificationsBlocked) {
@@ -239,7 +255,7 @@ internal fun AlarmsScreen(
                         OutlinedButton(onClick = onNotificationSettings) {
                             ActionLabel(
                                 stringResource(R.string.alarms_open_notification_settings),
-                                R.drawable.ui_external
+                                R.drawable.ui_external,
                             )
                         }
                     }
@@ -250,13 +266,13 @@ internal fun AlarmsScreen(
                     Row(
                         Modifier.padding(start = 4.dp, top = 16.dp, bottom = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             painterResource(alarmGroupIcon(group)),
                             null,
                             Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             stringResource(
@@ -265,14 +281,15 @@ internal fun AlarmsScreen(
                                     AlarmGroup.TARGETS -> R.string.alarms_targets_group
                                     AlarmGroup.TEMPERATURE -> R.string.current_temperature
                                     AlarmGroup.STATUS -> R.string.widget_status
-                                }
+                                },
                             ),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .weight(1f)
-                                .semantics { heading() })
+                                .semantics { heading() },
+                        )
                     }
                 }
                 val types = state.projection.types.filter { it.definition.group == group }
@@ -294,15 +311,17 @@ internal fun AlarmsScreen(
                             onTargets = {
                                 onTargetSettings(
                                     if (isChargingTarget) SettingsContract.KEY_CHARGING_TARGET_MODE
-                                    else SettingsContract.KEY_DISCHARGING_TARGET
+                                    else SettingsContract.KEY_DISCHARGING_TARGET,
                                 )
-                            })
+                            },
+                        )
                     }
                     if (definition.bounds != null) {
                         items(
                             rows.alarms,
                             key = { "rule_${it.id}" },
-                            contentType = { "threshold" }) { alarm ->
+                            contentType = { "threshold" },
+                        ) { alarm ->
                             val custom = state.alarmSnapshot.custom[alarm.id]
                             ThresholdRow(
                                 alarm,
@@ -315,7 +334,8 @@ internal fun AlarmsScreen(
                                 onRemoveCustomSettings = {
                                     custom?.let { onRemoveCustomSettings(alarm, it) }
                                 },
-                                onEnabled = { onEnabled(type, alarm, it) })
+                                onEnabled = { onEnabled(type, alarm, it) },
+                            )
                         }
                         item(key = "add_$type", contentType = "add") {
                             AlarmSurface(last = index == types.lastIndex) {
@@ -324,13 +344,15 @@ internal fun AlarmsScreen(
                                     enabled = state.canMutate,
                                     modifier = Modifier
                                         .padding(
-                                            start = 16.dp, end = 14.dp, bottom = 8.dp
+                                            start = 16.dp,
+                                            end = 14.dp,
+                                            bottom = 8.dp,
                                         )
-                                        .heightIn(min = 48.dp)
+                                        .heightIn(min = 48.dp),
                                 ) {
                                     ActionLabel(
                                         stringResource(R.string.alarms_add_threshold),
-                                        settingIcon("alarms_add_threshold")
+                                        settingIcon("alarms_add_threshold"),
                                     )
                                 }
                             }
@@ -345,7 +367,7 @@ internal fun AlarmsScreen(
                         .padding(start = 4.dp, top = 24.dp, bottom = 10.dp)
                         .semantics { heading() },
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 AlarmSurface(first = true, last = true) {
                     Row(
@@ -355,19 +377,19 @@ internal fun AlarmsScreen(
                                 value = dismissLowBatteryOnRecovery,
                                 enabled = !state.busy,
                                 role = Role.Switch,
-                                onValueChange = onDismissLowBatteryOnRecovery
+                                onValueChange = onDismissLowBatteryOnRecovery,
                             )
                             .heightIn(min = 64.dp)
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.pref_dismiss_low_battery_on_recovery))
                             Text(
                                 stringResource(R.string.pref_dismiss_low_battery_on_recovery_summary),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Switch(dismissLowBatteryOnRecovery, null, enabled = !state.busy)
@@ -379,19 +401,19 @@ internal fun AlarmsScreen(
                     Text(
                         stringResource(R.string.alarms_invalid_records),
                         modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 items(state.projection.invalid, key = { "invalid_${it.id}" }) { rule ->
                     AlarmSurface(first = true, last = true) {
                         Text(
                             "#${rule.id} · ${rule.type} · ${rule.threshold}",
-                            Modifier.padding(16.dp)
+                            Modifier.padding(16.dp),
                         )
                         Text(
                             stringResource(if (rule.enabled) R.string.alarms_enabled else R.string.currently_disabled),
                             Modifier.padding(horizontal = 16.dp),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             if (rule.enabled) TextButton(onClick = {
@@ -401,7 +423,7 @@ internal fun AlarmsScreen(
                             }
                             TextButton(
                                 onClick = { recoveryAction = rule to true },
-                                enabled = state.canMutate
+                                enabled = state.canMutate,
                             ) {
                                 Text(stringResource(R.string.menu_delete_alarm))
                             }
@@ -425,7 +447,7 @@ internal fun AlarmsScreen(
             val subject = if (alarm == null) alarmTitle else stringResource(
                 R.string.alarm_custom_channel_name,
                 alarmTitle,
-                alarmThresholdLabel(alarm, convertFahrenheit)
+                alarmThresholdLabel(alarm, convertFahrenheit),
             )
             AlarmSettingsDialog(
                 subject = subject,
@@ -436,8 +458,10 @@ internal fun AlarmsScreen(
                 busy = state.busy,
                 readError = state.readError,
                 error = when (state.notice) {
-                    R.string.alarms_settings_unavailable, R.string.alarms_channel_registration_error, R.string.alarms_database_error -> stringResource(
-                        state.notice
+                    R.string.alarms_settings_unavailable, R.string.alarms_channel_registration_error,
+                    R.string.alarms_database_error,
+                    -> stringResource(
+                        state.notice,
                     )
 
                     else -> state.error
@@ -450,7 +474,8 @@ internal fun AlarmsScreen(
                     onSaveSettings(type, alarm, expected, sound, action) {
                         settingsType = null
                     }
-                })
+                },
+            )
         }
     }
     recoveryAction?.let { (rule, delete) ->
@@ -470,23 +495,22 @@ internal fun AlarmsScreen(
                 TextButton(onClick = { recoveryAction = null }) {
                     Text(
                         stringResource(
-                            R.string.cancel
-                        )
+                            R.string.cancel,
+                        ),
                     )
                 }
-            })
+            },
+        )
     }
 }
 
 @Composable
-private fun AlarmSurface(
-    first: Boolean = false, last: Boolean = false, content: @Composable ColumnScope.() -> Unit
-) {
+private fun AlarmSurface(first: Boolean = false, last: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(
         topStart = if (first) 20.dp else 0.dp,
         topEnd = if (first) 20.dp else 0.dp,
         bottomStart = if (last) 20.dp else 0.dp,
-        bottomEnd = if (last) 20.dp else 0.dp
+        bottomEnd = if (last) 20.dp else 0.dp,
     )
     Column(
         Modifier
@@ -494,7 +518,7 @@ private fun AlarmSurface(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .groupedCardBorder(first, last, MaterialTheme.colorScheme.outlineVariant),
-        content = content
+        content = content,
     )
 }
 
@@ -509,7 +533,7 @@ private fun AlarmTypeHeader(
     onEnabled: (Boolean) -> Unit,
     onAlarmSettings: () -> Unit,
     onChannelSettings: () -> Unit,
-    onTargets: () -> Unit
+    onTargets: () -> Unit,
 ) {
     val label = stringResource(alarmTypeLabel(definition.type))
     val channel = state.channelFor(definition.type)
@@ -521,14 +545,14 @@ private fun AlarmTypeHeader(
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 label,
                 Modifier
                     .weight(1f)
                     .padding(end = 8.dp),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             if (definition.bounds == null) {
                 if (state.hasSnapshot) Switch(
@@ -537,21 +561,23 @@ private fun AlarmTypeHeader(
                     enabled = state.canMutate,
                     modifier = Modifier
                         .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                        .semantics { contentDescription = label }) else Text(
+                        .semantics { contentDescription = label },
+                ) else Text(
                     stringResource(R.string.alarms_state_unknown),
                     Modifier
                         .weight(0.7f)
                         .padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             Box {
                 TooltipIconButton(
                     label = stringResource(R.string.alarms_options_tooltip),
-                    onClick = { options = true }) {
+                    onClick = { options = true },
+                ) {
                     Icon(
                         painterResource(R.drawable.ui_more),
-                        stringResource(R.string.alarms_options, label)
+                        stringResource(R.string.alarms_options, label),
                     )
                 }
                 DropdownMenu(expanded = options, onDismissRequest = { options = false }) {
@@ -561,13 +587,15 @@ private fun AlarmTypeHeader(
                         onClick = {
                             options = false
                             onAlarmSettings()
-                        })
+                        },
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.alarms_android_channel_settings)) },
                         onClick = {
                             options = false
                             onChannelSettings()
-                        })
+                        },
+                    )
                 }
             }
         }
@@ -575,7 +603,7 @@ private fun AlarmTypeHeader(
             stringResource(R.string.alarm_chan_disabled),
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error
+            color = MaterialTheme.colorScheme.error,
         )
         if (definition.group == AlarmGroup.TARGETS) {
             Text(
@@ -587,14 +615,14 @@ private fun AlarmTypeHeader(
                     .clickable(role = Role.Button, onClick = onTargets)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         }
         if (definition.type == "health_failure") Text(
             stringResource(R.string.alarms_android_problem_summary),
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -609,7 +637,7 @@ private fun ThresholdRow(
     onCustomSettings: () -> Unit,
     onChannelSettings: () -> Unit,
     onRemoveCustomSettings: () -> Unit,
-    onEnabled: (Boolean) -> Unit
+    onEnabled: (Boolean) -> Unit,
 ) {
     val (value, unit) = alarmThresholdParts(alarm, fahrenheit)
     val typeLabel = stringResource(alarmTypeLabel(alarm.type))
@@ -619,14 +647,15 @@ private fun ThresholdRow(
     var options by rememberSaveable { mutableStateOf(false) }
     AlarmSurface {
         HorizontalDivider(
-            Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant
+            Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
         )
         Row(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 buildAnnotatedString {
@@ -634,8 +663,8 @@ private fun ThresholdRow(
                     withStyle(
                         SpanStyle(
                             fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                            fontWeight = FontWeight.Medium
-                        )
+                            fontWeight = FontWeight.Medium,
+                        ),
                     ) { append(" $unit") }
                 },
                 Modifier
@@ -643,7 +672,8 @@ private fun ThresholdRow(
                     .padding(end = 8.dp)
                     .clearAndSetSemantics {},
                 style = MaterialTheme.typography.titleLarge,
-                color = if (alarm.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (alarm.enabled) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Switch(
                 checked = alarm.enabled,
@@ -651,16 +681,17 @@ private fun ThresholdRow(
                 enabled = enabled,
                 modifier = Modifier
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .semantics { contentDescription = "$typeLabel $value $unit" })
+                    .semantics { contentDescription = "$typeLabel $value $unit" },
+            )
             Box {
                 TooltipIconButton(
                     label = stringResource(R.string.alarms_options_tooltip),
                     onClick = { options = true },
-                    enabled = enabled
+                    enabled = enabled,
                 ) {
                     Icon(
                         painterResource(R.drawable.ui_more),
-                        stringResource(R.string.alarms_options, thresholdName)
+                        stringResource(R.string.alarms_options, thresholdName),
                     )
                 }
                 DropdownMenu(expanded = options, onDismissRequest = { options = false }) {
@@ -669,7 +700,11 @@ private fun ThresholdRow(
                         onEdit()
                     })
                     DropdownMenuItem(text = {
-                        Text(stringResource(if (hasCustomSettings) R.string.alarms_custom_edit else R.string.alarms_custom_create))
+                        Text(
+                            stringResource(
+                                if (hasCustomSettings) R.string.alarms_custom_edit else R.string.alarms_custom_create,
+                            ),
+                        )
                     }, enabled = enabled, onClick = {
                         options = false
                         onCustomSettings()
@@ -680,14 +715,16 @@ private fun ThresholdRow(
                             onClick = {
                                 options = false
                                 onChannelSettings()
-                            })
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.alarms_custom_remove)) },
                             enabled = enabled,
                             onClick = {
                                 options = false
                                 onRemoveCustomSettings()
-                            })
+                            },
+                        )
                     }
                 }
             }
@@ -707,7 +744,7 @@ private fun alarmThresholdParts(alarm: LogicalAlarm, fahrenheit: Boolean): Pair<
     val value = alarmThresholdInput(
         AlarmDraft(type = alarm.type, threshold = alarm.members.first().threshold),
         fahrenheit,
-        locale
+        locale,
     )
     val unit = if (alarm.type.startsWith("temp_")) {
         if (fahrenheit) "°F" else "°C"

@@ -19,46 +19,45 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 internal object ChipContentMigration : SettingsMigration {
     override val version: Int = 3
 
-    override fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    ) {
+    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
         val content = when (val storedValue = preferences.all[SettingsContract.KEY_CHIP_CONTENT]) {
             is Set<*> -> storedValue.filterIsInstance<String>().filterTo(linkedSetOf()) {
                 it in SettingsContract.ALL_CHIP_CONTENT
             }.ifEmpty { SettingsContract.DEFAULT_CHIP_CONTENT }
 
             is String -> migratedContent(storedValue)
+
             else -> SettingsContract.DEFAULT_CHIP_CONTENT
         }
         editor.putStringSet(SettingsContract.KEY_CHIP_CONTENT, content)
         editor.putString(
-            SettingsContract.KEY_CHIP_CONTENT_ORDER, ChipContentOrder.serialize(
+            SettingsContract.KEY_CHIP_CONTENT_ORDER,
+            ChipContentOrder.serialize(
                 preferences.getString(SettingsContract.KEY_CHIP_CONTENT_ORDER, null)?.split(",")
-                    ?: SettingsContract.ALL_CHIP_CONTENT
-            )
+                    ?: SettingsContract.ALL_CHIP_CONTENT,
+            ),
         )
     }
 
-    fun restoreImportedSettings(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) {
+    fun restoreImportedSettings(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         editor.putStringSet(
             SettingsContract.KEY_CHIP_CONTENT,
-            migratedContent(settings[SettingsContract.KEY_CHIP_CONTENT] as? String)
+            migratedContent(settings[SettingsContract.KEY_CHIP_CONTENT] as? String),
         )
         editor.putString(
             SettingsContract.KEY_CHIP_CONTENT_ORDER,
-            ChipContentOrder.serialize(SettingsContract.ALL_CHIP_CONTENT)
+            ChipContentOrder.serialize(SettingsContract.ALL_CHIP_CONTENT),
         )
     }
 
     internal fun migratedContent(legacyValue: String?): Set<String> = when (legacyValue) {
         SettingsContract.CHIP_CONTENT_TEMPERATURE -> setOf(
-            SettingsContract.CHIP_CONTENT_TEMPERATURE
+            SettingsContract.CHIP_CONTENT_TEMPERATURE,
         )
 
         "switching" -> setOf(
-            SettingsContract.CHIP_CONTENT_PERCENTAGE, SettingsContract.CHIP_CONTENT_TEMPERATURE
+            SettingsContract.CHIP_CONTENT_PERCENTAGE,
+            SettingsContract.CHIP_CONTENT_TEMPERATURE,
         )
 
         else -> setOf(SettingsContract.CHIP_CONTENT_PERCENTAGE)

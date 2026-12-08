@@ -35,16 +35,16 @@ class BatteryVoltageResolverTest {
             assertTrue(
                 "expected $value to be plausible",
                 BatteryVoltageValidator.isValidBroadcastMillivolts(
-                    value
-                )
+                    value,
+                ),
             )
         }
         for (value in listOf(3, 4, 0, -1, 499, 20001, Int.MAX_VALUE, Int.MIN_VALUE)) {
             assertFalse(
                 "expected $value to be implausible",
                 BatteryVoltageValidator.isValidBroadcastMillivolts(
-                    value
-                )
+                    value,
+                ),
             )
         }
     }
@@ -66,7 +66,8 @@ class BatteryVoltageResolverTest {
     fun `sysfs normalization rejects implausible values`() {
         for (raw in listOf("3", "0", "-1", "", "garbage", "20000001", "999999999999999999999")) {
             assertNull(
-                "expected '$raw' to be rejected", BatteryVoltageValidator.normalizeSysfsVoltage(raw)
+                "expected '$raw' to be rejected",
+                BatteryVoltageValidator.normalizeSysfsVoltage(raw),
             )
         }
     }
@@ -80,8 +81,11 @@ class BatteryVoltageResolverTest {
 
         assertEquals(
             BatteryVoltageReading(
-                3874, BatteryVoltageSource.BROADCAST, "ACTION_BATTERY_CHANGED / voltage"
-            ), reading
+                3874,
+                BatteryVoltageSource.BROADCAST,
+                "ACTION_BATTERY_CHANGED / voltage",
+            ),
+            reading,
         )
         assertEquals(0, sysfs.readCount)
         assertEquals(0, sysfs.listCount)
@@ -97,7 +101,9 @@ class BatteryVoltageResolverTest {
         val reading = resolver.resolve(3)
 
         val expected = BatteryVoltageReading(
-            3874, BatteryVoltageSource.SYSFS_DIRECT, "/sys/class/power_supply/battery/voltage_now"
+            3874,
+            BatteryVoltageSource.SYSFS_DIRECT,
+            "/sys/class/power_supply/battery/voltage_now",
         )
         assertEquals(expected, reading)
         assertEquals(expected, resolver.resolve(3))
@@ -125,20 +131,22 @@ class BatteryVoltageResolverTest {
                 BatteryVoltageReading(
                     3874,
                     BatteryVoltageSource.SYSFS_DIRECT,
-                    "/sys/class/power_supply/battery/voltage_now"
-                ), resolver.resolve(3)
+                    "/sys/class/power_supply/battery/voltage_now",
+                ),
+                resolver.resolve(3),
             )
 
             File(sysfsRoot, "battery/voltage_now").writeText("garbage")
 
             val expected = BatteryVoltageReading(
-                3900, BatteryVoltageSource.SYSFS_DIRECT, "/sys/class/power_supply/bms/voltage_now"
+                3900,
+                BatteryVoltageSource.SYSFS_DIRECT,
+                "/sys/class/power_supply/bms/voltage_now",
             )
             assertEquals(expected, resolver.resolve(3))
             assertEquals(expected, resolver.resolve(3))
         }
     }
-
 
     @Test
     fun `discovery prefers the canonical battery supply over bms`() {
@@ -211,7 +219,7 @@ class BatteryVoltageResolverTest {
             createSupply(root, "oem-pack", "Battery", voltageNow = "3874000")
             assertEquals(
                 File(root, "oem-pack/voltage_now").path to 3874,
-                discoverBatteryVoltage(DirectSysfsAccessor(), root.path, pixel)
+                discoverBatteryVoltage(DirectSysfsAccessor(), root.path, pixel),
             )
         }
     }
@@ -238,9 +246,8 @@ class BatteryVoltageResolverTest {
         }
     }
 
-    private class PrefixedSysfsAccessor(
-        private val prefix: String, private val delegate: SysfsAccessor
-    ) : SysfsAccessor {
+    private class PrefixedSysfsAccessor(private val prefix: String, private val delegate: SysfsAccessor) :
+        SysfsAccessor {
         override fun list(path: String): List<String> = delegate.list(prefix + path)
 
         override fun read(path: String): String? = delegate.read(prefix + path)

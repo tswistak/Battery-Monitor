@@ -35,7 +35,7 @@ class BatteryReadingSourcesInstrumentedTest {
         val context = instrumentation.targetContext
         DisplayStrings.setResources(context.resources)
         val intent = requireNotNull(
-            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)),
         )
         val snapshot = AdvancedBatteryStatsCollector.collectBasic(context)
         val charging = normalizedDiagnosticGroups(snapshot, 1)[2].rows
@@ -49,22 +49,27 @@ class BatteryReadingSourcesInstrumentedTest {
         val fields = snapshot.serviceLabels.zip(snapshot.serviceValues).toMap()
         val fastCharging = charging.single { it.rawKey == "fast_charging" }
         if (fields["hv_charger"] == "true" && fields["status"] == "2" && fields["plugged"] in setOf(
-                "1", "2"
+                "1",
+                "2",
             )
         ) {
             assertEquals("ACTION_BATTERY_CHANGED / hv_charger", fastCharging.source)
             assertEquals(R.string.yes, fastCharging.valueLabel)
         }
-        instrumentation.sendStatus(0, Bundle().apply {
-            putString("charging_source", row.rawValue)
-            putString("source", row.source)
-            putString(
-                "fast_charging", fastCharging.valueLabel.takeIf { it != 0 }?.let(context::getString)
-            )
-            putString(
-                "battery_broadcast",
-                snapshot.serviceLabels.zip(snapshot.serviceValues).joinToString()
-            )
-        })
+        instrumentation.sendStatus(
+            0,
+            Bundle().apply {
+                putString("charging_source", row.rawValue)
+                putString("source", row.source)
+                putString(
+                    "fast_charging",
+                    fastCharging.valueLabel.takeIf { it != 0 }?.let(context::getString),
+                )
+                putString(
+                    "battery_broadcast",
+                    snapshot.serviceLabels.zip(snapshot.serviceValues).joinToString(),
+                )
+            },
+        )
     }
 }

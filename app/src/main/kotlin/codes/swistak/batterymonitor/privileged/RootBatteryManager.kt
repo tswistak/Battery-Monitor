@@ -22,15 +22,16 @@ import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import java.util.Base64
 
-internal fun collectBatteryManagerWithoutContext(
-    snapshot: AdvancedBatterySnapshot, forMonitoring: Boolean = false
-) {
+internal fun collectBatteryManagerWithoutContext(snapshot: AdvancedBatterySnapshot, forMonitoring: Boolean = false) {
     val now = { BatteryMeasurementTime.now() }
     val manager = runCatching {
         BatteryManager::class.java.getDeclaredConstructor().newInstance()
     }.getOrElse {
         AdvancedBatteryStatsCollector.recordBatteryManagerFailure(
-            snapshot, now, allowPrivilegedBatteryApi = !forMonitoring, forMonitoring = forMonitoring
+            snapshot,
+            now,
+            allowPrivilegedBatteryApi = !forMonitoring,
+            forMonitoring = forMonitoring,
         )
         return
     }
@@ -39,7 +40,7 @@ internal fun collectBatteryManagerWithoutContext(
         manager,
         allowPrivilegedBatteryApi = !forMonitoring,
         now = now,
-        forMonitoring = forMonitoring
+        forMonitoring = forMonitoring,
     )
 }
 
@@ -65,11 +66,11 @@ internal object RootBatteryManager {
         snapshot: AdvancedBatterySnapshot,
         executor: CommandExecutor,
         installedApk: String,
-        now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() }
+        now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
     ) {
         val quotedApk = "'${installedApk.replace("'", "'\\''")}'"
         val output = executor.runRaw(
-            "CLASSPATH=$quotedApk /system/bin/app_process /system/bin ${javaClass.name}"
+            "CLASSPATH=$quotedApk /system/bin/app_process /system/bin ${javaClass.name}",
         )
         val readings =
             output?.lineSequence()?.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)
@@ -123,12 +124,16 @@ internal object RootBatteryManager {
             snapshot.reportedCapacityPercent = it
         }
         mergeField(
-            "state_of_health", snapshot.stateOfHealthPercent, readings.stateOfHealthPercent
+            "state_of_health",
+            snapshot.stateOfHealthPercent,
+            readings.stateOfHealthPercent,
         ) {
             snapshot.stateOfHealthPercent = it
         }
         mergeField(
-            "charge_time_remaining", snapshot.chargeTimeRemainingMs, readings.chargeTimeRemainingMs
+            "charge_time_remaining",
+            snapshot.chargeTimeRemainingMs,
+            readings.chargeTimeRemainingMs,
         ) {
             snapshot.chargeTimeRemainingMs = it
         }

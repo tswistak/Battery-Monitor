@@ -97,7 +97,9 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 
-class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChangeListener {
+class DiagnosticsFragment :
+    Fragment(),
+    SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         private const val KEY_ADB = "diagnostics_adb"
 
@@ -108,7 +110,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             "diagnostics_notifications",
             "diagnostics_live_updates",
             KEY_ADB,
-            "diagnostics_battery_optimization"
+            "diagnostics_battery_optimization",
         )
 
         private const val HEALTHY_HEARTBEAT_AGE_MS = 5L * 60L * 1000L
@@ -195,13 +197,14 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsPreferences = requireContext().getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         dialogModel = ViewModelProvider(this)[DiagnosticsDialogViewModel::class.java]
         if (!dialogModel.initialized) {
             dialogState.restore(
                 savedInstanceState?.getString(KEY_DIALOG),
-                savedInstanceState?.getInt(KEY_CONDITION, -1)
+                savedInstanceState?.getInt(KEY_CONDITION, -1),
             )
             dialogModel.initialized = true
         }
@@ -217,36 +220,39 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             "diagnostics_battery_optimization" to MonitorAction(R.string.diagnostics_battery_optimization),
             "diagnostics_vendor_settings" to MonitorAction(
                 R.string.diagnostics_vendor_settings,
-                getString(R.string.diagnostics_vendor_settings_summary)
+                getString(R.string.diagnostics_vendor_settings_summary),
             ),
             "diagnostics_dont_kill_my_app" to MonitorAction(
                 R.string.diagnostics_dont_kill_my_app,
-                getString(R.string.diagnostics_dont_kill_my_app_summary)
+                getString(R.string.diagnostics_dont_kill_my_app_summary),
             ),
             "debug_logging" to MonitorAction(R.string.diagnostics_debug_logs),
             "diagnostics_export" to MonitorAction(
-                R.string.diagnostics_export, getString(R.string.diagnostics_export_summary)
+                R.string.diagnostics_export,
+                getString(R.string.diagnostics_export_summary),
             ),
             "diagnostics_clear" to MonitorAction(
-                R.string.diagnostics_clear, getString(R.string.diagnostics_clear_summary)
+                R.string.diagnostics_clear,
+                getString(R.string.diagnostics_clear_summary),
             ),
             "hint" to MonitorAction(
-                R.string.charging_diagnostics_instructions_hint
+                R.string.charging_diagnostics_instructions_hint,
             ),
             "charging_diagnostics_capture" to MonitorAction(
                 R.string.charging_diagnostics_capture,
-                getString(R.string.charging_diagnostics_capture_summary)
+                getString(R.string.charging_diagnostics_capture_summary),
             ),
             "charging_diagnostics_report" to MonitorAction(
                 R.string.charging_diagnostics_report,
-                getString(R.string.charging_diagnostics_report_summary)
+                getString(R.string.charging_diagnostics_report_summary),
             ),
             "charging_diagnostics_clear" to MonitorAction(
                 R.string.charging_diagnostics_clear,
-                getString(R.string.charging_diagnostics_clear_summary)
+                getString(R.string.charging_diagnostics_clear_summary),
             ),
             "monitor_stop" to MonitorAction(
-                R.string.diag_stop_monitor, getString(R.string.diag_stop_monitor_summary)
+                R.string.diag_stop_monitor,
+                getString(R.string.diag_stop_monitor_summary),
             ),
             "monitor_start" to MonitorAction(R.string.diag_start_monitor),
         )
@@ -255,7 +261,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             settingsPreferences.edit {
                 putBoolean(
                     SettingsContract.KEY_DEBUG_LOGGING,
-                    !settingsPreferences.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false)
+                    !settingsPreferences.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false),
                 )
             }
         }
@@ -268,9 +274,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         if (actionsOnly) return null
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -282,27 +286,34 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                             "diagnostics_live_updates",
                             KEY_ADB,
                             "diagnostics_root",
-                            "diagnostics_shizuku"
-                        ), R.string.diagnostics_monitoring to listOf(
+                            "diagnostics_shizuku",
+                        ),
+                        R.string.diagnostics_monitoring to listOf(
                             "diagnostics_service",
                             "diagnostics_database",
                             "diagnostics_battery_optimization",
                             "diagnostics_vendor_settings",
                             "diagnostics_dont_kill_my_app",
                             "monitor_start",
-                            "monitor_stop"
-                        ), R.string.diagnostics_device_and_logs to listOf(
-                            "debug_logging", "diagnostics_export", "diagnostics_clear"
-                        ), R.string.charging_diagnostics_title to listOf(
+                            "monitor_stop",
+                        ),
+                        R.string.diagnostics_device_and_logs to listOf(
+                            "debug_logging",
+                            "diagnostics_export",
+                            "diagnostics_clear",
+                        ),
+                        R.string.charging_diagnostics_title to listOf(
                             "hint",
                             "charging_diagnostics_capture",
                             "charging_diagnostics_report",
-                            "charging_diagnostics_clear"
-                        )
+                            "charging_diagnostics_clear",
+                        ),
                     ).filter { (title, _) ->
-                        (title == R.string.charging_diagnostics_title) == (arguments?.getBoolean(
-                            "charging"
-                        ) == true)
+                        (title == R.string.charging_diagnostics_title) == (
+                            arguments?.getBoolean(
+                                "charging",
+                            ) == true
+                            )
                     }
                     MonitorOperationScreen(groups, actions, highlightedAction)
                     Dialogs()
@@ -381,7 +392,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 },
                 dismissButton = {
                     TextButton(onClick = state::dismiss) { Text(stringResource(R.string.cancel)) }
-                })
+                },
+            )
 
             DiagnosticsDialog.CHARGING_CONDITION -> AlertDialog(
                 onDismissRequest = state::dismiss,
@@ -392,16 +404,16 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                         R.string.charging_diagnostics_condition_fixed,
                         R.string.charging_diagnostics_condition_adaptive,
                         R.string.charging_diagnostics_condition_scheduled,
-                        R.string.charging_diagnostics_condition_other
+                        R.string.charging_diagnostics_condition_other,
                     )
                     Column(
                         Modifier
                             .verticalScroll(rememberScrollState())
-                            .selectableGroup()
+                            .selectableGroup(),
                     ) {
                         Text(
                             stringResource(R.string.charging_diagnostics_condition_help),
-                            Modifier.padding(bottom = 16.dp)
+                            Modifier.padding(bottom = 16.dp),
                         )
                         labels.forEachIndexed { index, label ->
                             Row(
@@ -411,12 +423,14 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                                     .selectable(
                                         selected = state.selectedCondition == index,
                                         role = Role.RadioButton,
-                                        onClick = { state.selectedCondition = index })
+                                        onClick = { state.selectedCondition = index },
+                                    )
                                     .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 RadioButton(
-                                    selected = state.selectedCondition == index, onClick = null
+                                    selected = state.selectedCondition == index,
+                                    onClick = null,
                                 )
                                 Text(stringResource(label), Modifier.padding(start = 12.dp))
                             }
@@ -424,14 +438,14 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     }
                 },
                 confirmButton = {
-                    TextButton(
-                        enabled = state.selectedCondition != null, onClick = {
-                            state.confirmCondition()?.let(::captureChargingSnapshot)
-                        }) { Text(stringResource(R.string.okay)) }
+                    TextButton(enabled = state.selectedCondition != null, onClick = {
+                        state.confirmCondition()?.let(::captureChargingSnapshot)
+                    }) { Text(stringResource(R.string.okay)) }
                 },
                 dismissButton = {
                     TextButton(onClick = state::dismiss) { Text(stringResource(R.string.cancel)) }
-                })
+                },
+            )
 
             DiagnosticsDialog.FIXED_CHARGING_LIMIT -> NumericValueDialog(
                 label = stringResource(R.string.charging_diagnostics_condition_fixed),
@@ -446,7 +460,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     getString(
                         R.string.alarms_numeric_range,
                         ChargingDiagnosticCondition.MIN_FIXED_PERCENT,
-                        ChargingDiagnosticCondition.MAX_FIXED_PERCENT
+                        ChargingDiagnosticCondition.MAX_FIXED_PERCENT,
                     )
                 },
                 onSave = {
@@ -454,7 +468,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     captureChargingSnapshot(ChargingDiagnosticCondition.Fixed(it))
                 },
                 onCancel = state::dismiss,
-                fieldLabel = stringResource(R.string.settings_numeric_value)
+                fieldLabel = stringResource(R.string.settings_numeric_value),
             )
 
             DiagnosticsDialog.MONITOR_REPORT -> MonitorReport(state)
@@ -464,12 +478,14 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 DiagnosticReportDialog(
                     create = { include ->
                         ChargingDiagnosticReport.create(
-                            appContext, ChargingDiagnosticStore.read(appContext), include
+                            appContext,
+                            ChargingDiagnosticStore.read(appContext),
+                            include,
                         )
                     },
                     optionLabel = R.string.diag_include_apps,
                     titleResource = R.string.charging_diagnostics_report,
-                    onDismiss = state::dismiss
+                    onDismiss = state::dismiss,
                 )
             }
         }
@@ -484,7 +500,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             val current =
                 ViewModelProvider(requireActivity())[DiagnosticsViewModel::class.java].state.value
             val appResult = current.appRaw?.let { Result.success(it) } ?: withTimeoutOrNull(
-                REPORT_OEM_TIMEOUT_MS.milliseconds
+                REPORT_OEM_TIMEOUT_MS.milliseconds,
             ) {
                 runInterruptible(Dispatchers.IO) {
                     runCatching {
@@ -500,21 +516,28 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             val advanced = current.advanced?.takeIf {
                 when (it.accessMethod) {
                     AdvancedBatterySnapshot.ACCESS_ROOT -> access.root && root != false
-                    AdvancedBatterySnapshot.ACCESS_SHIZUKU -> access.shizuku && shizuku == DiagnosticsReport.ShizukuStatus.PERMISSION_GRANTED
+
+                    AdvancedBatterySnapshot.ACCESS_SHIZUKU ->
+                        access.shizuku &&
+                            shizuku == DiagnosticsReport.ShizukuStatus.PERMISSION_GRANTED
 
                     else -> false
                 }
             }
             val adb = current.adb?.takeIf {
                 access.adb && current.adbGrants.isNotEmpty() && current.adbGrants == AdbBatteryPermission.granted(
-                    appContext
+                    appContext,
                 )
             }
             val limitations = buildList {
                 when {
                     appResult == null -> add("Ordinary-app OEM capture timed out.")
+
                     appResult.isFailure -> add("Ordinary-app OEM capture failed.")
-                    current.appRaw != null && current.rawStatus != 0 -> add("Ordinary-app readings are from an earlier refresh after a collection failure.")
+
+                    current.appRaw != null && current.rawStatus != 0 -> add(
+                        "Ordinary-app readings are from an earlier refresh after a collection failure.",
+                    )
                 }
                 when {
                     advanced != null && current.stale -> add("Privileged readings are from an earlier refresh.")
@@ -528,7 +551,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                         root,
                         shizuku,
                         listOfNotNull(current.basic, appResult?.getOrNull(), adb, advanced),
-                        limitations
+                        limitations,
                     )
                 }
             }
@@ -547,7 +570,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 text = { Text(stringResource(message)) },
                 confirmButton = {
                     TextButton(onClick = state::dismiss) { Text(stringResource(R.string.cancel)) }
-                })
+                },
+            )
         } else {
             DiagnosticReportDialog(
                 primaryOptionLabel = R.string.diag_include_debug,
@@ -555,10 +579,12 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 titleResource = R.string.diagnostics_export,
                 create = { includeDebug, includeRaw ->
                     DiagnosticsReport.create(
-                        captured, includeDebug, includeRaw
+                        captured,
+                        includeDebug,
+                        includeRaw,
                     )
                 },
-                onDismiss = state::dismiss
+                onDismiss = state::dismiss,
             )
         }
     }
@@ -573,7 +599,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         if (key != SettingsContract.KEY_DEBUG_LOGGING) return
         DebugLogCollector.sync(
-            requireContext(), sharedPreferences.getBoolean(key, false)
+            requireContext(),
+            sharedPreferences.getBoolean(key, false),
         )
         refreshDebugLoggingSummary()
     }
@@ -624,7 +651,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             onClick = {
                 val context = requireContext()
                 if (family != null && !BackgroundSettingsNavigator.openVendorSettings(
-                        context, family
+                        context,
+                        family,
                     )
                 ) {
                     context.showToast(R.string.diag_value_not_available)
@@ -639,7 +667,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             val cleared = DebugLogCollector.clear(requireContext())
             requireContext().showToast(
                 if (cleared) R.string.diagnostics_logs_cleared else R.string.diagnostics_logs_clear_failed,
-                Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT,
             )
         }
         action(KEY_CHARGING_CAPTURE)?.onClick = {
@@ -666,31 +694,37 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             AdbBatteryPermission.entries.joinToString("\n") { permission ->
                 getString(
                     if (permission in adbGrants) R.string.diagnostics_adb_granted
-                    else R.string.diagnostics_adb_not_granted, permission.name
+                    else R.string.diagnostics_adb_not_granted,
+                    permission.name,
                 )
-            }, checkedAtMillis
+            },
+            checkedAtMillis,
         )
         val notificationsAllowed = notificationManager.areNotificationsEnabled()
         val mainChannelAllowed = notificationManager.getNotificationChannel(
-            NotificationChannels.CHAN_ID_MAIN
+            NotificationChannels.CHAN_ID_MAIN,
         )?.importance != NotificationManager.IMPORTANCE_NONE
         action(KEY_NOTIFICATIONS)?.summary = checkedSummary(
-            permissionSummary(notificationsAllowed && mainChannelAllowed), checkedAtMillis
+            permissionSummary(notificationsAllowed && mainChannelAllowed),
+            checkedAtMillis,
         )
 
         action(KEY_LIVE_UPDATES)?.apply {
             isVisible = BatteryInfoService.supportsLiveUpdates()
             summary = checkedSummary(
                 if (settingsPreferences.getString(
-                        SettingsContract.KEY_LIVE_UPDATE_DISPLAY, null
+                        SettingsContract.KEY_LIVE_UPDATE_DISPLAY,
+                        null,
                     ) == "never"
                 ) {
                     getString(R.string.currently_disabled)
                 } else permissionSummary(
-                    notificationsAllowed && BatteryInfoService.isLiveUpdateEnabledInSystem(context) && notificationManager.getNotificationChannel(
-                        NotificationChannels.CHAN_ID_LIVE_UPDATE
-                    )?.importance != NotificationManager.IMPORTANCE_NONE
-                ), checkedAtMillis
+                    notificationsAllowed && BatteryInfoService.isLiveUpdateEnabledInSystem(context) &&
+                        notificationManager.getNotificationChannel(
+                            NotificationChannels.CHAN_ID_LIVE_UPDATE,
+                        )?.importance != NotificationManager.IMPORTANCE_NONE,
+                ),
+                checkedAtMillis,
             )
         }
 
@@ -709,7 +743,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         action(KEY_BATTERY_OPTIMIZATION)?.summary = checkedSummary(
             if (powerManager.isIgnoringBatteryOptimizations(context.packageName)) {
                 getString(R.string.diagnostics_unrestricted)
-            } else getString(R.string.diagnostics_restricted_tap_to_fix), checkedAtMillis
+            } else getString(R.string.diagnostics_restricted_tap_to_fix),
+            checkedAtMillis,
         )
 
         refreshDebugLoggingSummary()
@@ -780,7 +815,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 refreshChargingDiagnosticsSummary()
                 requireContext().showToast(
                     if (snapshot != null) R.string.charging_diagnostics_captured
-                    else R.string.charging_diagnostics_capture_failed
+                    else R.string.charging_diagnostics_capture_failed,
                 )
             }
         }.apply { name = "charging-limit-diagnostics" }.start()
@@ -794,17 +829,24 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                 getString(R.string.charging_diagnostics_report_summary)
             } else {
                 resources.getQuantityString(
-                    R.plurals.charging_diagnostics_snapshot_count, count, count
+                    R.plurals.charging_diagnostics_snapshot_count,
+                    count,
+                    count,
                 )
             }
         }
         action(KEY_CHARGING_CLEAR)?.isEnabled = count > 0
         action(KEY_CHARGING_CAPTURE)?.summary =
-            getString(if (capturing) R.string.charging_diagnostics_capturing else R.string.charging_diagnostics_capture_summary)
+            getString(
+                if (capturing) R.string.charging_diagnostics_capturing
+                else R.string.charging_diagnostics_capture_summary,
+            )
     }
 
     private fun showChargingReportActions() {
-        if (ChargingDiagnosticStore.read(requireContext()).size < 2) requireContext().showToast(R.string.charging_diagnostics_need_two)
+        if (ChargingDiagnosticStore.read(requireContext()).size <
+            2
+        ) requireContext().showToast(R.string.charging_diagnostics_need_two)
         else dialogState.open(DiagnosticsDialog.CHARGING_REPORT)
     }
 
@@ -813,10 +855,12 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         val healthState = MonitoringHealthStore.read(context)
         val now = SystemClock.elapsedRealtime()
         val heartbeat = maxOf(
-            healthState.serviceHeartbeatElapsedTime, latestServiceResponseElapsedTime
+            healthState.serviceHeartbeatElapsedTime,
+            latestServiceResponseElapsedTime,
         )
         val databaseHeartbeat = maxOf(
-            healthState.databaseHeartbeatElapsedTime, latestDatabaseResponseElapsedTime
+            healthState.databaseHeartbeatElapsedTime,
+            latestDatabaseResponseElapsedTime,
         )
         val serviceDesired = BackgroundServiceWatchdog.isServiceDesired(context)
         action(KEY_SERVICE)?.apply {
@@ -826,13 +870,16 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     serviceDesired && !serviceCheckFailed && isFresh(now, heartbeat),
                     heartbeat,
                     now,
-                    if (serviceDesired) R.string.diagnostics_not_running_tap_to_start else R.string.currently_disabled
-                ), latestServiceAttemptMillis
+                    if (serviceDesired) R.string.diagnostics_not_running_tap_to_start else R.string.currently_disabled,
+                ),
+                latestServiceAttemptMillis,
             )
         }
         action(KEY_HEARTBEAT)?.summary = when {
             heartbeat !in 1..now -> getString(R.string.diag_value_not_available)
+
             !isFresh(now, heartbeat) -> getString(R.string.current_stale)
+
             else -> DateFormat.getTimeInstance(DateFormat.MEDIUM)
                 .format(Date(System.currentTimeMillis() - (now - heartbeat)))
         }
@@ -840,7 +887,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         action("monitor_start")?.isVisible = !serviceDesired
         action("monitor_stop")?.isVisible = serviceDesired
         val loggingEnabled = settingsPreferences.getBoolean(
-            SettingsContract.KEY_ENABLE_LOGGING, true
+            SettingsContract.KEY_ENABLE_LOGGING,
+            true,
         )
         action(KEY_DATABASE)?.apply {
             isEnabled = loggingEnabled && !checkingDatabase && !appOperationRefreshing
@@ -851,8 +899,9 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     now,
                     if (!loggingEnabled) R.string.currently_disabled
                     else if (databaseCheckFailed) R.string.diagnostics_database_failed
-                    else R.string.diagnostics_no_recent_database_access
-                ), latestDatabaseAttemptMillis
+                    else R.string.diagnostics_no_recent_database_access,
+                ),
+                latestDatabaseAttemptMillis,
             )
         }
     }
@@ -861,13 +910,11 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         if (attemptedAtMillis <= 0L) summary else "$summary\n${
             getString(
                 R.string.diag_last_checked,
-                DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(attemptedAtMillis))
+                DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(attemptedAtMillis)),
             )
         }"
 
-    private fun statusWithAge(
-        healthy: Boolean, timestamp: Long, now: Long, unhealthyText: Int
-    ): String {
+    private fun statusWithAge(healthy: Boolean, timestamp: Long, now: Long, unhealthyText: Int): String {
         if (!healthy) return getString(unhealthyText)
         val age = DiagnosticsDurationFormatter.format(requireContext(), now - timestamp)
         return getString(R.string.diagnostics_working_last_seen, age)
@@ -888,7 +935,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         }
         return if (runCatching {
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-            }.getOrDefault(false)) getString(R.string.yes) else getString(R.string.diagnostics_shizuku_permission_missing)
+            }.getOrDefault(false)
+        ) getString(R.string.yes) else getString(R.string.diagnostics_shizuku_permission_missing)
     }
 
     private fun shizukuReportStatus(): DiagnosticsReport.ShizukuStatus {
@@ -897,7 +945,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         }
         return if (runCatching {
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-            }.getOrDefault(false)) DiagnosticsReport.ShizukuStatus.PERMISSION_GRANTED
+            }.getOrDefault(false)
+        ) DiagnosticsReport.ShizukuStatus.PERMISSION_GRANTED
         else DiagnosticsReport.ShizukuStatus.PERMISSION_MISSING
     }
 
@@ -923,9 +972,10 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
             if (runCatching {
                     Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED
-                }.getOrDefault(false)) {
+                }.getOrDefault(false)
+            ) {
                 if (runCatching { Shizuku.shouldShowRequestPermissionRationale() }.getOrDefault(
-                        false
+                        false,
                     )
                 ) {
                     openShizuku()
@@ -941,7 +991,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
 
     private fun openShizuku() {
         val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(
-            "moe.shizuku.privileged.api"
+            "moe.shizuku.privileged.api",
         )
         if (launchIntent != null) {
             startActivity(launchIntent)
@@ -949,8 +999,9 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             runCatching {
                 startActivity(
                     Intent(
-                        Intent.ACTION_VIEW, "https://shizuku.rikka.app/guide/setup/".toUri()
-                    )
+                        Intent.ACTION_VIEW,
+                        "https://shizuku.rikka.app/guide/setup/".toUri(),
+                    ),
                 )
             }
         }
@@ -969,7 +1020,10 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
     }
 
     private fun requestMonitoringServiceResponse(
-        generation: Int, restarting: Boolean, allowRestart: Boolean, onComplete: () -> Unit
+        generation: Int,
+        restarting: Boolean,
+        allowRestart: Boolean,
+        onComplete: () -> Unit,
     ) {
         val context = requireContext().applicationContext
         latestServiceAttemptMillis = System.currentTimeMillis()
@@ -984,7 +1038,7 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     return
                 }
                 latestServiceResponseElapsedTime = resultData?.getLong(
-                    BatteryInfoService.DIAGNOSTICS_RESULT_TIMESTAMP
+                    BatteryInfoService.DIAGNOSTICS_RESULT_TIMESTAMP,
                 )?.takeIf { it > 0L } ?: SystemClock.elapsedRealtime()
                 serviceCheckFailed = false
                 checkingService = false
@@ -1009,11 +1063,14 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
     }
 
     private fun handleMissingServiceResponse(
-        generation: Int, restarting: Boolean, allowRestart: Boolean, onComplete: () -> Unit
+        generation: Int,
+        restarting: Boolean,
+        allowRestart: Boolean,
+        onComplete: () -> Unit,
     ) {
         if (generation != serviceCheckGeneration || !isAdded) return
         if (!allowRestart || restarting || !BackgroundServiceWatchdog.isServiceDesired(
-                requireContext()
+                requireContext(),
             )
         ) {
             serviceCheckFailed = true
@@ -1031,7 +1088,10 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         mainHandler.postDelayed({
             if (restartGeneration == serviceCheckGeneration && isAdded) {
                 requestMonitoringServiceResponse(
-                    restartGeneration, restarting = true, allowRestart, onComplete
+                    restartGeneration,
+                    restarting = true,
+                    allowRestart,
+                    onComplete,
                 )
             }
         }, SERVICE_RESTART_DELAY_MS)
@@ -1074,10 +1134,11 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
                     databaseCheckFailed = true
                     if (notify) {
                         val storageProblem =
-                            checkResult.error.hasCause<SQLiteFullException>() || appContext.filesDir.usableSpace < LOW_STORAGE_THRESHOLD_BYTES
+                            checkResult.error.hasCause<SQLiteFullException>() ||
+                                appContext.filesDir.usableSpace < LOW_STORAGE_THRESHOLD_BYTES
                         requireContext().showToast(
                             if (storageProblem) R.string.diagnostics_database_failed_storage
-                            else R.string.diagnostics_database_failed
+                            else R.string.diagnostics_database_failed,
                         )
                     }
                 }
@@ -1103,7 +1164,8 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
     }
 
     private fun BatteryInfoService.ServiceStartResult.isRequestAccepted(): Boolean =
-        this == BatteryInfoService.ServiceStartResult.START_REQUESTED || this == BatteryInfoService.ServiceStartResult.FALLBACK_REQUESTED
+        this == BatteryInfoService.ServiceStartResult.START_REQUESTED ||
+            this == BatteryInfoService.ServiceStartResult.FALLBACK_REQUESTED
 
     private fun openBatteryOptimizationSettings(): Boolean =
         BackgroundSettingsNavigator.openBatteryOptimization(requireContext())
@@ -1114,5 +1176,4 @@ class DiagnosticsFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             checked = settingsPreferences.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false)
         }
     }
-
 }

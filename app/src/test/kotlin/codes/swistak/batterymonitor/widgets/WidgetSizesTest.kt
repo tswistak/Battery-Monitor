@@ -26,14 +26,15 @@ class WidgetSizesTest {
     fun reportedSizesDrivePreviewAndRenderingWithBoundedVariants() {
         val options = legacyOptions().apply {
             putParcelableArrayList(
-                AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(
                     SizeF(280f, 170f),
                     SizeF(220.5f, 200.5f),
                     SizeF(300f, 150f),
                     SizeF(240f, 180f),
                     SizeF(260f, 190f),
-                    SizeF(0f, 200f)
-                )
+                    SizeF(0f, 200f),
+                ),
             )
         }
         val portrait =
@@ -44,7 +45,7 @@ class WidgetSizesTest {
         assertEquals(WidgetSize(300, 150), landscape)
         assertEquals(
             setOf(WidgetSize(220, 150), portrait, landscape, WidgetSize(260, 190)),
-            renderedSizes(options).toSet()
+            renderedSizes(options).toSet(),
         )
     }
 
@@ -52,7 +53,8 @@ class WidgetSizesTest {
     fun missingOrUnusableHostSizesFallBackToProviderDefault() {
         val options = Bundle().apply {
             putParcelableArrayList(
-                AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(0f, 0f))
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(0f, 0f)),
             )
             putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, -1)
         }
@@ -67,7 +69,8 @@ class WidgetSizesTest {
     fun legacyBoundsRemainPortraitAndLandscapeEstimates() {
         val options = legacyOptions().apply {
             putParcelableArrayList(
-                AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(400f, 400f))
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(SizeF(400f, 400f)),
             )
         }
         val portrait =

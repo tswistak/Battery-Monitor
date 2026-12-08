@@ -22,11 +22,13 @@ import java.security.MessageDigest
 
 internal enum class AppendWatermarkStore(val timeKey: String, val idKey: String) {
     MANUAL(
-        SettingsContract.KEY_LAST_LOG_EXPORT_TIME, SettingsContract.KEY_LAST_LOG_EXPORT_ID
+        SettingsContract.KEY_LAST_LOG_EXPORT_TIME,
+        SettingsContract.KEY_LAST_LOG_EXPORT_ID,
     ),
     AUTOMATIC(
-        SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID
-    )
+        SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME,
+        SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID,
+    ),
 }
 
 internal data class AppendWatermark(val store: AppendWatermarkStore, val key: HistoryKey)
@@ -40,7 +42,7 @@ internal object AppendReplacement {
         stagedOriginal: File,
         original: File,
         prepared: File,
-        watermark: AppendWatermark?
+        watermark: AppendWatermark?,
     ) {
         val receipt = original.receipt()
         if (watermark != null) {
@@ -84,7 +86,9 @@ internal object AppendReplacement {
         if (watermark == null) {
             try {
                 if (!LogExport.documentMatches(context, uri, original)) replace(
-                    context, uri, original
+                    context,
+                    uri,
+                    original,
                 )
             } catch (failure: Exception) {
                 recoveryFailure(context, uri, original, failure)
@@ -98,9 +102,13 @@ internal object AppendReplacement {
             watermark?.let {
                 LogExport.withWatermarkLock(context) {
                     context.getSharedPreferences(
-                        SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+                        SettingsContract.SETTINGS_FILE,
+                        Context.MODE_PRIVATE,
                     ).saveExportWatermark(
-                        it.store.timeKey, it.store.idKey, it.key, retryEqual = true
+                        it.store.timeKey,
+                        it.store.idKey,
+                        it.key,
+                        retryEqual = true,
                     )
                 }
             }
@@ -158,12 +166,11 @@ internal object AppendReplacement {
         }
     }
 
-    private fun recoveryFailure(
-        context: Context, uri: Uri, original: File, failure: Exception
-    ): Nothing {
+    private fun recoveryFailure(context: Context, uri: Uri, original: File, failure: Exception): Nothing {
         Log.e("LogExport", "Original history retained at $original for $uri", failure)
         throw LogExportRecoveryException(
-            context.getString(R.string.log_export_recovery_required, original.name), failure
+            context.getString(R.string.log_export_recovery_required, original.name),
+            failure,
         )
     }
 }

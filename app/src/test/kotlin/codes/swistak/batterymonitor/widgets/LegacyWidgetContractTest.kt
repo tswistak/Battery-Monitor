@@ -25,11 +25,11 @@ class LegacyWidgetContractTest {
     fun `placed legacy widgets keep their original receiver names process and provider metadata`() {
         assertEquals(
             "codes.swistak.batterymonitor.widgets.BatteryInfoAppWidgetProvider",
-            BatteryInfoAppWidgetProvider::class.java.name
+            BatteryInfoAppWidgetProvider::class.java.name,
         )
         assertEquals(
             "codes.swistak.batterymonitor.widgets.FullAppWidgetProvider",
-            FullAppWidgetProvider::class.java.name
+            FullAppWidgetProvider::class.java.name,
         )
 
         val receivers = parse("AndroidManifest.xml").getElementsByTagName("receiver")
@@ -43,9 +43,12 @@ class LegacyWidgetContractTest {
             assertEquals("android.appwidget.provider", data.androidAttribute("name"))
             assertEquals("@xml/$metadata", data.androidAttribute("resource"))
             val actions = receiver.getElementsByTagName("action")
-            assertTrue((0 until actions.length).any {
-                (actions.item(it) as Element).androidAttribute("name") == "android.appwidget.action.APPWIDGET_UPDATE"
-            })
+            assertTrue(
+                (0 until actions.length).any {
+                    (actions.item(it) as Element).androidAttribute("name") ==
+                        "android.appwidget.action.APPWIDGET_UPDATE"
+                },
+            )
         }
     }
 
@@ -72,18 +75,16 @@ class LegacyWidgetContractTest {
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
     }.newDocumentBuilder().parse(File(mainDirectory(), path))
 
-    private fun mainDirectory() =
-        listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
+    private fun mainDirectory() = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
 
-    private fun Element.androidAttribute(name: String): String =
-        getAttributeNS(ANDROID_NAMESPACE, name)
+    private fun Element.androidAttribute(name: String): String = getAttributeNS(ANDROID_NAMESPACE, name)
 
     private companion object {
         const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
 
         val providers = mapOf(
             ".widgets.BatteryInfoAppWidgetProvider" to "circle_app_widget_info",
-            ".widgets.FullAppWidgetProvider" to "full_app_widget_info"
+            ".widgets.FullAppWidgetProvider" to "full_app_widget_info",
         )
     }
 }

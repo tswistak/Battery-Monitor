@@ -35,17 +35,17 @@ class Version1DeviceDataImporterTest {
                 "temperature" to 315,
                 "voltage" to 4125,
                 "currentMicroAmps" to -240_125L,
-                "remainingChargeMicroampHours" to 2_500_000L
+                "remainingChargeMicroampHours" to 2_500_000L,
             )
             assertEquals(
                 LogRecord(code, 74, 1_754_000_000_000L, 315, 4125, -240_125L, 2_500_000L),
-                Version2DeviceDataImporter.restoreLog(values)
+                Version2DeviceDataImporter.restoreLog(values),
             )
             assertEquals(
                 LogRecord(code, null, 1_754_000_000_000L, null, null),
                 Version2DeviceDataImporter.restoreLog(
-                    mapOf("status" to code, "time" to 1_754_000_000_000L)
-                )
+                    mapOf("status" to code, "time" to 1_754_000_000_000L),
+                ),
             )
         }
     }
@@ -85,9 +85,10 @@ class Version1DeviceDataImporterTest {
         assertEquals(null, Version2DeviceDataImporter.restoreLog(old).remainingChargeMicroampHours)
         for (charge in listOf(null, 0L, 1_234_567L, Long.MAX_VALUE)) {
             assertEquals(
-                charge, Version2DeviceDataImporter.restoreLog(
-                    old + ("remainingChargeMicroampHours" to charge)
-                ).remainingChargeMicroampHours
+                charge,
+                Version2DeviceDataImporter.restoreLog(
+                    old + ("remainingChargeMicroampHours" to charge),
+                ).remainingChargeMicroampHours,
             )
         }
         for (invalid in listOf(-1L, Double.NaN, Double.POSITIVE_INFINITY, 1.5, "1234")) {
@@ -102,16 +103,21 @@ class Version1DeviceDataImporterTest {
     fun `version two preserves instantaneous current and accepts old records without current`() {
         val old = mapOf("status" to 100, "charge" to 50, "time" to 123L)
         assertEquals(
-            Version1DeviceDataImporter.restoreLog(old), Version2DeviceDataImporter.restoreLog(old)
+            Version1DeviceDataImporter.restoreLog(old),
+            Version2DeviceDataImporter.restoreLog(old),
         )
         for (current in listOf(null, -240125L, 1200250L, 0L, Long.MAX_VALUE, Long.MIN_VALUE)) {
             assertEquals(
                 current,
-                Version2DeviceDataImporter.restoreLog(old + ("currentMicroAmps" to current)).currentMicroAmps
+                Version2DeviceDataImporter.restoreLog(old + ("currentMicroAmps" to current)).currentMicroAmps,
             )
         }
         for (invalid in listOf(
-            Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, 1.5, "240"
+            Double.NaN,
+            Double.POSITIVE_INFINITY,
+            Double.NEGATIVE_INFINITY,
+            1.5,
+            "240",
         )) {
             assertThrows(IllegalArgumentException::class.java) {
                 Version2DeviceDataImporter.restoreLog(old + ("currentMicroAmps" to invalid))
@@ -125,15 +131,17 @@ class Version1DeviceDataImporterTest {
         assertEquals(2, Version2DeviceDataImporter.VERSION)
         assertEquals(3, DeviceDataBackup.SCHEMA_VERSION)
         assertEquals(
-            "lastLogExportTime", Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME
+            "lastLogExportTime",
+            Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME,
         )
         assertEquals(
             setOf(
                 "averageDischarge",
                 "averageRechargeAc",
                 "averageRechargeWireless",
-                "averageRechargeUsb"
-            ), Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys
+                "averageRechargeUsb",
+            ),
+            Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys,
         )
     }
 
@@ -145,16 +153,17 @@ class Version1DeviceDataImporterTest {
                 charge = 74,
                 time = 1_754_000_000_000L,
                 temperature = 315,
-                voltage = 4_125
-            ), Version1DeviceDataImporter.restoreLog(
+                voltage = 4_125,
+            ),
+            Version1DeviceDataImporter.restoreLog(
                 mapOf(
                     "status" to 123,
                     "charge" to 74,
                     "time" to 1_754_000_000_000L,
                     "temperature" to 315,
-                    "voltage" to 4_125
-                )
-            )
+                    "voltage" to 4_125,
+                ),
+            ),
         )
     }
 
@@ -168,9 +177,9 @@ class Version1DeviceDataImporterTest {
                     "charge" to null,
                     "time" to 1_754_000_000_000L,
                     "temperature" to null,
-                    "voltage" to null
-                )
-            )
+                    "voltage" to null,
+                ),
+            ),
         )
     }
 
@@ -178,7 +187,7 @@ class Version1DeviceDataImporterTest {
     fun `fractional and missing required log values are rejected`() {
         assertThrows(IllegalArgumentException::class.java) {
             Version1DeviceDataImporter.restoreLog(
-                mapOf("status" to 1.5, "time" to 1_754_000_000_000L)
+                mapOf("status" to 1.5, "time" to 1_754_000_000_000L),
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
@@ -195,9 +204,9 @@ class Version1DeviceDataImporterTest {
                     "averageDischarge" to 10.0,
                     "averageRechargeAc" to 20.0,
                     "averageRechargeWireless" to 30.0,
-                    "averageRechargeUsb" to 40.0
-                )
-            )
+                    "averageRechargeUsb" to 40.0,
+                ),
+            ),
         )
     }
 
@@ -205,12 +214,12 @@ class Version1DeviceDataImporterTest {
     fun `invalid predictor values are rejected`() {
         assertThrows(IllegalArgumentException::class.java) {
             Version1DeviceDataImporter.restorePredictor(
-                mapOf("averageDischarge" to Double.NaN)
+                mapOf("averageDischarge" to Double.NaN),
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
             Version1DeviceDataImporter.restorePredictor(
-                mapOf("averageDischarge" to "not a number")
+                mapOf("averageDischarge" to "not a number"),
             )
         }
     }

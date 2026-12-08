@@ -42,7 +42,7 @@ class WidgetTrendInstrumentedTest {
         points = listOf(WidgetTrendPoint(600_000, 72.0, 0), WidgetTrendPoint(84_000_000, 48.0, 0)),
         min = 48.0,
         max = 72.0,
-        events = emptyList()
+        events = emptyList(),
     )
 
     @Test
@@ -56,7 +56,7 @@ class WidgetTrendInstrumentedTest {
                 WidgetConfiguration.defaults(WidgetFamily.TREND),
                 data,
                 size.widthDp,
-                size.heightDp
+                size.heightDp,
             )
             val chart = applyChart(context, views, size)
             val bitmap = (chart.drawable as BitmapDrawable).bitmap
@@ -76,9 +76,13 @@ class WidgetTrendInstrumentedTest {
         val context = configuredContext(densityDpi = 480)
         val options = Bundle().apply {
             putParcelableArrayList(
-                AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(
-                    SizeF(290f, 210f), SizeF(380f, 300f), SizeF(1000f, 840f), SizeF(840f, 1000f)
-                )
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                arrayListOf(
+                    SizeF(290f, 210f),
+                    SizeF(380f, 300f),
+                    SizeF(1000f, 840f),
+                    SizeF(840f, 1000f),
+                ),
             )
         }
         val totalPixels = WidgetTrendChart.payloadPixelBudget(context)
@@ -94,8 +98,10 @@ class WidgetTrendInstrumentedTest {
                 size.heightDp,
                 fixture,
                 chartPixelBudget = WidgetTrendChart.variantPixelBudget(
-                    totalPixels, size, dimensions
-                )
+                    totalPixels,
+                    size,
+                    dimensions,
+                ),
             ).also { variants[size] = it }
         }
         val bytes = variants.entries.sumOf { (size, views) ->
@@ -104,7 +110,8 @@ class WidgetTrendInstrumentedTest {
         }
         assertEquals(4, variants.size)
         assertTrue(
-            "Total bitmap allocation: $bytes for $totalPixels pixels", bytes in 1..totalPixels * 4L
+            "Total bitmap allocation: $bytes for $totalPixels pixels",
+            bytes in 1..totalPixels * 4L,
         )
     }
 
@@ -112,20 +119,19 @@ class WidgetTrendInstrumentedTest {
     fun chart_cache_reuses_equivalent_output_and_refreshes_for_size_density_font_scale_and_theme() {
         val context = configuredContext(densityDpi = 400)
         val axis = 0xff434343.toInt()
-        fun bitmap(
-            renderContext: Context, width: Int = 600, axisColor: Int = axis, budget: Int = 200_000
-        ) = WidgetTrendChart.bitmap(
-            renderContext,
-            fixture,
-            width,
-            300,
-            showYAxis = true,
-            compact = false,
-            lineColor = 0xffee8800.toInt(),
-            gridColor = 0xff888888.toInt(),
-            axisColor = axisColor,
-            pixelBudget = budget
-        )
+        fun bitmap(renderContext: Context, width: Int = 600, axisColor: Int = axis, budget: Int = 200_000) =
+            WidgetTrendChart.bitmap(
+                renderContext,
+                fixture,
+                width,
+                300,
+                showYAxis = true,
+                compact = false,
+                lineColor = 0xffee8800.toInt(),
+                gridColor = 0xff888888.toInt(),
+                axisColor = axisColor,
+                pixelBudget = budget,
+            )
 
         val first = bitmap(context)
         assertSame(first, bitmap(context, budget = 300_000))
@@ -137,10 +143,12 @@ class WidgetTrendInstrumentedTest {
 
     private fun configuredContext(densityDpi: Int, fontScale: Float = 1f): Context {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        return context.createConfigurationContext(Configuration(context.resources.configuration).apply {
-            this.densityDpi = densityDpi
-            this.fontScale = fontScale
-        })
+        return context.createConfigurationContext(
+            Configuration(context.resources.configuration).apply {
+                this.densityDpi = densityDpi
+                this.fontScale = fontScale
+            },
+        )
     }
 
     private fun applyChart(context: Context, views: RemoteViews, size: WidgetSize): ImageView {
@@ -153,7 +161,7 @@ class WidgetTrendInstrumentedTest {
             val root = views.apply(context, FrameLayout(context))
             root.measure(
                 View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
             )
             root.layout(0, 0, width, height)
             chart = root.findViewById(R.id.widget_chart)
@@ -167,23 +175,27 @@ class WidgetTrendInstrumentedTest {
         val span = 72 * 3_600_000L
         val range = HistoryRangeState(start, start + span)
         fun row(id: Long, fraction: Int, status: Int, level: Int?) = HistoryRecord(
-            id, LogRecord(status, level, start + fraction * span / 100, null, null)
+            id,
+            LogRecord(status, level, start + fraction * span / 100, null, null),
         )
 
         val history = historyChart(
-            range, sequenceOf(
+            range,
+            sequenceOf(
                 row(1, 5, 200, 63),
                 row(2, 25, 12, null),
                 row(3, 40, 200, null),
                 row(4, 50, 0, null),
                 row(5, 75, -1, null),
-                row(6, 95, 200, 55)
-            ), metrics = listOf(HistoryMetric.LEVEL)
+                row(6, 95, 200, 55),
+            ),
+            metrics = listOf(HistoryMetric.LEVEL),
         )
         val trend = WidgetTrend.fromHistory(history)
         assertEquals(
             listOf(HistoryEvent.CONNECTED, HistoryEvent.DISCONNECTED, HistoryEvent.REBOOT),
-            trend.events.map { it.code })
+            trend.events.map { it.code },
+        )
         assertTrue(trend.points.any { it.value == null })
         val withoutEvents = renderedChart(trend.copy(events = emptyList()))
         val withEvents = renderedChart(trend)
@@ -200,9 +212,11 @@ class WidgetTrendInstrumentedTest {
         for (fraction in eventFractions) {
             assertTrue(changedColumns.any { kotlin.math.abs(it / width.toDouble() - fraction) < 0.02 })
         }
-        assertTrue(changedColumns.all { column ->
-            eventFractions.any { kotlin.math.abs(column / width.toDouble() - it) < 0.02 }
-        })
+        assertTrue(
+            changedColumns.all { column ->
+                eventFractions.any { kotlin.math.abs(column / width.toDouble() - it) < 0.02 }
+            },
+        )
     }
 
     private fun renderedChart(trend: WidgetTrend): Bitmap {
@@ -217,7 +231,7 @@ class WidgetTrendInstrumentedTest {
             snapshot = null,
             widthDp = 350,
             heightDp = 230,
-            trend = trend
+            trend = trend,
         )
         var result: Bitmap? = null
         instrumentation.runOnMainSync {

@@ -43,7 +43,8 @@ class AlarmChargingTargetStateTest {
     private val io = QueuedDispatcher()
     private val accessChanges = MutableStateFlow(0L)
     private val evidence = ChargingLimitEvidence(
-        ChargingLimitEvidenceKind.CONFIG_SETTING, setOf(ReadSource.CONTENT_RESOLVER)
+        ChargingLimitEvidenceKind.CONFIG_SETTING,
+        setOf(ReadSource.CONTENT_RESOLVER),
     )
     private var deviceState: ChargingLimitState = fixed(80)
     private var requiresPrivilege = false
@@ -56,33 +57,38 @@ class AlarmChargingTargetStateTest {
     private var onPrepare: (() -> Unit)? = null
     private val targetState =
         AlarmChargingTargetState(
-            preferences.instance, scope, createProvider = {
-            assertTrue("Provider construction must run on IO", io.running)
-            var cached: ChargingLimitState? = null
-            ChargingLimitProvider {
-                cached ?: run {
-                    assertFalse("OEM reads must not overlap", reading)
-                    reading = true
-                    try {
-                        reads++
-                        if (detectionFailure) error("OEM read failed")
-                        val detected =
-                            if (requiresPrivilege && (!accessAvailable || !preferences.privileged)) {
-                                ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
-                            } else deviceState
-                        val callback = onRead
-                        onRead = null
-                        callback?.invoke()
-                        detected.also { cached = it }
-                    } finally {
-                        reading = false
+            preferences.instance,
+            scope,
+            createProvider = {
+                assertTrue("Provider construction must run on IO", io.running)
+                var cached: ChargingLimitState? = null
+                ChargingLimitProvider {
+                    cached ?: run {
+                        assertFalse("OEM reads must not overlap", reading)
+                        reading = true
+                        try {
+                            reads++
+                            if (detectionFailure) error("OEM read failed")
+                            val detected =
+                                if (requiresPrivilege && (!accessAvailable || !preferences.privileged)) {
+                                    ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
+                                } else deviceState
+                            val callback = onRead
+                            onRead = null
+                            callback?.invoke()
+                            detected.also { cached = it }
+                        } finally {
+                            reading = false
+                        }
                     }
                 }
-            }
-        }, accessChanges = accessChanges, prepareAccess = {
-            prepareCalls++
-            onPrepare?.invoke()
-        }, ioDispatcher = io
+            },
+            accessChanges = accessChanges,
+            prepareAccess = {
+                prepareCalls++
+                onPrepare?.invoke()
+            },
+            ioDispatcher = io,
         )
 
     @After
@@ -104,7 +110,8 @@ class AlarmChargingTargetStateTest {
         activate()
         preferences.put(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 90)
         preferences.put(
-            SettingsContract.KEY_CHARGING_TARGET_MODE, SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+            SettingsContract.KEY_CHARGING_TARGET_MODE,
+            SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
         )
         io.runAll()
         assertEquals(90, targetState.target.value)
@@ -112,7 +119,7 @@ class AlarmChargingTargetStateTest {
 
         preferences.put(
             SettingsContract.KEY_CHARGING_TARGET_MODE,
-            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
         )
         io.runAll()
         assertEquals(80, targetState.target.value)
@@ -122,7 +129,8 @@ class AlarmChargingTargetStateTest {
     fun `custom mode never constructs an OEM provider even when detection would fail`() {
         preferences.put(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 90)
         preferences.put(
-            SettingsContract.KEY_CHARGING_TARGET_MODE, SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+            SettingsContract.KEY_CHARGING_TARGET_MODE,
+            SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
         )
         detectionFailure = true
         activate()
@@ -221,7 +229,7 @@ class AlarmChargingTargetStateTest {
             preferences.put(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 90)
             preferences.put(
                 SettingsContract.KEY_CHARGING_TARGET_MODE,
-                SettingsContract.CHARGING_TARGET_MODE_CUSTOM
+                SettingsContract.CHARGING_TARGET_MODE_CUSTOM,
             )
             io.runAll()
         }
@@ -311,10 +319,12 @@ class AlarmChargingTargetStateTest {
         val privileged: Boolean get() = values[SettingsContract.KEY_USE_ROOT] == true
 
         val instance = Proxy.newProxyInstance(
-            SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java)
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java),
         ) { _, method, args ->
             when (method.name) {
                 "getString", "getInt", "getBoolean" -> values[args!![0]] ?: args[1]
+
                 "registerOnSharedPreferenceChangeListener" -> {
                     listeners += args!![0] as SharedPreferences.OnSharedPreferenceChangeListener
                     null

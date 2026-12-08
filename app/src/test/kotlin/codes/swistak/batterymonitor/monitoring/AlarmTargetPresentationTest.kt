@@ -33,18 +33,20 @@ class AlarmTargetPresentationTest {
     @Test
     fun `legacy target types resolve to target labels and percentage notification text`() {
         assertEquals(
-            "Charging target reached", context.getString(alarmTypeLabel("charging_limit_met"))
+            "Charging target reached",
+            context.getString(alarmTypeLabel("charging_limit_met")),
         )
         assertEquals(
-            "Discharging target reached", context.getString(alarmTypeLabel("discharging_limit_met"))
+            "Discharging target reached",
+            context.getString(alarmTypeLabel("discharging_limit_met")),
         )
         assertEquals(
             "Charging target reached: 83%",
-            context.getString(R.string.alarm_charging_target_reached, 83)
+            context.getString(R.string.alarm_charging_target_reached, 83),
         )
         assertEquals(
             "Discharging target reached: 17%",
-            context.getString(R.string.alarm_discharging_target_reached, 17)
+            context.getString(R.string.alarm_discharging_target_reached, 17),
         )
     }
 }

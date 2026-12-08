@@ -33,7 +33,7 @@ internal data class HistoryRangeState(val start: Long, val end: Long) {
             require(!last.isBefore(first))
             return HistoryRangeState(
                 first.atStartOfDay(zone).toInstant().toEpochMilli(),
-                last.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                last.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
             )
         }
     }
@@ -46,7 +46,7 @@ internal data class HistoryRecord(
     val id: Long,
     val record: LogRecord,
     val componentCount: Int = 0,
-    val componentReadings: List<PowerMonitorObservation> = emptyList()
+    val componentReadings: List<PowerMonitorObservation> = emptyList(),
 ) {
     val key get() = HistoryKey(record.time, id)
 }
@@ -60,7 +60,7 @@ internal val historyFilterKeys = listOf(
     "fully_charged",
     "boot_completed",
     "unknown",
-    "battery_measurement"
+    "battery_measurement",
 )
 
 internal fun historyFilterKey(code: Int): String? {
@@ -69,9 +69,13 @@ internal fun historyFilterKey(code: Int): String? {
     val status = decoded[0]
     return when {
         status == -1 -> "boot_completed"
+
         status == 5 -> "fully_charged"
+
         status == 4 -> "not_charging"
+
         status == 1 || status == 3 || status > 5 -> "unknown"
+
         status == 0 -> when (decoded[2]) {
             0 -> "unplugged"
             1 -> "discharging"
@@ -99,7 +103,9 @@ internal fun historyEventCode(status: Int): Int? = when (historyFilterKey(status
 
 internal fun historyObservationValue(metric: HistoryMetric, record: LogRecord): Double? {
     if (record.status == LogDatabase.STATUS_BOOT_COMPLETED) return null
-    if (metric == HistoryMetric.VOLTAGE && record.voltage?.let(BatteryVoltageValidator::isValidBroadcastMillivolts) != true) return null
+    if (metric == HistoryMetric.VOLTAGE &&
+        record.voltage?.let(BatteryVoltageValidator::isValidBroadcastMillivolts) != true
+    ) return null
     return metric.value(record)?.takeIf(Double::isFinite)
 }
 
@@ -110,13 +116,17 @@ internal fun chartGapThresholdMillis(preference: String?): Long? =
     else SettingsContract.parseChartGapThresholdMinutes(preference)?.times(60_000L)
         ?: DEFAULT_CHART_GAP_THRESHOLD_MS
 
-internal fun historyHasTimeGap(
-    previousTime: Long?, time: Long, gapThresholdMillis: Long?
-): Boolean =
+internal fun historyHasTimeGap(previousTime: Long?, time: Long, gapThresholdMillis: Long?): Boolean =
     gapThresholdMillis != null && previousTime != null && time - previousTime > gapThresholdMillis
 
 internal enum class HistoryMetric : HistorySelection {
-    LEVEL, TEMPERATURE, VOLTAGE, CURRENT, POWER, REMAINING_CHARGE;
+    LEVEL,
+    TEMPERATURE,
+    VOLTAGE,
+    CURRENT,
+    POWER,
+    REMAINING_CHARGE,
+    ;
 
     fun value(record: LogRecord): Double? = when (this) {
         LEVEL -> record.charge?.takeIf { it in 0..100 }?.toDouble()
@@ -129,7 +139,10 @@ internal enum class HistoryMetric : HistorySelection {
 }
 
 internal data class HistoryPoint(
-    val key: HistoryKey, val value: Double?, val segment: Long = 0, val sampleTime: Long = key.time
+    val key: HistoryKey,
+    val value: Double?,
+    val segment: Long = 0,
+    val sampleTime: Long = key.time,
 )
 
 internal data class HistoryEvent(val first: Long, val last: Long, val count: Long, val code: Int) {
@@ -152,15 +165,13 @@ internal data class HistoryEvent(val first: Long, val last: Long, val count: Lon
     }
 }
 
-internal data class HistorySeries(
-    val points: List<HistoryPoint>, val min: Double?, val max: Double?
-)
+internal data class HistorySeries(val points: List<HistoryPoint>, val min: Double?, val max: Double?)
 
 internal data class HistoryChartModel(
     val range: HistoryRangeState,
     val count: Long,
     val series: Map<HistorySelection, HistorySeries>,
-    val events: List<HistoryEvent>
+    val events: List<HistoryEvent>,
 )
 
 internal fun historyChart(
@@ -169,7 +180,7 @@ internal fun historyChart(
     selectedKey: HistoryKey? = null,
     metrics: Collection<HistoryMetric> = HistoryMetric.entries,
     gapThresholdMillis: Long? = DEFAULT_CHART_GAP_THRESHOLD_MS,
-    component: Pair<HistoryComponentSeries, Sequence<HistoryPoint>>? = null
+    component: Pair<HistoryComponentSeries, Sequence<HistoryPoint>>? = null,
 ): HistoryChartModel {
     class Bucket {
         var selected: HistoryPoint? = null
@@ -197,9 +208,16 @@ internal fun historyChart(
             if (max == null || point.value > max!!.value!!) max = point
         }
 
-        fun points() = (listOfNotNull(
-            first, min, max, last, missing, selected
-        ) + eventFirst.filterNotNull() + eventLast.filterNotNull()).distinctBy { it.key }
+        fun points() = (
+            listOfNotNull(
+                first,
+                min,
+                max,
+                last,
+                missing,
+                selected,
+            ) + eventFirst.filterNotNull() + eventLast.filterNotNull()
+            ).distinctBy { it.key }
     }
 
     val buckets = buildMap<HistorySelection, Array<Bucket>> {
@@ -238,7 +256,10 @@ internal fun historyChart(
             val key = bucket to eventCode
             val old = events[key]
             events[key] = HistoryEvent(
-                old?.first ?: record.time, record.time, (old?.count ?: 0) + 1, eventCode
+                old?.first ?: record.time,
+                record.time,
+                (old?.count ?: 0) + 1,
+                eventCode,
             )
         }
     }
@@ -252,17 +273,21 @@ internal fun historyChart(
             }
         }
     }
-    return HistoryChartModel(range, count, buckets.mapValues { (_, values) ->
-        val points =
-            values.flatMap { it.points() }.sortedWith(compareBy({ it.sampleTime }, { it.key.id }))
-        HistorySeries(
-            points,
-            points.mapNotNull { it.value }.minOrNull(),
-            points.mapNotNull { it.value }.maxOrNull()
-        )
-    }, events.values.sortedBy { it.first })
+    return HistoryChartModel(
+        range,
+        count,
+        buckets.mapValues { (_, values) ->
+            val points =
+                values.flatMap { it.points() }.sortedWith(compareBy({ it.sampleTime }, { it.key.id }))
+            HistorySeries(
+                points,
+                points.mapNotNull { it.value }.minOrNull(),
+                points.mapNotNull { it.value }.maxOrNull(),
+            )
+        },
+        events.values.sortedBy { it.first },
+    )
 }
-
 
 internal data class HistoryQuery(val sql: String, val args: Array<String>) {
     override fun equals(other: Any?): Boolean {
@@ -292,7 +317,7 @@ internal fun historyQuery(
     limit: Int? = null,
     includeAnchor: Boolean = false,
     revealedId: Long? = null,
-    revealOutsideRange: Boolean = false
+    revealOutsideRange: Boolean = false,
 ): HistoryQuery {
     val clauses = listOf(
         "(status >= 0 AND status % 10 = 2 AND status < 100)",
@@ -303,7 +328,7 @@ internal fun historyQuery(
         "(status >= 0 AND status < 200 AND status % 10 = 5)",
         "status = -1",
         "(status >= 0 AND status < 200 AND (status % 10 IN (1,3,6,7,8,9)))",
-        "(status >= 200 AND status < 300)"
+        "(status >= 200 AND status < 300)",
     )
     val selected =
         historyFilterKeys.indices.filter { filters?.contains(historyFilterKeys[it]) == true }
@@ -329,9 +354,10 @@ internal fun historyQuery(
     require(limit == null || limit in 1..129)
     return HistoryQuery(
         "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah FROM logs WHERE ${
-        where.joinToString(
-            " AND "
-        )
-    } ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
-        args.toTypedArray())
+            where.joinToString(
+                " AND ",
+            )
+        } ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
+        args.toTypedArray(),
+    )
 }

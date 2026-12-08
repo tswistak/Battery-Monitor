@@ -65,7 +65,8 @@ class LicenseScreenInstrumentedTest {
         val contextual = SectionNavigator(SectionOwner.SETTINGS)
         contextual.openDetail(SectionOwner.SETTINGS, "settings:notification")
         contextual.openDetail(
-            SectionOwner.HELP, "help:${SettingsContract.KEY_NOTIFICATION_SETTINGS}"
+            SectionOwner.HELP,
+            "help:${SettingsContract.KEY_NOTIFICATION_SETTINGS}",
         )
         val helpSaved = Bundle()
         contextual.save(helpSaved)
@@ -99,7 +100,8 @@ class LicenseScreenInstrumentedTest {
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             await {
                 visibleText("Battery Monitor") && !visibleText(
-                    "GNU GENERAL PUBLIC LICENSE", contains = true
+                    "GNU GENERAL PUBLIC LICENSE",
+                    contains = true,
                 )
             }
             assertTrue(tapText("Battery Monitor"))
@@ -107,7 +109,8 @@ class LicenseScreenInstrumentedTest {
             assertTrue(tapText(context.getString(R.string.nav_up)))
             await {
                 visibleText("Battery Monitor") && !visibleText(
-                    "GNU GENERAL PUBLIC LICENSE", contains = true
+                    "GNU GENERAL PUBLIC LICENSE",
+                    contains = true,
                 )
             }
             assertTrue(tapText(context.getString(R.string.nav_up)))
@@ -146,7 +149,7 @@ class LicenseScreenInstrumentedTest {
                 "License list scroll",
                 listScroll,
                 scrollValue(launched, google.name, itemKey = google.id),
-                0.0001f
+                0.0001f,
             )
 
             main { launched.openHelp("licenses:battery-monitor") }
@@ -157,14 +160,15 @@ class LicenseScreenInstrumentedTest {
             navigateBack(launched)
             await {
                 visibleText(google.name) && !visibleText(
-                    "GNU GENERAL PUBLIC LICENSE", contains = true
+                    "GNU GENERAL PUBLIC LICENSE",
+                    contains = true,
                 )
             }
             assertEquals(
                 "License list scroll",
                 listScroll,
                 scrollValue(launched, google.name, itemKey = google.id),
-                0.0001f
+                0.0001f,
             )
             main { launched.openHelp("licenses:battery-monitor") }
             await { visibleText("GNU GENERAL PUBLIC LICENSE", contains = true) }
@@ -172,7 +176,7 @@ class LicenseScreenInstrumentedTest {
                 "GPL route scroll",
                 gplScroll,
                 scrollValue(launched, "GNU GENERAL PUBLIC LICENSE"),
-                1f
+                1f,
             )
 
             val restored = recreate(launched)
@@ -181,25 +185,29 @@ class LicenseScreenInstrumentedTest {
                 "Recreated GPL scroll",
                 gplScroll,
                 scrollValue(restored, "GNU GENERAL PUBLIC LICENSE"),
-                1f
+                1f,
             )
             assertNavigation(restored, SectionOwner.HELP, "help:licenses:battery-monitor")
             navigateBack(restored)
             await {
                 visibleText(google.name) && !visibleText(
-                    "GNU GENERAL PUBLIC LICENSE", contains = true
+                    "GNU GENERAL PUBLIC LICENSE",
+                    contains = true,
                 )
             }
             assertEquals(
                 "Recreated list scroll",
                 listScroll,
                 scrollValue(restored, google.name, itemKey = google.id),
-                0.0001f
+                0.0001f,
             )
             assertTrue(tapText(google.name))
             await { visibleText("Apache License", contains = true) }
             assertEquals(
-                "Apache route scroll", apacheScroll, scrollValue(restored, "Apache License"), 1f
+                "Apache route scroll",
+                apacheScroll,
+                scrollValue(restored, "Apache License"),
+                1f,
             )
             assertNoHelpFragments(restored)
         }
@@ -216,7 +224,7 @@ class LicenseScreenInstrumentedTest {
                 assertNavigation(
                     activity,
                     SectionOwner.HELP,
-                    "help:${SettingsContract.KEY_NOTIFICATION_SETTINGS}"
+                    "help:${SettingsContract.KEY_NOTIFICATION_SETTINGS}",
                 )
                 assertNoHelpFragments(activity)
                 if (index == 0) instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
@@ -231,9 +239,7 @@ class LicenseScreenInstrumentedTest {
         }
     }
 
-    private fun withActivity(
-        section: String = "help", detail: String? = null, test: (BatteryInfoActivity) -> Unit
-    ) {
+    private fun withActivity(section: String = "help", detail: String? = null, test: (BatteryInfoActivity) -> Unit) {
         val preferences =
             context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE)
         val hadFirstRun = preferences.contains(SettingsContract.KEY_FIRST_RUN)
@@ -248,10 +254,11 @@ class LicenseScreenInstrumentedTest {
             prepareOnboarding()
             val launched = instrumentation.startActivitySync(
                 Intent(
-                    context, BatteryInfoActivity::class.java
+                    context,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoActivity.EXTRA_SECTION, section)
                     .putExtra(BatteryInfoActivity.EXTRA_DETAIL, detail)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             ) as BatteryInfoActivity
             dismissStartupDialogs(launched)
             test(launched)
@@ -264,7 +271,8 @@ class LicenseScreenInstrumentedTest {
             if (hadFirstRun) restore.putBoolean(SettingsContract.KEY_FIRST_RUN, firstRun)
             else restore.remove(SettingsContract.KEY_FIRST_RUN)
             if (hadAcknowledgement) restore.putLong(
-                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, acknowledgedVersion
+                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION,
+                acknowledgedVersion,
             )
             else restore.remove(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION)
             assertTrue("Restore the original onboarding preference", restore.commit())
@@ -273,7 +281,7 @@ class LicenseScreenInstrumentedTest {
 
     private fun prepareOnboarding() {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(
-                Manifest.permission.POST_NOTIFICATIONS
+                Manifest.permission.POST_NOTIFICATIONS,
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             val preferences =
@@ -298,9 +306,11 @@ class LicenseScreenInstrumentedTest {
 
     private fun assertNoHelpFragments(activity: BatteryInfoActivity) {
         main {
-            assertTrue(activity.supportFragmentManager.fragments.none {
-                it.tag?.startsWith("section:help:") == true
-            })
+            assertTrue(
+                activity.supportFragmentManager.fragments.none {
+                    it.tag?.startsWith("section:help:") == true
+                },
+            )
         }
     }
 
@@ -309,9 +319,7 @@ class LicenseScreenInstrumentedTest {
         instrumentation.waitForIdleSync()
     }
 
-    private fun assertNavigation(
-        activity: BatteryInfoActivity, owner: SectionOwner, detail: String?
-    ) {
+    private fun assertNavigation(activity: BatteryInfoActivity, owner: SectionOwner, detail: String?) {
         main {
             val field = BatteryInfoActivity::class.java.getDeclaredField("navigator")
             field.isAccessible = true
@@ -321,25 +329,22 @@ class LicenseScreenInstrumentedTest {
         }
     }
 
-    private fun scrollNode(
-        activity: BatteryInfoActivity, marker: String, itemKey: String? = null
-    ): SemanticsNode? {
-        fun containsText(node: SemanticsNode): Boolean =
-            node.config.getOrNull(SemanticsProperties.Text)
-                ?.any { it.text.contains(marker) } == true || node.children.any(::containsText)
+    private fun scrollNode(activity: BatteryInfoActivity, marker: String, itemKey: String? = null): SemanticsNode? {
+        fun containsText(node: SemanticsNode): Boolean = node.config.getOrNull(SemanticsProperties.Text)
+            ?.any { it.text.contains(marker) } == true || node.children.any(::containsText)
 
         return composeNodes(activity.window.decorView, shownOnly = true).firstOrNull { node ->
             node.config.contains(SemanticsProperties.VerticalScrollAxisRange) && if (itemKey == null) containsText(
-                node
+                node,
             )
-            else (node.config.getOrNull(SemanticsProperties.IndexForKey)?.invoke(itemKey)
-                ?: -1) >= 0
+            else (
+                node.config.getOrNull(SemanticsProperties.IndexForKey)?.invoke(itemKey)
+                    ?: -1
+                ) >= 0
         }
     }
 
-    private fun scrollValue(
-        activity: BatteryInfoActivity, marker: String, itemKey: String? = null
-    ): Float {
+    private fun scrollValue(activity: BatteryInfoActivity, marker: String, itemKey: String? = null): Float {
         var value: Float? = null
         var stableSince = 0L
         awaitCondition({ "License scroll for $marker did not settle" }) {
@@ -367,8 +372,8 @@ class LicenseScreenInstrumentedTest {
                 StartupEnvironment(
                     notificationPermissionRequired = false,
                     notificationsGranted = true,
-                    batteryOptimized = true
-                )
+                    batteryOptimized = true,
+                ),
             )
             controller.dismissBatteryPrompt()
             assertFalse(controller.blocksContentDialogs)
@@ -422,7 +427,8 @@ class LicenseScreenInstrumentedTest {
                 } == true && candidate.config.contains(SemanticsActions.ScrollBy)
             }) {
                 it.config[SemanticsActions.ScrollBy].action?.invoke(
-                    0f, it.boundsInWindow.height * 0.8f
+                    0f,
+                    it.boundsInWindow.height * 0.8f,
                 ) == true
             }
         instrumentation.waitForIdleSync()
@@ -435,9 +441,7 @@ class LicenseScreenInstrumentedTest {
             .map { it.text } + node.config.getOrNull(SemanticsProperties.ContentDescription)
             .orEmpty()
 
-    private fun withApi26ComposeNode(
-        matches: (SemanticsNode) -> Boolean, action: (SemanticsNode) -> Boolean
-    ): Boolean {
+    private fun withApi26ComposeNode(matches: (SemanticsNode) -> Boolean, action: (SemanticsNode) -> Boolean): Boolean {
         // API26 sometimes exposes no active accessibility root while the focused Compose screen is ready.
         if (Build.VERSION.SDK_INT != 26 || instrumentation.uiAutomation.rootInActiveWindow != null) return false
         var performed = false
@@ -446,7 +450,7 @@ class LicenseScreenInstrumentedTest {
             if (!activity.window.decorView.hasWindowFocus()) return@main
             fun hidden(node: SemanticsNode): Boolean =
                 node.config.contains(SemanticsProperties.HideFromAccessibility) || node.parent?.let(
-                    ::hidden
+                    ::hidden,
                 ) == true
 
             composeNodes(activity.window.decorView, shownOnly = true).firstOrNull { node ->
@@ -481,9 +485,14 @@ class LicenseScreenInstrumentedTest {
         runCatching {
             main {
                 val activity = activityMonitor?.lastActivity as? BatteryInfoActivity
-                record.putString("activity", activity?.let {
-                    "destroyed=${it.isDestroyed}, finishing=${it.isFinishing}, " + "lifecycle=${it.lifecycle.currentState}, focus=${it.window.decorView.hasWindowFocus()}, " + "configuration=${it.resources.configuration}"
-                })
+                record.putString(
+                    "activity",
+                    activity?.let {
+                        "destroyed=${it.isDestroyed}, finishing=${it.isFinishing}, " +
+                            "lifecycle=${it.lifecycle.currentState}, focus=${it.window.decorView.hasWindowFocus()}, " +
+                            "configuration=${it.resources.configuration}"
+                    },
+                )
                 activity?.let {
                     val field = BatteryInfoActivity::class.java.getDeclaredField("navigator")
                     field.isAccessible = true
@@ -491,7 +500,8 @@ class LicenseScreenInstrumentedTest {
                     val startup = ViewModelProvider(it)[StartupDialogViewModel::class.java]
                     record.putString(
                         "navigationAndStartup",
-                        "owner=${navigator.selected}, detail=${navigator.detail}, " + "startup=${startup.presentation}, blocked=${startup.blocksContentDialogs}"
+                        "owner=${navigator.selected}, detail=${navigator.detail}, " +
+                            "startup=${startup.presentation}, blocked=${startup.blocksContentDialogs}",
                     )
                     val texts = mutableListOf<String>()
                     fun collect(node: SemanticsNode) {
@@ -504,7 +514,7 @@ class LicenseScreenInstrumentedTest {
                         if (text != null || description != null) {
                             texts += "bounds=${node.boundsInWindow}, text=${text?.take(160)}, " + "description=${
                                 description?.take(
-                                    80
+                                    80,
                                 )
                             }"
                         }
@@ -519,9 +529,12 @@ class LicenseScreenInstrumentedTest {
             if (nodes.size >= 80) return
             val bounds = android.graphics.Rect()
             node.getBoundsInScreen(bounds)
-            nodes += "window=${node.windowId}, package=${node.packageName}, class=${node.className}, " + "visible=${node.isVisibleToUser}, focused=${node.isFocused}, bounds=$bounds, " + "text=${
-                node.text?.toString()?.take(160)
-            }, " + "description=${node.contentDescription?.toString()?.take(80)}"
+            nodes +=
+                "window=${node.windowId}, package=${node.packageName}, class=${node.className}, " +
+                "visible=${node.isVisibleToUser}, focused=${node.isFocused}, bounds=$bounds, " +
+                "text=${
+                    node.text?.toString()?.take(160)
+                }, " + "description=${node.contentDescription?.toString()?.take(80)}"
             for (index in 0 until node.childCount) {
                 if (nodes.size >= 80) break
                 val child = node.getChild(index) ?: continue
@@ -529,7 +542,8 @@ class LicenseScreenInstrumentedTest {
                     collect(child)
                 } finally {
                     // Accessibility nodes still require recycling before API 33.
-                    @Suppress("DEPRECATION") child.recycle()
+                    @Suppress("DEPRECATION")
+                    child.recycle()
                 }
             }
         }
@@ -538,7 +552,8 @@ class LicenseScreenInstrumentedTest {
                 try {
                     collect(root)
                 } finally {
-                    @Suppress("DEPRECATION") root.recycle()
+                    @Suppress("DEPRECATION")
+                    root.recycle()
                 }
             }
         }.onFailure { record.putString("accessibilityDiagnosticError", it.toString()) }

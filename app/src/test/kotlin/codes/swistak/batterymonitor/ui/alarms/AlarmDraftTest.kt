@@ -27,9 +27,10 @@ class AlarmDraftTest {
             assertTrue(
                 validAlarmDraft(
                     AlarmDraft(
-                        type = type, threshold = defaultAlarmThreshold(type)
-                    )
-                )
+                        type = type,
+                        threshold = defaultAlarmThreshold(type),
+                    ),
+                ),
             )
         }
         assertEquals("20", defaultAlarmThreshold("charge_drops"))
@@ -75,8 +76,8 @@ class AlarmDraftTest {
                                 draft,
                                 alarmThresholdInput(draft, fahrenheit, locale),
                                 fahrenheit,
-                                locale
-                            )
+                                locale,
+                            ),
                         )
                     }
                 }
@@ -91,19 +92,23 @@ class AlarmDraftTest {
         val draft = AlarmDraft(id = 17, enabled = false, type = "temp_rises", threshold = "316")
         assertEquals(
             draft.copy(threshold = "279"),
-            withAlarmThresholdInput(draft, "27,9", false, Locale.forLanguageTag("pl"))
+            withAlarmThresholdInput(draft, "27,9", false, Locale.forLanguageTag("pl")),
         )
         assertEquals(
-            draft.copy(threshold = "-1"), withAlarmThresholdInput(draft, "-0.1", false, Locale.US)
+            draft.copy(threshold = "-1"),
+            withAlarmThresholdInput(draft, "-0.1", false, Locale.US),
         )
         assertEquals(
-            draft.copy(threshold = "333"), withAlarmThresholdInput(draft, "91.9", true, Locale.US)
+            draft.copy(threshold = "333"),
+            withAlarmThresholdInput(draft, "91.9", true, Locale.US),
         )
         assertEquals(
-            draft.copy(threshold = "-500"), withAlarmThresholdInput(draft, "-58", true, Locale.US)
+            draft.copy(threshold = "-500"),
+            withAlarmThresholdInput(draft, "-58", true, Locale.US),
         )
         assertEquals(
-            draft.copy(threshold = "1000"), withAlarmThresholdInput(draft, "212", true, Locale.US)
+            draft.copy(threshold = "1000"),
+            withAlarmThresholdInput(draft, "212", true, Locale.US),
         )
         assertEquals(-50..100, alarmThresholdBounds(draft.type, false))
         assertEquals(-58..212, alarmThresholdBounds(draft.type, true))
@@ -131,7 +136,7 @@ class AlarmDraftTest {
                     "12x",
                     "1010",
                     "1,000",
-                    "1.000"
+                    "1.000",
                 ) + if (fahrenheit) listOf("-58.1", "212.1", "-58,1", "212,1")
                 else listOf("-50.1", "100.1", "-50,1", "100,1")
                 for (text in inputs) {
@@ -165,9 +170,12 @@ class AlarmDraftTest {
         assertFalse(
             validAlarmDraft(
                 withAlarmThresholdInput(
-                    temperature, "27.9", false, Locale.forLanguageTag("pl")
-                )
-            )
+                    temperature,
+                    "27.9",
+                    false,
+                    Locale.forLanguageTag("pl"),
+                ),
+            ),
         )
     }
 

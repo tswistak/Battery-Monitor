@@ -92,7 +92,8 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                 Build.VERSION.SDK_INT,
                 explainsComponents,
                 permissionDefined = { PowerMonitorReader.finePermissionDefined(context) },
-                hasMonitors = { PowerMonitorReader.get(context).discover().channels.isNotEmpty() })
+                hasMonitors = { PowerMonitorReader.get(context).discover().channels.isNotEmpty() },
+            )
         }
     }
     // Android assigns each user/profile a range of 100,000 app UIDs.
@@ -103,25 +104,31 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
         }.getOrNull() ?: "…"
     }
     val versionText = stringResource(
-        R.string.nav_help_version, stringResource(R.string.app_full_name), version
+        R.string.nav_help_version,
+        stringResource(R.string.app_full_name),
+        version,
     )
     LazyColumn(
-        contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         items(sections) { section ->
             OutlinedCard(
-                Modifier.fillMaxWidth(), colors = CardDefaults.outlinedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.outlinedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(
-                    Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     section.titleResource?.let { title ->
                         HelpHeading(
                             resources.getText(title),
                             section.controlKey,
-                            iconResource = section.iconResource
+                            iconResource = section.iconResource,
                         )
                     }
                     SelectionContainer {
@@ -136,20 +143,21 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                                         text,
                                         controlKey,
                                         small = true,
-                                        iconResources = iconResources
+                                        iconResources = iconResources,
                                     )
                                 } else Text(
                                     helpText(text),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 for (command in paragraph.adbCommands(
-                                    context.packageName, userId
+                                    context.packageName,
+                                    userId,
                                 )) {
                                     Text(
                                         command,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontFamily = FontFamily.Monospace
+                                        fontFamily = FontFamily.Monospace,
                                     )
                                 }
                             }
@@ -160,20 +168,20 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                             onClick = onOpenLicenses,
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         ) {
                             Column(
                                 Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
                                     stringResource(R.string.help_licenses_title),
-                                    style = MaterialTheme.typography.titleSmall
+                                    style = MaterialTheme.typography.titleSmall,
                                 )
                                 Text(
                                     stringResource(R.string.help_licenses_summary),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -190,26 +198,26 @@ internal fun HelpHeading(
     controlKey: String? = null,
     small: Boolean = false,
     @DrawableRes iconResource: Int? = null,
-    iconResources: List<Int> = emptyList()
+    iconResources: List<Int> = emptyList(),
 ) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         val icons =
             iconResources.ifEmpty { listOfNotNull(iconResource ?: helpHeadingIcon(controlKey)) }
         if (icons.isNotEmpty()) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 for (icon in icons) {
                     Icon(
                         painterResource(icon),
                         contentDescription = null,
                         Modifier.size(if (small) 20.dp else 23.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -220,11 +228,10 @@ internal fun HelpHeading(
                 .weight(1f)
                 .semantics { heading() },
             style = if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
-
 
 @Composable
 internal fun helpText(text: CharSequence): AnnotatedString {
@@ -243,8 +250,8 @@ internal fun helpText(text: CharSequence): AnnotatedString {
         AnnotatedString.fromHtml(
             Html.toHtml(linked, Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE),
             linkStyles = TextLinkStyles(
-                SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)
-            )
+                SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
+            ),
         ).let { value ->
             val end = value.text.indexOfLast { !it.isWhitespace() } + 1
             value.subSequence(0, end)

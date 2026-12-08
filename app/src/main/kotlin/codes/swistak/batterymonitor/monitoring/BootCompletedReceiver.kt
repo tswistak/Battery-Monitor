@@ -31,11 +31,13 @@ class BootCompletedReceiver : BroadcastReceiver() {
         if (Intent.ACTION_BOOT_COMPLETED != action && Intent.ACTION_MY_PACKAGE_REPLACED != action) return
 
         val settings = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         val shouldStart = MonitoringDesiredState.afterSystemEvent(context, action)
         val logBoot = action == Intent.ACTION_BOOT_COMPLETED && settings.getBoolean(
-            SettingsContract.KEY_ENABLE_LOGGING, true
+            SettingsContract.KEY_ENABLE_LOGGING,
+            true,
         )
         val bootTime = System.currentTimeMillis()
         val pending = goAsync()
@@ -65,9 +67,11 @@ class BootCompletedReceiver : BroadcastReceiver() {
 }
 
 internal fun shouldStartMonitoringAfterSystemEvent(
-    action: String?, autostart: String?, serviceDesired: Boolean
+    action: String?,
+    autostart: String?,
+    serviceDesired: Boolean,
 ): Boolean = when (action) {
     Intent.ACTION_MY_PACKAGE_REPLACED -> serviceDesired
-    Intent.ACTION_BOOT_COMPLETED -> autostart == "always" || autostart == "auto" && serviceDesired
+    Intent.ACTION_BOOT_COMPLETED -> autostart == "always" || (autostart == "auto" && serviceDesired)
     else -> false
 }

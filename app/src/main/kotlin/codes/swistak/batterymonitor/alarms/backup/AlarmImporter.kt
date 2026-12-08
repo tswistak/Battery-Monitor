@@ -15,7 +15,6 @@ package codes.swistak.batterymonitor.alarms.backup
 import codes.swistak.batterymonitor.alarms.AlarmRecord
 import org.json.JSONObject
 
-
 internal interface AlarmImporter {
     val schema: Map<String, Class<*>>
 

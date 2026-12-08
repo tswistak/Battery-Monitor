@@ -68,10 +68,14 @@ internal fun MonitorOperationValues(actions: Map<String, MonitorAction>) {
             DiagnosticValue(
                 stringResource(action.title),
                 action.summary,
-                onClick = action.onClick.takeIf { action.isEnabled })
+                onClick = action.onClick.takeIf { action.isEnabled },
+            )
         } else {
             SettingRow(
-                stringResource(action.title), action.summary, action.onClick, checked = checked
+                stringResource(action.title),
+                action.summary,
+                action.onClick,
+                checked = checked,
             )
         }
         if (index < rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -82,7 +86,7 @@ internal fun MonitorOperationValues(actions: Map<String, MonitorAction>) {
 internal fun MonitorOperationScreen(
     groups: List<Pair<Int, List<String>>>,
     actions: Map<String, MonitorAction>,
-    highlightKey: String? = null
+    highlightKey: String? = null,
 ) {
     val state = rememberLazyListState()
     LaunchedEffect(highlightKey) {
@@ -91,13 +95,13 @@ internal fun MonitorOperationScreen(
     }
     Surface(
         color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground
+        contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
             contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             groups.forEach { (title, keys) ->
                 item(key = title) {
@@ -127,45 +131,49 @@ internal fun MonitorOperationScreen(
                                     .fillMaxWidth()
                                     .heightIn(min = 64.dp)
                                     .bringIntoViewRequester(bringIntoView)
-                                    .background(if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                                    .background(
+                                        if (highlighted) MaterialTheme.colorScheme.primaryContainer
+                                        else MaterialTheme.colorScheme.surface,
+                                    )
                                     .semantics { selected = highlighted }
                                     .then(
                                         if (checked == null) Modifier.clickable(
                                             enabled = enabled,
                                             role = Role.Button,
-                                            onClick = action.onClick
+                                            onClick = action.onClick,
                                         )
                                         else Modifier.toggleable(
                                             checked,
                                             enabled = enabled,
                                             role = Role.Switch,
-                                            onValueChange = { action.onClick() })
+                                            onValueChange = { action.onClick() },
+                                        ),
                                     )
                                     .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Icon(
                                     painterResource(settingIcon(key)),
                                     null,
                                     Modifier.size(22.dp),
-                                    tint = if (highlighted) colors.onPrimaryContainer else colors.primary
+                                    tint = if (highlighted) colors.onPrimaryContainer else colors.primary,
                                 )
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         stringResource(action.title),
                                         style = MaterialTheme.typography.bodyLarge,
-                                        color = if (highlighted) colors.onPrimaryContainer else colors.onSurface
+                                        color = if (highlighted) colors.onPrimaryContainer else colors.onSurface,
                                     )
                                     if (action.summary.isNotEmpty()) Text(
                                         action.summary,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = supporting
+                                        color = supporting,
                                     )
                                     if (!action.isVisible) Text(
                                         stringResource(R.string.diag_value_not_available),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = supporting
+                                        color = supporting,
                                     )
                                 }
                                 checked?.let {
@@ -178,12 +186,14 @@ internal fun MonitorOperationScreen(
                                             checkedThumbColor = colors.primaryContainer,
                                             uncheckedTrackColor = colors.primaryContainer,
                                             uncheckedThumbColor = colors.onPrimaryContainer,
-                                            uncheckedBorderColor = colors.onPrimaryContainer
-                                        ) else SwitchDefaults.colors()
+                                            uncheckedBorderColor = colors.onPrimaryContainer,
+                                        ) else SwitchDefaults.colors(),
                                     )
                                 }
                             }
-                            if (index < rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            if (index <
+                                rows.lastIndex
+                            ) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }

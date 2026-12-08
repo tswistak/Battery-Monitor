@@ -31,7 +31,7 @@ class SettingsResetTest {
             Version2SettingsImporter.schema,
             Version3SettingsImporter.schema,
             Version4SettingsImporter.schema,
-            Version5SettingsImporter.schema
+            Version5SettingsImporter.schema,
         ).flatMap { it.keys }.toSet()
         val runtimeKeys = setOf(
             "vital_signs_content",
@@ -50,7 +50,7 @@ class SettingsResetTest {
             "last_log_export_id",
             "last_auto_log_export_id",
             "battery_current_source",
-            "enable_advanced_stats"
+            "enable_advanced_stats",
         )
         val protected = mapOf<String, Any?>(
             "_applied_settings_migration_version" to 5,
@@ -61,7 +61,7 @@ class SettingsResetTest {
             "background_last_heartbeat_elapsed_time" to 1234L,
             "background_last_successful_log_check_elapsed_time" to 1200L,
             "log_filters_migrated_to_sp_main" to true,
-            "unknown_future_setting" to setOf("keep", "unchanged")
+            "unknown_future_setting" to setOf("keep", "unchanged"),
         )
         val stored =
             (protected + (backupKeys + runtimeKeys).associateWith { "custom value" }).toMutableMap()
@@ -82,7 +82,7 @@ class SettingsResetTest {
             "_applied_settings_migration_version" to 5,
             "unknown_string" to "original",
             "unknown_number" to 42,
-            "unknown_flag" to true
+            "unknown_flag" to true,
         )
         val stored = protected.toMutableMap()
 
@@ -92,10 +92,11 @@ class SettingsResetTest {
     }
 
     private fun removingEditor(
-        stored: MutableMap<String, Any?>, removed: MutableSet<String>
+        stored: MutableMap<String, Any?>,
+        removed: MutableSet<String>,
     ): SharedPreferences.Editor = Proxy.newProxyInstance(
         SharedPreferences.Editor::class.java.classLoader,
-        arrayOf(SharedPreferences.Editor::class.java)
+        arrayOf(SharedPreferences.Editor::class.java),
     ) { proxy, method, arguments ->
         check(method.name == "remove") { "Reset must only queue removals, called ${method.name}" }
         val key = arguments!![0] as String

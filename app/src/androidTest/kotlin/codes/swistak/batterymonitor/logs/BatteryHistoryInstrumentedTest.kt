@@ -71,7 +71,9 @@ class BatteryHistoryInstrumentedTest {
         context = object : ContextWrapper(target) {
             override fun getApplicationContext(): Context = this
             override fun sendBroadcast(intent: Intent) {
-                if (intent.action == WidgetSettingsReceiver.ACTION_HISTORY_CHANGED && intent.component?.className == WidgetSettingsReceiver::class.java.name) {
+                if (intent.action == WidgetSettingsReceiver.ACTION_HISTORY_CHANGED &&
+                    intent.component?.className == WidgetSettingsReceiver::class.java.name
+                ) {
                     widgetHistoryNotifications++
                     onWidgetHistoryChanged?.invoke()
                 } else super.sendBroadcast(intent)
@@ -81,17 +83,18 @@ class BatteryHistoryInstrumentedTest {
                 target.getSharedPreferences("${directory.name}-$name", mode)
 
             override fun getDatabasePath(name: String) = File(directory, name)
-            override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
-            ) = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
+            override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?) =
+                SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: android.database.DatabaseErrorHandler?
+                errorHandler: android.database.DatabaseErrorHandler?,
             ) = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
         database = LogDatabase(context)
@@ -144,10 +147,12 @@ class BatteryHistoryInstrumentedTest {
             assertEquals(setOf(4.0, 4.1), trendValues(HistoryMetric.VOLTAGE))
             assertEquals(setOf(50.0, 60.0), trendValues())
             assertThrows(IllegalStateException::class.java) {
-                database.replaceAllLogs(sequence {
-                    yield(replacement)
-                    error("Invalid record after first write")
-                })
+                database.replaceAllLogs(
+                    sequence {
+                        yield(replacement)
+                        error("Invalid record after first write")
+                    },
+                )
             }
             assertEquals(2, widgetHistoryNotifications)
             assertEquals(setOf(50.0, 60.0), trendValues())
@@ -166,35 +171,38 @@ class BatteryHistoryInstrumentedTest {
         }
     }
 
-    private fun writeDeviceHistory(records: List<LogRecord>): String =
-        ByteArrayOutputStream().also {
-            DeviceDataBackup.writeHistory(
-                context, it, records.asSequence()
-            )
-        }.toString("UTF-8")
-
-    private fun prepareDeviceHistory(json: String): PreparedDeviceDataBackup =
-        DeviceDataBackup.read(
-            json.byteInputStream(), File.createTempFile("restore-", ".logs", directory)
+    private fun writeDeviceHistory(records: List<LogRecord>): String = ByteArrayOutputStream().also {
+        DeviceDataBackup.writeHistory(
+            context,
+            it,
+            records.asSequence(),
         )
+    }.toString("UTF-8")
+
+    private fun prepareDeviceHistory(json: String): PreparedDeviceDataBackup = DeviceDataBackup.read(
+        json.byteInputStream(),
+        File.createTempFile("restore-", ".logs", directory),
+    )
 
     private fun readDeviceHistory(json: String): List<LogRecord> =
         requireNotNull(prepareDeviceHistory(json).logs).getOrThrow().read { it.toList() }
 
-    private fun log(
-        record: LogRecord, elapsed: Long, sampler: BatteryHistorySampler, enabled: Boolean = true
-    ) = database.logObservation(record, elapsed, sampler, enabled)
+    private fun log(record: LogRecord, elapsed: Long, sampler: BatteryHistorySampler, enabled: Boolean = true) =
+        database.logObservation(record, elapsed, sampler, enabled)
 
     private fun sql(statement: String) = SQLiteDatabase.openDatabase(
-        context.getDatabasePath("logs.db").path, null, SQLiteDatabase.OPEN_READWRITE
+        context.getDatabasePath("logs.db").path,
+        null,
+        SQLiteDatabase.OPEN_READWRITE,
     ).use { it.execSQL(statement) }
 
     @Test
     fun history_import_failures_remain_pending_until_acknowledged_and_keep_read_errors_distinct() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val app = object : Application() { init {
-            attachBaseContext(context)
-        }
+        val app = object : Application() {
+            init {
+                attachBaseContext(context)
+            }
         }
         val models = ViewModelStore()
         var index = 0
@@ -220,31 +228,32 @@ class BatteryHistoryInstrumentedTest {
             database.addLogs(listOf(observation))
             val initial = rows()
 
-            data class InvalidSource(
-                val name: String, val body: String?, val json: Boolean, val error: Int
-            )
+            data class InvalidSource(val name: String, val body: String?, val json: Boolean, val error: Int)
             for ((name, body, json, expected) in listOf(
                 InvalidSource(
                     "broken.csv",
                     "invalid",
                     false,
-                    codes.swistak.batterymonitor.R.string.invalid_csv_logs_file
-                ), InvalidSource(
+                    codes.swistak.batterymonitor.R.string.invalid_csv_logs_file,
+                ),
+                InvalidSource(
                     "broken.json",
                     "invalid",
                     true,
-                    codes.swistak.batterymonitor.R.string.invalid_device_data_file
-                ), InvalidSource(
+                    codes.swistak.batterymonitor.R.string.invalid_device_data_file,
+                ),
+                InvalidSource(
                     "empty.json",
                     """{"version":2}""",
                     true,
-                    codes.swistak.batterymonitor.R.string.device_data_file_empty
-                ), InvalidSource(
+                    codes.swistak.batterymonitor.R.string.device_data_file_empty,
+                ),
+                InvalidSource(
                     "missing.json",
                     null,
                     true,
-                    codes.swistak.batterymonitor.R.string.history_operation_failed
-                )
+                    codes.swistak.batterymonitor.R.string.history_operation_failed,
+                ),
             )) {
                 val source = File(directory, name)
                 if (body != null) source.writeText(body)
@@ -274,7 +283,9 @@ class BatteryHistoryInstrumentedTest {
             }
             val valid = File(directory, "valid.json")
             DeviceDataBackup.exportToUri(context, Uri.fromFile(valid), setOf(DeviceDataType.LOGS))
-            sql("CREATE TRIGGER fail_history_import BEFORE INSERT ON logs BEGIN SELECT RAISE(ABORT, 'synthetic restore failure'); END")
+            sql(
+                "CREATE TRIGGER fail_history_import BEFORE INSERT ON logs BEGIN SELECT RAISE(ABORT, 'synthetic restore failure'); END",
+            )
             val partial = model()
             var successful = 0
             main {
@@ -287,8 +298,9 @@ class BatteryHistoryInstrumentedTest {
                 context.getString(
                     codes.swistak.batterymonitor.R.string.settings_restore_partial,
                     context.getString(codes.swistak.batterymonitor.R.string.settings_restore_none),
-                    context.getString(codes.swistak.batterymonitor.R.string.device_data_logs)
-                ), partial.state.value.importError
+                    context.getString(codes.swistak.batterymonitor.R.string.device_data_logs),
+                ),
+                partial.state.value.importError,
             )
             assertEquals(0, successful)
             assertEquals(initial, rows())
@@ -322,18 +334,19 @@ class BatteryHistoryInstrumentedTest {
         repeat(100) { index ->
             assertEquals(
                 LogResult.Duplicate,
-                log(observation.copy(currentMicroAmps = index.toLong()), index + 1L, sampler)
+                log(observation.copy(currentMicroAmps = index.toLong()), index + 1L, sampler),
             )
         }
         assertEquals(LogResult.Inserted, log(observation.copy(time = 121_000), 120_000, sampler))
         assertEquals(listOf(0, 200), rows().map { it.record.status })
         for ((index, status) in listOf(12, 0, 22, 0).withIndex()) {
             assertEquals(
-                LogResult.Inserted, log(
+                LogResult.Inserted,
+                log(
                     observation.copy(status = status, time = 122_000L + index),
                     121_000L + index,
-                    sampler
-                )
+                    sampler,
+                ),
             )
         }
         val before = rows()
@@ -341,7 +354,7 @@ class BatteryHistoryInstrumentedTest {
         assertEquals(before, rows())
         assertEquals(
             LogResult.Inserted,
-            log(observation.copy(charge = 49, time = 1_001_000), 1_000_001, sampler)
+            log(observation.copy(charge = 49, time = 1_001_000), 1_000_001, sampler),
         )
         assertEquals(100, rows().last().record.status)
     }
@@ -370,7 +383,8 @@ class BatteryHistoryInstrumentedTest {
         for (filter in historyFilterKeys) {
             assertEquals(
                 codes.filter { historyFilterKey(it) == filter },
-                rows(setOf(filter)).map { it.record.status })
+                rows(setOf(filter)).map { it.record.status },
+            )
         }
         val all = rows()
         val sample = all.first { it.record.status == 200 }
@@ -381,11 +395,13 @@ class BatteryHistoryInstrumentedTest {
         assertEquals(all - samples.toSet(), rows(eventFilters))
         val mixedFilters = setOf("battery_measurement", "unplugged")
         assertEquals(
-            all.filter { historyFilterKey(it.record.status) in mixedFilters }, rows(mixedFilters)
+            all.filter { historyFilterKey(it.record.status) in mixedFilters },
+            rows(mixedFilters),
         )
         assertEquals(listOf(sample), rows(emptySet(), sample.id))
         assertEquals(
-            rows(setOf("boot_completed")) + sample, rows(setOf("boot_completed"), sample.id)
+            rows(setOf("boot_completed")) + sample,
+            rows(setOf("boot_completed"), sample.id),
         )
         for (ascending in listOf(true, false)) {
             val page = database.readHistory(
@@ -396,8 +412,8 @@ class BatteryHistoryInstrumentedTest {
                     sample.key,
                     129,
                     includeAnchor = true,
-                    revealedId = sample.id
-                )
+                    revealedId = sample.id,
+                ),
             ) { it.toList() }
             assertEquals(sample, page.first())
             assertEquals(page.size, page.map { it.id }.distinct().size)
@@ -409,8 +425,8 @@ class BatteryHistoryInstrumentedTest {
                     sample.key,
                     129,
                     includeAnchor = true,
-                    revealedId = sample.id
-                )
+                    revealedId = sample.id,
+                ),
             ) { it.toList() }
             assertEquals(sample, revealed.first())
             assertEquals(1, revealed.count { it.record.status in 200..299 })
@@ -430,9 +446,10 @@ class BatteryHistoryInstrumentedTest {
             context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE)
         val settings =
             context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-        val app = object : Application() { init {
-            attachBaseContext(context)
-        }
+        val app = object : Application() {
+            init {
+                attachBaseContext(context)
+            }
         }
         for (alreadyMigrated in listOf(false, true)) {
             for (selected in listOf(legacy, setOf("unplugged"))) {
@@ -449,7 +466,8 @@ class BatteryHistoryInstrumentedTest {
                 val expected = if (selected == legacy) historyFilterKeys.toSet() else selected
                 assertEquals(expected, model.state.value.filters)
                 assertEquals(
-                    selected == legacy, preferences.getBoolean(measurement, selected != legacy)
+                    selected == legacy,
+                    preferences.getBoolean(measurement, selected != legacy),
                 )
                 InstrumentationRegistry.getInstrumentation().runOnMainSync {
                     model = HistoryViewModel(app)
@@ -463,13 +481,13 @@ class BatteryHistoryInstrumentedTest {
     fun explicitly_toggling_measurement_filter_survives_model_recreation() {
         val measurement = "battery_measurement"
         val legacy = historyFilterKeys.toSet() - measurement
-        val app = object : Application() { init {
-            attachBaseContext(context)
-        }
+        val app = object : Application() {
+            init {
+                attachBaseContext(context)
+            }
         }
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
         main { model = HistoryViewModel(app) }
         for (selected in listOf(legacy, setOf("unplugged", measurement))) {
             main { model.filters(selected) }
@@ -495,14 +513,15 @@ class BatteryHistoryInstrumentedTest {
     @Test
     fun json_and_actual_CSV_preserve_samples_and_null_measurements_alongside_legacy_records() {
         val records = listOf(
-            observation, observation.copy(
+            observation,
+            observation.copy(
                 status = 215,
                 charge = null,
                 temperature = null,
                 voltage = null,
                 currentMicroAmps = null,
-                remainingChargeMicroampHours = null
-            )
+                remainingChargeMicroampHours = null,
+            ),
         )
         val json = writeDeviceHistory(records)
         assertEquals(records, readDeviceHistory(json))
@@ -511,12 +530,16 @@ class BatteryHistoryInstrumentedTest {
         val restored = CsvLogImporter.decodeRecords(
             CsvLogImporter.readCsvRows(csv.reader()),
             { 0 },
-            { _, _ -> 1000 }).toList()
+            { _, _ -> 1000 },
+        ).toList()
         assertEquals(records, restored)
         val legacy = """{"version":1,"logs":[{"status":100,"charge":50,"time":1000}]}"""
         assertEquals(listOf(LogRecord(100, 50, 1000, null, null)), readDeviceHistory(legacy))
         DeviceDataBackup.restore(
-            context, prepareDeviceHistory(json), setOf(DeviceDataType.LOGS), LogImportMode.REPLACE
+            context,
+            prepareDeviceHistory(json),
+            setOf(DeviceDataType.LOGS),
+            LogImportMode.REPLACE,
         )
         assertEquals(records, database.readLogRecords { it.toList() })
     }
@@ -528,7 +551,7 @@ class BatteryHistoryInstrumentedTest {
             observation.copy(status = 12),
             observation.copy(status = 112, time = 1001),
             observation.copy(status = 212, time = 1002),
-            LogRecord(245, null, 1003, null, null)
+            LogRecord(245, null, 1003, null, null),
         )
         val selected = setOf(DeviceDataType.LOGS)
         val preferences =
@@ -540,14 +563,18 @@ class BatteryHistoryInstrumentedTest {
         val backup = export.readText()
         assertEquals(3, JSONObject(backup).getInt("version"))
         assertEquals(
-            JSONObject(writeDeviceHistory(records)).toString(), JSONObject(backup).toString()
+            JSONObject(writeDeviceHistory(records)).toString(),
+            JSONObject(backup).toString(),
         )
         assertEquals(records, readDeviceHistory(backup))
 
         database.replaceAllLogs(emptyList())
         preferences.edit().remove(SettingsContract.KEY_LAST_LOG_EXPORT_TIME).commit()
         DeviceDataBackup.restore(
-            context, prepareDeviceHistory(backup), selected, LogImportMode.REPLACE
+            context,
+            prepareDeviceHistory(backup),
+            selected,
+            LogImportMode.REPLACE,
         )
         assertEquals(records, database.readLogRecords { it.toList() })
         assertEquals(1234L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1))
@@ -555,18 +582,25 @@ class BatteryHistoryInstrumentedTest {
         database.replaceAllLogs(records.dropLast(1))
         val sampleExport = writeDeviceHistory(records.takeLast(1))
         DeviceDataBackup.restore(
-            context, prepareDeviceHistory(sampleExport), selected, LogImportMode.ADD
+            context,
+            prepareDeviceHistory(sampleExport),
+            selected,
+            LogImportMode.ADD,
         )
         assertEquals(records, database.readLogRecords { it.toList() })
 
         for (version in listOf(1, 2)) {
             val legacy = """{"version":$version,"logs":[{"status":112,"charge":50,"time":1000}]}"""
             DeviceDataBackup.restore(
-                context, prepareDeviceHistory(legacy), selected, LogImportMode.REPLACE
+                context,
+                prepareDeviceHistory(legacy),
+                selected,
+                LogImportMode.REPLACE,
             )
             assertEquals(
                 listOf(LogRecord(112, 50, 1000, null, null)),
-                database.readLogRecords { it.toList() })
+                database.readLogRecords { it.toList() },
+            )
         }
     }
 
@@ -577,13 +611,17 @@ class BatteryHistoryInstrumentedTest {
             LogExport.writeCsv(context, it, emptySequence(), includeHeader = true)
         }.toString("UTF-8")
         assertEquals(
-            0, CsvLogImporter.importFromReader(context, empty.reader(), LogImportMode.REPLACE)
+            0,
+            CsvLogImporter.importFromReader(context, empty.reader(), LogImportMode.REPLACE),
         )
         assertEquals(listOf(observation), database.readLogRecords { it.toList() })
 
         val partial = ByteArrayOutputStream().also {
             LogExport.writeCsv(
-                context, it, sequenceOf(observation.copy(time = 10000)), includeHeader = true
+                context,
+                it,
+                sequenceOf(observation.copy(time = 10000)),
+                includeHeader = true,
             )
         }.toString("UTF-8") + "invalid,record\r\n"
         assertThrows(IllegalArgumentException::class.java) {
@@ -599,7 +637,8 @@ class BatteryHistoryInstrumentedTest {
         val providerContext = InstrumentationRegistry.getInstrumentation().targetContext
         // The registered provider owns the real preferences; only the history under deletion is isolated.
         val preferences = providerContext.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         val before = SettingsSnapshot.capture(preferences)
         try {
@@ -607,45 +646,48 @@ class BatteryHistoryInstrumentedTest {
                 preferences.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
                     .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, "24").putString(
                         SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY,
-                        "content://missing/tree/test"
+                        "content://missing/tree/test",
                     )
                     // Append attempts storage access even when the provider's own database is empty.
                     .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, "append")
                     .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, "json")
                     .putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 1234)
-                    .putLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, 0).commit()
+                    .putLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, 0).commit(),
             )
             assertTrue(database.hasLogsOlderThan(672))
             maintainHistory(
                 672,
                 database::hasLogsOlderThan,
                 { AutoLogExporter.exportBeforeAutomaticLogPruning(context) },
-                database::prune
+                database::prune,
             )
             assertEquals(listOf(record), database.readLogRecords { it.toList() })
             assertEquals(
-                0L, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1)
+                0L,
+                preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1),
             )
             assertEquals(1234L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1))
             assertThrows(Exception::class.java) { runBlocking { LogsRepository(context).delete(null) } }
             assertEquals(listOf(record), database.readLogRecords { it.toList() })
             assertEquals(
-                0L, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1)
+                0L,
+                preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1),
             )
             assertEquals(1234L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1))
             assertTrue(
                 preferences.edit().putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, "off")
-                    .commit()
+                    .commit(),
             )
             maintainHistory(
                 672,
                 database::hasLogsOlderThan,
                 { AutoLogExporter.exportBeforeAutomaticLogPruning(context) },
-                database::prune
+                database::prune,
             )
             assertTrue(rows().isEmpty())
             assertEquals(
-                0L, preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1)
+                0L,
+                preferences.getLong(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME, -1),
             )
             assertEquals(1234L, preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, -1))
         } finally {
@@ -666,7 +708,9 @@ class BatteryHistoryInstrumentedTest {
             val extraColumns = columns.joinToString(separator = "") { ",$it" }
             val extraValues = measurements.joinToString(separator = "") { ",$it" }
             SQLiteDatabase.openOrCreateDatabase(file, null).use {
-                it.execSQL("CREATE TABLE logs (_id INTEGER PRIMARY KEY,status INTEGER,charge INTEGER,time INTEGER,temperature INTEGER,voltage INTEGER$extraColumns)")
+                it.execSQL(
+                    "CREATE TABLE logs (_id INTEGER PRIMARY KEY,status INTEGER,charge INTEGER,time INTEGER,temperature INTEGER,voltage INTEGER$extraColumns)",
+                )
                 it.execSQL("INSERT INTO logs VALUES (42,100,50,1000,NULL,4000$extraValues)")
                 it.version = version
             }
@@ -674,15 +718,23 @@ class BatteryHistoryInstrumentedTest {
             val old = rows().single()
             assertEquals("History ID from schema $version", 42L, old.id)
             assertEquals(
-                "History record from schema $version", LogRecord(
-                    100, 50, 1000, null, 4000, measurements.getOrNull(0), measurements.getOrNull(1)
-                ), old.record
+                "History record from schema $version",
+                LogRecord(
+                    100,
+                    50,
+                    1000,
+                    null,
+                    4000,
+                    measurements.getOrNull(0),
+                    measurements.getOrNull(1),
+                ),
+                old.record,
             )
             val next = old.record.copy(time = 121_000)
             assertEquals(
                 "History write after upgrading schema $version",
                 LogResult.Inserted,
-                log(next, 120_000, BatteryHistorySampler(0))
+                log(next, 120_000, BatteryHistorySampler(0)),
             )
             assertEquals(listOf(old.record, next.copy(status = 200)), rows().map { it.record })
         }
@@ -690,16 +742,18 @@ class BatteryHistoryInstrumentedTest {
 
     @Test
     fun two_pane_default_history_paginates_samples_and_selection_reveals_filtered_observations() {
-        database.addLogs(listOf(observation) + (1..300).map {
-            observation.copy(status = 200, time = 1000L + it * 120_000)
-        })
-        val app = object : Application() { init {
-            attachBaseContext(context)
-        }
+        database.addLogs(
+            listOf(observation) + (1..300).map {
+                observation.copy(status = 200, time = 1000L + it * 120_000)
+            },
+        )
+        val app = object : Application() {
+            init {
+                attachBaseContext(context)
+            }
         }
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
         fun idle() {
             val deadline = System.nanoTime() + 10_000_000_000
@@ -769,12 +823,12 @@ class BatteryHistoryInstrumentedTest {
                 "V",
                 "Current (µA)",
                 "Remaining charge (µAh)",
-                "Power (W)"
+                "Power (W)",
             ).take(columns)
             val oldRow = listOf(
-                "8/10/26", "12:34:56", "Discharging", "50", "30", "86", "4.0", "", "", ""
+                "8/10/26", "12:34:56", "Discharging", "50", "30", "86", "4.0", "", "", "",
             ).take(
-                columns
+                columns,
             )
             val file = File(directory, "append-$columns.csv")
             file.writeText(header.joinToString(",") + "\r\n" + oldRow.joinToString(","))
@@ -789,7 +843,8 @@ class BatteryHistoryInstrumentedTest {
                 CsvLogImporter.decodeRecords(
                     CsvLogImporter.readCsvRows(it),
                     { 100 },
-                    { _, _ -> 121_000 }).toList()
+                    { _, _ -> 121_000 },
+                ).toList()
             }
             assertEquals(100, records.first().status)
             assertEquals(sample, records.last())
@@ -806,8 +861,7 @@ class BatteryHistoryInstrumentedTest {
         }
         val store = ViewModelStore()
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
         fun await(ready: () -> Boolean) {
             val deadline = System.nanoTime() + 10_000_000_000L
@@ -829,9 +883,13 @@ class BatteryHistoryInstrumentedTest {
             }
             val before = model.state.value.chart
             assertEquals(
-                LogResult.Inserted, database.logObservation(
-                    observation.copy(time = 121_000), 120_000, BatteryHistorySampler(0), true
-                )
+                LogResult.Inserted,
+                database.logObservation(
+                    observation.copy(time = 121_000),
+                    120_000,
+                    BatteryHistorySampler(0),
+                    true,
+                ),
             )
             main {
                 model.historyChanged()
@@ -877,8 +935,8 @@ class BatteryHistoryInstrumentedTest {
             listOf(
                 observation.copy(status = 200, time = 100, charge = 50),
                 observation.copy(status = 200, time = 200, charge = 80),
-                observation.copy(status = 200, time = 300, charge = 60)
-            )
+                observation.copy(status = 200, time = 300, charge = 60),
+            ),
         )
         val app = object : Application() {
             init {
@@ -887,8 +945,7 @@ class BatteryHistoryInstrumentedTest {
         }
         val store = ViewModelStore()
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
         fun await(ready: () -> Boolean) {
             val deadline = System.nanoTime() + 10_000_000_000L
@@ -907,22 +964,27 @@ class BatteryHistoryInstrumentedTest {
             database.addLogs(listOf(observation.copy(status = 200, time = 250, charge = 90)))
             main {
                 val selection = model.viewModelScope.launch(
-                    Dispatchers.Main.immediate, start = CoroutineStart.UNDISPATCHED
+                    Dispatchers.Main.immediate,
+                    start = CoroutineStart.UNDISPATCHED,
                 ) {
                     model.state.first { it.loading }
                     model.selectPoint(selected.id)
-                    model.selectPoint(model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).points.first().key.id)
+                    model.selectPoint(
+                        model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).points.first().key.id,
+                    )
                     model.selectPoint(selected.id)
                 }
                 model.refresh()
                 assertTrue(
                     "Selection must arrive after preferred-key capture and before the IO result",
-                    selection.isCompleted
+                    selection.isCompleted,
                 )
                 assertTrue(model.state.value.loading)
                 assertEquals(selected.id, model.state.value.selectedPointId)
                 assertEquals(
-                    80.0, model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).max!!, 0.0
+                    80.0,
+                    model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).max!!,
+                    0.0,
                 )
             }
             await {
@@ -932,8 +994,10 @@ class BatteryHistoryInstrumentedTest {
             assertEquals(selected.id, model.state.value.selectedPointId)
             assertEquals(
                 80.0,
-                model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).points.single { it.key == selected }.value!!,
-                0.0
+                model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).points.single {
+                    it.key == selected
+                }.value!!,
+                0.0,
             )
         } finally {
             main { store.clear() }
@@ -951,8 +1015,7 @@ class BatteryHistoryInstrumentedTest {
         }
         val store = ViewModelStore()
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
         fun await(ready: () -> Boolean) {
             val deadline = System.nanoTime() + 10_000_000_000L
@@ -972,7 +1035,9 @@ class BatteryHistoryInstrumentedTest {
             await { model.state.value.chart?.count == 2L }
             assertEquals(now + 1, model.state.value.range.end)
             assertEquals(
-                50.0, model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).min!!, 0.0
+                50.0,
+                model.state.value.chart!!.series.getValue(HistoryMetric.LEVEL).min!!,
+                0.0,
             )
         } finally {
             main { store.clear() }
@@ -989,8 +1054,7 @@ class BatteryHistoryInstrumentedTest {
         }
         val store = ViewModelStore()
         lateinit var model: HistoryViewModel
-        fun main(action: () -> Unit) =
-            InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+        fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
         fun await(ready: () -> Boolean) {
             val deadline = System.nanoTime() + 10_000_000_000L
@@ -1030,50 +1094,56 @@ class BatteryHistoryInstrumentedTest {
     }
 
     @Test
-    fun the_current_trend_uses_committed_changes_and_a_controllable_rolling_clock(): Unit =
-        runBlocking {
-            var now = 200_000_000L
-            val model = CurrentStateViewModel()
-            val repository = LogsRepository(context)
-            database.addLogs(listOf(observation.copy(time = now - 1_000)))
-            assertEquals(
-                1L, model.refreshTrend(repository, activated = true, now = { now })!!.count
-            )
-            now += 120_000
-            database.addLogs(listOf(observation.copy(time = now)))
-            val refreshed = model.refreshTrend(repository, activated = false, now = { now })!!
-            assertEquals(2L, refreshed.count)
-            assertEquals(now + 1, refreshed.range.end)
-            database.addLogs(listOf(observation.copy(time = now - 2 * 24 * 3_600_000L)))
-            assertSame(refreshed, model.refreshTrend(repository, activated = false, now = { now }))
-            now += 25 * 3_600_000L
-            assertEquals(
-                0L, model.refreshTrend(repository, activated = true, now = { now })!!.count
-            )
-            database.replaceAllLogs(listOf(observation.copy(time = now)))
-            assertEquals(
-                1L, model.refreshTrend(repository, activated = false, now = { now })!!.count
-            )
-            database.deleteHistory(null)
-            assertEquals(
-                0L, model.refreshTrend(repository, activated = false, now = { now })!!.count
-            )
-        }
+    fun the_current_trend_uses_committed_changes_and_a_controllable_rolling_clock(): Unit = runBlocking {
+        var now = 200_000_000L
+        val model = CurrentStateViewModel()
+        val repository = LogsRepository(context)
+        database.addLogs(listOf(observation.copy(time = now - 1_000)))
+        assertEquals(
+            1L,
+            model.refreshTrend(repository, activated = true, now = { now })!!.count,
+        )
+        now += 120_000
+        database.addLogs(listOf(observation.copy(time = now)))
+        val refreshed = model.refreshTrend(repository, activated = false, now = { now })!!
+        assertEquals(2L, refreshed.count)
+        assertEquals(now + 1, refreshed.range.end)
+        database.addLogs(listOf(observation.copy(time = now - 2 * 24 * 3_600_000L)))
+        assertSame(refreshed, model.refreshTrend(repository, activated = false, now = { now }))
+        now += 25 * 3_600_000L
+        assertEquals(
+            0L,
+            model.refreshTrend(repository, activated = true, now = { now })!!.count,
+        )
+        database.replaceAllLogs(listOf(observation.copy(time = now)))
+        assertEquals(
+            1L,
+            model.refreshTrend(repository, activated = false, now = { now })!!.count,
+        )
+        database.deleteHistory(null)
+        assertEquals(
+            0L,
+            model.refreshTrend(repository, activated = false, now = { now })!!.count,
+        )
+    }
 
     @Test
     fun default_retention_volume_keeps_chart_memory_bounded_and_records_SQLite_latency() {
         val now = System.currentTimeMillis()
-        database.addLogs((0..<20_160).map { index ->
-            observation.copy(
-                status = if (index == 0) 0 else 200, time = now - (20_160 - index) * 120_000L
-            )
-        })
+        database.addLogs(
+            (0..<20_160).map { index ->
+                observation.copy(
+                    status = if (index == 0) 0 else 200,
+                    time = now - (20_160 - index) * 120_000L,
+                )
+            },
+        )
         val sampler = BatteryHistorySampler(0)
         val started = android.os.SystemClock.elapsedRealtimeNanos()
         repeat(20) { index ->
             assertEquals(
                 LogResult.Inserted,
-                log(observation.copy(time = now + index), (index + 1) * 120_000L, sampler)
+                log(observation.copy(time = now + index), (index + 1) * 120_000L, sampler),
             )
         }
         val writeNanos = android.os.SystemClock.elapsedRealtimeNanos() - started
@@ -1084,16 +1154,18 @@ class BatteryHistoryInstrumentedTest {
         assertTrue(chart.series.values.all { it.points.size <= 500 })
         val page = database.readHistory(
             historyQuery(
-                range, historyFilterKeys.toSet(), ascending = false, limit = 129
-            )
+                range,
+                historyFilterKeys.toSet(),
+                ascending = false,
+                limit = 129,
+            ),
         ) { it.toList() }
         assertEquals(129, page.size)
         assertTrue(page.all { it.record.status == 200 })
         assertEquals(1L, chart.events.single().count)
         android.util.Log.i(
             "BatteryHistoryTest",
-            "SQLite observation mean=${writeNanos / 20 / 1_000_000.0}ms; chart=${chartNanos / 1_000_000.0}ms"
+            "SQLite observation mean=${writeNanos / 20 / 1_000_000.0}ms; chart=${chartNanos / 1_000_000.0}ms",
         )
     }
-
 }

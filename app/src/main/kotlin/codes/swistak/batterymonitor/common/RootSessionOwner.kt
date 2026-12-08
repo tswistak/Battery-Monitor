@@ -35,7 +35,7 @@ internal class RootSessionOwner(
     private val isMainThread: () -> Boolean = { false },
     private val workers: Executor = Executors.newCachedThreadPool { task ->
         Thread(task, "battery-root-session").apply { isDaemon = true }
-    }
+    },
 ) {
     private val state = Any()
     private val commands = ReentrantLock(true)
@@ -162,9 +162,7 @@ internal class RootSessionOwner(
         return current.takeIf { permitted() }
     }
 
-    private fun <T> await(
-        current: RootSession, permitted: () -> Boolean, operation: () -> T
-    ): T? {
+    private fun <T> await(current: RootSession, permitted: () -> Boolean, operation: () -> T): T? {
         if (!permitted()) return null
         val task = FutureTask { if (permitted()) operation() else null }
         workers.execute(task)
@@ -175,7 +173,8 @@ internal class RootSessionOwner(
                 if (remaining <= 0) break
                 try {
                     return task.get(
-                        minOf(remaining, TimeUnit.MILLISECONDS.toNanos(25)), TimeUnit.NANOSECONDS
+                        minOf(remaining, TimeUnit.MILLISECONDS.toNanos(25)),
+                        TimeUnit.NANOSECONDS,
                     )
                 } catch (_: TimeoutException) {
                     // Poll caller authorization as well as the execution deadline.
@@ -187,7 +186,7 @@ internal class RootSessionOwner(
             retire(current, failed = true)
             return null
         } finally {
-            if (!task.isDone || !permitted() && !canDrain(current)) {
+            if (!task.isDone || (!permitted() && !canDrain(current))) {
                 // Future cancellation alone cannot stop a root process; retire its transport too.
                 retire(current, failed = true)
                 task.cancel(true)

@@ -15,26 +15,23 @@ package codes.swistak.batterymonitor.settings.migration
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.settings.SettingsContract
 
-
 internal object BatteryCurrentPreferencesMigration : SettingsMigration {
     override val version: Int = 1
 
-    override fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    ) {
+    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
         val needsMultiplier =
             !preferences.contains(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER) && preferences.contains(
-                SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER
+                SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER,
             )
         val hasConfiguredMultiplier =
             preferences.contains(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER) || preferences.contains(
-                SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER
+                SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER,
             )
         val needsPrivileged =
             !preferences.contains(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT)
         val needsNotification =
             !preferences.contains(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION) && preferences.contains(
-                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS
+                SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS,
             )
         val needsAverage =
             !preferences.contains(SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT)
@@ -46,15 +43,18 @@ internal object BatteryCurrentPreferencesMigration : SettingsMigration {
                 putBoolean(
                     SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
                     preferences.getString(
-                        SettingsContract.LEGACY_KEY_CURRENT_SOURCE, null
-                    ) == "privileged"
+                        SettingsContract.LEGACY_KEY_CURRENT_SOURCE,
+                        null,
+                    ) == "privileged",
                 )
             }
             if (needsMultiplier) {
                 putString(
-                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, preferences.getString(
-                        SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER, "1"
-                    )
+                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
+                    preferences.getString(
+                        SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER,
+                        "1",
+                    ),
                 )
             }
             if (hasConfiguredMultiplier) {
@@ -62,18 +62,23 @@ internal object BatteryCurrentPreferencesMigration : SettingsMigration {
             }
             if (needsNotification) {
                 putBoolean(
-                    SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION, preferences.getBoolean(
-                        SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS, false
-                    )
+                    SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION,
+                    preferences.getBoolean(
+                        SettingsContract.LEGACY_KEY_DISPLAY_CURRENT_IN_VITAL_STATS,
+                        false,
+                    ),
                 )
             }
             if (needsAverage) {
                 putBoolean(
-                    SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, preferences.getBoolean(
-                        SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS, false
+                    SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
+                    preferences.getBoolean(
+                        SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_VITAL_STATS,
+                        false,
                     ) || preferences.getBoolean(
-                        SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW, false
-                    )
+                        SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW,
+                        false,
+                    ),
                 )
             }
             if (needsRefreshInterval) {

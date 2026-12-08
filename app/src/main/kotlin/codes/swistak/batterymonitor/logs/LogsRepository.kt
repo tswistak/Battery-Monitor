@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 
 internal fun readChartGapThresholdMillis(context: Context): Long? = chartGapThresholdMillis(
     context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-        .getString(SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES, null)
+        .getString(SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES, null),
 )
 
 internal class LogsRepository(context: Context) {
@@ -34,28 +34,29 @@ internal class LogsRepository(context: Context) {
         selectedKey: HistoryKey? = null,
         metrics: Collection<HistoryMetric> = HistoryMetric.entries,
         gapThresholdMillis: Long? = chartGapMillis,
-        component: HistoryComponentSeries? = null
+        component: HistoryComponentSeries? = null,
     ): HistoryChartModel = withContext(Dispatchers.IO) {
         val coroutine = currentCoroutineContext()
         database {
-            fun batteryChart(componentPoints: Sequence<HistoryPoint>? = null) =
-                readHistory(historyQuery(range)) {
-                    historyChart(
-                        range,
-                        it.onEach { coroutine.ensureActive() },
-                        selectedKey,
-                        metrics,
-                        gapThresholdMillis,
-                        if (component != null && componentPoints != null) component to componentPoints
-                        else null
-                    )
-                }
+            fun batteryChart(componentPoints: Sequence<HistoryPoint>? = null) = readHistory(historyQuery(range)) {
+                historyChart(
+                    range,
+                    it.onEach { coroutine.ensureActive() },
+                    selectedKey,
+                    metrics,
+                    gapThresholdMillis,
+                    if (component != null && componentPoints != null) component to componentPoints
+                    else null,
+                )
+            }
             if (component == null) batteryChart()
             else readPowerMonitorSeries(range, component.channel) {
                 batteryChart(
                     historyComponentPoints(
-                        component, it.onEach { coroutine.ensureActive() }, gapThresholdMillis
-                    )
+                        component,
+                        it.onEach { coroutine.ensureActive() },
+                        gapThresholdMillis,
+                    ),
                 )
             }
         }
@@ -70,7 +71,7 @@ internal class LogsRepository(context: Context) {
         metrics: List<HistorySelection>,
         viewport: HistoryRangeState = range,
         pixelWidth: Int,
-        gapThresholdMillis: Long? = chartGapMillis
+        gapThresholdMillis: Long? = chartGapMillis,
     ): Map<HistorySelection, DetailedHistoryChartModel> = withContext(Dispatchers.IO) {
         require(metrics.size in 1..2 && metrics.distinct().size == metrics.size)
         require(viewport.start >= range.start && viewport.end <= range.end)
@@ -83,12 +84,12 @@ internal class LogsRepository(context: Context) {
                         historyQuery(
                             HistoryRangeState(range.start, viewport.start),
                             ascending = false,
-                            limit = 1
-                        )
+                            limit = 1,
+                        ),
                     ) { it.firstOrNull() } else null
                     coroutine.ensureActive()
                     val after = if (viewport.end < range.end) readHistory(
-                        historyQuery(HistoryRangeState(viewport.end, range.end), limit = 1)
+                        historyQuery(HistoryRangeState(viewport.end, range.end), limit = 1),
                     ) { it.firstOrNull() } else null
                     coroutine.ensureActive()
                     readHistory(historyQuery(viewport)) { visible ->
@@ -103,23 +104,30 @@ internal class LogsRepository(context: Context) {
                                     yieldAll(visible)
                                     after?.let { yield(it) }
                                 }.onEach { coroutine.ensureActive() },
-                                gapThresholdMillis
-                            )
+                                gapThresholdMillis,
+                            ),
                         )
                     }
                 }
                 for (series in metrics.filterIsInstance<HistoryComponentSeries>()) {
                     val eventQuery = historyQuery(
-                        viewport, setOf("plugged_in", "unplugged", "boot_completed")
+                        viewport,
+                        setOf("plugged_in", "unplugged", "boot_completed"),
                     )
                     val chart = readPowerMonitorSeries(range, series.channel, viewport) { samples ->
                         readHistory(eventQuery) { events ->
                             detailedComponentChart(
-                                range, viewport, series, pixelWidth, historyComponentPoints(
+                                range,
+                                viewport,
+                                series,
+                                pixelWidth,
+                                historyComponentPoints(
                                     series,
                                     samples.onEach { coroutine.ensureActive() },
-                                    gapThresholdMillis
-                                ), events.onEach { coroutine.ensureActive() })
+                                    gapThresholdMillis,
+                                ),
+                                events.onEach { coroutine.ensureActive() },
+                            )
                         }
                     }
                     put(series, chart)
@@ -129,7 +137,8 @@ internal class LogsRepository(context: Context) {
     }
 
     suspend fun detailedBounds(
-        range: HistoryRangeState, metrics: List<HistorySelection>
+        range: HistoryRangeState,
+        metrics: List<HistorySelection>,
     ): Map<HistorySelection, DetailedHistoryBounds> = withContext(Dispatchers.IO) {
         val coroutine = currentCoroutineContext()
         database {
@@ -137,14 +146,16 @@ internal class LogsRepository(context: Context) {
                 val batteryMetrics = metrics.filterIsInstance<HistoryMetric>()
                 if (batteryMetrics.isNotEmpty()) readHistory(historyQuery(range)) {
                     putAll(
-                        detailedHistoryBounds(
-                            batteryMetrics, it.onEach { coroutine.ensureActive() })
+                        detailedHistoryBounds(batteryMetrics, it.onEach { coroutine.ensureActive() }),
                     )
                 }
                 for (series in metrics.filterIsInstance<HistoryComponentSeries>()) {
-                    put(series, readPowerMonitorSeries(range, series.channel) {
-                        detailedComponentBounds(series, it.onEach { coroutine.ensureActive() })
-                    })
+                    put(
+                        series,
+                        readPowerMonitorSeries(range, series.channel) {
+                            detailedComponentBounds(series, it.onEach { coroutine.ensureActive() })
+                        },
+                    )
                 }
             }
         }
@@ -154,22 +165,22 @@ internal class LogsRepository(context: Context) {
         database { retainedHistoryRange(includeComponents = Build.VERSION.SDK_INT >= 35) }
     }
 
-    suspend fun detailedSelection(
-        key: HistoryKey, includeComponents: Boolean = false
-    ): HistoryRecord? = withContext(Dispatchers.IO) {
-        database {
-            val parent = readHistory(
-                HistoryQuery(
-                    "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah " + "FROM logs WHERE _id = ? AND time = ?",
-                    arrayOf(key.id.toString(), key.time.toString())
+    suspend fun detailedSelection(key: HistoryKey, includeComponents: Boolean = false): HistoryRecord? =
+        withContext(Dispatchers.IO) {
+            database {
+                val parent = readHistory(
+                    HistoryQuery(
+                        "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah " +
+                            "FROM logs WHERE _id = ? AND time = ?",
+                        arrayOf(key.id.toString(), key.time.toString()),
+                    ),
+                ) { it.firstOrNull() }
+                if (parent == null || !includeComponents) parent
+                else parent.copy(
+                    componentReadings = readPowerMonitorDetails(listOf(parent.id))[parent.id].orEmpty(),
                 )
-            ) { it.firstOrNull() }
-            if (parent == null || !includeComponents) parent
-            else parent.copy(
-                componentReadings = readPowerMonitorDetails(listOf(parent.id))[parent.id].orEmpty()
-            )
+            }
         }
-    }
 
     suspend fun componentDetails(record: HistoryRecord): List<PowerMonitorObservation> =
         if (record.componentCount == 0) emptyList()
@@ -185,7 +196,7 @@ internal class LogsRepository(context: Context) {
         backwards: Boolean = false,
         includeAnchor: Boolean = false,
         revealedId: Long? = null,
-        revealOutsideRange: Boolean = false
+        revealOutsideRange: Boolean = false,
     ): List<HistoryRecord> = withContext(Dispatchers.IO) {
         database {
             readHistory(
@@ -197,8 +208,9 @@ internal class LogsRepository(context: Context) {
                     129,
                     includeAnchor,
                     revealedId,
-                    revealOutsideRange
-                ), includeComponentCounts = true
+                    revealOutsideRange,
+                ),
+                includeComponentCounts = true,
             ) { it.toList() }
         }
     }
@@ -209,7 +221,7 @@ internal class LogsRepository(context: Context) {
         ascending: Boolean,
         key: HistoryKey,
         revealedId: Long?,
-        revealOutsideRange: Boolean = false
+        revealOutsideRange: Boolean = false,
     ): Boolean = withContext(Dispatchers.IO) {
         database {
             readHistory(
@@ -220,8 +232,8 @@ internal class LogsRepository(context: Context) {
                     key,
                     1,
                     revealedId = revealedId,
-                    revealOutsideRange = revealOutsideRange
-                )
+                    revealOutsideRange = revealOutsideRange,
+                ),
             ) {
                 it.any()
             }
@@ -235,8 +247,8 @@ internal class LogsRepository(context: Context) {
     suspend fun delete(range: HistoryRangeState?) = withContext(Dispatchers.IO) {
         check(
             AutoLogExporter.exportBeforeManualLogClearing(
-                appContext
-            )
+                appContext,
+            ),
         ) {
             "Automatic export failed; history was retained"
         }

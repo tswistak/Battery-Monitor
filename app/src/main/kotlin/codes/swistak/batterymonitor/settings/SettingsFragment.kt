@@ -119,9 +119,7 @@ import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
-
-internal fun displayPathForDocumentId(documentId: String): String =
-    documentId.removePrefix("primary:")
+internal fun displayPathForDocumentId(documentId: String): String = documentId.removePrefix("primary:")
 
 // GeneralBackup allows 150 MiB of entry contents; reserve 10 MiB for ZIP headers and metadata.
 internal const val GENERAL_BACKUP_DIALOG_CACHE_LIMIT_BYTES = 160L * 1024 * 1024
@@ -129,7 +127,7 @@ internal const val GENERAL_BACKUP_DIALOG_CACHE_LIMIT_BYTES = 160L * 1024 * 1024
 internal fun copyGeneralBackupDialogSource(
     input: InputStream,
     output: OutputStream,
-    maxBytes: Long = GENERAL_BACKUP_DIALOG_CACHE_LIMIT_BYTES
+    maxBytes: Long = GENERAL_BACKUP_DIALOG_CACHE_LIMIT_BYTES,
 ) {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var total = 0L
@@ -142,7 +140,9 @@ internal fun copyGeneralBackupDialogSource(
     }
 }
 
-class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
+class SettingsFragment :
+    Fragment(),
+    OnSharedPreferenceChangeListener {
 
     companion object {
         const val ARG_CATEGORY = "category"
@@ -198,18 +198,19 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             SettingsContract.KEY_CHARGING_TARGET_MODE,
             SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
             SettingsContract.KEY_DISCHARGING_TARGET,
-            SettingsContract.KEY_LONG_DURATION_FORMAT
+            SettingsContract.KEY_LONG_DURATION_FORMAT,
         )
 
         private fun reloadService(
             context: Context,
             settings: SharedPreferences,
             messenger: Messenger?,
-            predictor: Boolean = false
+            predictor: Boolean = false,
         ) {
             if (!BackgroundServiceWatchdog.isServiceDesired(context)) {
                 codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver.synchronize(
-                    context, settings
+                    context,
+                    settings,
                 )
                 return
             }
@@ -221,7 +222,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 data = SettingsSnapshot.capture(settings).apply {
                     if (predictor) putBundle(
                         BatteryInfoService.EXTRA_PREDICTOR_SNAPSHOT,
-                        DeviceDataBackup.predictorSnapshot(context)
+                        DeviceDataBackup.predictorSnapshot(context),
                     )
                 }
             }
@@ -232,25 +233,27 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             }
         }
 
-
         private fun reloadRestoredData(
             context: Context,
             settings: SharedPreferences,
             messenger: Messenger?,
-            changed: Set<GeneralBackupDataType>
+            changed: Set<GeneralBackupDataType>,
         ) {
             when {
                 GeneralBackupDataType.PREDICTOR_DATA in changed -> reloadService(
-                    context, settings, messenger, predictor = true
+                    context,
+                    settings,
+                    messenger,
+                    predictor = true,
                 )
 
                 GeneralBackupDataType.SETTINGS in changed || GeneralBackupDataType.ALARMS in changed -> reloadService(
-                    context, settings, messenger
+                    context,
+                    settings,
+                    messenger,
                 )
             }
         }
-
-
     }
 
     private var serviceMessenger: Messenger? = null
@@ -280,7 +283,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private var serviceBound = false
     private var pendingDocumentRequest = 0
     private val documentRequest = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
+        ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         handleDocumentResult(result.resultCode, result.data)
     }
@@ -303,7 +306,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private val privilegedShizukuPermissionListener =
         OnRequestPermissionResultListener { requestCode, grantResult ->
-            if (requestCode != SHIZUKU_PERMISSION_REQUEST_CODE || !privilegedAccessRequestInProgress) return@OnRequestPermissionResultListener
+            if (requestCode != SHIZUKU_PERMISSION_REQUEST_CODE ||
+                !privilegedAccessRequestInProgress
+            ) return@OnRequestPermissionResultListener
 
             if (grantResult == PackageManager.PERMISSION_GRANTED) {
                 val generation = privilegedAccessRequestGeneration
@@ -317,8 +322,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private var pendingDeviceDataExport: Set<DeviceDataType> = emptySet()
 
-    private class MessageHandler(private val sa: SettingsFragment) :
-        Handler(Looper.getMainLooper()) {
+    private class MessageHandler(private val sa: SettingsFragment) : Handler(Looper.getMainLooper()) {
         override fun handleMessage(incoming: Message) {
             when (incoming.what) {
                 BatteryInfoService.RemoteConnection.CLIENT_SERVICE_CONNECTED -> {
@@ -343,11 +347,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         pendingDocumentRequest = savedInstanceState?.getInt("document_request") ?: 0
         selectedCategory =
             savedInstanceState?.getString(ARG_CATEGORY) ?: arguments?.getString(ARG_CATEGORY)
-                    ?: selectedCategory
+                ?: selectedCategory
         highlightedKey =
             savedInstanceState?.getString(ARG_HIGHLIGHT) ?: arguments?.getString(ARG_HIGHLIGHT)
         mSharedPreferences = requireContext().getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         prepareBatteryCurrentMultiplierDetection()
         notificationAvailability = readNotificationAvailability()
@@ -369,7 +374,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         setPreferences()
         pendingBackupDialog = savedInstanceState?.getBundle("settings_backup_dialog")
         savedInstanceState?.getBundle("settings_dialog")?.let { request ->
-            if (pendingDocumentRequest == AUTO_LOG_EXPORT_DIRECTORY_REQUEST && request.getString("action") == "auto_export") dialogRequest =
+            if (pendingDocumentRequest == AUTO_LOG_EXPORT_DIRECTORY_REQUEST &&
+                request.getString("action") == "auto_export"
+            ) dialogRequest =
                 request else restoreDialog(request)
         }
         if (dialog == null && !busy && operationModel.outcome == null) {
@@ -377,34 +384,37 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View = ComposeView(requireContext()).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
-            AppBatteryTheme {
-                SettingsScreen(
-                    descriptors = settingsRows,
-                    initialCategory = selectedCategory,
-                    highlightKey = highlightedKey,
-                    onActivate = ::activatePreference,
-                    onChange = ::changeSetting,
-                    onNavigateCategory = { category, highlight ->
-                        (activity as? BatteryInfoActivity)?.openSettingsCategory(
-                            category, highlight
-                        )
-                    },
-                    onDiagnostics = ::openDiagnostics
-                )
-                LaunchedEffect(operationModel.outcome) {
-                    if (isResumed) operationModel.takeOutcome()?.let(::handleOperationOutcome)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                AppBatteryTheme {
+                    SettingsScreen(
+                        descriptors = settingsRows,
+                        initialCategory = selectedCategory,
+                        highlightKey = highlightedKey,
+                        onActivate = ::activatePreference,
+                        onChange = ::changeSetting,
+                        onNavigateCategory = { category, highlight ->
+                            (activity as? BatteryInfoActivity)?.openSettingsCategory(
+                                category,
+                                highlight,
+                            )
+                        },
+                        onDiagnostics = ::openDiagnostics,
+                    )
+                    LaunchedEffect(operationModel.outcome) {
+                        if (isResumed) operationModel.takeOutcome()?.let(::handleOperationOutcome)
+                    }
+                    SettingsDialogs(
+                        dialog,
+                        busy,
+                        ::dismissSettingsDialog,
+                        ::closeSettingsDialogForConfirmation,
+                    )
                 }
-                SettingsDialogs(
-                    dialog, busy, ::dismissSettingsDialog, ::closeSettingsDialogForConfirmation
-                )
             }
         }
-    }
 
     private fun openDiagnostics(route: String, highlight: String?) {
         (activity as? BatteryInfoActivity)?.openDiagnosticDetail(route, highlight)
@@ -423,31 +433,36 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         options = choice.labels(resources).map(CharSequence::toString),
                         selected = setOf(
                             when (key) {
-                            SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> chipSwitchingIntervalChoiceIndex(
-                                row.value as? String, values
-                            )
+                                SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> chipSwitchingIntervalChoiceIndex(
+                                    row.value as? String,
+                                    values,
+                                )
 
-                            SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> values.indexOf(
-                                row.value as? String
-                            ).takeIf { it >= 0 } ?: values.indexOf("custom")
+                                SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> values.indexOf(
+                                    row.value as? String,
+                                ).takeIf { it >= 0 } ?: values.indexOf("custom")
 
-                            else -> values.indexOf(row.value as? String)
-                        }),
+                                else -> values.indexOf(row.value as? String)
+                            },
+                        ),
                         multiple = false,
-                        onConfirm = { selected -> changeSetting(key, values[selected.single()]) })
+                        onConfirm = { selected -> changeSetting(key, values[selected.single()]) },
+                    )
                 rememberPreferenceDialog(key)
             }
 
             key == SettingsContract.KEY_ENABLE_NOTIFS_B -> enableNotifsButtonClick()
+
             key == SettingsContract.KEY_LIVE_UPDATE_SYSTEM_SETTINGS -> {
                 val context = requireContext()
                 val opened = when {
                     !notificationAvailability.appEnabled -> NotificationSettingsNavigator.openNotifications(
-                        context
+                        context,
                     )
 
                     isLiveUpdateChannelBlocked() -> NotificationSettingsNavigator.openNotificationChannel(
-                        context, NotificationChannels.CHAN_ID_LIVE_UPDATE
+                        context,
+                        NotificationChannels.CHAN_ID_LIVE_UPDATE,
                     )
 
                     else -> NotificationSettingsNavigator.openLiveUpdates(context)
@@ -531,7 +546,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         outState.putString(ARG_CATEGORY, selectedCategory)
         outState.putString(ARG_HIGHLIGHT, highlightedKey)
         outState.putStringArray(
-            STATE_DEVICE_DATA_EXPORT, pendingDeviceDataExport.map { it.name }.toTypedArray()
+            STATE_DEVICE_DATA_EXPORT,
+            pendingDeviceDataExport.map { it.name }.toTypedArray(),
         )
         super.onSaveInstanceState(outState)
     }
@@ -547,22 +563,25 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (busy || pendingDocumentRequest != 0) return
         when (request.getString("action")) {
             "preference" -> request.getString("key")?.let(::activatePreference)
+
             "interval" -> showCustomChipSwitchingIntervalDialog()
+
             "chart_gap_threshold" -> showCustomChartGapThresholdDialog()
 
             "auto_export" -> showAutoLogExportDialog(
                 request.getString("directory")?.let(Uri::parse),
                 request.getInt("permission_flags")
                     .takeIf { request.containsKey("permission_flags") },
-                request
+                request,
             )
 
             "message" -> request.getString("message")?.let { dialog = SettingsDialog.Message(it) }
+
             "backup_import" -> readBackupImport(request)
+
             "device_export" -> showDeviceDataExportDialog()
         }
     }
-
 
     private fun dismissSettingsDialog() {
         dialog = null
@@ -575,7 +594,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun rememberBackupDialog(
-        request: Bundle?, stage: String = "preview", selected: List<String> = emptyList()
+        request: Bundle?,
+        stage: String = "preview",
+        selected: List<String> = emptyList(),
     ) {
         if (request == null || dialog == null) return
         pendingBackupDialog = Bundle(request).apply {
@@ -600,15 +621,21 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (dialogRequest?.getString("action") == "backup_import") dialogRequest = null
     }
 
-
     private fun readBackupImport(request: Bundle, source: Uri? = null) {
         val requestCode = request.getInt("request")
         val (action, error) = when (requestCode) {
             IMPORT_REQUEST -> SettingsOperationAction.ReadSettings to R.string.invalid_settings_file
+
             IMPORT_ALARMS_REQUEST -> SettingsOperationAction.ReadAlarms to R.string.invalid_alarms_file
+
             IMPORT_DEVICE_DATA_REQUEST -> SettingsOperationAction.ReadDeviceData to R.string.invalid_device_data_file
+
             IMPORT_LOGS_CSV_REQUEST -> SettingsOperationAction.ReadCsvLogs to R.string.invalid_csv_logs_file
-            IMPORT_GENERAL_BACKUP_REQUEST -> SettingsOperationAction.ReadGeneralBackup to R.string.invalid_general_backup_file
+
+            IMPORT_GENERAL_BACKUP_REQUEST ->
+                SettingsOperationAction.ReadGeneralBackup to
+                    R.string.invalid_general_backup_file
+
             else -> return
         }
         pendingBackupDialog = request
@@ -648,13 +675,16 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             val preparedLogs = DeviceDataBackup.preparedLogsFile(cache.baseFile)
             when (requestCode) {
                 IMPORT_REQUEST -> SettingsBackup.readFromUri(context, cachedUri)
+
                 IMPORT_ALARMS_REQUEST -> {
                     val backup = AlarmBackup.readFromUri(context, cachedUri)
                     AlarmRestorePreview(backup, AlarmBackup.mayReplaceChannels(context, backup))
                 }
 
                 IMPORT_DEVICE_DATA_REQUEST -> DeviceDataBackup.readFromUri(
-                    context, cachedUri, preparedLogs
+                    context,
+                    cachedUri,
+                    preparedLogs,
                 )
 
                 IMPORT_LOGS_CSV_REQUEST -> {
@@ -668,7 +698,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         archive,
                         GeneralBackup.getAvailableData(archive),
                         GeneralBackup.containsNewerSchema(archive),
-                        GeneralBackup.alarmRestoreMayReplaceChannels(context, archive)
+                        GeneralBackup.alarmRestoreMayReplaceChannels(context, archive),
                     )
                 }
             }
@@ -687,7 +717,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (!busy) mSharedPreferences.registerOnSharedPreferenceChangeListener(this)
         if (!serviceBound) {
             serviceBound = requireContext().bindService(
-                Intent(requireContext(), BatteryInfoService::class.java), serviceConnection, 0
+                Intent(requireContext(), BatteryInfoService::class.java),
+                serviceConnection,
+                0,
             )
         }
     }
@@ -730,7 +762,6 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         pendingPrivilegedShizukuBinderListener = null
     }
 
-
     private fun resetService() {
         reloadService(applicationContext, mSharedPreferences, serviceMessenger)
     }
@@ -739,7 +770,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         notificationAvailability = readNotificationAvailability()
         BatteryCurrent.setMultiplier(
             mSharedPreferences.getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
-                ?.toIntOrNull() ?: 1
+                ?.toIntOrNull() ?: 1,
         )
         syncPrivilegedAccessPreference()
         setupTimeEstimatePreferences()
@@ -759,7 +790,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             Build.VERSION.SDK_INT,
             notificationAvailability,
             chargingTargetSummary,
-            autoLogExportSummary()
+            autoLogExportSummary(),
         )
     }
 
@@ -770,14 +801,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     message = getString(R.string.settings_reset_question),
                     title = getString(R.string.settings_reset_title),
                     confirmLabel = R.string.settings_reset_confirm,
-                    onConfirm = ::resetSettingsToDefaults
+                    onConfirm = ::resetSettingsToDefaults,
                 )
                 rememberPreferenceDialog(key)
             }
 
             SettingsContract.KEY_EXPORT_SETTINGS -> {
                 val ts = SimpleDateFormat(
-                    "yyyy-MM-dd-HHmmss-SSS", Locale.getDefault()
+                    "yyyy-MM-dd-HHmmss-SSS",
+                    Locale.getDefault(),
                 ).format(Date())
                 val exportIntent =
                     Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -795,7 +827,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
             SettingsContract.KEY_EXPORT_ALARMS -> {
                 val timestamp = SimpleDateFormat(
-                    "yyyy-MM-dd-HHmmss-SSS", Locale.getDefault()
+                    "yyyy-MM-dd-HHmmss-SSS",
+                    Locale.getDefault(),
                 ).format(Date())
                 val exportIntent =
                     Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -828,12 +861,14 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
             SettingsContract.KEY_EXPORT_GENERAL_BACKUP -> {
                 val timestamp = SimpleDateFormat(
-                    "yyyy-MM-dd-HHmmss-SSS", Locale.getDefault()
+                    "yyyy-MM-dd-HHmmss-SSS",
+                    Locale.getDefault(),
                 ).format(Date())
                 val exportIntent =
                     Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/zip").putExtra(
-                            Intent.EXTRA_TITLE, "battery_monitor_general_backup_$timestamp.zip"
+                            Intent.EXTRA_TITLE,
+                            "battery_monitor_general_backup_$timestamp.zip",
                         )
                 launchDocument(exportIntent, EXPORT_GENERAL_BACKUP_REQUEST)
             }
@@ -860,10 +895,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             SettingsContract.KEY_CHIP_CONTENT -> {
                 showChipContentDialog()
             }
-
         }
     }
-
 
     private fun showVitalSignsDialog() = showOrderedContentDialog(
         SettingsContract.KEY_VITAL_SIGNS_CONTENT,
@@ -873,11 +906,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         R.array.vital_signs_content_chooser_entries,
         VitalSignsOrder.parse(
             mSharedPreferences.getString(
-                SettingsContract.KEY_VITAL_SIGNS_ORDER, null
-            )
+                SettingsContract.KEY_VITAL_SIGNS_ORDER,
+                null,
+            ),
         ),
         allowEmpty = true,
-        serialize = VitalSignsOrder::serialize
+        serialize = VitalSignsOrder::serialize,
     )
 
     private fun showChipContentDialog() = showOrderedContentDialog(
@@ -888,11 +922,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         R.array.chip_content_entries,
         ChipContentOrder.parse(
             mSharedPreferences.getString(
-                SettingsContract.KEY_CHIP_CONTENT_ORDER, null
-            )
+                SettingsContract.KEY_CHIP_CONTENT_ORDER,
+                null,
+            ),
         ),
         allowEmpty = false,
-        serialize = ChipContentOrder::serialize
+        serialize = ChipContentOrder::serialize,
     )
 
     private fun showOrderedContentDialog(
@@ -903,7 +938,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         labelsResource: Int,
         order: List<String>,
         allowEmpty: Boolean,
-        serialize: (List<String>) -> String
+        serialize: (List<String>) -> String,
     ) {
         val selected = mSharedPreferences.getStringSet(contentKey, defaults) ?: defaults
         val labels =
@@ -924,7 +959,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     mSharedPreferences.edit {
                         putStringSet(
                             contentKey,
-                            items.filter { it.selected }.mapTo(linkedSetOf()) { it.value })
+                            items.filter { it.selected }.mapTo(linkedSetOf()) { it.value },
+                        )
                         putString(orderKey, serialize(items.map { it.value }))
                     }
                 } finally {
@@ -932,7 +968,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 }
                 resetService()
                 refreshSettingsRows()
-            })
+            },
+        )
         rememberPreferenceDialog(contentKey)
     }
 
@@ -946,6 +983,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         try {
             when (key) {
                 SettingsContract.KEY_MAX_LOG_AGE -> capAutoLogExportFrequencyToRetention()
+
                 SettingsContract.KEY_ENABLE_LOGGING -> {
                     if (mSharedPreferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) {
                         AutoLogExportScheduler.ensureScheduled(requireContext())
@@ -954,14 +992,18 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     }
                 }
 
-                SettingsContract.KEY_CHARGING_TARGET_MODE, SettingsContract.KEY_CUSTOM_CHARGING_TARGET, SettingsContract.KEY_DISCHARGING_TARGET -> setupTimeEstimatePreferences()
+                SettingsContract.KEY_CHARGING_TARGET_MODE, SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
+                SettingsContract.KEY_DISCHARGING_TARGET,
+                -> setupTimeEstimatePreferences()
 
                 in PrivilegedAccessSettings.keys -> {
                     syncPrivilegedAccessPreference()
                     setupTimeEstimatePreferences()
                 }
             }
-            if (key in RESET_SERVICE && !(key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER && applyingDetectedBatteryCurrentMultiplier)) resetService()
+            if (key in RESET_SERVICE &&
+                !(key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER && applyingDetectedBatteryCurrentMultiplier)
+            ) resetService()
         } finally {
             if (isResumed && !busy) mSharedPreferences.registerOnSharedPreferenceChangeListener(this)
         }
@@ -990,7 +1032,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun requestShizukuAccess() {
         if (privilegedAccessRequestInProgress) {
             if (pendingPrivilegedShizukuBinderListener != null && !runCatching(Shizuku::pingBinder).getOrDefault(
-                    false
+                    false,
                 )
             ) {
                 Toast.makeText(requireContext(), R.string.shizuku_not_running, Toast.LENGTH_LONG)
@@ -1034,7 +1076,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             return
         }
         if (runCatching(Shizuku::checkSelfPermission).getOrDefault(
-                PackageManager.PERMISSION_DENIED
+                PackageManager.PERMISSION_DENIED,
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             completePrivilegedAccessEnable()
@@ -1042,7 +1084,9 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
         if (runCatching(Shizuku::shouldShowRequestPermissionRationale).getOrDefault(true)) {
             Toast.makeText(
-                requireContext(), R.string.shizuku_permission_denied_permanently, Toast.LENGTH_LONG
+                requireContext(),
+                R.string.shizuku_permission_denied_permanently,
+                Toast.LENGTH_LONG,
             ).show()
             privilegedAccessRequestInProgress = false
             return
@@ -1069,13 +1113,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun prepareBatteryCurrentMultiplierDetection() {
         if (mSharedPreferences.contains(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER)) return
         if (mSharedPreferences.getBoolean(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, false
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                false,
             )
         ) return
 
         mSharedPreferences.edit {
             putBoolean(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, true
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                true,
             )
         }
     }
@@ -1083,7 +1129,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun requestBatteryCurrentMultiplierDetection() {
         mSharedPreferences.edit {
             putBoolean(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, true
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                true,
             )
         }
         maybeDetectBatteryCurrentMultiplier(showFailureMessage = true)
@@ -1091,19 +1138,21 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private fun maybeDetectBatteryCurrentMultiplier(showFailureMessage: Boolean = false) {
         if (batteryCurrentMultiplierDetectionRunning || !mSharedPreferences.getBoolean(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, false
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                false,
             )
         ) return
 
         val batteryIntent = requireContext().registerReceiver(
-            null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
         )
         if (batteryIntent == null) {
             if (showFailureMessage) {
                 Toast.makeText(
                     activity,
                     R.string.pref_battery_current_multiplier_detection_unavailable,
-                    Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT,
                 ).show()
             }
             return
@@ -1117,7 +1166,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     BatteryCurrentMultiplierDetector.detect(
                         milliAmpsAtMultiplierOne = it,
                         batteryStatus = batteryInfo.status,
-                        batteryPercent = batteryInfo.percent
+                        batteryPercent = batteryInfo.percent,
                     )
                 }
 
@@ -1129,13 +1178,14 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                             Toast.makeText(
                                 activity,
                                 R.string.pref_battery_current_multiplier_detection_unavailable,
-                                Toast.LENGTH_SHORT
+                                Toast.LENGTH_SHORT,
                             ).show()
                         }
                         return@post
                     }
                     if (!mSharedPreferences.getBoolean(
-                            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, false
+                            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                            false,
                         )
                     ) return@post
 
@@ -1145,7 +1195,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         mSharedPreferences.edit {
                             putString(
                                 SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
-                                detectedMultiplier.toString()
+                                detectedMultiplier.toString(),
                             )
                             remove(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING)
                         }
@@ -1154,10 +1204,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     }
                     refreshSettingsRows()
                     Toast.makeText(
-                        activity, getString(
+                        activity,
+                        getString(
                             R.string.pref_battery_current_multiplier_detection_result,
-                            detectedMultiplier
-                        ), Toast.LENGTH_SHORT
+                            detectedMultiplier,
+                        ),
+                        Toast.LENGTH_SHORT,
                     ).show()
                     resetService()
                 }
@@ -1175,7 +1227,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             min = 1,
             max = 3600,
             error = getString(R.string.pref_chip_switching_interval_error),
-            onConfirm = { seconds -> changeSetting(key, seconds.toString()) })
+            onConfirm = { seconds -> changeSetting(key, seconds.toString()) },
+        )
         dialogRequest = Bundle().apply { putString("action", "interval") }
     }
 
@@ -1191,7 +1244,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             min = SettingsContract.MIN_CHART_GAP_THRESHOLD_MINUTES,
             max = Int.MAX_VALUE,
             error = message,
-            onConfirm = { minutes -> changeSetting(key, minutes.toString()) })
+            onConfirm = { minutes -> changeSetting(key, minutes.toString()) },
+        )
         dialogRequest = Bundle().apply { putString("action", "chart_gap_threshold") }
     }
 
@@ -1199,7 +1253,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val preferences = mSharedPreferences
         val customMode = preferences.getString(
             SettingsContract.KEY_CHARGING_TARGET_MODE,
-            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
         ) == SettingsContract.CHARGING_TARGET_MODE_CUSTOM
         chargingTargetSummary = null
         timeEstimateJob?.cancel()
@@ -1215,14 +1269,17 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             if (!isAdded) return@launch
             val targetSummary = when (target.source) {
                 TargetSource.DEVICE -> getString(
-                    R.string.pref_charging_target_mode_summary_device, target.percent
+                    R.string.pref_charging_target_mode_summary_device,
+                    target.percent,
                 )
 
                 TargetSource.CUSTOM -> getString(R.string.pref_charging_target_mode_summary_custom)
+
                 TargetSource.DEFAULT -> getString(R.string.pref_charging_target_mode_summary_default)
             }
             val summary = if (customMode) targetSummary else getString(
-                R.string.pref_charging_target_mode_summary_automatic_help, targetSummary
+                R.string.pref_charging_target_mode_summary_automatic_help,
+                targetSummary,
             )
             chargingTargetSummary = summary
             refreshSettingsRows()
@@ -1240,9 +1297,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
     }
 
-    private fun fileOperation(
-        action: SettingsOperationAction, error: Int, operation: (Context) -> Any?
-    ) {
+    private fun fileOperation(action: SettingsOperationAction, error: Int, operation: (Context) -> Any?) {
         operationModel.start(action, error, operation)
     }
 
@@ -1252,7 +1307,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             outcome.result.fold(onSuccess = { value ->
                 when (outcome.action) {
                     SettingsOperationAction.ReadSettings -> {
-                        @Suppress("UNCHECKED_CAST") val preview =
+                        @Suppress("UNCHECKED_CAST")
+                        val preview =
                             value as Pair<Int, Map<String, Any>>
                         if (preview.first > SettingsBackup.SCHEMA_VERSION) {
                             dialog =
@@ -1281,12 +1337,22 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         } else doAlarmImport(preview.backup, allowChannelChanges = false)
                     }
 
-                    SettingsOperationAction.ReadDeviceData -> showDeviceDataImportDialog(value as PreparedDeviceDataBackup)
+                    SettingsOperationAction.ReadDeviceData -> showDeviceDataImportDialog(
+                        value as PreparedDeviceDataBackup,
+                    )
+
                     SettingsOperationAction.ReadCsvLogs -> showCsvLogImportModeDialog(value as Uri)
-                    SettingsOperationAction.ReadGeneralBackup -> showGeneralBackupImportDialog(value as GeneralBackupImportPreview)
+
+                    SettingsOperationAction.ReadGeneralBackup -> showGeneralBackupImportDialog(
+                        value as GeneralBackupImportPreview,
+                    )
+
                     else -> {
-                        if (outcome.action == SettingsOperationAction.ImportSettings || outcome.action == SettingsOperationAction.ImportGeneralBackup || outcome.action == SettingsOperationAction.ResetSettings) setPreferences(
-                            afterRestore = true
+                        if (outcome.action == SettingsOperationAction.ImportSettings ||
+                            outcome.action == SettingsOperationAction.ImportGeneralBackup ||
+                            outcome.action == SettingsOperationAction.ResetSettings
+                        ) setPreferences(
+                            afterRestore = true,
                         )
                         if (outcome.action == SettingsOperationAction.ExportDeviceData) pendingDeviceDataExport =
                             emptySet()
@@ -1309,7 +1375,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 clearBackupDialog()
                 if (failure is kotlinx.coroutines.CancellationException) return@fold
                 if (outcome.action == SettingsOperationAction.ResetSettings) setPreferences(
-                    afterRestore = true
+                    afterRestore = true,
                 )
                 dialog = SettingsDialog.Message(backupFailureMessage(outcome.errorMessage, failure))
             })
@@ -1334,7 +1400,11 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         if (failure is LogExportRecoveryException) return failure.message ?: getString(error)
         if (failure !is GeneralBackupRestoreException) {
             val storageFailure =
-                error != R.string.settings_reset_failed && (failure is SecurityException || failure is android.database.sqlite.SQLiteException || failure is IOException && failure !is java.util.zip.ZipException)
+                error != R.string.settings_reset_failed &&
+                    (
+                        failure is SecurityException || failure is android.database.sqlite.SQLiteException ||
+                            (failure is IOException && failure !is java.util.zip.ZipException)
+                        )
             return getString(if (storageFailure) R.string.history_operation_failed else error)
         }
         setPreferences(afterRestore = true)
@@ -1347,7 +1417,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val summary = getString(
             R.string.settings_restore_partial,
             completed.ifEmpty { getString(R.string.settings_restore_none) },
-            failed
+            failed,
         )
         if (GeneralBackupDataType.ALARMS in failure.failedData) {
             alarmBackupError(failure.cause)?.let { return "$summary\n\n${getString(it)}" }
@@ -1376,23 +1446,30 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val settings = mSharedPreferences
         when (requestCode) {
             EXPORT_REQUEST -> fileOperation(
-                SettingsOperationAction.ExportSettings, R.string.history_operation_failed
+                SettingsOperationAction.ExportSettings,
+                R.string.history_operation_failed,
             ) { context ->
                 SettingsBackup.writeToUri(context, uri, SettingsBackup.exportToJson(settings))
             }
 
-            IMPORT_REQUEST, IMPORT_ALARMS_REQUEST, IMPORT_DEVICE_DATA_REQUEST, IMPORT_LOGS_CSV_REQUEST, IMPORT_GENERAL_BACKUP_REQUEST -> {
+            IMPORT_REQUEST, IMPORT_ALARMS_REQUEST, IMPORT_DEVICE_DATA_REQUEST,
+            IMPORT_LOGS_CSV_REQUEST, IMPORT_GENERAL_BACKUP_REQUEST,
+            -> {
                 clearBackupDialog()
-                readBackupImport(Bundle().apply {
-                    putString("action", "backup_import")
-                    putInt("request", requestCode)
-                    putString("cache", "settings-import-${UUID.randomUUID()}.backup")
-                    putString("stage", "preview")
-                }, uri)
+                readBackupImport(
+                    Bundle().apply {
+                        putString("action", "backup_import")
+                        putInt("request", requestCode)
+                        putString("cache", "settings-import-${UUID.randomUUID()}.backup")
+                        putString("stage", "preview")
+                    },
+                    uri,
+                )
             }
 
             EXPORT_ALARMS_REQUEST -> fileOperation(
-                SettingsOperationAction.ExportAlarms, R.string.history_operation_failed
+                SettingsOperationAction.ExportAlarms,
+                R.string.history_operation_failed,
             ) { context ->
                 val database = AlarmDatabase(context)
                 try {
@@ -1407,7 +1484,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 val predictor =
                     if (DeviceDataType.PREDICTOR_DATA in selectedData) predictorExportRequest() else null
                 fileOperation(
-                    SettingsOperationAction.ExportDeviceData, R.string.history_operation_failed
+                    SettingsOperationAction.ExportDeviceData,
+                    R.string.history_operation_failed,
                 ) { context ->
                     val snapshot = predictor?.get(6, TimeUnit.SECONDS)
                     DeviceDataBackup.exportToUri(context, uri, selectedData, snapshot)
@@ -1417,17 +1495,19 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             EXPORT_GENERAL_BACKUP_REQUEST -> {
                 val predictor = predictorExportRequest()
                 fileOperation(
-                    SettingsOperationAction.ExportGeneralBackup, R.string.history_operation_failed
+                    SettingsOperationAction.ExportGeneralBackup,
+                    R.string.history_operation_failed,
                 ) { context ->
                     GeneralBackup.exportToUri(
-                        context, uri, settings, predictor?.get(6, TimeUnit.SECONDS)
+                        context,
+                        uri,
+                        settings,
+                        predictor?.get(6, TimeUnit.SECONDS),
                     )
                 }
             }
-
         }
     }
-
 
     private fun autoLogExportSummary(): String? {
         if (!mSharedPreferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) {
@@ -1440,28 +1520,34 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val modeValues = resources.getStringArray(R.array.auto_log_export_mode_values)
         val formatValues = resources.getStringArray(R.array.auto_log_export_format_values)
         return getString(
-            R.string.pref_auto_log_export_set_summary, labelForValue(
+            R.string.pref_auto_log_export_set_summary,
+            labelForValue(
                 frequencyValues,
                 frequencyOptions.map { it.label }.toTypedArray(),
-                currentAutoLogExportFrequency().preferenceValue
-            ), labelForValue(
+                currentAutoLogExportFrequency().preferenceValue,
+            ),
+            labelForValue(
                 modeValues,
                 resources.getStringArray(R.array.auto_log_export_mode_entries),
-                mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, null)
-            ), labelForValue(
+                mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, null),
+            ),
+            labelForValue(
                 formatValues,
                 resources.getStringArray(R.array.auto_log_export_format_entries),
-                mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, null)
-            ), getString(
-                R.string.pref_auto_log_export_path, directoryLabel(currentAutoLogExportDirectory())
-            )
+                mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, null),
+            ),
+            getString(
+                R.string.pref_auto_log_export_path,
+                directoryLabel(currentAutoLogExportDirectory()),
+            ),
         )
     }
 
-
     private fun openAutoLogExportDirectoryPicker() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PREFIX_URI_PERMISSION,
         )
         launchDocument(intent, AUTO_LOG_EXPORT_DIRECTORY_REQUEST)
     }
@@ -1475,7 +1561,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     draft.getString("directory")?.let(Uri::parse),
                     draft.getInt("permission_flags")
                         .takeIf { draft.containsKey("permission_flags") },
-                    draft
+                    draft,
                 )
             } else if (isAutoLogExportConfigured()) {
                 showAutoLogExportDialog(currentAutoLogExportDirectory())
@@ -1488,9 +1574,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         showAutoLogExportDialog(uri, flags, draft)
     }
 
-    private fun showAutoLogExportDialog(
-        directory: Uri?, permissionFlags: Int? = null, draft: Bundle? = null
-    ) {
+    private fun showAutoLogExportDialog(directory: Uri?, permissionFlags: Int? = null, draft: Bundle? = null) {
         if (directory == null) {
             openAutoLogExportDirectoryPicker()
             return
@@ -1510,25 +1594,29 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             frequencyEnabled = frequencies.map { it.preferenceValue in enabled },
             frequencyIndex = draft?.getInt("frequency")?.takeIf { draft.containsKey("frequency") }
                 ?: valueIndex(
-                    frequencyValues, AutoLogExportFrequency.cappedForRetention(
-                        currentAutoLogExportFrequency(), maxLogAgeHours()
-                    ).preferenceValue
+                    frequencyValues,
+                    AutoLogExportFrequency.cappedForRetention(
+                        currentAutoLogExportFrequency(),
+                        maxLogAgeHours(),
+                    ).preferenceValue,
                 ),
             modeLabels = resources.getStringArray(R.array.auto_log_export_mode_entries).toList(),
             modeIndex = draft?.getInt("mode")?.takeIf { draft.containsKey("mode") } ?: valueIndex(
-                modes, mSharedPreferences.getString(
+                modes,
+                mSharedPreferences.getString(
                     SettingsContract.KEY_AUTO_LOG_EXPORT_MODE,
-                    AutoLogExportMode.NEW_FILE.preferenceValue
-                )
+                    AutoLogExportMode.NEW_FILE.preferenceValue,
+                ),
             ),
             formatLabels = resources.getStringArray(R.array.auto_log_export_format_entries)
                 .toList(),
             formatIndex = draft?.getInt("format")?.takeIf { draft.containsKey("format") }
                 ?: valueIndex(
-                    formats, mSharedPreferences.getString(
+                    formats,
+                    mSharedPreferences.getString(
                         SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT,
-                        LogExportFormat.CSV.preferenceValue
-                    )
+                        LogExportFormat.CSV.preferenceValue,
+                    ),
                 ),
             configured = wasConfigured,
             onConfirm = { frequency, mode, format ->
@@ -1537,18 +1625,19 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     permissionFlags?.let {
                         requireContext().contentResolver.takePersistableUriPermission(
                             directory,
-                            it and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                            it and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION),
                         )
                     }
                     mSharedPreferences.edit {
                         putString(
                             SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
-                            frequencyValues[frequency]
+                            frequencyValues[frequency],
                         )
                         putString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, modes[mode])
                         putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, formats[format])
                         putString(
-                            SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, directory.toString()
+                            SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY,
+                            directory.toString(),
                         )
                         if (oldDirectory != directory) remove(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME)
                     }
@@ -1556,11 +1645,11 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     refreshSettingsRows()
                     when (autoLogExportSetupAction(wasConfigured)) {
                         AutoLogExportSetupAction.START_INITIAL_EXPORT -> AutoLogExportScheduler.startInitialExport(
-                            requireContext()
+                            requireContext(),
                         )
 
                         AutoLogExportSetupAction.RESCHEDULE -> AutoLogExportScheduler.reschedule(
-                            requireContext()
+                            requireContext(),
                         )
                     }
                 }.onFailure {
@@ -1575,7 +1664,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 }
                 openAutoLogExportDirectoryPicker()
             },
-            onDisable = ::disableAutoLogExport
+            onDisable = ::disableAutoLogExport,
         )
         dialogRequest = Bundle().apply {
             putString("action", "auto_export")
@@ -1594,7 +1683,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         mSharedPreferences.edit {
             putString(
                 SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
-                AutoLogExportFrequency.OFF.preferenceValue
+                AutoLogExportFrequency.OFF.preferenceValue,
             )
             remove(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY)
             remove(SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME)
@@ -1604,9 +1693,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         AutoLogExportScheduler.cancel(requireContext())
     }
 
-    private data class AutoLogExportFrequencyOption(
-        val label: String, val preferenceValue: String
-    )
+    private data class AutoLogExportFrequencyOption(val label: String, val preferenceValue: String)
 
     private fun autoLogExportFrequencyOptions(): List<AutoLogExportFrequencyOption> {
         val labels = resources.getStringArray(R.array.auto_log_export_frequency_entries)
@@ -1617,16 +1704,16 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun maxLogAgeHours(): Int = mSharedPreferences.getString(
-        SettingsContract.KEY_MAX_LOG_AGE, getString(R.string.default_max_log_age)
+        SettingsContract.KEY_MAX_LOG_AGE,
+        getString(R.string.default_max_log_age),
     )?.toIntOrNull() ?: getString(R.string.default_max_log_age).toInt()
 
-    private fun currentAutoLogExportFrequency(): AutoLogExportFrequency =
-        AutoLogExportFrequency.fromPreference(
-            mSharedPreferences.getString(
-                SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
-                AutoLogExportFrequency.ONE_DAY.preferenceValue
-            )
-        ).takeUnless { it == AutoLogExportFrequency.OFF } ?: AutoLogExportFrequency.ONE_DAY
+    private fun currentAutoLogExportFrequency(): AutoLogExportFrequency = AutoLogExportFrequency.fromPreference(
+        mSharedPreferences.getString(
+            SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY,
+            AutoLogExportFrequency.ONE_DAY.preferenceValue,
+        ),
+    ).takeUnless { it == AutoLogExportFrequency.OFF } ?: AutoLogExportFrequency.ONE_DAY
 
     private fun capAutoLogExportFrequencyToRetention() {
         if (!isAutoLogExportConfigured()) return
@@ -1641,12 +1728,13 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     }
 
     private fun currentAutoLogExportDirectory(): Uri? = mSharedPreferences.getString(
-        SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, null
+        SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY,
+        null,
     )?.let(Uri::parse)
 
     private fun isAutoLogExportConfigured(): Boolean =
         currentAutoLogExportDirectory() != null && AutoLogExportFrequency.fromPreference(
-            mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null)
+            mSharedPreferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null),
         ) != AutoLogExportFrequency.OFF
 
     private fun releaseAutoLogExportDirectory(directory: Uri?) {
@@ -1654,39 +1742,39 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         runCatching {
             requireContext().contentResolver.releasePersistableUriPermission(
                 directory,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
             )
         }
     }
 
     private fun directoryLabel(directory: Uri?): String = directory?.let {
         runCatching { DocumentsContract.getTreeDocumentId(it) }.getOrNull()?.let(
-            ::displayPathForDocumentId
+            ::displayPathForDocumentId,
         ) ?: it.lastPathSegment.orEmpty()
     }.orEmpty()
 
-    private fun valueIndex(values: Array<String>, value: String?): Int =
-        values.indexOf(value).takeIf { it >= 0 } ?: 0
+    private fun valueIndex(values: Array<String>, value: String?): Int = values.indexOf(value).takeIf { it >= 0 } ?: 0
 
-    private fun labelForValue(
-        values: Array<String>, labels: Array<String>, value: String?
-    ): String = labels.getOrElse(valueIndex(values, value)) { labels.firstOrNull().orEmpty() }
+    private fun labelForValue(values: Array<String>, labels: Array<String>, value: String?): String =
+        labels.getOrElse(valueIndex(values, value)) { labels.firstOrNull().orEmpty() }
 
     private fun showDeviceDataExportDialog() {
         val dataTypes = DeviceDataType.entries.toTypedArray()
         showDeviceDataSelectionDialog(
             title = R.string.pref_export_device_data,
             dataTypes = dataTypes,
-            warning = getString(R.string.device_data_backup_warning)
+            warning = getString(R.string.device_data_backup_warning),
         ) { selectedData ->
             pendingDeviceDataExport = selectedData
             val timestamp = SimpleDateFormat(
-                "yyyy-MM-dd-HHmmss-SSS", Locale.getDefault()
+                "yyyy-MM-dd-HHmmss-SSS",
+                Locale.getDefault(),
             ).format(Date())
             val exportIntent =
                 Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("application/json").putExtra(
-                        Intent.EXTRA_TITLE, "battery_monitor_device_specific_$timestamp.json"
+                        Intent.EXTRA_TITLE,
+                        "battery_monitor_device_specific_$timestamp.json",
                     )
             launchDocument(exportIntent, EXPORT_DEVICE_DATA_REQUEST)
         }
@@ -1702,11 +1790,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
     private fun showCsvLogImportModeDialog(uri: Uri) {
         val request = pendingBackupDialog
         showLogImportModeDialog(
-            getString(R.string.csv_logs_import_warning) + "\n\n" + getString(R.string.log_import_mode_message)
+            getString(R.string.csv_logs_import_warning) + "\n\n" + getString(R.string.log_import_mode_message),
         ) { mode ->
             clearBackupDialog(deleteCache = false)
             fileOperation(
-                SettingsOperationAction.ImportCsvLogs, R.string.invalid_csv_logs_file
+                SettingsOperationAction.ImportCsvLogs,
+                R.string.invalid_csv_logs_file,
             ) { context ->
                 try {
                     CsvLogImporter.withCsvReader(context, uri) { reader ->
@@ -1731,7 +1820,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 require(selected.isNotEmpty() && available.containsAll(selected))
                 val confirmedChannelChanges = request.getBoolean("allow_alarm_channel_changes")
                 val showChannelWarning =
-                    !confirmedChannelChanges && preview.alarmChannelsMayChange && GeneralBackupDataType.ALARMS in selected
+                    !confirmedChannelChanges && preview.alarmChannelsMayChange &&
+                        GeneralBackupDataType.ALARMS in selected
                 val message = buildString {
                     append(getString(R.string.log_import_mode_message))
                     if (showChannelWarning) {
@@ -1740,7 +1830,10 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 }
                 showLogImportModeDialog(message) { mode ->
                     doGeneralBackupImport(
-                        archive, selected, mode, confirmedChannelChanges || showChannelWarning
+                        archive,
+                        selected,
+                        mode,
+                        confirmedChannelChanges || showChannelWarning,
                     )
                 }
                 rememberBackupDialog(request, "log_mode", selected.map { it.name })
@@ -1763,7 +1856,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 selected = types.indices.toSet(),
                 supportingText = if (types.any {
                         it == GeneralBackupDataType.LOGS || it == GeneralBackupDataType.PREDICTOR_DATA
-                    }) getString(R.string.general_backup_device_data_warning) else null,
+                    }
+                ) getString(R.string.general_backup_device_data_warning) else null,
                 onConfirm = { selected ->
                     val selectedData = selected.mapTo(linkedSetOf()) { types[it] }
                     val allowAlarmChannelChanges =
@@ -1771,7 +1865,10 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     if (GeneralBackupDataType.LOGS in selectedData) {
                         showLogImportModeDialog(getString(R.string.log_import_mode_message)) { mode ->
                             doGeneralBackupImport(
-                                archive, selectedData, mode, allowAlarmChannelChanges
+                                archive,
+                                selectedData,
+                                mode,
+                                allowAlarmChannelChanges,
                             )
                         }
                         val logModeRequest = request?.let {
@@ -1779,12 +1876,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                                 putBoolean("allow_alarm_channel_changes", allowAlarmChannelChanges)
                             }
                         }
-                        rememberBackupDialog(
-                            logModeRequest, "log_mode", selectedData.map { it.name })
+                        rememberBackupDialog(logModeRequest, "log_mode", selectedData.map { it.name })
                     } else doGeneralBackupImport(
-                        archive, selectedData, LogImportMode.REPLACE, allowAlarmChannelChanges
+                        archive,
+                        selectedData,
+                        LogImportMode.REPLACE,
+                        allowAlarmChannelChanges,
                     )
-                })
+                },
+            )
             rememberBackupDialog(request)
         }.onFailure {
             clearBackupDialog()
@@ -1799,7 +1899,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                 GeneralBackupDataType.ALARMS -> R.string.alarm_settings
                 GeneralBackupDataType.LOGS -> R.string.device_data_logs
                 GeneralBackupDataType.PREDICTOR_DATA -> R.string.device_data_predictor
-            }
+            },
         )
         return label
     }
@@ -1808,7 +1908,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         archive: GeneralBackupArchive,
         selectedData: Set<GeneralBackupDataType>,
         logImportMode: LogImportMode,
-        allowAlarmChannelChanges: Boolean
+        allowAlarmChannelChanges: Boolean,
     ) {
         if (GeneralBackupDataType.SETTINGS in selectedData) cancelPrivilegedAccessRequest()
         val request = pendingBackupDialog
@@ -1817,7 +1917,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val messenger = serviceMessenger
         settings.unregisterOnSharedPreferenceChangeListener(this)
         fileOperation(
-            SettingsOperationAction.ImportGeneralBackup, R.string.invalid_general_backup_file
+            SettingsOperationAction.ImportGeneralBackup,
+            R.string.invalid_general_backup_file,
         ) { context ->
             try {
                 GeneralBackup.restore(
@@ -1826,12 +1927,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     archive,
                     selectedData,
                     logImportMode,
-                    allowAlarmChannelChanges
+                    allowAlarmChannelChanges,
                 )
                 reloadRestoredData(context, settings, messenger, selectedData)
             } catch (failure: GeneralBackupRestoreException) {
                 reloadRestoredData(
-                    context, settings, messenger, failure.completedData + failure.failedData
+                    context,
+                    settings,
+                    messenger,
+                    failure.completedData + failure.failedData,
                 )
                 throw failure
             } finally {
@@ -1861,12 +1965,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             }
             val dataTypes = DeviceDataType.entries.filter { it in availableData }.toTypedArray()
             val warning = if (preview.version > DeviceDataBackup.SCHEMA_VERSION) {
-                getString(R.string.settings_file_version_warning) + "\n\n" + getString(R.string.device_data_backup_warning)
+                getString(R.string.settings_file_version_warning) + "\n\n" +
+                    getString(R.string.device_data_backup_warning)
             } else {
                 getString(R.string.device_data_backup_warning)
             }
             showDeviceDataSelectionDialog(
-                title = R.string.pref_import_device_data, dataTypes = dataTypes, warning = warning
+                title = R.string.pref_import_device_data,
+                dataTypes = dataTypes,
+                warning = warning,
             ) { selectedData ->
                 if (DeviceDataType.LOGS in selectedData) {
                     showLogImportModeDialog(getString(R.string.log_import_mode_message)) { logImportMode ->
@@ -1884,12 +1991,11 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         }
     }
 
-
     private fun showDeviceDataSelectionDialog(
         title: Int,
         dataTypes: Array<DeviceDataType>,
         warning: String,
-        onConfirm: (Set<DeviceDataType>) -> Unit
+        onConfirm: (Set<DeviceDataType>) -> Unit,
     ) {
         dialog = SettingsDialog.Choices(
             title = getString(title),
@@ -1899,11 +2005,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     when (type) {
                         DeviceDataType.LOGS -> R.string.device_data_logs
                         DeviceDataType.PREDICTOR_DATA -> R.string.device_data_predictor
-                    }
+                    },
                 )
             },
             selected = dataTypes.indices.toSet(),
-            onConfirm = { selected -> onConfirm(selected.mapTo(linkedSetOf()) { dataTypes[it] }) })
+            onConfirm = { selected -> onConfirm(selected.mapTo(linkedSetOf()) { dataTypes[it] }) },
+        )
     }
 
     private fun showLogImportModeDialog(message: String, onConfirm: (LogImportMode) -> Unit) {
@@ -1912,37 +2019,46 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             title = getString(R.string.log_import_mode_title),
             message = message,
             options = listOf(
-                getString(R.string.log_import_add), getString(R.string.log_import_replace)
+                getString(R.string.log_import_add),
+                getString(R.string.log_import_replace),
             ),
             selected = setOf(0),
             multiple = false,
-            onConfirm = { selected -> onConfirm(modes[selected.single()]) })
+            onConfirm = { selected -> onConfirm(modes[selected.single()]) },
+        )
     }
 
     private fun doDeviceDataImport(
         prepared: PreparedDeviceDataBackup,
         selectedData: Set<DeviceDataType>,
-        logImportMode: LogImportMode
+        logImportMode: LogImportMode,
     ) {
         val request = pendingBackupDialog
         clearBackupDialog(deleteCache = false)
         val settings = mSharedPreferences
         val messenger = serviceMessenger
         fileOperation(
-            SettingsOperationAction.ImportDeviceData, R.string.invalid_device_data_file
+            SettingsOperationAction.ImportDeviceData,
+            R.string.invalid_device_data_file,
         ) { context ->
             try {
                 DeviceDataBackup.restore(context, prepared, selectedData, logImportMode)
             } catch (failure: GeneralBackupRestoreException) {
                 reloadRestoredData(
-                    context, settings, messenger, failure.completedData + failure.failedData
+                    context,
+                    settings,
+                    messenger,
+                    failure.completedData + failure.failedData,
                 )
                 throw failure
             } finally {
                 request?.let(::deleteBackupDialogCache)
             }
             if (DeviceDataType.PREDICTOR_DATA in selectedData) reloadService(
-                context, settings, messenger, predictor = true
+                context,
+                settings,
+                messenger,
+                predictor = true,
             )
         }
     }
@@ -1954,19 +2070,25 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val oldDirectory = currentAutoLogExportDirectory()
         settings.unregisterOnSharedPreferenceChangeListener(this)
         fileOperation(
-            SettingsOperationAction.ResetSettings, R.string.settings_reset_failed
+            SettingsOperationAction.ResetSettings,
+            R.string.settings_reset_failed,
         ) { context ->
             try {
                 // This context only reads defaults in the system locale; it does not change the app locale.
-                @SuppressLint("AppBundleLocaleChanges") val defaultsContext =
+                @SuppressLint("AppBundleLocaleChanges")
+                val defaultsContext =
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         val manager = context.getSystemService(LocaleManager::class.java)
-                        context.createConfigurationContext(Configuration(context.resources.configuration).apply {
-                            setLocales(manager.systemLocales)
-                        })
+                        context.createConfigurationContext(
+                            Configuration(context.resources.configuration).apply {
+                                setLocales(manager.systemLocales)
+                            },
+                        )
                     } else context
+
                 // Keep commit's Boolean result so failed resets are reported to the user.
-                @SuppressLint("UseKtx") val editor = settings.edit()
+                @SuppressLint("UseKtx")
+                val editor = settings.edit()
                 SettingsReset.reset(editor)
                 SettingsDefinitions.defaultValues(defaultsContext::getString)
                     .forEach { (key, value) ->
@@ -1978,7 +2100,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                         }
                     }
                 editor.putBoolean(
-                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING, true
+                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                    true,
                 )
                 check(editor.commit()) { "Could not reset settings" }
                 DebugLogCollector.sync(context, false)
@@ -1988,7 +2111,7 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
                     runCatching {
                         context.contentResolver.releasePersistableUriPermission(
                             directory,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                         )
                     }
                 }
@@ -2000,13 +2123,15 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             } catch (failure: Exception) {
                 BatteryCurrent.setMultiplier(
                     settings.getString(
-                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1"
-                    )?.toIntOrNull() ?: 1
+                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
+                        "1",
+                    )?.toIntOrNull() ?: 1,
                 )
                 PrivilegedAccess.setEnabled(PrivilegedAccessSettings.read(settings))
                 runCatching {
                     DebugLogCollector.sync(
-                        context, settings.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false)
+                        context,
+                        settings.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false),
                     )
                 }
                 runCatching { AutoLogExportScheduler.ensureScheduled(context) }
@@ -2023,10 +2148,12 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val messenger = serviceMessenger
         settings.unregisterOnSharedPreferenceChangeListener(this)
         fileOperation(
-            SettingsOperationAction.ImportSettings, R.string.invalid_settings_file
+            SettingsOperationAction.ImportSettings,
+            R.string.invalid_settings_file,
         ) { context ->
             // Keep commit's Boolean result so failed imports are reported to the user.
-            @SuppressLint("UseKtx") val editor = settings.edit()
+            @SuppressLint("UseKtx")
+            val editor = settings.edit()
             SettingsBackup.restore(editor, parsed)
             if (!editor.commit()) throw IOException("Could not save imported settings")
             reloadService(context, settings, messenger)
@@ -2038,7 +2165,8 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
         val settings = mSharedPreferences
         val messenger = serviceMessenger
         fileOperation(
-            SettingsOperationAction.ImportAlarms, R.string.invalid_alarms_file
+            SettingsOperationAction.ImportAlarms,
+            R.string.invalid_alarms_file,
         ) { context ->
             val database = AlarmDatabase(context)
             try {
@@ -2049,7 +2177,6 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
             reloadService(context, settings, messenger)
         }
     }
-
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun launchChangeAppLanguageIntent(): Boolean {
@@ -2078,24 +2205,28 @@ class SettingsFragment : Fragment(), OnSharedPreferenceChangeListener {
 
     private fun isLiveUpdateChannelBlocked(): Boolean =
         requireContext().getSystemService(NotificationManager::class.java)
-            .getNotificationChannel(NotificationChannels.CHAN_ID_LIVE_UPDATE)?.importance == NotificationManager.IMPORTANCE_NONE
+            .getNotificationChannel(NotificationChannels.CHAN_ID_LIVE_UPDATE)?.importance ==
+            NotificationManager.IMPORTANCE_NONE
 
     private fun readNotificationAvailability(): NotificationAvailability {
         val context = requireContext()
         val manager = context.getSystemService(NotificationManager::class.java)
         return NotificationAvailability(
             appEnabled = manager.areNotificationsEnabled(),
-            mainEnabled = manager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance?.let { it > NotificationManager.IMPORTANCE_NONE } == true,
+            mainEnabled =
+            manager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance?.let {
+                it >
+                    NotificationManager.IMPORTANCE_NONE
+            } ==
+                true,
             liveEnabled = BatteryInfoService.supportsLiveUpdates() && BatteryInfoService.isLiveUpdateEnabledInSystem(
-                context
-            ) && !isLiveUpdateChannelBlocked())
+                context,
+            ) && !isLiveUpdateChannelBlocked(),
+        )
     }
-
 }
 
-internal fun chipSwitchingIntervalChoiceIndex(
-    storedSeconds: String?, entryValues: List<String>
-): Int {
+internal fun chipSwitchingIntervalChoiceIndex(storedSeconds: String?, entryValues: List<String>): Int {
     val seconds = storedSeconds?.toIntOrNull()?.coerceIn(1, 3600) ?: 5
     return entryValues.indexOf(seconds.toString()).takeIf { it >= 0 }
         ?: entryValues.indexOf("custom")

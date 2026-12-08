@@ -43,8 +43,8 @@ class ComponentPmicAndQualcommTest {
                 "$first/sampling_rate" to "1024",
                 "$first/enabled_rails" to "vdd_cpu:apss\nvdd_gpu:gfx",
                 "$first/energy_value" to "1234\nvdd_cpu, 0\nvdd_gpu, 8000000\nbroken line",
-                "$second/energy_value" to "1256\nvdd_cpu, 422"
-            )
+                "$second/energy_value" to "1256\nvdd_cpu, 422",
+            ),
         )
         val snapshot = ComponentPac1934Provider.collect(access)
         val readings = ComponentPac1934Provider.interpret(snapshot)
@@ -57,7 +57,7 @@ class ComponentPmicAndQualcommTest {
         assertEquals("1024", readings.single { it.metric == "sample_rate" }.value)
         assertEquals(
             "apss",
-            readings.single { it.metric == "rail_subsystem" && it.channel == "vdd_cpu" }.value
+            readings.single { it.metric == "rail_subsystem" && it.channel == "vdd_cpu" }.value,
         )
         assertTrue(access.reads.contains("$first/energy_value" to true))
         assertFalse(access.reads.any { it.first == "$unrelated/energy_value" })
@@ -69,7 +69,7 @@ class ComponentPmicAndQualcommTest {
         val broken = listOf(
             "1234\nvdd_cpu, 42\nvdd_cpu, 71",
             "t=1234\nCH0(T=100)[vdd_cpu], 21",
-            "1234\nvdd_cpu, -22"
+            "1234\nvdd_cpu, -22",
         )
         for (text in broken) {
             assertTrue(ComponentPac1934Provider.interpret(listOf(OemRaw(path, text))).isEmpty())
@@ -86,19 +86,21 @@ class ComponentPmicAndQualcommTest {
             entries = mapOf(
                 powercap to listOf("epm:0", "other:1"),
                 driver to listOf("aabb000.qcom,epm-device"),
-                thermal to listOf("thermal_zone2", "thermal_zone29", "thermal_zone30")
-            ), files = mapOf(
+                thermal to listOf("thermal_zone2", "thermal_zone29", "thermal_zone30"),
+            ),
+                files = mapOf(
                 "$powercap/epm:0/name" to "apc0",
                 "$thermal/thermal_zone2/type" to "battery",
                 "$thermal/thermal_zone29/type" to "pmic-die",
                 "$thermal/thermal_zone30/type" to "bad-phandles",
-                "$thermal/thermal_zone29/temp" to "-4000"
-            ), binary = mapOf(
+                "$thermal/thermal_zone29/temp" to "-4000",
+            ),
+                binary = mapOf(
                 "$driver/aabb000.qcom,epm-device/of_node/phandle" to "00000009",
                 "$dtZones/battery/thermal-sensors" to "0000000800000000",
                 "$dtZones/pmic-die/thermal-sensors" to "0000000900000002",
-                "$dtZones/bad-phandles/thermal-sensors" to "00000009000000020000000800000000"
-            )
+                "$dtZones/bad-phandles/thermal-sensors" to "00000009000000020000000800000000",
+            ),
         )
         val raw = ComponentQtiEpmProvider.collect(access)
         val reading =
@@ -108,14 +110,17 @@ class ComponentPmicAndQualcommTest {
         assertEquals(OemUnit.CELSIUS, reading.unit)
         assertEquals("pmic-die", reading.channel)
         assertEquals(
-            OemAvailability.EXCLUDED, raw.single { it.path.endsWith("power_uw") }.availability
+            OemAvailability.EXCLUDED,
+            raw.single { it.path.endsWith("power_uw") }.availability,
         )
         assertFalse(access.reads.any { it.first.endsWith("power_uw") })
-        assertFalse(access.reads.any {
+        assertFalse(
+            access.reads.any {
             it.first.endsWith("thermal_zone2/temp") || it.first.endsWith(
-                "thermal_zone30/temp"
+                "thermal_zone30/temp",
             )
-        })
+        },
+        )
     }
 
     @Test
@@ -130,14 +135,15 @@ class ComponentPmicAndQualcommTest {
                     "s2mps22_adc",
                     "s2dos05-powermeter@2-0060",
                     "s2mps25-regulator-powermeter@s",
-                    "unknown-powermeter@1"
-                )
-            ), files = mapOf(
+                    "unknown-powermeter@1",
+                ),
+            ),
+                files = mapOf(
                 "$old/adc_reg_0" to "0x04",
                 "$old/adc_mode" to "CURRENT MODE (1)",
                 "$display/adc_sync_mode" to "ASYNC_MODE (2)",
-                "$buck/adc_en" to "ADC enable(0x01)"
-            )
+                "$buck/adc_en" to "ADC enable(0x01)",
+            ),
         )
         val raw = ComponentSamsungPmicProvider.collect(access)
         val exclusionPaths =
@@ -156,9 +162,9 @@ class ComponentPmicAndQualcommTest {
                     "$display/adc_validity",
                     "$display/adc_val_all",
                     "$buck/power_val_all",
-                    "$buck/adc_val_7"
-                )
-            )
+                    "$buck/adc_val_7",
+                ),
+            ),
         )
         assertFalse(access.reads.any { it.first in exclusionPaths || it.first.contains("unknown-powermeter") })
     }
@@ -167,20 +173,21 @@ class ComponentPmicAndQualcommTest {
     fun `component transport blocks unsafe getters but allows documented controls and batches DT properties`() {
         val safePaths = listOf(
             "/sys/class/pmic/s2mps22_adc/adc_mode",
-            "/sys/class/pmic/s2mps25-regulator-powermeter@s/adc_en"
+            "/sys/class/pmic/s2mps25-regulator-powermeter@s/adc_en",
         )
         val excludedPaths = listOf(
             "/sys/class/pmic/s2mps22_adc/adc_en",
             "/sys/class/pmic/s2dos05-powermeter@2-0060/adc_mode",
             "/sys/class/pmic/s2mps25-regulator-powermeter@s/power_val_all",
-            "/sys/class/powercap/epm/epm:0/power_uw"
+            "/sys/class/powercap/epm/epm:0/power_uw",
         )
         val deviceTreePaths = listOf(
             "/sys/firmware/devicetree/base/thermal-zones/die1/thermal-sensors",
-            "/sys/firmware/devicetree/base/thermal-zones/die2/thermal-sensors"
+            "/sys/firmware/devicetree/base/thermal-zones/die2/thermal-sensors",
         )
         val commands = mutableListOf<String>()
-        val transport = OemReadTransport(executor = object : CommandExecutor {
+        val transport = OemReadTransport(
+            executor = object : CommandExecutor {
             override fun run(command: String): String {
                 commands += command
                 val files = if ("od -An" in command) deviceTreePaths else safePaths
@@ -188,7 +195,10 @@ class ComponentPmicAndQualcommTest {
                     "\n__BATTERY_MONITOR_OEM_FILE__$path\nSUCCESS\n 00 01 02 03\n"
                 }
             }
-        }, device = OemDevice(), now = { BatteryMeasurementTime(1_000L) })
+        },
+            device = OemDevice(),
+            now = { BatteryMeasurementTime(1_000L) },
+        )
 
         val results = transport.files(safePaths + excludedPaths).associateBy { it.path }
         val binary =
@@ -220,13 +230,14 @@ class ComponentPmicAndQualcommTest {
                 |MPSS
                 |  Sleep Count:broken
                 |  Sleep Accumulated Duration:0x0
-            """.trimMargin(), system to """RPM Mode:aosd
+            """.trimMargin(),
+                    system to """RPM Mode:aosd
                 |  count:25
                 |time in last mode(msec):9000
                 |time since last mode(sec):80
                 |actual last sleep(msec):70000
-            """.trimMargin()
-            )
+            """.trimMargin(),
+            ),
         )
         val readings = ComponentRpmhProvider.interpret(ComponentRpmhProvider.collect(access))
         val durations =
@@ -235,21 +246,24 @@ class ComponentPmicAndQualcommTest {
         assertTrue(
             ComponentRpmhProvider.matches(
                 OemDevice(
-                    manufacturer = "Google", device = "redfin"
-                )
-            )
+                    manufacturer = "Google",
+                    device = "redfin",
+                ),
+            ),
         )
         assertFalse(
             ComponentRpmhProvider.matches(
                 OemDevice(
-                    manufacturer = "Google", device = "lynx"
-                )
-            )
+                    manufacturer = "Google",
+                    device = "lynx",
+                ),
+            ),
         )
         assertEquals(mapOf("APSS" to "2", "MPSS" to "0", "aosd" to "70000"), durations)
         assertEquals("1", readings.single { it.metric == "sleep_last_entered" }.value)
         assertEquals(
-            "0", readings.single { it.channel == "APSS" && it.metric == "sleep_count" }.value
+            "0",
+            readings.single { it.channel == "APSS" && it.metric == "sleep_count" }.value,
         )
         assertTrue(readings.none { it.channel == "UNKNOWN" })
     }
@@ -261,25 +275,29 @@ class ComponentPmicAndQualcommTest {
         val access = Fixture(
             entries = mapOf(
                 soc to listOf("aosd", "ddr_stats", "refresh"),
-                cpu to listOf("stats", "reset", "pcpu1")
-            ), files = mapOf(
+                cpu to listOf("stats", "reset", "pcpu1"),
+            ),
+                files = mapOf(
                 "$soc/aosd" to "Count = 0\nLast Entered At = 10\nLast Exited At = 34\nAccumulated Duration = 123",
-                "$soc/ddr_stats" to "LPM 1:\tName:0xab\tcount:2\tDuration (ticks):58 (~5%)\n" + "Freq 451Mhz:\tCP IDX:1\tDuration (ticks):172 (~95%)",
-                "$cpu/stats" to "pcpu1: C1_count: 21\npcpu2: C2_residency: 0\nD4_count: 7\nother: D1_count: 9"
-            )
+                "$soc/ddr_stats" to
+                    "LPM 1:\tName:0xab\tcount:2\tDuration (ticks):58 (~5%)\n" +
+                        "Freq 451Mhz:\tCP IDX:1\tDuration (ticks):172 (~95%)",
+                "$cpu/stats" to "pcpu1: C1_count: 21\npcpu2: C2_residency: 0\nD4_count: 7\nother: D1_count: 9",
+            ),
         )
         val raw = ComponentQcomSleepProvider.collect(access)
         val readings = ComponentQcomSleepProvider.interpret(raw)
 
         assertEquals(
             setOf("$soc/aosd" to true, "$soc/ddr_stats" to true, "$cpu/stats" to true),
-            access.reads.toSet()
+            access.reads.toSet(),
         )
         assertEquals(OemUnit.COUNT, readings.single { it.metric == "C1_count" }.unit)
         assertEquals(OemUnit.UNKNOWN, readings.single { it.metric == "C2_residency" }.unit)
         assertEquals(
             listOf("58", "172"),
-            readings.filter { it.metric == "ddr_residency" }.map { it.value })
+            readings.filter { it.metric == "ddr_residency" }.map { it.value },
+        )
         assertEquals("L3", readings.single { it.metric == "D4_count" }.channel)
         assertTrue(readings.none { it.metric == "D1_count" })
     }
@@ -287,7 +305,7 @@ class ComponentPmicAndQualcommTest {
     private class Fixture(
         private val entries: Map<String, List<String>> = emptyMap(),
         private val files: Map<String, String> = emptyMap(),
-        private val binary: Map<String, String> = emptyMap()
+        private val binary: Map<String, String> = emptyMap(),
     ) : OemReadAccess {
         override val device = OemDevice()
         val reads = mutableListOf<Pair<String, Boolean>>()
@@ -296,13 +314,14 @@ class ComponentPmicAndQualcommTest {
         override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> = paths.map {
             reads += it to multiline
             files[it]?.let { value -> OemRaw(it, value) } ?: OemRaw(
-                it, availability = OemAvailability.MISSING
+                it,
+                availability = OemAvailability.MISSING,
             )
         }
 
-        override fun binary(path: String): OemRaw =
-            binary[path]?.let { OemRaw(path, it) } ?: OemRaw(
-                path, availability = OemAvailability.MISSING
+        override fun binary(path: String): OemRaw = binary[path]?.let { OemRaw(path, it) } ?: OemRaw(
+                path,
+            availability = OemAvailability.MISSING,
             )
     }
 }

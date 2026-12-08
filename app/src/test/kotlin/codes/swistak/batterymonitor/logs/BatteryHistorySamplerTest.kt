@@ -27,7 +27,7 @@ class BatteryHistorySamplerTest {
                 temperature = 301,
                 voltage = 4010,
                 currentMicroAmps = elapsed,
-                remainingChargeMicroampHours = 2_499_999
+                remainingChargeMicroampHours = 2_499_999,
             )
             assertNull(sampler.statusAge(record, reading, elapsed))
         }
@@ -44,18 +44,20 @@ class BatteryHistorySamplerTest {
             record.copy(charge = 51) to LogDatabase.STATUS_OLD,
             record.copy(status = 12) to LogDatabase.STATUS_NEW,
             record.copy(status = 110) to LogDatabase.STATUS_NEW,
-            record.copy(status = 115) to LogDatabase.STATUS_NEW
+            record.copy(status = 115) to LogDatabase.STATUS_NEW,
         )) {
             assertEquals(age, sampler.statusAge(record, observation, 10_000))
             sampler.inserted(10_000)
             assertNull(sampler.statusAge(observation, observation, 120_000))
             assertEquals(
-                LogDatabase.STATUS_SAMPLE, sampler.statusAge(observation, observation, 130_000)
+                LogDatabase.STATUS_SAMPLE,
+                sampler.statusAge(observation, observation, 130_000),
             )
         }
         assertEquals(LogDatabase.STATUS_NEW, sampler.statusAge(null, record, 10_001))
         assertEquals(
-            LogDatabase.STATUS_NEW, sampler.statusAge(record.copy(status = -1), record, 10_001)
+            LogDatabase.STATUS_NEW,
+            sampler.statusAge(record.copy(status = -1), record, 10_001),
         )
     }
 
@@ -64,14 +66,16 @@ class BatteryHistorySamplerTest {
         val sampler = BatteryHistorySampler(0)
         repeat(3) {
             assertEquals(
-                LogDatabase.STATUS_SAMPLE, sampler.statusAge(record, record, 120_000)
+                LogDatabase.STATUS_SAMPLE,
+                sampler.statusAge(record, record, 120_000),
             )
         }
         assertEquals(0L, sampler.lastRecordedElapsed)
         val changed = record.copy(status = 12)
         repeat(3) {
             assertEquals(
-                LogDatabase.STATUS_NEW, sampler.statusAge(record, changed, 120_001)
+                LogDatabase.STATUS_NEW,
+                sampler.statusAge(record, changed, 120_001),
             )
         }
         sampler.inserted(120_001)
@@ -123,10 +127,12 @@ class BatteryHistorySamplerTest {
         assertEquals(LogDatabase.STATUS_SAMPLE, sampler.statusAge(record, record, 600_001))
         // If that overdue fresh observation fails, the next attempt must wait two minutes.
         assertEquals(
-            HISTORY_SAMPLE_INTERVAL_MS, sampler.nextUpdateDelay(600_010, observedElapsed = 600_001)
+            HISTORY_SAMPLE_INTERVAL_MS,
+            sampler.nextUpdateDelay(600_010, observedElapsed = 600_001),
         )
         assertEquals(
-            HISTORY_SAMPLE_INTERVAL_MS, sampler.nextUpdateDelay(720_020, observedElapsed = 720_010)
+            HISTORY_SAMPLE_INTERVAL_MS,
+            sampler.nextUpdateDelay(720_020, observedElapsed = 720_010),
         )
         sampler.inserted(720_010)
         assertEquals(119_990L, sampler.nextUpdateDelay(720_020, observedElapsed = 720_010))
@@ -139,9 +145,12 @@ class BatteryHistorySamplerTest {
         assertNull(restarted.statusAge(record, record, 20_000))
         for (wallTime in listOf(1L, Long.MAX_VALUE, 0L)) {
             assertEquals(
-                LogDatabase.STATUS_SAMPLE, restarted.statusAge(
-                    record.copy(time = wallTime), record.copy(time = wallTime), 130_000
-                )
+                LogDatabase.STATUS_SAMPLE,
+                restarted.statusAge(
+                    record.copy(time = wallTime),
+                    record.copy(time = wallTime),
+                    130_000,
+                ),
             )
         }
         restarted.inserted(130_000)
@@ -185,11 +194,11 @@ class BatteryHistorySamplerTest {
         val sampler = BatteryHistorySampler(0)
         assertEquals(
             LogDatabase.STATUS_NEW,
-            sampler.statusAge(record, record.copy(charge = 90), 1, newStatus = true)
+            sampler.statusAge(record, record.copy(charge = 90), 1, newStatus = true),
         )
         assertEquals(
-            LogDatabase.STATUS_OLD, sampler.statusAge(record, record.copy(charge = 90), 1)
+            LogDatabase.STATUS_OLD,
+            sampler.statusAge(record, record.copy(charge = 90), 1),
         )
     }
-
 }

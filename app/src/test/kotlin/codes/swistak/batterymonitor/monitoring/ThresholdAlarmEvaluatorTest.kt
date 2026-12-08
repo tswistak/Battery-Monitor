@@ -38,7 +38,7 @@ class ThresholdAlarmEvaluatorTest {
             Triple(AlarmRule(1, true, "charge_rises", "80"), 79, 82),
             Triple(AlarmRule(1, true, "charge_drops", "20"), 21, 18),
             Triple(AlarmRule(1, true, "temp_rises", "375"), 374, 380),
-            Triple(AlarmRule(1, true, "temp_drops", "60"), 61, 55)
+            Triple(AlarmRule(1, true, "temp_drops", "60"), 61, 55),
         )) {
             for (after in listOf(rule.threshold.toInt(), beyond)) {
                 val evaluator = ThresholdAlarmEvaluator()
@@ -99,7 +99,7 @@ class ThresholdAlarmEvaluatorTest {
             AlarmRule(1, true, "charge_rises", "101"),
             AlarmRule(2, true, "temp_rises", "1001"),
             AlarmRule(3, true, "charge_drops", "invalid"),
-            AlarmRule(4, true, "future", "80")
+            AlarmRule(4, true, "future", "80"),
         )
         val evaluator = ThresholdAlarmEvaluator()
         evaluator.evaluateRules(79, 900, rules)
@@ -112,7 +112,7 @@ class ThresholdAlarmEvaluatorTest {
             Triple(AlarmRule(1, true, "charge_drops", "0"), 1, 0),
             Triple(AlarmRule(1, true, "charge_rises", "100"), 99, 100),
             Triple(AlarmRule(1, true, "temp_drops", "-500"), -499, -500),
-            Triple(AlarmRule(1, true, "temp_rises", "1000"), 999, 1000)
+            Triple(AlarmRule(1, true, "temp_rises", "1000"), 999, 1000),
         )) {
             val evaluator = ThresholdAlarmEvaluator()
             evaluator.evaluateRules(before, before, listOf(rule))
@@ -125,7 +125,9 @@ class ThresholdAlarmEvaluatorTest {
         val battery = BatteryInfo().apply { percent = 16 }
         fun dismiss(threshold: Int, optIn: Boolean, repeating: Boolean = true) =
             AlarmRecoveryState(battery, 80, 10, optIn).shouldDismiss(
-                "charge_drops", threshold, repeating
+                "charge_drops",
+                threshold,
+                repeating,
             )
         assertTrue(dismiss(15, true))
         assertTrue(dismiss(15, true, repeating = false))
@@ -139,7 +141,9 @@ class ThresholdAlarmEvaluatorTest {
         val battery = BatteryInfo().apply { plugged = BatteryInfo.PLUGGED_UNPLUGGED }
         fun dismiss(optIn: Boolean, repeating: Boolean = false) =
             AlarmRecoveryState(battery, 80, 20, optIn).shouldDismiss(
-                "discharging_limit_met", 20, repeating
+                "discharging_limit_met",
+                20,
+                repeating,
             )
 
         battery.percent = 19
@@ -185,7 +189,8 @@ class ThresholdAlarmEvaluatorTest {
         projectAlarms(rules).types.filter { it.definition.bounds != null }.flatMap { it.alarms }
 
     private fun ThresholdAlarmEvaluator.evaluateRules(
-        percent: Int, temperature: Int, rules: List<AlarmRule>
-    ): List<AlarmRule> =
-        evaluate(percent, temperature, thresholdAlarms(rules)).map { it.members.single() }
+        percent: Int,
+        temperature: Int,
+        rules: List<AlarmRule>,
+    ): List<AlarmRule> = evaluate(percent, temperature, thresholdAlarms(rules)).map { it.members.single() }
 }

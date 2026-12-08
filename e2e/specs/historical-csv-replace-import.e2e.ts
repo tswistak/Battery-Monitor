@@ -55,9 +55,7 @@ describe('Historical CSV replace import', () => {
                 remaining_charge_uah: null,
             },
         ]);
-        expect(state.alarms).toEqual([
-            { enabled: false, type: 'temp_rises', threshold: '444' },
-        ]);
+        expect(state.alarms).toEqual([{ enabled: false, type: 'temp_rises', threshold: '444' }]);
         expect(state.settings.temperature_unit).toBe('celsius');
         expect(state.predictor.key_ave_recharge_ac).toBe(999_999);
     });

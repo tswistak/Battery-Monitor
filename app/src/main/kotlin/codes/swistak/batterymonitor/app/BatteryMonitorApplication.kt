@@ -40,21 +40,24 @@ class BatteryMonitorApplication : Application() {
         super.onCreate()
 
         SettingsMigrationManager.migrate(
-            getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE)
+            getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE),
         )
         refreshChannelNames()
         notificationChannelLocales = resources.configuration.locales
         AutoLogExportScheduler.ensureScheduled(this)
         val processName = currentProcessName()
         val widgetProcessName = packageManager.getReceiverInfo(
-            ComponentName(this, WidgetSettingsReceiver::class.java), 0
+            ComponentName(this, WidgetSettingsReceiver::class.java),
+            0,
         ).processName
         ownsWidgets = processName == widgetProcessName
         if (DebugLogCollector.shouldStartInProcess(processName)) {
             DebugLogCollector.sync(
-                this, getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE).getBoolean(
-                    SettingsContract.KEY_DEBUG_LOGGING, false
-                )
+                this,
+                getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE).getBoolean(
+                    SettingsContract.KEY_DEBUG_LOGGING,
+                    false,
+                ),
             )
         }
     }

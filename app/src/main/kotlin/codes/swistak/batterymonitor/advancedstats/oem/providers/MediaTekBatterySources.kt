@@ -35,7 +35,7 @@ internal object MediaTekMt6375Source : OemDataSource {
         "capacity_level",
         "current_now",
         "coulomb_get",
-        "ptim_resist_get"
+        "ptim_resist_get",
     )
 
     override fun matches(device: OemDevice) =
@@ -46,10 +46,14 @@ internal object MediaTekMt6375Source : OemDataSource {
             val number = reading.value?.trim()?.toIntOrNull()
             when {
                 reading.availability != OemAvailability.SUCCESS -> reading
-                reading.path.endsWith("/capacity_level") -> reading // power_supply formatting may return enum text
+
+                reading.path.endsWith("/capacity_level") -> reading
+
+                // power_supply formatting may return enum text
                 number == null -> reading.copy(availability = OemAvailability.MALFORMED)
+
                 number == 0 && reading.path.endsWith("/ptim_resist_get") -> reading.copy(
-                    availability = OemAvailability.NOT_READY
+                    availability = OemAvailability.NOT_READY,
                 )
 
                 else -> reading
@@ -66,8 +70,9 @@ internal object MediaTekMt6375Source : OemDataSource {
                 reading.path,
                 (number * 100).toString(),
                 OemUnit.UA,
-                note = "Positive values mean discharge"
+                note = "Positive values mean discharge",
             )
+
             // UNIT_CHARGE=85 for a 0.085 µAh LSB; coulomb_get divides the product by 1000, then 100.
             "coulomb_get" -> OemMeasurement(
                 "mt6375_coulomb_accumulator",
@@ -75,7 +80,7 @@ internal object MediaTekMt6375Source : OemDataSource {
                 (number * 100).toString(),
                 OemUnit.UAh,
                 OemKind.COUNTER,
-                note = "A zero can also result from a failed gauge read"
+                note = "A zero can also result from a failed gauge read",
             )
 
             else -> null
@@ -106,10 +111,11 @@ internal object MediaTekMt6878SwpmSource : OemDataSource {
                     val entries = lines.map(bandwidth::matchEntire)
                     if (entries.isEmpty() || entries.any { it == null } || entries.mapNotNull {
                             it?.groupValues?.get(
-                                1
+                                1,
                             )
                         }
-                            .distinct().size != entries.size) OemAvailability.MALFORMED else OemAvailability.SUCCESS
+                            .distinct().size != entries.size
+                    ) OemAvailability.MALFORMED else OemAvailability.SUCCESS
                 }
 
                 MODEL_PATH -> {
@@ -141,7 +147,9 @@ internal object MediaTekMt6878SwpmSource : OemDataSource {
                 OemKind.MODEL,
                 OemScope.COMPONENT,
                 "core",
-                "Static-current coefficient at the model's 750 mV reference"))
+                "Static-current coefficient at the model's 750 mV reference",
+            ),
+        )
     }
 
     private fun modelValues(text: String): Pair<Int, Int>? {
@@ -163,12 +171,11 @@ internal object MediaTekMt6895SwpmSource : OemDataSource {
     private val statusPattern = Regex("""SWPM status = 0x([0-9a-fA-F]+)""")
     private val rails = listOf("VPROC3", "VPROC2", "VPROC1", "VGPU", "VCORE", "VDRAM")
 
-    override fun matches(device: OemDevice) =
-        device.isBrand("redmi", "xiaomi") && device.matchesHardware("rubens")
+    override fun matches(device: OemDevice) = device.isBrand("redmi", "xiaomi") && device.matchesHardware("rubens")
 
     override fun collect(access: OemReadAccess): List<OemRaw> {
         val status = access.files(listOf(STATUS_PATH), multiline = true).singleOrNull() ?: OemRaw(
-            STATUS_PATH
+            STATUS_PATH,
         )
         val enabled =
             status.value?.lineSequence()?.mapNotNull { statusPattern.matchEntire(it.trim()) }
@@ -180,7 +187,8 @@ internal object MediaTekMt6895SwpmSource : OemDataSource {
                 else -> OemAvailability.NOT_READY
             }
             return listOf(
-                status.copy(availability = outcome), OemRaw(CURRENT_PATH, availability = outcome)
+                status.copy(availability = outcome),
+                OemRaw(CURRENT_PATH, availability = outcome),
             )
         }
         return listOf(status) + access.files(listOf(CURRENT_PATH)).map { reading ->
@@ -202,7 +210,7 @@ internal object MediaTekMt6895SwpmSource : OemDataSource {
                 OemUnit.UA,
                 OemKind.ESTIMATE,
                 OemScope.RAIL,
-                rails[index]
+                rails[index],
             )
         }
     }

@@ -46,7 +46,8 @@ class LicenseInventoryTest {
             assertTrue(files.isNotEmpty())
             for (filename in files) {
                 assertNotNull(
-                    "$id: $filename", readLicenseText(context.assets, filename)
+                    "$id: $filename",
+                    readLicenseText(context.assets, filename),
                 )
             }
         }
@@ -55,16 +56,21 @@ class LicenseInventoryTest {
         assertTrue(application.attribution.contains("Darshan"))
         assertTrue("GPL-3.0.txt" in application.files)
         assertEquals(
-            "CC-BY-SA-3.0", components.single { it.id == "battery-indicator-pro-artwork" }.license
+            "CC-BY-SA-3.0",
+            components.single { it.id == "battery-indicator-pro-artwork" }.license,
         )
         assertEquals(
-            "Apache-2.0", components.single { it.id == "google-material-icons" }.license
+            "Apache-2.0",
+            components.single { it.id == "google-material-icons" }.license,
         )
-        assertTrue(components.any {
-            it.id.contains(
-                "shizuku", ignoreCase = true
-            ) && it.license == "MIT" && it.attribution.contains("RikkaW") && "Shizuku-API-MIT.txt" in it.files
-        })
+        assertTrue(
+            components.any {
+                it.id.contains(
+                    "shizuku",
+                    ignoreCase = true,
+                ) && it.license == "MIT" && it.attribution.contains("RikkaW") && "Shizuku-API-MIT.txt" in it.files
+            },
+        )
     }
 
     @Test
@@ -73,7 +79,7 @@ class LicenseInventoryTest {
             "GPL-3.0.txt" to "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
             "Apache-2.0.txt" to "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
             "CC-BY-SA-3.0.txt" to "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
-            "Shizuku-API-MIT.txt" to "64870037f294b6f2b75c8ebe77cc0702acb3b64f86b4b0e58bf8558525303686"
+            "Shizuku-API-MIT.txt" to "64870037f294b6f2b75c8ebe77cc0702acb3b64f86b4b0e58bf8558525303686",
         )
         for ((filename, expected) in hashes) {
             val bytes = context.assets.open("licenses/$filename").use { it.readBytes() }
@@ -94,5 +100,4 @@ class LicenseInventoryTest {
             assertNull(filename, readLicenseText(context.assets, filename))
         }
     }
-
 }

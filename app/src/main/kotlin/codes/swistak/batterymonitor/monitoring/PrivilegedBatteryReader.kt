@@ -22,7 +22,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
-
 internal data class PrivilegedBatteryReading(
     val percent: Int? = null,
     val status: Int? = null,
@@ -34,10 +33,14 @@ internal data class PrivilegedBatteryReading(
     val currentNowUa: Long? = null,
     val currentAverageUa: Long? = null,
     val fieldSources: Map<String, String> = emptyMap(),
-    val fieldMeasurementTimes: Map<String, BatteryMeasurementTime> = emptyMap()
+    val fieldMeasurementTimes: Map<String, BatteryMeasurementTime> = emptyMap(),
 ) {
     fun hasMeasurements(): Boolean =
-        percent != null || status != null || health != null || plugged != null || temperatureTenthsC != null || voltageMillivolts != null || remainingChargeUah != null || currentNowUa != null || currentAverageUa != null
+        percent != null || status != null || health != null || plugged != null || temperatureTenthsC != null ||
+            voltageMillivolts != null ||
+            remainingChargeUah != null ||
+            currentNowUa != null ||
+            currentAverageUa != null
 }
 
 internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot): PrivilegedBatteryReading {
@@ -58,8 +61,7 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
     fun percent(raw: String?): Int? = raw?.trim()?.toIntOrNull()?.takeIf { it in 0..100 }
     fun temperature(raw: String?): Int? = raw?.trim()?.toIntOrNull()?.takeIf { it in -1000..2000 }
     fun charge(raw: String?): Long? = raw?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
-    fun current(raw: String?): Long? =
-        raw?.trim()?.toLongOrNull()?.takeIf(BatteryCurrent::isValidMicroAmps)
+    fun current(raw: String?): Long? = raw?.trim()?.toLongOrNull()?.takeIf(BatteryCurrent::isValidMicroAmps)
 
     val level = service["level"]?.trim()?.toLongOrNull()
     val scale = service["scale"]?.trim()?.toLongOrNull()
@@ -97,19 +99,22 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
         ?: powerSources.firstOrNull {
             service[it.first]?.trim().equals("true", ignoreCase = true)
         }?.second?.takeIf { it <= BatteryInfo.PLUGGED_MAX } ?: 0.takeIf {
-            powerSources.take(3).all {
-                service[it.first]?.trim().equals("false", ignoreCase = true)
-            } && (service["Dock powered"] == null || service["Dock powered"]?.trim()
-                .equals("false", ignoreCase = true))
-        }
+        powerSources.take(3).all {
+            service[it.first]?.trim().equals("false", ignoreCase = true)
+        } && (
+            service["Dock powered"] == null || service["Dock powered"]?.trim()
+                .equals("false", ignoreCase = true)
+            )
+    }
     val chargeSource = snapshot.fieldSources["charge_counter"].orEmpty()
     val confirmedChargeSource =
-        chargeSource.startsWith("BatteryManager /") || chargeSource.startsWith("cmd battery get ") || chargeSource.startsWith(
-            "/sys/class/power_supply/"
-        )
+        chargeSource.startsWith("BatteryManager /") || chargeSource.startsWith("cmd battery get ") ||
+            chargeSource.startsWith(
+                "/sys/class/power_supply/",
+            )
     // Battery-service dumps can report zero when the charge counter is unsupported.
     val remainingCharge =
-        snapshot.chargeCounterUah?.takeIf { it > 0 || it == 0L && confirmedChargeSource }
+        snapshot.chargeCounterUah?.takeIf { it > 0 || (it == 0L && confirmedChargeSource) }
             ?.let { it to snapshot.fieldSources["charge_counter"] }
             ?: batteryField("charge_counter", ::charge)
 
@@ -124,46 +129,54 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
         ?: sysfsStatus?.first?.takeUnless { it == BatteryInfo.STATUS_UNKNOWN } ?: serviceStatus
         ?: sysfsStatus?.first
     val plugType = plugged ?: snapshot.metadataValues.getOrNull(
-        snapshot.metadataLabels.indexOf("dumpsys power / mPlugType")
+        snapshot.metadataLabels.indexOf("dumpsys power / mPlugType"),
     )?.toIntOrNull()?.takeIf { it in setOf(0, 1, 2, 4) }
 
     return PrivilegedBatteryReading(
         percent = selectedField(
-        "level",
-        snapshot.reportedCapacityPercent?.takeIf { it in 0..100 }
-            ?.let { it to snapshot.fieldSources["capacity"] }
-            ?: servicePercent?.let { it to "dumpsys battery / level / scale" }
-            ?: batteryField("capacity", ::percent)),
+            "level",
+            snapshot.reportedCapacityPercent?.takeIf { it in 0..100 }
+                ?.let { it to snapshot.fieldSources["capacity"] }
+                ?: servicePercent?.let { it to "dumpsys battery / level / scale" }
+                ?: batteryField("capacity", ::percent),
+        ),
         status = status,
         health = selectedField(
             "health",
             serviceHealth?.takeUnless { it.first == BatteryInfo.HEALTH_UNKNOWN }
                 ?: sysfsHealth?.takeUnless { it.first == BatteryInfo.HEALTH_UNKNOWN }
-                ?: serviceHealth ?: sysfsHealth),
+                ?: serviceHealth ?: sysfsHealth,
+        ),
         plugged = plugType,
         temperatureTenthsC = selectedField(
             "temperature",
             temperature(service["temperature"])?.let { it to "dumpsys battery / temperature" }
-                ?: snapshot.thermalBatteryTemperature() ?: batteryField("temp", ::temperature)),
+                ?: snapshot.thermalBatteryTemperature() ?: batteryField("temp", ::temperature),
+        ),
         voltageMillivolts = selectedField(
             "voltage",
             service["voltage"]?.trim()?.toIntOrNull()
                 ?.takeIf(BatteryVoltageValidator::isValidBroadcastMillivolts)
                 ?.let { it to "dumpsys battery / voltage" } ?: batteryField(
-                "voltage_now", BatteryVoltageValidator::normalizeSysfsVoltage
-            )),
+                "voltage_now",
+                BatteryVoltageValidator::normalizeSysfsVoltage,
+            ),
+        ),
         remainingChargeUah = selectedField("charge_counter", remainingCharge),
         currentNowUa = selectedField(
             "current_now",
             snapshot.currentNowUa?.takeIf(BatteryCurrent::isValidMicroAmps)
                 ?.let { it to snapshot.fieldSources["current_now"] } ?: batteryField(
-                "current_now", ::current
-            )),
+                "current_now",
+                ::current,
+            ),
+        ),
         currentAverageUa = selectedField(
             "current_average",
             snapshot.currentAverageUa?.takeIf(BatteryCurrent::isValidMicroAmps)
                 ?.let { it to snapshot.fieldSources["current_average"] }
-                ?: batteryField("current_avg", ::current)),
+                ?: batteryField("current_avg", ::current),
+        ),
         fieldSources = if (accessName == null) fieldSources
         else buildMap {
             fieldSources.forEach { (key, source) -> put(key, "$accessName / $source") }
@@ -172,7 +185,7 @@ internal fun projectPrivilegedBatteryReading(snapshot: AdvancedBatterySnapshot):
         },
         fieldMeasurementTimes = fieldSources.mapNotNull { (field, source) ->
             snapshot.sourceReadTimes[source]?.let { field to it }
-        }.toMap()
+        }.toMap(),
     )
 }
 
@@ -183,7 +196,7 @@ internal class PrivilegedBatteryReader(
     private val backgroundExecutor: Executor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "PrivilegedBatteryReader").apply { isDaemon = true }
     },
-    private val clock: () -> Long = { SystemClock.elapsedRealtime() }
+    private val clock: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
     companion object {
         val shared by lazy { PrivilegedBatteryReader() }
@@ -227,7 +240,8 @@ internal class PrivilegedBatteryReader(
     }
 
     private fun readInternal(
-        onResult: ((PrivilegedBatteryReading?) -> Unit)?, allowCached: Boolean = true
+        onResult: ((PrivilegedBatteryReading?) -> Unit)?,
+        allowCached: Boolean = true,
     ): PrivilegedBatteryReading? {
         var request: Pair<Long, Long>? = null
         var revoked = emptyList<(PrivilegedBatteryReading?) -> Unit>()
@@ -246,11 +260,13 @@ internal class PrivilegedBatteryReader(
                 val lastRefresh = lastRefreshAtMillis
                 val refreshDue = lastRefresh == null || now - lastRefresh >= REFRESH_INTERVAL_MS
                 if (onResult != null) {
-                    if (cache == null || !allowCached && (refreshInFlight || refreshDue)) waiters += onResult
+                    if (cache == null || (!allowCached && (refreshInFlight || refreshDue))) waiters += onResult
                     else immediate = true
                 }
                 val mustResolve = onResult != null && cache == null
-                if (!refreshInFlight && (mustResolve || lastRefresh == null || now - lastRefresh >= REFRESH_INTERVAL_MS)) {
+                if (!refreshInFlight &&
+                    (mustResolve || lastRefresh == null || now - lastRefresh >= REFRESH_INTERVAL_MS)
+                ) {
                     refreshInFlight = true
                     lastRefreshAtMillis = now
                     request = ++requestId to currentRevision
@@ -276,7 +292,6 @@ internal class PrivilegedBatteryReader(
         return reading?.takeIf { enabled() && accessRevision() == readingRevision }
     }
 
-
     private fun invalidate(currentRevision: Long): List<(PrivilegedBatteryReading?) -> Unit> {
         revision = currentRevision
         cache = null
@@ -286,17 +301,16 @@ internal class PrivilegedBatteryReader(
         return takeWaiters()
     }
 
-    private fun takeWaiters(): List<(PrivilegedBatteryReading?) -> Unit> =
-        waiters.toList().also { waiters.clear() }
+    private fun takeWaiters(): List<(PrivilegedBatteryReading?) -> Unit> = waiters.toList().also { waiters.clear() }
 
     private fun deliver(
         callbacks: List<(PrivilegedBatteryReading?) -> Unit>,
         reading: PrivilegedBatteryReading?,
-        readingRevision: Long? = null
+        readingRevision: Long? = null,
     ) {
         for (callback in callbacks) {
             val available = reading?.takeIf {
-                readingRevision == null || enabled() && accessRevision() == readingRevision
+                readingRevision == null || (enabled() && accessRevision() == readingRevision)
             }
             try {
                 callback(available)

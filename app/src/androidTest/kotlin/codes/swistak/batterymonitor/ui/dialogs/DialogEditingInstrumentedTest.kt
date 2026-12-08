@@ -97,49 +97,49 @@ class DialogEditingInstrumentedTest {
     }
 
     @Test
-    fun persistent_numeric_guidance_keeps_error_semantics_and_blocks_invalid_keyboard_commits() =
-        withHost {
-            val visible = mutableStateOf(true)
-            val saved = mutableListOf<Int>()
-            val guidance = "Synthetic interval guidance: 1–3600."
-            show {
-                if (visible.value) NumericValueDialog(
-                    label = "Interval fixture",
-                    fieldLabel = "Value",
-                    unit = "",
-                    initialValue = 7,
-                    min = 1,
-                    max = 3600,
-                    step = 1,
-                    saveLabel = "Save",
-                    cancelLabel = "Cancel",
-                    errorMessage = { "Synthetic error" },
-                    supportingText = guidance,
-                    onSave = {
-                        saved += it
-                        visible.value = false
-                    },
-                    onCancel = { visible.value = false })
-            }
-
-            assertGuidanceAndValidation(guidance, invalid = false)
-            for (invalid in listOf("", "abc", "0", "3601")) {
-                input(invalid)
-                await { saveDisabled() }
-                assertGuidanceAndValidation(guidance, invalid = true)
-                main { field().config[SemanticsActions.OnImeAction].action?.invoke() }
-                assertTrue(saved.isEmpty())
-            }
-            restoreComposition()
-            main { assertEquals("3601", field().config[SemanticsProperties.EditableText].text) }
-            assertGuidanceAndValidation(guidance, invalid = true)
-            input("3600")
-            await { !saveDisabled() }
-            assertGuidanceAndValidation(guidance, invalid = false)
-            main { assertTrue(field().config[SemanticsActions.OnImeAction].action?.invoke() == true) }
-            await { dialogs() == 0 }
-            assertEquals(listOf(3600), saved)
+    fun persistent_numeric_guidance_keeps_error_semantics_and_blocks_invalid_keyboard_commits() = withHost {
+        val visible = mutableStateOf(true)
+        val saved = mutableListOf<Int>()
+        val guidance = "Synthetic interval guidance: 1–3600."
+        show {
+            if (visible.value) NumericValueDialog(
+                label = "Interval fixture",
+                fieldLabel = "Value",
+                unit = "",
+                initialValue = 7,
+                min = 1,
+                max = 3600,
+                step = 1,
+                saveLabel = "Save",
+                cancelLabel = "Cancel",
+                errorMessage = { "Synthetic error" },
+                supportingText = guidance,
+                onSave = {
+                    saved += it
+                    visible.value = false
+                },
+                onCancel = { visible.value = false },
+            )
         }
+
+        assertGuidanceAndValidation(guidance, invalid = false)
+        for (invalid in listOf("", "abc", "0", "3601")) {
+            input(invalid)
+            await { saveDisabled() }
+            assertGuidanceAndValidation(guidance, invalid = true)
+            main { field().config[SemanticsActions.OnImeAction].action?.invoke() }
+            assertTrue(saved.isEmpty())
+        }
+        restoreComposition()
+        main { assertEquals("3601", field().config[SemanticsProperties.EditableText].text) }
+        assertGuidanceAndValidation(guidance, invalid = true)
+        input("3600")
+        await { !saveDisabled() }
+        assertGuidanceAndValidation(guidance, invalid = false)
+        main { assertTrue(field().config[SemanticsActions.OnImeAction].action?.invoke() == true) }
+        await { dialogs() == 0 }
+        assertEquals(listOf(3600), saved)
+    }
 
     @Test
     fun numeric_draft_restores_and_cancel_or_back_never_commits() = withHost {
@@ -148,7 +148,8 @@ class DialogEditingInstrumentedTest {
         show {
             if (visible.value) Numeric(
                 onSave = { saved = it },
-                onCancel = { visible.value = false })
+                onCancel = { visible.value = false },
+            )
         }
         input("90")
         restoreComposition()
@@ -168,21 +169,23 @@ class DialogEditingInstrumentedTest {
     fun deletion_replaces_editor_and_cancellation_restores_the_unsaved_draft() = withHost {
         val state = mutableStateOf(
             AlarmsState(
-                hasSnapshot = true, loading = false, draft = AlarmDraft(
+                hasSnapshot = true,
+                loading = false,
+                draft = AlarmDraft(
                     id = 7,
                     type = "charge_rises",
                     threshold = "80",
                     thresholdInput = "80",
                     initialInput = "80",
-                    inputLocale = "en-US"
-                )
-            )
+                    inputLocale = "en-US",
+                ),
+            ),
         )
         var deleted = 0
         show {
             ThresholdDialog(state = state.value, onInput = { input ->
                 state.value = state.value.copy(
-                    draft = editThresholdInput(requireNotNull(state.value.draft), input)
+                    draft = editThresholdInput(requireNotNull(state.value.draft), input),
                 )
             }, onSave = {}, onDelete = {
                 deleted++
@@ -210,96 +213,98 @@ class DialogEditingInstrumentedTest {
     }
 
     @Test
-    fun explicit_alarm_cancel_discards_add_edit_and_invalid_drafts_without_guarded_dismissal() =
-        withHost {
-            val state = mutableStateOf(AlarmsState(hasSnapshot = true, loading = false))
-            var guardedDismissals = 0
-            var cancellations = 0
-            fixture = {
-                ThresholdDialog(
-                    state = state.value,
-                    onInput = { input ->
-                        state.value = state.value.copy(
-                            draft = editThresholdInput(requireNotNull(state.value.draft), input)
-                        )
-                    },
-                    onSave = { error("Cancel must not save") },
-                    onDelete = { error("Cancel must not delete") },
-                    onDismiss = { guardedDismissals++ },
-                    onCancel = {
-                        cancellations++
-                        state.value = state.value.copy(
-                            draft = null, collisionId = null, draftConflict = false
-                        )
-                    },
-                    onEditExisting = {},
-                    onRetry = {})
-            }
-            for ((id, typedInput) in listOf(null to "91", 7 to "92", null to "", 7 to "")) {
-                main {
+    fun explicit_alarm_cancel_discards_add_edit_and_invalid_drafts_without_guarded_dismissal() = withHost {
+        val state = mutableStateOf(AlarmsState(hasSnapshot = true, loading = false))
+        var guardedDismissals = 0
+        var cancellations = 0
+        fixture = {
+            ThresholdDialog(
+                state = state.value,
+                onInput = { input ->
                     state.value = state.value.copy(
-                        draft = AlarmDraft(
-                            id = id,
-                            type = "charge_rises",
-                            threshold = "80",
-                            thresholdInput = "80",
-                            initialInput = "80",
-                            inputLocale = "en-US"
-                        )
+                        draft = editThresholdInput(requireNotNull(state.value.draft), input),
                     )
-                }
-                render()
-                await { dialogs() == 1 }
-                input(typedInput)
-                click(target.getString(R.string.cancel))
-                await { dialogs() == 0 }
-                assertNull(state.value.draft)
-            }
-            assertEquals(4, cancellations)
-            assertEquals(0, guardedDismissals)
+                },
+                onSave = { error("Cancel must not save") },
+                onDelete = { error("Cancel must not delete") },
+                onDismiss = { guardedDismissals++ },
+                onCancel = {
+                    cancellations++
+                    state.value = state.value.copy(
+                        draft = null,
+                        collisionId = null,
+                        draftConflict = false,
+                    )
+                },
+                onEditExisting = {},
+                onRetry = {},
+            )
         }
-
-    @Test
-    fun custom_settings_draft_can_be_cancelled_without_saving_and_reopens_with_inherited_settings() =
-        withHost {
-            val visible = mutableStateOf(true)
-            val inherited = AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.ALARMS)
-            val saved = mutableListOf<AlarmSoundSettings>()
-            show {
-                if (visible.value) AlarmSettingsDialog(
-                    subject = "Synthetic threshold",
-                    initialSound = inherited,
-                    stored = null,
-                    creating = true,
-                    enabled = true,
-                    busy = false,
-                    readError = null,
-                    error = null,
-                    onRetry = {},
-                    onDismiss = { visible.value = false },
-                    onChannelSettings = { error("A new override has no channel") },
-                    usageMismatch = null,
-                    onSave = { expected, sound, action ->
-                        assertNull(expected)
-                        assertEquals(AlarmChannelSaveAction.SAVE, action)
-                        saved += sound
-                        visible.value = false
-                    })
+        for ((id, typedInput) in listOf(null to "91", 7 to "92", null to "", 7 to "")) {
+            main {
+                state.value = state.value.copy(
+                    draft = AlarmDraft(
+                        id = id,
+                        type = "charge_rises",
+                        threshold = "80",
+                        thresholdInput = "80",
+                        initialInput = "80",
+                        inputLocale = "en-US",
+                    ),
+                )
             }
-            val media = target.getString(R.string.alarms_volume_media)
-            click(target.getString(R.string.alarms_playback_once))
-            click(media)
-            awaitSelected(media)
+            render()
+            await { dialogs() == 1 }
+            input(typedInput)
             click(target.getString(R.string.cancel))
             await { dialogs() == 0 }
-            assertTrue(saved.isEmpty())
-
-            main { visible.value = true }
-            await { dialogs() == 1 }
-            click(target.getString(R.string.charging_diagnostics_save))
-            await { dialogs() == 0 }
-            assertEquals(listOf(inherited), saved)
+            assertNull(state.value.draft)
         }
+        assertEquals(4, cancellations)
+        assertEquals(0, guardedDismissals)
+    }
+
+    @Test
+    fun custom_settings_draft_can_be_cancelled_without_saving_and_reopens_with_inherited_settings() = withHost {
+        val visible = mutableStateOf(true)
+        val inherited = AlarmSoundSettings(AlarmPlayback.REPEAT, AlarmVolumeCategory.ALARMS)
+        val saved = mutableListOf<AlarmSoundSettings>()
+        show {
+            if (visible.value) AlarmSettingsDialog(
+                subject = "Synthetic threshold",
+                initialSound = inherited,
+                stored = null,
+                creating = true,
+                enabled = true,
+                busy = false,
+                readError = null,
+                error = null,
+                onRetry = {},
+                onDismiss = { visible.value = false },
+                onChannelSettings = { error("A new override has no channel") },
+                usageMismatch = null,
+                onSave = { expected, sound, action ->
+                    assertNull(expected)
+                    assertEquals(AlarmChannelSaveAction.SAVE, action)
+                    saved += sound
+                    visible.value = false
+                },
+            )
+        }
+        val media = target.getString(R.string.alarms_volume_media)
+        click(target.getString(R.string.alarms_playback_once))
+        click(media)
+        awaitSelected(media)
+        click(target.getString(R.string.cancel))
+        await { dialogs() == 0 }
+        assertTrue(saved.isEmpty())
+
+        main { visible.value = true }
+        await { dialogs() == 1 }
+        click(target.getString(R.string.charging_diagnostics_save))
+        await { dialogs() == 0 }
+        assertEquals(listOf(inherited), saved)
+    }
 
     @Test
     fun replacing_a_channel_requires_confirmation_and_keeps_playback_draft() = withHost {
@@ -324,7 +329,8 @@ class DialogEditingInstrumentedTest {
                     assertEquals(expected, original)
                     saved += sound to action
                     visible.value = false
-                })
+                },
+            )
         }
         val save = target.getString(R.string.charging_diagnostics_save)
         val media = target.getString(R.string.alarms_volume_media)
@@ -348,9 +354,11 @@ class DialogEditingInstrumentedTest {
         assertEquals(
             listOf(
                 AlarmSoundSettings(
-                    AlarmPlayback.REPEAT, AlarmVolumeCategory.MEDIA
-                ) to AlarmChannelSaveAction.REPLACE
-            ), saved
+                    AlarmPlayback.REPEAT,
+                    AlarmVolumeCategory.MEDIA,
+                ) to AlarmChannelSaveAction.REPLACE,
+            ),
+            saved,
         )
     }
 
@@ -358,7 +366,7 @@ class DialogEditingInstrumentedTest {
     fun registered_usage_is_visible_and_repair_requires_explicit_confirmation() = withHost {
         val stored = AlarmConfiguration(
             sound = AlarmSoundSettings(AlarmPlayback.ONCE, AlarmVolumeCategory.MEDIA),
-            channelId = "dedicated-threshold"
+            channelId = "dedicated-threshold",
         )
         val visible = mutableStateOf(true)
         val saved = mutableListOf<AlarmChannelSaveAction>()
@@ -376,14 +384,16 @@ class DialogEditingInstrumentedTest {
                 onDismiss = { visible.value = false },
                 onChannelSettings = {},
                 usageMismatch = AlarmAudioUsageMismatch(
-                    AlarmVolumeCategory.MEDIA, AudioAttributes.USAGE_NOTIFICATION
+                    AlarmVolumeCategory.MEDIA,
+                    AudioAttributes.USAGE_NOTIFICATION,
                 ),
                 onSave = { expected, sound, action ->
                     assertEquals(expected, stored)
                     assertEquals(stored.sound, sound)
                     saved += action
                     visible.value = false
-                })
+                },
+            )
         }
         val media = target.getString(R.string.alarms_volume_media)
         val notifications = target.getString(R.string.alarms_volume_notifications)
@@ -420,18 +430,17 @@ class DialogEditingInstrumentedTest {
     private fun awaitSelected(label: String) = await("The selected alarm setting did not update") {
         nodes().any { node ->
             node.config.getOrNull(SemanticsProperties.Selected) == true && node.config.getOrNull(
-                SemanticsProperties.Text
+                SemanticsProperties.Text,
             )?.any { it.text == label } == true
         }
     }
 
-    private fun awaitReplacementConfirmation() =
-        await("Channel replacement must require confirmation") {
-            val title = target.getString(R.string.alarms_replace_channel_title)
-            nodes().any { node ->
-                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == title } == true
-            }
+    private fun awaitReplacementConfirmation() = await("Channel replacement must require confirmation") {
+        val title = target.getString(R.string.alarms_replace_channel_title)
+        nodes().any { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == title } == true
         }
+    }
 
     @Composable
     private fun Numeric(onSave: (Int) -> Unit, onCancel: () -> Unit) {
@@ -447,13 +456,14 @@ class DialogEditingInstrumentedTest {
             cancelLabel = "Cancel",
             errorMessage = { "Invalid value" },
             onSave = onSave,
-            onCancel = onCancel
+            onCancel = onCancel,
         )
     }
 
     private fun withHost(test: () -> Unit) {
         assumeTrue(
-            "Global dialog window inspection requires Android 10", Build.VERSION.SDK_INT >= 29
+            "Global dialog window inspection requires Android 10",
+            Build.VERSION.SDK_INT >= 29,
         )
         val preferencesName = "dialog-fixture-${System.nanoTime()}"
         themedContext = object : ContextWrapper(target) {
@@ -481,7 +491,8 @@ class DialogEditingInstrumentedTest {
     private fun render() = main {
         activity.setContent {
             CompositionLocalProvider(
-                LocalSaveableStateRegistry provides registry, LocalContext provides themedContext
+                LocalSaveableStateRegistry provides registry,
+                LocalContext provides themedContext,
             ) {
                 AppBatteryTheme { fixture() }
             }
@@ -505,9 +516,9 @@ class DialogEditingInstrumentedTest {
             assertTrue(
                 field().config[SemanticsActions.SetText].action?.invoke(
                     AnnotatedString(
-                        value
-                    )
-                ) == true
+                        value,
+                    ),
+                ) == true,
             )
         }
         await("The numeric field must display the requested draft") {
@@ -528,11 +539,13 @@ class DialogEditingInstrumentedTest {
     @Suppress("SameParameterValue")
     private fun assertGuidanceAndValidation(guidance: String, invalid: Boolean) {
         main {
-            assertTrue(nodes().any {
-                it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
-                    text.text == guidance
-                } == true
-            })
+            assertTrue(
+                nodes().any {
+                    it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
+                        text.text == guidance
+                    } == true
+                },
+            )
             assertEquals(invalid, field().config.contains(SemanticsProperties.Error))
             assertEquals(invalid, button("Save").config.contains(SemanticsProperties.Disabled))
         }
@@ -566,7 +579,6 @@ class DialogEditingInstrumentedTest {
 
     private fun nodes(): List<SemanticsNode> = composeWindowNodes()
 
-    private fun await(
-        message: String = "Dialog did not reach the expected state", ready: () -> Boolean
-    ) = awaitCondition({ message }, ready)
+    private fun await(message: String = "Dialog did not reach the expected state", ready: () -> Boolean) =
+        awaitCondition({ message }, ready)
 }

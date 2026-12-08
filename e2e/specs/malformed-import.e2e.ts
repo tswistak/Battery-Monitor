@@ -46,31 +46,46 @@ describe('Malformed general backup import', () => {
         await expect(after.alarms).toEqual([{ enabled: false, type: 'temp_rises', threshold: '444' }]);
         await expect(after.logs).toEqual([
             {
-                status: 3, charge: 33, time: 1_710_000_000_000,
-                temperature: 299, voltage: 3999, current: null, remaining_charge_uah: null,
+                status: 3,
+                charge: 33,
+                time: 1_710_000_000_000,
+                temperature: 299,
+                voltage: 3999,
+                current: null,
+                remaining_charge_uah: null,
             },
         ]);
     });
 
     for (const { action, filename, body, message } of [
         {
-            action: 'Import settings', filename: 'invalid-settings.json', body: '{',
+            action: 'Import settings',
+            filename: 'invalid-settings.json',
+            body: '{',
             message: 'Invalid settings file.',
         },
         {
-            action: 'Import alarms', filename: 'invalid-alarms.json', body: '{',
+            action: 'Import alarms',
+            filename: 'invalid-alarms.json',
+            body: '{',
             message: 'Invalid alarms file.',
         },
         {
-            action: 'Import device-specific data', filename: 'invalid-device.json', body: '{',
+            action: 'Import device-specific data',
+            filename: 'invalid-device.json',
+            body: '{',
             message: 'Invalid device-specific data file.',
         },
         {
-            action: 'Import device-specific data', filename: 'empty-device.json', body: '{"version":2}',
+            action: 'Import device-specific data',
+            filename: 'empty-device.json',
+            body: '{"version":2}',
             message: 'This file contains no supported device-specific data.',
         },
         {
-            action: 'Import logs from CSV', filename: 'invalid-logs.csv', body: 'not,a,history,header',
+            action: 'Import logs from CSV',
+            filename: 'invalid-logs.csv',
+            body: 'not,a,history,header',
             message: 'Invalid or incompatible CSV logs file.',
         },
     ]) {

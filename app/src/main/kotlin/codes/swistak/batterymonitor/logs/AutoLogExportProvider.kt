@@ -31,35 +31,39 @@ internal class AutoLogExportProvider : ContentProvider() {
         return when (method) {
             WATERMARKS -> Bundle().apply {
                 val preferences = appContext.getSharedPreferences(
-                    SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+                    SettingsContract.SETTINGS_FILE,
+                    Context.MODE_PRIVATE,
                 )
-                for (key in watermarkKeys) if (preferences.contains(key)) {
-                    putLong(key, preferences.getLong(key, 0))
+                for (key in watermarkKeys) {
+                    if (preferences.contains(key)) {
+                        putLong(key, preferences.getLong(key, 0))
+                    }
                 }
             }
 
             else -> try {
                 if (method == EXPORT) {
                     AutoLogExporter.exportInMainProcess(
-                        appContext, extras?.getBoolean(CREATE_WHEN_EMPTY) == true
+                        appContext,
+                        extras?.getBoolean(CREATE_WHEN_EMPTY) == true,
                     )
                 } else {
                     LogExport.withWatermarkLock(appContext) {
                         when (method) {
                             "scheduler.ensure" -> AutoLogExportScheduler.ensureScheduledInMainProcess(
-                                appContext
+                                appContext,
                             )
 
                             "scheduler.reschedule" -> AutoLogExportScheduler.rescheduleInMainProcess(
-                                appContext
+                                appContext,
                             )
 
                             "scheduler.cancel" -> AutoLogExportScheduler.cancelInMainProcess(
-                                appContext
+                                appContext,
                             )
 
                             "scheduler.after" -> AutoLogExportScheduler.scheduleAfterRunInMainProcess(
-                                appContext
+                                appContext,
                             )
 
                             else -> throw IllegalArgumentException("Unknown automatic export operation")
@@ -81,19 +85,17 @@ internal class AutoLogExportProvider : ContentProvider() {
         projection: Array<out String>?,
         selection: String?,
         selectionArgs: Array<out String>?,
-        sortOrder: String?
+        sortOrder: String?,
     ): Cursor = throw UnsupportedOperationException()
 
     override fun getType(uri: Uri): String? = null
-    override fun insert(uri: Uri, values: ContentValues?): Uri =
-        throw UnsupportedOperationException()
+    override fun insert(uri: Uri, values: ContentValues?): Uri = throw UnsupportedOperationException()
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException()
 
-    override fun update(
-        uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-    ): Int = throw UnsupportedOperationException()
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
+        throw UnsupportedOperationException()
 
     companion object {
         private const val EXPORT = "export"
@@ -106,47 +108,57 @@ internal class AutoLogExportProvider : ContentProvider() {
             SettingsContract.KEY_LAST_LOG_EXPORT_ID,
             SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID,
             SettingsContract.KEY_LAST_LOG_EXPORT_TIME,
-            SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME
+            SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME,
         )
 
-        private fun uri(context: Context): Uri =
-            "content://${context.packageName}.log-export".toUri()
+        private fun uri(context: Context): Uri = "content://${context.packageName}.log-export".toUri()
 
         fun export(context: Context, createFileWhenEmpty: Boolean) = request(
-            context, EXPORT, Bundle().apply { putBoolean(CREATE_WHEN_EMPTY, createFileWhenEmpty) })
+            context,
+            EXPORT,
+            Bundle().apply {
+                putBoolean(CREATE_WHEN_EMPTY, createFileWhenEmpty)
+            },
+        )
 
         fun schedule(context: Context, action: String) = request(context, "scheduler.$action", null)
 
         private fun request(context: Context, method: String, extras: Bundle?) {
             val result = checkNotNull(
                 context.contentResolver.call(
-                    uri(context), method, null, extras
-                )
+                    uri(context),
+                    method,
+                    null,
+                    extras,
+                ),
             ) { "Automatic export did not return a result" }
             if (!result.getBoolean(SUCCESS)) {
                 val failure =
                     IllegalStateException(result.getString(ERROR) ?: "Automatic export failed")
                 if (result.getBoolean(RECOVERY)) throw LogExportRecoveryException(
-                    requireNotNull(failure.message), failure
+                    requireNotNull(failure.message),
+                    failure,
                 )
                 throw failure
             }
         }
 
-        fun applyMonitoringSnapshot(
-            context: Context, preferences: SharedPreferences, snapshot: Bundle
-        ): Boolean = runCatching {
-            LogExport.withWatermarkLock(context) {
-                val latest = checkNotNull(
-                    context.contentResolver.call(
-                        uri(context), WATERMARKS, null, null
-                    )
-                ) { "Could not read export watermarks" }
-                val merged = Bundle(snapshot)
-                for (key in watermarkKeys) merged.remove(key)
-                merged.putAll(latest)
-                SettingsSnapshot.apply(preferences, merged)
-            }
-        }.getOrDefault(false)
+        fun applyMonitoringSnapshot(context: Context, preferences: SharedPreferences, snapshot: Bundle): Boolean =
+            runCatching {
+                LogExport.withWatermarkLock(context) {
+                    val latest = checkNotNull(
+                        context.contentResolver.call(
+                            uri(context),
+                            WATERMARKS,
+                            null,
+                            null,
+                        ),
+                    ) { "Could not read export watermarks" }
+                    val merged = Bundle(snapshot)
+                    for (key in watermarkKeys) merged.remove(key)
+                    merged.putAll(latest)
+                    SettingsSnapshot.apply(preferences, merged)
+                }
+            }.getOrDefault(false)
     }
 }

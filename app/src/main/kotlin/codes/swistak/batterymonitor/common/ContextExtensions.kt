@@ -11,8 +11,6 @@ import android.content.Context
 import android.widget.Toast
 import androidx.annotation.StringRes
 
-internal fun Context.showToast(
-    @StringRes message: Int, duration: Int = Toast.LENGTH_LONG
-) {
+internal fun Context.showToast(@StringRes message: Int, duration: Int = Toast.LENGTH_LONG) {
     Toast.makeText(this, message, duration).show()
 }

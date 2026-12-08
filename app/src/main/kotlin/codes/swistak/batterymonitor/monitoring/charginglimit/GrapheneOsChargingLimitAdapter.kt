@@ -18,30 +18,35 @@ internal object GrapheneOsChargingLimitAdapter : ChargingLimitAdapter {
         profile: DeviceProfile,
         settings: SettingReader,
         battery: BatteryChargingStateReader,
-        powerSupply: PowerSupplyReader
+        powerSupply: PowerSupplyReader,
     ): ChargingLimitState {
         return when (val limit = settings.read(SettingNamespace.GLOBAL, LIMIT_KEY)) {
             is ReadResult.Value -> when (limit.value) {
                 "1" -> ChargingLimitState.Fixed(
-                    80, evidence = chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.CONFIG_SETTING, limit
-                    )
+                    80,
+                    evidence = chargingLimitEvidence(
+                        ChargingLimitEvidenceKind.CONFIG_SETTING,
+                        limit,
+                    ),
                 )
 
                 "0" -> disabled(limit)
+
                 else -> ChargingLimitState.Unavailable(
-                    ChargingLimitUnavailableReason.UNKNOWN_VALUE, id, limit.value
+                    ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+                    id,
+                    limit.value,
                 )
             }
 
             is ReadResult.Absent -> disabled(limit)
+
             is ReadResult.Failed -> unavailableSettingRead(id, limit)
         }
     }
 
-    private fun disabled(read: ReadResult<*>): ChargingLimitState.NoFixedLimit =
-        ChargingLimitState.NoFixedLimit(
-            NoFixedLimitKind.DISABLED,
-            chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, read)
-        )
+    private fun disabled(read: ReadResult<*>): ChargingLimitState.NoFixedLimit = ChargingLimitState.NoFixedLimit(
+        NoFixedLimitKind.DISABLED,
+        chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, read),
+    )
 }

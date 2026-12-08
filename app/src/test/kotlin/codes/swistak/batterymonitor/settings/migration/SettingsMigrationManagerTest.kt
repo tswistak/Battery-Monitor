@@ -30,8 +30,8 @@ class SettingsMigrationManagerTest {
                 SettingsContract.LEGACY_KEY_ENABLE_CURRENT to true,
                 SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER to "1000",
                 SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW to true,
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING to true
-            )
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING to true,
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
@@ -44,20 +44,20 @@ class SettingsMigrationManagerTest {
         assertFalse(preferences.values.containsKey(SettingsContract.KEY_USE_PRIVILEGED_ACCESS))
         assertFalse(
             preferences.values.containsKey(
-                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
-            )
+                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
+            ),
         )
         assertEquals("2", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL])
         assertFalse(
             preferences.values.containsKey(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING
-            )
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+            ),
         )
         assertFalse(preferences.values.containsKey(SettingsContract.LEGACY_KEY_ENABLE_CURRENT))
         assertFalse(
             preferences.values.containsKey(
-                SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW
-            )
+                SettingsContract.LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW,
+            ),
         )
 
         val completedValues = preferences.values.toMap()
@@ -71,8 +71,8 @@ class SettingsMigrationManagerTest {
         val preferences = FakeSharedPreferences(
             mapOf(
                 "_applied_settings_migration_version" to 4,
-                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true
-            )
+                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true,
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
@@ -80,13 +80,14 @@ class SettingsMigrationManagerTest {
         assertEquals(true, preferences.values[SettingsContract.KEY_USE_ROOT])
         assertFalse(
             preferences.instance.getBoolean(
-                SettingsContract.KEY_USE_ADB_PERMISSIONS, false
-            )
+                SettingsContract.KEY_USE_ADB_PERMISSIONS,
+                false,
+            ),
         )
         assertFalse(
             preferences.values.containsKey(
-                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
-            )
+                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
+            ),
         )
     }
 
@@ -95,16 +96,16 @@ class SettingsMigrationManagerTest {
         val preferences = FakeSharedPreferences(
             mapOf(
                 SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER to "-10",
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING to true
-            )
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING to true,
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals("-10", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER])
         assertFalse(
             preferences.values.containsKey(
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING
-            )
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+            ),
         )
     }
 
@@ -113,7 +114,8 @@ class SettingsMigrationManagerTest {
         val preferences = FakeSharedPreferences()
         val executedVersions = mutableListOf<Int>()
         val migrations = listOf(
-            recordingMigration(2, executedVersions), recordingMigration(1, executedVersions)
+            recordingMigration(2, executedVersions),
+            recordingMigration(1, executedVersions),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance, migrations))
@@ -133,8 +135,8 @@ class SettingsMigrationManagerTest {
                 SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION to true,
                 SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS to true,
                 SettingsContract.KEY_TOP_LINE to "remaining",
-                SettingsContract.KEY_BOTTOM_LINE to "since"
-            )
+                SettingsContract.KEY_BOTTOM_LINE to "since",
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
@@ -144,16 +146,17 @@ class SettingsMigrationManagerTest {
                 SettingsContract.VITAL_SIGN_TEMPERATURE,
                 SettingsContract.VITAL_SIGN_VOLTAGE,
                 SettingsContract.VITAL_SIGN_CURRENT,
-                SettingsContract.VITAL_SIGN_STATUS_DURATION
-            ), preferences.values[SettingsContract.KEY_VITAL_SIGNS_CONTENT]
+                SettingsContract.VITAL_SIGN_STATUS_DURATION,
+            ),
+            preferences.values[SettingsContract.KEY_VITAL_SIGNS_CONTENT],
         )
         assertEquals("remaining", preferences.values[SettingsContract.KEY_TOP_LINE])
         assertEquals("since", preferences.values[SettingsContract.KEY_BOTTOM_LINE])
         assertFalse(
-            preferences.values.containsKey(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION)
+            preferences.values.containsKey(SettingsContract.KEY_DISPLAY_CURRENT_IN_NOTIFICATION),
         )
         assertFalse(
-            preferences.values.containsKey(SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS)
+            preferences.values.containsKey(SettingsContract.KEY_STATUS_DURATION_IN_VITAL_SIGNS),
         )
     }
 
@@ -161,8 +164,11 @@ class SettingsMigrationManagerTest {
     fun `vital signs migration defaults to health temperature and voltage`() {
         assertEquals(
             VitalSignsContentMigration.migratedContent(
-                existing = null, displayCurrent = false, displayStatusDuration = false
-            ), SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT
+                existing = null,
+                displayCurrent = false,
+                displayStatusDuration = false,
+            ),
+            SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT,
         )
     }
 
@@ -170,7 +176,7 @@ class SettingsMigrationManagerTest {
     fun `chip content migration maps percentage`() {
         assertEquals(
             setOf(SettingsContract.CHIP_CONTENT_PERCENTAGE),
-            ChipContentMigration.migratedContent("percentage")
+            ChipContentMigration.migratedContent("percentage"),
         )
     }
 
@@ -178,7 +184,7 @@ class SettingsMigrationManagerTest {
     fun `chip content migration maps temperature`() {
         assertEquals(
             setOf(SettingsContract.CHIP_CONTENT_TEMPERATURE),
-            ChipContentMigration.migratedContent("temperature")
+            ChipContentMigration.migratedContent("temperature"),
         )
     }
 
@@ -186,8 +192,10 @@ class SettingsMigrationManagerTest {
     fun `chip content migration maps switching to percentage and temperature`() {
         assertEquals(
             setOf(
-                SettingsContract.CHIP_CONTENT_PERCENTAGE, SettingsContract.CHIP_CONTENT_TEMPERATURE
-            ), ChipContentMigration.migratedContent("switching")
+                SettingsContract.CHIP_CONTENT_PERCENTAGE,
+                SettingsContract.CHIP_CONTENT_TEMPERATURE,
+            ),
+            ChipContentMigration.migratedContent("switching"),
         )
     }
 
@@ -196,19 +204,21 @@ class SettingsMigrationManagerTest {
         val preferences = FakeSharedPreferences(
             mapOf(
                 "_applied_settings_migration_version" to 2,
-                SettingsContract.KEY_CHIP_CONTENT to "switching"
-            )
+                SettingsContract.KEY_CHIP_CONTENT to "switching",
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(
             setOf(
-                SettingsContract.CHIP_CONTENT_PERCENTAGE, SettingsContract.CHIP_CONTENT_TEMPERATURE
-            ), preferences.values[SettingsContract.KEY_CHIP_CONTENT]
+                SettingsContract.CHIP_CONTENT_PERCENTAGE,
+                SettingsContract.CHIP_CONTENT_TEMPERATURE,
+            ),
+            preferences.values[SettingsContract.KEY_CHIP_CONTENT],
         )
         assertEquals(
             SettingsContract.ALL_CHIP_CONTENT.joinToString(","),
-            preferences.values[SettingsContract.KEY_CHIP_CONTENT_ORDER]
+            preferences.values[SettingsContract.KEY_CHIP_CONTENT_ORDER],
         )
     }
 
@@ -217,13 +227,14 @@ class SettingsMigrationManagerTest {
         val preferences = FakeSharedPreferences(
             mapOf(
                 "_applied_settings_migration_version" to 3,
-                SettingsContract.LEGACY_KEY_CONVERT_F to true
-            )
+                SettingsContract.LEGACY_KEY_CONVERT_F to true,
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(
-            "fahrenheit", preferences.values[SettingsContract.KEY_TEMPERATURE_UNIT]
+            "fahrenheit",
+            preferences.values[SettingsContract.KEY_TEMPERATURE_UNIT],
         )
         assertFalse(preferences.values.containsKey(SettingsContract.LEGACY_KEY_CONVERT_F))
     }
@@ -241,15 +252,16 @@ class SettingsMigrationManagerTest {
                 SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT to true,
                 SettingsContract.KEY_TEMPERATURE_UNIT to "celsius",
                 SettingsContract.LEGACY_KEY_CONVERT_F to true,
-                SettingsContract.KEY_AUTOSTART to "never"
-            )
+                SettingsContract.KEY_AUTOSTART to "never",
+            ),
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals("-1000", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER])
         assertEquals(false, preferences.values[SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT])
         assertEquals(
-            "17", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL]
+            "17",
+            preferences.values[SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL],
         )
         assertEquals(false, preferences.values[SettingsContract.KEY_USE_SHIZUKU])
         assertEquals(false, preferences.values[SettingsContract.KEY_USE_ROOT])
@@ -265,26 +277,23 @@ class SettingsMigrationManagerTest {
         assertEquals(6, preferences.commitCount)
     }
 
-    private fun recordingMigration(
-        migrationVersion: Int, executedVersions: MutableList<Int>
-    ): SettingsMigration = object : SettingsMigration {
-        override val version: Int = migrationVersion
+    private fun recordingMigration(migrationVersion: Int, executedVersions: MutableList<Int>): SettingsMigration =
+        object : SettingsMigration {
+            override val version: Int = migrationVersion
 
-        override fun migrate(
-            preferences: SharedPreferences, editor: SharedPreferences.Editor
-        ) {
-            executedVersions += version
+            override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
+                executedVersions += version
+            }
         }
-    }
 
-    private class FakeSharedPreferences(
-        initialValues: Map<String, Any> = emptyMap()
-    ) : InvocationHandler {
+    private class FakeSharedPreferences(initialValues: Map<String, Any> = emptyMap()) : InvocationHandler {
         val values = initialValues.toMutableMap()
         var commitCount = 0
 
         val instance: SharedPreferences = Proxy.newProxyInstance(
-            SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java), this
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java),
+            this,
         ) as SharedPreferences
 
         override fun invoke(proxy: Any, method: Method, arguments: Array<out Any?>?): Any? {
@@ -331,15 +340,18 @@ class SettingsMigrationManagerTest {
                     }
 
                     "toString" -> "FakeSharedPreferences.Editor"
+
                     "hashCode" -> System.identityHashCode(proxy)
+
                     "equals" -> proxy === args[0]
+
                     else -> error("Unsupported SharedPreferences.Editor method: ${method.name}")
                 }
             }
             return Proxy.newProxyInstance(
                 SharedPreferences.Editor::class.java.classLoader,
                 arrayOf(SharedPreferences.Editor::class.java),
-                handler
+                handler,
             ) as SharedPreferences.Editor
         }
 

@@ -39,7 +39,8 @@ class PrivilegedShizukuConnectionTest {
                         now += 25
                         connected = true
                     },
-                    clock = { now })
+                    clock = { now },
+                )
                 if (ready) AdvancedBatterySnapshot().apply {
                     serviceLabels += "voltage"
                     serviceValues += "3900"
@@ -48,7 +49,8 @@ class PrivilegedShizukuConnectionTest {
             enabled = { true },
             accessRevision = { 0L },
             backgroundExecutor = { it.run() },
-            clock = { now })
+            clock = { now },
+        )
 
         reader.readWhenReady {
             callbackDelivered = true
@@ -67,7 +69,8 @@ class PrivilegedShizukuConnectionTest {
                 canWait = { true },
                 isConnected = { true },
                 awaitChange = { error("Connected service must not wait") },
-                clock = { 0L })
+                clock = { 0L },
+            ),
         )
     }
 
@@ -79,7 +82,8 @@ class PrivilegedShizukuConnectionTest {
                 canWait = { false },
                 isConnected = { true },
                 awaitChange = { error("Ineligible service must not wait") },
-                clock = { 0L })
+                clock = { 0L },
+            ),
         )
     }
 
@@ -96,7 +100,8 @@ class PrivilegedShizukuConnectionTest {
                     waits += it
                     now += 1_000
                 },
-                clock = { now })
+                clock = { now },
+            ),
         )
         assertEquals(listOf(4_000L, 3_000L, 2_000L, 1_000L), waits)
     }
@@ -114,7 +119,8 @@ class PrivilegedShizukuConnectionTest {
                     revision++
                     connected = true
                 },
-                clock = { 0L })
+                clock = { 0L },
+            ),
         )
     }
 
@@ -132,7 +138,8 @@ class PrivilegedShizukuConnectionTest {
                     waits++
                     pending = null
                 },
-                clock = { 0L })
+                clock = { 0L },
+            ),
         )
         assertEquals(1, waits)
     }

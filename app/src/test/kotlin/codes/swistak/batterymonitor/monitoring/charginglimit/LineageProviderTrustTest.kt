@@ -27,7 +27,8 @@ class LineageProviderTrustTest {
     private val privilegedValue = ReadResult.Value("80", ReadSource.PRIVILEGED_SHELL)
     private val absent = ReadResult.Absent(ReadSource.CONTENT_RESOLVER)
     private val rejected = ReadResult.Failed(
-        ReadFailureReason.ACCESS_DENIED, ReadSource.CONTENT_RESOLVER
+        ReadFailureReason.ACCESS_DENIED,
+        ReadSource.CONTENT_RESOLVER,
     )
 
     @Test
@@ -35,11 +36,14 @@ class LineageProviderTrustTest {
         val system = ApplicationInfo.FLAG_SYSTEM
         assertEquals(owner, trustedLineageProvider(provider(packageName, system)) { true })
         assertEquals(
-            owner, trustedLineageProvider(
+            owner,
+            trustedLineageProvider(
                 provider(
-                    packageName, ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
-                )
-            ) { true })
+                    packageName,
+                    ApplicationInfo.FLAG_UPDATED_SYSTEM_APP,
+                ),
+            ) { true },
+        )
         assertNull(trustedLineageProvider(provider(packageName, system)) { false })
         assertNull(trustedLineageProvider(provider("other.system", system)) { true })
         assertNull(trustedLineageProvider(provider(packageName, 0)) { true })
@@ -52,32 +56,45 @@ class LineageProviderTrustTest {
         val result = readTrustedLineageSetting(
             { trustedLineageProvider(spoof) { false } },
             { error("Untrusted direct query") },
-            { error("Untrusted privileged query") })
+            { error("Untrusted privileged query") },
+        )
         assertEquals(absent, result)
     }
 
     @Test
     fun `trusted direct value and privileged fallback are preserved`() {
-        assertEquals(directValue, readTrustedLineageSetting({ owner }, { directValue }) {
-            error("No privileged query needed")
-        })
-        assertEquals(privilegedValue, readTrustedLineageSetting({ owner }, { absent }) {
-            privilegedValue
-        })
+        assertEquals(
+            directValue,
+            readTrustedLineageSetting({ owner }, { directValue }) {
+                error("No privileged query needed")
+            },
+        )
+        assertEquals(
+            privilegedValue,
+            readTrustedLineageSetting({ owner }, { absent }) {
+                privilegedValue
+            },
+        )
     }
 
     @Test
     fun `provider disappearance or replacement discards the result`() {
         var current: LineageProviderIdentity? = owner
-        assertEquals(rejected, readTrustedLineageSetting({ current }, {
-            current = null
-            directValue
-        }) { error("Provider no longer exists") })
+        assertEquals(
+            rejected,
+            readTrustedLineageSetting({ current }, {
+                current = null
+                directValue
+            }) { error("Provider no longer exists") },
+        )
         current = owner
-        assertEquals(rejected, readTrustedLineageSetting({ current }, { absent }) {
-            current = owner.copy(sourceDir = "/system_ext/replacement.apk")
-            privilegedValue
-        })
+        assertEquals(
+            rejected,
+            readTrustedLineageSetting({ current }, { absent }) {
+                current = owner.copy(sourceDir = "/system_ext/replacement.apk")
+                privilegedValue
+            },
+        )
     }
 
     @Test
@@ -86,21 +103,25 @@ class LineageProviderTrustTest {
         val context = RuntimeEnvironment.getApplication()
         val packageManager = shadowOf(context.packageManager)
         val signature = Signature("1234")
-        packageManager.installPackage(PackageInfo().apply {
-            packageName = "android"
-            signatures = arrayOf(signature)
-        })
+        packageManager.installPackage(
+            PackageInfo().apply {
+                packageName = "android"
+                signatures = arrayOf(signature)
+            },
+        )
         val lineageProvider = provider(packageName, ApplicationInfo.FLAG_SYSTEM).apply {
             authority = DeviceProfileSignals.LINEAGE_PROVIDER
             name = "SyntheticSettings"
             exported = true
         }
-        packageManager.installPackage(PackageInfo().apply {
-            packageName = lineageProvider.packageName
-            applicationInfo = lineageProvider.applicationInfo
-            providers = arrayOf(lineageProvider)
-            signatures = arrayOf(signature)
-        })
+        packageManager.installPackage(
+            PackageInfo().apply {
+                packageName = lineageProvider.packageName
+                applicationInfo = lineageProvider.applicationInfo
+                providers = arrayOf(lineageProvider)
+                signatures = arrayOf(signature)
+            },
+        )
         val settings = SyntheticSettings()
         settings.attachInfo(context, lineageProvider)
         ShadowContentResolver.registerProviderInternal(lineageProvider.authority, settings)
@@ -108,14 +129,15 @@ class LineageProviderTrustTest {
         assertEquals(owner, DeviceProfileSignals.lineageProvider(context.packageManager))
         assertEquals(
             directValue,
-            reader.read(SettingNamespace.LINEAGE_SYSTEM, "charging_control_charging_limit")
+            reader.read(SettingNamespace.LINEAGE_SYSTEM, "charging_control_charging_limit"),
         )
         assertEquals(1, settings.queries)
 
         packageManager.removePackage(packageName)
         assertNull(DeviceProfileSignals.lineageProvider(context.packageManager))
         assertEquals(
-            absent, reader.read(SettingNamespace.LINEAGE_SYSTEM, "charging_control_charging_limit")
+            absent,
+            reader.read(SettingNamespace.LINEAGE_SYSTEM, "charging_control_charging_limit"),
         )
         assertEquals(1, settings.queries)
     }
@@ -130,7 +152,7 @@ class LineageProviderTrustTest {
             projection: Array<out String>?,
             selection: String?,
             selectionArgs: Array<out String>?,
-            sortOrder: String?
+            sortOrder: String?,
         ) = MatrixCursor(arrayOf("value")).apply {
             queries++
             addRow(arrayOf("80"))
@@ -139,9 +161,7 @@ class LineageProviderTrustTest {
         override fun getType(uri: Uri): String? = null
         override fun insert(uri: Uri, values: ContentValues?): Uri? = null
         override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
-        override fun update(
-            uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-        ) = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
     }
 
     private fun provider(name: String, appFlags: Int) = ProviderInfo().apply {

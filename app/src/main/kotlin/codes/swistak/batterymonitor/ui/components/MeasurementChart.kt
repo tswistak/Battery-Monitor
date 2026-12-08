@@ -74,21 +74,24 @@ internal fun historyValue(
     metric: HistorySelection,
     fahrenheit: Boolean,
     locale: Locale,
-    currentMultiplier: Int = 1
+    currentMultiplier: Int = 1,
 ): String {
     if (value == null) return "—"
     return when (metric) {
         HistoryMetric.LEVEL -> String.format(locale, "%.0f%%", value)
+
         HistoryMetric.TEMPERATURE -> String.format(
             locale,
             "%.1f%s",
             if (fahrenheit) value * 1.8 + 32 else value,
-            if (fahrenheit) "°F" else "°C"
+            if (fahrenheit) "°F" else "°C",
         )
 
         HistoryMetric.VOLTAGE -> String.format(locale, "%.2f\u00A0V", value)
+
         HistoryMetric.CURRENT -> BatteryCurrent.formatMilliAmps(
-            value * currentMultiplier, locale
+            value * currentMultiplier,
+            locale,
         ) + "\u00A0mA"
 
         HistoryMetric.POWER -> BatteryCurrent.formatWatts(value * currentMultiplier, locale)
@@ -103,7 +106,6 @@ internal fun historyValue(
     }
 }
 
-
 internal fun historyUnit(metric: HistorySelection, fahrenheit: Boolean): String = when (metric) {
     HistoryMetric.LEVEL -> "%"
     HistoryMetric.TEMPERATURE -> if (fahrenheit) "°F" else "°C"
@@ -115,7 +117,10 @@ internal fun historyUnit(metric: HistorySelection, fahrenheit: Boolean): String 
 }
 
 internal fun historyAxisFormatter(
-    span: Long, locale: Locale, zone: ZoneId, compact: Boolean = false
+    span: Long,
+    locale: Locale,
+    zone: ZoneId,
+    compact: Boolean = false,
 ): DateTimeFormatter {
     val day = 24 * 3_600_000L
     val formatter = when {
@@ -133,34 +138,42 @@ internal fun historyRangeValue(
     metric: HistorySelection,
     fahrenheit: Boolean,
     locale: Locale,
-    currentMultiplier: Int = 1
+    currentMultiplier: Int = 1,
 ): String {
     if (series.min == null || series.max == null) return "—"
     val reversed =
         (metric == HistoryMetric.CURRENT || metric == HistoryMetric.POWER) && currentMultiplier < 0
     val maximum = historyValue(
-        if (reversed) series.min else series.max, metric, fahrenheit, locale, currentMultiplier
+        if (reversed) series.min else series.max,
+        metric,
+        fahrenheit,
+        locale,
+        currentMultiplier,
     )
     if (series.min == series.max) return maximum
     return historyValue(
-        if (reversed) series.max else series.min, metric, fahrenheit, locale, currentMultiplier
+        if (reversed) series.max else series.min,
+        metric,
+        fahrenheit,
+        locale,
+        currentMultiplier,
     ).removeSuffix(historyUnit(metric, fahrenheit)).trimEnd() + "–" + maximum
 }
 
-internal data class HistoryChartScale(
-    val minimum: Double, val maximum: Double, val ticks: List<Double>
-)
+internal data class HistoryChartScale(val minimum: Double, val maximum: Double, val ticks: List<Double>)
 
-internal fun chartValue(
-    value: Double, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int
-) = when (metric) {
-    HistoryMetric.TEMPERATURE -> if (fahrenheit) value * 1.8 + 32 else value
-    HistoryMetric.CURRENT, HistoryMetric.POWER -> value * currentMultiplier
-    else -> value
-}
+internal fun chartValue(value: Double, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int) =
+    when (metric) {
+        HistoryMetric.TEMPERATURE -> if (fahrenheit) value * 1.8 + 32 else value
+        HistoryMetric.CURRENT, HistoryMetric.POWER -> value * currentMultiplier
+        else -> value
+    }
 
 internal fun historyChartScale(
-    series: HistorySeries, metric: HistorySelection, fahrenheit: Boolean, currentMultiplier: Int = 1
+    series: HistorySeries,
+    metric: HistorySelection,
+    fahrenheit: Boolean,
+    currentMultiplier: Int = 1,
 ): HistoryChartScale {
     val first = chartValue(series.min ?: 0.0, metric, fahrenheit, currentMultiplier)
     val last = chartValue(series.max ?: series.min ?: 0.0, metric, fahrenheit, currentMultiplier)
@@ -185,7 +198,9 @@ internal fun historyChartScale(
     }
     val intervals = ((upper - lower) / step).roundToInt().coerceAtLeast(1)
     return HistoryChartScale(
-        lower, upper, (0..intervals).map { lower + (upper - lower) * it / intervals }.reversed()
+        lower,
+        upper,
+        (0..intervals).map { lower + (upper - lower) * it / intervals }.reversed(),
     )
 }
 
@@ -202,7 +217,7 @@ internal fun MeasurementChart(
     compactChartHeight: androidx.compose.ui.unit.Dp = 56.dp,
     linksToEvents: Boolean = false,
     zone: ZoneId = ZoneId.systemDefault(),
-    fixedPercentageScale: Boolean = false
+    fixedPercentageScale: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val series = model.series.getValue(metric)
@@ -211,13 +226,18 @@ internal fun MeasurementChart(
         Text(
             stringResource(R.string.current_unavailable),
             modifier,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         return
     }
     val selected = points.firstOrNull { it.key.id == selectedId } ?: points.lastOrNull()
     val scale = remember(
-        series, metric, fahrenheit, compact, currentMultiplier, fixedPercentageScale
+        series,
+        metric,
+        fahrenheit,
+        compact,
+        currentMultiplier,
+        fixedPercentageScale,
     ) {
         if (fixedPercentageScale && metric == HistoryMetric.LEVEL) {
             HistoryChartScale(0.0, 100.0, emptyList())
@@ -225,7 +245,9 @@ internal fun MeasurementChart(
             val first = chartValue(series.min ?: 0.0, metric, fahrenheit, currentMultiplier)
             val last = chartValue(series.max ?: 1.0, metric, fahrenheit, currentMultiplier)
             HistoryChartScale(
-                minOf(first, last), maxOf(first, last, minOf(first, last) + 0.1), emptyList()
+                minOf(first, last),
+                maxOf(first, last, minOf(first, last) + 0.1),
+                emptyList(),
             )
         } else historyChartScale(series, metric, fahrenheit, currentMultiplier)
     }
@@ -247,19 +269,23 @@ internal fun MeasurementChart(
         time(model.range.start),
         time(model.range.end - 1),
         historyValue(
-            if ((metric == HistoryMetric.CURRENT || metric == HistoryMetric.POWER) && currentMultiplier < 0) series.max else series.min,
+            if ((metric == HistoryMetric.CURRENT || metric == HistoryMetric.POWER) &&
+                currentMultiplier < 0
+            ) series.max else series.min,
             metric,
             fahrenheit,
             locale,
-            currentMultiplier
+            currentMultiplier,
         ),
         historyValue(
-            if ((metric == HistoryMetric.CURRENT || metric == HistoryMetric.POWER) && currentMultiplier < 0) series.min else series.max,
+            if ((metric == HistoryMetric.CURRENT || metric == HistoryMetric.POWER) &&
+                currentMultiplier < 0
+            ) series.min else series.max,
             metric,
             fahrenheit,
             locale,
-            currentMultiplier
-        )
+            currentMultiplier,
+        ),
     )
     val previous = stringResource(R.string.history_previous_point)
     val next = stringResource(R.string.history_next_point)
@@ -286,43 +312,45 @@ internal fun MeasurementChart(
                     formatted.removeSuffix(unit).trim(),
                     fontSize = 36.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.alignByBaseline()
+                    modifier = Modifier.alignByBaseline(),
                 )
                 if (selected != null) Text(
                     unit,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.alignByBaseline()
+                    modifier = Modifier.alignByBaseline(),
                 )
             }
             selected?.let {
                 Text(
                     stringResource(
-                        if (it == points.lastOrNull()) R.string.history_last_reading else R.string.history_selected_reading,
-                        axisFormatter.format(Instant.ofEpochMilli(it.sampleTime))
+                        if (it ==
+                            points.lastOrNull()
+                        ) R.string.history_last_reading else R.string.history_selected_reading,
+                        axisFormatter.format(Instant.ofEpochMilli(it.sampleTime)),
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(top = if (compact) 0.dp else 8.dp)
+                .padding(top = if (compact) 0.dp else 8.dp),
         ) {
             if (!compact) Column(
                 Modifier
                     .widthIn(min = 28.dp)
                     .height(160.dp)
                     .padding(end = 6.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 scale.ticks.forEach { tick ->
                     Text(
                         numberFormat.format(tick),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -336,13 +364,18 @@ internal fun MeasurementChart(
                             stateDescription = selected?.let {
                                 "${time(it.sampleTime)}, ${
                                     historyValue(
-                                        it.value, metric, fahrenheit, locale, currentMultiplier
+                                        it.value,
+                                        metric,
+                                        fahrenheit,
+                                        locale,
+                                        currentMultiplier,
                                     )
                                 }"
                             } ?: "—"
                             if (!compact) customActions = listOf(
                                 CustomAccessibilityAction(previous) { move(-1) },
-                                CustomAccessibilityAction(next) { move(1) })
+                                CustomAccessibilityAction(next) { move(1) },
+                            )
                         }
                         .onKeyEvent {
                             !(it.type != KeyEventType.KeyDown || compact) && when (it.key) {
@@ -356,20 +389,30 @@ internal fun MeasurementChart(
                             if (!compact) detectTapGestures { offset ->
                                 val fraction =
                                     ((offset.x - 8.dp.toPx()) / (size.width - 16.dp.toPx())).coerceIn(
-                                        0f, 1f
+                                        0f,
+                                        1f,
                                     )
                                 val timestamp =
                                     model.range.start + fraction.toDouble() * (model.range.end - model.range.start)
                                 points.minByOrNull { abs(it.sampleTime - timestamp) }
                                     ?.let { onSelect(it.key.id) }
                             }
-                        }) {
+                        },
+                ) {
                     val inset = 8.dp.toPx()
-                    fun x(time: Long) =
-                        inset + ((time - model.range.start).toDouble() / (model.range.end - model.range.start) * (size.width - 2 * inset)).toFloat()
+                    fun x(time: Long) = inset +
+                        (
+                            (time - model.range.start).toDouble() / (model.range.end - model.range.start) *
+                                (size.width - 2 * inset)
+                            ).toFloat()
 
-                    fun y(value: Double) =
-                        size.height - inset - ((value - scale.minimum) / (scale.maximum - scale.minimum) * (size.height - 2 * inset)).toFloat()
+                    fun y(value: Double) = size.height - inset -
+                        (
+                            (value - scale.minimum) / (
+                                scale.maximum - scale
+                                    .minimum
+                                ) * (size.height - 2 * inset)
+                            ).toFloat()
 
                     val dashed = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx()))
                     for (tick in if (compact) listOf(scale.minimum) else scale.ticks) {
@@ -378,7 +421,7 @@ internal fun MeasurementChart(
                             Offset(inset, y(tick)),
                             Offset(size.width - inset, y(tick)),
                             1.dp.toPx(),
-                            pathEffect = dashed
+                            pathEffect = dashed,
                         )
                     }
                     if (eventTimes.isNotEmpty() && size.width > 2 * inset) {
@@ -392,19 +435,30 @@ internal fun MeasurementChart(
                             PathEffect.dashPathEffect(floatArrayOf(ConnectedMarkerDash.toPx(), gap))
                         val longDashes = PathEffect.dashPathEffect(
                             floatArrayOf(
-                                DisconnectedMarkerDash.toPx(), gap
-                            )
+                                DisconnectedMarkerDash.toPx(),
+                                gap,
+                            ),
                         )
                         clipRect(inset, inset, right, bottom) {
                             forEachHistoryEventMarker(
-                                eventTimes, inset, right, dotRadius, strokeWidth, ::x
+                                eventTimes,
+                                inset,
+                                right,
+                                dotRadius,
+                                strokeWidth,
+                                ::x,
                             ) { code, markerX ->
                                 when (code) {
                                     HistoryEvent.REBOOT -> forEachRebootDot(
-                                        inset, bottom, dotRadius, dotSpacing
+                                        inset,
+                                        bottom,
+                                        dotRadius,
+                                        dotSpacing,
                                     ) { dotY ->
                                         drawCircle(
-                                            eventColor, dotRadius, Offset(markerX, dotY)
+                                            eventColor,
+                                            dotRadius,
+                                            Offset(markerX, dotY),
                                         )
                                     }
 
@@ -413,7 +467,7 @@ internal fun MeasurementChart(
                                         Offset(markerX, inset),
                                         Offset(markerX, bottom),
                                         strokeWidth,
-                                        pathEffect = if (code == HistoryEvent.CONNECTED) shortDashes else longDashes
+                                        pathEffect = if (code == HistoryEvent.CONNECTED) shortDashes else longDashes,
                                     )
                                 }
                             }
@@ -421,25 +475,31 @@ internal fun MeasurementChart(
                     }
                     points.zipWithNext().forEach { (first, last) ->
                         if (first.segment == last.segment) drawLine(
-                            line, Offset(
+                            line,
+                            Offset(
                                 x(first.sampleTime),
-                                y(chartValue(first.value!!, metric, fahrenheit, currentMultiplier))
-                            ), Offset(
+                                y(chartValue(first.value!!, metric, fahrenheit, currentMultiplier)),
+                            ),
+                            Offset(
                                 x(last.sampleTime),
-                                y(chartValue(last.value!!, metric, fahrenheit, currentMultiplier))
-                            ), if (compact) 2.5.dp.toPx() else 3.dp.toPx(), cap = StrokeCap.Round
+                                y(chartValue(last.value!!, metric, fahrenheit, currentMultiplier)),
+                            ),
+                            if (compact) 2.5.dp.toPx() else 3.dp.toPx(),
+                            cap = StrokeCap.Round,
                         )
                     }
                     points.forEachIndexed { index, point ->
                         val isolated =
                             points.getOrNull(index - 1)?.segment != point.segment && points.getOrNull(
-                                index + 1
+                                index + 1,
                             )?.segment != point.segment
                         if (point == selected || isolated) drawCircle(
-                            line, if (point == selected) 4.dp.toPx() else 2.5.dp.toPx(), Offset(
+                            line,
+                            if (point == selected) 4.dp.toPx() else 2.5.dp.toPx(),
+                            Offset(
                                 x(point.sampleTime),
-                                y(chartValue(point.value!!, metric, fahrenheit, currentMultiplier))
-                            )
+                                y(chartValue(point.value!!, metric, fahrenheit, currentMultiplier)),
+                            ),
                         )
                     }
                 }
@@ -448,7 +508,7 @@ internal fun MeasurementChart(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         for (index in 0..(if (compact) 1 else 3)) {
                             val steps = if (compact) 1 else 3
@@ -463,7 +523,7 @@ internal fun MeasurementChart(
                                     0 -> androidx.compose.ui.text.style.TextAlign.Start
                                     steps -> androidx.compose.ui.text.style.TextAlign.End
                                     else -> androidx.compose.ui.text.style.TextAlign.Center
-                                }
+                                },
                             )
                         }
                     }
@@ -475,12 +535,12 @@ internal fun MeasurementChart(
                 painterResource(R.drawable.ui_info),
                 null,
                 Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 stringResource(R.string.history_observations),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

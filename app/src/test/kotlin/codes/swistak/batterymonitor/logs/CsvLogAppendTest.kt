@@ -57,17 +57,25 @@ class CsvLogAppendTest {
     private val original = "$legacyHeader\r\n$oldRow"
     private val reading = PowerMonitorObservation(
         channel = PowerMonitorChannel(
-            PowerMonitorChannel.TYPE_MEASUREMENT, "DISPLAY, rail \"A\"\naux"
+            PowerMonitorChannel.TYPE_MEASUREMENT,
+            "DISPLAY, rail \"A\"\naux",
         ),
         segment = "test-segment",
         energyMicroJoules = 9_223_372_036_854_775_000,
         sourceElapsedMillis = 4_000,
         sourceTimeMillis = 200,
         intervalMillis = 2_000,
-        intervalMicroJoules = 240_000
+        intervalMicroJoules = 240_000,
     )
     private val sample = LogRecord(
-        200, 51, 200, 300, 4100, -165_000, 3_060_000, powerMonitors = listOf(reading)
+        200,
+        51,
+        200,
+        300,
+        4100,
+        -165_000,
+        3_060_000,
+        powerMonitors = listOf(reading),
     )
 
     private lateinit var file: File
@@ -88,7 +96,7 @@ class CsvLogAppendTest {
             "$legacyHeader\r\ndate,time,Discharging,50,30,86,4.0",
             "a,b,c,d,e,f,g\r\n$oldRow",
             "$measurementHeader,power_monitors_v2\r\n",
-            "$modernHeader$oldRow,,,,invalid"
+            "$modernHeader$oldRow,,,,invalid",
         )
         for (invalid in invalidTargets) {
             file.writeText(invalid)
@@ -109,7 +117,8 @@ class CsvLogAppendTest {
     fun failed_write_and_silently_truncated_replacement_are_rolled_back() {
         val discarded = temporary.newFile("discarded")
         for (mode in listOf(
-            ParcelFileDescriptor.MODE_READ_ONLY, ParcelFileDescriptor.MODE_WRITE_ONLY
+            ParcelFileDescriptor.MODE_READ_ONLY,
+            ParcelFileDescriptor.MODE_WRITE_ONLY,
         )) {
             provider.writeOverride = {
                 file.writeText(modernHeader)
@@ -136,7 +145,9 @@ class CsvLogAppendTest {
         provider.writeOverride = null
         val other = temporary.newFile("other").apply { writeText(modernHeader) }
         LogExport.appendCsv(
-            context, Uri.parse("content://csv-append/document/other"), emptySequence()
+            context,
+            Uri.parse("content://csv-append/document/other"),
+            emptySequence(),
         )
         assertEquals(modernHeader, other.readText())
         assertEquals(modernHeader, file.readText())
@@ -152,8 +163,7 @@ class CsvLogAppendTest {
         assertEquals(modernHeader, file.readText())
 
         assertUpgradedAndAppended(treeUri)
-        assertEquals(
-            file.readText(), CsvLogImporter.withCsvReader(context, treeUri) { it.readText() })
+        assertEquals(file.readText(), CsvLogImporter.withCsvReader(context, treeUri) { it.readText() })
     }
 
     @Test
@@ -194,7 +204,11 @@ class CsvLogAppendTest {
         val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
         preferences.edit().putLong(timeKey, 100).putLong(idKey, 29).commit()
         val request = HistoryExportRequest(
-            100, 200, LogExportFormat.CSV, append = true, advanceWatermark = true
+            100,
+            200,
+            LogExportFormat.CSV,
+            append = true,
+            advanceWatermark = true,
         )
 
         runBlocking { exportHistory(context, uri, request) }
@@ -205,8 +219,9 @@ class CsvLogAppendTest {
         assertEquals(
             listOf(
                 CsvLogImporter.parseCsv(quoted).single(),
-                listOf("10.08.2026", "12:34:56.124", "Ładowanie, AC", "75", "31", "87.8", "4.125")
-            ).map { it + List(4) { "" } }, rows.drop(1)
+                listOf("10.08.2026", "12:34:56.124", "Ładowanie, AC", "75", "31", "87.8", "4.125"),
+            ).map { it + List(4) { "" } },
+            rows.drop(1),
         )
         assertEquals(1, provider.writes)
         runBlocking { exportHistory(context, uri, request) }
@@ -231,7 +246,11 @@ class CsvLogAppendTest {
             database.close()
         }
         val request = HistoryExportRequest(
-            null, 200, LogExportFormat.CSV, append = true, advanceWatermark = true
+            null,
+            200,
+            LogExportFormat.CSV,
+            append = true,
+            advanceWatermark = true,
         )
         provider.writeOverride = { throw FileNotFoundException("Cannot replace destination") }
         assertThrows(Exception::class.java) { runBlocking { exportHistory(context, uri, request) } }
@@ -248,7 +267,7 @@ class CsvLogAppendTest {
         assertEquals(
             listOf(sample, tied),
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> 200 }).toList()
-                .drop(1)
+                .drop(1),
         )
         assertEquals(200L, preferences.getLong(timeKey, -1))
         assertEquals(keys.last().id, preferences.getLong(idKey, -1))
@@ -269,7 +288,8 @@ class CsvLogAppendTest {
         val restored = CsvLogImporter.decodeRecords(
             CsvLogImporter.readCsvRows(csv.reader()),
             { null },
-            { _, _ -> 200 }).single()
+            { _, _ -> 200 },
+        ).single()
         assertEquals(record, restored)
     }
 
@@ -284,15 +304,14 @@ class CsvLogAppendTest {
         assertEquals("$oldRow,,,,", rows[1].joinToString(","))
         assertEquals(
             sample,
-            CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).last()
+            CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).last(),
         )
         assertEquals(3, rows.size)
         assertTrue(recoveryCopies().isEmpty())
     }
 
-    private fun recoveryCopies(): List<File> =
-        File(context.filesDir, "export-recovery").listFiles().orEmpty()
-            .filter { it.extension == "csv-original" }
+    private fun recoveryCopies(): List<File> = File(context.filesDir, "export-recovery").listFiles().orEmpty()
+        .filter { it.extension == "csv-original" }
 
     private class SimulatedProcessDeath : Error()
 
@@ -304,26 +323,26 @@ class CsvLogAppendTest {
         override fun getType(uri: Uri) = "text/csv"
         override fun insert(uri: Uri, values: ContentValues?): Uri? = null
         override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
-        override fun update(
-            uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-        ) = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
 
         override fun query(
             uri: Uri,
             projection: Array<out String>?,
             selection: String?,
             selectionArgs: Array<out String>?,
-            sortOrder: String?
+            sortOrder: String?,
         ): Cursor? = null
 
         override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
             val target = File(directory, requireNotNull(uri.lastPathSegment))
             if (mode == "r") return ParcelFileDescriptor.open(
-                target, ParcelFileDescriptor.MODE_READ_ONLY
+                target,
+                ParcelFileDescriptor.MODE_READ_ONLY,
             )
             writes++
             return writeOverride?.invoke() ?: ParcelFileDescriptor.open(
-                target, ParcelFileDescriptor.parseMode(mode)
+                target,
+                ParcelFileDescriptor.parseMode(mode),
             )
         }
     }

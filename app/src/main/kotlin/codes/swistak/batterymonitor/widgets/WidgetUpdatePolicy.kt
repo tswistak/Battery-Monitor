@@ -11,12 +11,13 @@ internal class WidgetUpdatePolicy {
     private var previous: WidgetSnapshot? = null
     private var lastPublish = Long.MIN_VALUE
 
-    fun shouldPublish(
-        snapshot: WidgetSnapshot, elapsedMillis: Long, force: Boolean = false
-    ): Boolean {
+    fun shouldPublish(snapshot: WidgetSnapshot, elapsedMillis: Long, force: Boolean = false): Boolean {
         val old = previous
         val important =
-            old == null || old.levelPercent != snapshot.levelPercent || old.status != snapshot.status || old.predictionTarget != snapshot.predictionTarget || old.targetReached != snapshot.targetReached || old.monitoringEnabled != snapshot.monitoringEnabled
+            old == null || old.levelPercent != snapshot.levelPercent || old.status != snapshot.status ||
+                old.predictionTarget != snapshot.predictionTarget ||
+                old.targetReached != snapshot.targetReached ||
+                old.monitoringEnabled != snapshot.monitoringEnabled
         previous = snapshot
         if (!force && !important && elapsedMillis >= lastPublish && elapsedMillis - lastPublish < 60_000L) return false
         lastPublish = elapsedMillis

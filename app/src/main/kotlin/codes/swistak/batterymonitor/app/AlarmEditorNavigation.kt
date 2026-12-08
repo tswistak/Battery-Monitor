@@ -24,7 +24,7 @@ internal data class AlarmEditorNavigation(
     val destination: AlarmEditorDestination,
     val section: SectionOwner? = null,
     val alarmId: Int? = null,
-    val intentExtras: Bundle? = null
+    val intentExtras: Bundle? = null,
 ) {
     fun save() = Bundle().apply {
         putString("destination", destination.name)
@@ -48,27 +48,30 @@ internal data class AlarmEditorNavigation(
                 destination,
                 section,
                 saved.getInt("alarm_id").takeIf { saved.containsKey("alarm_id") },
-                extras
+                extras,
             )
         }
 
         fun route(intent: Intent) = AlarmEditorNavigation(
-            AlarmEditorDestination.INTENT, intentExtras = Bundle().apply {
+            AlarmEditorDestination.INTENT,
+            intentExtras = Bundle().apply {
                 for (key in listOf(
                     BatteryInfoActivity.EXTRA_SECTION,
                     BatteryInfoActivity.EXTRA_DETAIL,
-                    BatteryInfoActivity.EXTRA_HISTORY_METRIC
+                    BatteryInfoActivity.EXTRA_HISTORY_METRIC,
                 )) {
                     if (intent.hasExtra(key)) putString(key, intent.getStringExtra(key))
                 }
                 for (key in listOf(
-                    BatteryInfoActivity.EXTRA_HISTORY_HOURS, AlarmEditActivity.EXTRA_ALARM_ID
+                    BatteryInfoActivity.EXTRA_HISTORY_HOURS,
+                    AlarmEditActivity.EXTRA_ALARM_ID,
                 )) {
                     if (intent.hasExtra(key)) putInt(key, intent.getIntExtra(key, -1))
                 }
                 if (intent.hasExtra(BatteryInfoService.EXTRA_EDIT_ALARMS)) {
                     putBoolean(BatteryInfoService.EXTRA_EDIT_ALARMS, true)
                 }
-            })
+            },
+        )
     }
 }

@@ -31,7 +31,10 @@ class HistoryDatePickerTest {
         val original = TimeZone.getDefault()
         try {
             for (zone in listOf(
-                "UTC", "America/Los_Angeles", "Europe/Warsaw", "Pacific/Kiritimati"
+                "UTC",
+                "America/Los_Angeles",
+                "Europe/Warsaw",
+                "Pacific/Kiritimati",
             )) {
                 TimeZone.setDefault(TimeZone.getTimeZone(zone))
                 for (date in listOf("1969-12-31", "2026-03-29", "2026-10-25", "2028-02-29")) {
@@ -39,7 +42,8 @@ class HistoryDatePickerTest {
                     val millis = historyDatePickerMillis(selected)
                     assertEquals(selected, historyDatePickerDate(millis))
                     assertEquals(
-                        selected.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(), millis
+                        selected.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
+                        millis,
                     )
                 }
             }
@@ -61,13 +65,18 @@ class HistoryDatePickerTest {
     fun `selected calendar days remain inclusive through local DST transitions`() {
         for ((zoneName, spring, autumn) in listOf(
             Triple("Europe/Warsaw", "2026-03-29", "2026-10-25"),
-            Triple("America/Los_Angeles", "2026-03-08", "2026-11-01")
+            Triple("America/Los_Angeles", "2026-03-08", "2026-11-01"),
         )) {
             val zone = ZoneId.of(zoneName)
             for ((text, hours) in listOf(spring to 23, autumn to 25)) {
                 val date = historyDatePickerDate(historyDatePickerMillis(LocalDate.parse(text)))
                 val range = historyDraftRange(
-                    "custom", date.toString(), date.toString(), "", "", zone
+                    "custom",
+                    date.toString(),
+                    date.toString(),
+                    "",
+                    "",
+                    zone,
                 ).range!!
                 val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
                 val nextDay = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -86,11 +95,11 @@ class HistoryDatePickerTest {
         val zone = ZoneId.of("Europe/Warsaw")
         assertEquals(
             HistoryRangeState.days(LocalDate.of(2028, 2, 1), LocalDate.of(2028, 2, 29), zone),
-            historyDraftRange("month", "", "", "2", "2028", zone).range
+            historyDraftRange("month", "", "", "2", "2028", zone).range,
         )
         assertEquals(
             HistoryRangeState.days(LocalDate.of(2028, 1, 1), LocalDate.of(2028, 12, 31), zone),
-            historyDraftRange("year", "", "", "", "2028", zone).range
+            historyDraftRange("year", "", "", "", "2028", zone).range,
         )
     }
 
@@ -99,11 +108,11 @@ class HistoryDatePickerTest {
         val zone = ZoneOffset.UTC
         assertEquals(
             HistoryRangeDraft(null),
-            historyDraftRange("custom", "2026-04-02", "2026-04-01", "", "", zone)
+            historyDraftRange("custom", "2026-04-02", "2026-04-01", "", "", zone),
         )
         assertEquals(
             HistoryRangeDraft(null),
-            historyDraftRange("custom", "invalid", "2026-04-01", "", "", zone)
+            historyDraftRange("custom", "invalid", "2026-04-01", "", "", zone),
         )
     }
 
@@ -113,22 +122,22 @@ class HistoryDatePickerTest {
         for (month in listOf("", "1.5", "13", "0", "2147483648")) {
             assertEquals(
                 HistoryRangeDraft(null, invalidMonth = true),
-                historyDraftRange("month", "", "", month, "2026", zone)
+                historyDraftRange("month", "", "", month, "2026", zone),
             )
         }
         for (year in listOf("", "2026.5", "bad", "1969", "10000", "2147483648")) {
             assertEquals(
                 HistoryRangeDraft(null, invalidYear = true),
-                historyDraftRange("year", "", "", "", year, zone)
+                historyDraftRange("year", "", "", "", year, zone),
             )
             assertEquals(
                 HistoryRangeDraft(null, invalidYear = true),
-                historyDraftRange("month", "", "", "1", year, zone)
+                historyDraftRange("month", "", "", "1", year, zone),
             )
         }
         assertEquals(
             HistoryRangeDraft(null, invalidMonth = true, invalidYear = true),
-            historyDraftRange("month", "", "", "0", "", zone)
+            historyDraftRange("month", "", "", "0", "", zone),
         )
     }
 
@@ -137,7 +146,7 @@ class HistoryDatePickerTest {
         val west = ZoneId.of("America/Los_Angeles")
         assertEquals(
             LocalDate.of(1969, 12, 31),
-            historyDatePickerDate(historyDatePickerMillis(Instant.EPOCH.atZone(west).toLocalDate()))
+            historyDatePickerDate(historyDatePickerMillis(Instant.EPOCH.atZone(west).toLocalDate())),
         )
         assertNull(historyDraftRange("custom", "1969-12-31", "1970-01-01", "", "", west).range)
         assertNotNull(historyDraftRange("custom", "1970-01-01", "1970-01-01", "", "", west).range)

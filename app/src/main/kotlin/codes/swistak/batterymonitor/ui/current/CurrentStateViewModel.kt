@@ -24,7 +24,9 @@ internal class CurrentStateViewModel : ViewModel() {
     private var trendGapMillis: Long? = null
 
     suspend fun refreshTrend(
-        repository: LogsRepository, activated: Boolean, now: () -> Long = System::currentTimeMillis
+        repository: LogsRepository,
+        activated: Boolean,
+        now: () -> Long = System::currentTimeMillis,
     ): HistoryChartModel? {
         var activation = activated
         while (true) {
@@ -36,13 +38,16 @@ internal class CurrentStateViewModel : ViewModel() {
                 return trend
             }
             trend = repository.chart(
-                range, metrics = listOf(HistoryMetric.LEVEL), gapThresholdMillis = gapMillis
+                range,
+                metrics = listOf(HistoryMetric.LEVEL),
+                gapThresholdMillis = gapMillis,
             )
             trendGapMillis = gapMillis
             trendRevision = changes.revision
             activation = false
             if (repository.historyChanges(
-                    trendRevision, range
+                    trendRevision,
+                    range,
                 ).revision == trendRevision
             ) return trend
         }

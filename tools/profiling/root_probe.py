@@ -19,13 +19,13 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
 import shlex
 import statistics
 import subprocess
 import uuid
 import zipfile
+from pathlib import Path
 
 from capture import PACKAGE, command, snapshot, verify_device, write_json
 from run import validate_apk, verify_installed_apk
@@ -49,12 +49,14 @@ def root_script(installed_path, apk_sha256, remote_jar, helper_sha256, iteration
         raise ValueError("Expected SHA-256 hashes")
     if type(iterations) is not int or not 1 <= iterations <= 50:
         raise ValueError("Expected 1 to 50 iterations")
-    return ("set -eu\n"
-            "[ \"$(id -u)\" = 0 ]\n"
-            f"[ \"$(sha256sum {shlex.quote(installed_path)} | cut -d ' ' -f 1)\" = '{apk_sha256}' ]\n"
-            f"[ \"$(sha256sum {shlex.quote(remote_jar)} | cut -d ' ' -f 1)\" = '{helper_sha256}' ]\n"
-            f"export CLASSPATH={shlex.quote(remote_jar + ':' + installed_path)}\n"
-            f"exec app_process / {PROBE_CLASS} {iterations}\n")
+    return (
+        "set -eu\n"
+        '[ "$(id -u)" = 0 ]\n'
+        f"[ \"$(sha256sum {shlex.quote(installed_path)} | cut -d ' ' -f 1)\" = '{apk_sha256}' ]\n"
+        f"[ \"$(sha256sum {shlex.quote(remote_jar)} | cut -d ' ' -f 1)\" = '{helper_sha256}' ]\n"
+        f"export CLASSPATH={shlex.quote(remote_jar + ':' + installed_path)}\n"
+        f"exec app_process / {PROBE_CLASS} {iterations}\n"
+    )
 
 
 def parse_results(stdout, iterations):
@@ -62,28 +64,43 @@ def parse_results(stdout, iterations):
     if len(records) != iterations + 2:
         raise ValueError("Missing or unexpected probe records")
     start, *measurements, end = records
-    if (start.get("record") != "start" or start.get("context") != "shell-root-app_process"
-            or start.get("uid") != 0 or start.get("api") != 33 or start.get("iterations") != iterations
-            or type(start.get("pid")) is not int or start["pid"] <= 0):
+    if (
+        start.get("record") != "start"
+        or start.get("context") != "shell-root-app_process"
+        or start.get("uid") != 0
+        or start.get("api") != 33
+        or start.get("iterations") != iterations
+        or type(start.get("pid")) is not int
+        or start["pid"] <= 0
+    ):
         raise ValueError("Probe identity does not match the authorized Shell-root context")
     for index, record in enumerate(measurements):
-        if (record.get("record") != "measurement" or record.get("iteration") != index
-                or type(record.get("elapsed_nanos")) is not int or record["elapsed_nanos"] < 0
-                or record.get("successful_root_snapshot") is not True
-                or not isinstance(record.get("snapshot"), dict)
-                or record["snapshot"].get("access_method") != "root"
-                or record["snapshot"].get("remote_uid") != 0):
+        if (
+            record.get("record") != "measurement"
+            or record.get("iteration") != index
+            or type(record.get("elapsed_nanos")) is not int
+            or record["elapsed_nanos"] < 0
+            or record.get("successful_root_snapshot") is not True
+            or not isinstance(record.get("snapshot"), dict)
+            or record["snapshot"].get("access_method") != "root"
+            or record["snapshot"].get("remote_uid") != 0
+        ):
             raise ValueError(f"Invalid or unsuccessful root measurement {index}")
     if end != {"record": "end", "complete": True}:
         raise ValueError("Probe did not finish successfully")
     times = [row["elapsed_nanos"] / 1_000_000 for row in measurements]
-    return {"records": records, "elapsed_millis": times,
-            "median_elapsed_millis": statistics.median(times),
-            "command_count": None,
-            "limitations": ["Shell-root context; app UID grant and Shizuku transport are not exercised",
-                            "No application context; BatteryManager context-dependent fields are absent",
-                            "First read includes lazy initialization; later reads reuse this process",
-                            "Subprocess counts are not observed"]}
+    return {
+        "records": records,
+        "elapsed_millis": times,
+        "median_elapsed_millis": statistics.median(times),
+        "command_count": None,
+        "limitations": [
+            "Shell-root context; app UID grant and Shizuku transport are not exercised",
+            "No application context; BatteryManager context-dependent fields are absent",
+            "First read includes lazy initialization; later reads reuse this process",
+            "Subprocess counts are not observed",
+        ],
+    }
 
 
 def main():
@@ -109,33 +126,40 @@ def main():
     def device(*arguments, check=True):
         argv = command(args.adb, args.serial, *map(str, arguments))
         result = subprocess.run(argv, capture_output=True, text=True, timeout=150)
-        records.append({"command": argv, "exit_code": result.returncode,
-                        "stdout": result.stdout, "stderr": result.stderr})
+        records.append(
+            {"command": argv, "exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
+        )
         write_json(args.output / "commands.json", records)
         if check and result.returncode:
             raise RuntimeError("Device command failed; inspect commands.json")
         return result
 
     remote = f"/data/local/tmp/battery-shell-probe-{uuid.uuid4().hex}"
-    result = {"identity": identity, "serial": args.serial, "apk": apk,
-              "helper_sha256": helper_hash, "remote_directory": remote,
-              "context": "shell-root-app_process", "passed": False}
+    result = {
+        "identity": identity,
+        "serial": args.serial,
+        "apk": apk,
+        "helper_sha256": helper_hash,
+        "remote_directory": remote,
+        "context": "shell-root-app_process",
+        "passed": False,
+    }
     created = False
     try:
         installed = verify_installed_apk(device, apk, args.output)
         result["installed_before"] = installed
         write_json(args.output / "conditions-before.json", snapshot(args.adb, args.serial))
         script = args.output / "run.sh"
-        script.write_text(root_script(installed["device_path"], apk["sha256"],
-                                      remote + "/helper.jar", helper_hash, args.iterations))
+        script.write_text(
+            root_script(installed["device_path"], apk["sha256"], remote + "/helper.jar", helper_hash, args.iterations)
+        )
         verify_device(args.adb, args.serial)
         device("shell", "mkdir", remote)
         created = True
         device("push", args.helper_jar, remote + "/helper.jar")
         device("push", script, remote + "/run.sh")
         verify_device(args.adb, args.serial)
-        probe_command = shlex.join(["toybox", "timeout", "120", "su", "-c",
-                                    shlex.join(["sh", remote + "/run.sh"])])
+        probe_command = shlex.join(["toybox", "timeout", "120", "su", "-c", shlex.join(["sh", remote + "/run.sh"])])
         probe = device("shell", probe_command, check=False)
         (args.output / "probe.stdout.jsonl").write_text(probe.stdout)
         (args.output / "probe.stderr.txt").write_text(probe.stderr)

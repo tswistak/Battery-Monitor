@@ -54,7 +54,12 @@ class WidgetMeasurementsInstrumentedTest {
     }
 
     private fun inspect(
-        base: Context, language: String, fontScale: Float, widthDp: Int, heightDp: Int, count: Int
+        base: Context,
+        language: String,
+        fontScale: Float,
+        widthDp: Int,
+        heightDp: Int,
+        count: Int,
     ): List<String> = buildList {
         val locale = Locale.forLanguageTag(language)
         val configuration = Configuration(base.resources.configuration).apply {
@@ -66,7 +71,7 @@ class WidgetMeasurementsInstrumentedTest {
         val config = WidgetConfiguration.defaults(WidgetFamily.MEASUREMENTS).copy(
             metricOrder = WidgetMetric.entries.reversed(),
             selectedMetrics = metrics.toSet(),
-            temperatureUnit = WidgetConfiguration.TEMPERATURE_CELSIUS
+            temperatureUnit = WidgetConfiguration.TEMPERATURE_CELSIUS,
         )
         val snapshot = WidgetSnapshot(
             45,
@@ -78,7 +83,7 @@ class WidgetMeasurementsInstrumentedTest {
             null,
             null,
             false,
-            System.currentTimeMillis()
+            System.currentTimeMillis(),
         )
         val dm = context.resources.displayMetrics
         val size =
@@ -86,7 +91,14 @@ class WidgetMeasurementsInstrumentedTest {
         val width = (widthDp * dm.density).roundToInt()
         val height = (heightDp * dm.density).roundToInt()
         val root = WidgetRenderer.render(
-            context, 123, WidgetFamily.MEASUREMENTS, config, snapshot, widthDp, heightDp, null
+            context,
+            123,
+            WidgetFamily.MEASUREMENTS,
+            config,
+            snapshot,
+            widthDp,
+            heightDp,
+            null,
         ).apply(context, FrameLayout(context)) as ViewGroup
         root.measure(exact(width), exact(height))
         root.layout(0, 0, width, height)
@@ -97,7 +109,9 @@ class WidgetMeasurementsInstrumentedTest {
         val content = root.findViewById<View>(R.id.widget_content)
         Log.i(
             TAG,
-            "$size root=${root.bounds()} content=${content.bounds()} " + "padding=${content.paddingStart}/${content.paddingEnd} body=${body.bounds()} " + "rows=${rows.map { it.bounds() }}"
+            "$size root=${root.bounds()} content=${content.bounds()} " +
+                "padding=${content.paddingStart}/${content.paddingEnd} body=${body.bounds()} " +
+                "rows=${rows.map { it.bounds() }}",
         )
         if (cells.size != metrics.size) add("$size: expected ${metrics.size} cells, got ${cells.size}")
         val valueSizes =
@@ -112,7 +126,7 @@ class WidgetMeasurementsInstrumentedTest {
                     WidgetMetric.VOLTAGE -> R.string.current_voltage
                     WidgetMetric.CURRENT -> R.string.pref_cat_battery_current_main
                     WidgetMetric.REMAINING_CHARGE -> R.string.remaining_charge
-                }
+                },
             )
             val multiplier =
                 context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
@@ -120,22 +134,28 @@ class WidgetMeasurementsInstrumentedTest {
                     ?: 1
             val expectedValue = when (metric) {
                 WidgetMetric.TEMPERATURE -> DisplayStrings.formatTemp(
-                    327, convertF = false, includeTenths = true, locale = locale
+                    327,
+                    convertF = false,
+                    includeTenths = true,
+                    locale = locale,
                 )
 
                 WidgetMetric.VOLTAGE -> DisplayStrings.formatVoltage(3764, locale)
+
                 WidgetMetric.CURRENT -> BatteryCurrent.formatMilliAmps(
-                    -62.0 * multiplier, locale
+                    -62.0 * multiplier,
+                    locale,
                 ) + "\u00a0mA"
 
                 WidgetMetric.REMAINING_CHARGE -> context.getString(
                     R.string.remaining_charge_value,
-                    DisplayStrings.formatChargeCompact(2_804_000, locale)
+                    DisplayStrings.formatChargeCompact(2_804_000, locale),
                 )
             }
             if (!cell.hasOnClickListeners()) add("$size $metric: lost its measurement click action")
             for ((text, expected, allowedLines) in listOf(
-                Triple(label, expectedLabel, 3), Triple(value, expectedValue, 1)
+                Triple(label, expectedLabel, 3),
+                Triple(value, expectedValue, 1),
             )) {
                 val layout = text.layout
                 val paddingWidth = text.totalPaddingStart + text.totalPaddingEnd
@@ -143,18 +163,28 @@ class WidgetMeasurementsInstrumentedTest {
                 val lineEnds = (0 until layout.lineCount).map(layout::getLineEnd)
                 val ellipses = (0 until layout.lineCount).map(layout::getEllipsisCount)
                 val sizes =
-                    "cell=${cell.bounds()} padding=${cell.paddingStart}/${cell.paddingEnd} " + "text=${text.bounds()} padding=${text.totalPaddingStart}/${text.totalPaddingEnd} " + "font=${text.typeface} size=${text.textSize}px/${
-                        TypedValueCompat.pxToSp(
-                            text.textSize, dm
-                        )
-                    }sp " + "lines=$lineEnds ellipsis=$ellipses layout=${layout.width}x${layout.height} string=${text.text}"
+                    "cell=${cell.bounds()} padding=${cell.paddingStart}/${cell.paddingEnd} " +
+                        "text=${text.bounds()} padding=${text.totalPaddingStart}/${text.totalPaddingEnd} " +
+                        "font=${text.typeface} size=${text.textSize}px/${
+                            TypedValueCompat.pxToSp(
+                                text.textSize,
+                                dm,
+                            )
+                        }sp " +
+                        "lines=$lineEnds ellipsis=$ellipses layout=${layout.width}x${layout.height} string=${text.text}"
                 Log.i(TAG, "$size $metric $sizes")
-                if (text.text.toString() != expected || layout.lineCount !in 1..allowedLines || lineEnds.lastOrNull() != text.text.length || ellipses.any { it != 0 } || layout.height > text.height - paddingHeight || (0 until layout.lineCount).any {
+                if (text.text.toString() != expected || layout.lineCount !in 1..allowedLines ||
+                    lineEnds.lastOrNull() != text.text.length ||
+                    ellipses.any { it != 0 } ||
+                    layout.height > text.height - paddingHeight ||
+                    (0 until layout.lineCount).any {
                         layout.getLineMax(
-                            it
+                            it,
                         ) > text.width - paddingWidth + 1f
-                    } || text.left < cell.paddingLeft || text.right > cell.width - cell.paddingRight || text.top < 0 || text.bottom > cell.height) add(
-                    "$size $metric did not fit $expected: $sizes"
+                    } || text.left < cell.paddingLeft || text.right > cell.width - cell.paddingRight || text.top < 0 ||
+                    text.bottom > cell.height
+                ) add(
+                    "$size $metric did not fit $expected: $sizes",
                 )
             }
             if (label.bottom > value.top) add("$size $metric: value overlaps its label")
@@ -163,8 +193,7 @@ class WidgetMeasurementsInstrumentedTest {
 
     private fun View.bounds(): String = "[$left,$top..$right,$bottom]"
 
-    private fun exact(pixels: Int) =
-        View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY)
+    private fun exact(pixels: Int) = View.MeasureSpec.makeMeasureSpec(pixels, View.MeasureSpec.EXACTLY)
 
     private companion object {
         const val TAG = "WidgetMeasurementsTest"

@@ -21,7 +21,6 @@ import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.alarms.projectAlarms
 import java.util.UUID
 
-
 internal object AlarmNotifications {
     private const val LOG_TAG = "AlarmNotifications"
 
@@ -34,8 +33,7 @@ internal object AlarmNotifications {
     private fun tag(type: String, thresholdId: Int?): String =
         TAG_PREFIX + type + if (thresholdId == null) "" else ":$thresholdId"
 
-    private fun StatusBarNotification.isAlarm(): Boolean =
-        id == ID && (tag == null || tag.startsWith(TAG_PREFIX))
+    private fun StatusBarNotification.isAlarm(): Boolean = id == ID && (tag == null || tag.startsWith(TAG_PREFIX))
 
     private fun Notification.triggerValue(): Int? =
         extras.getInt(EXTRA_TRIGGER_VALUE).takeIf { extras.containsKey(EXTRA_TRIGGER_VALUE) }
@@ -51,7 +49,7 @@ internal object AlarmNotifications {
         contentIntent: PendingIntent?,
         thresholdId: Int? = null,
         triggerValue: Int? = null,
-        projection: AlarmProjection? = null
+        projection: AlarmProjection? = null,
     ) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val configuration = snapshot.effective(type, thresholdId)
@@ -59,7 +57,8 @@ internal object AlarmNotifications {
         val stream = configuration.sound.volumeCategory
         val category = Notification.CATEGORY_ALARM.takeIf { stream == AlarmVolumeCategory.ALARMS }
         val eventDetails =
-            "type=$type thresholdId=$thresholdId channel=$channelId " + "requestedStream=$stream category=$category playback=${configuration.sound.playback}"
+            "type=$type thresholdId=$thresholdId channel=$channelId " +
+                "requestedStream=$stream category=$category playback=${configuration.sound.playback}"
 
         val rows = (projection ?: projectAlarms(snapshot.rules)).types.firstOrNull {
             it.definition.type == type
@@ -79,7 +78,9 @@ internal object AlarmNotifications {
         val details =
             "$eventDetails ${NotificationChannels.registeredAlarmDetails(channel)} " + "groupBlocked=$groupBlocked ${
                 audioState(
-                    context, manager, stream
+                    context,
+                    manager,
+                    stream,
                 )
             }"
         val skipReason = when {
@@ -110,17 +111,20 @@ internal object AlarmNotifications {
             extras.putString(EXTRA_EVENT, event)
             val stopIntent =
                 Intent(context, AlarmStopReceiver::class.java).setAction(ACTION_STOP).setData(
-                    Uri.Builder().scheme("battery-alarm").appendPath(tag).appendPath(event).build()
+                    Uri.Builder().scheme("battery-alarm").appendPath(tag).appendPath(event).build(),
                 )
             val stop = PendingIntent.getBroadcast(
-                context, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
+                context,
+                0,
+                stopIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT,
             )
             builder.addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(context, R.drawable.stat_notify_alarm),
                     context.getString(R.string.alarm_stop_action),
-                    stop
-                ).build()
+                    stop,
+                ).build(),
             )
         }
         val notification = builder.addExtras(extras).build()
@@ -133,9 +137,7 @@ internal object AlarmNotifications {
         }
     }
 
-    private fun audioState(
-        context: Context, manager: NotificationManager, category: AlarmVolumeCategory
-    ): String {
+    private fun audioState(context: Context, manager: NotificationManager, category: AlarmVolumeCategory): String {
         val stream = when (category) {
             AlarmVolumeCategory.NOTIFICATIONS -> AudioManager.STREAM_NOTIFICATION
             AlarmVolumeCategory.ALARMS -> AudioManager.STREAM_ALARM
@@ -155,7 +157,7 @@ internal object AlarmNotifications {
         context: Context,
         snapshot: AlarmSnapshot,
         projection: AlarmProjection? = null,
-        recovered: (type: String, value: Int?, repeating: Boolean) -> Boolean = { _, _, _ -> false }
+        recovered: (type: String, value: Int?, repeating: Boolean) -> Boolean = { _, _, _ -> false },
     ) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val active = manager.activeNotifications.filter { it.isAlarm() }
@@ -177,19 +179,24 @@ internal object AlarmNotifications {
             val config = alarm?.let { snapshot.effective(it.type, thresholdId) }
             val reason = when {
                 alarm == null || config == null -> "rule disabled or removed"
+
                 thresholdId != null && alarm.threshold != value -> "threshold changed"
+
                 NotificationChannels.alarmChannelId(
-                    alarm.type, config
+                    alarm.type,
+                    config,
                 ) != notification.channelId -> "channel changed"
 
                 (config.sound.playback == AlarmPlayback.REPEAT) != repeating -> "playback mode changed"
+
                 recovered(alarm.type, value, repeating) -> "battery condition recovered"
+
                 else -> continue
             }
             manager.cancel(posted.tag, posted.id)
             Log.i(
                 LOG_TAG,
-                "Cancelled alarm tag=${posted.tag} channel=${notification.channelId} reason=$reason"
+                "Cancelled alarm tag=${posted.tag} channel=${notification.channelId} reason=$reason",
             )
         }
     }
@@ -213,12 +220,11 @@ internal object AlarmNotifications {
         manager.cancel(tag, ID)
         Log.i(
             LOG_TAG,
-            "Cancelled alarm tag=$tag channel=${posted.notification.channelId} reason=user stopped"
+            "Cancelled alarm tag=$tag channel=${posted.notification.channelId} reason=user stopped",
         )
     }
 }
 
 internal class AlarmStopReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) =
-        AlarmNotifications.stop(context, intent)
+    override fun onReceive(context: Context, intent: Intent) = AlarmNotifications.stop(context, intent)
 }

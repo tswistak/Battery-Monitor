@@ -78,14 +78,14 @@ class SettingsDefinitionsTest {
         val original = SettingsDefinitions.defaultValues(resourceDefaults::getValue)
         val usDefaults = SettingsDefinitions.defaultValues { resource ->
             if (resource == R.string.default_temperature_unit) "fahrenheit" else resourceDefaults.getValue(
-                resource
+                resource,
             )
         }
         assertEquals("celsius", original[SettingsContract.KEY_TEMPERATURE_UNIT])
         assertEquals("fahrenheit", usDefaults[SettingsContract.KEY_TEMPERATURE_UNIT])
         assertEquals(
             original - SettingsContract.KEY_TEMPERATURE_UNIT,
-            usDefaults - SettingsContract.KEY_TEMPERATURE_UNIT
+            usDefaults - SettingsContract.KEY_TEMPERATURE_UNIT,
         )
     }
 
@@ -95,7 +95,7 @@ class SettingsDefinitionsTest {
         for ((key, values) in mapOf(
             SettingsContract.KEY_TEMPERATURE_UNIT to R.array.temperature_unit_values,
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER to R.array.battery_current_multiplier_values,
-            SettingsContract.KEY_CHARGING_TARGET_MODE to R.array.charging_target_mode_values
+            SettingsContract.KEY_CHARGING_TARGET_MODE to R.array.charging_target_mode_values,
         )) {
             val choice = choices.getValue(key) as SettingsControl.Choice
             assertEquals(key, values, choice.entryValues)
@@ -110,8 +110,9 @@ class SettingsDefinitionsTest {
         assertEquals(
             mapOf(
                 SettingsContract.KEY_CUSTOM_CHARGING_TARGET to SettingsControl.Number(80, 1, 100),
-                SettingsContract.KEY_DISCHARGING_TARGET to SettingsControl.Number(0, 0, 99)
-            ), numbers
+                SettingsContract.KEY_DISCHARGING_TARGET to SettingsControl.Number(0, 0, 99),
+            ),
+            numbers,
         )
     }
 }

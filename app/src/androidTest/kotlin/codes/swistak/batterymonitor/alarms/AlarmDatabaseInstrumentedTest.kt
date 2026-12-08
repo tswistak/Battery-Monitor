@@ -66,17 +66,18 @@ class AlarmDatabaseInstrumentedTest {
             File(testContext.cacheDir, "grouped-alarms-${System.nanoTime()}").apply { mkdirs() }
         context = object : ContextWrapper(testContext) {
             override fun getDatabasePath(name: String) = File(directory, name)
-            override fun openOrCreateDatabase(
-                name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?
-            ) = SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
+            override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?) =
+                SQLiteDatabase.openOrCreateDatabase(getDatabasePath(name), factory)
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: SQLiteDatabase.CursorFactory?,
-                errorHandler: android.database.DatabaseErrorHandler?
+                errorHandler: android.database.DatabaseErrorHandler?,
             ) = SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
         database = AlarmDatabase(context)
@@ -90,11 +91,16 @@ class AlarmDatabaseInstrumentedTest {
 
     private fun rows() = database.getAlarmRules()
     private fun group(type: String, threshold: Int? = null) =
-        projectAlarms(rows()).types.single { it.definition.type == type }.alarms.single { threshold == null || it.threshold == threshold }
+        projectAlarms(rows()).types.single { it.definition.type == type }.alarms.single {
+            threshold == null ||
+                it.threshold == threshold
+        }
 
     private fun sql(statement: String) {
         SQLiteDatabase.openDatabase(
-            context.getDatabasePath("alarms.db").path, null, SQLiteDatabase.OPEN_READWRITE
+            context.getDatabasePath("alarms.db").path,
+            null,
+            SQLiteDatabase.OPEN_READWRITE,
         ).use { it.execSQL(statement) }
     }
 
@@ -102,11 +108,13 @@ class AlarmDatabaseInstrumentedTest {
         assumeFalse(
             "The isolated alarm database requires a clean notification environment",
             manager.notificationChannels.any { it.id.startsWith("alarm_settings_") } ||
-                    manager.activeNotifications.any {
-                        it.id == 7 && (it.tag == null || it.tag.startsWith(
-                            "alarm:"
-                        ))
-                    }
+                manager.activeNotifications.any {
+                    it.id == 7 && (
+                        it.tag == null || it.tag.startsWith(
+                            "alarm:",
+                        )
+                        )
+                },
         )
     }
 
@@ -122,7 +130,7 @@ class AlarmDatabaseInstrumentedTest {
         try {
             manager.createNotificationChannel(
                 NotificationChannel(parentId, "Silent parent", NotificationManager.IMPORTANCE_HIGH)
-                    .apply { setSound(null, null) }
+                    .apply { setSound(null, null) },
             )
             val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -130,16 +138,16 @@ class AlarmDatabaseInstrumentedTest {
                 NotificationChannel(
                     customId,
                     "Audible threshold",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_DEFAULT,
                 )
-                    .apply { setSound(tone, audio) }
+                    .apply { setSound(tone, audio) },
             )
             database.saveSharedSettings(type, null, AlarmConfiguration(channelId = parentId))
             val alarmId = database.saveThreshold(type, "17", emptyList())
             database.saveCustomSettings(
                 group(type, 17),
                 null,
-                AlarmConfiguration(customSettings, customId)
+                AlarmConfiguration(customSettings, customId),
             )
             manager.deleteNotificationChannel(customId)
             assertNull(manager.getNotificationChannel(customId))
@@ -163,16 +171,20 @@ class AlarmDatabaseInstrumentedTest {
         val source = NotificationChannel(
             "test-blocked-${UUID.randomUUID()}",
             "Blocked source",
-            NotificationManager.IMPORTANCE_NONE
+            NotificationManager.IMPORTANCE_NONE,
         ).apply { setSound(null, null) }
         val original = AlarmConfiguration(channelId = source.id)
         try {
             manager.createNotificationChannel(source)
             database.saveSharedSettings(type, null, original)
             NotificationChannels.saveAlarmSettings(
-                context, database, type, null, original,
+                context,
+                database,
+                type,
+                null,
+                original,
                 AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS),
-                replacementConfirmed = true
+                replacementConfirmed = true,
             )
             val channelId = requireNotNull(database.getSnapshot().shared.getValue(type).channelId)
             assertFalse(source.id == channelId)
@@ -182,7 +194,7 @@ class AlarmDatabaseInstrumentedTest {
             assertEquals(AudioAttributes.USAGE_ALARM, registered.audioAttributes.usage)
             assertEquals(
                 AudioAttributes.CONTENT_TYPE_SONIFICATION,
-                registered.audioAttributes.contentType
+                registered.audioAttributes.contentType,
             )
         } finally {
             database.getSnapshot().shared[type]?.channelId?.let(manager::deleteNotificationChannel)
@@ -222,10 +234,20 @@ class AlarmDatabaseInstrumentedTest {
     @Test
     fun editing_preserves_ids_individual_flags_and_legacy_columns_and_deletion_removes_every_copy() {
         database.addAlarm(
-            false, "charge_drops", "020", "content://legacy/a", vibrate = true, lights = false
+            false,
+            "charge_drops",
+            "020",
+            "content://legacy/a",
+            vibrate = true,
+            lights = false,
         )
         database.addAlarm(
-            true, "charge_drops", "20", "content://legacy/b", vibrate = false, lights = true
+            true,
+            "charge_drops",
+            "20",
+            "content://legacy/b",
+            vibrate = false,
+            lights = true,
         )
         database.addAlarm(true, "charge_drops", "15")
         database.addAlarm(false, "charge_rises", "19")
@@ -238,7 +260,8 @@ class AlarmDatabaseInstrumentedTest {
         database.getAllAlarms(true)!!.use { cursor ->
             cursor.moveToFirst()
             assertEquals(
-                "content://legacy/a", cursor.getString(cursor.getColumnIndexOrThrow("ringtone"))
+                "content://legacy/a",
+                cursor.getString(cursor.getColumnIndexOrThrow("ringtone")),
             )
             assertEquals(1, cursor.getInt(cursor.getColumnIndexOrThrow("vibrate")))
             assertEquals(0, cursor.getInt(cursor.getColumnIndexOrThrow("lights")))
@@ -254,13 +277,17 @@ class AlarmDatabaseInstrumentedTest {
         assertTrue(first.single().enabled)
         assertThrows(AlarmCollisionException::class.java) {
             database.saveThreshold(
-                "charge_drops", "020", emptyList()
+                "charge_drops",
+                "020",
+                emptyList(),
             )
         }
         database.saveThreshold("charge_drops", "15", emptyList())
         assertThrows(AlarmCollisionException::class.java) {
             database.saveThreshold(
-                "charge_drops", "20", group("charge_drops", 15).members
+                "charge_drops",
+                "20",
+                group("charge_drops", 15).members,
             )
         }
         database.saveThreshold("charge_rises", "20", emptyList())
@@ -273,16 +300,22 @@ class AlarmDatabaseInstrumentedTest {
         database.addAlarm(false, "charge_drops", "020")
         val before = rows()
         val original = group("charge_drops")
-        sql("CREATE TRIGGER fail_second BEFORE UPDATE ON alarms WHEN OLD._id=${before.last().id} BEGIN SELECT RAISE(ABORT, 'injected failure'); END")
+        sql(
+            "CREATE TRIGGER fail_second BEFORE UPDATE ON alarms WHEN OLD._id=${before.last().id} BEGIN SELECT RAISE(ABORT, 'injected failure'); END",
+        )
         assertThrows(Exception::class.java) {
             database.setLogicalEnabled(
-                "charge_drops", original.members, false
+                "charge_drops",
+                original.members,
+                false,
             )
         }
         assertEquals(before, rows())
         assertThrows(Exception::class.java) {
             database.saveThreshold(
-                "charge_drops", "19", original.members
+                "charge_drops",
+                "19",
+                original.members,
             )
         }
         assertEquals(before, rows())
@@ -298,7 +331,9 @@ class AlarmDatabaseInstrumentedTest {
         database.deleteLogicalAlarm(original.members)
         assertThrows(AlarmConflictException::class.java) {
             database.saveThreshold(
-                "charge_drops", "19", original.members
+                "charge_drops",
+                "19",
+                original.members,
             )
         }
         assertTrue(rows().isEmpty())
@@ -308,14 +343,16 @@ class AlarmDatabaseInstrumentedTest {
             database.replaceAllAlarms(
                 listOf(
                     AlarmRecord(false, "charge_drops", "20"),
-                    AlarmRecord(true, "charge_drops", "020")
-                )
-            )
+                    AlarmRecord(true, "charge_drops", "020"),
+                ),
+            ),
         )
         val imported = rows()
         assertThrows(AlarmConflictException::class.java) {
             database.setLogicalEnabled(
-                "charge_drops", beforeImport.members, false
+                "charge_drops",
+                beforeImport.members,
+                false,
             )
         }
         assertEquals(imported, rows())
@@ -336,26 +373,27 @@ class AlarmDatabaseInstrumentedTest {
                     "charge_rises", "charge_drops" -> "23"
                     "temp_rises", "temp_drops" -> "451"
                     else -> ""
-                }
+                },
             )
         } + listOf(
             AlarmRule(31, false, "temp_rises", "451"),
-            AlarmRule(32, true, "unknown_type", "invalid")
+            AlarmRule(32, true, "unknown_type", "invalid"),
         )
         SQLiteDatabase.openOrCreateDatabase(databaseFile, null).use { legacy ->
             legacy.execSQL(
                 """CREATE TABLE alarms (_id INTEGER PRIMARY KEY, enabled INTEGER, type STRING,
-                    threshold STRING, ringtone STRING, vibrate INTEGER, lights INTEGER)"""
+                    threshold STRING, ringtone STRING, vibrate INTEGER, lights INTEGER)""",
             )
             for ((id, enabled, type, threshold) in before) {
                 legacy.execSQL(
-                    "INSERT INTO alarms VALUES (?,?,?,?,?,1,0)", arrayOf<Any>(
+                    "INSERT INTO alarms VALUES (?,?,?,?,?,1,0)",
+                    arrayOf<Any>(
                         id,
                         if (enabled) 1 else 0,
                         type,
                         threshold,
-                        "content://saved/tone"
-                    )
+                        "content://saved/tone",
+                    ),
                 )
             }
             legacy.version = 5
@@ -363,11 +401,14 @@ class AlarmDatabaseInstrumentedTest {
         database = AlarmDatabase(context)
         assertEquals(AlarmSnapshot(before), database.getSnapshot())
         SQLiteDatabase.openDatabase(
-            context.getDatabasePath("alarms.db").path, null, SQLiteDatabase.OPEN_READONLY
+            context.getDatabasePath("alarms.db").path,
+            null,
+            SQLiteDatabase.OPEN_READONLY,
         ).use {
             assertEquals(6, it.version)
             it.rawQuery(
-                "SELECT ringtone,vibrate,lights FROM alarms", null
+                "SELECT ringtone,vibrate,lights FROM alarms",
+                null,
             ).use { cursor ->
                 assertEquals(before.size, cursor.count)
                 while (cursor.moveToNext()) {
@@ -397,7 +438,8 @@ class AlarmDatabaseInstrumentedTest {
         val editedCustom = custom.copy(sound = AlarmSoundSettings())
         database.saveCustomSettings(threshold, custom, editedCustom)
         val updatedShared = AlarmConfiguration(
-            shared.sound.copy(volumeCategory = AlarmVolumeCategory.ALARMS), "local-type"
+            shared.sound.copy(volumeCategory = AlarmVolumeCategory.ALARMS),
+            "local-type",
         )
         database.saveSharedSettings(type, shared, updatedShared)
 
@@ -445,12 +487,13 @@ class AlarmDatabaseInstrumentedTest {
             threshold = "",
             thresholdInput = "-",
             members = listOf(
-                AlarmRule(4, false, "temp_drops", "451"), AlarmRule(7, true, "temp_drops", "0451")
+                AlarmRule(4, false, "temp_drops", "451"),
+                AlarmRule(7, true, "temp_drops", "0451"),
             ),
             originalThreshold = "451",
             initialInput = "113,2",
             inputLocale = "pl",
-            inputFahrenheit = true
+            inputFahrenheit = true,
         )
         val parcel = android.os.Parcel.obtain()
         val bundle = draft.toBundle()
@@ -473,15 +516,16 @@ class AlarmDatabaseInstrumentedTest {
         val file = File(directory, "standalone-alarms.json").apply { writeText(legacyBackup) }
         val uri = Uri.fromFile(file)
         assertEquals(
-            9, AlarmBackup.restore(context, database, AlarmBackup.readFromUri(context, uri))
+            9,
+            AlarmBackup.restore(context, database, AlarmBackup.readFromUri(context, uri)),
         )
         val imported = database.getAllAlarmRecords()
         assertEquals(8, imported.map { it.type }.distinct().size)
         assertEquals(
             listOf(true, false, true, false, true, false, true, false, false),
-            imported.map { it.enabled })
-        assertEquals(
-            listOf("", "", "", "17", "83", "94", "378", "", "61"), imported.map { it.threshold })
+            imported.map { it.enabled },
+        )
+        assertEquals(listOf("", "", "", "17", "83", "94", "378", "", "61"), imported.map { it.threshold })
         val exported = AlarmBackup.exportToJson(database)
         assertEquals(AlarmBackup.SCHEMA_VERSION, exported.getInt("version"))
         val portable = exported.getJSONArray("alarms")
@@ -492,8 +536,8 @@ class AlarmDatabaseInstrumentedTest {
                 mapOf(
                     "enabled" to record.getBoolean("enabled"),
                     "type" to record.getString("type"),
-                    "threshold" to record.getString("threshold")
-                )
+                    "threshold" to record.getString("threshold"),
+                ),
             )
         }
         assertEquals(imported, oldReader)
@@ -503,9 +547,12 @@ class AlarmDatabaseInstrumentedTest {
         assertEquals(9, AlarmBackup.restore(context, database, currentBackup))
         assertEquals(imported, database.getAllAlarmRecords())
         assertEquals(
-            9, AlarmBackup.importFromJson(
-                context, database, JSONObject(legacyBackup).put("version", 1).toString()
-            )
+            9,
+            AlarmBackup.importFromJson(
+                context,
+                database,
+                JSONObject(legacyBackup).put("version", 1).toString(),
+            ),
         )
         assertEquals(imported, database.getAllAlarmRecords())
     }
@@ -514,10 +561,10 @@ class AlarmDatabaseInstrumentedTest {
     fun backup_duplicates_remain_portable_and_their_logical_switch_has_no_hidden_active_copy() {
         val backup = JSONObject(legacyBackup)
         backup.getJSONArray("alarms").put(
-            JSONObject().put("enabled", true).put("type", "charge_drops").put("threshold", "017")
+            JSONObject().put("enabled", true).put("type", "charge_drops").put("threshold", "017"),
         )
         backup.getJSONArray("alarms").put(
-            JSONObject().put("enabled", false).put("type", "fully_charged").put("threshold", "")
+            JSONObject().put("enabled", false).put("type", "fully_charged").put("threshold", ""),
         )
         assertEquals(11, AlarmBackup.importFromJson(context, database, backup.toString()))
         assertEquals(5, projectAlarms(rows()).enabledCount)
@@ -538,45 +585,53 @@ class AlarmDatabaseInstrumentedTest {
         AlarmBackup.importFromJson(context, database, legacyBackup)
         val original = rows()
         for (bad in listOf(
-            "not json", "{}", "{\"version\":2,\"alarms\":[{\"type\":\"unknown\"}]}"
+            "not json",
+            "{}",
+            "{\"version\":2,\"alarms\":[{\"type\":\"unknown\"}]}",
         )) {
             assertThrows(Exception::class.java) {
                 AlarmBackup.importFromJson(
-                    context, database, bad
+                    context,
+                    database,
+                    bad,
                 )
             }
             assertEquals(original, rows())
         }
-        sql("CREATE TRIGGER fail_import BEFORE INSERT ON alarms WHEN NEW.type='temp_rises' BEGIN SELECT RAISE(ABORT, 'injected import failure'); END")
+        sql(
+            "CREATE TRIGGER fail_import BEFORE INSERT ON alarms WHEN NEW.type='temp_rises' BEGIN SELECT RAISE(ABORT, 'injected import failure'); END",
+        )
         assertThrows(Exception::class.java) {
             AlarmBackup.importFromJson(
-                context, database, legacyBackup
+                context,
+                database,
+                legacyBackup,
             )
         }
         assertEquals(original, rows())
         sql("DROP TRIGGER fail_import")
         assertEquals(
-            0, AlarmBackup.importFromJson(context, database, "{\"version\":2,\"alarms\":[]}")
+            0,
+            AlarmBackup.importFromJson(context, database, "{\"version\":2,\"alarms\":[]}"),
         )
         assertTrue(rows().isEmpty())
     }
 
     private fun model(handle: SavedStateHandle = SavedStateHandle()): AlarmsViewModel {
-        val app = object : Application() { init {
-            attachBaseContext(context)
-        }
+        val app = object : Application() {
+            init {
+                attachBaseContext(context)
+            }
         }
         return AlarmsViewModel(app, handle)
     }
 
-    private fun main(action: () -> Unit) =
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
+    private fun main(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
-    private fun idle(
-        model: AlarmsViewModel, condition: (AlarmsState) -> Boolean = { !it.loading && !it.busy }
-    ) = awaitCondition({ "Timed out waiting for alarm state: ${model.state.value}" }) {
-        runOnMain { condition(model.state.value) }
-    }
+    private fun idle(model: AlarmsViewModel, condition: (AlarmsState) -> Boolean = { !it.loading && !it.busy }) =
+        awaitCondition({ "Timed out waiting for alarm state: ${model.state.value}" }) {
+            runOnMain { condition(model.state.value) }
+        }
 
     @Test
     fun threshold_settings_report_the_registered_stream_until_the_user_repairs_it() {
@@ -596,9 +651,9 @@ class AlarmDatabaseInstrumentedTest {
                 NotificationChannel(
                     oldId,
                     "Existing threshold",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_DEFAULT,
                 )
-                    .apply { setSound(tone, attributes) }
+                    .apply { setSound(tone, attributes) },
             )
             database.saveCustomSettings(threshold, null, configuration)
             val viewModel = model()
@@ -616,7 +671,7 @@ class AlarmDatabaseInstrumentedTest {
                         threshold,
                         configuration,
                         request,
-                        action
+                        action,
                     ) {}
                 }
                 idle(viewModel)
@@ -650,7 +705,9 @@ class AlarmDatabaseInstrumentedTest {
         idle(model)
         main {
             model.beginThreshold(
-                "charge_drops", false, Locale.US
+                "charge_drops",
+                false,
+                Locale.US,
             )
             model.changeDraftInput("17")
         }
@@ -671,7 +728,9 @@ class AlarmDatabaseInstrumentedTest {
         idle(model)
         main {
             model.beginDraft(
-                group.id, false, Locale.US
+                group.id,
+                false,
+                Locale.US,
             )
             model.changeDraftInput("19")
             model.saveDraft { reloads.incrementAndGet() }
@@ -747,7 +806,9 @@ class AlarmDatabaseInstrumentedTest {
         idle(model)
         main {
             model.beginThreshold(
-                "temp_drops", false, Locale.forLanguageTag("pl")
+                "temp_drops",
+                false,
+                Locale.forLanguageTag("pl"),
             )
             model.changeDraftInput("-4,2")
         }
@@ -804,7 +865,9 @@ class AlarmDatabaseInstrumentedTest {
         assertEquals(draft, model.state.value.draft)
         main {
             model.setEnabled(
-                "fully_charged", null, true
+                "fully_charged",
+                null,
+                true,
             ) { fail("Reload on rejected mutation") }
         }
         assertTrue(path.delete())

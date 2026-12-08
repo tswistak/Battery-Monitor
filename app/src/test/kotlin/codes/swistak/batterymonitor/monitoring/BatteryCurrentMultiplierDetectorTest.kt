@@ -20,47 +20,68 @@ class BatteryCurrentMultiplierDetectorTest {
     @Test
     fun `keeps standard units and sign`() {
         assertEquals(
-            1, BatteryCurrentMultiplierDetector.detect(
-                750.0, BatteryInfo.STATUS_CHARGING, 50
-            )
+            1,
+            BatteryCurrentMultiplierDetector.detect(
+                750.0,
+                BatteryInfo.STATUS_CHARGING,
+                50,
+            ),
         )
         assertEquals(
-            1, BatteryCurrentMultiplierDetector.detect(
-                -250.0, BatteryInfo.STATUS_DISCHARGING, 50
-            )
+            1,
+            BatteryCurrentMultiplierDetector.detect(
+                -250.0,
+                BatteryInfo.STATUS_DISCHARGING,
+                50,
+            ),
         )
     }
 
     @Test
     fun `corrects a reversed sign`() {
         assertEquals(
-            -1, BatteryCurrentMultiplierDetector.detect(
-                -750.0, BatteryInfo.STATUS_CHARGING, 50
-            )
+            -1,
+            BatteryCurrentMultiplierDetector.detect(
+                -750.0,
+                BatteryInfo.STATUS_CHARGING,
+                50,
+            ),
         )
         assertEquals(
-            -1, BatteryCurrentMultiplierDetector.detect(
-                250.0, BatteryInfo.STATUS_UNPLUGGED, 50
-            )
+            -1,
+            BatteryCurrentMultiplierDetector.detect(
+                250.0,
+                BatteryInfo.STATUS_UNPLUGGED,
+                50,
+            ),
         )
     }
 
     @Test
     fun `selects the smallest magnitude correction reaching a typical value`() {
         assertEquals(
-            10, BatteryCurrentMultiplierDetector.detect(
-                75.0, BatteryInfo.STATUS_CHARGING, 50
-            )
+            10,
+            BatteryCurrentMultiplierDetector.detect(
+                75.0,
+                BatteryInfo.STATUS_CHARGING,
+                50,
+            ),
         )
         assertEquals(
-            -100, BatteryCurrentMultiplierDetector.detect(
-                -7.5, BatteryInfo.STATUS_CHARGING, 50
-            )
+            -100,
+            BatteryCurrentMultiplierDetector.detect(
+                -7.5,
+                BatteryInfo.STATUS_CHARGING,
+                50,
+            ),
         )
         assertEquals(
-            1000, BatteryCurrentMultiplierDetector.detect(
-                -0.25, BatteryInfo.STATUS_DISCHARGING, 50
-            )
+            1000,
+            BatteryCurrentMultiplierDetector.detect(
+                -0.25,
+                BatteryInfo.STATUS_DISCHARGING,
+                50,
+            ),
         )
     }
 
@@ -68,8 +89,10 @@ class BatteryCurrentMultiplierDetectorTest {
     fun `does not guess while charging current may be tapering`() {
         assertNull(
             BatteryCurrentMultiplierDetector.detect(
-                75.0, BatteryInfo.STATUS_CHARGING, 90
-            )
+                75.0,
+                BatteryInfo.STATUS_CHARGING,
+                90,
+            ),
         )
     }
 
@@ -77,18 +100,24 @@ class BatteryCurrentMultiplierDetectorTest {
     fun `does not guess without a directional battery state or usable reading`() {
         assertNull(
             BatteryCurrentMultiplierDetector.detect(
-                750.0, BatteryInfo.STATUS_FULLY_CHARGED, 100
-            )
+                750.0,
+                BatteryInfo.STATUS_FULLY_CHARGED,
+                100,
+            ),
         )
         assertNull(
             BatteryCurrentMultiplierDetector.detect(
-                0.0, BatteryInfo.STATUS_DISCHARGING, 50
-            )
+                0.0,
+                BatteryInfo.STATUS_DISCHARGING,
+                50,
+            ),
         )
         assertNull(
             BatteryCurrentMultiplierDetector.detect(
-                Double.NaN, BatteryInfo.STATUS_CHARGING, 50
-            )
+                Double.NaN,
+                BatteryInfo.STATUS_CHARGING,
+                50,
+            ),
         )
     }
 }

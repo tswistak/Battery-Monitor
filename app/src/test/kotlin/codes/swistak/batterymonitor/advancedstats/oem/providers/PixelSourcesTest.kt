@@ -41,30 +41,38 @@ class PixelSourcesTest {
         assertFalse(
             PixelBatterySource.matches(
                 OemDevice(
-                    manufacturer = "Other", model = pixel.model
-                )
-            )
+                    manufacturer = "Other",
+                    model = pixel.model,
+                ),
+            ),
         )
         val access = TestAccess(
-            pixel, mapOf(
+            pixel,
+                mapOf(
                 "$gauge/status" to "Full",
                 "$gauge/present" to "1",
                 "$gauge/current_now" to "-30000",
                 "$gauge/charge_full" to "4500000",
                 "$gauge/cycle_count" to "0",
                 "$gauge/charge_counter" to "0",
-            )
+            ),
         )
         val readings = PixelBatterySource.interpret(PixelBatterySource.collect(access))
             .associateBy { it.metric }
-        assertTrue(access.requested.none {
+        assertTrue(
+            access.requested.none {
             it in setOf(
-                "$gauge/status", "$gauge/present", "$gauge/current_now", "$gauge/charge_full"
+                "$gauge/status",
+                "$gauge/present",
+                "$gauge/current_now",
+                "$gauge/charge_full",
             )
-        })
+        },
+        )
         assertEquals("0", readings.getValue("gauge_cycle_count").value)
         assertEquals(
-            OemBatteryStatistic.CYCLE_COUNT, readings.getValue("gauge_cycle_count").batteryStatistic
+            OemBatteryStatistic.CYCLE_COUNT,
+            readings.getValue("gauge_cycle_count").batteryStatistic,
         )
         assertEquals(OemKind.ESTIMATE, readings.getValue("gauge_charge_counter").kind)
     }
@@ -72,7 +80,8 @@ class PixelSourcesTest {
     @Test
     fun `driver defaults and unknown power scaling never become battery measurements`() {
         val access = TestAccess(
-            pixel, mapOf(
+            pixel,
+                mapOf(
                 "$battery/health_index" to "100",
                 "$battery/resistance" to "-1",
                 "$battery/resistance_avg" to "30500",
@@ -81,23 +90,28 @@ class PixelSourcesTest {
                 "$battery/power_metrics_current" to "-25",
                 "$battery/power_metrics_power" to "Not enough data.",
                 "$battery/power_metrics_interval" to "60",
-            )
+            ),
         )
         val raw = PixelBatterySource.collect(access)
         val outcomes = raw.associateBy { it.path }
         assertEquals("-25", outcomes.getValue("$battery/power_metrics_current").value)
         assertEquals(
             OemAvailability.NOT_READY,
-            outcomes.getValue("$battery/power_metrics_power").availability
+            outcomes.getValue("$battery/power_metrics_power").availability,
         )
         assertEquals(
-            OemAvailability.NOT_READY, outcomes.getValue("$battery/resistance").availability
+            OemAvailability.NOT_READY,
+            outcomes.getValue("$battery/resistance").availability,
         )
         val readings = PixelBatterySource.interpret(raw).associateBy { it.metric }
         assertEquals(
             setOf(
-                "resistance_avg", "charge_deadline", "charge_limit", "power_metrics_interval"
-            ), readings.keys
+                "resistance_avg",
+                "charge_deadline",
+                "charge_limit",
+                "power_metrics_interval",
+            ),
+                readings.keys,
         )
         assertEquals(OemUnit.MICRO_OHM, readings.getValue("resistance_avg").unit)
         assertEquals("0", readings.getValue("charge_deadline").value)
@@ -107,15 +121,16 @@ class PixelSourcesTest {
     @Test
     fun `dates reject the activation placeholder and preserve the timestamp as metadata`() {
         val access = TestAccess(
-            pixel, mapOf(
+            pixel,
+                mapOf(
                 "$battery/manufacturing_date" to "1693526400",
                 "$battery/first_usage_date" to "1606780800",
-            )
+            ),
         )
         val raw = PixelBatteryLifecycleSource.collect(access)
         assertEquals(
             OemAvailability.NOT_READY,
-            raw.first { it.path.endsWith("first_usage_date") }.availability
+            raw.first { it.path.endsWith("first_usage_date") }.availability,
         )
         val date = PixelBatteryLifecycleSource.interpret(raw).single()
         assertEquals(OemUnit.UNIX_SECONDS, date.unit)
@@ -126,12 +141,13 @@ class PixelSourcesTest {
     @Test
     fun `swelling exposure matches the header and preserves zero and valid partial rows`() {
         val reading = OemRaw(
-            "$battery/swelling_data", """
+            "$battery/swelling_data",
+                """
             temp/soc  charge(s) discharge(s)
             35/80 0 42
             malformed row
             45/90 8 100
-        """.trimIndent()
+        """.trimIndent(),
         )
         val values = PixelBatterySource.interpret(listOf(reading))
         assertEquals(listOf("0", "42", "8", "100"), values.map { it.value })
@@ -140,24 +156,29 @@ class PixelSourcesTest {
             PixelBatterySource.interpret(
                 listOf(
                     reading.copy(value = reading.value!!.replace("charge(s)", "charge(ms)")),
-                )
-            ).isEmpty()
+                ),
+            ).isEmpty(),
         )
     }
 
     @Test
     fun `ODPM discovery reads only reviewed leaves of named PMIC instances`() {
         val access = TestAccess(
-            pixel, mapOf(
+            pixel,
+                mapOf(
                 "$iio/iio:device6/name" to "s2mpg15-odpm",
                 "$iio/iio:device9/name" to "other-sensor",
                 "$iio/iio:device6/energy_value" to "t=450\nCH0(T=100)[VDD_CORE], 0",
                 "$iio/iio:device6/measurement_stop" to "buck2(VDD_OLD), 200, 300, 24000\nbuck3(BROKEN), 300, 200, 1",
-            ), mapOf(
+            ),
+                mapOf(
                 iio to listOf(
-                    "iio:device6", "iio:device9", "../iio:device1", "iio:device10/name"
-                )
-            )
+                    "iio:device6",
+                    "iio:device9",
+                    "../iio:device1",
+                    "iio:device10/name",
+                ),
+            ),
         )
         val raw = PixelOdpmSource.collect(access)
         val energy = raw.first { it.path.endsWith("/energy_value") }
@@ -179,16 +200,18 @@ class PixelSourcesTest {
         val a = "$iio/iio:device3"
         val b = "$iio/iio:device7"
         val raw = listOf(
-            OemRaw("$a/name", "s2mpg10-odpm"), OemRaw("$b/name", "s2mpg11-odpm"),
+            OemRaw("$a/name", "s2mpg10-odpm"),
+            OemRaw("$b/name", "s2mpg11-odpm"),
             OemRaw(
-                "$a/energy_value", """
+                "$a/energy_value",
+                    """
                 t=450
                 CH0(T=150)[VDD], 550
                 CH1(T=0)[VDD_BAD_WINDOW], 100
                 CH2(T=451)[VDD_BEFORE_BOOT], 100
                 CH3(T=350)[VDD_DUPLICATE], 100
                 CH3(T=350)[VDD_ALIAS], 100
-            """.trimIndent()
+            """.trimIndent(),
             ),
             OemRaw("$b/energy_value", "t=460\nCH0(T=100)[VDD], 600"),
         )
@@ -199,9 +222,10 @@ class PixelSourcesTest {
         assertTrue(
             PixelOdpmSource.interpret(
                 listOf(
-                    raw.first(), OemRaw("$a/energy_value", "unsupported-v2\nCH0(T=100)[VDD], 1"),
-                )
-            ).isEmpty()
+                    raw.first(),
+                    OemRaw("$a/energy_value", "unsupported-v2\nCH0(T=100)[VDD], 1"),
+                ),
+            ).isEmpty(),
         )
     }
 
@@ -221,7 +245,8 @@ class PixelSourcesTest {
     @Test
     fun `residency uses acquisition specific units and never invents sample time`() {
         val wifi = OemRaw(
-            "/sys/wifi/power_stats", """
+            "/sys/wifi/power_stats",
+                """
             WIFI
             AWAKE:
                 count: 0x4
@@ -236,27 +261,27 @@ class PixelSourcesTest {
             L0:
                 count: 42
                 duration_usec: 11
-        """.trimIndent()
+        """.trimIndent(),
         )
         val ufs = OemRaw("/sys/bus/platform/devices/13200000.ufs/ufs_stats/hibern8_exit_cnt", "0")
         val aoc = OemRaw(
             "/sys/devices/platform/17000000.aoc/control/a32_wfi",
-            "Counter: 2\nCumulative time: 49152\n"
+            "Counter: 2\nCumulative time: 49152\n",
         )
         val gpu =
             OemRaw("/sys/devices/platform/1f000000.mali/time_in_state", "150000 0\n250000 123\nnew")
         val measurements = PixelResidencySource.interpret(listOf(wifi, ufs, aoc, gpu))
         assertEquals(
             "1000",
-            measurements.single { it.channel == "WIFI/AWAKE" && it.metric == "residency" }.value
+            measurements.single { it.channel == "WIFI/AWAKE" && it.metric == "residency" }.value,
         )
         assertEquals(
             OemUnit.MILLISECONDS,
-            measurements.single { it.channel == "AoC/a32_wfi" && it.metric == "residency" }.unit
+            measurements.single { it.channel == "AoC/a32_wfi" && it.metric == "residency" }.unit,
         )
         assertEquals(
             "2",
-            measurements.single { it.channel == "AoC/a32_wfi" && it.metric == "residency" }.value
+            measurements.single { it.channel == "AoC/a32_wfi" && it.metric == "residency" }.value,
         )
         assertEquals("0", measurements.single { it.metric == "exit_count" }.value)
         assertEquals("123", measurements.single { it.channel == "GPU/250000" }.value)
@@ -275,7 +300,9 @@ class PixelSourcesTest {
             val value =
                 values[it]?.let { text -> if (multiline) text else text.lineSequence().first() }
             OemRaw(
-                it, value, if (value == null) OemAvailability.MISSING else OemAvailability.SUCCESS
+                it,
+                value,
+                if (value == null) OemAvailability.MISSING else OemAvailability.SUCCESS,
             )
         }
 

@@ -33,8 +33,8 @@ class PrivilegedBatteryReaderTest {
                 "voltage" to "3890",
                 "temperature" to "240",
                 "status" to "2",
-                "plugged" to "2"
-            )
+                "plugged" to "2",
+            ),
         ).apply {
             accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
             sourceReadTimes["dumpsys battery / voltage"] = acquired
@@ -132,7 +132,7 @@ class PrivilegedBatteryReaderTest {
         val averageTime = BatteryMeasurementTime(1_200, 300)
         val snapshot = snapshot(
             service = mapOf("health" to "2", "temperature" to "0", "voltage" to "3890"),
-            battery = mapOf("current_now" to "2000", "current_avg" to "-1000")
+            battery = mapOf("current_now" to "2000", "current_avg" to "-1000"),
         ).apply {
             capturedAtMillis = 9_000
             currentNowUa = -2_000
@@ -154,7 +154,8 @@ class PrivilegedBatteryReaderTest {
         assertEquals(-1_000L, reading.currentAverageUa)
         assertEquals("cmd battery get current_now", reading.fieldSources["current_now"])
         assertEquals(
-            "/sys/class/power_supply/battery/current_avg", reading.fieldSources["current_average"]
+            "/sys/class/power_supply/battery/current_avg",
+            reading.fieldSources["current_average"],
         )
         assertEquals(
             mapOf(
@@ -162,8 +163,9 @@ class PrivilegedBatteryReaderTest {
                 "temperature" to serviceTime,
                 "voltage" to serviceTime,
                 "current_now" to nowTime,
-                "current_average" to averageTime
-            ), reading.fieldMeasurementTimes
+                "current_average" to averageTime,
+            ),
+            reading.fieldMeasurementTimes,
         )
     }
 
@@ -186,7 +188,7 @@ class PrivilegedBatteryReaderTest {
     fun `measurement presence ignores metadata and preserves valid zero readings`() {
         val metadataOnly = PrivilegedBatteryReading(
             fieldSources = mapOf("current_now" to "cmd battery get current_now"),
-            fieldMeasurementTimes = mapOf("current_now" to BatteryMeasurementTime(1_000, 100))
+            fieldMeasurementTimes = mapOf("current_now" to BatteryMeasurementTime(1_000, 100)),
         )
         assertFalse(PrivilegedBatteryReading().hasMeasurements())
         assertFalse(metadataOnly.hasMeasurements())
@@ -199,7 +201,7 @@ class PrivilegedBatteryReaderTest {
             PrivilegedBatteryReading(voltageMillivolts = 3900),
             PrivilegedBatteryReading(remainingChargeUah = 0),
             PrivilegedBatteryReading(currentNowUa = 0),
-            PrivilegedBatteryReading(currentAverageUa = 0)
+            PrivilegedBatteryReading(currentAverageUa = 0),
         )) {
             assertTrue(reading.hasMeasurements())
         }
@@ -282,7 +284,8 @@ class PrivilegedBatteryReaderTest {
             enabled = { true },
             accessRevision = { 0 },
             backgroundExecutor = { throw RejectedExecutionException("Stopped") },
-            clock = { 0 })
+            clock = { 0 },
+        )
 
         assertTrue(reader.whenIdle().isDone)
     }
@@ -297,16 +300,17 @@ class PrivilegedBatteryReaderTest {
                 "health" to "2",
                 "temperature" to "0",
                 "voltage" to "3890",
-                "plugged" to "0"
-            ), battery = mapOf(
+                "plugged" to "0",
+            ),
+            battery = mapOf(
                 "capacity" to "33",
                 "status" to "Discharging",
                 "health" to "Cold",
                 "temp" to "258",
                 "voltage_now" to "3845000",
                 "current_now" to "2000",
-                "current_avg" to "1000"
-            )
+                "current_avg" to "1000",
+            ),
         ).apply {
             reportedCapacityPercent = 80
             currentNowUa = -2000
@@ -319,15 +323,17 @@ class PrivilegedBatteryReaderTest {
 
         assertEquals(
             PrivilegedBatteryReading(
-                80, 2, 2, 0, 0, 3890, 2500000, -2000, -1000, fieldSources = mapOf(
+                80, 2, 2, 0, 0, 3890, 2500000, -2000, -1000,
+                fieldSources = mapOf(
                     "health" to "dumpsys battery / health",
                     "temperature" to "dumpsys battery / temperature",
                     "voltage" to "dumpsys battery / voltage",
                     "charge_counter" to "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER",
                     "current_now" to "cmd battery get current_now",
-                    "current_average" to "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE"
-                )
-            ), projectPrivilegedBatteryReading(snapshot)
+                    "current_average" to "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
+                ),
+            ),
+            projectPrivilegedBatteryReading(snapshot),
         )
     }
 
@@ -340,8 +346,9 @@ class PrivilegedBatteryReaderTest {
                 "status" to "1",
                 "health" to "1",
                 "temperature" to Int.MAX_VALUE.toString(),
-                "voltage" to "3"
-            ), battery = mapOf(
+                "voltage" to "3",
+            ),
+            battery = mapOf(
                 "capacity" to "57",
                 "status" to "Discharging",
                 "health" to "Good",
@@ -349,22 +356,24 @@ class PrivilegedBatteryReaderTest {
                 "voltage_now" to "3845000",
                 "charge_counter" to "0",
                 "current_now" to "0",
-                "current_avg" to "-600"
-            )
+                "current_avg" to "-600",
+            ),
         )
 
         assertEquals(
             PrivilegedBatteryReading(
-                57, 3, 2, null, 258, 3845, 0, 0, -600, fieldSources = mapOf(
+                57, 3, 2, null, 258, 3845, 0, 0, -600,
+                fieldSources = mapOf(
                     "level" to "/sys/class/power_supply/battery/capacity",
                     "health" to "/sys/class/power_supply/battery/health",
                     "temperature" to "/sys/class/power_supply/battery/temp",
                     "voltage" to "/sys/class/power_supply/battery/voltage_now",
                     "charge_counter" to "/sys/class/power_supply/battery/charge_counter",
                     "current_now" to "/sys/class/power_supply/battery/current_now",
-                    "current_average" to "/sys/class/power_supply/battery/current_avg"
-                )
-            ), projectPrivilegedBatteryReading(snapshot)
+                    "current_average" to "/sys/class/power_supply/battery/current_avg",
+                ),
+            ),
+            projectPrivilegedBatteryReading(snapshot),
         )
     }
 
@@ -379,8 +388,8 @@ class PrivilegedBatteryReaderTest {
                 "usb/temp" to "300",
                 "usb/status" to "Charging",
                 "usb/health" to "Good",
-                "usb/charge_counter" to "8000000"
-            )
+                "usb/charge_counter" to "8000000",
+            ),
         ).apply {
             chargingState = "4"
             stateOfHealthPercent = 95
@@ -405,19 +414,26 @@ class PrivilegedBatteryReaderTest {
                 "vendor-pack/voltage_now" to "3900",
                 "vendor-pack/temp" to "-50",
                 "vendor-pack/health" to "Over voltage",
-                "vendor-pack/status" to "Not charging"
-            )
+                "vendor-pack/status" to "Not charging",
+            ),
         )
 
         assertEquals(
             PrivilegedBatteryReading(
-                50, 4, 5, 2, -50, 3900, fieldSources = mapOf(
+                50,
+                4,
+                5,
+                2,
+                -50,
+                3900,
+                fieldSources = mapOf(
                     "level" to "dumpsys battery / level / scale",
                     "health" to "/sys/class/power_supply/vendor-pack/health",
                     "temperature" to "/sys/class/power_supply/vendor-pack/temp",
-                    "voltage" to "/sys/class/power_supply/vendor-pack/voltage_now"
-                )
-            ), projectPrivilegedBatteryReading(snapshot)
+                    "voltage" to "/sys/class/power_supply/vendor-pack/voltage_now",
+                ),
+            ),
+            projectPrivilegedBatteryReading(snapshot),
         )
         snapshot.serviceValues[snapshot.serviceLabels.indexOf("USB powered")] = "false"
         assertNull(projectPrivilegedBatteryReading(snapshot).plugged)
@@ -430,7 +446,9 @@ class PrivilegedBatteryReaderTest {
     fun `projection suppresses unconfirmed zero charge but preserves confirmed zeros and positive charge`() {
         val snapshot = snapshot().apply { chargeCounterUah = 0 }
         for (source in listOf(
-            "dumpsys battery / Charge counter", "ACTION_BATTERY_CHANGED / charge_counter", ""
+            "dumpsys battery / Charge counter",
+            "ACTION_BATTERY_CHANGED / charge_counter",
+            "",
         )) {
             snapshot.fieldSources["charge_counter"] = source
             val reading = projectPrivilegedBatteryReading(snapshot)
@@ -440,7 +458,7 @@ class PrivilegedBatteryReaderTest {
         for (source in listOf(
             "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER",
             "cmd battery get charge_counter",
-            "/sys/class/power_supply/battery/charge_counter"
+            "/sys/class/power_supply/battery/charge_counter",
         )) {
             snapshot.fieldSources["charge_counter"] = source
             val reading = projectPrivilegedBatteryReading(snapshot)
@@ -461,16 +479,17 @@ class PrivilegedBatteryReaderTest {
                 "voltage_now" to "3",
                 "charge_counter" to "-1",
                 "current_now" to Long.MIN_VALUE.toString(),
-                "current_avg" to Long.MIN_VALUE.toString()
-            ), sysfs = mapOf(
+                "current_avg" to Long.MIN_VALUE.toString(),
+            ),
+            sysfs = mapOf(
                 "bms/type" to "Battery",
                 "bms/health" to "Good",
                 "bms/temp" to "237",
                 "bms/voltage_now" to "3900000",
                 "bms/charge_counter" to "400",
                 "bms/current_now" to "850",
-                "bms/current_avg" to "500"
-            )
+                "bms/current_avg" to "500",
+            ),
         ).apply {
             chargeCounterUah = -1
             currentNowUa = Long.MIN_VALUE
@@ -494,9 +513,10 @@ class PrivilegedBatteryReaderTest {
                     "voltage" to "/sys/class/power_supply/bms/voltage_now",
                     "charge_counter" to "/sys/class/power_supply/bms/charge_counter",
                     "current_now" to "/sys/class/power_supply/bms/current_now",
-                    "current_average" to "/sys/class/power_supply/bms/current_avg"
-                )
-            ), projectPrivilegedBatteryReading(snapshot)
+                    "current_average" to "/sys/class/power_supply/bms/current_avg",
+                ),
+            ),
+            projectPrivilegedBatteryReading(snapshot),
         )
     }
 
@@ -504,8 +524,10 @@ class PrivilegedBatteryReaderTest {
     fun `projection leaves unknown typed sources missing rather than borrowing raw sysfs provenance`() {
         val snapshot = snapshot(
             battery = mapOf(
-                "charge_counter" to "400", "current_now" to "850", "current_avg" to "500"
-            )
+                "charge_counter" to "400",
+                "current_now" to "850",
+                "current_avg" to "500",
+            ),
         ).apply {
             chargeCounterUah = 1234
             currentNowUa = -100
@@ -516,8 +538,11 @@ class PrivilegedBatteryReaderTest {
 
         assertEquals(
             PrivilegedBatteryReading(
-                remainingChargeUah = 1234, currentNowUa = -100, currentAverageUa = -200
-            ), projectPrivilegedBatteryReading(snapshot)
+                remainingChargeUah = 1234,
+                currentNowUa = -100,
+                currentAverageUa = -200,
+            ),
+            projectPrivilegedBatteryReading(snapshot),
         )
     }
 
@@ -529,8 +554,8 @@ class PrivilegedBatteryReaderTest {
                 "AC powered" to "false",
                 "USB powered" to "false",
                 "Wireless powered" to "false",
-                "Dock powered" to "true"
-            )
+                "Dock powered" to "true",
+            ),
         )
         assertNull(projectPrivilegedBatteryReading(snapshot).plugged)
         assertTrue("plugged" in missingBatteryFields(mapOf("plugged" to 8)))
@@ -806,7 +831,8 @@ class PrivilegedBatteryReaderTest {
             enabled = { true },
             accessRevision = { 0 },
             backgroundExecutor = { throw RejectedExecutionException("stopped") },
-            clock = { 0 })
+            clock = { 0 },
+        )
         val results = mutableListOf<PrivilegedBatteryReading?>()
         reader.readWhenReady { results += it }
         reader.readWhenReady { results += it }
@@ -828,12 +854,14 @@ class PrivilegedBatteryReaderTest {
     private fun snapshot(
         service: Map<String, String> = emptyMap(),
         battery: Map<String, String> = emptyMap(),
-        sysfs: Map<String, String> = emptyMap()
+        sysfs: Map<String, String> = emptyMap(),
     ) = AdvancedBatterySnapshot().apply {
         serviceLabels.addAll(service.keys)
         serviceValues.addAll(service.values)
         val files =
-            if (battery.isEmpty()) sysfs else mapOf("battery/type" to "Battery") + battery.mapKeys { "battery/${it.key}" } + sysfs
+            if (battery.isEmpty()) sysfs else mapOf("battery/type" to "Battery") +
+                battery.mapKeys { "battery/${it.key}" } +
+                sysfs
         sysfsLabels.addAll(files.keys)
         sysfsValues.addAll(files.values)
     }
@@ -855,7 +883,8 @@ class PrivilegedBatteryReaderTest {
             enabled = { accessEnabled },
             accessRevision = { revision },
             backgroundExecutor = executor,
-            clock = { now })
+            clock = { now },
+        )
     }
 
     private class QueuedExecutor : Executor {
@@ -884,7 +913,8 @@ class PrivilegedBatteryReaderTest {
             enabled = { true },
             accessRevision = { 1 },
             backgroundExecutor = { tasks.add(it) },
-            clock = { now })
+            clock = { now },
+        )
         var result: PrivilegedBatteryReading? = null
         reader.readWhenReady(allowCached = false) { result = it }
         tasks.removeFirst().run()
@@ -901,5 +931,4 @@ class PrivilegedBatteryReaderTest {
         assertEquals(2L, result?.currentNowUa)
         assertEquals(2, calls)
     }
-
 }

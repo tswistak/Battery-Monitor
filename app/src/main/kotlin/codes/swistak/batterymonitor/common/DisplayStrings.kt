@@ -94,9 +94,7 @@ internal object DisplayStrings {
         return formatTemp(temperature, convertF, includeTenths, resourceLocale())
     }
 
-    internal fun formatTemp(
-        temperature: Int, convertF: Boolean, includeTenths: Boolean, locale: Locale
-    ): String {
+    internal fun formatTemp(temperature: Int, convertF: Boolean, includeTenths: Boolean, locale: Locale): String {
         val d: Double
         val s: String
 
@@ -127,18 +125,20 @@ internal object DisplayStrings {
 
     internal fun formatChargeCompact(microAmpHours: Long, locale: Locale): String {
         return NumberFormat.getIntegerInstance(locale).format(
-            (microAmpHours / 1000.0).roundToLong()
+            (microAmpHours / 1000.0).roundToLong(),
         )
     }
 
-    fun formatTime(
-        context: Context, date: Date, includeSeconds: Boolean = false, timeZone: TimeZone? = null
-    ): String {
+    fun formatTime(context: Context, date: Date, includeSeconds: Boolean = false, timeZone: TimeZone? = null): String {
         val locale = context.resources.configuration.locales[0]
         val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
 
         return formatTime(
-            date, locale, is24Hour, includeSeconds, timeZone
+            date,
+            locale,
+            is24Hour,
+            includeSeconds,
+            timeZone,
         ) { requestedLocale, skeleton ->
             android.text.format.DateFormat.getBestDateTimePattern(requestedLocale, skeleton)
         }
@@ -150,7 +150,7 @@ internal object DisplayStrings {
         is24Hour: Boolean,
         includeSeconds: Boolean,
         timeZone: TimeZone? = null,
-        bestPattern: (Locale, String) -> String
+        bestPattern: (Locale, String) -> String,
     ): String {
         val skeleton = when {
             is24Hour && includeSeconds -> "Hms"
@@ -166,7 +166,10 @@ internal object DisplayStrings {
     }
 
     private fun formatDecimal(
-        value: Double, minimumFractionDigits: Int, maximumFractionDigits: Int, locale: Locale
+        value: Double,
+        minimumFractionDigits: Int,
+        maximumFractionDigits: Int,
+        locale: Locale,
     ): String {
         return DecimalFormat("0", DecimalFormatSymbols.getInstance(locale)).apply {
             isGroupingUsed = false
@@ -183,25 +186,29 @@ internal object DisplayStrings {
     fun timeRemaining(
         info: BatteryInfo,
         longDurationFormat: LongDurationFormat,
-        prediction: BatteryInfo.Prediction = info.prediction
+        prediction: BatteryInfo.Prediction = info.prediction,
     ): Spanned? {
         if (prediction.whatHappened == BatteryInfo.Prediction.NONE) {
             return fromHtmlLegacy(
-                "<font color=\"#6fc14b\">" + statuses[info.status] + "</font>"
+                "<font color=\"#6fc14b\">" + statuses[info.status] + "</font>",
             )
         } else {
             val predicted = prediction.lastRTime
 
             if (predicted.days > 0 && longDurationFormat == LongDurationFormat.DAYS_AND_HOURS) {
                 val (days, hours) = DurationFormatter.roundedDaysAndHours(
-                    predicted.days, predicted.hours, predicted.minutes
+                    predicted.days,
+                    predicted.hours,
+                    predicted.minutes,
                 )
                 return fromHtmlLegacy(
                     "<font color=\"#6fc14b\">" + String.format(
-                        res.getString(R.string.unit_days), days
+                        res.getString(R.string.unit_days),
+                        days,
                     ) + "</font> " + "<font color=\"#33b5e5\"><small>" + String.format(
-                        res.getString(R.string.unit_hours), hours
-                    ) + "</small></font>"
+                        res.getString(R.string.unit_hours),
+                        hours,
+                    ) + "</small></font>",
                 )
             }
 
@@ -209,18 +216,22 @@ internal object DisplayStrings {
             return if (hours > 0) {
                 fromHtmlLegacy(
                     "<font color=\"#6fc14b\">" + String.format(
-                        res.getString(R.string.unit_hours), hours
+                        res.getString(R.string.unit_hours),
+                        hours,
                     ) + "</font> " + "<font color=\"#33b5e5\"><small>" + String.format(
-                        res.getString(R.string.unit_minutes), predicted.minutes
-                    ) + "</small></font>"
+                        res.getString(R.string.unit_minutes),
+                        predicted.minutes,
+                    ) + "</small></font>",
                 )
             } else {
                 fromHtmlLegacy(
                     "<font color=\"#33b5e5\"><small>" + String.format(
                         res.getQuantityString(
-                            R.plurals.n_minutes_medium, predicted.minutes
-                        ), predicted.minutes
-                    ) + "</small></font>"
+                            R.plurals.n_minutes_medium,
+                            predicted.minutes,
+                        ),
+                        predicted.minutes,
+                    ) + "</small></font>",
                 )
             }
         }
@@ -230,19 +241,19 @@ internal object DisplayStrings {
         return Html.fromHtml(source, Html.FROM_HTML_MODE_LEGACY)
     }
 
-    fun untilWhat(
-        info: BatteryInfo, prediction: BatteryInfo.Prediction = info.prediction
-    ): String {
+    fun untilWhat(info: BatteryInfo, prediction: BatteryInfo.Prediction = info.prediction): String {
         if (prediction.targetReached) {
             if (prediction.whatHappened == BatteryInfo.Prediction.UNTIL_DRAINED) {
                 return res.getString(R.string.activity_until_target, prediction.targetPercent)
             }
             return res.getString(
-                R.string.activity_target_reached, prediction.targetPercent
+                R.string.activity_target_reached,
+                prediction.targetPercent,
             )
         }
         return when (prediction.whatHappened) {
             BatteryInfo.Prediction.NONE -> ""
+
             BatteryInfo.Prediction.UNTIL_CHARGED -> {
                 if (prediction.targetPercent == 100) {
                     res.getString(R.string.activity_until_charged)

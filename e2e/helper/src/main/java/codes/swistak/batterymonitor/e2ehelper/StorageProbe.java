@@ -27,10 +27,6 @@ import android.net.Uri;
 import android.os.Process;
 import android.os.SystemClock;
 import android.util.Base64;
-
-import org.json.JSONObject;
-import org.json.JSONArray;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.lang.reflect.Method;
@@ -44,6 +40,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public final class StorageProbe extends Probe {
     private static final String APP = "codes.swistak.batterymonitor";
@@ -53,7 +51,9 @@ public final class StorageProbe extends Probe {
     @Override
     protected void execute(String phase) throws Exception {
         Context context = getTargetContext();
-        require(APP.equals(context.getPackageName()), "Storage probe target is not the released application ID");
+        require(
+                APP.equals(context.getPackageName()),
+                "Storage probe target is not the released application ID");
         switch (phase) {
             case "seedRunning":
                 seed(context, true);
@@ -82,10 +82,16 @@ public final class StorageProbe extends Probe {
                 seedComponentHistory(context);
                 break;
             case "readComponentHistory":
-                result.putString("componentHistoryJson", componentHistorySnapshot(context).toString());
+                result.putString(
+                        "componentHistoryJson", componentHistorySnapshot(context).toString());
                 return;
             case "runAutomaticAppend":
-                invoke(singleton(context, "logs.AutoLogExporter"), "export", new Class<?>[]{Context.class, boolean.class}, context, false);
+                invoke(
+                        singleton(context, "logs.AutoLogExporter"),
+                        "export",
+                        new Class<?>[] {Context.class, boolean.class},
+                        context,
+                        false);
                 return;
             case "settingsDefaults":
                 result.putString("defaultsJson", settingsDefaults(context).toString());
@@ -118,26 +124,74 @@ public final class StorageProbe extends Probe {
 
     private void requireHistorical(Context context) throws Exception {
         String actual = context.getPackageManager().getPackageInfo(APP, 0).versionName;
-        require("1.7.3".equals(actual), "Historical fixture producer must be actual 1.7.3; was " + actual);
+        require(
+                "1.7.3".equals(actual),
+                "Historical fixture producer must be actual 1.7.3; was " + actual);
     }
 
     private void seed(Context context, boolean running) throws Exception {
         requireHistorical(context);
         stopService(context);
         SharedPreferences preferences = context.getSharedPreferences(SETTINGS, 0);
-        require(preferences.edit().putBoolean("convert_to_fahrenheit", true).remove("temperature_unit").putInt("_applied_settings_migration_version", 3).putBoolean("enable_logging", true).putString("max_log_age", "-1").putString("autostart", running ? "always" : "auto").putString("icon_content", "temperature").putBoolean("show_icon_unit", true).commit(), "Historical settings commit failed");
-        require(context.getSharedPreferences("sp_store_main", 0).edit().putBoolean("first_run", false).putBoolean("serviceDesired", running).putBoolean("service_desired_migrated_to_sp_main", true).commit(), "Main state commit failed");
-        require(context.getSharedPreferences("sp_store", 0).edit().putBoolean("serviceDesired", running).commit(), "Service state commit failed");
+        require(
+                preferences
+                        .edit()
+                        .putBoolean("convert_to_fahrenheit", true)
+                        .remove("temperature_unit")
+                        .putInt("_applied_settings_migration_version", 3)
+                        .putBoolean("enable_logging", true)
+                        .putString("max_log_age", "-1")
+                        .putString("autostart", running ? "always" : "auto")
+                        .putString("icon_content", "temperature")
+                        .putBoolean("show_icon_unit", true)
+                        .commit(),
+                "Historical settings commit failed");
+        require(
+                context.getSharedPreferences("sp_store_main", 0)
+                        .edit()
+                        .putBoolean("first_run", false)
+                        .putBoolean("serviceDesired", running)
+                        .putBoolean("service_desired_migrated_to_sp_main", true)
+                        .commit(),
+                "Main state commit failed");
+        require(
+                context.getSharedPreferences("sp_store", 0)
+                        .edit()
+                        .putBoolean("serviceDesired", running)
+                        .commit(),
+                "Service state commit failed");
         Object alarms = construct(context, "alarms.AlarmDatabase");
         try {
-            Object enabled = type(context, "alarms.AlarmRecord").getConstructor(boolean.class, String.class, String.class).newInstance(true, "charge_rises", "83");
-            Object disabled = type(context, "alarms.AlarmRecord").getConstructor(boolean.class, String.class, String.class).newInstance(false, "charge_drops", "17");
-            require(Boolean.TRUE.equals(invoke(alarms, "replaceAllAlarms", List.class, Arrays.asList(enabled, disabled))), "Historical alarm persistence failed");
+            Object enabled =
+                    type(context, "alarms.AlarmRecord")
+                            .getConstructor(boolean.class, String.class, String.class)
+                            .newInstance(true, "charge_rises", "83");
+            Object disabled =
+                    type(context, "alarms.AlarmRecord")
+                            .getConstructor(boolean.class, String.class, String.class)
+                            .newInstance(false, "charge_drops", "17");
+            require(
+                    Boolean.TRUE.equals(
+                            invoke(
+                                    alarms,
+                                    "replaceAllAlarms",
+                                    List.class,
+                                    Arrays.asList(enabled, disabled))),
+                    "Historical alarm persistence failed");
         } finally {
             invoke(alarms, "close");
         }
         seedLogs(context);
-        require(context.getSharedPreferences("predictor_sp_store", 0).edit().clear().putFloat("key_ave_recharge_ac", 123456f).putFloat("key_ave_recharge_wl", 234567f).putFloat("key_ave_recharge_usb", 345678f).putInt("key_predictor_state_version", 2).commit(), "Predictor state commit failed");
+        require(
+                context.getSharedPreferences("predictor_sp_store", 0)
+                        .edit()
+                        .clear()
+                        .putFloat("key_ave_recharge_ac", 123456f)
+                        .putFloat("key_ave_recharge_wl", 234567f)
+                        .putFloat("key_ave_recharge_usb", 345678f)
+                        .putInt("key_predictor_state_version", 2)
+                        .commit(),
+                "Predictor state commit failed");
         report(snapshot(context).toString());
         // The service uses a separate process, just as in the historical production manifest.
         if (running) startService(context);
@@ -147,8 +201,22 @@ public final class StorageProbe extends Probe {
         Object logs = construct(context, "logs.LogDatabase");
         try {
             Class<?> record = type(context, "logs.LogRecord");
-            Object first = record.getConstructor(int.class, Integer.class, long.class, Integer.class, Integer.class).newInstance(3, 72, 1700000000000L, 287, 4011);
-            Object second = record.getConstructor(int.class, Integer.class, long.class, Integer.class, Integer.class).newInstance(3, 71, 1700000060000L, 291, 4007);
+            Object first =
+                    record.getConstructor(
+                                    int.class,
+                                    Integer.class,
+                                    long.class,
+                                    Integer.class,
+                                    Integer.class)
+                            .newInstance(3, 72, 1700000000000L, 287, 4011);
+            Object second =
+                    record.getConstructor(
+                                    int.class,
+                                    Integer.class,
+                                    long.class,
+                                    Integer.class,
+                                    Integer.class)
+                            .newInstance(3, 71, 1700000060000L, 291, 4007);
             invoke(logs, "replaceAllLogs", List.class, Arrays.asList(first, second));
         } finally {
             invoke(logs, "close");
@@ -157,40 +225,94 @@ public final class StorageProbe extends Probe {
 
     private void exportFixtures(Context context) throws Exception {
         requireHistorical(context);
-        boolean running = context.getSharedPreferences("sp_store_main", 0).getBoolean("serviceDesired", false);
+        boolean running =
+                context.getSharedPreferences("sp_store_main", 0)
+                        .getBoolean("serviceDesired", false);
         stopService(context);
         seedLogs(context);
         File directory = new File(context.getExternalFilesDir(null), "e2e-historical");
-        require(directory.isDirectory() || directory.mkdirs(), "Cannot create historical fixture directory");
+        require(
+                directory.isDirectory() || directory.mkdirs(),
+                "Cannot create historical fixture directory");
         Object settings = singleton(context, "settings.backup.SettingsBackup");
-        write(directory, "settings.json", invoke(settings, "exportToJson", SharedPreferences.class, context.getSharedPreferences(SETTINGS, 0)).toString());
+        write(
+                directory,
+                "settings.json",
+                invoke(
+                                settings,
+                                "exportToJson",
+                                SharedPreferences.class,
+                                context.getSharedPreferences(SETTINGS, 0))
+                        .toString());
         Object alarms = construct(context, "alarms.AlarmDatabase");
         try {
             Object backup = singleton(context, "alarms.backup.AlarmBackup");
-            write(directory, "alarms.json", invoke(backup, "exportToJson", alarms.getClass(), alarms).toString());
+            write(
+                    directory,
+                    "alarms.json",
+                    invoke(backup, "exportToJson", alarms.getClass(), alarms).toString());
         } finally {
             invoke(alarms, "close");
         }
         Class<?> dataType = type(context, "devicebackup.DeviceDataType");
         HashSet<Object> selection = new HashSet<>(Arrays.asList(dataType.getEnumConstants()));
         Object deviceBackup = singleton(context, "devicebackup.DeviceDataBackup");
-        write(directory, "device.json", invoke(deviceBackup, "exportToJson", new Class<?>[]{Context.class, java.util.Set.class}, context, selection).toString());
+        write(
+                directory,
+                "device.json",
+                invoke(
+                                deviceBackup,
+                                "exportToJson",
+                                new Class<?>[] {Context.class, java.util.Set.class},
+                                context,
+                                selection)
+                        .toString());
         File archive = new File(directory, PREFIX + "general.zip");
-        invoke(singleton(context, "devicebackup.GeneralBackup"), "exportToUri", new Class<?>[]{Context.class, Uri.class, SharedPreferences.class}, context, Uri.fromFile(archive), context.getSharedPreferences(SETTINGS, 0));
+        invoke(
+                singleton(context, "devicebackup.GeneralBackup"),
+                "exportToUri",
+                new Class<?>[] {Context.class, Uri.class, SharedPreferences.class},
+                context,
+                Uri.fromFile(archive),
+                context.getSharedPreferences(SETTINGS, 0));
         Object logs = construct(context, "logs.LogDatabase");
-        try (FileOutputStream output = new FileOutputStream(new File(directory, PREFIX + "history.csv"))) {
+        try (FileOutputStream output =
+                new FileOutputStream(new File(directory, PREFIX + "history.csv"))) {
             List<?> records = (List<?>) invoke(logs, "getAllLogRecords");
-            invoke(singleton(context, "logs.LogExport"), "writeCsv", new Class<?>[]{Context.class, java.io.OutputStream.class, List.class, boolean.class}, context, output, records, true);
+            invoke(
+                    singleton(context, "logs.LogExport"),
+                    "writeCsv",
+                    new Class<?>[] {
+                        Context.class, java.io.OutputStream.class, List.class, boolean.class
+                    },
+                    context,
+                    output,
+                    records,
+                    true);
         } finally {
             invoke(logs, "close");
         }
         JSONObject hashes = new JSONObject();
-        for (String name : new String[]{"settings.json", "alarms.json", "device.json", "general.zip", "history.csv"}) {
+        for (String name :
+                new String[] {
+                    "settings.json", "alarms.json", "device.json", "general.zip", "history.csv"
+                }) {
             File fixture = new File(directory, PREFIX + name);
             require(fixture.length() > 0, "Historical exporter produced empty " + name);
-            hashes.put(fixture.getName(), hex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(fixture.toPath()))));
+            hashes.put(
+                    fixture.getName(),
+                    hex(
+                            MessageDigest.getInstance("SHA-256")
+                                    .digest(Files.readAllBytes(fixture.toPath()))));
         }
-        JSONObject provenance = new JSONObject().put("producerVersion", "1.7.3").put("producerApkSha256", "eb5d370187c3699a9d4d74d1890e8226a165ed65f66a16e6a968aa5baf19aec7").put("producer", "Unmodified historical APK code; dedicated CI signature").put("sha256", hashes);
+        JSONObject provenance =
+                new JSONObject()
+                        .put("producerVersion", "1.7.3")
+                        .put(
+                                "producerApkSha256",
+                                "eb5d370187c3699a9d4d74d1890e8226a165ed65f66a16e6a968aa5baf19aec7")
+                        .put("producer", "Unmodified historical APK code; dedicated CI signature")
+                        .put("sha256", hashes);
         write(directory, "provenance.json", provenance.toString(2));
         report("fixtureDirectory=" + directory.getAbsolutePath());
         report(provenance.toString());
@@ -198,7 +320,15 @@ public final class StorageProbe extends Probe {
     }
 
     private void capture(Context context) throws Exception {
-        try (SQLiteDatabase logs = SQLiteDatabase.openDatabase(context.getDatabasePath("logs.db").getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor row = logs.rawQuery("SELECT COALESCE(MAX(_id),0),COALESCE(MAX(time),0) FROM logs", null)) {
+        try (SQLiteDatabase logs =
+                        SQLiteDatabase.openDatabase(
+                                context.getDatabasePath("logs.db").getPath(),
+                                null,
+                                SQLiteDatabase.OPEN_READONLY);
+                Cursor row =
+                        logs.rawQuery(
+                                "SELECT COALESCE(MAX(_id),0),COALESCE(MAX(time),0) FROM logs",
+                                null)) {
             require(row.moveToFirst(), "Could not capture history high-water mark");
             result.putLong("latestLogId", row.getLong(0));
             result.putLong("latestLogTime", row.getLong(1));
@@ -207,28 +337,38 @@ public final class StorageProbe extends Probe {
     }
 
     private static void startService(Context context) {
-        context.startForegroundService(new Intent().setComponent(new ComponentName(APP, APP + ".monitoring.BatteryInfoService")));
+        context.startForegroundService(
+                new Intent()
+                        .setComponent(
+                                new ComponentName(APP, APP + ".monitoring.BatteryInfoService")));
     }
 
     private static void stopService(Context context) {
         ComponentName service = new ComponentName(APP, APP + ".monitoring.BatteryInfoService");
         context.stopService(new Intent().setComponent(service));
-        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager manager =
+                (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         long deadline = SystemClock.elapsedRealtime() + 10000;
         do {
             boolean found = false;
-            // Instrumentation shares the target UID, whose own services remain visible for lifecycle checks.
-            @SuppressWarnings("deprecation") List<ActivityManager.RunningServiceInfo> services = manager.getRunningServices(Integer.MAX_VALUE);
+            // Instrumentation shares the target UID, whose own services remain visible for
+            // lifecycle checks.
+            @SuppressWarnings("deprecation")
+            List<ActivityManager.RunningServiceInfo> services =
+                    manager.getRunningServices(Integer.MAX_VALUE);
             for (ActivityManager.RunningServiceInfo info : services) {
                 if (service.equals(info.service)) found = true;
             }
             if (!found) {
-                // The stopped historical service process caches preferences independently of the probe.
-                List<ActivityManager.RunningAppProcessInfo> processes = manager.getRunningAppProcesses();
+                // The stopped historical service process caches preferences independently of the
+                // probe.
+                List<ActivityManager.RunningAppProcessInfo> processes =
+                        manager.getRunningAppProcesses();
                 if (processes != null) {
                     for (ActivityManager.RunningAppProcessInfo process : processes) {
-                        if ((APP + ".BIS").equals(process.processName) && process.uid == Process.myUid() && process.pid != Process.myPid())
-                            Process.killProcess(process.pid);
+                        if ((APP + ".BIS").equals(process.processName)
+                                && process.uid == Process.myUid()
+                                && process.pid != Process.myPid()) Process.killProcess(process.pid);
                     }
                 }
                 return;
@@ -236,46 +376,126 @@ public final class StorageProbe extends Probe {
             // Poll the actual remote service lifecycle; never race its final database write.
             SystemClock.sleep(50);
         } while (SystemClock.elapsedRealtime() < deadline);
-        throw new AssertionError("Historical monitoring service did not stop before seeding/export");
+        throw new AssertionError(
+                "Historical monitoring service did not stop before seeding/export");
     }
 
     private void verify(Context context, boolean running) throws Exception {
         SharedPreferences preferences = context.getSharedPreferences(SETTINGS, 0);
-        require("fahrenheit".equals(preferences.getString("temperature_unit", null)), "Expected migrated temperature_unit=fahrenheit; actual=" + preferences.getAll());
-        require("-1".equals(preferences.getString("max_log_age", null)), "History retention preference was reset");
-        require(preferences.getBoolean("enable_logging", false), "History logging preference was reset");
-        require("temperature".equals(preferences.getString("icon_content", null)), "Notification content preference was reset");
-        require(preferences.getBoolean("show_icon_unit", false), "Notification unit preference was reset");
-        require((running ? "always" : "auto").equals(preferences.getString("autostart", null)), "Autostart preference was reset");
-        try (SQLiteDatabase alarms = SQLiteDatabase.openDatabase(context.getDatabasePath("alarms.db").getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = alarms.rawQuery("SELECT enabled,type,threshold FROM alarms ORDER BY _id", null)) {
-            require(rows.getCount() == 2, "Expected two preserved alarms; actual=" + rows.getCount());
-            require(rows.moveToNext() && rows.getInt(0) == 1 && "charge_rises".equals(rows.getString(1)) && "83".equals(rows.getString(2)), "Enabled alarm was changed");
-            require(rows.moveToNext() && rows.getInt(0) == 0 && "charge_drops".equals(rows.getString(1)) && "17".equals(rows.getString(2)), "Disabled alarm was changed");
+        require(
+                "fahrenheit".equals(preferences.getString("temperature_unit", null)),
+                "Expected migrated temperature_unit=fahrenheit; actual=" + preferences.getAll());
+        require(
+                "-1".equals(preferences.getString("max_log_age", null)),
+                "History retention preference was reset");
+        require(
+                preferences.getBoolean("enable_logging", false),
+                "History logging preference was reset");
+        require(
+                "temperature".equals(preferences.getString("icon_content", null)),
+                "Notification content preference was reset");
+        require(
+                preferences.getBoolean("show_icon_unit", false),
+                "Notification unit preference was reset");
+        require(
+                (running ? "always" : "auto").equals(preferences.getString("autostart", null)),
+                "Autostart preference was reset");
+        try (SQLiteDatabase alarms =
+                        SQLiteDatabase.openDatabase(
+                                context.getDatabasePath("alarms.db").getPath(),
+                                null,
+                                SQLiteDatabase.OPEN_READONLY);
+                Cursor rows =
+                        alarms.rawQuery(
+                                "SELECT enabled,type,threshold FROM alarms ORDER BY _id", null)) {
+            require(
+                    rows.getCount() == 2,
+                    "Expected two preserved alarms; actual=" + rows.getCount());
+            require(
+                    rows.moveToNext()
+                            && rows.getInt(0) == 1
+                            && "charge_rises".equals(rows.getString(1))
+                            && "83".equals(rows.getString(2)),
+                    "Enabled alarm was changed");
+            require(
+                    rows.moveToNext()
+                            && rows.getInt(0) == 0
+                            && "charge_drops".equals(rows.getString(1))
+                            && "17".equals(rows.getString(2)),
+                    "Disabled alarm was changed");
         }
-        try (SQLiteDatabase logs = SQLiteDatabase.openDatabase(context.getDatabasePath("logs.db").getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = logs.rawQuery("SELECT status,charge,time,temperature,voltage FROM logs WHERE time IN (1700000000000,1700000060000) ORDER BY time", null)) {
-            require(rows.getCount() == 2, "Expected both historical measurements; actual=" + rows.getCount());
-            require(rows.moveToNext() && rows.getInt(0) == 3 && rows.getInt(1) == 72 && rows.getLong(2) == 1700000000000L && rows.getInt(3) == 287 && rows.getInt(4) == 4011, "First historical measurement changed");
-            require(rows.moveToNext() && rows.getInt(0) == 3 && rows.getInt(1) == 71 && rows.getLong(2) == 1700000060000L && rows.getInt(3) == 291 && rows.getInt(4) == 4007, "Second historical measurement changed");
+        try (SQLiteDatabase logs =
+                        SQLiteDatabase.openDatabase(
+                                context.getDatabasePath("logs.db").getPath(),
+                                null,
+                                SQLiteDatabase.OPEN_READONLY);
+                Cursor rows =
+                        logs.rawQuery(
+                                "SELECT status,charge,time,temperature,voltage FROM logs WHERE time IN (1700000000000,1700000060000) ORDER BY time",
+                                null)) {
+            require(
+                    rows.getCount() == 2,
+                    "Expected both historical measurements; actual=" + rows.getCount());
+            require(
+                    rows.moveToNext()
+                            && rows.getInt(0) == 3
+                            && rows.getInt(1) == 72
+                            && rows.getLong(2) == 1700000000000L
+                            && rows.getInt(3) == 287
+                            && rows.getInt(4) == 4011,
+                    "First historical measurement changed");
+            require(
+                    rows.moveToNext()
+                            && rows.getInt(0) == 3
+                            && rows.getInt(1) == 71
+                            && rows.getLong(2) == 1700000060000L
+                            && rows.getInt(3) == 291
+                            && rows.getInt(4) == 4007,
+                    "Second historical measurement changed");
         }
         SharedPreferences predictor = context.getSharedPreferences("predictor_sp_store", 0);
-        require(predictor.getFloat("key_ave_recharge_ac", -1) == 123456f && predictor.getFloat("key_ave_recharge_wl", -1) == 234567f && predictor.getFloat("key_ave_recharge_usb", -1) == 345678f, "Historical charging predictor values changed: " + predictor.getAll());
-        require(context.getSharedPreferences("sp_store_main", 0).getBoolean("serviceDesired", !running) == running, "Explicit monitoring choice changed across upgrade");
+        require(
+                predictor.getFloat("key_ave_recharge_ac", -1) == 123456f
+                        && predictor.getFloat("key_ave_recharge_wl", -1) == 234567f
+                        && predictor.getFloat("key_ave_recharge_usb", -1) == 345678f,
+                "Historical charging predictor values changed: " + predictor.getAll());
+        require(
+                context.getSharedPreferences("sp_store_main", 0)
+                                .getBoolean("serviceDesired", !running)
+                        == running,
+                "Explicit monitoring choice changed across upgrade");
         report(snapshot(context).toString());
     }
 
     private JSONObject settingsDefaults(Context context) throws Exception {
-        // The inventory comes from the app's settings definitions, independent of its backup schema.
+        // The inventory comes from the app's settings definitions, independent of its backup
+        // schema.
         Class<?> function = context.getClassLoader().loadClass("kotlin.jvm.functions.Function1");
-        Object strings = Proxy.newProxyInstance(context.getClassLoader(), new Class<?>[]{function}, (proxy, method, args) -> context.getString((Integer) args[0]));
+        Object strings =
+                Proxy.newProxyInstance(
+                        context.getClassLoader(),
+                        new Class<?>[] {function},
+                        (proxy, method, args) -> context.getString((Integer) args[0]));
         Object definitions = singleton(context, "settings.SettingsDefinitions");
-        JSONObject defaults = new JSONObject((java.util.Map<?, ?>) invoke(definitions, "defaultValues", function, strings));
+        JSONObject defaults =
+                new JSONObject(
+                        (java.util.Map<?, ?>)
+                                invoke(definitions, "defaultValues", function, strings));
 
         Object contract = singleton(context, "settings.SettingsContract");
         Class<?> theme = type(context, "ui.theme.ThemeSettingsKt");
-        defaults.put("ui_color_source", ((Enum<?>) theme.getMethod("colorSource", String.class).invoke(null, (String) null)).name());
-        defaults.put("ui_brightness", ((Enum<?>) theme.getMethod("brightness", String.class).invoke(null, (String) null)).name());
+        defaults.put(
+                "ui_color_source",
+                ((Enum<?>) theme.getMethod("colorSource", String.class).invoke(null, (String) null))
+                        .name());
+        defaults.put(
+                "ui_brightness",
+                ((Enum<?>) theme.getMethod("brightness", String.class).invoke(null, (String) null))
+                        .name());
         defaults.put("chip_content", JSONObject.wrap(invoke(contract, "getDEFAULT_CHIP_CONTENT")));
-        defaults.put("vital_signs_content", JSONObject.wrap(invoke(contract, "getDEFAULT_VITAL_SIGNS_CONTENT")));
+        defaults.put(
+                "vital_signs_content",
+                JSONObject.wrap(invoke(contract, "getDEFAULT_VITAL_SIGNS_CONTENT")));
         defaults.put("chip_content_order", defaultSettingsOrder(context, "ChipContentOrder"));
         defaults.put("vital_signs_order", defaultSettingsOrder(context, "VitalSignsOrder"));
         return defaults;
@@ -288,9 +508,16 @@ public final class StorageProbe extends Probe {
     }
 
     private void seedPortableSettings(Context context) throws Exception {
-        JSONObject fixture = new JSONObject(new String(Base64.decode(arguments.getString("fixture"), Base64.URL_SAFE), StandardCharsets.UTF_8));
+        JSONObject fixture =
+                new JSONObject(
+                        new String(
+                                Base64.decode(arguments.getString("fixture"), Base64.URL_SAFE),
+                                StandardCharsets.UTF_8));
         stopCurrentMonitoring(context);
-        SharedPreferences.Editor editor = context.getSharedPreferences(SETTINGS, 0).edit().remove("battery_current_multiplier_detection_pending");
+        SharedPreferences.Editor editor =
+                context.getSharedPreferences(SETTINGS, 0)
+                        .edit()
+                        .remove("battery_current_multiplier_detection_pending");
         for (Iterator<String> keys = fixture.keys(); keys.hasNext(); ) {
             String key = keys.next();
             Object value = fixture.get(key);
@@ -309,36 +536,119 @@ public final class StorageProbe extends Probe {
 
     private void seedBackupData(Context context) throws Exception {
         stopCurrentMonitoring(context);
-        require(context.getSharedPreferences(SETTINGS, 0).edit().putString("temperature_unit", "fahrenheit").putString("autostart", "never").putBoolean("enable_logging", false).putString("max_log_age", "-1").putString("ui_brightness", "Dark").putString("charging_target_mode", "custom").putInt("custom_charging_target", 87).putInt("discharging_target", 13).putString("battery_current_multiplier", "1").commit(), "Current backup settings seed failed");
+        require(
+                context.getSharedPreferences(SETTINGS, 0)
+                        .edit()
+                        .putString("temperature_unit", "fahrenheit")
+                        .putString("autostart", "never")
+                        .putBoolean("enable_logging", false)
+                        .putString("max_log_age", "-1")
+                        .putString("ui_brightness", "Dark")
+                        .putString("charging_target_mode", "custom")
+                        .putInt("custom_charging_target", 87)
+                        .putInt("discharging_target", 13)
+                        .putString("battery_current_multiplier", "1")
+                        .commit(),
+                "Current backup settings seed failed");
         replaceCurrentAlarms(context, false, false);
         replaceCurrentLogs(context, false, false);
-        require(context.getSharedPreferences("predictor_sp_store", 0).edit().clear().putFloat("key_ave_discharge", 456789f).putFloat("key_ave_recharge_ac", 123456f).putFloat("key_ave_recharge_wl", 234567f).putFloat("key_ave_recharge_usb", 345678f).putInt("key_predictor_state_version", 2).commit(), "Current predictor seed failed");
+        require(
+                context.getSharedPreferences("predictor_sp_store", 0)
+                        .edit()
+                        .clear()
+                        .putFloat("key_ave_discharge", 456789f)
+                        .putFloat("key_ave_recharge_ac", 123456f)
+                        .putFloat("key_ave_recharge_wl", 234567f)
+                        .putFloat("key_ave_recharge_usb", 345678f)
+                        .putInt("key_predictor_state_version", 2)
+                        .commit(),
+                "Current predictor seed failed");
     }
 
     private void seedSentinelData(Context context) throws Exception {
         seedBackupData(context);
-        require(context.getSharedPreferences(SETTINGS, 0).edit().putString("temperature_unit", "celsius").putBoolean("enable_logging", false).putString("max_log_age", "24").putString("icon_content", "percentage").putBoolean("show_icon_unit", false).commit(), "Sentinel settings seed failed");
+        require(
+                context.getSharedPreferences(SETTINGS, 0)
+                        .edit()
+                        .putString("temperature_unit", "celsius")
+                        .putBoolean("enable_logging", false)
+                        .putString("max_log_age", "24")
+                        .putString("icon_content", "percentage")
+                        .putBoolean("show_icon_unit", false)
+                        .commit(),
+                "Sentinel settings seed failed");
         replaceCurrentAlarms(context, true, false);
         replaceCurrentLogs(context, true, false);
-        require(context.getSharedPreferences("predictor_sp_store", 0).edit().putFloat("key_ave_recharge_ac", 999999f).commit(), "Sentinel predictor seed failed");
+        require(
+                context.getSharedPreferences("predictor_sp_store", 0)
+                        .edit()
+                        .putFloat("key_ave_recharge_ac", 999999f)
+                        .commit(),
+                "Sentinel predictor seed failed");
     }
 
-    private void replaceCurrentAlarms(Context context, boolean sentinel, boolean empty) throws Exception {
+    private void replaceCurrentAlarms(Context context, boolean sentinel, boolean empty)
+            throws Exception {
         Object database = construct(context, "alarms.AlarmDatabase");
         try {
-            java.lang.reflect.Constructor<?> record = type(context, "alarms.AlarmRecord").getConstructor(boolean.class, String.class, String.class);
-            List<?> alarms = empty ? Collections.emptyList() : sentinel ? Collections.singletonList(record.newInstance(false, "temp_rises", "444")) : Arrays.asList(record.newInstance(true, "charge_rises", "83"), record.newInstance(false, "charge_drops", "17"));
-            require(Boolean.TRUE.equals(invoke(database, "replaceAllAlarms", List.class, alarms)), "Current alarm persistence failed");
+            java.lang.reflect.Constructor<?> record =
+                    type(context, "alarms.AlarmRecord")
+                            .getConstructor(boolean.class, String.class, String.class);
+            List<?> alarms =
+                    empty
+                            ? Collections.emptyList()
+                            : sentinel
+                                    ? Collections.singletonList(
+                                            record.newInstance(false, "temp_rises", "444"))
+                                    : Arrays.asList(
+                                            record.newInstance(true, "charge_rises", "83"),
+                                            record.newInstance(false, "charge_drops", "17"));
+            require(
+                    Boolean.TRUE.equals(invoke(database, "replaceAllAlarms", List.class, alarms)),
+                    "Current alarm persistence failed");
         } finally {
             invoke(database, "close");
         }
     }
 
-    private void replaceCurrentLogs(Context context, boolean sentinel, boolean empty) throws Exception {
+    private void replaceCurrentLogs(Context context, boolean sentinel, boolean empty)
+            throws Exception {
         Object database = construct(context, "logs.LogDatabase");
         try {
-            java.lang.reflect.Constructor<?> record = type(context, "logs.LogRecord").getConstructor(int.class, Integer.class, long.class, Integer.class, Integer.class, Long.class, Long.class);
-            List<?> logs = empty ? Collections.emptyList() : sentinel ? Collections.singletonList(record.newInstance(3, 33, 1710000000000L, 299, 3999, null, null)) : Arrays.asList(record.newInstance(3, 72, 1700000000000L, 287, 4011, -120000L, 2100000L), record.newInstance(3, 71, 1700000060000L, 291, 4007, -140000L, 2070000L));
+            java.lang.reflect.Constructor<?> record =
+                    type(context, "logs.LogRecord")
+                            .getConstructor(
+                                    int.class,
+                                    Integer.class,
+                                    long.class,
+                                    Integer.class,
+                                    Integer.class,
+                                    Long.class,
+                                    Long.class);
+            List<?> logs =
+                    empty
+                            ? Collections.emptyList()
+                            : sentinel
+                                    ? Collections.singletonList(
+                                            record.newInstance(
+                                                    3, 33, 1710000000000L, 299, 3999, null, null))
+                                    : Arrays.asList(
+                                            record.newInstance(
+                                                    3,
+                                                    72,
+                                                    1700000000000L,
+                                                    287,
+                                                    4011,
+                                                    -120000L,
+                                                    2100000L),
+                                            record.newInstance(
+                                                    3,
+                                                    71,
+                                                    1700000060000L,
+                                                    291,
+                                                    4007,
+                                                    -140000L,
+                                                    2070000L));
             invoke(database, "replaceAllLogs", List.class, logs);
         } finally {
             invoke(database, "close");
@@ -348,25 +658,83 @@ public final class StorageProbe extends Probe {
     private void seedComponentHistory(Context context) throws Exception {
         long time = Long.parseLong(arguments.getString("componentHistoryTime"));
         Class<?> channelType = type(context, "monitoring.power.PowerMonitorChannel");
-        java.lang.reflect.Constructor<?> channel = channelType.getConstructor(int.class, String.class, String.class);
+        java.lang.reflect.Constructor<?> channel =
+                channelType.getConstructor(int.class, String.class, String.class);
         Object rail = channel.newInstance(1, "Fixture rail, \"GPU\"", null);
         Object subsystem = channel.newInstance(0, "Fixture radio", null);
-        java.lang.reflect.Constructor<?> observation = type(context, "monitoring.power.PowerMonitorObservation").getConstructor(channelType, String.class, long.class, long.class, long.class, Long.class, Long.class);
+        java.lang.reflect.Constructor<?> observation =
+                type(context, "monitoring.power.PowerMonitorObservation")
+                        .getConstructor(
+                                channelType,
+                                String.class,
+                                long.class,
+                                long.class,
+                                long.class,
+                                Long.class,
+                                Long.class);
         long energy = 9_007_199_254_740_993L;
-        Object firstRail = observation.newInstance(rail, "fixture-rail", energy, 10_000L, time - 3_000, null, null);
-        Object firstSubsystem = observation.newInstance(subsystem, "fixture-radio", 0L, 10_000L, time - 3_000, null, null);
-        Object laterRail = observation.newInstance(rail, "fixture-rail", energy + 240_000L, 12_000L, time - 1_000, 2_000L, 240_000L);
-        java.lang.reflect.Constructor<?> record = type(context, "logs.LogRecord").getConstructor(int.class, Integer.class, long.class, Integer.class, Integer.class, Long.class, Long.class, List.class);
-        Object first = record.newInstance(3, 72, time, 287, 4011, -120000L, 2100000L, Arrays.asList(firstSubsystem, firstRail));
-        Object second = record.newInstance(3, 71, time, 291, 4007, -140000L, 2070000L, Collections.singletonList(laterRail));
+        Object firstRail =
+                observation.newInstance(
+                        rail, "fixture-rail", energy, 10_000L, time - 3_000, null, null);
+        Object firstSubsystem =
+                observation.newInstance(
+                        subsystem, "fixture-radio", 0L, 10_000L, time - 3_000, null, null);
+        Object laterRail =
+                observation.newInstance(
+                        rail,
+                        "fixture-rail",
+                        energy + 240_000L,
+                        12_000L,
+                        time - 1_000,
+                        2_000L,
+                        240_000L);
+        java.lang.reflect.Constructor<?> record =
+                type(context, "logs.LogRecord")
+                        .getConstructor(
+                                int.class,
+                                Integer.class,
+                                long.class,
+                                Integer.class,
+                                Integer.class,
+                                Long.class,
+                                Long.class,
+                                List.class);
+        Object first =
+                record.newInstance(
+                        3,
+                        72,
+                        time,
+                        287,
+                        4011,
+                        -120000L,
+                        2100000L,
+                        Arrays.asList(firstSubsystem, firstRail));
+        Object second =
+                record.newInstance(
+                        3,
+                        71,
+                        time,
+                        291,
+                        4007,
+                        -140000L,
+                        2070000L,
+                        Collections.singletonList(laterRail));
         Object database = construct(context, "logs.LogDatabase");
         try {
             if ("appendComponentHistory".equals(arguments.getString("phase"))) {
                 Class<?> sequence = context.getClassLoader().loadClass("kotlin.sequences.Sequence");
-                Object newRecord = Proxy.newProxyInstance(context.getClassLoader(), new Class<?>[]{sequence}, (proxy, method, args) -> Collections.singletonList(second).iterator());
+                Object newRecord =
+                        Proxy.newProxyInstance(
+                                context.getClassLoader(),
+                                new Class<?>[] {sequence},
+                                (proxy, method, args) ->
+                                        Collections.singletonList(second).iterator());
                 invoke(database, "addLogs", sequence, newRecord);
             } else {
-                List<?> records = arguments.containsKey("firstComponentRecordOnly") ? Collections.singletonList(first) : Arrays.asList(first, second);
+                List<?> records =
+                        arguments.containsKey("firstComponentRecordOnly")
+                                ? Collections.singletonList(first)
+                                : Arrays.asList(first, second);
                 invoke(database, "replaceAllLogs", List.class, records);
             }
         } finally {
@@ -378,9 +746,26 @@ public final class StorageProbe extends Probe {
         JSONArray samples = new JSONArray();
         File path = context.getDatabasePath("logs.db");
         if (!path.isFile()) return samples;
-        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(path.getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = database.rawQuery("SELECT l.charge,p.monitor_type,p.monitor_name,p.discriminator,p.segment,p.energy_uj," + "p.source_elapsed_ms,p.source_time_ms,p.interval_ms,p.interval_uj " + "FROM power_monitor_observations p JOIN logs l ON p.log_id=l._id " + "ORDER BY l.time,l._id,p.monitor_type,p.monitor_name", null)) {
+        try (SQLiteDatabase database =
+                        SQLiteDatabase.openDatabase(
+                                path.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+                Cursor rows =
+                        database.rawQuery(
+                                "SELECT l.charge,p.monitor_type,p.monitor_name,p.discriminator,p.segment,p.energy_uj,"
+                                        + "p.source_elapsed_ms,p.source_time_ms,p.interval_ms,p.interval_uj "
+                                        + "FROM power_monitor_observations p JOIN logs l ON p.log_id=l._id "
+                                        + "ORDER BY l.time,l._id,p.monitor_type,p.monitor_name",
+                                null)) {
             while (rows.moveToNext()) {
-                JSONObject sample = new JSONObject().put("logCharge", rows.getInt(0)).put("type", rows.getInt(1)).put("name", rows.getString(2)).put("segment", rows.getString(4)).put("energyMicroJoules", rows.getLong(5)).put("sourceElapsedMillis", rows.getLong(6)).put("sourceTimeMillis", rows.getLong(7));
+                JSONObject sample =
+                        new JSONObject()
+                                .put("logCharge", rows.getInt(0))
+                                .put("type", rows.getInt(1))
+                                .put("name", rows.getString(2))
+                                .put("segment", rows.getString(4))
+                                .put("energyMicroJoules", rows.getLong(5))
+                                .put("sourceElapsedMillis", rows.getLong(6))
+                                .put("sourceTimeMillis", rows.getLong(7));
                 if (!rows.isNull(3)) sample.put("discriminator", rows.getString(3));
                 if (!rows.isNull(8)) sample.put("intervalMillis", rows.getLong(8));
                 if (!rows.isNull(9)) sample.put("intervalMicroJoules", rows.getLong(9));
@@ -391,37 +776,89 @@ public final class StorageProbe extends Probe {
     }
 
     private void stopCurrentMonitoring(Context context) throws Exception {
-        require(Boolean.TRUE.equals(invoke(singleton(context, "monitoring.MonitoringDesiredState"), "write", new Class<?>[]{Context.class, boolean.class}, context, false)), "Could not persist explicitly stopped monitoring");
-        Object watchdog = type(context, "monitoring.BackgroundServiceWatchdog").getField("Companion").get(null);
+        require(
+                Boolean.TRUE.equals(
+                        invoke(
+                                singleton(context, "monitoring.MonitoringDesiredState"),
+                                "write",
+                                new Class<?>[] {Context.class, boolean.class},
+                                context,
+                                false)),
+                "Could not persist explicitly stopped monitoring");
+        Object watchdog =
+                type(context, "monitoring.BackgroundServiceWatchdog")
+                        .getField("Companion")
+                        .get(null);
         invoke(watchdog, "cancel", Context.class, context);
         stopService(context);
-        require(Boolean.FALSE.equals(invoke(singleton(context, "monitoring.MonitoringDesiredState"), "read", Context.class, context)), "Monitoring desire remained active after stop");
+        require(
+                Boolean.FALSE.equals(
+                        invoke(
+                                singleton(context, "monitoring.MonitoringDesiredState"),
+                                "read",
+                                Context.class,
+                                context)),
+                "Monitoring desire remained active after stop");
     }
 
     private void startMonitoringForAlarm(Context context) throws Exception {
         stopCurrentMonitoring(context);
-        require(context.getSharedPreferences(SETTINGS, 0).edit().putBoolean("enable_logging", true).putString("max_log_age", "-1").putString("autostart", "always").commit(), "Alarm monitoring settings seed failed");
+        require(
+                context.getSharedPreferences(SETTINGS, 0)
+                        .edit()
+                        .putBoolean("enable_logging", true)
+                        .putString("max_log_age", "-1")
+                        .putString("autostart", "always")
+                        .commit(),
+                "Alarm monitoring settings seed failed");
         replaceCurrentAlarms(context, false, true);
         replaceCurrentLogs(context, false, true);
-        NotificationManager notifications = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationManager notifications =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         require(notifications != null, "Notification service is unavailable");
         notifications.cancelAll();
-        require(Boolean.TRUE.equals(invoke(singleton(context, "monitoring.MonitoringDesiredState"), "write", new Class<?>[]{Context.class, boolean.class}, context, true)), "Could not persist requested monitoring start");
+        require(
+                Boolean.TRUE.equals(
+                        invoke(
+                                singleton(context, "monitoring.MonitoringDesiredState"),
+                                "write",
+                                new Class<?>[] {Context.class, boolean.class},
+                                context,
+                                true)),
+                "Could not persist requested monitoring start");
         startService(context);
     }
 
     private void alarmFailure(Context context, boolean install) throws Exception {
-        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(context.getDatabasePath("alarms.db").getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
-            database.execSQL(install ? "CREATE TRIGGER e2e_fail_restore BEFORE INSERT ON alarms BEGIN SELECT RAISE(ABORT, 'injected alarm failure'); END" : "DROP TRIGGER IF EXISTS e2e_fail_restore");
+        try (SQLiteDatabase database =
+                SQLiteDatabase.openDatabase(
+                        context.getDatabasePath("alarms.db").getPath(),
+                        null,
+                        SQLiteDatabase.OPEN_READWRITE)) {
+            database.execSQL(
+                    install
+                            ? "CREATE TRIGGER e2e_fail_restore BEFORE INSERT ON alarms BEGIN SELECT RAISE(ABORT, 'injected alarm failure'); END"
+                            : "DROP TRIGGER IF EXISTS e2e_fail_restore");
         }
     }
 
     private JSONArray alarmSnapshot(Context context) throws Exception {
         JSONArray result = new JSONArray();
         if (!context.getDatabasePath("alarms.db").isFile()) return result;
-        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(context.getDatabasePath("alarms.db").getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = database.rawQuery("SELECT enabled,type,threshold FROM alarms ORDER BY _id", null)) {
+        try (SQLiteDatabase database =
+                        SQLiteDatabase.openDatabase(
+                                context.getDatabasePath("alarms.db").getPath(),
+                                null,
+                                SQLiteDatabase.OPEN_READONLY);
+                Cursor rows =
+                        database.rawQuery(
+                                "SELECT enabled,type,threshold FROM alarms ORDER BY _id", null)) {
             while (rows.moveToNext())
-                result.put(new JSONObject().put("enabled", rows.getInt(0) == 1).put("type", rows.getString(1)).put("threshold", rows.getString(2)));
+                result.put(
+                        new JSONObject()
+                                .put("enabled", rows.getInt(0) == 1)
+                                .put("type", rows.getString(1))
+                                .put("threshold", rows.getString(2)));
         }
         return result;
     }
@@ -429,12 +866,30 @@ public final class StorageProbe extends Probe {
     private JSONArray logSnapshot(Context context) throws Exception {
         JSONArray result = new JSONArray();
         if (!context.getDatabasePath("logs.db").isFile()) return result;
-        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(context.getDatabasePath("logs.db").getPath(), null, SQLiteDatabase.OPEN_READONLY); Cursor rows = database.rawQuery("SELECT * FROM logs ORDER BY time,_id", null)) {
+        try (SQLiteDatabase database =
+                        SQLiteDatabase.openDatabase(
+                                context.getDatabasePath("logs.db").getPath(),
+                                null,
+                                SQLiteDatabase.OPEN_READONLY);
+                Cursor rows = database.rawQuery("SELECT * FROM logs ORDER BY time,_id", null)) {
             while (rows.moveToNext()) {
                 JSONObject record = new JSONObject();
-                for (String column : new String[]{"status", "charge", "time", "temperature", "voltage", "current", "remaining_charge_uah"}) {
+                for (String column :
+                        new String[] {
+                            "status",
+                            "charge",
+                            "time",
+                            "temperature",
+                            "voltage",
+                            "current",
+                            "remaining_charge_uah"
+                        }) {
                     int index = rows.getColumnIndex(column);
-                    record.put(column, index < 0 || rows.isNull(index) ? JSONObject.NULL : rows.getLong(index));
+                    record.put(
+                            column,
+                            index < 0 || rows.isNull(index)
+                                    ? JSONObject.NULL
+                                    : rows.getLong(index));
                 }
                 result.put(record);
             }
@@ -445,11 +900,30 @@ public final class StorageProbe extends Probe {
     private JSONObject snapshot(Context context) throws Exception {
         boolean desired;
         try {
-            desired = Boolean.TRUE.equals(invoke(singleton(context, "monitoring.MonitoringDesiredState"), "read", Context.class, context));
+            desired =
+                    Boolean.TRUE.equals(
+                            invoke(
+                                    singleton(context, "monitoring.MonitoringDesiredState"),
+                                    "read",
+                                    Context.class,
+                                    context));
         } catch (ClassNotFoundException historicalVersion) {
-            desired = context.getSharedPreferences("sp_store_main", 0).getBoolean("serviceDesired", false);
+            desired =
+                    context.getSharedPreferences("sp_store_main", 0)
+                            .getBoolean("serviceDesired", false);
         }
-        return new JSONObject().put("settings", new JSONObject(context.getSharedPreferences(SETTINGS, 0).getAll())).put("main", new JSONObject(context.getSharedPreferences("sp_store_main", 0).getAll())).put("predictor", new JSONObject(context.getSharedPreferences("predictor_sp_store", 0).getAll())).put("alarms", alarmSnapshot(context)).put("logs", logSnapshot(context)).put("monitoringDesired", desired);
+        return new JSONObject()
+                .put("settings", new JSONObject(context.getSharedPreferences(SETTINGS, 0).getAll()))
+                .put(
+                        "main",
+                        new JSONObject(context.getSharedPreferences("sp_store_main", 0).getAll()))
+                .put(
+                        "predictor",
+                        new JSONObject(
+                                context.getSharedPreferences("predictor_sp_store", 0).getAll()))
+                .put("alarms", alarmSnapshot(context))
+                .put("logs", logSnapshot(context))
+                .put("monitoringDesired", desired);
     }
 
     private Class<?> type(Context context, String name) throws Exception {
@@ -464,11 +938,13 @@ public final class StorageProbe extends Probe {
         return type(context, name).getConstructor(Context.class).newInstance(context);
     }
 
-    private static Object invoke(Object target, String name, Class<?> argumentType, Object argument) throws Exception {
-        return invoke(target, name, new Class<?>[]{argumentType}, argument);
+    private static Object invoke(Object target, String name, Class<?> argumentType, Object argument)
+            throws Exception {
+        return invoke(target, name, new Class<?>[] {argumentType}, argument);
     }
 
-    private static Object invoke(Object target, String name, Class<?>[] types, Object... arguments) throws Exception {
+    private static Object invoke(Object target, String name, Class<?>[] types, Object... arguments)
+            throws Exception {
         Method method = target.getClass().getDeclaredMethod(name, types);
         method.setAccessible(true);
         return method.invoke(target, arguments);
@@ -479,7 +955,9 @@ public final class StorageProbe extends Probe {
     }
 
     private static void write(File directory, String name, String value) throws Exception {
-        Files.write(new File(directory, PREFIX + name).toPath(), value.getBytes(StandardCharsets.UTF_8));
+        Files.write(
+                new File(directory, PREFIX + name).toPath(),
+                value.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String hex(byte[] bytes) {

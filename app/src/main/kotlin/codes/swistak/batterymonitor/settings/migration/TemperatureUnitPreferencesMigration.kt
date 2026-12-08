@@ -19,11 +19,9 @@ import codes.swistak.batterymonitor.settings.TemperatureUnit
 internal object TemperatureUnitPreferencesMigration : SettingsMigration {
     override val version: Int = 4
 
-    override fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    ) {
+    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
         if (!preferences.contains(SettingsContract.KEY_TEMPERATURE_UNIT) && preferences.contains(
-                SettingsContract.LEGACY_KEY_CONVERT_F
+                SettingsContract.LEGACY_KEY_CONVERT_F,
             )
         ) {
             editor.putString(
@@ -32,15 +30,13 @@ internal object TemperatureUnitPreferencesMigration : SettingsMigration {
                     TemperatureUnit.FAHRENHEIT.preferenceValue
                 } else {
                     TemperatureUnit.CELSIUS.preferenceValue
-                }
+                },
             )
         }
         editor.remove(SettingsContract.LEGACY_KEY_CONVERT_F)
     }
 
-    fun restoreImportedSettings(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) {
+    fun restoreImportedSettings(editor: SharedPreferences.Editor, settings: Map<String, Any>) {
         val importedUnit = settings[SettingsContract.KEY_TEMPERATURE_UNIT] as? String
         val unit = if (importedUnit != null) {
             TemperatureUnit.fromPreference(importedUnit)

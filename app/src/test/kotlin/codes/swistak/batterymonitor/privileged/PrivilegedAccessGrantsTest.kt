@@ -44,7 +44,7 @@ class PrivilegedAccessGrantsTest {
             permissions.grantPermissions(FINE_POWER_MONITOR_PERMISSION)
             assertEquals(
                 PackageManager.PERMISSION_GRANTED,
-                app.checkSelfPermission(FINE_POWER_MONITOR_PERMISSION)
+                app.checkSelfPermission(FINE_POWER_MONITOR_PERMISSION),
             )
             PrivilegedAccess.setEnabled(PrivilegedAccessSettings(adb = true))
             assertFalse(PrivilegedAccess.isEnabled())
@@ -73,9 +73,11 @@ class PrivilegedAccessGrantsTest {
             assertNotEquals(metadataOnly, withDump)
             assertTrue(PrivilegedAccess.isMonitoringEnabled())
             assertFalse(PrivilegedAccess.isShellEnabled())
-            assertNull(PrivilegedAccess.readRootBatterySnapshot(object : CommandExecutor {
-                override fun run(command: String): String = error("Unexpected root probe: $command")
-            }))
+            assertNull(
+                PrivilegedAccess.readRootBatterySnapshot(object : CommandExecutor {
+                    override fun run(command: String): String = error("Unexpected root probe: $command")
+                }),
+            )
 
             permissions.denyPermissions(Manifest.permission.DUMP)
             assertNotEquals(withDump, PrivilegedAccess.accessRevision)

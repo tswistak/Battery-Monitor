@@ -68,7 +68,7 @@ internal object CsvLogImporter {
         "sr",
         "tr",
         "zh-Hans",
-        "zh-Hant"
+        "zh-Hant",
     )
 
     @Throws(IllegalArgumentException::class, IllegalStateException::class)
@@ -78,7 +78,7 @@ internal object CsvLogImporter {
         val records = decodeRecords(
             rows = readCsvRows(reader),
             statusCodeFor = { statusCodes[it.trim()] },
-            timestampFor = historyTimestampParser(context)
+            timestampFor = historyTimestampParser(context),
         ).onEach { restored++ }.iterator()
         if (!records.hasNext()) return 0
 
@@ -97,7 +97,7 @@ internal object CsvLogImporter {
     internal fun decodeRecords(
         rows: Sequence<List<String>>,
         statusCodeFor: (String) -> Int?,
-        timestampFor: (String, String) -> Long?
+        timestampFor: (String, String) -> Long?,
     ): Sequence<LogRecord> {
         val source = rows.filterNot { row -> row.all(String::isBlank) }.iterator()
         require(source.hasNext()) { "The CSV file contains no log header" }
@@ -112,7 +112,7 @@ internal object CsvLogImporter {
             val row = normalizeHistoryRow(fields, columnCount, index + 2)
             val statusLabel = row[2]
             val statusCode = sampleStatusCode(statusLabel) ?: statusCodeFor(statusLabel)
-            ?: throw IllegalArgumentException("Unknown status in CSV row ${index + 2}")
+                ?: throw IllegalArgumentException("Unknown status in CSV row ${index + 2}")
             val timestamp = timestampFor(row[0].trim(), row[1].trim())
                 ?: throw IllegalArgumentException("Invalid timestamp in CSV row ${index + 2}")
             val isBoot = statusCode == LogDatabase.STATUS_BOOT_COMPLETED
@@ -128,18 +128,26 @@ internal object CsvLogImporter {
                     ?: throw IllegalArgumentException("Invalid charge in CSV row ${index + 2}"),
                 time = timestamp,
                 temperature = if (isBoot) null else parseScaledDecimal(
-                    row[4], 10.0, "temperature", index + 2
+                    row[4],
+                    10.0,
+                    "temperature",
+                    index + 2,
                 ),
                 voltage = if (isBoot) null else parseScaledDecimal(
-                    row[6], 1000.0, "voltage", index + 2
+                    row[6],
+                    1000.0,
+                    "voltage",
+                    index + 2,
                 ),
                 currentMicroAmps = if (isBoot || !hasMeasurements) null
                 else parseOptionalLong(row[7], "current", index + 2),
                 remainingChargeMicroampHours = if (isBoot || !hasMeasurements) null
                 else parseOptionalLong(
-                    row[8], "remaining charge", index + 2
+                    row[8],
+                    "remaining charge",
+                    index + 2,
                 )?.also { require(it >= 0) { "Invalid remaining charge in CSV row ${index + 2}" } },
-                powerMonitors = powerMonitors
+                powerMonitors = powerMonitors,
             )
         }
     }
@@ -163,7 +171,7 @@ internal object CsvLogImporter {
             setOf("charge", "charge_percentage"),
             setOf("temperature", "degrees_celsius", "c"),
             setOf("temperature f", "degrees_fahrenheit", "f"),
-            setOf("voltage", "volts", "v")
+            setOf("voltage", "volts", "v"),
         )
         return fields.indices.all { fields[it] in englishAliases[it] } || supportedLocaleTags.any { localeTag ->
             fields == LogExport.batteryCsvHeader(localizedContext(context, localeTag))
@@ -188,7 +196,7 @@ internal object CsvLogImporter {
         }
         for (index in 4..6) {
             require(
-                row[index].isBlank() || row[index].trim().toDoubleOrNull()?.isFinite() == true
+                row[index].isBlank() || row[index].trim().toDoubleOrNull()?.isFinite() == true,
             ) {
                 "Invalid measurement in CSV row $line"
             }
@@ -224,8 +232,9 @@ internal object CsvLogImporter {
                 ?: throw IOException("Could not open CSV source")
             BufferedReader(
                 InputStreamReader(
-                    BackupImportInputStream(input), StandardCharsets.UTF_8.newDecoder()
-                )
+                    BackupImportInputStream(input),
+                    StandardCharsets.UTF_8.newDecoder(),
+                ),
             ).use(read)
         }
 
@@ -243,7 +252,7 @@ internal object CsvLogImporter {
                     val suffix = if (plugged == 0) "" else " ${pluggedValues[plugged]}"
                     put(
                         newStatuses[status] + suffix,
-                        LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_NEW)
+                        LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_NEW),
                     )
                 }
             }
@@ -253,13 +262,13 @@ internal object CsvLogImporter {
                     val suffix = if (plugged == 0) "" else " ${pluggedValues[plugged]}"
                     put(
                         oldStatuses[status] + suffix,
-                        LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_OLD)
+                        LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_OLD),
                     )
                 }
             }
             put(
                 resources.getString(R.string.status_boot_completed),
-                LogDatabase.STATUS_BOOT_COMPLETED
+                LogDatabase.STATUS_BOOT_COMPLETED,
             )
         }
     }
@@ -271,7 +280,7 @@ internal object CsvLogImporter {
         val seenPatterns = mutableSetOf<String>()
         val localeTags = supportedLocaleTags + listOf(
             context.resources.configuration.locales[0].toLanguageTag(),
-            Locale.getDefault().toLanguageTag()
+            Locale.getDefault().toLanguageTag(),
         )
         for (localeTag in localeTags.distinct()) {
             val locale = Locale.forLanguageTag(localeTag)
@@ -279,16 +288,19 @@ internal object CsvLogImporter {
             val datePatterns = buildSet {
                 (AndroidDateFormat.getDateFormat(localeContext) as? SimpleDateFormat)?.toPattern()
                     ?.let(::add)
-                (DateFormat.getDateInstance(
-                    DateFormat.SHORT, locale
-                ) as? SimpleDateFormat)?.toPattern()?.let(::add)
+                (
+                    DateFormat.getDateInstance(
+                        DateFormat.SHORT,
+                        locale,
+                    ) as? SimpleDateFormat
+                    )?.toPattern()?.let(::add)
                 add("yyyy-MM-dd")
             }
             val baseTimePatterns = setOf(
                 AndroidDateFormat.getBestDateTimePattern(locale, "Hms"),
                 AndroidDateFormat.getBestDateTimePattern(locale, "hms"),
                 "HH:mm:ss",
-                "h:mm:ss a"
+                "h:mm:ss a",
             )
             val timePatterns =
                 baseTimePatterns + baseTimePatterns.map { it.replace("ss", "ss.SSS") }
@@ -308,10 +320,11 @@ internal object CsvLogImporter {
     }
 
     @SuppressLint("AppBundleLocaleChanges")
-    private fun localizedContext(context: Context, localeTag: String): Context =
-        context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+    private fun localizedContext(context: Context, localeTag: String): Context = context.createConfigurationContext(
+        Configuration(context.resources.configuration).apply {
             setLocale(Locale.forLanguageTag(localeTag))
-        })
+        },
+    )
 
     internal fun historyTimestampParser(context: Context): (String, String) -> Long? {
         val formats by lazy { timestampFormats(context) }
@@ -324,8 +337,7 @@ internal object CsvLogImporter {
         }
     }
 
-    private fun String.normalizeTimestampSpaces(): String =
-        replace('\u00A0', ' ').replace('\u202F', ' ')
+    private fun String.normalizeTimestampSpaces(): String = replace('\u00A0', ' ').replace('\u202F', ' ')
 
     private fun DateFormat.parseFully(value: String): Long? {
         val position = ParsePosition(0)
@@ -395,6 +407,7 @@ internal object CsvLogImporter {
                 }
 
                 !quoted && character == ',' -> endField()
+
                 else -> {
                     require(!afterQuote) { "Unexpected text after quoted CSV field" }
                     field.append(character)

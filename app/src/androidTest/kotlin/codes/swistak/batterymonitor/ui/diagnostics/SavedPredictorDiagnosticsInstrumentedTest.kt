@@ -55,8 +55,8 @@ class SavedPredictorDiagnosticsInstrumentedTest {
         assumeTrue(
             "Notification denial is covered separately; do not alter permission for this storage test",
             Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED,
         )
         val main = context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, 0)
         val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
@@ -73,29 +73,30 @@ class SavedPredictorDiagnosticsInstrumentedTest {
             assertTrue(MonitoringDesiredState.write(context, false))
             context.stopService(Intent(context, BatteryInfoService::class.java))
             val version = PackageInfoCompat.getLongVersionCode(
-                context.packageManager.getPackageInfo(context.packageName, 0)
+                context.packageManager.getPackageInfo(context.packageName, 0),
             )
             assertTrue(
                 main.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putBoolean(SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, true)
-                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
             )
             assertTrue(
                 settings.edit().putBoolean(SettingsContract.KEY_USE_ROOT, false)
                     .putBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
                     .putBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false)
-                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
+                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit(),
             )
             val key = Predictor.KEY_AVERAGE[0]
             assertTrue(
                 predictor.edit().clear().putFloat(key, 123456.75f)
-                    .putInt(Predictor.KEY_STATE_VERSION, 2).commit()
+                    .putInt(Predictor.KEY_STATE_VERSION, 2).commit(),
             )
             scenario = ActivityScenario.launch(
                 Intent(
-                    context, BatteryInfoActivity::class.java
+                    context,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoActivity.EXTRA_SECTION, "diagnostics")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
             lateinit var fragment: PersistentFragment
             scenario.onActivity { launched ->
@@ -103,7 +104,7 @@ class SavedPredictorDiagnosticsInstrumentedTest {
                 ViewModelProvider(activity)[StartupDialogViewModel::class.java].dismissBatteryPrompt()
                 activity.supportFragmentManager.executePendingTransactions()
                 fragment = activity.supportFragmentManager.findFragmentByTag(
-                    PersistentFragment.FRAG_TAG
+                    PersistentFragment.FRAG_TAG,
                 ) as PersistentFragment
             }
             selectTab(R.string.diag_raw)
@@ -120,7 +121,7 @@ class SavedPredictorDiagnosticsInstrumentedTest {
             copyRawValue(key, "345678.5", clipboard)
             assertFalse(
                 "Reading saved diagnostics restarted monitoring",
-                MonitoringDesiredState.read(context)
+                MonitoringDesiredState.read(context),
             )
             assertFalse(fragment.monitoring.state.value.availability == MonitoringAvailability.LIVE)
             assertNull(fragment.monitoring.state.value.snapshot?.recentPredictorData)
@@ -154,11 +155,14 @@ class SavedPredictorDiagnosticsInstrumentedTest {
         await("Raw search field was not available") { find { it.isEditable } != null }
         assertTrue(
             find { it.isEditable }?.performAction(
-                AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                AccessibilityNodeInfo.ACTION_SET_TEXT,
+                Bundle().apply {
                     putCharSequence(
-                        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, query
+                        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                        query,
                     )
-                }) == true
+                },
+            ) == true,
         )
         instrumentation.waitForIdleSync()
     }
@@ -167,14 +171,15 @@ class SavedPredictorDiagnosticsInstrumentedTest {
         val text = context.getString(label)
         fun button(): SemanticsNode? = semanticsNodes().firstOrNull { node ->
             node.config.getOrNull(SemanticsProperties.Text)
-                ?.any { it.text == text } == true && node.config.contains(SemanticsActions.OnClick) && !node.config.contains(
-                SemanticsProperties.Disabled
-            )
+                ?.any { it.text == text } == true && node.config.contains(SemanticsActions.OnClick) &&
+                !node.config.contains(
+                    SemanticsProperties.Disabled,
+                )
         }
 
         fun list(): SemanticsNode? = semanticsNodes().firstOrNull { node ->
             node.config.contains(SemanticsProperties.VerticalScrollAxisRange) && node.config.contains(
-                SemanticsActions.ScrollBy
+                SemanticsActions.ScrollBy,
             ) && node.config.getOrNull(SemanticsProperties.IndexForKey)?.invoke("operation") == 0
         }
         await("App operation did not finish composing after the tab change") {
@@ -198,8 +203,9 @@ class SavedPredictorDiagnosticsInstrumentedTest {
                     assertTrue(
                         "App operation list rejected a vertical scroll",
                         scroll.config[SemanticsActions.ScrollBy].action?.invoke(
-                            0f, (scroll.boundsInRoot.height * 0.85f).coerceAtLeast(1f)
-                        ) == true
+                            0f,
+                            (scroll.boundsInRoot.height * 0.85f).coerceAtLeast(1f),
+                        ) == true,
                     )
                 }
             }
@@ -210,7 +216,7 @@ class SavedPredictorDiagnosticsInstrumentedTest {
                 main {
                     val range =
                         list()?.config?.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
-                    advanced = button() != null || range != null && range.value() > before
+                    advanced = button() != null || (range != null && range.value() > before)
                 }
                 advanced
             }
@@ -224,7 +230,7 @@ class SavedPredictorDiagnosticsInstrumentedTest {
         val text = context.getString(label)
         fun tab() = semanticsNodes().firstOrNull {
             it.config.contains(SemanticsProperties.Selected) && it.config.getOrNull(
-                SemanticsProperties.Text
+                SemanticsProperties.Text,
             )?.any { value -> value.text == text } == true
         }
         await("Diagnostics tab was not composed: $text") {
@@ -250,9 +256,8 @@ class SavedPredictorDiagnosticsInstrumentedTest {
         instrumentation.waitForIdleSync()
     }
 
-    private fun hasText(node: AccessibilityNodeInfo, text: String): Boolean =
-        node.text?.toString()?.lines()
-            ?.contains(text) == true || node.contentDescription?.toString() == text
+    private fun hasText(node: AccessibilityNodeInfo, text: String): Boolean = node.text?.toString()?.lines()
+        ?.contains(text) == true || node.contentDescription?.toString() == text
 
     private fun find(matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
         fun search(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {

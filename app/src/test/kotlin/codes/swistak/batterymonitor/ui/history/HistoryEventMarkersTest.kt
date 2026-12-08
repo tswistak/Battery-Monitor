@@ -19,7 +19,7 @@ class HistoryEventMarkersTest {
         val events = mapOf(
             HistoryEvent.CONNECTED to listOf(100L, 120L, 150L, 300L),
             HistoryEvent.DISCONNECTED to listOf(210L),
-            HistoryEvent.REBOOT to listOf(100L, 155L, 205L)
+            HistoryEvent.REBOOT to listOf(100L, 155L, 205L),
         )
 
         fun visible(scale: Float, left: Float, right: Float) = buildList {
@@ -30,15 +30,18 @@ class HistoryEventMarkersTest {
 
         assertEquals(
             mapOf(
-                HistoryEvent.REBOOT to listOf(100L, 205L), HistoryEvent.CONNECTED to listOf(300L)
-            ), visible(0.05f, 0f, 30f)
+                HistoryEvent.REBOOT to listOf(100L, 205L),
+                HistoryEvent.CONNECTED to listOf(300L),
+            ),
+            visible(0.05f, 0f, 30f),
         )
         assertEquals(
             mapOf(
                 HistoryEvent.REBOOT to listOf(100L, 155L, 205L),
                 HistoryEvent.CONNECTED to listOf(120L, 150L),
-                HistoryEvent.DISCONNECTED to listOf(210L)
-            ), visible(0.5f, 48f, 110f)
+                HistoryEvent.DISCONNECTED to listOf(210L),
+            ),
+            visible(0.5f, 48f, 110f),
         )
     }
 }

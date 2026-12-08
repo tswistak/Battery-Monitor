@@ -17,14 +17,14 @@
 """Record local evidence from an explicitly targeted, verified profiling phone."""
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 
 PACKAGE = "codes.swistak.batterymonitor.profile"
 PROCESSES = (PACKAGE, f"{PACKAGE}:BIS")
@@ -38,8 +38,12 @@ def read_device(adb, serial, *arguments):
     argv = command(adb, serial, *arguments)
     try:
         result = subprocess.run(argv, capture_output=True, text=True, timeout=30)
-        return {"command": argv, "exit_code": result.returncode,
-                "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
+        return {
+            "command": argv,
+            "exit_code": result.returncode,
+            "stdout": result.stdout.strip(),
+            "stderr": result.stderr.strip(),
+        }
     except subprocess.TimeoutExpired:
         return {"command": argv, "exit_code": None, "error": "timeout after 30 seconds"}
 
@@ -63,14 +67,18 @@ def verify_device(adb, serial):
 
 
 def is_supported_device(identity):
-    oneplus2 = (identity.get("device", "").lower() == "oneplus2"
-            and identity.get("model", "").upper() in {"ONE A2001", "ONE A2003", "ONE A2005"}
-            and "oneplus2" in identity.get("product", "").lower()
-            and identity.get("api") == "33")
-    redmi7a = (identity.get("device", "").lower() == "pine"
-               and identity.get("model", "").lower() == "redmi 7a"
-               and "pine" in identity.get("product", "").lower()
-               and identity.get("api") == "29")
+    oneplus2 = (
+        identity.get("device", "").lower() == "oneplus2"
+        and identity.get("model", "").upper() in {"ONE A2001", "ONE A2003", "ONE A2005"}
+        and "oneplus2" in identity.get("product", "").lower()
+        and identity.get("api") == "33"
+    )
+    redmi7a = (
+        identity.get("device", "").lower() == "pine"
+        and identity.get("model", "").lower() == "redmi 7a"
+        and "pine" in identity.get("product", "").lower()
+        and identity.get("api") == "29"
+    )
     return oneplus2 or redmi7a
 
 
@@ -104,8 +112,7 @@ def snapshot(adb, serial):
     power = observations["power"]
     if power.get("exit_code") == 0:
         fields = r"mWakefulness=|mIsPowered=|mPlugType=|mStayOn=|mStayOnWhilePluggedInSetting="
-        power["stdout"] = "\n".join(line.strip() for line in power["stdout"].splitlines()
-                                      if re.search(fields, line))
+        power["stdout"] = "\n".join(line.strip() for line in power["stdout"].splitlines() if re.search(fields, line))
         power["filter"] = fields
     return {
         "host_time_utc": datetime.now(timezone.utc).isoformat(),
@@ -117,9 +124,18 @@ def snapshot(adb, serial):
 
 
 def config(duration_seconds):
-    events = ("sched/sched_switch", "sched/sched_waking", "sched/sched_wakeup_new",
-              "sched/sched_process_fork", "sched/sched_process_exec", "sched/sched_process_exit",
-              "task/task_newtask", "task/task_rename", "power/cpu_frequency", "power/cpu_idle")
+    events = (
+        "sched/sched_switch",
+        "sched/sched_waking",
+        "sched/sched_wakeup_new",
+        "sched/sched_process_fork",
+        "sched/sched_process_exec",
+        "sched/sched_process_exit",
+        "task/task_newtask",
+        "task/task_rename",
+        "power/cpu_frequency",
+        "power/cpu_idle",
+    )
     categories = ("am", "wm", "gfx", "view", "input", "dalvik", "database")
     lines = [
         "buffers { size_kb: 65536 fill_policy: DISCARD }",
@@ -147,8 +163,10 @@ def write_json(path, value):
 
 
 def cleanup_remote_file(adb, serial, path):
-    allowed = (r"/data/local/tmp/battery-monitor-profile-[0-9a-f]{32}\.pbtxt|"
-               r"/data/misc/perfetto-traces/battery-monitor-profile-[0-9a-f]{32}\.pftrace")
+    allowed = (
+        r"/data/local/tmp/battery-monitor-profile-[0-9a-f]{32}\.pbtxt|"
+        r"/data/misc/perfetto-traces/battery-monitor-profile-[0-9a-f]{32}\.pftrace"
+    )
     if not re.fullmatch(allowed, path):
         raise ValueError("Refusing to remove a path outside this capture's temporary file namespace")
     verify_device(adb, serial)
@@ -159,8 +177,9 @@ def diagnostic_error(path):
     with path.open("rb") as output:
         prefix = output.read(4096)
     plain = re.sub(rb"\x1b\[[0-?]*[ -/]*[@-~]", b"", prefix).lower()
-    if b"perfetto_cmd.cc" in plain and any(message in plain for message in
-                                           (b"could not open", b"permission denied", b"failed", b"error")):
+    if b"perfetto_cmd.cc" in plain and any(
+        message in plain for message in (b"could not open", b"permission denied", b"failed", b"error")
+    ):
         return "Perfetto reported error diagnostics; inspect the retained command output"
     return None
 
@@ -190,8 +209,7 @@ def main():
     argv = command(args.adb, args.serial, "exec-out", pipeline)
     print(f"Recording {args.seconds}s for {args.serial} into {args.output}", flush=True)
     trace_path = args.output / "system.perfetto-trace"
-    evidence = {"command": argv, "remote_config": remote_config, "remote_trace": remote_trace,
-                "status": "unavailable"}
+    evidence = {"command": argv, "remote_config": remote_config, "remote_trace": remote_trace, "status": "unavailable"}
     try:
         verify_device(args.adb, args.serial)
         pushed = read_device(args.adb, args.serial, "push", str(local_config), remote_config)
@@ -236,8 +254,9 @@ def main():
             evidence["remote_retained"] = [remote_config, remote_trace]
             evidence.setdefault("error", "Unable to pull the trace; remote files retained")
         if trace_path.is_file():
-            evidence.update({"size_bytes": trace_path.stat().st_size,
-                             "sha256": hashlib.sha256(trace_path.read_bytes()).hexdigest()})
+            evidence.update(
+                {"size_bytes": trace_path.stat().st_size, "sha256": hashlib.sha256(trace_path.read_bytes()).hexdigest()}
+            )
         if pulled and evidence.get("size_bytes", 0) == 0:
             evidence.setdefault("error", "Perfetto produced an empty trace")
         if pulled and evidence.get("size_bytes", 0) > 0 and "error" not in evidence:

@@ -23,7 +23,7 @@ class BatteryReadingFallbackTest {
         health = 2,
         plugged = 2,
         temperatureTenthsC = 310,
-        voltageMillivolts = 4200
+        voltageMillivolts = 4200,
     )
 
     @Test
@@ -35,7 +35,7 @@ class BatteryReadingFallbackTest {
             "health" to 7,
             "plugged" to 0,
             "temperature" to 0,
-            "voltage" to 3700
+            "voltage" to 3700,
         )
 
         assertTrue(missingBatteryFields(android).isEmpty())
@@ -52,8 +52,9 @@ class BatteryReadingFallbackTest {
                 "health" to 2,
                 "plugged" to 2,
                 "temperature" to 310,
-                "voltage" to 4200
-            ), mergeBatteryFields(emptyMap(), fallback)
+                "voltage" to 4200,
+            ),
+            mergeBatteryFields(emptyMap(), fallback),
         )
     }
 
@@ -66,11 +67,12 @@ class BatteryReadingFallbackTest {
             "health" to 1,
             "plugged" to 3,
             "temperature" to Int.MIN_VALUE,
-            "voltage" to 0
+            "voltage" to 0,
         )
 
         assertEquals(
-            mergeBatteryFields(emptyMap(), fallback), mergeBatteryFields(android, fallback)
+            mergeBatteryFields(emptyMap(), fallback),
+            mergeBatteryFields(android, fallback),
         )
     }
 
@@ -80,7 +82,7 @@ class BatteryReadingFallbackTest {
 
         assertEquals(
             android + ("voltage" to 3800),
-            mergeBatteryFields(android, PrivilegedBatteryReading(voltageMillivolts = 3800))
+            mergeBatteryFields(android, PrivilegedBatteryReading(voltageMillivolts = 3800)),
         )
         assertEquals(android, mergeBatteryFields(android, null))
     }
@@ -93,16 +95,17 @@ class BatteryReadingFallbackTest {
             fieldSources = mapOf(
                 "temperature" to "dumpsys battery / temperature",
                 "health" to "dumpsys battery / health",
-                "voltage" to "dumpsys battery / voltage"
-            )
+                "voltage" to "dumpsys battery / voltage",
+            ),
         )
 
         assertEquals(
             mapOf(
                 "temperature" to "ACTION_BATTERY_CHANGED / temperature",
                 "health" to "ACTION_BATTERY_CHANGED / health",
-                "voltage" to voltageSource
-            ), mergeBatteryFieldSources(fields, fallbackWithSources, voltageSource)
+                "voltage" to voltageSource,
+            ),
+            mergeBatteryFieldSources(fields, fallbackWithSources, voltageSource),
         )
     }
 
@@ -113,21 +116,25 @@ class BatteryReadingFallbackTest {
             fieldSources = mapOf(
                 "temperature" to "dumpsys battery / temperature",
                 "health" to "/sys/class/power_supply/battery/health",
-                "voltage" to "dumpsys battery / voltage"
-            )
+                "voltage" to "dumpsys battery / voltage",
+            ),
         )
 
         assertEquals(
             mapOf(
                 "temperature" to "ACTION_BATTERY_CHANGED / temperature",
                 "health" to "/sys/class/power_supply/battery/health",
-                "voltage" to "dumpsys battery / voltage"
-            ), mergeBatteryFieldSources(fields, fallbackWithSources, null)
+                "voltage" to "dumpsys battery / voltage",
+            ),
+            mergeBatteryFieldSources(fields, fallbackWithSources, null),
         )
         assertEquals(
-            mapOf("voltage" to "ACTION_BATTERY_CHANGED / voltage"), mergeBatteryFieldSources(
-                mapOf("voltage" to 3800), fallback, "ACTION_BATTERY_CHANGED / voltage"
-            )
+            mapOf("voltage" to "ACTION_BATTERY_CHANGED / voltage"),
+            mergeBatteryFieldSources(
+                mapOf("voltage" to 3800),
+                fallback,
+                "ACTION_BATTERY_CHANGED / voltage",
+            ),
         )
     }
 
@@ -138,16 +145,16 @@ class BatteryReadingFallbackTest {
             mergeBatteryFieldSources(
                 mapOf("temperature" to Int.MIN_VALUE, "health" to 1, "voltage" to 0),
                 null,
-                "ACTION_BATTERY_CHANGED / voltage"
-            ).isEmpty()
+                "ACTION_BATTERY_CHANGED / voltage",
+            ).isEmpty(),
         )
         assertTrue(mergeBatteryFieldSources(mapOf("voltage" to 3800), null, null).isEmpty())
         assertTrue(
             mergeBatteryFieldSources(
                 emptyMap(),
                 PrivilegedBatteryReading(fieldSources = mapOf("temperature" to "dumpsys battery / temperature")),
-                null
-            ).isEmpty()
+                null,
+            ).isEmpty(),
         )
     }
 
@@ -157,10 +164,13 @@ class BatteryReadingFallbackTest {
         val directTimes = mapOf(
             "temperature" to BatteryMeasurementTime(1_000, 100),
             "health" to BatteryMeasurementTime(1_100, 200),
-            "voltage" to BatteryMeasurementTime(1_200, 300)
+            "voltage" to BatteryMeasurementTime(1_200, 300),
         )
         val fallbackWithTimes = fallback.copy(
-            fieldMeasurementTimes = fields.keys.associateWith { BatteryMeasurementTime(900, 90) })
+            fieldMeasurementTimes = fields.keys.associateWith {
+                BatteryMeasurementTime(900, 90)
+            },
+        )
 
         val merged = mergeBatteryFields(fields, fallbackWithTimes)
 
@@ -168,7 +178,8 @@ class BatteryReadingFallbackTest {
         assertEquals(7, merged["health"])
         assertEquals(3700, merged["voltage"])
         assertEquals(
-            directTimes, mergeBatteryFieldMeasurementTimes(fields, fallbackWithTimes, directTimes)
+            directTimes,
+            mergeBatteryFieldMeasurementTimes(fields, fallbackWithTimes, directTimes),
         )
     }
 
@@ -182,13 +193,13 @@ class BatteryReadingFallbackTest {
             fieldMeasurementTimes = mapOf(
                 "temperature" to BatteryMeasurementTime(900, 90),
                 "health" to fallbackHealthTime,
-                "voltage" to fallbackVoltageTime
-            )
+                "voltage" to fallbackVoltageTime,
+            ),
         )
 
         val merged = mergeBatteryFields(fields, fallbackWithTimes)
-        val times = mergeBatteryFieldMeasurementTimes(
-            fields, fallbackWithTimes, fields.keys.associateWith { directTime })
+        val times =
+            mergeBatteryFieldMeasurementTimes(fields, fallbackWithTimes, fields.keys.associateWith { directTime })
 
         assertEquals(250, merged["temperature"])
         assertEquals(fallback.health, merged["health"])
@@ -197,8 +208,9 @@ class BatteryReadingFallbackTest {
             mapOf(
                 "temperature" to directTime,
                 "health" to fallbackHealthTime,
-                "voltage" to fallbackVoltageTime
-            ), times
+                "voltage" to fallbackVoltageTime,
+            ),
+            times,
         )
     }
 
@@ -209,13 +221,17 @@ class BatteryReadingFallbackTest {
 
         assertTrue(
             mergeBatteryFieldMeasurementTimes(
-                mapOf("voltage" to 3700), fallbackWithTimes, emptyMap()
-            ).isEmpty()
+                mapOf("voltage" to 3700),
+                fallbackWithTimes,
+                emptyMap(),
+            ).isEmpty(),
         )
         assertTrue(
             mergeBatteryFieldMeasurementTimes(
-                mapOf("voltage" to 0), fallback, mapOf("voltage" to time)
-            ).isEmpty()
+                mapOf("voltage" to 0),
+                fallback,
+                mapOf("voltage" to time),
+            ).isEmpty(),
         )
         assertEquals(4200, mergeBatteryFields(mapOf("voltage" to 0), fallback)["voltage"])
     }
@@ -226,18 +242,18 @@ class BatteryReadingFallbackTest {
         val time = BatteryMeasurementTime(1_000, 100)
         val metadataOnly = PrivilegedBatteryReading(
             fieldSources = mapOf("temperature" to "dumpsys battery / temperature"),
-            fieldMeasurementTimes = fields.keys.associateWith { time })
+            fieldMeasurementTimes = fields.keys.associateWith { time },
+        )
 
         assertEquals(fields, mergeBatteryFields(fields, metadataOnly))
         assertTrue(
-            mergeBatteryFieldMeasurementTimes(
-                fields, metadataOnly, fields.keys.associateWith { time }).isEmpty()
+            mergeBatteryFieldMeasurementTimes(fields, metadataOnly, fields.keys.associateWith { time }).isEmpty(),
         )
         val zeroTemperature = metadataOnly.copy(temperatureTenthsC = 0)
         assertEquals(0, mergeBatteryFields(fields, zeroTemperature)["temperature"])
         assertEquals(
             mapOf("temperature" to time),
-            mergeBatteryFieldMeasurementTimes(fields, zeroTemperature, emptyMap())
+            mergeBatteryFieldMeasurementTimes(fields, zeroTemperature, emptyMap()),
         )
     }
 }

@@ -30,10 +30,9 @@ internal data class WidgetSnapshot(
     val predictionTarget: Int?,
     val targetReached: Boolean,
     val observedAtMillis: Long,
-    val monitoringEnabled: Boolean = true
+    val monitoringEnabled: Boolean = true,
 ) {
-    fun isStale(now: Long): Boolean =
-        observedAtMillis > now || now - observedAtMillis > 15 * 60_000L
+    fun isStale(now: Long): Boolean = observedAtMillis > now || now - observedAtMillis > 15 * 60_000L
 }
 
 internal data class WidgetTrendPoint(val time: Long, val value: Double?, val segment: Long)
@@ -44,12 +43,10 @@ internal data class WidgetTrend(
     val min: Double?,
     val max: Double?,
     val events: List<HistoryEvent>,
-    val metric: HistoryMetric = HistoryMetric.LEVEL
+    val metric: HistoryMetric = HistoryMetric.LEVEL,
 ) {
     companion object {
-        fun fromHistory(
-            chart: HistoryChartModel, metric: HistoryMetric = HistoryMetric.LEVEL
-        ): WidgetTrend {
+        fun fromHistory(chart: HistoryChartModel, metric: HistoryMetric = HistoryMetric.LEVEL): WidgetTrend {
             val series = chart.series.getValue(metric)
             return WidgetTrend(
                 chart.range.start,
@@ -58,7 +55,7 @@ internal data class WidgetTrend(
                 series.min,
                 series.max,
                 chart.events,
-                metric
+                metric,
             )
         }
     }
@@ -105,9 +102,11 @@ internal object WidgetSnapshotCodec {
                 if (input.readBoolean()) input.readInt() else null,
                 input.readBoolean(),
                 input.readLong(),
-                input.readBoolean()
+                input.readBoolean(),
             ).takeIf {
-                input.available() == 0 && it.levelPercent in 0..100 && it.observedAtMillis > 0 && (it.predictionMinutes == null || it.predictionMinutes >= 0) && (it.predictionTarget == null || it.predictionTarget in 0..100)
+                input.available() == 0 && it.levelPercent in 0..100 && it.observedAtMillis > 0 &&
+                    (it.predictionMinutes == null || it.predictionMinutes >= 0) &&
+                    (it.predictionTarget == null || it.predictionTarget in 0..100)
             }
         }
     } catch (_: Exception) {

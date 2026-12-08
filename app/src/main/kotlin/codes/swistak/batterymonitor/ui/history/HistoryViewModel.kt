@@ -71,12 +71,10 @@ internal data class HistoryUiState(
     val selectedPointId: Long? = null,
     val includeAnchor: Boolean = false,
     val eventToReveal: Long? = null,
-    val revision: Long = 0
+    val revision: Long = 0,
 )
 
-internal class HistoryViewModel(
-    application: Application, private val now: () -> Long
-) : AndroidViewModel(application) {
+internal class HistoryViewModel(application: Application, private val now: () -> Long) : AndroidViewModel(application) {
     constructor(application: Application) : this(application, System::currentTimeMillis)
 
     private val repository = LogsRepository(application)
@@ -121,7 +119,11 @@ internal class HistoryViewModel(
             val current = mutable.value
             try {
                 val changes = repository.historyChanges(
-                    appliedRevision, current.range.takeUnless { current.rangeLabel == "all" })
+                    appliedRevision,
+                    current.range.takeUnless {
+                        current.rangeLabel == "all"
+                    },
+                )
                 if (generation != queryGeneration) return@launch
                 // A database broadcast can replace a pending freshness check before it runs.
                 val activated = activationKeepsRange != null
@@ -130,12 +132,16 @@ internal class HistoryViewModel(
                 val rolling = current.rangeLabel in setOf("24h", "72h", "7d") && !keepRange
                 val gapChanged =
                     current.chart != null && appliedChartGapMillis != repository.chartGapMillis
-                if (changes.affectsRange || gapChanged || (rolling && (activated || changes.revision != appliedRevision))) {
+                if (changes.affectsRange || gapChanged ||
+                    (rolling && (activated || changes.revision != appliedRevision))
+                ) {
                     refresh(keepRange = keepRange)
                 } else {
                     appliedRevision = changes.revision
                     mutable.value = mutable.value.copy(
-                        revision = changes.revision, loading = false, error = false
+                        revision = changes.revision,
+                        loading = false,
+                        error = false,
                     )
                 }
             } catch (exception: CancellationException) {
@@ -170,15 +176,17 @@ internal class HistoryViewModel(
         }
         if (!preferences.contains(measurementFilter)) {
             preferences.edit {
-                putBoolean(
-                    measurementFilter, legacyFilterKeys.all { preferences.getBoolean(it, true) })
+                putBoolean(measurementFilter, legacyFilterKeys.all { preferences.getBoolean(it, true) })
             }
         }
-        mutable.value = mutable.value.copy(filters = historyFilterKeys.filter {
-            preferences.getBoolean(
-                it, true
-            )
-        }.toSet())
+        mutable.value = mutable.value.copy(
+            filters = historyFilterKeys.filter {
+                preferences.getBoolean(
+                    it,
+                    true,
+                )
+            }.toSet(),
+        )
     }
 
     fun restore(bundle: Bundle?) {
@@ -198,14 +206,15 @@ internal class HistoryViewModel(
                 ?: HistoryMetric.entries.getOrElse(bundle.getInt("metric")) { HistoryMetric.LEVEL },
             ascending = bundle.getBoolean("ascending"),
             anchor = if (bundle.containsKey("anchorId")) HistoryKey(
-                bundle.getLong("anchorTime"), bundle.getLong("anchorId")
+                bundle.getLong("anchorTime"),
+                bundle.getLong("anchorId"),
             ) else null,
             backwards = bundle.getBoolean("backwards"),
             selectedPointId = if (bundle.containsKey("point") && bundle.containsKey("pointTime")) {
                 bundle.getLong("point")
             } else null,
             importError = bundle.getString("importError"),
-            includeAnchor = bundle.getBoolean("includeAnchor")
+            includeAnchor = bundle.getBoolean("includeAnchor"),
         )
         retainedSelection =
             mutable.value.selectedPointId?.let { HistoryKey(bundle.getLong("pointTime"), it) }
@@ -214,7 +223,7 @@ internal class HistoryViewModel(
             bundle.getLong("exportThrough"),
             LogExportFormat.entries.getOrElse(bundle.getInt("exportFormat")) { LogExportFormat.CSV },
             bundle.getBoolean("exportAppend"),
-            bundle.getBoolean("exportWatermark")
+            bundle.getBoolean("exportWatermark"),
         )
         pendingImportUri = bundle.getString("importUri")
         pendingImportJson = bundle.getBoolean("importJson")
@@ -259,7 +268,7 @@ internal class HistoryViewModel(
         backwards: Boolean = mutable.value.backwards,
         forceChart: Boolean = true,
         includeAnchor: Boolean = mutable.value.includeAnchor,
-        keepRange: Boolean = retainExactRange || activationKeepsRange == true
+        keepRange: Boolean = retainExactRange || activationKeepsRange == true,
     ) {
         queryJob?.cancel()
         val generation = ++queryGeneration
@@ -275,14 +284,16 @@ internal class HistoryViewModel(
             else -> current.range
         } else current.range
         val selectedKey = retainedSelection?.takeIf { it.id == current.selectedPointId }
-            ?: current.chart?.series?.get(current.metric)?.points?.firstOrNull { it.key.id == current.selectedPointId }?.key
+            ?: current.chart?.series?.get(current.metric)?.points?.firstOrNull {
+                it.key.id == current.selectedPointId
+            }?.key
         var value = current.copy(range = range)
         mutable.value = value.copy(
             loading = true,
             error = false,
             anchor = requestAnchor,
             backwards = backwards,
-            includeAnchor = requestIncludesAnchor
+            includeAnchor = requestIncludesAnchor,
         )
         if (generation != queryGeneration) return
         queryJob = viewModelScope.launch {
@@ -292,7 +303,8 @@ internal class HistoryViewModel(
                     val retainedRange = repository.historyRange() ?: HistoryRangeState(0, 1)
                     value = value.copy(
                         range = retainedRange,
-                        chart = value.chart.takeIf { retainedRange == value.range })
+                        chart = value.chart.takeIf { retainedRange == value.range },
+                    )
                     mutable.value = mutable.value.copy(range = retainedRange)
                 }
                 val chartVisible = value.tab == "charts" || isTwoPane
@@ -304,7 +316,7 @@ internal class HistoryViewModel(
                 val requestedMetric = mutable.value.metric
                 val chartMetric =
                     if (requestedMetric is HistoryComponentSeries && loadChart && !channels.containsSeries(
-                            requestedMetric
+                            requestedMetric,
                         )
                     ) HistoryMetric.LEVEL else requestedMetric
                 val revealedId =
@@ -318,7 +330,7 @@ internal class HistoryViewModel(
                     backwards,
                     requestIncludesAnchor,
                     revealedId,
-                    revealOutsideRange
+                    revealOutsideRange,
                 )
                 val resetPage = records.isEmpty() && requestAnchor != null
                 if (resetPage) {
@@ -328,7 +340,7 @@ internal class HistoryViewModel(
                         value.ascending,
                         null,
                         revealedId = revealedId,
-                        revealOutsideRange = revealOutsideRange
+                        revealOutsideRange = revealOutsideRange,
                     )
                     scroll(0, 0)
                 }
@@ -343,7 +355,7 @@ internal class HistoryViewModel(
                         value.ascending,
                         pageAnchor,
                         revealedId,
-                        revealOutsideRange
+                        revealOutsideRange,
                     )
                 } else if (pageBackwards) records.size > 128 else pageAnchor != null
                 val chart = when {
@@ -351,10 +363,11 @@ internal class HistoryViewModel(
                         value.range,
                         selectedKey,
                         gapThresholdMillis = gapMillis,
-                        component = chartMetric as? HistoryComponentSeries
+                        component = chartMetric as? HistoryComponentSeries,
                     )
 
                     forceChart -> null
+
                     else -> value.chart
                 }
                 if (generation != queryGeneration) return@launch
@@ -383,7 +396,7 @@ internal class HistoryViewModel(
                     backwards = pageBackwards,
                     includeAnchor = pageIncludesAnchor,
                     revision = appliedRevision ?: revision,
-                    selectedPointId = if (chart == null) mutable.value.selectedPointId else selected?.id
+                    selectedPointId = if (chart == null) mutable.value.selectedPointId else selected?.id,
                 )
                 historyChanged()
             } catch (exception: CancellationException) {
@@ -414,7 +427,7 @@ internal class HistoryViewModel(
             componentChannels = emptyList(),
             page = emptyList(),
             selectedPointId = null,
-            eventToReveal = null
+            eventToReveal = null,
         )
         refresh(null, false, includeAnchor = false)
     }
@@ -435,7 +448,7 @@ internal class HistoryViewModel(
     fun metric(metric: HistorySelection) {
         if (metric == mutable.value.metric) return
         if (metric is HistoryComponentSeries && !mutable.value.componentChannels.containsSeries(
-                metric
+                metric,
             )
         ) return
         val before = mutable.value
@@ -447,7 +460,7 @@ internal class HistoryViewModel(
             metric is HistoryComponentSeries && mutable.value.chart?.series?.get(metric) == null
         if (before.page.any { !before.range.contains(it.record.time) }) {
             refresh(null, false, forceChart = loadSeries, includeAnchor = false)
-        } else if (loadSeries || isTwoPane && hadSelection) refresh(forceChart = loadSeries)
+        } else if (loadSeries || (isTwoPane && hadSelection)) refresh(forceChart = loadSeries)
     }
 
     fun selectPoint(id: Long?) {
@@ -455,8 +468,7 @@ internal class HistoryViewModel(
         val point =
             current.chart?.series?.get(current.metric)?.points?.firstOrNull { it.key.id == id }
         retainedSelection = point?.key
-        mutable.value = current.copy(
-            selectedPointId = id, eventToReveal = id.takeIf { isTwoPane && point != null })
+        mutable.value = current.copy(selectedPointId = id, eventToReveal = id.takeIf { isTwoPane && point != null })
         if (isTwoPane && point != null && (current.loading || current.page.none { it.id == id })) {
             scroll(0, 0)
             refresh(point.key, backwards = false, forceChart = false, includeAnchor = true)
@@ -507,7 +519,7 @@ internal class HistoryViewModel(
             if (previous) page.first().key else page.last().key,
             previous,
             false,
-            includeAnchor = false
+            includeAnchor = false,
         )
     }
 
@@ -547,8 +559,8 @@ internal class HistoryViewModel(
             if (success) onSuccess()
             else mutable.value = mutable.value.copy(
                 importError = restoreError ?: getApplication<Application>().getString(
-                    R.string.history_operation_failed
-                )
+                    R.string.history_operation_failed,
+                ),
             )
             if (partialRestore) {
                 mutable.value = mutable.value.copy(selectedPointId = null, eventToReveal = null)
@@ -568,7 +580,10 @@ internal class HistoryViewModel(
                             val backup = try {
                                 source.use { DeviceDataBackup.read(it, prepared) }
                             } catch (failure: Exception) {
-                                if (failure is MalformedJsonException || failure is EOFException || failure is CharacterCodingException || failure is IllegalStateException) restoreError =
+                                if (failure is MalformedJsonException || failure is EOFException ||
+                                    failure is CharacterCodingException ||
+                                    failure is IllegalStateException
+                                ) restoreError =
                                     context.getString(R.string.invalid_device_data_file)
                                 throw failure
                             }
@@ -577,7 +592,10 @@ internal class HistoryViewModel(
                                 throw IllegalArgumentException("No supported device data")
                             }
                             DeviceDataBackup.restore(
-                                context, backup, setOf(DeviceDataType.LOGS), mode
+                                context,
+                                backup,
+                                setOf(DeviceDataType.LOGS),
+                                mode,
                             )
                         } finally {
                             prepared.delete()
@@ -593,7 +611,7 @@ internal class HistoryViewModel(
                     restoreError = context.getString(
                         R.string.settings_restore_partial,
                         context.getString(R.string.settings_restore_none),
-                        context.getString(R.string.device_data_logs)
+                        context.getString(R.string.device_data_logs),
                     )
                     throw failure
                 } catch (failure: org.json.JSONException) {
@@ -601,7 +619,7 @@ internal class HistoryViewModel(
                     throw failure
                 } catch (failure: IllegalArgumentException) {
                     if (restoreError == null) restoreError = context.getString(
-                        if (json) R.string.invalid_device_data_file else R.string.invalid_csv_logs_file
+                        if (json) R.string.invalid_device_data_file else R.string.invalid_csv_logs_file,
                     )
                     throw failure
                 }
@@ -609,9 +627,7 @@ internal class HistoryViewModel(
         }
     }
 
-    private fun operation(
-        onDone: (Boolean) -> Unit, reload: Boolean = true, block: suspend () -> Unit
-    ) {
+    private fun operation(onDone: (Boolean) -> Unit, reload: Boolean = true, block: suspend () -> Unit) {
         if (mutable.value.busy) return
         mutable.value = mutable.value.copy(busy = true)
         viewModelScope.launch {

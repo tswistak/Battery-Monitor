@@ -65,7 +65,9 @@ internal fun Resources.describeAlarmUsageMismatch(mismatch: AlarmAudioUsageMisma
         else -> "${getString(R.string.status_unknown)} ($usage)"
     }
     return getString(
-        R.string.alarms_volume_mismatch, getString(mismatch.requested.label), registered
+        R.string.alarms_volume_mismatch,
+        getString(mismatch.requested.label),
+        registered,
     )
 }
 
@@ -83,7 +85,7 @@ internal fun AlarmSettingsDialog(
     onDismiss: () -> Unit,
     onChannelSettings: () -> Unit,
     usageMismatch: AlarmAudioUsageMismatch?,
-    onSave: (AlarmConfiguration?, AlarmSoundSettings, AlarmChannelSaveAction) -> Unit
+    onSave: (AlarmConfiguration?, AlarmSoundSettings, AlarmChannelSaveAction) -> Unit,
 ) {
     val originalPlayback = rememberSaveable { mutableStateOf(stored?.sound?.playback) }.value
     val originalVolume = rememberSaveable { mutableStateOf(stored?.sound?.volumeCategory) }.value
@@ -112,7 +114,7 @@ internal fun AlarmSettingsDialog(
         }, confirmButton = {
             TextButton(
                 onClick = { onSave(expected, AlarmSoundSettings(playback, volume), action) },
-                enabled = canSave
+                enabled = canSave,
             ) {
                 Text(stringResource(if (repair) R.string.alarms_retry_volume else R.string.charging_diagnostics_save))
             }
@@ -129,45 +131,53 @@ internal fun AlarmSettingsDialog(
                 Modifier
                     .heightIn(max = 440.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     subject,
                     style = MaterialTheme.typography.titleSmall,
-                    fontStyle = FontStyle.Italic
+                    fontStyle = FontStyle.Italic,
                 )
                 AlarmSettingsChoices(
-                    label = R.string.alarms_playback, options = listOf(
+                    label = R.string.alarms_playback,
+                    options = listOf(
                         AlarmPlayback.ONCE to R.string.alarms_playback_once,
-                        AlarmPlayback.REPEAT to R.string.alarms_playback_repeat
-                    ), selected = playback, enabled = canSave, onSelect = { playback = it })
+                        AlarmPlayback.REPEAT to R.string.alarms_playback_repeat,
+                    ),
+                    selected = playback,
+                    enabled = canSave,
+                    onSelect = { playback = it },
+                )
                 if (playback == AlarmPlayback.REPEAT) Text(
                     stringResource(R.string.alarms_playback_help),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
                 AlarmSettingsChoices(
                     label = R.string.alarms_volume_category,
                     options = AlarmVolumeCategory.entries.map { it to it.label },
                     selected = volume,
                     enabled = canSave,
-                    onSelect = { volume = it })
+                    onSelect = { volume = it },
+                )
                 val volumeHelp =
-                    if (volume == AlarmVolumeCategory.MEDIA && Build.VERSION.SDK_INT >= 35) R.string.alarms_volume_media_help else R.string.alarms_volume_help
+                    if (volume == AlarmVolumeCategory.MEDIA &&
+                        Build.VERSION.SDK_INT >= 35
+                    ) R.string.alarms_volume_media_help else R.string.alarms_volume_help
                 Text(stringResource(volumeHelp), style = MaterialTheme.typography.bodySmall)
                 if (!creating && usageMismatch != null && volume == usageMismatch.requested) {
                     Text(
                         LocalResources.current.describeAlarmUsageMismatch(usageMismatch),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                     TextButton(
                         onClick = { confirmation = AlarmChannelSaveAction.REPAIR },
-                        enabled = canSave && playback == initialSound.playback
+                        enabled = canSave && playback == initialSound.playback,
                     ) { Text(stringResource(R.string.alarms_retry_volume)) }
                 }
                 if (!creating) TextButton(onClick = onChannelSettings, enabled = !busy) {
                     ActionLabel(
                         stringResource(R.string.alarms_android_channel_settings),
-                        R.drawable.ui_external
+                        R.drawable.ui_external,
                     )
                 }
                 problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -184,25 +194,31 @@ internal fun AlarmSettingsDialog(
                     val replacesChannel = !creating && sound.volumeCategory != currentVolume
                     if (replacesChannel) confirmation = AlarmChannelSaveAction.REPLACE
                     else onSave(expected, sound, AlarmChannelSaveAction.SAVE)
-                }, enabled = canSave
+                },
+                enabled = canSave,
             ) { Text(stringResource(R.string.charging_diagnostics_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !busy) {
                 Text(stringResource(R.string.cancel))
             }
-        })
+        },
+    )
 }
 
 @Composable
 private fun <T> AlarmSettingsChoices(
-    label: Int, options: List<Pair<T, Int>>, selected: T, enabled: Boolean, onSelect: (T) -> Unit
+    label: Int,
+    options: List<Pair<T, Int>>,
+    selected: T,
+    enabled: Boolean,
+    onSelect: (T) -> Unit,
 ) {
     Column(Modifier.selectableGroup()) {
         Text(
             stringResource(label),
             modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleSmall
+            style = MaterialTheme.typography.titleSmall,
         )
         options.forEach { (value, labelResource) ->
             val checked = value == selected
@@ -214,9 +230,10 @@ private fun <T> AlarmSettingsChoices(
                         selected = checked,
                         enabled = enabled,
                         role = Role.RadioButton,
-                        onClick = { onSelect(value) }),
+                        onClick = { onSelect(value) },
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 RadioButton(checked, onClick = null, enabled = enabled)
                 Text(stringResource(labelResource))

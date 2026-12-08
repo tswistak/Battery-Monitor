@@ -23,7 +23,7 @@ internal object Version2AlarmImporter : AlarmImporter {
     override val schema: Map<String, Class<*>> = linkedMapOf(
         Version1AlarmImporter.KEY_ENABLED to Boolean::class.java,
         Version1AlarmImporter.KEY_TYPE to String::class.java,
-        Version1AlarmImporter.KEY_THRESHOLD to String::class.java
+        Version1AlarmImporter.KEY_THRESHOLD to String::class.java,
     )
 
     override fun restore(alarm: Map<String, Any?>): AlarmRecord? {
@@ -32,7 +32,9 @@ internal object Version2AlarmImporter : AlarmImporter {
         if (type !in thresholdLessTypes) return Version1AlarmImporter.restore(alarm)
 
         return AlarmRecord(
-            alarm[Version1AlarmImporter.KEY_ENABLED] as? Boolean ?: true, type, ""
+            alarm[Version1AlarmImporter.KEY_ENABLED] as? Boolean ?: true,
+            type,
+            "",
         )
     }
 }

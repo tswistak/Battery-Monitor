@@ -14,9 +14,7 @@ package codes.swistak.batterymonitor.logs
 
 import kotlin.math.roundToLong
 
-internal data class DetailedHistoryEvent(
-    val key: HistoryKey, val last: Long, val count: Long, val code: Int
-)
+internal data class DetailedHistoryEvent(val key: HistoryKey, val last: Long, val count: Long, val code: Int)
 
 internal data class DetailedHistoryBounds(val count: Long, val min: Double?, val max: Double?)
 
@@ -29,12 +27,10 @@ internal data class DetailedHistoryChartModel(
     val events: List<DetailedHistoryEvent>,
     val min: Double?,
     val max: Double?,
-    val raw: Boolean
+    val raw: Boolean,
 )
 
-internal fun detailedHistoryCoordinateRange(
-    range: HistoryRangeState, viewport: HistoryRangeState
-): HistoryRangeState {
+internal fun detailedHistoryCoordinateRange(range: HistoryRangeState, viewport: HistoryRangeState): HistoryRangeState {
     require(viewport.start >= range.start && viewport.end <= range.end)
     val span = viewport.end - viewport.start
     val padding = if (span > Long.MAX_VALUE / 2) Long.MAX_VALUE else span * 2
@@ -56,7 +52,8 @@ internal class DetailedHistoryTimeAxis(private val range: HistoryRangeState) {
 }
 
 internal fun detailedHistoryBounds(
-    metrics: List<HistoryMetric>, records: Sequence<HistoryRecord>
+    metrics: List<HistoryMetric>,
+    records: Sequence<HistoryRecord>,
 ): Map<HistoryMetric, DetailedHistoryBounds> {
     require(metrics.size in 1..2 && metrics.distinct().size == metrics.size)
     val minima = arrayOfNulls<Double>(metrics.size)
@@ -82,7 +79,7 @@ internal fun detailedHistoryCharts(
     metrics: List<HistoryMetric>,
     pixelWidth: Int,
     records: Sequence<HistoryRecord>,
-    gapThresholdMillis: Long? = DEFAULT_CHART_GAP_THRESHOLD_MS
+    gapThresholdMillis: Long? = DEFAULT_CHART_GAP_THRESHOLD_MS,
 ): Map<HistoryMetric, DetailedHistoryChartModel> {
     require(viewport.start >= range.start && viewport.end <= range.end)
     require(metrics.size in 1..2 && metrics.distinct().size == metrics.size)
@@ -101,7 +98,7 @@ internal fun detailedComponentChart(
     series: HistoryComponentSeries,
     pixelWidth: Int,
     points: Sequence<HistoryPoint>,
-    events: Sequence<HistoryRecord>
+    events: Sequence<HistoryRecord>,
 ): DetailedHistoryChartModel {
     val reducer = DetailedHistoryReducer(range, viewport, series, pixelWidth, null)
     points.forEach { reducer.addPoint(it, null) }
@@ -112,7 +109,8 @@ internal fun detailedComponentChart(
 }
 
 internal fun detailedComponentBounds(
-    series: HistoryComponentSeries, samples: Sequence<HistoryPowerMonitorSample>
+    series: HistoryComponentSeries,
+    samples: Sequence<HistoryPowerMonitorSample>,
 ): DetailedHistoryBounds {
     var count = 0L
     var min: Double? = null
@@ -131,7 +129,7 @@ private class DetailedHistoryReducer(
     private val viewport: HistoryRangeState,
     private val metric: HistorySelection,
     pixelWidth: Int,
-    private val gapThresholdMillis: Long?
+    private val gapThresholdMillis: Long?,
 ) {
     private val width = pixelWidth.coerceIn(1, 4096)
     private val bucketCount = (width / 3).coerceAtLeast(1)
@@ -169,8 +167,13 @@ private class DetailedHistoryReducer(
         }
 
         fun points() = listOfNotNull(
-            first, minimum, maximum, last, missing
-        ) + eventFirst.filterNotNull() + eventLast.filterNotNull() + beforeEventFirst.filterNotNull() + beforeEventLast.filterNotNull()
+            first,
+            minimum,
+            maximum,
+            last,
+            missing,
+        ) + eventFirst.filterNotNull() + eventLast.filterNotNull() + beforeEventFirst.filterNotNull() +
+            beforeEventLast.filterNotNull()
     }
 
     private val buckets = Array(bucketCount) { Bucket() }
@@ -186,7 +189,9 @@ private class DetailedHistoryReducer(
         val record = entry.record
         val value = historyObservationValue(metric as HistoryMetric, record)
         if (value == null || historyHasTimeGap(
-                previous?.sampleTime, record.time, gapThresholdMillis
+                previous?.sampleTime,
+                record.time,
+                gapThresholdMillis,
             )
         ) segment++
         addPoint(HistoryPoint(entry.key, value, segment), historyEventCode(record.status))
@@ -201,7 +206,10 @@ private class DetailedHistoryReducer(
         val bucket = bucketIndex(key.time) to code
         val old = events[bucket]
         events[bucket] = DetailedHistoryEvent(
-            old?.key ?: key, key.time, (old?.count ?: 0) + 1, code
+            old?.key ?: key,
+            key.time,
+            (old?.count ?: 0) + 1,
+            code,
         )
     }
 
@@ -209,7 +217,9 @@ private class DetailedHistoryReducer(
         val visible = viewport.contains(point.sampleTime)
         val value = point.value
         buckets[bucketIndex(point.sampleTime)].add(
-            point, HistoryEvent.indexFor(eventCode), previous
+            point,
+            HistoryEvent.indexFor(eventCode),
+            previous,
         )
         if (raw) {
             observations += point
@@ -234,9 +244,11 @@ private class DetailedHistoryReducer(
             if (raw) observations else buckets.flatMap { it.points() }.distinctBy { it.key }
                 .sortedWith(compareBy({ it.sampleTime }, { it.key.id }))
         return DetailedHistoryChartModel(
-            range, viewport, metric, count, points, events.values.sortedWith(
-                compareBy({ it.key.time }, { it.key.id })
-            ), minimum, maximum, raw
+            range, viewport, metric, count, points,
+            events.values.sortedWith(
+                compareBy({ it.key.time }, { it.key.id }),
+            ),
+            minimum, maximum, raw,
         )
     }
 }

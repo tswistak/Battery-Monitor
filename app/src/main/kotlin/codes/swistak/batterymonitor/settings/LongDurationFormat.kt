@@ -15,7 +15,8 @@ package codes.swistak.batterymonitor.settings
 internal enum class LongDurationFormat(val preferenceValue: String) {
     DAYS_AND_HOURS("days_and_hours"),
 
-    HOURS_ONLY("hours_only");
+    HOURS_ONLY("hours_only"),
+    ;
 
     companion object {
         fun fromPreference(value: String?): LongDurationFormat =

@@ -17,18 +17,14 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.core.content.edit
-import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
+import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
 import codes.swistak.batterymonitor.settings.SettingsContract
 
-internal data class ResolvedPredictionTargets(
-    val charging: ResolvedTarget, val discharging: ResolvedTarget
-)
+internal data class ResolvedPredictionTargets(val charging: ResolvedTarget, val discharging: ResolvedTarget)
 
-internal data class PredictorStoredState(
-    val averages: Map<String, Float>, val version: Int?
-)
+internal data class PredictorStoredState(val averages: Map<String, Float>, val version: Int?)
 
 internal class Predictor(context: Context) {
     companion object {
@@ -37,27 +33,28 @@ internal class Predictor(context: Context) {
             "key_ave_discharge",
             "key_ave_recharge_ac",
             "key_ave_recharge_wl",
-            "key_ave_recharge_usb"
+            "key_ave_recharge_usb",
         )
 
         internal const val KEY_STATE_VERSION = "key_predictor_state_version"
         internal const val STATE_VERSION = 2
 
-        internal fun readStoredState(values: Map<String, *>): PredictorStoredState =
-            PredictorStoredState(
-                averages = buildMap {
-                    KEY_AVERAGE.forEach { key ->
-                        (values[key] as? Float)?.let { put(key, it) }
-                    }
-                }, version = values[KEY_STATE_VERSION] as? Int
-            )
+        internal fun readStoredState(values: Map<String, *>): PredictorStoredState = PredictorStoredState(
+            averages = buildMap {
+                KEY_AVERAGE.forEach { key ->
+                    (values[key] as? Float)?.let { put(key, it) }
+                }
+            },
+            version = values[KEY_STATE_VERSION] as? Int,
+        )
 
         internal fun migratePredictorState(preferences: SharedPreferences): Boolean {
             if (preferences.getInt(KEY_STATE_VERSION, 1) >= STATE_VERSION) return false
 
             preferences.edit(commit = true) {
                 remove(KEY_AVERAGE[PredictorCore.DISCHARGE]).putInt(
-                    KEY_STATE_VERSION, STATE_VERSION
+                    KEY_STATE_VERSION,
+                    STATE_VERSION,
                 )
             }
             return true
@@ -77,7 +74,7 @@ internal class Predictor(context: Context) {
         spPredictor.getFloat(KEY_AVERAGE[PredictorCore.DISCHARGE], -1f),
         spPredictor.getFloat(KEY_AVERAGE[PredictorCore.RECHARGE_AC], -1f),
         spPredictor.getFloat(KEY_AVERAGE[PredictorCore.RECHARGE_WL], -1f),
-        spPredictor.getFloat(KEY_AVERAGE[PredictorCore.RECHARGE_USB], -1f)
+        spPredictor.getFloat(KEY_AVERAGE[PredictorCore.RECHARGE_USB], -1f),
     )
 
     internal fun storedState(): PredictorStoredState = readStoredState(spPredictor.all)
@@ -97,7 +94,8 @@ internal class Predictor(context: Context) {
 
         if (info.status == BatteryInfo.STATUS_CHARGING || PredictorCore.isDischarging(info.status)) {
             editor.putFloat(
-                KEY_AVERAGE[pc.curChargingStatus], pc.longTermAverage.toFloat()
+                KEY_AVERAGE[pc.curChargingStatus],
+                pc.longTermAverage.toFloat(),
             ).apply()
         }
         return ResolvedPredictionTargets(chargingTarget, dischargingTarget)

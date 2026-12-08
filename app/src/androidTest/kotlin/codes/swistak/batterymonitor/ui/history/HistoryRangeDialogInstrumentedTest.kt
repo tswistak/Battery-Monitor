@@ -70,23 +70,27 @@ class HistoryRangeDialogInstrumentedTest {
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
-                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?
+                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?,
             ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name), factory
+                getDatabasePath(name),
+                factory,
             )
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: android.database.sqlite.SQLiteDatabase.CursorFactory?,
-                errorHandler: android.database.DatabaseErrorHandler?
+                errorHandler: android.database.DatabaseErrorHandler?,
             ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
-        val app = object : android.app.Application() { init {
-            attachBaseContext(isolated)
-        }
+        val app = object : android.app.Application() {
+            init {
+                attachBaseContext(isolated)
+            }
         }
         val store = androidx.lifecycle.ViewModelStore()
         val now = System.currentTimeMillis()
@@ -98,16 +102,33 @@ class HistoryRangeDialogInstrumentedTest {
             try {
                 replaceAllLogs(
                     listOf(
-                        LogRecord(203, 70, now - 10_000, 240, 4000), LogRecord(
-                            203, 71, now, 241, 4000, powerMonitors = listOf(
+                        LogRecord(203, 70, now - 10_000, 240, 4000),
+                        LogRecord(
+                            203,
+                            71,
+                            now,
+                            241,
+                            4000,
+                            powerMonitors = listOf(
                                 PowerMonitorObservation(
-                                    rail, "fixture", 240_000, 4_000, source, 2_000, 240_000
-                                ), PowerMonitorObservation(
-                                    subsystem, "fixture", 180_000, 4_000, source
-                                )
-                            )
-                        )
-                    )
+                                    rail,
+                                    "fixture",
+                                    240_000,
+                                    4_000,
+                                    source,
+                                    2_000,
+                                    240_000,
+                                ),
+                                PowerMonitorObservation(
+                                    subsystem,
+                                    "fixture",
+                                    180_000,
+                                    4_000,
+                                    source,
+                                ),
+                            ),
+                        ),
+                    ),
                 )
             } finally {
                 close()
@@ -117,8 +138,7 @@ class HistoryRangeDialogInstrumentedTest {
         main {
             model = HistoryViewModel(app)
             store.put("history", model)
-            model.restore(
-                android.os.Bundle().apply { putInt("metric", HistoryMetric.TEMPERATURE.ordinal) })
+            model.restore(android.os.Bundle().apply { putInt("metric", HistoryMetric.TEMPERATURE.ordinal) })
             model.range(range, "custom")
         }
         val scenario = ActivityScenario.launch(ComposeTestActivity::class.java)
@@ -127,7 +147,7 @@ class HistoryRangeDialogInstrumentedTest {
                 activity.setContent {
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalContext provides isolated,
-                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity
+                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity,
                     ) {
                         AppBatteryTheme { HistoryRoute(model, null, {}, { _, _, _ -> }) }
                     }
@@ -168,7 +188,10 @@ class HistoryRangeDialogInstrumentedTest {
                 model.twoPane(true)
                 model.selectPoint(parent.id)
             }
-            await { !model.state.value.loading && model.state.value.page.any { it.key == parent && it.componentCount == 2 } }
+            await {
+                !model.state.value.loading &&
+                    model.state.value.page.any { it.key == parent && it.componentCount == 2 }
+            }
             main { model.selectPoint(null) }
             await { !model.state.value.loading && model.state.value.page.none { it.key == parent } }
 
@@ -189,7 +212,8 @@ class HistoryRangeDialogInstrumentedTest {
             }
             main { model.range(HistoryRangeState(now - 20_000, now - 3_000), "custom") }
             await {
-                !model.state.value.loading && model.state.value.metric == HistoryMetric.LEVEL && model.state.value.componentChannels.isEmpty()
+                !model.state.value.loading && model.state.value.metric == HistoryMetric.LEVEL &&
+                    model.state.value.componentChannels.isEmpty()
             }
             assertFalse(textVisible(components))
         } finally {
@@ -214,23 +238,27 @@ class HistoryRangeDialogInstrumentedTest {
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
-                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?
+                factory: android.database.sqlite.SQLiteDatabase.CursorFactory?,
             ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name), factory
+                getDatabasePath(name),
+                factory,
             )
 
             override fun openOrCreateDatabase(
                 name: String,
                 mode: Int,
                 factory: android.database.sqlite.SQLiteDatabase.CursorFactory?,
-                errorHandler: android.database.DatabaseErrorHandler?
+                errorHandler: android.database.DatabaseErrorHandler?,
             ) = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(
-                getDatabasePath(name).path, factory, errorHandler
+                getDatabasePath(name).path,
+                factory,
+                errorHandler,
             )
         }
-        val app = object : android.app.Application() { init {
-            attachBaseContext(isolated)
-        }
+        val app = object : android.app.Application() {
+            init {
+                attachBaseContext(isolated)
+            }
         }
         val store = androidx.lifecycle.ViewModelStore()
         lateinit var model: HistoryViewModel
@@ -244,7 +272,7 @@ class HistoryRangeDialogInstrumentedTest {
         val label = target.resources.getStringArray(R.array.log_filters).first()
         val preferences = isolated.getSharedPreferences(
             codes.swistak.batterymonitor.settings.SettingsContract.SP_MAIN_FILE,
-            android.content.Context.MODE_PRIVATE
+            android.content.Context.MODE_PRIVATE,
         )
         val changes = java.util.concurrent.atomic.AtomicInteger()
         val listener =
@@ -258,7 +286,7 @@ class HistoryRangeDialogInstrumentedTest {
                 activity.setContent {
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.ui.platform.LocalContext provides isolated,
-                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity
+                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity,
                     ) {
                         AppBatteryTheme {
                             HistoryRoute(model, null, {}, { _, _, _ -> })
@@ -289,14 +317,19 @@ class HistoryRangeDialogInstrumentedTest {
             toggleFirstFilter()
             assertEquals(committed, model.state.value.filters)
             val filterConfirm = confirmAction(R.string.configure_log_filter)
-            main { filterConfirm(); filterConfirm() }
+            main {
+                filterConfirm()
+                filterConfirm()
+            }
             await { model.state.value.filters == committed - key }
             await { changes.get() == 1 }
             assertFalse(preferences.getBoolean(key, true))
             click(
                 target.getString(
-                    R.string.history_filtered_types, committed.size - 1, committed.size
-                )
+                    R.string.history_filtered_types,
+                    committed.size - 1,
+                    committed.size,
+                ),
             )
             toggleFirstFilter()
             click(target.getString(R.string.cancel))
@@ -308,8 +341,10 @@ class HistoryRangeDialogInstrumentedTest {
             preferences.unregisterOnSharedPreferenceChangeListener(listener)
             for (name in listOf(
                 codes.swistak.batterymonitor.settings.SettingsContract.SETTINGS_FILE,
-                codes.swistak.batterymonitor.settings.SettingsContract.SP_MAIN_FILE
-            )) target.deleteSharedPreferences("${directory.name}-$name")
+                codes.swistak.batterymonitor.settings.SettingsContract.SP_MAIN_FILE,
+            )) {
+                target.deleteSharedPreferences("${directory.name}-$name")
+            }
             directory.deleteRecursively()
         }
     }
@@ -380,7 +415,10 @@ class HistoryRangeDialogInstrumentedTest {
             click(context.getString(R.string.okay))
             val finalConfirm = confirmAction(R.string.history_calendar_days)
             assertEquals(1, commits)
-            main { finalConfirm(); finalConfirm() }
+            main {
+                finalConfirm()
+                finalConfirm()
+            }
             await { commits == 2 }
             assertEquals("custom", state.value.rangeLabel)
         }
@@ -435,15 +473,16 @@ class HistoryRangeDialogInstrumentedTest {
                     val nodes = windowSemanticsNodes(focusedOnly = true)
                     assertEquals(
                         listOf(yearInvalid, monthInvalid),
-                        fields().map { it.config.contains(SemanticsProperties.Error) })
+                        fields().map { it.config.contains(SemanticsProperties.Error) },
+                    )
                     val button = nodes.first {
                         it.config.contains(SemanticsActions.OnClick) && it.config.getOrNull(
-                            SemanticsProperties.Text
+                            SemanticsProperties.Text,
                         )?.any { text -> text.text == okay } == true
                     }
                     assertEquals(
                         yearInvalid || monthInvalid,
-                        button.config.contains(SemanticsProperties.Disabled)
+                        button.config.contains(SemanticsProperties.Disabled),
                     )
                 }
                 assertEquals(0, commits)
@@ -454,7 +493,7 @@ class HistoryRangeDialogInstrumentedTest {
             awaitEditor("Month must be the selected draft before opening its editor") {
                 windowSemanticsNodes(focusedOnly = true).any { node ->
                     node.config.getOrNull(SemanticsProperties.Selected) == true && node.config.getOrNull(
-                        SemanticsProperties.Text
+                        SemanticsProperties.Text,
                     )?.any { it.text == month } == true
                 }
             }
@@ -481,7 +520,7 @@ class HistoryRangeDialogInstrumentedTest {
             assertEquals("month", state.value.rangeLabel)
             assertEquals(
                 HistoryRangeState.days(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), zone),
-                state.value.range
+                state.value.range,
             )
         }
     }
@@ -498,12 +537,13 @@ class HistoryRangeDialogInstrumentedTest {
             val localTitle = historyCalendarRangeTitle(localRange, period, Locale.US, zone)
             assertEquals(historyCalendarRangeTitle(utcRange, period, Locale.US, utc), localTitle)
             assertNotEquals(
-                historyCalendarRangeTitle(localRange, period, Locale.US, utc), localTitle
+                historyCalendarRangeTitle(localRange, period, Locale.US, utc),
+                localTitle,
             )
         }
         assertNotEquals(
             historyCalendarRangeTitle(localRange, "month", Locale.US, zone),
-            historyCalendarRangeTitle(localRange, "month", Locale.forLanguageTag("pl-PL"), zone)
+            historyCalendarRangeTitle(localRange, "month", Locale.forLanguageTag("pl-PL"), zone),
         )
     }
 
@@ -524,7 +564,7 @@ class HistoryRangeDialogInstrumentedTest {
         automation.serviceInfo = serviceInfo
         instrumentation.startActivitySync(
             FullscreenChartActivity.intent(context, HistoryMetric.LEVEL, range, "custom")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         try {
             val custom = context.getString(R.string.history_custom_range)
@@ -610,7 +650,7 @@ class HistoryRangeDialogInstrumentedTest {
                     action = nodes.firstNotNullOfOrNull { node ->
                         node.config.getOrNull(SemanticsActions.OnClick)?.action?.takeIf {
                             node.hasText(
-                                label
+                                label,
                             )
                         }
                     }
@@ -623,8 +663,7 @@ class HistoryRangeDialogInstrumentedTest {
 
     private fun textVisible(text: String): Boolean = find(text) != null
 
-    private fun find(text: String): AccessibilityNodeInfo? =
-        findNode { it.text?.toString() == text }
+    private fun find(text: String): AccessibilityNodeInfo? = findNode { it.text?.toString() == text }
 
     private fun findNode(matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
         fun search(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
@@ -638,8 +677,9 @@ class HistoryRangeDialogInstrumentedTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val automation = instrumentation.uiAutomation
         val roots =
-            listOfNotNull(automation.rootInActiveWindow) + automation.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-                .mapNotNull { it.root }
+            listOfNotNull(automation.rootInActiveWindow) +
+                automation.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+                    .mapNotNull { it.root }
         return roots.filter { it.packageName?.toString() == instrumentation.targetContext.packageName }
             .firstNotNullOfOrNull(::search)
     }
@@ -652,8 +692,10 @@ class HistoryRangeDialogInstrumentedTest {
                     it.config.getOrNull(SemanticsProperties.Text)
                         ?.any { value -> value.text == text } == true
                 }
-                while (node != null && !node.config.contains(SemanticsActions.OnClick)) node =
-                    node.parent
+                while (node != null && !node.config.contains(SemanticsActions.OnClick)) {
+                    node =
+                        node.parent
+                }
                 val control = node
                 if (control == null) {
                     nodes.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) }
@@ -663,7 +705,7 @@ class HistoryRangeDialogInstrumentedTest {
                 if (control.config.contains(SemanticsProperties.Disabled)) return@main false
                 assertTrue(
                     "Could not invoke the exact control: $text",
-                    control.config[SemanticsActions.OnClick].action?.invoke() == true
+                    control.config[SemanticsActions.OnClick].action?.invoke() == true,
                 )
                 true
             }
@@ -683,11 +725,12 @@ class HistoryRangeDialogInstrumentedTest {
         val windows =
             InstrumentationRegistry.getInstrumentation().uiAutomation.windows.joinToString { window ->
                 val root = window.root
-                "type=${window.type}, active=${window.isActive}, focused=${window.isFocused}, " + "package=${root?.packageName}, texts=${
-                    root?.let(
-                        ::texts
-                    )?.take(40)
-                }"
+                "type=${window.type}, active=${window.isActive}, focused=${window.isFocused}, " +
+                    "package=${root?.packageName}, texts=${
+                        root?.let(
+                            ::texts,
+                        )?.take(40)
+                    }"
             }
         var views = ""
         main {
@@ -700,7 +743,6 @@ class HistoryRangeDialogInstrumentedTest {
         return "accessibility windows: $windows; app windows: $views"
     }
 
-    private fun await(
-        message: String = "Dialog UI did not reach the expected state", condition: () -> Boolean
-    ) = awaitCondition({ "$message; ${failureDetails()}" }, condition)
+    private fun await(message: String = "Dialog UI did not reach the expected state", condition: () -> Boolean) =
+        awaitCondition({ "$message; ${failureDetails()}" }, condition)
 }

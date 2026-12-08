@@ -21,29 +21,39 @@ class ChargingLimitDiagnosticsTest {
         val device = OemDevice()
         assertTrue(
             isReviewedChargingReportNode(
-                "usb/input_current_limit", sony = false, device = device
-            )
+                "usb/input_current_limit",
+                sony = false,
+                device = device,
+            ),
         )
         assertTrue(
             isReviewedChargingReportNode(
-                "battery/charge_control_end_threshold", sony = false, device = device
-            )
+                "battery/charge_control_end_threshold",
+                sony = false,
+                device = device,
+            ),
         )
         assertTrue(
             isReviewedChargingReportNode(
-                "battery_ext/lrc_socmax", sony = true, device = device
-            )
+                "battery_ext/lrc_socmax",
+                sony = true,
+                device = device,
+            ),
         )
         assertFalse(
             isReviewedChargingReportNode(
-                "battery_ext/lrc_socmax", sony = false, device = device
-            )
+                "battery_ext/lrc_socmax",
+                sony = false,
+                device = device,
+            ),
         )
         assertFalse(isReviewedChargingReportNode("usb/lrc_socmax", sony = true, device = device))
         assertFalse(
             isReviewedChargingReportNode(
-                "maxfg/status", sony = false, device = OemDevice(brand = "google")
-            )
+                "maxfg/status",
+                sony = false,
+                device = OemDevice(brand = "google"),
+            ),
         )
 
         val unsafe = listOf(
@@ -54,7 +64,7 @@ class ChargingLimitDiagnosticsTest {
             "usb/charge_full",
             "../status",
             "battery/device/status",
-            "battery/serial_number"
+            "battery/serial_number",
         )
         val reader = AndroidPowerSupplyReader(privilegedAccessEnabled = { true }) {
             error("Unreviewed property reached shell: $it")
@@ -63,7 +73,7 @@ class ChargingLimitDiagnosticsTest {
             assertFalse(path, isReviewedChargingReportNode(path, sony = true, device = device))
             assertEquals(
                 ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.APP_FILE),
-                reader.read(path)
+                reader.read(path),
             )
         }
     }
@@ -72,7 +82,8 @@ class ChargingLimitDiagnosticsTest {
     fun `numeric and known mode values remain useful`() {
         assertEquals("80", DiagnosticValueRedactor.sanitizeWithKey("80", redactionKey))
         assertEquals(
-            "adaptive", DiagnosticValueRedactor.sanitizeWithKey("adaptive", redactionKey)
+            "adaptive",
+            DiagnosticValueRedactor.sanitizeWithKey("adaptive", redactionKey),
         )
     }
 
@@ -99,7 +110,7 @@ class ChargingLimitDiagnosticsTest {
         assertEquals(ChargingDiagnosticCondition.fromStorageValue("FIXED:85"), condition)
         assertEquals(
             ChargingDiagnosticCondition.fromStorageValue("FIXED_70"),
-            ChargingDiagnosticCondition.Fixed(70)
+            ChargingDiagnosticCondition.Fixed(70),
         )
     }
 
@@ -111,8 +122,8 @@ class ChargingLimitDiagnosticsTest {
         val section = ChargingDiagnosticReport.createCandidateSection(
             listOf(
                 snapshot(ChargingDiagnosticCondition.Off, banana),
-                snapshot(ChargingDiagnosticCondition.Fixed(80), pineapple)
-            )
+                snapshot(ChargingDiagnosticCondition.Fixed(80), pineapple),
+            ),
         )
 
         assertTrue(section.contains("settings/global/some_charge_mode"))
@@ -128,8 +139,8 @@ class ChargingLimitDiagnosticsTest {
                 signalSnapshot(ChargingDiagnosticCondition.Fixed(80), "80", "1", "3", "2557059"),
                 signalSnapshot(ChargingDiagnosticCondition.Fixed(85), "85", "1", "3", "2552497"),
                 signalSnapshot(ChargingDiagnosticCondition.Off, "85", "0", "3", "2551461"),
-                signalSnapshot(ChargingDiagnosticCondition.Adaptive, "85", "1", "1", "2550402")
-            )
+                signalSnapshot(ChargingDiagnosticCondition.Adaptive, "85", "1", "1", "2550402"),
+            ),
         )
 
         assertTrue(section.contains("charging_limit [MATCHES_TARGET_PERCENT]"))
@@ -137,36 +148,35 @@ class ChargingLimitDiagnosticsTest {
         assertTrue(section.contains("charging_mode [SMALL_ENUM_SIGNAL]"))
         assertTrue(section.contains("charge_now_raw [NUMERIC_VALUE_CHANGED]"))
         assertTrue(
-            section.indexOf("charging_limit") < section.indexOf("Other changing values:")
+            section.indexOf("charging_limit") < section.indexOf("Other changing values:"),
         )
         assertTrue(
-            section.indexOf("charge_now_raw") > section.indexOf("Other changing values:")
+            section.indexOf("charge_now_raw") > section.indexOf("Other changing values:"),
         )
     }
 
-    private fun snapshot(
-        condition: ChargingDiagnosticCondition, value: String
-    ): ChargingDiagnosticSnapshot = ChargingDiagnosticSnapshot(
-        condition = condition,
-        capturedAtEpochMillis = 0,
-        plugged = false,
-        device = emptyMap(),
-        discoveryAccess = emptyMap(),
-        sectionStatus = emptyMap(),
-        settings = mapOf("global/some_charge_mode" to "$value [APP_SHELL]"),
-        properties = emptyMap(),
-        systemPackages = emptyMap(),
-        powerSupplyNodes = emptyMap(),
-        batteryState = emptyMap(),
-        adapterStates = emptyMap()
-    )
+    private fun snapshot(condition: ChargingDiagnosticCondition, value: String): ChargingDiagnosticSnapshot =
+        ChargingDiagnosticSnapshot(
+            condition = condition,
+            capturedAtEpochMillis = 0,
+            plugged = false,
+            device = emptyMap(),
+            discoveryAccess = emptyMap(),
+            sectionStatus = emptyMap(),
+            settings = mapOf("global/some_charge_mode" to "$value [APP_SHELL]"),
+            properties = emptyMap(),
+            systemPackages = emptyMap(),
+            powerSupplyNodes = emptyMap(),
+            batteryState = emptyMap(),
+            adapterStates = emptyMap(),
+        )
 
     private fun signalSnapshot(
         condition: ChargingDiagnosticCondition,
         limit: String,
         enabled: String,
         mode: String,
-        telemetry: String
+        telemetry: String,
     ): ChargingDiagnosticSnapshot = ChargingDiagnosticSnapshot(
         condition = condition,
         capturedAtEpochMillis = 0,
@@ -177,12 +187,12 @@ class ChargingLimitDiagnosticsTest {
         settings = mapOf(
             "global/charging_limit" to "$limit [APP_SHELL]",
             "global/charging_enabled" to "$enabled [APP_SHELL]",
-            "global/charging_mode" to "$mode [APP_SHELL]"
+            "global/charging_mode" to "$mode [APP_SHELL]",
         ),
         properties = emptyMap(),
         systemPackages = emptyMap(),
         powerSupplyNodes = mapOf("bms/charge_now_raw" to "$telemetry [APP_FILE]"),
         batteryState = emptyMap(),
-        adapterStates = emptyMap()
+        adapterStates = emptyMap(),
     )
 }

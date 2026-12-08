@@ -80,13 +80,13 @@ class BatteryReadingSourcesTest {
                 "temperature" to "ACTION_BATTERY_CHANGED / temperature",
                 "voltage" to "/sys/class/power_supply/bms/voltage_now",
                 "health" to "dumpsys battery / health",
-                "charge_counter" to "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER"
+                "charge_counter" to "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER",
             )
             fieldMeasurementTimes = mapOf(
                 "temperature" to BatteryMeasurementTime(1_000, 100),
                 "voltage" to BatteryMeasurementTime(1_100, 200),
                 "health" to BatteryMeasurementTime(1_200, 300),
-                "charge_counter" to BatteryMeasurementTime(1_300, 400)
+                "charge_counter" to BatteryMeasurementTime(1_300, 400),
             )
         }
         val bundle = info.toBundle()
@@ -139,7 +139,8 @@ class BatteryReadingSourcesTest {
         assertEquals(snapshot.fieldSources, loaded.fieldSources)
         assertEquals(snapshot.sourceReadTimes, loaded.sourceReadTimes)
         assertEquals(
-            BatteryMeasurementTime(1_000, 100), reading.fieldMeasurementTimes["current_now"]
+            BatteryMeasurementTime(1_000, 100),
+            reading.fieldMeasurementTimes["current_now"],
         )
         assertEquals(BatteryMeasurementTime(900), reading.fieldMeasurementTimes["current_average"])
     }
@@ -166,12 +167,13 @@ class BatteryReadingSourcesTest {
             BatteryCurrentReading(
                 -420_001,
                 "/sys/class/power_supply/bms/current_now",
-                BatteryMeasurementTime(1_000, 100)
-            ), BatteryCurrentReading(
+                BatteryMeasurementTime(1_000, 100),
+            ),
+            BatteryCurrentReading(
                 0,
                 "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE",
-                BatteryMeasurementTime(900, 90)
-            )
+                BatteryMeasurementTime(900, 90),
+            ),
         )
 
         assertEquals(sample, currentSampleFromBundle(sample.toBundle()))
@@ -194,10 +196,13 @@ class BatteryReadingSourcesTest {
     fun metadata_only_current_payload_cannot_invent_zero_current() {
         val bundle = Bundle().apply {
             for (key in listOf("current_now", "current_average")) {
-                putBundle(key, Bundle().apply {
-                    putString("source", "cmd battery get $key")
-                    putBundle("acquired_at", BatteryMeasurementTime(1_000, 100).toBundle())
-                })
+                putBundle(
+                    key,
+                    Bundle().apply {
+                        putString("source", "cmd battery get $key")
+                        putBundle("acquired_at", BatteryMeasurementTime(1_000, 100).toBundle())
+                    },
+                )
             }
         }
 

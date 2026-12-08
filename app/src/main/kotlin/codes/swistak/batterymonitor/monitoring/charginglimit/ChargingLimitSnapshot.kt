@@ -18,14 +18,17 @@ internal const val CHARGING_LIMIT_CACHE_MS = 5_000L
 internal const val CHARGING_LIMIT_MAX_AGE_MS = 30_000L
 
 internal data class ChargingLimitAccess(
-    val privileged: Boolean, val revision: Long, val changes: Long, val providerEpoch: Long = 0
+    val privileged: Boolean,
+    val revision: Long,
+    val changes: Long,
+    val providerEpoch: Long = 0,
 )
 
 internal data class ChargingLimitReading(
     val state: ChargingLimitState?,
     val generation: Long,
     val pendingRead: Long?,
-    val completedRead: Long?
+    val completedRead: Long?,
 )
 
 internal class ChargingLimitSnapshot(
@@ -34,7 +37,7 @@ internal class ChargingLimitSnapshot(
     private val clock: () -> Long,
     private val currentAccess: () -> ChargingLimitAccess?,
     private val read: (ChargingLimitAccess) -> ChargingLimitState,
-    private val onTargetChanged: () -> Unit
+    private val onTargetChanged: () -> Unit,
 ) {
     private var access: ChargingLimitAccess? = null
     private var generation = 0L

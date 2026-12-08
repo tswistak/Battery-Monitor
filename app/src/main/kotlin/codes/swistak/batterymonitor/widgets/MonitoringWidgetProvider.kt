@@ -18,16 +18,15 @@ import android.util.Log
 abstract class MonitoringWidgetProvider : AppWidgetProvider() {
     private fun owned(context: Context, id: Int): Boolean =
         AppWidgetManager.getInstance(context).getAppWidgetInfo(id)?.provider == ComponentName(
-            context, javaClass
+            context,
+            javaClass,
         )
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         refresh(context, appWidgetIds.filter { owned(context, it) }.toIntArray())
     }
 
-    override fun onAppWidgetOptionsChanged(
-        context: Context, manager: AppWidgetManager, id: Int, options: Bundle
-    ) {
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
         if (owned(context, id)) refresh(context, intArrayOf(id))
     }
 
@@ -36,7 +35,8 @@ abstract class MonitoringWidgetProvider : AppWidgetProvider() {
         val deleted =
             appWidgetIds.filter { it > 0 && manager.getAppWidgetInfo(it) == null }.toIntArray()
         if (!WidgetConfigurationStore(context).delete(deleted)) Log.w(
-            "WidgetConfiguration", "Unable to remove deleted widget configuration"
+            "WidgetConfiguration",
+            "Unable to remove deleted widget configuration",
         )
     }
 
@@ -46,7 +46,8 @@ abstract class MonitoringWidgetProvider : AppWidgetProvider() {
                 oldWidgetIds,
                 newWidgetIds,
                 isOwned = { owned(context, it) },
-                isBound = { manager.getAppWidgetInfo(it) != null })
+                isBound = { manager.getAppWidgetInfo(it) != null },
+            )
         ) return
         if (!WidgetConfigurationStore(context).remap(oldWidgetIds, newWidgetIds)) {
             Log.w("WidgetConfiguration", "Unable to remap restored widget configuration")
@@ -69,9 +70,14 @@ abstract class MonitoringWidgetProvider : AppWidgetProvider() {
 }
 
 internal fun canRestoreWidgetIds(
-    oldIds: IntArray, newIds: IntArray, isOwned: (Int) -> Boolean, isBound: (Int) -> Boolean
-): Boolean =
-    oldIds.size == newIds.size && oldIds.all { it > 0 } && newIds.all { it > 0 && isOwned(it) } && oldIds.distinct().size == oldIds.size && newIds.distinct().size == newIds.size && oldIds.none {
+    oldIds: IntArray,
+    newIds: IntArray,
+    isOwned: (Int) -> Boolean,
+    isBound: (Int) -> Boolean,
+): Boolean = oldIds.size == newIds.size && oldIds.all { it > 0 } && newIds.all { it > 0 && isOwned(it) } &&
+    oldIds.distinct().size == oldIds.size &&
+    newIds.distinct().size == newIds.size &&
+    oldIds.none {
         isBound(it) && it !in newIds
     }
 

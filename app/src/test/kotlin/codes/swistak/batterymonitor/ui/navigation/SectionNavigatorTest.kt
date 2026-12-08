@@ -17,7 +17,8 @@ class SectionNavigatorTest {
     fun `the release registry has six stable destinations and excludes the widgets gallery`() {
         assertEquals(
             listOf("current", "history", "alarms", "diagnostics", "settings", "help"),
-            SectionRegistry.destinations.map { it.owner.route })
+            SectionRegistry.destinations.map { it.owner.route },
+        )
         assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("widgets"))
         assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("analysis"))
         assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("unknown"))
@@ -117,5 +118,4 @@ class SectionNavigatorTest {
         assertEquals(SectionOwner.DIAGNOSTICS, navigator.selected)
         assertEquals(null, navigator.detail)
     }
-
 }

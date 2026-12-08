@@ -77,7 +77,8 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
             requested.getJSONObject(index).let { HistoryKey(it.getLong("time"), it.getLong("id")) }
         }
         val result = JSONObject().put(
-            "scope", "read-only existing Activity ViewModels; no refresh or history receiver"
+            "scope",
+            "read-only existing Activity ViewModels; no refresh or history receiver",
         ).put("mainPid", Process.myPid()).put("uid", Process.myUid())
             .put("elapsedMillis", SystemClock.elapsedRealtime())
             .put("wallMillis", System.currentTimeMillis()).put("zoneId", ZoneId.systemDefault().id)
@@ -86,9 +87,10 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
             .put("resumedCallbacks", resumed).put("stoppedCallbacks", stopped)
 
         // Android still exposes the caller's own services for debugging.
-        @Suppress("DEPRECATION") val service =
+        @Suppress("DEPRECATION")
+        val service =
             (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getRunningServices(
-                100
+                100,
             ).firstOrNull { it.service.className == BatteryInfoService::class.java.name }
         result.put("servicePid", service?.pid ?: JSONObject.NULL)
         result.put("serviceComponent", service?.service?.flattenToString() ?: JSONObject.NULL)
@@ -96,7 +98,11 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
             result.put("activityIdentity", System.identityHashCode(owner))
             result.put("activityLifecycle", owner.lifecycle.currentState.name)
             val connection =
-                (owner.supportFragmentManager.findFragmentByTag(PersistentFragment.FRAG_TAG) as? PersistentFragment)?.monitoring
+                (
+                    owner.supportFragmentManager.findFragmentByTag(
+                        PersistentFragment.FRAG_TAG,
+                    ) as? PersistentFragment
+                    )?.monitoring
             connection?.state?.value?.let { state ->
                 val monitoring = JSONObject().put("availability", state.availability.name)
                     .put("processId", state.processId ?: JSONObject.NULL)
@@ -119,12 +125,19 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
                     .put("error", state.error).put("chartToken", token("history", chart))
                     .put("count", chart?.count ?: JSONObject.NULL)
                     .put("selectedPointId", state.selectedPointId ?: JSONObject.NULL)
-                    .put("pageCount", state.page.size).put("keys", JSONArray(keys.map { target ->
-                        key(target).put("inPage", state.page.any { it.key == target })
-                            .put(
-                                "inLevelSeries",
-                                chart?.series?.get(HistoryMetric.LEVEL)?.points?.any { it.key == target } == true)
-                    }))
+                    .put("pageCount", state.page.size).put(
+                        "keys",
+                        JSONArray(
+                            keys.map { target ->
+                                key(target).put("inPage", state.page.any { it.key == target })
+                                    .put(
+                                        "inLevelSeries",
+                                        chart?.series?.get(HistoryMetric.LEVEL)?.points?.any { it.key == target } ==
+                                            true,
+                                    )
+                            },
+                        ),
+                    ),
             )
         }
         current.get()?.let { model ->
@@ -134,11 +147,18 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
                     .put("chartToken", token("current", model.trend))
                     .put("count", model.trend?.count ?: JSONObject.NULL)
                     .put("range", model.trend?.range?.let(::range) ?: JSONObject.NULL)
-                    .put("keys", JSONArray(keys.map { target ->
-                        key(target).put(
-                            "inLevelSeries",
-                            model.trend?.series?.get(HistoryMetric.LEVEL)?.points?.any { it.key == target } == true)
-                    }))
+                    .put(
+                        "keys",
+                        JSONArray(
+                            keys.map { target ->
+                                key(target).put(
+                                    "inLevelSeries",
+                                    model.trend?.series?.get(HistoryMetric.LEVEL)?.points?.any { it.key == target } ==
+                                        true,
+                                )
+                            },
+                        ),
+                    ),
             )
         }
         fullscreen.get()?.let { result.put("fullscreenIdentity", System.identityHashCode(it)) }
@@ -151,16 +171,22 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
                     .put("comparison", state.comparison?.name ?: JSONObject.NULL)
                     .put("selectedKey", state.selectedKey?.let(::key) ?: JSONObject.NULL).put(
                         "selectedRecordKey",
-                        state.selectedRecord?.key?.let(::key) ?: JSONObject.NULL
+                        state.selectedRecord?.key?.let(::key) ?: JSONObject.NULL,
                     ).put("chartToken", token("fullscreen", state.chart))
                     .put("count", state.chart?.count ?: JSONObject.NULL)
                     .put("boundsCount", state.bounds?.count ?: JSONObject.NULL)
                     .put("loading", state.loading).put("error", state.error)
-                    .put("keys", JSONArray(keys.map { target ->
-                        key(target).put(
-                            "inMetricSeries",
-                            state.chart?.points?.any { it.key == target } == true)
-                    }))
+                    .put(
+                        "keys",
+                        JSONArray(
+                            keys.map { target ->
+                                key(target).put(
+                                    "inMetricSeries",
+                                    state.chart?.points?.any { it.key == target } == true,
+                                )
+                            },
+                        ),
+                    ),
             )
         }
         Bundle().apply { putString("reportJson", result.toString()) }
@@ -173,8 +199,7 @@ internal object ProfileHistoryObserver : Application.ActivityLifecycleCallbacks 
         return (++nextToken).also { chartObjects[name] = WeakReference(value) to it }
     }
 
-    private fun range(value: HistoryRangeState) =
-        JSONObject().put("start", value.start).put("end", value.end)
+    private fun range(value: HistoryRangeState) = JSONObject().put("start", value.start).put("end", value.end)
 
     private fun key(value: HistoryKey) = JSONObject().put("time", value.time).put("id", value.id)
 

@@ -23,30 +23,35 @@ internal data class HistoryExportRequest(
     val through: Long,
     val format: LogExportFormat,
     val append: Boolean = false,
-    val advanceWatermark: Boolean = false
+    val advanceWatermark: Boolean = false,
 )
 
 internal inline fun completeHistoryExport(
-    request: HistoryExportRequest, write: () -> HistoryKey?, saveWatermark: (HistoryKey) -> Unit
+    request: HistoryExportRequest,
+    write: () -> HistoryKey?,
+    saveWatermark: (HistoryKey) -> Unit,
 ) {
     val lastWritten = write()
     if (request.advanceWatermark && lastWritten != null) saveWatermark(lastWritten)
 }
 
-internal fun SharedPreferences.exportWatermarkId(
-    after: Long?, timeKey: String, idKey: String
-): Long? =
+internal fun SharedPreferences.exportWatermarkId(after: Long?, timeKey: String, idKey: String): Long? =
     if (after != null && contains(timeKey) && getLong(timeKey, 0) == after && contains(idKey)) {
         getLong(idKey, 0)
     } else null
 
 @SuppressLint("UseKtx")
 internal fun SharedPreferences.saveExportWatermark(
-    timeKey: String, idKey: String, written: HistoryKey, retryEqual: Boolean = false
+    timeKey: String,
+    idKey: String,
+    written: HistoryKey,
+    retryEqual: Boolean = false,
 ) {
     val previous = getLong(timeKey, Long.MIN_VALUE)
     val previousId = getLong(idKey, Long.MIN_VALUE)
-    if (written.time < previous || written.time == previous && (written.id < previousId || written.id == previousId && !retryEqual)) return
+    if (written.time < previous ||
+        (written.time == previous && (written.id < previousId || (written.id == previousId && !retryEqual)))
+    ) return
     check(edit().putLong(timeKey, written.time).putLong(idKey, written.id).commit()) {
         "Could not save export watermark"
     }
@@ -57,7 +62,8 @@ internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryE
         LogExport.withDocumentLock(context) {
             if (request.append) LogExport.recoverAppend(context, uri)
             val preferences = context.getSharedPreferences(
-                SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+                SettingsContract.SETTINGS_FILE,
+                Context.MODE_PRIVATE,
             )
             val timeKey = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
             val idKey = SettingsContract.KEY_LAST_LOG_EXPORT_ID
@@ -67,7 +73,9 @@ internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryE
                     maxOf(request.after ?: latest, latest)
                 } else request.after
             val afterId = if (request.advanceWatermark) preferences.exportWatermarkId(
-                after, timeKey, idKey
+                after,
+                timeKey,
+                idKey,
             ) else null
             val database = LogDatabase(context.applicationContext)
             try {
@@ -86,11 +94,17 @@ internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryE
                             }
                             when (request.format) {
                                 LogExportFormat.CSV -> LogExport.appendCsv(
-                                    context, uri, records, watermark
+                                    context,
+                                    uri,
+                                    records,
+                                    watermark,
                                 )
 
                                 LogExportFormat.JSON -> LogExport.appendJson(
-                                    context, uri, records, watermark
+                                    context,
+                                    uri,
+                                    records,
+                                    watermark,
                                 )
                             }
                         } else {
@@ -100,11 +114,13 @@ internal suspend fun exportHistory(context: Context, uri: Uri, request: HistoryE
                                         context,
                                         BackupExportOutputStream(output),
                                         records,
-                                        includeHeader = true
+                                        includeHeader = true,
                                     )
 
                                     LogExportFormat.JSON -> DeviceDataBackup.writeHistory(
-                                        context, output, records
+                                        context,
+                                        output,
+                                        records,
                                     )
                                 }
                             }

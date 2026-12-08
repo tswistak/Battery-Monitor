@@ -72,9 +72,7 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.ui.theme.BatterySpacing
 import codes.swistak.batterymonitor.ui.theme.LocalBatterySemanticColors
 
-data class MetricDisplay(
-    val label: String, val value: String, val unit: String = "", val icon: Int? = null
-)
+data class MetricDisplay(val label: String, val value: String, val unit: String = "", val icon: Int? = null)
 
 @Composable
 fun BatteryCellHero(
@@ -87,7 +85,7 @@ fun BatteryCellHero(
     modifier: Modifier = Modifier,
     targetPercent: Int? = null,
     charging: Boolean = false,
-    expanded: Boolean = false
+    expanded: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val levelActionLabel = stringResource(R.string.history_battery_level)
@@ -98,13 +96,14 @@ fun BatteryCellHero(
             onClick(label = levelActionLabel, action = null)
         },
         colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.large,
     ) {
         BoxWithConstraints(
             Modifier
                 .clearAndSetSemantics { contentDescription = spokenSummary }
                 .fillMaxWidth()
-                .heightIn(min = if (expanded) 263.dp else 208.dp)) {
+                .heightIn(min = if (expanded) 263.dp else 208.dp),
+        ) {
             val compact = maxWidth < 300.dp || LocalDensity.current.fontScale >= 1.6f
             val contentPadding = if (expanded) 31.dp else BatterySpacing.lg
             Column(
@@ -114,60 +113,65 @@ fun BatteryCellHero(
                         start = contentPadding,
                         top = contentPadding,
                         end = if (compact) contentPadding else 120.dp,
-                        bottom = contentPadding
-                    ), verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                        bottom = contentPadding,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
             ) {
                 Text(
                     title,
                     style = if (expanded) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
-                    color = colors.onPrimaryContainer
+                    color = colors.onPrimaryContainer,
                 )
                 Text(
                     buildAnnotatedString {
                         append(level?.toString() ?: "—")
                         if (level != null) withStyle(
                             MaterialTheme.typography.headlineMedium.copy(fontSize = 34.sp)
-                                .toSpanStyle()
+                                .toSpanStyle(),
                         ) { append("%") }
-                    }, style = when {
+                    },
+                    style = when {
                         compact -> MaterialTheme.typography.displayMedium
+
                         expanded -> MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 98.sp, lineHeight = 107.sp
+                            fontSize = 98.sp,
+                            lineHeight = 107.sp,
                         )
 
                         else -> MaterialTheme.typography.displayLarge
-                    }, color = colors.onPrimaryContainer
+                    },
+                    color = colors.onPrimaryContainer,
                 )
                 Text(
                     status,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onPrimaryContainer
+                    color = colors.onPrimaryContainer,
                 )
                 Text(
                     detail,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimaryContainer
+                    color = colors.onPrimaryContainer,
                 )
             }
             if (!compact) Column(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = BatterySpacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
                     Modifier
                         .width(32.dp)
                         .height(8.dp)
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                        .background(colors.onPrimaryContainer.copy(alpha = 0.55f))
+                        .background(colors.onPrimaryContainer.copy(alpha = 0.55f)),
                 )
                 Box(
                     Modifier
                         .width(if (expanded) 80.dp else 72.dp)
                         .height(if (expanded) 150.dp else 132.dp)
                         .border(2.dp, colors.onPrimaryContainer, RoundedCornerShape(20.dp))
-                        .padding(6.dp)
+                        .padding(6.dp),
                 ) {
                     val emptyColor = colors.primaryContainer
                     val filledColor = colors.onPrimaryContainer
@@ -179,8 +183,10 @@ fun BatteryCellHero(
                         val filledArea = Path().apply {
                             addOutline(
                                 fillShape.createOutline(
-                                    Size(size.width, fillHeight), layoutDirection, this@Canvas
-                                )
+                                    Size(size.width, fillHeight),
+                                    layoutDirection,
+                                    this@Canvas,
+                                ),
                             )
                             translate(Offset(0f, size.height - fillHeight))
                         }
@@ -192,16 +198,20 @@ fun BatteryCellHero(
                                     foreground,
                                     Offset(4.dp.toPx(), y),
                                     Offset(13.dp.toPx(), y),
-                                    1.dp.toPx()
+                                    1.dp.toPx(),
                                 )
                             }
                             targetPercent?.takeIf { it in 0..100 }?.let { target ->
                                 val radius = 3.dp.toPx()
                                 val y = (size.height * (1 - target / 100f)).coerceIn(
-                                    radius, size.height - radius
+                                    radius,
+                                    size.height - radius,
                                 )
                                 drawLine(
-                                    foreground, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx()
+                                    foreground,
+                                    Offset(0f, y),
+                                    Offset(size.width, y),
+                                    1.5.dp.toPx(),
                                 )
                                 val center = Offset(size.width - 5.dp.toPx(), y)
                                 drawCircle(foreground, radius + 1.dp.toPx(), center)
@@ -213,7 +223,7 @@ fun BatteryCellHero(
                                     with(painter) {
                                         draw(
                                             Size(side, side),
-                                            colorFilter = ColorFilter.tint(foreground)
+                                            colorFilter = ColorFilter.tint(foreground),
                                         )
                                     }
                                 }
@@ -223,7 +233,8 @@ fun BatteryCellHero(
                         drawPath(filledArea, filledColor)
                         clipPath(filledArea, ClipOp.Difference) {
                             drawCellDetails(
-                                filledColor, emptyColor
+                                filledColor,
+                                emptyColor,
                             )
                         }
                         clipPath(filledArea) { drawCellDetails(emptyColor, filledColor) }
@@ -240,7 +251,7 @@ fun MetricGrid(
     modifier: Modifier = Modifier,
     columns: Int = 2,
     onMetricClick: ((Int) -> Unit)? = null,
-    expanded: Boolean = false
+    expanded: Boolean = false,
 ) {
     require(metrics.isNotEmpty())
     require(columns in 1..2)
@@ -249,7 +260,7 @@ fun MetricGrid(
         modifier,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column {
             repeat(rows) { row ->
@@ -261,44 +272,48 @@ fun MetricGrid(
                         Column(
                             Modifier
                                 .weight(1f)
-                                .then(if (onMetricClick == null) Modifier else Modifier.clickable {
-                                    onMetricClick(
-                                        index
-                                    )
-                                })
+                                .then(
+                                    if (onMetricClick == null) Modifier else Modifier.clickable {
+                                        onMetricClick(
+                                            index,
+                                        )
+                                    },
+                                )
                                 .heightIn(min = if (expanded) 104.dp else 84.dp)
                                 .padding(if (expanded) 19.dp else BatterySpacing.normal),
-                            verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
+                            verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 metric.icon?.let {
                                     Icon(
                                         painterResource(it),
                                         null,
                                         Modifier.size(17.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Text(
                                     metric.label,
-                                    style = if (expanded) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = if (expanded) MaterialTheme.typography
+                                        .bodyMedium else MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Text(
                                 "${metric.value}${if (metric.unit.isEmpty()) "" else "\u00A0${metric.unit}"}",
-                                style = if (expanded) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                                style = if (expanded) MaterialTheme.typography
+                                    .headlineMedium else MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         if (column < rowColumns - 1) Box(
                             Modifier
                                 .width(1.dp)
                                 .fillMaxHeight()
-                                .background(MaterialTheme.colorScheme.outlineVariant)
+                                .background(MaterialTheme.colorScheme.outlineVariant),
                         )
                     }
                 }
@@ -308,14 +323,13 @@ fun MetricGrid(
     }
 }
 
-
 @Composable
 fun SettingRow(
     title: String,
     summary: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    checked: Boolean? = null
+    checked: Boolean? = null,
 ) {
     Row(
         modifier
@@ -323,20 +337,20 @@ fun SettingRow(
             .heightIn(min = BatterySpacing.touch)
             .then(
                 if (checked == null) Modifier.clickable(onClick = onClick)
-                else Modifier.toggleable(
-                    value = checked, role = Role.Switch, onValueChange = { onClick() })
+                else Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = { onClick() }),
             )
             .padding(horizontal = BatterySpacing.normal, vertical = BatterySpacing.md),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
         ) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 summary,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (checked != null) {
@@ -347,28 +361,26 @@ fun SettingRow(
 }
 
 @Composable
-fun CapabilityNotice(
-    title: String, message: String, modifier: Modifier = Modifier
-) {
+fun CapabilityNotice(title: String, message: String, modifier: Modifier = Modifier) {
     val semantic = LocalBatterySemanticColors.current
     Card(
         modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(
             Modifier.padding(BatterySpacing.normal),
-            verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs)
+            verticalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
         ) {
             Text(
                 title,
                 color = semantic.warning,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Text(
                 message,
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
@@ -378,49 +390,57 @@ fun CapabilityNotice(
 internal fun ActionLabel(label: String, icon: Int) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(painterResource(icon), null, Modifier.size(19.dp))
         Text(label)
     }
 }
 
-internal fun Modifier.groupedCardBorder(
-    first: Boolean, last: Boolean, color: Color, cornerRadius: Dp = 20.dp
-) = drawBehind {
-    val width = 1.dp.toPx()
-    val half = width / 2
-    val radius = cornerRadius.toPx().coerceAtMost(size.height / 2)
-    val path = Path().apply {
-        moveTo(half, if (first) radius else 0f)
-        if (first) {
-            arcTo(Rect(half, half, 2 * radius - half, 2 * radius - half), 180f, 90f, false)
-            lineTo(size.width - radius, half)
-            arcTo(
-                Rect(size.width - 2 * radius + half, half, size.width - half, 2 * radius - half),
-                270f,
-                90f,
-                false
-            )
-        } else moveTo(size.width - half, 0f)
-        lineTo(size.width - half, if (last) size.height - radius else size.height)
-        if (last) {
-            arcTo(
-                Rect(
-                    size.width - 2 * radius + half,
-                    size.height - 2 * radius + half,
-                    size.width - half,
-                    size.height - half
-                ), 0f, 90f, false
-            )
-            lineTo(radius, size.height - half)
-            arcTo(
-                Rect(
-                    half, size.height - 2 * radius + half, 2 * radius - half, size.height - half
-                ), 90f, 90f, false
-            )
-        } else moveTo(half, size.height)
-        lineTo(half, if (first) radius else 0f)
+internal fun Modifier.groupedCardBorder(first: Boolean, last: Boolean, color: Color, cornerRadius: Dp = 20.dp) =
+    drawBehind {
+        val width = 1.dp.toPx()
+        val half = width / 2
+        val radius = cornerRadius.toPx().coerceAtMost(size.height / 2)
+        val path = Path().apply {
+            moveTo(half, if (first) radius else 0f)
+            if (first) {
+                arcTo(Rect(half, half, 2 * radius - half, 2 * radius - half), 180f, 90f, false)
+                lineTo(size.width - radius, half)
+                arcTo(
+                    Rect(size.width - 2 * radius + half, half, size.width - half, 2 * radius - half),
+                    270f,
+                    90f,
+                    false,
+                )
+            } else moveTo(size.width - half, 0f)
+            lineTo(size.width - half, if (last) size.height - radius else size.height)
+            if (last) {
+                arcTo(
+                    Rect(
+                        size.width - 2 * radius + half,
+                        size.height - 2 * radius + half,
+                        size.width - half,
+                        size.height - half,
+                    ),
+                    0f,
+                    90f,
+                    false,
+                )
+                lineTo(radius, size.height - half)
+                arcTo(
+                    Rect(
+                        half,
+                        size.height - 2 * radius + half,
+                        2 * radius - half,
+                        size.height - half,
+                    ),
+                    90f,
+                    90f,
+                    false,
+                )
+            } else moveTo(half, size.height)
+            lineTo(half, if (first) radius else 0f)
+        }
+        drawPath(path, color, style = Stroke(width))
     }
-    drawPath(path, color, style = Stroke(width))
-}

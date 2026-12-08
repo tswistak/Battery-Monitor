@@ -56,7 +56,7 @@ class BatteryMeasurementTimeTest {
         for (invalid in listOf(
             BatteryMeasurementTime(0, 50),
             BatteryMeasurementTime(-1, 50),
-            BatteryMeasurementTime(900, -1)
+            BatteryMeasurementTime(900, -1),
         )) {
             assertNull(oldestMeasurementTime(invalid, known))
             assertNull(oldestMeasurementTime(known, invalid))

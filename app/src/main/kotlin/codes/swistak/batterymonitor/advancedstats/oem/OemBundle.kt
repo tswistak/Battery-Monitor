@@ -17,26 +17,28 @@ import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 
 internal fun List<OemReading>.writeOemReadings(bundle: Bundle) {
     if (isEmpty()) return
-    bundle.putParcelableArrayList("oem_readings_v1", mapTo(ArrayList(size)) { reading ->
-        Bundle().apply {
-            putString("provider", reading.provider)
-            putString("schema", reading.schema)
-            putString("backend", reading.backend)
-            reading.uid?.let { putInt("uid", it) }
-            putBundle("attempt", reading.attempt?.toBundle())
-            putBoolean("retained", reading.retained)
-            putString("latest", reading.latestAvailability.name)
-            putString("path", reading.raw.path)
-            putString("raw", reading.raw.value)
-            putString("availability", reading.raw.availability.name)
-            putBundle("time", reading.raw.time?.toBundle())
-            reading.raw.sourceTimestampMillis?.let { putLong("source_time", it) }
-            putString("source_clock", reading.raw.sourceClock.name)
-            putString("sensitivity", reading.raw.sensitivity.name)
-            putParcelableArrayList(
-                "measurements", reading.measurements.mapTo(ArrayList()) { it.toBundle() })
-        }
-    })
+    bundle.putParcelableArrayList(
+        "oem_readings_v1",
+        mapTo(ArrayList(size)) { reading ->
+            Bundle().apply {
+                putString("provider", reading.provider)
+                putString("schema", reading.schema)
+                putString("backend", reading.backend)
+                reading.uid?.let { putInt("uid", it) }
+                putBundle("attempt", reading.attempt?.toBundle())
+                putBoolean("retained", reading.retained)
+                putString("latest", reading.latestAvailability.name)
+                putString("path", reading.raw.path)
+                putString("raw", reading.raw.value)
+                putString("availability", reading.raw.availability.name)
+                putBundle("time", reading.raw.time?.toBundle())
+                reading.raw.sourceTimestampMillis?.let { putLong("source_time", it) }
+                putString("source_clock", reading.raw.sourceClock.name)
+                putString("sensitivity", reading.raw.sensitivity.name)
+                putParcelableArrayList("measurements", reading.measurements.mapTo(ArrayList()) { it.toBundle() })
+            }
+        },
+    )
 }
 
 @Suppress("DEPRECATION")
@@ -53,7 +55,7 @@ internal fun Bundle.readOemReadings(): List<OemReading> =
             BatteryMeasurementTime.fromBundle(item.getBundle("time")),
             item.longOrNull("source_time"),
             item.enumValue("sensitivity", OemSensitivity.IDENTIFIER),
-            item.enumValue("source_clock", OemClock.WALL)
+            item.enumValue("source_clock", OemClock.WALL),
         )
         OemReading(
             provider,
@@ -65,7 +67,7 @@ internal fun Bundle.readOemReadings(): List<OemReading> =
             item.getInt("uid").takeIf { item.containsKey("uid") },
             BatteryMeasurementTime.fromBundle(item.getBundle("attempt")),
             item.getBoolean("retained"),
-            item.enumValue("latest", availability)
+            item.enumValue("latest", availability),
         )
     }
 
@@ -104,7 +106,7 @@ private fun measurementFromBundle(item: Bundle): OemMeasurement? {
         item.longOrNull("duration"),
         item.longOrNull("counter_epoch"),
         OemBatteryStatistic.entries.firstOrNull { it.name == item.getString("battery_statistic") },
-        item.enumValue("source_clock", OemClock.WALL)
+        item.enumValue("source_clock", OemClock.WALL),
     )
 }
 

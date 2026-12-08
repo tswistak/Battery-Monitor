@@ -25,15 +25,17 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
     var lastRecordedElapsed: Long? = lastRecordedElapsed
         private set
 
-    fun statusAge(
-        previous: LogRecord?, observation: LogRecord, elapsed: Long, newStatus: Boolean = false
-    ): Int? {
+    fun statusAge(previous: LogRecord?, observation: LogRecord, elapsed: Long, newStatus: Boolean = false): Int? {
         val before = previous?.let { LogDatabase.decodeStatus(it.status) }
         val current = LogDatabase.decodeStatus(observation.status)
         return when {
             before == null || before[0] != current[0] || before[1] != current[1] -> LogDatabase.STATUS_NEW
+
             previous.charge != observation.charge -> if (newStatus) LogDatabase.STATUS_NEW else LogDatabase.STATUS_OLD
-            lastRecordedElapsed == null || elapsed - lastRecordedElapsed!! !in 0..<HISTORY_SAMPLE_INTERVAL_MS -> LogDatabase.STATUS_SAMPLE
+
+            lastRecordedElapsed == null ||
+                elapsed - lastRecordedElapsed!! !in 0..<HISTORY_SAMPLE_INTERVAL_MS -> LogDatabase.STATUS_SAMPLE
+
             else -> null
         }
     }
@@ -45,7 +47,7 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
     fun powerMonitorReadings(
         batch: PowerMonitorBatch,
         segmentPrefix: String,
-        preceding: (String, Collection<PowerMonitorChannel>) -> List<PowerMonitorObservation>
+        preceding: (String, Collection<PowerMonitorChannel>) -> List<PowerMonitorObservation>,
     ): List<PowerMonitorObservation> {
         if (batch.samples.isEmpty()) return emptyList()
         val previous = preceding(segmentPrefix, batch.samples.map { it.channel })
@@ -57,7 +59,10 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
         val sinceLastRecord = elapsed - lastRecorded
         return when {
             sinceLastRecord in 0..<HISTORY_SAMPLE_INTERVAL_MS -> HISTORY_SAMPLE_INTERVAL_MS - sinceLastRecord
-            sinceLastRecord >= HISTORY_SAMPLE_INTERVAL_MS && observedElapsed - lastRecorded in 0..<HISTORY_SAMPLE_INTERVAL_MS -> 1L
+
+            sinceLastRecord >= HISTORY_SAMPLE_INTERVAL_MS &&
+                observedElapsed - lastRecorded in 0..<HISTORY_SAMPLE_INTERVAL_MS -> 1L
+
             else -> HISTORY_SAMPLE_INTERVAL_MS
         }
     }
@@ -69,7 +74,10 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
 }
 
 internal fun maintainHistory(
-    maxAgeHours: Int, hasExpired: (Int) -> Boolean, export: () -> Boolean, prune: (Int) -> Unit
+    maxAgeHours: Int,
+    hasExpired: (Int) -> Boolean,
+    export: () -> Boolean,
+    prune: (Int) -> Unit,
 ) {
     if (maxAgeHours >= 0 && hasExpired(maxAgeHours) && export()) prune(maxAgeHours)
 }

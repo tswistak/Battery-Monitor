@@ -26,7 +26,8 @@ class SettingCatalogTest {
     fun `every existing settings control and appearance control has a searchable destination`() {
         val keys = preferenceKeys()
         assertEquals(
-            keys + SettingCatalog.diagnosticRoutes.keys, SettingCatalog.routes.keys
+            keys + SettingCatalog.diagnosticRoutes.keys,
+            SettingCatalog.routes.keys,
         )
         assertEquals(SettingsCategory.entries.toSet(), SettingCatalog.routes.values.toSet())
         assertEquals(6, SettingsCategory.entries.map { it.route }.distinct().size)
@@ -40,14 +41,15 @@ class SettingCatalogTest {
             "auto_log_export",
             "use_adb_permissions",
             "use_shizuku",
-            "use_root"
+            "use_root",
         )) {
             assertEquals(key, SettingsCategory.Advanced, SettingCatalog.routes[key])
         }
         assertEquals(SettingsCategory.General, SettingCatalog.routes[KEY_COLOR_SOURCE])
         assertEquals(SettingsCategory.General, SettingCatalog.routes[KEY_BRIGHTNESS])
         assertEquals(
-            SettingsCategory.Current, SettingCatalog.routes["prefer_average_battery_current"]
+            SettingsCategory.Current,
+            SettingCatalog.routes["prefer_average_battery_current"],
         )
         assertEquals(SettingsCategory.Backup, SettingCatalog.routes["reset_default_settings"])
     }
@@ -64,7 +66,7 @@ class SettingCatalogTest {
             "first_run",
             "ui_color",
             "chip_content_order",
-            "vital_signs_order"
+            "vital_signs_order",
         )) {
             assertFalse(key, key in keys)
         }
@@ -78,7 +80,7 @@ class SettingCatalogTest {
             "time_estimates_settings" to SettingsCategory.Time,
             "notification_settings" to SettingsCategory.Notification,
             "advanced_settings" to SettingsCategory.Advanced,
-            "backup_restore_settings" to SettingsCategory.Backup
+            "backup_restore_settings" to SettingsCategory.Backup,
         )
         expected.forEach { (legacy, category) ->
             assertEquals(legacy, category, SettingsCategory.fromLegacy(legacy))
@@ -94,7 +96,7 @@ class SettingCatalogTest {
         val queries = mapOf(
             "values" to "AVERAGE recent",
             "values-pl" to "SREDNI prad",
-            "values-de" to "DURCHSCHNITTSSTROM verfugbar"
+            "values-de" to "DURCHSCHNITTSSTROM verfugbar",
         )
         for ((directory, query) in queries) {
             val strings = translatedStrings(directory)
@@ -104,7 +106,7 @@ class SettingCatalogTest {
                 strings.getValue("pref_prefer_average_battery_current"),
                 strings.getValue("pref_prefer_average_battery_current_summary"),
                 strings.getValue("pref_cat_battery_current_main"),
-                listOf(strings.getValue("tab_current_info"))
+                listOf(strings.getValue("tab_current_info")),
             )
             assertTrue("$directory: $query", descriptor.matches(query))
             assertFalse(directory, descriptor.matches("missingunrelatedword"))
@@ -119,7 +121,7 @@ class SettingCatalogTest {
             "Privileged access",
             "Read additional battery information",
             "Data and permissions",
-            listOf("Advanced settings")
+            listOf("Advanced settings"),
         )
         assertTrue(descriptor.matches("USE_PRIVILEGED_ACCESS advanced battery"))
         assertTrue(descriptor.matches("permissions\tsettings\nread"))
@@ -131,13 +133,15 @@ class SettingCatalogTest {
     fun `search keeps right to left text and matches terms across fields`() {
         assertTrue(
             matchesSettingQuery(
-                "البطارية الصلاحيات", listOf("حالة البطارية", "البيانات والصلاحيات")
-            )
+                "البطارية الصلاحيات",
+                listOf("حالة البطارية", "البيانات والصلاحيات"),
+            ),
         )
         assertFalse(
             matchesSettingQuery(
-                "البطارية مفقود", listOf("حالة البطارية", "البيانات والصلاحيات")
-            )
+                "البطارية مفقود",
+                listOf("حالة البطارية", "البيانات والصلاحيات"),
+            ),
         )
     }
 
@@ -158,12 +162,12 @@ class SettingCatalogTest {
             "diagnostics_export",
             "diagnostics_clear",
             "monitor_start",
-            "monitor_stop"
+            "monitor_stop",
         )
         val charging = setOf(
             "charging_diagnostics_capture",
             "charging_diagnostics_report",
-            "charging_diagnostics_clear"
+            "charging_diagnostics_clear",
         )
         assertEquals(monitor + charging, SettingCatalog.diagnosticRoutes.keys)
         monitor.forEach { assertEquals(it, "monitor", SettingCatalog.diagnosticRoutes[it]) }
@@ -179,7 +183,7 @@ class SettingCatalogTest {
         val queries = mapOf(
             "values" to "COLLECT debug",
             "values-pl" to "ZBIERAJ logi",
-            "values-de" to "DEBUG protokolle"
+            "values-de" to "DEBUG protokolle",
         )
         for ((directory, query) in queries) {
             val strings = translatedStrings("values") + translatedStrings(directory)
@@ -189,7 +193,7 @@ class SettingCatalogTest {
             assertEquals("monitor", debug.diagnosticDetail)
             assertEquals(
                 "charging-tools",
-                entries.single { it.key == "charging_diagnostics_capture" }.diagnosticDetail
+                entries.single { it.key == "charging_diagnostics_capture" }.diagnosticDetail,
             )
         }
     }
@@ -204,7 +208,7 @@ class SettingCatalogTest {
             "Live Updates",
             "System settings",
             "Notification",
-            aliases
+            aliases,
         )
         assertTrue(descriptor.matches("diagnostics_live_updates"))
         assertTrue(SettingCatalog.aliasesFor("debug_logging").isEmpty())
@@ -230,7 +234,7 @@ class SettingCatalogTest {
             "expanded_live_update_details",
             "chip_content",
             "chip_switching_interval",
-            "chip_indicate_charging"
+            "chip_indicate_charging",
         )
         for (sdk in listOf(26, 33, 35, 36, 37)) {
             val visible = controls.filter { SettingCatalog.isVisible(it, sdk, "automatic") }.toSet()
@@ -246,7 +250,7 @@ class SettingCatalogTest {
             SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS,
             SettingsContract.KEY_ICON_CONTENT,
             SettingsContract.KEY_SHOW_ICON_UNIT,
-            SettingsContract.KEY_INDICATE_CHARGING
+            SettingsContract.KEY_INDICATE_CHARGING,
         )
         val liveOnly = listOf(
             SettingsContract.KEY_LIVE_UPDATE_DISPLAY,
@@ -254,15 +258,14 @@ class SettingCatalogTest {
             SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS,
             SettingsContract.KEY_CHIP_CONTENT,
             SettingsContract.KEY_CHIP_SWITCHING_INTERVAL,
-            SettingsContract.KEY_CHIP_INDICATE_CHARGING
+            SettingsContract.KEY_CHIP_INDICATE_CHARGING,
         )
         val shared = SettingsContract.KEY_TOP_LINE
         for (app in listOf(false, true)) {
             for (main in listOf(false, true)) {
                 for (live in listOf(false, true)) {
                     val availability = NotificationAvailability(app, main, live)
-                    fun enabled(key: String) =
-                        SettingCatalog.notificationDisabledReason(key, 36, availability) == null
+                    fun enabled(key: String) = SettingCatalog.notificationDisabledReason(key, 36, availability) == null
                     assertTrue(mainOnly.all { enabled(it) == (app && main) })
                     assertTrue(liveOnly.all { enabled(it) == (app && live) })
                     assertEquals(app && (main || live), enabled(shared))
@@ -277,12 +280,11 @@ class SettingCatalogTest {
         assertTrue(liveOnly.none { SettingCatalog.isVisible(it, 35, "automatic") })
         assertEquals(
             R.string.settings_notification_disabled,
-            SettingCatalog.notificationDisabledReason(shared, 35, legacy)
+            SettingCatalog.notificationDisabledReason(shared, 35, legacy),
         )
     }
 
-    private fun preferenceKeys(): Set<String> =
-        SettingsDefinitions.preferences.mapTo(mutableSetOf()) { it.key }
+    private fun preferenceKeys(): Set<String> = SettingsDefinitions.preferences.mapTo(mutableSetOf()) { it.key }
 
     private fun translatedStrings(directory: String): Map<String, String> {
         val files = requireNotNull(File(resourcesDirectory(), directory).listFiles())

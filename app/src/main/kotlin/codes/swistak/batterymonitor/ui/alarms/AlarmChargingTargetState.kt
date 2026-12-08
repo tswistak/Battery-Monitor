@@ -38,7 +38,7 @@ internal class AlarmChargingTargetState(
     private val createProvider: () -> ChargingLimitProvider,
     private val accessChanges: StateFlow<Long>,
     private val prepareAccess: () -> Unit,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val mutableTarget = MutableStateFlow<Int?>(null)
     val target = mutableTarget.asStateFlow()
@@ -50,7 +50,9 @@ internal class AlarmChargingTargetState(
     private var accessVersion = accessChanges.value
     private var refreshJob: Job? = null
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key in PrivilegedAccessSettings.keys || key == SettingsContract.KEY_CHARGING_TARGET_MODE || key == SettingsContract.KEY_CUSTOM_CHARGING_TARGET) {
+        if (key == null || key in PrivilegedAccessSettings.keys || key == SettingsContract.KEY_CHARGING_TARGET_MODE ||
+            key == SettingsContract.KEY_CUSTOM_CHARGING_TARGET
+        ) {
             refreshAccess()
         }
     }
@@ -91,7 +93,7 @@ internal class AlarmChargingTargetState(
     }
 
     fun refresh(invalidate: Boolean = false) {
-        if (!active || !invalidate && refreshJob?.isActive == true) return
+        if (!active || (!invalidate && refreshJob?.isActive == true)) return
         accessVersion = accessChanges.value
         val revision = accessVersion
         val request = ++generation

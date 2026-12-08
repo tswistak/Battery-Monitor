@@ -26,20 +26,18 @@ internal object SettingsMigrationManager {
         ChipContentMigration,
         TemperatureUnitPreferencesMigration,
         GlobalPrivilegedAccessMigration,
-        SplitPrivilegedAccessMigration
+        SplitPrivilegedAccessMigration,
     )
 
     @Synchronized
-    fun migrate(
-        preferences: SharedPreferences, migrations: List<SettingsMigration> = registeredMigrations
-    ): Boolean {
+    fun migrate(preferences: SharedPreferences, migrations: List<SettingsMigration> = registeredMigrations): Boolean {
         val orderedMigrations = migrations.sortedBy(SettingsMigration::version)
         require(orderedMigrations.all { it.version > 0 }) {
             "Settings migration versions must be positive"
         }
         require(
             orderedMigrations.map(SettingsMigration::version)
-                .distinct().size == orderedMigrations.size
+                .distinct().size == orderedMigrations.size,
         ) {
             "Settings migration versions must be unique"
         }

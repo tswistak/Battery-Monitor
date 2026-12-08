@@ -44,17 +44,18 @@ class CurrentDemandLifecycleInstrumentedTest {
         try {
             assertTrue(MonitoringDesiredState.write(context, false))
             val version = PackageInfoCompat.getLongVersionCode(
-                context.packageManager.getPackageInfo(context.packageName, 0)
+                context.packageManager.getPackageInfo(context.packageName, 0),
             )
             assertTrue(
                 preferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
-                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
             )
             ActivityScenario.launch<BatteryInfoActivity>(
                 Intent(
-                    context, BatteryInfoActivity::class.java
+                    context,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoService.EXTRA_EDIT_ALARMS, true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             ).use { scenario ->
                 lateinit var launched: BatteryInfoActivity
                 lateinit var fragment: PersistentFragment
@@ -64,7 +65,7 @@ class CurrentDemandLifecycleInstrumentedTest {
                     launched = current
                     current.supportFragmentManager.executePendingTransactions()
                     fragment = requireNotNull(
-                        current.supportFragmentManager.findFragmentByTag(PersistentFragment.FRAG_TAG)
+                        current.supportFragmentManager.findFragmentByTag(PersistentFragment.FRAG_TAG),
                     ) as PersistentFragment
                     fragment.monitoring.start()
                     generation = fragment.monitoring.onServiceConnected()
@@ -79,8 +80,8 @@ class CurrentDemandLifecycleInstrumentedTest {
                             "lifecycle-test",
                             0,
                             token,
-                            CurrentSample(BatteryCurrentReading(-400_000, "controlled"), null)
-                        )
+                            CurrentSample(BatteryCurrentReading(-400_000, "controlled"), null),
+                        ),
                     )
                 }
                 scenario.close()
@@ -94,8 +95,8 @@ class CurrentDemandLifecycleInstrumentedTest {
                             "lifecycle-test",
                             1,
                             token,
-                            CurrentSample(BatteryCurrentReading(-500_000, "late"), null)
-                        )
+                            CurrentSample(BatteryCurrentReading(-500_000, "late"), null),
+                        ),
                     )
                     assertEquals(-400_000L, fragment.monitoring.current.value.sample.now?.microAmps)
                 }

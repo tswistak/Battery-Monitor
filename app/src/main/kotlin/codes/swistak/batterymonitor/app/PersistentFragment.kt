@@ -91,9 +91,11 @@ class PersistentFragment : Fragment() {
     internal fun refreshCurrent() {
         if (currentDemand == null) return
         sendServiceMessage(
-            BatteryInfoService.RemoteConnection.SERVICE_REFRESH_CURRENT, Bundle().apply {
+            BatteryInfoService.RemoteConnection.SERVICE_REFRESH_CURRENT,
+            Bundle().apply {
                 putLong("current_token", currentToken)
-            })
+            },
+        )
     }
 
     private fun monitoringDisconnected() {
@@ -105,11 +107,12 @@ class PersistentFragment : Fragment() {
     lateinit var spMain: SharedPreferences
     lateinit var res: Resources
 
-
     private fun bindService() {
         if (!serviceConnected && activity != null) {
             serviceConnected = requireActivity().applicationContext.bindService(
-                biServiceIntent!!, serviceConnection!!, 0
+                biServiceIntent!!,
+                serviceConnection!!,
+                0,
             )
         }
     }
@@ -152,13 +155,15 @@ class PersistentFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         // Retain the service binding across activity recreation until it moves to a ViewModel.
-        @Suppress("DEPRECATION") setRetainInstance(true)
+        @Suppress("DEPRECATION")
+        setRetainInstance(true)
 
         serviceConnection = BatteryInfoService.RemoteConnection(
             messenger,
             generation = { monitoring.generation },
             onConnected = { monitoring.onServiceConnected() },
-            onDisconnected = { monitoringDisconnected() })
+            onDisconnected = { monitoringDisconnected() },
+        )
         biServiceIntent = Intent(activity, BatteryInfoService::class.java)
 
         loadSettingsFiles()
@@ -180,7 +185,8 @@ class PersistentFragment : Fragment() {
         super.onStart()
 
         if (!spMain.getBoolean(
-                SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, false
+                SettingsContract.KEY_MIGRATED_SERVICE_DESIRED,
+                false,
             ) && !MonitoringDesiredState.initialize(requireContext())
         ) requireContext().showToast(R.string.monitoring_state_save_failed)
         if (BackgroundServiceWatchdog.isServiceDesired(requireContext())) {
@@ -232,10 +238,12 @@ class PersistentFragment : Fragment() {
 
     fun loadSettingsFiles() {
         settings = requireActivity().getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         spMain = requireActivity().getSharedPreferences(
-            SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+            SettingsContract.SP_MAIN_FILE,
+            Context.MODE_PRIVATE,
         )
     }
 
@@ -274,8 +282,8 @@ class PersistentFragment : Fragment() {
                     val data =
                         requireNotNull(message.data.getBundle(MonitoringSnapshot.FIELD_PREDICTOR_DATA))
                     // Predictor snapshots contain mixed primitive types, so typed getters cannot decode them generically.
-                    @Suppress("DEPRECATION") Predictor.readStoredState(
-                        data.keySet().associateWith { data[it] })
+                    @Suppress("DEPRECATION")
+                    Predictor.readStoredState(data.keySet().associateWith { data[it] })
                 }.fold(result::complete, result::completeExceptionally)
             }
         })
@@ -283,19 +291,23 @@ class PersistentFragment : Fragment() {
             handler.post {
                 handler.removeCallbacks(timeout)
                 runCatching {
-                    service.send(Message.obtain().apply {
-                        what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
-                        replyTo = reply
-                    })
+                    service.send(
+                        Message.obtain().apply {
+                            what = BatteryInfoService.RemoteConnection.SERVICE_UNREGISTER_CLIENT
+                            replyTo = reply
+                        },
+                    )
                 }
             }
         }
         handler.postDelayed(timeout, 5_000L)
         runCatching {
-            service.send(Message.obtain().apply {
-                what = BatteryInfoService.RemoteConnection.SERVICE_REGISTER_CLIENT
-                replyTo = reply
-            })
+            service.send(
+                Message.obtain().apply {
+                    what = BatteryInfoService.RemoteConnection.SERVICE_REGISTER_CLIENT
+                    replyTo = reply
+                },
+            )
         }.onFailure { result.completeExceptionally(it) }
         return result
     }

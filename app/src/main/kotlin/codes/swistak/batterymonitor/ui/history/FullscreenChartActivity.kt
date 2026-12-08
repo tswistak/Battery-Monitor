@@ -32,13 +32,9 @@ import codes.swistak.batterymonitor.logs.savedHistorySelection
 import codes.swistak.batterymonitor.logs.savedName
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 
-internal data class FullscreenChartRequest(
-    val metric: HistorySelection, val range: HistoryRangeState
-)
+internal data class FullscreenChartRequest(val metric: HistorySelection, val range: HistoryRangeState)
 
-internal fun fullscreenChartRequest(
-    metric: String?, start: Long, end: Long
-): FullscreenChartRequest? {
+internal fun fullscreenChartRequest(metric: String?, start: Long, end: Long): FullscreenChartRequest? {
     val selected = savedHistorySelection(metric) ?: return null
     if (start !in 0..<end) return null
     return FullscreenChartRequest(selected, HistoryRangeState(start, end))
@@ -53,7 +49,7 @@ class FullscreenChartActivity : AppCompatActivity() {
         val request = fullscreenChartRequest(
             intent.getStringExtra(EXTRA_METRIC),
             intent.getLongExtra(EXTRA_START, -1),
-            intent.getLongExtra(EXTRA_END, -1)
+            intent.getLongExtra(EXTRA_END, -1),
         )
         if (request == null) {
             finish()
@@ -69,7 +65,7 @@ class FullscreenChartActivity : AppCompatActivity() {
             request.metric,
             request.range,
             intent.getStringExtra(EXTRA_LABEL) ?: "custom",
-            savedInstanceState?.getBundle("chart_state")
+            savedInstanceState?.getBundle("chart_state"),
         )
         setContent {
             AppBatteryTheme {
@@ -88,7 +84,7 @@ class FullscreenChartActivity : AppCompatActivity() {
                         onSelect = viewModel::select,
                         onRetry = viewModel::refresh,
                         onBack = ::finish,
-                        onViewportObserved = viewModel::observeViewport
+                        onViewportObserved = viewModel::observeViewport,
                     )
                 }
             }
@@ -118,11 +114,11 @@ class FullscreenChartActivity : AppCompatActivity() {
         private const val EXTRA_END = "chart.end"
         private const val EXTRA_LABEL = "chart.label"
 
-        internal fun intent(
-            context: Context, metric: HistorySelection, range: HistoryRangeState, label: String
-        ) = Intent(context, FullscreenChartActivity::class.java).putExtra(
-            EXTRA_METRIC, metric.savedName()
-        ).putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
-            .putExtra(EXTRA_LABEL, label)
+        internal fun intent(context: Context, metric: HistorySelection, range: HistoryRangeState, label: String) =
+            Intent(context, FullscreenChartActivity::class.java).putExtra(
+                EXTRA_METRIC,
+                metric.savedName(),
+            ).putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
+                .putExtra(EXTRA_LABEL, label)
     }
 }

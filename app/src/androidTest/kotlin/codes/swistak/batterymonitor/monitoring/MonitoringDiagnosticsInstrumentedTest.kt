@@ -73,7 +73,7 @@ class MonitoringDiagnosticsInstrumentedTest {
         val notificationManager = context.getSystemService(NotificationManager::class.java)
         if (mainChannelBlocked) assertEquals(
             NotificationManager.IMPORTANCE_NONE,
-            notificationManager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance
+            notificationManager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance,
         )
         val main = context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, 0)
         val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
@@ -85,33 +85,34 @@ class MonitoringDiagnosticsInstrumentedTest {
             context.stopService(Intent(context, BatteryInfoService::class.java))
             assertTrue(MonitoringDesiredState.write(context, true))
             val version = PackageInfoCompat.getLongVersionCode(
-                context.packageManager.getPackageInfo(context.packageName, 0)
+                context.packageManager.getPackageInfo(context.packageName, 0),
             )
             assertTrue(
                 main.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putBoolean(SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, true)
-                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                    .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
             )
             assertTrue(
                 settings.edit().putBoolean(SettingsContract.KEY_USE_ROOT, false)
                     .putBoolean(SettingsContract.KEY_USE_SHIZUKU, false)
                     .putBoolean(SettingsContract.KEY_USE_ADB_PERMISSIONS, false)
-                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
+                    .putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit(),
             )
             if (liveUpdatesDisabled) assertTrue(
                 settings.edit().putString(SettingsContract.KEY_LIVE_UPDATE_DISPLAY, "never")
-                    .commit()
+                    .commit(),
             )
             scenario = ActivityScenario.launch(
                 Intent(
-                    context, BatteryInfoActivity::class.java
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    context,
+                    BatteryInfoActivity::class.java,
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
             lateinit var fragment: PersistentFragment
             scenario.onActivity { activity ->
                 activity.supportFragmentManager.executePendingTransactions()
                 fragment = activity.supportFragmentManager.findFragmentByTag(
-                    PersistentFragment.FRAG_TAG
+                    PersistentFragment.FRAG_TAG,
                 ) as PersistentFragment
             }
             await("Visible enabled monitor did not produce a real snapshot") {
@@ -124,7 +125,8 @@ class MonitoringDiagnosticsInstrumentedTest {
                     it.notification.channelId == NotificationChannels.CHAN_ID_MAIN
                 } && notificationManager.activeNotifications.none {
                     it.notification.channelId == NotificationChannels.CHAN_ID_LIVE_UPDATE
-                })
+                },
+            )
             val previous = fragment.monitoring.state.value
             val requestedAt = SystemClock.elapsedRealtime()
             val completed = CountDownLatch(1)
@@ -136,7 +138,7 @@ class MonitoringDiagnosticsInstrumentedTest {
                 override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
                     result = resultCode
                     completedAt = resultData?.getLong(
-                        BatteryInfoService.DIAGNOSTICS_RESULT_TIMESTAMP
+                        BatteryInfoService.DIAGNOSTICS_RESULT_TIMESTAMP,
                     ) ?: 0L
                     completedSequence =
                         resultData?.getLong(MonitoringConnection.FIELD_SEQUENCE) ?: -1L
@@ -156,8 +158,8 @@ class MonitoringDiagnosticsInstrumentedTest {
             assertTrue(
                 BatteryInfoService.requestDiagnosticsCheck(context, receiver) in listOf(
                     BatteryInfoService.ServiceStartResult.START_REQUESTED,
-                    BatteryInfoService.ServiceStartResult.FALLBACK_REQUESTED
-                )
+                    BatteryInfoService.ServiceStartResult.FALLBACK_REQUESTED,
+                ),
             )
             assertTrue("Real monitor refresh timed out", completed.await(10, TimeUnit.SECONDS))
             assertEquals(BatteryInfoService.DIAGNOSTICS_RESULT_OK, result)
@@ -165,11 +167,12 @@ class MonitoringDiagnosticsInstrumentedTest {
             assertEquals(previous.processId, completedProcess)
             assertTrue(
                 "Acknowledged an update that has not completed",
-                completedSequence > previous.sequence
+                completedSequence > previous.sequence,
             )
             await("Refresh response did not publish the completed monitoring snapshot") {
                 fragment.monitoring.state.value.let {
-                    it.processId == previous.processId && it.sequence >= completedSequence && it.snapshot?.recentPredictorData != null
+                    it.processId == previous.processId && it.sequence >= completedSequence &&
+                        it.snapshot?.recentPredictorData != null
                 }
             }
 
@@ -177,10 +180,11 @@ class MonitoringDiagnosticsInstrumentedTest {
             assertFalse(MonitoringDesiredState.read(context))
             assertEquals(
                 BatteryInfoService.ServiceStartResult.NOT_ALLOWED,
-                BatteryInfoService.requestDiagnosticsCheck(context, receiver)
+                BatteryInfoService.requestDiagnosticsCheck(context, receiver),
             )
             assertEquals(
-                MonitoringAvailability.STALE, fragment.monitoring.state.value.availability
+                MonitoringAvailability.STALE,
+                fragment.monitoring.state.value.availability,
             )
             await("Explicit stop did not stop the actual monitoring service") { !serviceRunning() }
             scenario.recreate()
@@ -194,19 +198,25 @@ class MonitoringDiagnosticsInstrumentedTest {
             if (Build.VERSION.SDK_INT >= 33) assertEquals(
                 "Monitoring must preserve the notification permission state",
                 expectedPermission,
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
             )
             if (mainChannelBlocked) assertEquals(
                 "Monitoring must preserve a blocked main notification channel",
                 NotificationManager.IMPORTANCE_NONE,
-                notificationManager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance
+                notificationManager.getNotificationChannel(NotificationChannels.CHAN_ID_MAIN)?.importance,
             )
-            instrumentation.sendStatus(0, Bundle().apply {
-                putString(
-                    "stream",
-                    "Monitoring diagnostics verified: API=${Build.VERSION.SDK_INT}, " + "notificationPermission=$expectedPermission, " + "liveUpdatesDisabled=$liveUpdatesDisabled, " + "mainChannelBlocked=$mainChannelBlocked, completedSequence=$completedSequence\n"
-                )
-            })
+            instrumentation.sendStatus(
+                0,
+                Bundle().apply {
+                    putString(
+                        "stream",
+                        "Monitoring diagnostics verified: API=${Build.VERSION.SDK_INT}, " +
+                            "notificationPermission=$expectedPermission, " +
+                            "liveUpdatesDisabled=$liveUpdatesDisabled, " +
+                            "mainChannelBlocked=$mainChannelBlocked, completedSequence=$completedSequence\n",
+                    )
+                },
+            )
         } finally {
             scenario?.close()
             context.stopService(Intent(context, BatteryInfoService::class.java))

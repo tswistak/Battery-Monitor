@@ -133,36 +133,39 @@ internal data class CurrentPreferences(
     val longDurationFormat: LongDurationFormat,
     val predictionMethod: String,
     val loggingEnabled: Boolean,
-    val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings()
+    val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings(),
 )
 
-private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) =
-    CurrentPreferences(
-        showRemainingCharge = getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
-        preferAverageCurrent = getBoolean(
-            SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, false
-        ),
-        currentRefreshMillis = (getString(
-            SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, "2"
-        )?.toLongOrNull()?.coerceIn(1, 3600) ?: 2) * 1000,
-        currentMultiplier = getString(
-            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1"
-        )?.toIntOrNull() ?: 1,
-        privilegedAccess = PrivilegedAccessSettings.read(this),
-        fahrenheit = temperatureUnit(defaultTemperatureUnit).convertToFahrenheit,
-        longDurationFormat = LongDurationFormat.fromPreference(
-            getString(SettingsContract.KEY_LONG_DURATION_FORMAT, null)
-        ),
-        predictionMethod = getString(SettingsContract.KEY_PREDICTION_TYPE, "-3") ?: "-3",
-        loggingEnabled = getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
-    )
-
+private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) = CurrentPreferences(
+    showRemainingCharge = getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
+    preferAverageCurrent = getBoolean(
+        SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
+        false,
+    ),
+    currentRefreshMillis = (
+        getString(
+            SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL,
+            "2",
+        )?.toLongOrNull()?.coerceIn(1, 3600) ?: 2
+        ) * 1000,
+    currentMultiplier = getString(
+        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
+        "1",
+    )?.toIntOrNull() ?: 1,
+    privilegedAccess = PrivilegedAccessSettings.read(this),
+    fahrenheit = temperatureUnit(defaultTemperatureUnit).convertToFahrenheit,
+    longDurationFormat = LongDurationFormat.fromPreference(
+        getString(SettingsContract.KEY_LONG_DURATION_FORMAT, null),
+    ),
+    predictionMethod = getString(SettingsContract.KEY_PREDICTION_TYPE, "-3") ?: "-3",
+    loggingEnabled = getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
+)
 
 internal data class CurrentReading(
     val milliAmps: Double?,
     val observedAtMillis: Long?,
     val source: String? = null,
-    val acquiredAt: BatteryMeasurementTime? = null
+    val acquiredAt: BatteryMeasurementTime? = null,
 )
 
 @Composable
@@ -178,7 +181,7 @@ internal fun CurrentStateRoute(
     modifier: Modifier = Modifier,
     onMonitor: () -> Unit = { onSection(SectionOwner.DIAGNOSTICS) },
     requestedMeasurement: CurrentMeasurement? = null,
-    onMeasurementHandled: () -> Unit = {}
+    onMeasurementHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val defaultTemperatureUnit = stringResource(R.string.default_temperature_unit)
@@ -186,14 +189,14 @@ internal fun CurrentStateRoute(
     var settingsVersion by remember { mutableIntStateOf(0) }
     var notificationsEnabled by remember {
         mutableStateOf(
-            NotificationManagerCompat.from(context).areNotificationsEnabled()
+            NotificationManagerCompat.from(context).areNotificationsEnabled(),
         )
     }
     var powerUnrestricted by remember {
         mutableStateOf(
             (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(
-                context.packageName
-            )
+                context.packageName,
+            ),
         )
     }
     DisposableEffect(settings) {
@@ -206,7 +209,7 @@ internal fun CurrentStateRoute(
         notificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         powerUnrestricted =
             (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(
-                context.packageName
+                context.packageName,
             )
     }
     val preferences = remember(settingsVersion, defaultTemperatureUnit) {
@@ -227,7 +230,7 @@ internal fun CurrentStateRoute(
                     appContext,
                     receiver,
                     IntentFilter(MonitoringDesiredState.ACTION_CHANGED),
-                    ContextCompat.RECEIVER_NOT_EXPORTED
+                    ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
                 trySend(Unit)
                 awaitClose { appContext.unregisterReceiver(receiver) }
@@ -239,7 +242,9 @@ internal fun CurrentStateRoute(
     val latestPreferences by rememberUpdatedState(preferences)
     val latestRefreshCurrent by rememberUpdatedState(refreshCurrent)
     val rawCurrent by produceState(
-        initialValue = viewModel.reading, lifecycleOwner, serviceCurrent
+        initialValue = viewModel.reading,
+        lifecycleOwner,
+        serviceCurrent,
     ) {
         viewModel.currentOwner.withLock {
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -248,13 +253,15 @@ internal fun CurrentStateRoute(
                     Triple(
                         CurrentDemand(current.currentRefreshMillis, current.preferAverageCurrent),
                         current.privilegedAccess,
-                        latestRefreshCurrent
+                        latestRefreshCurrent,
                     )
                 }.onEach { settings ->
                     PrivilegedAccess.initialize(context)
                     PrivilegedAccess.setEnabled(settings.second)
-                }.combine(serviceCurrent.map { it.connected }
-                    .distinctUntilChanged()) { settings, connected ->
+                }.combine(
+                    serviceCurrent.map { it.connected }
+                        .distinctUntilChanged(),
+                ) { settings, connected ->
                     settings to connected
                 }.collectLatest { (settings, connected) ->
                     val demand = settings.first
@@ -270,11 +277,10 @@ internal fun CurrentStateRoute(
                             BatteryCurrent.setContext(context)
                             while (true) {
                                 value = withContext(Dispatchers.IO) {
-                                    BatteryCurrent.readVisibleCurrent(
-                                        demand.preferAverage, readPrivileged = {
-                                            usedPrivileged = true
-                                            PrivilegedBatteryReader.shared.read()
-                                        })
+                                    BatteryCurrent.readVisibleCurrent(demand.preferAverage, readPrivileged = {
+                                        usedPrivileged = true
+                                        PrivilegedBatteryReader.shared.read()
+                                    })
                                 }.also { viewModel.reading = it }
                                 delay(demand.refreshMillis.milliseconds)
                             }
@@ -294,7 +300,7 @@ internal fun CurrentStateRoute(
             BatteryCurrent.scaleMicroAmps(it.microAmps, preferences.currentMultiplier),
             it.acquiredAt?.wallMillis,
             it.source,
-            it.acquiredAt
+            it.acquiredAt,
         )
     }
     var showFullRange by rememberSaveable { mutableStateOf(false) }
@@ -319,15 +325,18 @@ internal fun CurrentStateRoute(
         state,
         showFullRange && samePredictionContext,
         monitoringEnabled = monitoringEnabled,
-        notificationsEnabled = notificationsEnabled
+        notificationsEnabled = notificationsEnabled,
     )
     val logs = remember(context.applicationContext) { LogsRepository(context.applicationContext) }
     var trendRequest by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
     HistoryChangeEffect(
         onActivated = { trendRequest = (trendRequest?.first ?: 0) + 1 to true },
-        onChanged = { trendRequest = (trendRequest?.first ?: 0) + 1 to false })
+        onChanged = { trendRequest = (trendRequest?.first ?: 0) + 1 to false },
+    )
     val trend by produceState(
-        viewModel.trend, preferences.loggingEnabled, trendRequest
+        viewModel.trend,
+        preferences.loggingEnabled,
+        trendRequest,
     ) {
         if (!preferences.loggingEnabled) {
             value = null
@@ -363,11 +372,13 @@ internal fun CurrentStateRoute(
         onPowerSettings = {
             if (!BackgroundSettingsNavigator.openBatteryOptimization(context)) {
                 android.widget.Toast.makeText(
-                    context, R.string.diag_value_not_available, android.widget.Toast.LENGTH_SHORT
+                    context,
+                    R.string.diag_value_not_available,
+                    android.widget.Toast.LENGTH_SHORT,
                 ).show()
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -377,7 +388,7 @@ private data class MetricDetail(
     val unit: String?,
     val source: String,
     val observedAtMillis: Long?,
-    val missingReason: String? = null
+    val missingReason: String? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -397,7 +408,7 @@ internal fun CurrentStateScreen(
     onPowerSettings: () -> Unit = {},
     trend: HistoryChartModel? = null,
     requestedMeasurement: CurrentMeasurement? = null,
-    onMeasurementHandled: () -> Unit = {}
+    onMeasurementHandled: () -> Unit = {},
 ) {
     val configuration = LocalConfiguration.current
     val resources = LocalResources.current
@@ -408,21 +419,31 @@ internal fun CurrentStateScreen(
     val operatingStatus = snapshot?.let { operatingStatusLabel(it.status) }
     val status = when (model.condition) {
         CurrentCondition.WAITING -> stringResource(R.string.current_waiting)
+
         CurrentCondition.DISABLED -> stringResource(R.string.current_monitor_disabled)
+
         CurrentCondition.STALE -> stringResource(R.string.current_stale)
+
         CurrentCondition.PAUSED -> stringResource(R.string.current_paused)
+
         CurrentCondition.TARGET_REACHED -> stringResource(
-            R.string.current_target_reached, snapshot?.configuredPrediction?.targetPercent ?: 100
+            R.string.current_target_reached,
+            snapshot?.configuredPrediction?.targetPercent ?: 100,
         )
 
         CurrentCondition.BELOW_TARGET -> stringResource(
-            R.string.current_below_target, snapshot?.configuredPrediction?.targetPercent ?: 0
+            R.string.current_below_target,
+            snapshot?.configuredPrediction?.targetPercent ?: 0,
         )
 
         CurrentCondition.LOW -> stringResource(operatingStatus ?: R.string.current_low)
+
         CurrentCondition.INSUFFICIENT -> stringResource(operatingStatus ?: R.string.current_waiting)
-        CurrentCondition.FULL, CurrentCondition.CHARGING, CurrentCondition.DISCHARGING, CurrentCondition.UNKNOWN -> stringResource(
-            operatingStatus ?: R.string.status_unknown
+
+        CurrentCondition.FULL, CurrentCondition.CHARGING, CurrentCondition
+            .DISCHARGING, CurrentCondition.UNKNOWN,
+        -> stringResource(
+            operatingStatus ?: R.string.status_unknown,
         )
     }
     val plug = snapshot?.takeIf { it.plugged != BatteryInfo.PLUGGED_UNPLUGGED }
@@ -431,47 +452,58 @@ internal fun CurrentStateScreen(
     val operatingSource = if (snapshot?.status == BatteryInfo.STATUS_UNPLUGGED) plugSource
     else snapshot?.fieldSources?.get("status")
     val heroStatus =
-        if (operatingSource != null && !stale && model.condition != CurrentCondition.TARGET_REACHED && model.condition != CurrentCondition.BELOW_TARGET) "$status ($operatingSource)" else status
+        if (operatingSource != null && !stale && model.condition != CurrentCondition.TARGET_REACHED &&
+            model.condition != CurrentCondition.BELOW_TARGET
+        ) "$status ($operatingSource)" else status
     val heroPlug = if (plug != null && plugSource != null) "$plug ($plugSource)" else plug
     val remainingCharge =
         if (preferences.showRemainingCharge && snapshot?.remainingChargeMicroampHours != null) {
             stringResource(
                 R.string.current_remaining_charge,
-                DisplayStrings.formatChargeCompact(snapshot.remainingChargeMicroampHours)
+                DisplayStrings.formatChargeCompact(snapshot.remainingChargeMicroampHours),
             )
         } else ""
     val fullyCharged =
         snapshot?.status == BatteryInfo.STATUS_FULLY_CHARGED && snapshot.levelPercent == 100
     val estimate = when {
         snapshot == null || stale -> "—"
+
         fullyCharged -> stringResource(R.string.status_fully_charged)
-        prediction?.targetReached == true && prediction.direction == BatteryInfo.Prediction.UNTIL_DRAINED && snapshot.levelPercent != null && snapshot.levelPercent < prediction.targetPercent -> stringResource(
-            R.string.current_below_target, prediction.targetPercent
+
+        prediction?.targetReached == true && prediction.direction == BatteryInfo.Prediction.UNTIL_DRAINED &&
+            snapshot.levelPercent != null &&
+            snapshot.levelPercent < prediction.targetPercent -> stringResource(
+            R.string.current_below_target,
+            prediction.targetPercent,
         )
 
         prediction?.targetReached == true -> stringResource(
-            R.string.current_target_reached, prediction.targetPercent
+            R.string.current_target_reached,
+            prediction.targetPercent,
         )
 
-        snapshot.status == BatteryInfo.STATUS_NOT_CHARGING || snapshot.status == BatteryInfo.STATUS_FULLY_CHARGED -> stringResource(
-            R.string.current_paused
+        snapshot.status == BatteryInfo.STATUS_NOT_CHARGING || snapshot
+            .status == BatteryInfo.STATUS_FULLY_CHARGED -> stringResource(
+            R.string.current_paused,
         )
 
         prediction?.direction == BatteryInfo.Prediction.NONE || prediction == null -> stringResource(
-            R.string.current_no_prediction
+            R.string.current_no_prediction,
         )
 
         else -> "≈" + DurationFormatter.formatShort(
             resources,
             prediction.days * 1440 + prediction.hours * 60 + prediction.minutes,
-            preferences.longDurationFormat
+            preferences.longDurationFormat,
         )
     }
     val target = model.targetPercent?.let { percent ->
         when {
             prediction?.targetReached == true && !stale && !fullyCharged -> ""
+
             prediction != null && prediction.direction != BatteryInfo.Prediction.NONE && !stale -> stringResource(
-                R.string.activity_until_target, percent
+                R.string.activity_until_target,
+                percent,
             )
 
             else -> stringResource(R.string.current_prediction_target, percent)
@@ -486,7 +518,8 @@ internal fun CurrentStateScreen(
     val snapshotTime = snapshot?.observedAtMillis?.takeIf { it > 0 }
     fun measurementTime(key: String): Long? = snapshot?.fieldMeasurementTimes?.get(key)?.wallMillis
     val powerTime = oldestMeasurementTime(
-        snapshot?.fieldMeasurementTimes?.get("voltage"), currentReading?.acquiredAt
+        snapshot?.fieldMeasurementTimes?.get("voltage"),
+        currentReading?.acquiredAt,
     )
     val sourceUnavailable = stringResource(R.string.diag_value_not_available)
     fun source(measurement: CurrentMeasurement): String =
@@ -497,56 +530,77 @@ internal fun CurrentStateScreen(
     val dashboardDetails = listOf(
         MetricDetail(
             CurrentMeasurement.TEMPERATURE,
-        MetricDisplay(
-            stringResource(R.string.current_temperature),
-            snapshot?.temperatureTenthsCelsius?.let {
-                DisplayStrings.formatTemp(it, preferences.fahrenheit)
-            } ?: unavailable),
-        if (preferences.fahrenheit) "°F" else "°C",
-        source(CurrentMeasurement.TEMPERATURE),
-        measurementTime("temperature")),
+            MetricDisplay(
+                stringResource(R.string.current_temperature),
+                snapshot?.temperatureTenthsCelsius?.let {
+                    DisplayStrings.formatTemp(it, preferences.fahrenheit)
+                } ?: unavailable,
+            ),
+            if (preferences.fahrenheit) "°F" else "°C",
+            source(CurrentMeasurement.TEMPERATURE),
+            measurementTime("temperature"),
+        ),
         MetricDetail(
             CurrentMeasurement.VOLTAGE,
             MetricDisplay(
                 stringResource(R.string.current_voltage),
                 snapshot?.voltageMillivolts?.let {
                     DisplayStrings.formatVoltage(it)
-                } ?: unavailable),
+                } ?: unavailable,
+            ),
             "V",
             source(CurrentMeasurement.VOLTAGE),
             measurementTime("voltage"),
-            if (snapshot?.voltageMillivolts == null) unavailable else null),
+            if (snapshot?.voltageMillivolts == null) unavailable else null,
+        ),
         MetricDetail(
-            CurrentMeasurement.CURRENT, MetricDisplay(
-                stringResource(R.string.pref_cat_battery_current_main), when {
+            CurrentMeasurement.CURRENT,
+            MetricDisplay(
+                stringResource(R.string.pref_cat_battery_current_main),
+                when {
                     currentReading?.milliAmps == null -> unavailable
+
                     else -> (if (currentReading.milliAmps > 0) "+" else "") + BatteryCurrent.formatMilliAmps(
-                        currentReading.milliAmps, configuration.locales[0]
+                        currentReading.milliAmps,
+                        configuration.locales[0],
                     ) + "\u00A0mA"
-                }
-            ), "mA", source(CurrentMeasurement.CURRENT), currentReading?.observedAtMillis, when {
+                },
+            ),
+            "mA",
+            source(CurrentMeasurement.CURRENT),
+            currentReading?.observedAtMillis,
+            when {
                 currentReading?.milliAmps == null -> stringResource(R.string.current_current_unavailable)
                 else -> null
-            }
+            },
         ),
         MetricDetail(
             CurrentMeasurement.POWER,
-            MetricDisplay(stringResource(R.string.battery_power), power?.let {
-                historyValue(it, HistoryMetric.POWER, false, configuration.locales[0])
-            } ?: unavailable),
+            MetricDisplay(
+                stringResource(R.string.battery_power),
+                power?.let {
+                    historyValue(it, HistoryMetric.POWER, false, configuration.locales[0])
+                } ?: unavailable,
+            ),
             "W",
             source(CurrentMeasurement.POWER),
             powerTime?.wallMillis,
-            stringResource(R.string.battery_power_explanation)),
+            stringResource(R.string.battery_power_explanation),
+        ),
         MetricDetail(
             CurrentMeasurement.ANDROID_HEALTH,
-            MetricDisplay(stringResource(R.string.current_android_health), snapshot?.let {
-                DisplayStrings.healths.getOrNull(it.health)
-            } ?: unavailable),
+            MetricDisplay(
+                stringResource(R.string.current_android_health),
+                snapshot?.let {
+                    DisplayStrings.healths.getOrNull(it.health)
+                } ?: unavailable,
+            ),
             null,
             source(CurrentMeasurement.ANDROID_HEALTH),
             measurementTime("health"),
-            stringResource(R.string.current_health_explanation)))
+            stringResource(R.string.current_health_explanation),
+        ),
+    )
     val metrics =
         dashboardDetails.filter { it.measurement != CurrentMeasurement.POWER || power != null }
     val detailMetrics = dashboardDetails + MetricDetail(
@@ -555,22 +609,29 @@ internal fun CurrentStateScreen(
             stringResource(R.string.history_battery_level),
             snapshot?.levelPercent?.takeIf { it in 0..100 }?.let {
                 NumberFormat.getPercentInstance(configuration.locales[0]).format(it / 100.0)
-            } ?: unavailable),
+            } ?: unavailable,
+        ),
         "%",
         source(CurrentMeasurement.LEVEL),
-        measurementTime("level")) + MetricDetail(
+        measurementTime("level"),
+    ) + MetricDetail(
         CurrentMeasurement.REMAINING_CHARGE,
         MetricDisplay(
             stringResource(R.string.remaining_charge),
             snapshot?.remainingChargeMicroampHours?.let {
                 stringResource(
-                    R.string.remaining_charge_value, DisplayStrings.formatChargeCompact(it)
+                    R.string.remaining_charge_value,
+                    DisplayStrings.formatChargeCompact(it),
                 )
-            } ?: unavailable),
+            } ?: unavailable,
+        ),
         "mAh",
         source(CurrentMeasurement.REMAINING_CHARGE),
         measurementTime("charge_counter"),
-        if (snapshot?.remainingChargeMicroampHours == null) stringResource(R.string.remaining_charge_unavailable) else null)
+        if (snapshot?.remainingChargeMicroampHours ==
+            null
+        ) stringResource(R.string.remaining_charge_unavailable) else null,
+    )
     val dialogsAllowed = applicationDialogsAllowed()
     var detailSheet by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(requestedMeasurement) {
@@ -590,26 +651,31 @@ internal fun CurrentStateScreen(
                 onLevelClick = { detailSheet = CurrentMeasurement.LEVEL.route },
                 status = heroStatus,
                 detail = listOfNotNull(
-                    heroPlug, remainingCharge.takeIf(String::isNotBlank)
+                    heroPlug,
+                    remainingCharge.takeIf(String::isNotBlank),
                 ).joinToString(" · "),
-                spokenSummary = listOfNotNull(snapshot?.levelPercent?.let { "$it%" } ?: unavailable,
+                spokenSummary = listOfNotNull(
+                    snapshot?.levelPercent?.let { "$it%" } ?: unavailable,
                     heroStatus,
                     heroPlug,
                     remainingCharge,
                     snapshot?.predictionSelectionContext()?.second?.let {
                         stringResource(
-                            R.string.current_prediction_target, it
+                            R.string.current_prediction_target,
+                            it,
                         )
-                    }).joinToString(", "),
+                    },
+                ).joinToString(", "),
                 modifier = Modifier.fillMaxWidth(),
                 targetPercent = snapshot?.predictionSelectionContext()?.second,
                 charging = snapshot?.status == BatteryInfo.STATUS_CHARGING,
-                expanded = expanded
+                expanded = expanded,
             )
         }
         val lowNotice: @Composable () -> Unit = {
             CapabilityNotice(
-                stringResource(R.string.current_low), stringResource(R.string.current_low_body)
+                stringResource(R.string.current_low),
+                stringResource(R.string.current_low_body),
             )
         }
         val predictionCard: @Composable () -> Unit = {
@@ -617,31 +683,32 @@ internal fun CurrentStateScreen(
                 shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     Modifier.padding(
                         horizontal = if (expanded) 24.dp else 17.dp,
-                        vertical = if (expanded) 22.dp else 13.dp
-                    ), verticalArrangement = Arrangement.spacedBy(2.dp)
+                        vertical = if (expanded) 22.dp else 13.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Row(
-                        Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             stringResource(R.string.time_remaining),
                             Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TooltipIconButton(
-                            label = stringResource(R.string.time_remaining), onClick = {
-                                detailSheet = "prediction"
-                            }) {
+                        TooltipIconButton(label = stringResource(R.string.time_remaining), onClick = {
+                            detailSheet = "prediction"
+                        }) {
                             Icon(
                                 painterResource(R.drawable.ui_info),
                                 stringResource(R.string.time_remaining),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -651,28 +718,32 @@ internal fun CurrentStateScreen(
                             if (target.isNotBlank()) withStyle(MaterialTheme.typography.bodyLarge.toSpanStyle()) {
                                 append(" $target")
                             }
-                        }, style = if (expanded) MaterialTheme.typography.headlineMedium.copy(
-                            fontSize = 33.sp, lineHeight = 44.sp
-                        ) else MaterialTheme.typography.headlineMedium
+                        },
+                        style = if (expanded) MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 33.sp,
+                            lineHeight = 44.sp,
+                        ) else MaterialTheme.typography.headlineMedium,
                     )
                     FlowRow(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
                             method,
                             Modifier.alignByBaseline(),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (model.hasAlternative && model.alternativeTargetPercent != null) TextButton(
-                            onClick = onToggleTarget, modifier = Modifier.alignByBaseline()
+                            onClick = onToggleTarget,
+                            modifier = Modifier.alignByBaseline(),
                         ) {
                             Text(
                                 stringResource(
-                                    R.string.current_show_to_target, model.alternativeTargetPercent
-                                )
+                                    R.string.current_show_to_target,
+                                    model.alternativeTargetPercent,
+                                ),
                             )
                         }
                     }
@@ -683,43 +754,50 @@ internal fun CurrentStateScreen(
             if (snapshot?.levelPercent != null && snapshot.lastStatusTimeMillis > 0 && snapshot.lastPercent >= 0) {
                 val duration =
                     ((System.currentTimeMillis() - snapshot.lastStatusTimeMillis) / 60000).coerceIn(
-                        0, Int.MAX_VALUE.toLong()
+                        0,
+                        Int.MAX_VALUE.toLong(),
                     ).toInt()
                 Text(
                     stringResource(
                         when (snapshot.lastStatus) {
-                            BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.STATUS_DISCHARGING -> R.string.current_since_unplugged
+                            BatteryInfo.STATUS_UNPLUGGED, BatteryInfo
+                                .STATUS_DISCHARGING,
+                            -> R.string.current_since_unplugged
+
                             BatteryInfo.STATUS_CHARGING -> R.string.current_since_connected
+
                             else -> R.string.current_since_change
                         },
                         snapshot.lastPercent,
                         snapshot.levelPercent,
                         DurationFormatter.formatShort(
-                            resources, duration, preferences.longDurationFormat
-                        )
+                            resources,
+                            duration,
+                            preferences.longDurationFormat,
+                        ),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         val measurementGrid: @Composable () -> Unit = {
             MetricGrid(
                 metrics.mapIndexed { index, metric ->
-                metric.display.copy(
-                    icon = listOfNotNull(
-                        R.drawable.ui_temp,
-                        R.drawable.ui_voltage,
-                        R.drawable.ui_current,
-                        R.drawable.ui_bolt.takeIf { power != null },
-                        R.drawable.ui_heart
-                    )[index]
-                )
-            },
+                    metric.display.copy(
+                        icon = listOfNotNull(
+                            R.drawable.ui_temp,
+                            R.drawable.ui_voltage,
+                            R.drawable.ui_current,
+                            R.drawable.ui_bolt.takeIf { power != null },
+                            R.drawable.ui_heart,
+                        )[index],
+                    )
+                },
                 columns = if (singleColumn) 1 else 2,
                 onMetricClick = { detailSheet = metrics[it].measurement.route },
                 modifier = Modifier.fillMaxWidth(),
-                expanded = expanded
+                expanded = expanded,
             )
         }
         val trendHistory: @Composable () -> Unit = {
@@ -728,24 +806,25 @@ internal fun CurrentStateScreen(
                     Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
                 ) {
                     Column(
                         Modifier.padding(
                             horizontal = if (expanded) 22.dp else 15.dp,
-                            vertical = if (expanded) 16.dp else 9.dp
-                        )
+                            vertical = if (expanded) 16.dp else 9.dp,
+                        ),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(R.string.history_level_24h),
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             TextButton(onClick = { onSection(SectionOwner.HISTORY) }) {
                                 ActionLabel(
-                                    stringResource(R.string.nav_history), R.drawable.ui_history
+                                    stringResource(R.string.nav_history),
+                                    R.drawable.ui_history,
                                 )
                             }
                         }
@@ -758,14 +837,15 @@ internal fun CurrentStateScreen(
                             compact = true,
                             fixedPercentageScale = true,
                             compactChartHeight = if (expanded) 119.dp else 56.dp,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
             } else TextButton(onClick = { onSection(SectionOwner.HISTORY) }) {
                 ActionLabel(
                     if (preferences.loggingEnabled) stringResource(R.string.nav_history)
-                    else stringResource(R.string.current_history_off), R.drawable.ui_history
+                    else stringResource(R.string.current_history_off),
+                    R.drawable.ui_history,
                 )
             }
         }
@@ -778,10 +858,11 @@ internal fun CurrentStateScreen(
             OutlinedButton(
                 onClick = onBatteryUsage,
                 modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 ActionLabel(
-                    stringResource(R.string.current_system_usage), R.drawable.ui_external
+                    stringResource(R.string.current_system_usage),
+                    R.drawable.ui_external,
                 )
             }
         }
@@ -793,13 +874,13 @@ internal fun CurrentStateScreen(
                 sinceChange()
                 if (expanded) Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(20.dp)
+                    shape = RoundedCornerShape(20.dp),
                 ) {
                     Text(
                         stringResource(R.string.current_prediction_explanation),
                         Modifier.padding(horizontal = 20.dp, vertical = 17.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -812,29 +893,29 @@ internal fun CurrentStateScreen(
                     onClick = { onSection(SectionOwner.DIAGNOSTICS) },
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
                             painterResource(R.drawable.ui_current),
                             null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.nav_diagnostics),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
                                 stringResource(R.string.diagnostics_summary),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Icon(painterResource(R.drawable.ui_back), null, Modifier.rotate(180f))
@@ -848,28 +929,32 @@ internal fun CurrentStateScreen(
             Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = if (expanded) BatterySpacing.xl else BatterySpacing.content,
-                vertical = BatterySpacing.content
+                vertical = BatterySpacing.content,
             ),
-            verticalArrangement = Arrangement.spacedBy(BatterySpacing.normal)
+            verticalArrangement = Arrangement.spacedBy(BatterySpacing.normal),
         ) {
             item(key = "monitor_status") {
                 Text(
                     when (model.condition) {
                         CurrentCondition.STALE -> stringResource(
-                            R.string.current_last_reading, formatTimestamp(snapshotTime)
+                            R.string.current_last_reading,
+                            formatTimestamp(snapshotTime),
                         )
 
                         CurrentCondition.DISABLED -> stringResource(R.string.current_monitor_disabled)
+
                         CurrentCondition.WAITING -> stringResource(R.string.current_waiting)
+
                         else -> stringResource(
-                            R.string.current_monitor_data, formatTimestamp(snapshotTime)
+                            R.string.current_monitor_data,
+                            formatTimestamp(snapshotTime),
                         )
                     },
                     modifier = Modifier
                         .clickable(onClick = onMonitor)
                         .heightIn(min = 48.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (model.notificationsDisabled || powerOptimized) item(key = "monitor_capabilities") {
@@ -879,40 +964,44 @@ internal fun CurrentStateScreen(
                             model.notificationsDisabled && powerOptimized -> R.string.current_monitor_attention
                             model.notificationsDisabled -> R.string.current_notifications_off
                             else -> R.string.current_power_optimized
-                        }
-                    ), message = listOfNotNull(
+                        },
+                    ),
+                    message = listOfNotNull(
                         stringResource(R.string.current_notifications_off_body).takeIf { model.notificationsDisabled },
-                        stringResource(R.string.current_power_optimized_body).takeIf { powerOptimized }).joinToString(
-                        "\n"
-                    )
+                        stringResource(R.string.current_power_optimized_body).takeIf { powerOptimized },
+                    ).joinToString(
+                        "\n",
+                    ),
                 )
                 if (model.notificationsDisabled) TextButton(onClick = onNotificationSettings) {
                     ActionLabel(
-                        stringResource(R.string.diagnostics_notifications), R.drawable.ui_bell
+                        stringResource(R.string.diagnostics_notifications),
+                        R.drawable.ui_bell,
                     )
                 }
                 if (powerOptimized) TextButton(onClick = onPowerSettings) {
                     ActionLabel(
                         stringResource(R.string.diagnostics_battery_optimization),
-                        R.drawable.ui_battery
+                        R.drawable.ui_battery,
                     )
                 }
             }
             if (model.condition == CurrentCondition.STALE || model.condition == CurrentCondition.DISABLED) item(
-                key = "monitor_action"
+                key = "monitor_action",
             ) {
                 CapabilityNotice(status, stringResource(R.string.current_monitor_action))
                 TextButton(onClick = onMonitor) {
                     ActionLabel(
                         stringResource(R.string.diag_monitor_operation),
-                        settingIcon("background_monitoring")
+                        settingIcon("background_monitoring"),
                     )
                 }
             }
             if (expanded) {
                 item(key = "expanded_content") {
                     Row(
-                        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         overview(Modifier.weight(1.02f))
                         measurements(Modifier.weight(1f))
@@ -930,7 +1019,7 @@ internal fun CurrentStateScreen(
                 item(key = "measurements_heading") {
                     Text(
                         stringResource(R.string.current_measurements),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
                 item(key = "measurement_grid") { measurementGrid() }
@@ -947,7 +1036,7 @@ internal fun CurrentStateScreen(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(BatterySpacing.content),
-                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
             ) {
                 Text(metric.display.label, style = MaterialTheme.typography.titleLarge)
                 Text(metric.display.value, style = MaterialTheme.typography.headlineMedium)
@@ -955,8 +1044,9 @@ internal fun CurrentStateScreen(
                 Text(stringResource(R.string.current_detail_source, metric.source))
                 Text(
                     stringResource(
-                        R.string.current_detail_time, formatTimestamp(metric.observedAtMillis)
-                    )
+                        R.string.current_detail_time,
+                        formatTimestamp(metric.observedAtMillis),
+                    ),
                 )
                 metric.missingReason?.let { Text(it) }
                 if (stale) Text(stringResource(R.string.current_stale))
@@ -965,13 +1055,15 @@ internal fun CurrentStateScreen(
                         detailSheet = CurrentMeasurement.REMAINING_CHARGE.route
                     }) {
                         ActionLabel(
-                            stringResource(R.string.remaining_charge), R.drawable.ui_battery
+                            stringResource(R.string.remaining_charge),
+                            R.drawable.ui_battery,
                         )
                     }
                 }
                 if (metric.measurement == CurrentMeasurement.CURRENT) TextButton(onClick = onRefreshCurrent) {
                     ActionLabel(
-                        stringResource(R.string.diag_action_refresh), R.drawable.ui_refresh
+                        stringResource(R.string.diag_action_refresh),
+                        R.drawable.ui_refresh,
                     )
                 }
                 TextButton(onClick = {
@@ -990,24 +1082,25 @@ internal fun CurrentStateScreen(
             Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(BatterySpacing.content),
-            verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+            verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
         ) {
             Text(
-                stringResource(R.string.time_remaining), style = MaterialTheme.typography.titleLarge
+                stringResource(R.string.time_remaining),
+                style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(R.string.current_prediction_method, method))
             Text(stringResource(R.string.current_prediction_target, prediction?.targetPercent ?: 0))
             Text(
                 stringResource(
-                    R.string.current_prediction_snapshot_time, formatTimestamp(snapshotTime)
-                )
+                    R.string.current_prediction_snapshot_time,
+                    formatTimestamp(snapshotTime),
+                ),
             )
             Text(stringResource(R.string.current_prediction_diagnostics))
             Text(stringResource(R.string.current_prediction_explanation))
         }
     }
 }
-
 
 @Composable
 private fun formatTimestamp(value: Long?): String {

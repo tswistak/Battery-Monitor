@@ -40,14 +40,18 @@ class AlarmGroupingTest {
                 "discharging_limit_met",
                 "temp_rises",
                 "temp_drops",
-                "health_failure"
-            ), projection.types.map { it.definition.type })
+                "health_failure",
+            ),
+            projection.types.map { it.definition.type },
+        )
         assertEquals(
-            AlarmDatabase.SUPPORTED_TYPES, projection.types.map { it.definition.type }.toSet()
+            AlarmDatabase.SUPPORTED_TYPES,
+            projection.types.map { it.definition.type }.toSet(),
         )
         assertEquals(
             listOf(3, 2, 2, 1),
-            AlarmGroup.entries.map { group -> projection.types.count { it.definition.group == group } })
+            AlarmGroup.entries.map { group -> projection.types.count { it.definition.group == group } },
+        )
         assertTrue(projection.types.all { it.alarms.isEmpty() })
         assertEquals(0, projection.enabledCount)
     }
@@ -59,7 +63,7 @@ class AlarmGroupingTest {
             AlarmRule(2, true, "fully_charged", ""),
             AlarmRule(3, false, "charge_drops", "020"),
             AlarmRule(4, true, "charge_drops", "20"),
-            AlarmRule(5, true, "charge_rises", "20")
+            AlarmRule(5, true, "charge_rises", "20"),
         )
         val projection = projectAlarms(rules)
         assertEquals(3, projection.enabledCount)
@@ -80,16 +84,18 @@ class AlarmGroupingTest {
             AlarmRule(2, true, "charge_drops", "20"),
             AlarmRule(3, false, "charge_drops", "17"),
             AlarmRule(4, false, "temp_rises", "451"),
-            AlarmRule(5, true, "temp_rises", "-10")
+            AlarmRule(5, true, "temp_rises", "-10"),
         )
         val before = rules.toList()
         val projection = projectAlarms(rules)
         assertEquals(
             listOf(20, 17, 15),
-            projection.types.single { it.definition.type == "charge_drops" }.alarms.map { it.threshold })
+            projection.types.single { it.definition.type == "charge_drops" }.alarms.map { it.threshold },
+        )
         assertEquals(
             listOf(-10, 451),
-            projection.types.single { it.definition.type == "temp_rises" }.alarms.map { it.threshold })
+            projection.types.single { it.definition.type == "temp_rises" }.alarms.map { it.threshold },
+        )
         assertEquals(before, rules)
         val evaluator = ThresholdAlarmEvaluator()
         val logicalAlarms = projection.types.flatMap { it.alarms }
@@ -103,7 +109,7 @@ class AlarmGroupingTest {
             AlarmRule(1, true, "charge_rises", "bad"),
             AlarmRule(2, false, "temp_drops", "-501"),
             AlarmRule(3, true, "future", "20"),
-            AlarmRule(4, true, "", "")
+            AlarmRule(4, true, "", ""),
         )
         val projection = projectAlarms(invalid)
         assertEquals(invalid, projection.invalid)
@@ -113,10 +119,12 @@ class AlarmGroupingTest {
     @Test
     fun `canonical collisions include disabled records but allow another type and the edited group`() {
         val rules = listOf(
-            AlarmRule(1, false, "charge_drops", "020"), AlarmRule(2, true, "charge_drops", "20")
+            AlarmRule(1, false, "charge_drops", "020"),
+            AlarmRule(2, true, "charge_drops", "20"),
         )
         assertEquals(
-            listOf(1, 2), thresholdCollision(rules, "charge_drops", "20", emptyList())!!.memberIds
+            listOf(1, 2),
+            thresholdCollision(rules, "charge_drops", "20", emptyList())!!.memberIds,
         )
         assertNull(thresholdCollision(rules, "charge_rises", "20", emptyList()))
         assertNull(thresholdCollision(rules, "charge_drops", "20", listOf(1, 2)))
@@ -125,18 +133,20 @@ class AlarmGroupingTest {
     @Test
     fun `member validation detects deletion insertion key changes and flag changes`() {
         val expected = listOf(
-            AlarmRule(1, false, "charge_drops", "020"), AlarmRule(2, true, "charge_drops", "20")
+            AlarmRule(1, false, "charge_drops", "020"),
+            AlarmRule(2, true, "charge_drops", "20"),
         )
         requireAlarmMembers(expected.reversed(), expected)
         for (current in listOf(
             expected.drop(1),
             expected + AlarmRule(3, false, "charge_drops", "20"),
             listOf(expected[0].copy(threshold = "19"), expected[1]),
-            listOf(expected[0].copy(enabled = true), expected[1])
+            listOf(expected[0].copy(enabled = true), expected[1]),
         )) {
             assertThrows(AlarmConflictException::class.java) {
                 requireAlarmMembers(
-                    current, expected
+                    current,
+                    expected,
                 )
             }
         }
@@ -165,14 +175,17 @@ class AlarmGroupingTest {
             projection = projectAlarms(listOf(enabled)),
             channels = mapOf(
                 enabled.type to AlarmChannelInfo(
-                    available = true, blocked = true, sound = false, vibration = false
-                )
+                    available = true,
+                    blocked = true,
+                    sound = false,
+                    vibration = false,
+                ),
             ),
             hasSnapshot = true,
             loading = false,
             notificationsBlocked = true,
             groupBlocked = true,
-            monitoringDesired = false
+            monitoringDesired = false,
         )
         assertEquals(1, state.enabledCount)
         assertTrue(state.canMutate)
@@ -188,7 +201,7 @@ class AlarmGroupingTest {
             thresholdInput = "113.2",
             initialInput = "113.2",
             inputLocale = "en-US",
-            inputFahrenheit = true
+            inputFahrenheit = true,
         )
         assertEquals("451", editThresholdInput(original, "113.2").threshold)
         val negative = editThresholdInput(original, "-58")

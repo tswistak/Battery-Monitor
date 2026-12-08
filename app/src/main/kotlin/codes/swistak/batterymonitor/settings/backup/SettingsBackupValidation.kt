@@ -23,7 +23,7 @@ internal object SettingsBackupValidation {
         SettingsContract.KEY_HISTORY_SAMPLING_MODE to setOf(
             SettingsContract.HISTORY_SAMPLING_MODE_STANDARD,
             SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM,
-            SettingsContract.HISTORY_SAMPLING_MODE_KEEP_CPU_AWAKE
+            SettingsContract.HISTORY_SAMPLING_MODE_KEEP_CPU_AWAKE,
         ),
         SettingsContract.KEY_TOP_LINE to setOf("remaining", "since", "vitals"),
         SettingsContract.KEY_BOTTOM_LINE to setOf("remaining", "since", "vitals"),
@@ -32,7 +32,7 @@ internal object SettingsBackupValidation {
         SettingsContract.KEY_LONG_DURATION_FORMAT to setOf("days_and_hours", "hours_only"),
         SettingsContract.KEY_CHARGING_TARGET_MODE to setOf("automatic", "custom"),
         SettingsContract.KEY_COLOR_SOURCE to setOf("Dynamic", "BatteryBlue"),
-        SettingsContract.KEY_BRIGHTNESS to setOf("System", "Light", "Dark", "TrueBlack")
+        SettingsContract.KEY_BRIGHTNESS to setOf("System", "Light", "Dark", "TrueBlack"),
     )
 
     fun validate(values: Map<String, Any>, schema: Map<String, Class<*>>) {
@@ -50,21 +50,29 @@ internal object SettingsBackupValidation {
             }
             val valid = when (key) {
                 SettingsContract.KEY_CUSTOM_CHARGING_TARGET -> value as Int in 1..100
+
                 SettingsContract.KEY_DISCHARGING_TARGET -> value as Int in 0..99
-                SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> (value as String).toIntOrNull()
+
+                SettingsContract.KEY_BATTERY_CURRENT_REFRESH_INTERVAL, SettingsContract
+                    .KEY_CHIP_SWITCHING_INTERVAL,
+                -> (value as String).toIntOrNull()
                     ?.let { it in 1..3600 } == true
 
                 SettingsContract.KEY_MAX_LOG_AGE -> (value as String).toIntOrNull()
                     ?.let { it == -1 || it > 0 } == true
 
-                SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES -> value == SettingsContract.CHART_GAP_THRESHOLD_NEVER || SettingsContract.parseChartGapThresholdMinutes(
-                    value as String
-                ) != null
+                SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES ->
+                    value == SettingsContract.CHART_GAP_THRESHOLD_NEVER ||
+                        SettingsContract.parseChartGapThresholdMinutes(
+                            value as String,
+                        ) != null
 
                 SettingsContract.KEY_PREDICTION_TYPE -> (value as String).toIntOrNull()
                     ?.let { it in -3..-1 || it > 0 } == true
 
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER -> (value as String).toIntOrNull()
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, SettingsContract
+                    .LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER,
+                -> (value as String).toIntOrNull()
                     ?.let { it != 0 } == true
 
                 else -> true

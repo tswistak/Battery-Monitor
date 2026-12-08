@@ -44,8 +44,8 @@ import codes.swistak.batterymonitor.monitoring.notifications.AlarmAudioUsageMism
 import codes.swistak.batterymonitor.monitoring.notifications.AlarmChannelRegistrationException
 import codes.swistak.batterymonitor.monitoring.notifications.AlarmSettingsSaveResult
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
-import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +62,7 @@ internal data class AlarmChannelInfo(
     val blocked: Boolean,
     val sound: Boolean,
     val vibration: Boolean,
-    val usageMismatch: AlarmAudioUsageMismatch? = null
+    val usageMismatch: AlarmAudioUsageMismatch? = null,
 )
 
 internal data class AlarmsState(
@@ -84,7 +84,7 @@ internal data class AlarmsState(
     val collisionId: Int? = null,
     val revealType: String? = null,
     val revealId: Int? = null,
-    val alarmSnapshot: AlarmSnapshot = AlarmSnapshot(emptyList())
+    val alarmSnapshot: AlarmSnapshot = AlarmSnapshot(emptyList()),
 ) {
     val canMutate: Boolean get() = hasSnapshot && !loading && readError == null && !busy
     val enabledCount: Int? get() = if (hasSnapshot) projection.enabledCount else null
@@ -92,16 +92,16 @@ internal data class AlarmsState(
         channels[NotificationChannels.alarmChannelId(type, alarmSnapshot.effective(type, alarmId))]
 }
 
-internal class AlarmsViewModel(
-    application: Application, private val savedState: SavedStateHandle
-) : AndroidViewModel(application) {
+internal class AlarmsViewModel(application: Application, private val savedState: SavedStateHandle) :
+    AndroidViewModel(application) {
     private var originalDraft = restoreDraft(savedState.get<Bundle>("alarm_original"))
     private val mutableState = MutableStateFlow(
-        AlarmsState(draft = restoreDraft(savedState.get<Bundle>("alarm_draft")))
+        AlarmsState(draft = restoreDraft(savedState.get<Bundle>("alarm_draft"))),
     )
     val state = mutableState.asStateFlow()
     private val settings = application.getSharedPreferences(
-        SettingsContract.SETTINGS_FILE, Application.MODE_PRIVATE
+        SettingsContract.SETTINGS_FILE,
+        Application.MODE_PRIVATE,
     )
     private val chargingTargetState =
         AlarmChargingTargetState(preferences = settings, scope = viewModelScope, createProvider = {
@@ -137,7 +137,8 @@ internal class AlarmsViewModel(
                         revealId = old.revealId,
                         draftConflict = old.draft?.members?.takeIf { it.isNotEmpty() }?.let {
                             runCatching { requireAlarmMembers(fresh.rules, it) }.isFailure
-                        } == true)
+                        } == true,
+                    )
                 }
                 savedState.remove<Int>("alarm_pending_id")?.let(::openLegacyAlarm)
             }, onFailure = { failure ->
@@ -171,8 +172,8 @@ internal class AlarmsViewModel(
                 thresholdInput = "",
                 initialInput = "",
                 inputLocale = locale.toLanguageTag(),
-                inputFahrenheit = fahrenheit
-            )
+                inputFahrenheit = fahrenheit,
+            ),
         )
     }
 
@@ -184,7 +185,8 @@ internal class AlarmsViewModel(
         val actualLocale =
             locale ?: getApplication<Application>().resources.configuration.locales[0]
         val actualFahrenheit = fahrenheit ?: getApplication<Application>().getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Application.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Application.MODE_PRIVATE,
         ).temperatureUnit(text(R.string.default_temperature_unit)).convertToFahrenheit
         val draft = AlarmDraft(
             id = group.id,
@@ -193,7 +195,7 @@ internal class AlarmsViewModel(
             threshold = group.members.first().threshold,
             members = group.members,
             inputLocale = actualLocale.toLanguageTag(),
-            inputFahrenheit = actualFahrenheit
+            inputFahrenheit = actualFahrenheit,
         )
         val input = alarmThresholdInput(draft, actualFahrenheit, actualLocale)
         setInitialDraft(draft.copy(thresholdInput = input, initialInput = input))
@@ -205,7 +207,10 @@ internal class AlarmsViewModel(
         savedState["alarm_draft"] = draft.toBundle()
         mutableState.update {
             it.copy(
-                draft = draft, error = null, collisionId = null, draftConflict = false
+                draft = draft,
+                error = null,
+                collisionId = null,
+                draftConflict = false,
             )
         }
     }
@@ -216,7 +221,10 @@ internal class AlarmsViewModel(
         val updated = editThresholdInput(draft, input)
         savedState["alarm_draft"] = updated.toBundle()
         val collision = if (validAlarmDraft(updated)) thresholdCollision(
-            state.value.rules, updated.type, updated.threshold, updated.members.map(AlarmRule::id)
+            state.value.rules,
+            updated.type,
+            updated.threshold,
+            updated.members.map(AlarmRule::id),
         ) else null
         mutableState.update { it.copy(draft = updated, error = null, collisionId = collision?.id) }
     }
@@ -228,7 +236,10 @@ internal class AlarmsViewModel(
         originalDraft = null
         mutableState.update {
             it.copy(
-                draft = null, error = null, collisionId = null, draftConflict = false
+                draft = null,
+                error = null,
+                collisionId = null,
+                draftConflict = false,
             )
         }
     }
@@ -253,7 +264,9 @@ internal class AlarmsViewModel(
     fun setEnabled(type: String, alarm: LogicalAlarm?, enabled: Boolean, onChanged: () -> Unit) =
         mutate(onSuccess = onChanged) {
             it.setLogicalEnabled(
-                type, alarm?.members.orEmpty(), enabled
+                type,
+                alarm?.members.orEmpty(),
+                enabled,
             )
         }
 
@@ -277,8 +290,7 @@ internal class AlarmsViewModel(
     fun clearReveal() = mutableState.update { it.copy(revealType = null, revealId = null) }
     fun clearNotice() = mutableState.update { it.copy(notice = null, savedUsageMismatch = null) }
 
-    fun reportSettingsFailure() =
-        mutableState.update { it.copy(notice = R.string.alarms_settings_unavailable) }
+    fun reportSettingsFailure() = mutableState.update { it.copy(notice = R.string.alarms_settings_unavailable) }
 
     private var channelSettingsJob: Job? = null
 
@@ -304,7 +316,7 @@ internal class AlarmsViewModel(
         expected: AlarmConfiguration?,
         sound: AlarmSoundSettings,
         action: AlarmChannelSaveAction,
-        onSaved: () -> Unit
+        onSaved: () -> Unit,
     ) = mutateAndSync(onSaved) { database ->
         NotificationChannels.saveAlarmSettings(
             getApplication(),
@@ -314,13 +326,12 @@ internal class AlarmsViewModel(
             expected,
             sound,
             replacementConfirmed = action != AlarmChannelSaveAction.SAVE,
-            repairChannel = action == AlarmChannelSaveAction.REPAIR
+            repairChannel = action == AlarmChannelSaveAction.REPAIR,
         )
     }
 
-    fun removeCustomSettings(
-        alarm: LogicalAlarm, expected: AlarmConfiguration, onChanged: () -> Unit
-    ) = mutate(onSuccess = onChanged) { it.saveCustomSettings(alarm, expected, null) }
+    fun removeCustomSettings(alarm: LogicalAlarm, expected: AlarmConfiguration, onChanged: () -> Unit) =
+        mutate(onSuccess = onChanged) { it.saveCustomSettings(alarm, expected, null) }
 
     fun setDismissLowBatteryOnRecovery(enabled: Boolean, onChanged: () -> Unit) {
         if (state.value.busy) return
@@ -331,8 +342,9 @@ internal class AlarmsViewModel(
                     check(
                         // Keep commit's Boolean result so failed resets are reported to the user.
                         @SuppressLint("UseKtx") settings.edit().putBoolean(
-                            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY, enabled
-                        ).commit()
+                            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
+                            enabled,
+                        ).commit(),
                     )
                 }
             }
@@ -347,14 +359,15 @@ internal class AlarmsViewModel(
         mutateAndSync(onSuccess) { database ->
             AlarmSettingsSaveResult(
                 NotificationChannels.mutateAlarmRules(
-                    getApplication(), database, operation
-                ), null
+                    getApplication(),
+                    database,
+                    operation,
+                ),
+                null,
             )
         }
 
-    private fun mutateAndSync(
-        onSuccess: () -> Unit, operation: (AlarmDatabase) -> AlarmSettingsSaveResult
-    ) {
+    private fun mutateAndSync(onSuccess: () -> Unit, operation: (AlarmDatabase) -> AlarmSettingsSaveResult) {
         if (!state.value.canMutate) return
         refreshJob?.cancel()
         mutableState.update { it.copy(busy = true, error = null) }
@@ -373,7 +386,8 @@ internal class AlarmsViewModel(
                 }, onFailure = { R.string.alarms_saved_reload_failed })
                 mutableState.update {
                     it.copy(
-                        notice = notice, savedUsageMismatch = saved.usageMismatch
+                        notice = notice,
+                        savedUsageMismatch = saved.usageMismatch,
                     )
                 }
                 refresh()
@@ -388,7 +402,7 @@ internal class AlarmsViewModel(
                         },
                         draftConflict = old.draftConflict || failure is AlarmConflictException,
                         collisionId = (failure as? AlarmCollisionException)?.existing?.id
-                            ?: old.collisionId
+                            ?: old.collisionId,
                     )
                 }
                 if (failure is AlarmConflictException || failure is AlarmCollisionException) refresh()
@@ -417,14 +431,16 @@ internal class AlarmsViewModel(
             registered = manager.notificationChannels.associateBy { it.id }
             notificationsBlocked = !manager.areNotificationsEnabled()
             groupBlocked = Build.VERSION.SDK_INT >= 28 && manager.getNotificationChannelGroup(
-                NotificationChannels.CHAN_GROUP_ID_ALARMS
+                NotificationChannels.CHAN_GROUP_ID_ALARMS,
             )?.isBlocked == true
         } catch (failure: RuntimeException) {
             Log.w(
-                "AlarmsViewModel", "Could not read alarm channels: ${failure.javaClass.simpleName}"
+                "AlarmsViewModel",
+                "Could not read alarm channels: ${failure.javaClass.simpleName}",
             )
             throw AlarmChannelRegistrationException(
-                "Could not read alarm notification channels", failure
+                "Could not read alarm notification channels",
+                failure,
             )
         }
         return AlarmsState(
@@ -440,12 +456,12 @@ internal class AlarmsViewModel(
                     blocked = channel?.importance == NotificationManager.IMPORTANCE_NONE,
                     sound = channel?.sound != null && channel.importance >= NotificationManager.IMPORTANCE_DEFAULT,
                     vibration = channel?.shouldVibrate() == true,
-                    usageMismatch = NotificationChannels.audioUsageMismatch(requested, channel)
+                    usageMismatch = NotificationChannels.audioUsageMismatch(requested, channel),
                 )
             },
             notificationsBlocked = notificationsBlocked,
             groupBlocked = groupBlocked,
-            loading = false
+            loading = false,
         )
     }
 
@@ -459,8 +475,8 @@ internal class AlarmsViewModel(
     }
 
     private fun text(resource: Int): String = getApplication<Application>().getString(resource)
-    private fun alarmAccessError(failure: Throwable): Int =
-        if (failure is AlarmChannelRegistrationException) R.string.alarms_channel_registration_error else R.string.alarms_database_error
+    private fun alarmAccessError(failure: Throwable): Int = if (failure is AlarmChannelRegistrationException) R.string
+        .alarms_channel_registration_error else R.string.alarms_database_error
 }
 
 internal fun AlarmDraft.toBundle() = Bundle().apply {
@@ -493,12 +509,15 @@ internal fun restoreDraft(bundle: Bundle?): AlarmDraft? = bundle?.let {
         thresholdInput = it.getString("threshold_input"),
         members = ids.mapIndexed { index, id ->
             AlarmRule(
-                id, flags[index], type, thresholds[index]
+                id,
+                flags[index],
+                type,
+                thresholds[index],
             )
         },
         originalThreshold = it.getString("original_threshold") ?: "",
         initialInput = it.getString("initial_input"),
         inputLocale = locale,
-        inputFahrenheit = it.getBoolean("input_fahrenheit")
+        inputFahrenheit = it.getBoolean("input_fahrenheit"),
     )
 }

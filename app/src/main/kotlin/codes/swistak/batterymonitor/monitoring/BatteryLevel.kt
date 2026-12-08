@@ -25,7 +25,6 @@ import androidx.core.graphics.createBitmap
 internal class BatteryLevel {
     companion object {
         private const val FACTOR_SMALL = 13.33f
-
     }
 
     private val canvas: Canvas = Canvas()
@@ -77,7 +76,7 @@ internal class BatteryLevel {
             strokeW.toFloat(),
             top.toFloat(),
             (width - strokeW).toFloat(),
-            (totalH - strokeW).toFloat()
+            (totalH - strokeW).toFloat(),
         )
 
         paint.style = Paint.Style.FILL
@@ -85,7 +84,10 @@ internal class BatteryLevel {
 
         val topLeft = (width - topW) / 2
         val topRect = RectF(
-            topLeft.toFloat(), 0f, (topLeft + topW).toFloat(), (topH + strokeW).toFloat()
+            topLeft.toFloat(),
+            0f,
+            (topLeft + topW).toFloat(),
+            (topH + strokeW).toFloat(),
         )
         canvas.drawRoundRect(topRect, hsw, hsw, paint)
         return battery

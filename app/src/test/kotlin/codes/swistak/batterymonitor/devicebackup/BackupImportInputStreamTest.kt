@@ -66,7 +66,8 @@ class BackupImportInputStreamTest {
         assertEquals(
             text,
             BackupImportInputStream(ByteArrayInputStream(bytes), 6).bufferedReader(Charsets.UTF_8)
-                .use { it.readText() })
+                .use { it.readText() },
+        )
         assertThrows(IllegalArgumentException::class.java) {
             BackupImportInputStream(ByteArrayInputStream(bytes), 5).bufferedReader(Charsets.UTF_8)
                 .use { it.readText() }

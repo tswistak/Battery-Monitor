@@ -37,9 +37,7 @@ import org.robolectric.annotation.Config
 class CurrentStateBundleTest {
     @Test
     fun missing_level_and_temperature_remain_distinct_from_measured_zeroes() {
-        fun reading(
-            fields: Map<String, Int>, fallback: PrivilegedBatteryReading? = null
-        ): MonitoringSnapshot {
+        fun reading(fields: Map<String, Int>, fallback: PrivilegedBatteryReading? = null): MonitoringSnapshot {
             val resolved = mergeBatteryFields(fields, fallback)
             val intent = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
                 resolved.forEach { (key, value) -> putExtra(key, value) }
@@ -54,9 +52,10 @@ class CurrentStateBundleTest {
         assertNull(
             currentStateModel(
                 MonitoringUiState(
-                    MonitoringAvailability.LIVE, missing
-                )
-            ).prediction
+                    MonitoringAvailability.LIVE,
+                    missing,
+                ),
+            ).prediction,
         )
 
         val onlyTemperature = reading(mapOf("level" to 0, "scale" to 0, "temperature" to 0))
@@ -72,10 +71,12 @@ class CurrentStateBundleTest {
         assertEquals(0, fallback.levelPercent)
         assertEquals(0, fallback.temperatureTenthsCelsius)
 
-        val legacy = MonitoringSnapshot.fromBundle(Bundle().apply {
-            putInt("percent", 50)
-            putInt("temperature", 0)
-        })
+        val legacy = MonitoringSnapshot.fromBundle(
+            Bundle().apply {
+                putInt("percent", 50)
+                putInt("temperature", 0)
+            },
+        )
         assertEquals(50, legacy.levelPercent)
         assertEquals(0, legacy.temperatureTenthsCelsius)
     }
@@ -98,9 +99,10 @@ class CurrentStateBundleTest {
         assertTrue(
             currentStateModel(
                 MonitoringUiState(
-                    MonitoringAvailability.LIVE, snapshot
-                )
-            ).hasAlternative
+                    MonitoringAvailability.LIVE,
+                    snapshot,
+                ),
+            ).hasAlternative,
         )
         bundle.remove("effective_prediction_target")
         assertEquals(80, MonitoringSnapshot.fromBundle(bundle).effectivePredictionTargetPercent)

@@ -39,22 +39,26 @@ class ProfileHistoryReceiver : BroadcastReceiver() {
                 check(intent.action == "${context.packageName}.HISTORY_INSERT")
                 check(
                     intent.getBooleanExtra(
-                        "synthetic", false
-                    )
+                        "synthetic",
+                        false,
+                    ),
                 ) { "Explicit synthetic fixture required" }
                 check(
                     context.getSharedPreferences("profile_fixture", 0)
-                        .getLong("anchorMillis", 0) > 0
+                        .getLong("anchorMillis", 0) > 0,
                 )
                 val processName = File("/proc/self/cmdline").readText().substringBefore('\u0000')
                 check(processName == "${context.packageName}:BIS")
                 // Android still exposes the caller's own services for debugging.
-                @Suppress("DEPRECATION") val service = checkNotNull(
-                    (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getRunningServices(
-                        100
-                    ).firstOrNull { it.service.className == BatteryInfoService::class.java.name }) {
-                    "Real BatteryInfoService must already run"
-                }
+                @Suppress("DEPRECATION")
+                val service =
+                    checkNotNull(
+                        (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getRunningServices(
+                            100,
+                        ).firstOrNull { it.service.className == BatteryInfoService::class.java.name },
+                    ) {
+                        "Real BatteryInfoService must already run"
+                    }
                 check(service.pid == Process.myPid()) { "BatteryInfoService must run in the writer process" }
                 val file = context.getDatabasePath("logs.db")
                 check(file.isFile)
@@ -82,75 +86,96 @@ class ProfileHistoryReceiver : BroadcastReceiver() {
                     val beforeRevision = database.historyChanges(null, null).revision
                     val beforeId = database.readHistory(
                         HistoryQuery(
-                            "SELECT $columns FROM logs ORDER BY _id DESC LIMIT 1", emptyArray()
-                        )
+                            "SELECT $columns FROM logs ORDER BY _id DESC LIMIT 1",
+                            emptyArray(),
+                        ),
                     ) { it.firstOrNull()?.id ?: 0L }
                     val start = SystemClock.elapsedRealtimeNanos()
-                    database.addLogs(times.asSequence().map { time ->
-                        LogRecord(
-                            LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_SAMPLE),
-                            percent,
-                            time,
-                            temperature,
-                            voltage,
-                            -350_000L,
-                            percent * 30_000L
-                        )
-                    })
+                    database.addLogs(
+                        times.asSequence().map { time ->
+                            LogRecord(
+                                LogDatabase.encodeStatus(status, plugged, LogDatabase.STATUS_SAMPLE),
+                                percent,
+                                time,
+                                temperature,
+                                voltage,
+                                -350_000L,
+                                percent * 30_000L,
+                            )
+                        },
+                    )
                     val duration = SystemClock.elapsedRealtimeNanos() - start
                     val inserted =
                         database.readHistory(
                             HistoryQuery(
                                 "SELECT $columns FROM logs WHERE _id > ? AND time IN (${
                                     times.joinToString(
-                                        ","
+                                        ",",
                                     ) { "?" }
-                                }) ORDER BY _id", arrayOf(
-                                    beforeId.toString(), *times.map(Long::toString).toTypedArray()
-                                ))) { records -> records.toList() }
-                    check(inserted.size == times.size && inserted.all {
-                        it.record.charge == percent && it.record.status == LogDatabase.encodeStatus(
-                            status, plugged, LogDatabase.STATUS_SAMPLE
-                        )
-                    }) { "Committed fixture rows could not be identified exactly" }
+                                }) ORDER BY _id",
+                                arrayOf(
+                                    beforeId.toString(),
+                                    *times.map(Long::toString).toTypedArray(),
+                                ),
+                            ),
+                        ) { records -> records.toList() }
+                    check(
+                        inserted.size == times.size && inserted.all {
+                            it.record.charge == percent && it.record.status == LogDatabase.encodeStatus(
+                                status,
+                                plugged,
+                                LogDatabase.STATUS_SAMPLE,
+                            )
+                        },
+                    ) { "Committed fixture rows could not be identified exactly" }
                     val revision = database.historyChanges(beforeRevision, null).revision
                     check(revision > beforeRevision)
                     JSONObject().put(
                         "scope",
-                        "synthetic profile rows; real :BIS LogDatabase.addLogs transaction and broadcast"
+                        "synthetic profile rows; real :BIS LogDatabase.addLogs transaction and broadcast",
                     ).put("pid", Process.myPid()).put("uid", Process.myUid())
                         .put("processName", processName).put("servicePid", service.pid)
                         .put("serviceComponent", service.service.flattenToString())
                         .put("databasePath", file.path).put("schemaVersion", schema)
                         .put("beforeRevision", beforeRevision).put("revision", revision)
                         .put("writeDurationNanos", duration)
-                        .put("records", JSONArray(inserted.map { row ->
-                            val record = row.record
-                            JSONObject().put("id", row.id).put("time", record.time)
-                                .put("status", record.status).put("percent", record.charge)
-                                .put("temperature", record.temperature)
-                                .put("voltage", record.voltage)
-                                .put("currentMicroAmps", record.currentMicroAmps).put(
-                                    "remainingChargeMicroampHours",
-                                    record.remainingChargeMicroampHours
-                                )
-                        }))
+                        .put(
+                            "records",
+                            JSONArray(
+                                inserted.map { row ->
+                                    val record = row.record
+                                    JSONObject().put("id", row.id).put("time", record.time)
+                                        .put("status", record.status).put("percent", record.charge)
+                                        .put("temperature", record.temperature)
+                                        .put("voltage", record.voltage)
+                                        .put("currentMicroAmps", record.currentMicroAmps).put(
+                                            "remainingChargeMicroampHours",
+                                            record.remainingChargeMicroampHours,
+                                        )
+                                },
+                            ),
+                        )
                 } finally {
                     database.close()
                 }
                 pending.resultCode = Activity.RESULT_OK
-                pending.setResultExtras(Bundle().apply {
-                    putString(
-                        "reportJson", result.toString()
-                    )
-                })
+                pending.setResultExtras(
+                    Bundle().apply {
+                        putString(
+                            "reportJson",
+                            result.toString(),
+                        )
+                    },
+                )
             } catch (error: Exception) {
                 Log.e("ProfileHistory", "BIS fixture failed", error)
                 pending.resultCode = Activity.RESULT_CANCELED
-                pending.setResultExtras(Bundle().apply {
-                    putString("error", error.javaClass.simpleName + ": " + error.message)
-                    putInt("pid", Process.myPid())
-                })
+                pending.setResultExtras(
+                    Bundle().apply {
+                        putString("error", error.javaClass.simpleName + ": " + error.message)
+                        putInt("pid", Process.myPid())
+                    },
+                )
             } finally {
                 pending.finish()
             }

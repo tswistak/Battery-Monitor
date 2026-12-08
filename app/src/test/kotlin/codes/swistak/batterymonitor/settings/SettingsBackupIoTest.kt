@@ -63,20 +63,21 @@ class SettingsBackupIoTest {
                 {"type":"charge_drops","threshold":20,"playback":"REPEAT"},
                 {"type":"fully_charged","threshold":0,"playback":"REPEAT"}
             ]
-        }"""
+        }""",
         )
         val preview = AlarmBackup.parseImport(source)
         assertEquals(
             mapOf("charge_drops" to AlarmSoundSettings(playback = AlarmPlayback.REPEAT)),
-            preview.shared
+            preview.shared,
         )
         assertEquals(
             mapOf(
                 AlarmThresholdKey(
                     "charge_drops",
-                    17
-                ) to AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS)
-            ), preview.custom
+                    17,
+                ) to AlarmSoundSettings(volumeCategory = AlarmVolumeCategory.ALARMS),
+            ),
+            preview.custom,
         )
         val older = AlarmBackup.parseImport(source.put("version", 2))
         assertEquals(preview.alarms, older.alarms)
@@ -113,25 +114,29 @@ class SettingsBackupIoTest {
         settings.writeText(settingsJson.padToBytes(SettingsBackup.MAX_IMPORT_BYTES))
         alarms.writeText(alarmsJson.padToBytes(AlarmBackup.MAX_IMPORT_BYTES))
         assertEquals(
-            false, SettingsBackup.readFromUri(
-                context, settingsUri
-            ).second[SettingsContract.KEY_ENABLE_LOGGING]
+            false,
+            SettingsBackup.readFromUri(
+                context,
+                settingsUri,
+            ).second[SettingsContract.KEY_ENABLE_LOGGING],
         )
         assertEquals(
             listOf(AlarmRecord(true, "charge_rises", "83")),
-            AlarmBackup.readFromUri(context, alarmsUri).alarms
+            AlarmBackup.readFromUri(context, alarmsUri).alarms,
         )
 
         settings.appendText(" ")
         alarms.appendText(" ")
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackup.readFromUri(
-                context, settingsUri
+                context,
+                settingsUri,
             )
         }
         assertThrows(IllegalArgumentException::class.java) {
             AlarmBackup.readFromUri(
-                context, alarmsUri
+                context,
+                alarmsUri,
             )
         }
     }
@@ -143,18 +148,20 @@ class SettingsBackupIoTest {
         for (value in listOf(
             "[".repeat(65) + "0" + "]".repeat(65),
             "\"" + "a".repeat(64 * 1024 + 1) + "\"",
-            "[" + "0,".repeat(250_000) + "0]"
+            "[" + "0,".repeat(250_000) + "0]",
         )) {
             source.writeText(settingsJson.replace("\"ą💡\"", value))
             assertThrows(IllegalArgumentException::class.java) {
                 SettingsBackup.readFromUri(
-                    context, uri
+                    context,
+                    uri,
                 )
             }
             source.writeText(alarmsJson.replace("\"ą💡\"", value))
             assertThrows(IllegalArgumentException::class.java) {
                 AlarmBackup.readFromUri(
-                    context, uri
+                    context,
+                    uri,
                 )
             }
         }
@@ -173,13 +180,17 @@ class SettingsBackupIoTest {
         val tooLarge = JSONObject(alarmsJson).put("note", "a".repeat(AlarmBackup.MAX_IMPORT_BYTES))
         assertThrows(IllegalArgumentException::class.java) {
             AlarmBackup.writeToUri(
-                context, uri, tooLarge
+                context,
+                uri,
+                tooLarge,
             )
         }
         val longToken = JSONObject(settingsJson).put("note", "a".repeat(64 * 1024 + 1))
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackup.writeToUri(
-                context, uri, longToken
+                context,
+                uri,
+                longToken,
             )
         }
         assertEquals(before, source.readText())
@@ -189,8 +200,7 @@ class SettingsBackupIoTest {
     fun csv_uri_reader_preserves_utf8_and_line_breaks() {
         val text = "ą💡\r\n"
         val source = temporaryFolder.newFile("utf8-source").apply { writeText(text) }
-        assertEquals(
-            text, CsvLogImporter.withCsvReader(context, Uri.fromFile(source)) { it.readText() })
+        assertEquals(text, CsvLogImporter.withCsvReader(context, Uri.fromFile(source)) { it.readText() })
     }
 
     private fun String.padToBytes(limit: Int) = this + " ".repeat(limit - toByteArray().size)

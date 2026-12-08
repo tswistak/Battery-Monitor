@@ -39,7 +39,7 @@ internal data class CurrentDemand(val refreshMillis: Long, val preferAverage: Bo
             return CurrentDemand(
                 bundle.getLong("current_interval", DEFAULT_INTERVAL_MILLIS)
                     .coerceIn(MIN_INTERVAL_MILLIS, MAX_INTERVAL_MILLIS),
-                bundle.getBoolean("current_average")
+                bundle.getBoolean("current_average"),
             )
         }
     }
@@ -49,17 +49,20 @@ internal data class MonitoringCurrentState(
     val connected: Boolean = false,
     val sample: CurrentSample = CurrentSample(null, null),
     val processId: String? = null,
-    val sequence: Long = -1L
+    val sequence: Long = -1L,
 )
 
 internal fun CurrentSample.toBundle() = Bundle().apply {
     fun write(key: String, reading: BatteryCurrentReading?) {
         reading ?: return
-        putBundle(key, Bundle().apply {
-            putLong("microamps", reading.microAmps)
-            putString("source", reading.source)
-            reading.acquiredAt?.let { putBundle("acquired_at", it.toBundle()) }
-        })
+        putBundle(
+            key,
+            Bundle().apply {
+                putLong("microamps", reading.microAmps)
+                putString("source", reading.source)
+                reading.acquiredAt?.let { putBundle("acquired_at", it.toBundle()) }
+            },
+        )
     }
     write("current_now", now)
     write("current_average", average)
@@ -74,7 +77,7 @@ internal fun currentSampleFromBundle(bundle: Bundle): CurrentSample {
         return BatteryCurrentReading(
             raw,
             value.getString("source"),
-            BatteryMeasurementTime.fromBundle(value.getBundle("acquired_at"))
+            BatteryMeasurementTime.fromBundle(value.getBundle("acquired_at")),
         )
     }
     return CurrentSample(read("current_now"), read("current_average"))

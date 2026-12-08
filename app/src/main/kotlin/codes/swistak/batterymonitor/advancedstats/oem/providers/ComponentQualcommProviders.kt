@@ -51,15 +51,17 @@ internal object ComponentQtiEpmProvider : OemDataSource {
             add(
                 OemRaw(
                     path.substringBeforeLast('/') + "/power_uw",
-                    availability = OemAvailability.EXCLUDED
-                )
+                    availability = OemAvailability.EXCLUDED,
+                ),
             )
         }
 
         val devices = access.entries(DRIVER).filter(driverDevice::matches).distinct().take(4)
         val handles = access.binaries(devices.map { "$DRIVER/$it/of_node/phandle" })
-        val aliases = access.binaries(handles.filter { it.availability == OemAvailability.MISSING }
-            .map { it.path.substringBeforeLast('/') + "/linux,phandle" })
+        val aliases = access.binaries(
+            handles.filter { it.availability == OemAvailability.MISSING }
+                .map { it.path.substringBeforeLast('/') + "/linux,phandle" },
+        )
         val phandles = (handles + aliases).mapNotNull { handle ->
             if (handle.availability != OemAvailability.SUCCESS) return@mapNotNull null
             handle.value?.trim()?.takeIf(dtCell::matches)?.toUIntOrNull(16)?.takeUnless { it == 0u }
@@ -80,13 +82,14 @@ internal object ComponentQtiEpmProvider : OemDataSource {
         addAll(links.values)
         addAll(
             access.files(matched.map { it.path.substringBeforeLast('/') + "/temp" })
-            .map { sample ->
-                if (sample.availability == OemAvailability.SUCCESS && milliCelsius(sample.value) == null) {
-                    sample.copy(availability = OemAvailability.MALFORMED)
-                } else {
-                    sample
-                }
-            })
+                .map { sample ->
+                    if (sample.availability == OemAvailability.SUCCESS && milliCelsius(sample.value) == null) {
+                        sample.copy(availability = OemAvailability.MALFORMED)
+                    } else {
+                        sample
+                    }
+                },
+        )
     }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.mapNotNull { item ->
@@ -99,7 +102,7 @@ internal object ComponentQtiEpmProvider : OemDataSource {
                 item.value?.trim()?.takeIf(railName::matches) ?: return@mapNotNull null,
                 OemUnit.NONE,
                 OemKind.METADATA,
-                OemScope.RAIL
+                OemScope.RAIL,
             )
 
             "temp" -> {
@@ -112,7 +115,7 @@ internal object ComponentQtiEpmProvider : OemDataSource {
                     OemUnit.CELSIUS,
                     scope = OemScope.COMPONENT,
                     channel = type,
-                    note = "The driver can return its cached temperature during a busy read."
+                    note = "The driver can return its cached temperature during a busy read.",
                 )
             }
 
@@ -126,8 +129,7 @@ internal object ComponentQtiEpmProvider : OemDataSource {
         return cells.substring(8).toIntOrNull(16)?.takeIf { phandle in phandles && it in 0..254 }
     }
 
-    private fun milliCelsius(value: String?): Long? =
-        value?.trim()?.toLongOrNull()?.takeIf { it in -50_000L..205_000L }
+    private fun milliCelsius(value: String?): Long? = value?.trim()?.toLongOrNull()?.takeIf { it in -50_000L..205_000L }
 }
 
 internal object ComponentPac1934Provider : OemDataSource {
@@ -145,18 +147,23 @@ internal object ComponentPac1934Provider : OemDataSource {
             .take(4)
         addAll(matches)
         addAll(access.files(matches.map { it.path.substringBeforeLast('/') + "/sampling_rate" }))
-        addAll(access.files(matches.flatMap {
-            val base = it.path.substringBeforeLast('/')
-            listOf("$base/enabled_rails", "$base/energy_value")
-        }, multiline = true).map { sample ->
-            if (sample.path.endsWith("/energy_value") && sample.availability == OemAvailability.SUCCESS) {
-                val parsed = energy(sample.value)
-                if (parsed == null) sample.copy(availability = OemAvailability.MALFORMED)
-                else sample.copy(sourceTimestampMillis = parsed.first, sourceClock = OemClock.BOOT)
-            } else {
-                sample
-            }
-        })
+        addAll(
+            access.files(
+                matches.flatMap {
+                    val base = it.path.substringBeforeLast('/')
+                    listOf("$base/enabled_rails", "$base/energy_value")
+                },
+                multiline = true,
+            ).map { sample ->
+                if (sample.path.endsWith("/energy_value") && sample.availability == OemAvailability.SUCCESS) {
+                    val parsed = energy(sample.value)
+                    if (parsed == null) sample.copy(availability = OemAvailability.MALFORMED)
+                    else sample.copy(sourceTimestampMillis = parsed.first, sourceClock = OemClock.BOOT)
+                } else {
+                    sample
+                }
+            },
+        )
     }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.flatMap { item ->
@@ -173,12 +180,13 @@ internal object ComponentPac1934Provider : OemDataSource {
                         samples.toString(),
                         OemUnit.HERTZ,
                         OemKind.METADATA,
-                        OemScope.COMPONENT
-                    )
+                        OemScope.COMPONENT,
+                    ),
                 )
             }
 
             "enabled_rails" -> enabledRails(item)
+
             "energy_value" -> {
                 val (timestamp, channels) = energy(item.value) ?: return@flatMap emptyList()
                 channels.map { (name, microjoules) ->
@@ -191,7 +199,7 @@ internal object ComponentPac1934Provider : OemDataSource {
                         OemScope.RAIL,
                         name,
                         sourceTimestampMillis = timestamp,
-                        sourceClock = OemClock.BOOT
+                        sourceClock = OemClock.BOOT,
                     )
                 }
             }
@@ -213,7 +221,7 @@ internal object ComponentPac1934Provider : OemDataSource {
                 OemUnit.NONE,
                 OemKind.METADATA,
                 OemScope.RAIL,
-                channel
+                channel,
             )
         }.take(4).toList().groupBy { it.channel }.values.mapNotNull { it.singleOrNull() }
 

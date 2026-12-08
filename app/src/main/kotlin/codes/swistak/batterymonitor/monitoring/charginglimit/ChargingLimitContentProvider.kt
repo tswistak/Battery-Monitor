@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 internal class ChargingLimitContentProvider : ContentProvider() {
     private val preferences by lazy {
         requireNotNull(context).getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
     }
     private val reader by lazy {
@@ -63,7 +64,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
     }
 
     private fun syncAccess() = PrivilegedAccess.setEnabled(
-        PrivilegedAccessSettings.read(preferences)
+        PrivilegedAccessSettings.read(preferences),
     )
 
     private fun notifyAccessChanged() {
@@ -82,19 +83,17 @@ internal class ChargingLimitContentProvider : ContentProvider() {
         projection: Array<out String>?,
         selection: String?,
         selectionArgs: Array<out String>?,
-        sortOrder: String?
+        sortOrder: String?,
     ): Cursor = throw UnsupportedOperationException()
 
     override fun getType(uri: Uri): String? = null
-    override fun insert(uri: Uri, values: ContentValues?): Uri =
-        throw UnsupportedOperationException()
+    override fun insert(uri: Uri, values: ContentValues?): Uri = throw UnsupportedOperationException()
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException()
 
-    override fun update(
-        uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-    ): Int = throw UnsupportedOperationException()
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
+        throw UnsupportedOperationException()
 
     companion object {
         private const val READ = "read"
@@ -112,8 +111,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
             }
         }
 
-        private fun unavailable() =
-            ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
+        private fun unavailable() = ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
 
         private fun ChargingLimitState.toBundle() = Bundle().apply {
             val evidence = when (val state = this@toBundle) {
@@ -147,18 +145,20 @@ internal class ChargingLimitContentProvider : ContentProvider() {
                 return ChargingLimitState.Unavailable(
                     ChargingLimitUnavailableReason.valueOf(it),
                     bundle.getString("adapter"),
-                    bundle.getString("detail")
+                    bundle.getString("detail"),
                 )
             }
             val evidence = ChargingLimitEvidence(
                 ChargingLimitEvidenceKind.valueOf(requireNotNull(bundle.getString("evidence"))),
-                requireNotNull(bundle.getStringArray("sources")).map(ReadSource::valueOf).toSet()
+                requireNotNull(bundle.getStringArray("sources")).map(ReadSource::valueOf).toSet(),
             )
             bundle.getString("noFixed")?.let {
                 return ChargingLimitState.NoFixedLimit(NoFixedLimitKind.valueOf(it), evidence)
             }
             return ChargingLimitState.Fixed(
-                bundle.getInt("configured"), bundle.getInt("effective"), evidence
+                bundle.getInt("configured"),
+                bundle.getInt("effective"),
+                evidence,
             ).takeIf { it.isValid } ?: unavailable()
         }
     }

@@ -21,10 +21,10 @@ import {
     clearAppData,
     forceStopApp,
     helperProbe,
-    shell,
     pullSharedFile,
     readState,
     seedBackupData,
+    shell,
     stopMonitoring,
 } from '../support/device.js';
 import {
@@ -33,12 +33,12 @@ import {
     chooseReplaceHistory,
     clickText,
     completeOnboarding,
-    launchApplication,
-    requireText,
-    textSelector,
     confirmAllAvailableCategories,
+    launchApplication,
     openBackupAndRestoreScreen,
+    requireText,
     saveBackupThroughFilePicker,
+    textSelector,
 } from '../support/ui.js';
 
 describe('Complete general backup round trip', () => {
@@ -46,11 +46,12 @@ describe('Complete general backup round trip', () => {
         await cleanScenario();
     });
 
-        it('restores battery and component history, settings, alarms and predictor data after clearing the app', async () => {
+    it('restores battery and component history, settings, alarms and predictor data after clearing the app', async () => {
         const time = Number(await shell('date', ['+%s'])) * 1_000 - 3_600_000;
         const expectedHistory = expectedComponentHistory(time);
-        const expectedComponents = expectedHistory.flatMap(row =>
-            row.powerMonitors.map(sample => ({logCharge: row.charge, ...sample})));
+        const expectedComponents = expectedHistory.flatMap((row) =>
+            row.powerMonitors.map((sample) => ({ logCharge: row.charge, ...sample })),
+        );
         const expectedSettings = {
             temperature_unit: 'fahrenheit',
             autostart: 'never',
@@ -66,7 +67,7 @@ describe('Complete general backup round trip', () => {
             { enabled: true, type: 'charge_rises', threshold: '83' },
             { enabled: false, type: 'charge_drops', threshold: '17' },
         ];
-        const expectedLogs = expectedHistory.map(row => ({
+        const expectedLogs = expectedHistory.map((row) => ({
             status: row.status,
             charge: row.charge,
             time: row.time,
@@ -92,9 +93,12 @@ describe('Complete general backup round trip', () => {
         const bytes = await pullSharedFile('current-general.zip');
         await expect(bytes.length).toBeGreaterThan(0);
         const archive = new AdmZip(bytes);
-        await expect(archive.getEntries().map(entry => entry.entryName).sort()).toEqual([
-            'alarms.json', 'device-specific.json', 'metadata.json', 'settings.json',
-        ]);
+        await expect(
+            archive
+                .getEntries()
+                .map((entry) => entry.entryName)
+                .sort(),
+        ).toEqual(['alarms.json', 'device-specific.json', 'metadata.json', 'settings.json']);
         await expect(JSON.parse(archive.readAsText('metadata.json'))).toEqual({
             version: 1,
             files: ['settings.json', 'alarms.json', 'device-specific.json'],

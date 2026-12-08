@@ -32,18 +32,21 @@ private val blockedGetters = setOf(
     "swpm_sp_ddr_idx",
     "swpm_sp_xpu_idx",
     "swpm_sp_test",
-    "swpm_sp_spm_sig"
+    "swpm_sp_spm_sig",
 )
 private val unsafeMt6375 =
     setOf("battery_current_get", "average_current_get", "bat_vol_get", "ptim_battery_voltage_get")
 private val sonyLifetimeFiles = setOf(
     "/mnt/vendor/persist/battery/battery_charge_full",
-    "/mnt/vendor/persist/battery/battery_cycle_count"
+    "/mnt/vendor/persist/battery/battery_cycle_count",
 )
 private val platformChargerUevent =
     Regex("/sys/bus/platform/drivers/charger/[A-Za-z0-9_:,.@+-]+/uevent")
 private val unsafePmic = Regex(
-    "/sys/class/pmic/(?:" + "s2mps(?:19|22)_adc/(?:adc_en|adc_val_[0-7]|(?:power|current)_val_all)|" + "s2dos05-powermeter@[^/]+/adc_(?:en|mode|validity|val_(?:all|[0-7]))|" + "s2mps2[35]-regulator-powermeter@[^/]+/(?:adc_val_[0-7]|power_val_all)" + ")"
+    "/sys/class/pmic/(?:" + "s2mps(?:19|22)_adc/(?:adc_en|adc_val_[0-7]|(?:power|current)_val_all)|" +
+        "s2dos05-powermeter@[^/]+/adc_(?:en|mode|validity|val_(?:all|[0-7]))|" +
+        "s2mps2[35]-regulator-powermeter@[^/]+/(?:adc_val_[0-7]|power_val_all)" +
+        ")",
 )
 
 internal class OemReadTransport(
@@ -55,21 +58,21 @@ internal class OemReadTransport(
     intent: () -> Intent? = { null },
     private val allowed: () -> Boolean = { true },
     private val allowLogs: Boolean = false,
-    private val readLenovoBattery: () -> List<OemRaw> = { emptyList() }
+    private val readLenovoBattery: () -> List<OemRaw> = { emptyList() },
 ) : OemReadAccess {
     private val stopAt = System.nanoTime() + TimeUnit.SECONDS.toNanos(25)
     private val batteryIntent by lazy(intent)
     override val nowMillis: Long get() = now().wallMillis
     internal val active: Boolean
-        get() = !Thread.currentThread().isInterrupted && allowed() && executor?.isValid != false && System.nanoTime() < stopAt
+        get() = !Thread.currentThread().isInterrupted && allowed() && executor?.isValid != false &&
+            System.nanoTime() < stopAt
 
     override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> =
         readBatches(paths, if (multiline) MAX_FILE_BYTES else 1024, binary = false)
 
     override fun binary(path: String): OemRaw = binaries(listOf(path)).single()
 
-    override fun binaries(paths: List<String>): List<OemRaw> =
-        readBatches(paths, 512, binary = true)
+    override fun binaries(paths: List<String>): List<OemRaw> = readBatches(paths, 512, binary = true)
 
     private fun readBatches(paths: List<String>, maxBytes: Int, binary: Boolean): List<OemRaw> =
         paths.distinct().chunked(12).flatMap { batch ->
@@ -83,7 +86,9 @@ internal class OemReadTransport(
         val time = now()
         if (executor == null) return paths.map {
             OemRaw(
-                it, availability = OemAvailability.UNSUPPORTED, time = time
+                it,
+                availability = OemAvailability.UNSUPPORTED,
+                time = time,
             )
         }
         if (!active) return paths.map { OemRaw(it, time = time) }
@@ -120,10 +125,13 @@ internal class OemReadTransport(
             val onlyLines = value.lineSequence().take(MAX_LINES + 1).toList()
             val truncated = tooLong || onlyLines.size > MAX_LINES
             OemRaw(
-                path, if (availability != OemAvailability.SUCCESS) null
+                path,
+                if (availability != OemAvailability.SUCCESS) null
                 else if (truncated) onlyLines.take(MAX_LINES).joinToString("\n")
                     .take(if (binary) maxBytes * 2 else maxBytes)
-                else value, if (truncated) OemAvailability.TRUNCATED else availability, time = time
+                else value,
+                if (truncated) OemAvailability.TRUNCATED else availability,
+                time = time,
             )
         }.associateBy { it.path }
         return paths.map { records[it] ?: OemRaw(it, time = time) }
@@ -148,7 +156,7 @@ internal class OemReadTransport(
         val filters = tags.distinct().joinToString(" ") { "'$it:${tagLevels.getValue(it)}'" }
         val earliest = ((time.wallMillis - 600_000L).coerceAtLeast(0L) / 1000)
         val output = if (active) executor?.runRaw(
-            "logcat -b main -b system -t '$earliest.000' -v threadtime -v epoch $filters '*:S' 2>/dev/null"
+            "logcat -b main -b system -t '$earliest.000' -v threadtime -v epoch $filters '*:S' 2>/dev/null",
         )?.takeIf { active } else null
         return OemRaw(source, output, time = time)
     }
@@ -162,10 +170,13 @@ internal class OemReadTransport(
         val time = now()
         val extras = batteryIntent ?: return emptyList()
         return keys.mapNotNull { key ->
-            @Suppress("DEPRECATION") val value = runCatching { extras.extras?.get(key) }.getOrNull()
+            @Suppress("DEPRECATION")
+            val value = runCatching { extras.extras?.get(key) }.getOrNull()
             when (value) {
                 is Int, is Long, is Float, is Double, is Boolean, is String -> boundedField(
-                    "ACTION_BATTERY_CHANGED / $key", value.toString(), time
+                    "ACTION_BATTERY_CHANGED / $key",
+                    value.toString(),
+                    time,
                 )
 
                 else -> null
@@ -177,7 +188,7 @@ internal class OemReadTransport(
         path,
         value.take(1024),
         if (value.length > 1024) OemAvailability.TRUNCATED else OemAvailability.SUCCESS,
-        time = time
+        time = time,
     )
 
     override fun lenovoBattery(): List<OemRaw> {
@@ -188,25 +199,25 @@ internal class OemReadTransport(
         }
     }
 
-    private fun rejected(path: String) =
-        OemRaw(path, availability = OemAvailability.EXCLUDED, time = now())
+    private fun rejected(path: String) = OemRaw(path, availability = OemAvailability.EXCLUDED, time = now())
 
     private fun fileAllowed(path: String): Boolean {
         if (path in sonyLifetimeFiles) return true
         if (!validPath(path) || path.substringAfterLast('/') in blockedGetters || unsafePmic.matches(
-                path
+                path,
             )
         ) return false
-        if (path.startsWith("/sys/class/power_supply/mtk-gauge/") && path.substringAfterLast('/') in unsafeMt6375) return false
+        if (path.startsWith("/sys/class/power_supply/mtk-gauge/") &&
+            path.substringAfterLast('/') in unsafeMt6375
+        ) return false
         if (path.startsWith("/sys/class/powercap/epm/") && path.endsWith("/power_uw")) return false
         if (!path.endsWith("/uevent")) return true
         // Only metadata uevents of parent buses. A power_supply uevent invokes all its getters.
         return path == "/sys/class/power_supply/bms/device/uevent" || platformChargerUevent.matches(
-            path
+            path,
         )
     }
 
-    private fun validPath(path: String) =
-        path.length <= 384 && kernelPath.matches(path) && path.split('/')
-            .none { it == "." || it == ".." }
+    private fun validPath(path: String) = path.length <= 384 && kernelPath.matches(path) && path.split('/')
+        .none { it == "." || it == ".." }
 }

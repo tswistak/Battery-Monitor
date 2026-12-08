@@ -14,11 +14,12 @@ import java.util.Locale
 internal object DiagnosticsDurationFormatter {
     fun format(context: Context, elapsedMilliseconds: Long): String {
         return format(
-            context.resources.configuration.locales[0], elapsedMilliseconds, context::getString
+            context.resources.configuration.locales[0],
+            elapsedMilliseconds,
+            context::getString,
         )
     }
 
-    fun format(
-        locale: Locale, elapsedMilliseconds: Long, unitPattern: (Int) -> String
-    ): String = DurationFormatter.formatCompact(locale, elapsedMilliseconds, unitPattern)
+    fun format(locale: Locale, elapsedMilliseconds: Long, unitPattern: (Int) -> String): String =
+        DurationFormatter.formatCompact(locale, elapsedMilliseconds, unitPattern)
 }

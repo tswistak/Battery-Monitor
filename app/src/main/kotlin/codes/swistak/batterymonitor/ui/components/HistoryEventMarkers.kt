@@ -26,7 +26,11 @@ internal fun historyMarkerTimes(events: List<HistoryEvent>): Map<Int, List<Long>
     }
 
 internal inline fun forEachRebootDot(
-    top: Float, bottom: Float, radius: Float, spacing: Float, draw: (y: Float) -> Unit
+    top: Float,
+    bottom: Float,
+    radius: Float,
+    spacing: Float,
+    draw: (y: Float) -> Unit,
 ) {
     var y = top + radius
     while (y <= bottom - radius) {
@@ -45,7 +49,7 @@ internal fun forEachHistoryEventMarker(
     rebootRadius: Float,
     powerStrokeWidth: Float,
     screenX: (time: Long) -> Float,
-    draw: (code: Int, x: Float) -> Unit
+    draw: (code: Int, x: Float) -> Unit,
 ) {
     val rebootColumns = mutableListOf<Float>()
     val overlapDistance = rebootRadius + powerStrokeWidth / 2
@@ -68,7 +72,7 @@ internal fun forEachHistoryEventMarker(
             val x = screenX(times[index])
             if (x > right) break
             if (isReboot) rebootColumns += x
-            if (x - previousX < separation || !isReboot && overlapsReboot(x)) continue
+            if (x - previousX < separation || (!isReboot && overlapsReboot(x))) continue
             draw(code, x)
             previousX = x
         }

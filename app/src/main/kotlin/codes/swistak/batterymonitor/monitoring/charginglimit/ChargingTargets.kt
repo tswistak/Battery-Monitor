@@ -20,28 +20,29 @@ internal fun interface ChargingLimitProvider {
 }
 
 internal enum class TargetSource {
-    DEVICE, CUSTOM, DEFAULT
+    DEVICE,
+    CUSTOM,
+    DEFAULT,
 }
 
-internal data class ResolvedTarget(
-    val percent: Int, val source: TargetSource
-)
+internal data class ResolvedTarget(val percent: Int, val source: TargetSource)
 
 internal class ChargingTargetResolver(
     private val preferences: SharedPreferences,
-    private val chargingLimitProvider: ChargingLimitProvider? = null
+    private val chargingLimitProvider: ChargingLimitProvider? = null,
 ) {
     fun resolveChargingTarget(state: ChargingLimitState? = null): ResolvedTarget {
         val mode = preferences.getString(
             SettingsContract.KEY_CHARGING_TARGET_MODE,
-            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC
+            SettingsContract.CHARGING_TARGET_MODE_AUTOMATIC,
         )
         if (mode == SettingsContract.CHARGING_TARGET_MODE_CUSTOM) {
             return ResolvedTarget(
                 preferences.getInt(
                     SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
-                    SettingsContract.DEFAULT_CUSTOM_CHARGING_TARGET
-                ).coerceIn(1, 100), TargetSource.CUSTOM
+                    SettingsContract.DEFAULT_CUSTOM_CHARGING_TARGET,
+                ).coerceIn(1, 100),
+                TargetSource.CUSTOM,
             )
         }
 
@@ -50,8 +51,10 @@ internal class ChargingTargetResolver(
 
     fun resolveDischargingTarget(): ResolvedTarget = ResolvedTarget(
         preferences.getInt(
-            SettingsContract.KEY_DISCHARGING_TARGET, SettingsContract.DEFAULT_DISCHARGING_TARGET
-        ).coerceIn(0, 99), TargetSource.CUSTOM
+            SettingsContract.KEY_DISCHARGING_TARGET,
+            SettingsContract.DEFAULT_DISCHARGING_TARGET,
+        ).coerceIn(0, 99),
+        TargetSource.CUSTOM,
     )
 }
 

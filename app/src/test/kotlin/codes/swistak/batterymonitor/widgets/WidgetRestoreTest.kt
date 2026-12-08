@@ -21,7 +21,7 @@ class WidgetRestoreTest {
     @Test
     fun `Restore cannot steal configuration from another still bound instance`() {
         assertFalse(
-            canRestoreWidgetIds(intArrayOf(4), intArrayOf(9), { it == 9 }, { it in setOf(4, 9) })
+            canRestoreWidgetIds(intArrayOf(4), intArrayOf(9), { it == 9 }, { it in setOf(4, 9) }),
         )
     }
 

@@ -16,9 +16,8 @@ package codes.swistak.batterymonitor.widgets
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
-
+import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 
 /*
  * Each widget type needs its own AppWidgetProvider class in order to show up in the widget list.
@@ -29,9 +28,7 @@ import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
  *  and this can't be changed without breaking existing installations.
  */
 open class BatteryInfoAppWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(
-        context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray
-    ) {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         if (!BackgroundServiceWatchdog.isServiceDesired(context)) {
             LegacyWidgetRenderer.renderStopped(context, appWidgetIds)
             return

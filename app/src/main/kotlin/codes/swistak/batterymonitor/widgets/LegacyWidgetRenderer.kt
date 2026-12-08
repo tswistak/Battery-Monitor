@@ -28,9 +28,13 @@ internal object LegacyWidgetRenderer {
     fun renderStopped(context: Context, appWidgetIds: IntArray = widgetIds(context)) {
         val manager = AppWidgetManager.getInstance(context)
         val currentState = PendingIntent.getActivity(
-            context, 100, Intent(context, BatteryInfoActivity::class.java).putExtra(
-                BatteryInfoService.EXTRA_CURRENT_INFO, true
-            ), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context,
+            100,
+            Intent(context, BatteryInfoActivity::class.java).putExtra(
+                BatteryInfoService.EXTRA_CURRENT_INFO,
+                true,
+            ),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val stopped = context.getString(R.string.current_monitor_disabled)
         val circleProvider = ComponentName(context, BatteryInfoAppWidgetProvider::class.java)
@@ -39,7 +43,8 @@ internal object LegacyWidgetRenderer {
             val provider = manager.getAppWidgetInfo(id)?.provider ?: continue
             val views = when (provider) {
                 circleProvider -> RemoteViews(
-                    context.packageName, R.layout.circle_app_widget
+                    context.packageName,
+                    R.layout.circle_app_widget,
                 ).apply {
                     setImageViewResource(R.id.circle_widget_image_view, R.drawable.empty)
                 }
@@ -68,8 +73,9 @@ internal object LegacyWidgetRenderer {
         val manager = AppWidgetManager.getInstance(context)
         return manager.getAppWidgetIds(
             ComponentName(
-                context, BatteryInfoAppWidgetProvider::class.java
-            )
+                context,
+                BatteryInfoAppWidgetProvider::class.java,
+            ),
         ) + manager.getAppWidgetIds(ComponentName(context, FullAppWidgetProvider::class.java))
     }
 }

@@ -17,7 +17,5 @@ import android.content.SharedPreferences
 internal interface SettingsMigration {
     val version: Int
 
-    fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    )
+    fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor)
 }

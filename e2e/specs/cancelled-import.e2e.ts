@@ -17,13 +17,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { browser, expect } from '@wdio/globals';
 import { cleanScenario, readState, reports, seedSentinelData, stageGeneralImportFixture } from '../support/device.js';
-import {
-    chooseImportFile,
-    clickText,
-    openBackupAndRestoreScreen,
-    requireText,
-    textSelector,
-} from '../support/ui.js';
+import { chooseImportFile, clickText, openBackupAndRestoreScreen, requireText, textSelector } from '../support/ui.js';
 
 function saveCancelledImportSnapshot(phase: string, state: unknown) {
     try {
@@ -52,13 +46,15 @@ describe('Cancelled general backup import', () => {
             discharging_target: 13,
             battery_current_multiplier: '1',
         };
-        const sentinelAlarms = [
-            { enabled: false, type: 'temp_rises', threshold: '444' },
-        ];
+        const sentinelAlarms = [{ enabled: false, type: 'temp_rises', threshold: '444' }];
         const sentinelLogs = [
             {
-                status: 3, charge: 33, time: 1_710_000_000_000,
-                temperature: 299, voltage: 3999, current: null,
+                status: 3,
+                charge: 33,
+                time: 1_710_000_000_000,
+                temperature: 299,
+                voltage: 3999,
+                current: null,
                 remaining_charge_uah: null,
             },
         ];

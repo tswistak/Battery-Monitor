@@ -34,7 +34,7 @@ internal object PowerMonitorBackup {
     private const val INTERVAL_TIME = "intervalMillis"
     private const val INTERVAL_ENERGY = "intervalMicroJoules"
     private val fields = setOf(
-        TYPE, NAME, DISCRIMINATOR, SEGMENT, ENERGY, ELAPSED, TIME, INTERVAL_TIME, INTERVAL_ENERGY
+        TYPE, NAME, DISCRIMINATOR, SEGMENT, ENERGY, ELAPSED, TIME, INTERVAL_TIME, INTERVAL_ENERGY,
     )
 
     fun encode(readings: List<PowerMonitorObservation>): String {
@@ -128,7 +128,9 @@ internal object PowerMonitorBackup {
             } else if (name in fields) {
                 when (reader.peek()) {
                     JsonToken.NUMBER -> reader.nextString().toLongOrNull() ?: Unit
+
                     JsonToken.STRING -> reader.nextString()
+
                     JsonToken.NULL -> {
                         reader.nextNull()
                         null
@@ -171,24 +173,30 @@ internal object PowerMonitorBackup {
         }
 
         val type = requireNotNull(integer(TYPE)) { "Missing component type" }
-        require(type == PowerMonitorChannel.TYPE_MEASUREMENT.toLong() || type == PowerMonitorChannel.TYPE_CONSUMER.toLong()) {
+        require(
+            type == PowerMonitorChannel.TYPE_MEASUREMENT.toLong() || type == PowerMonitorChannel.TYPE_CONSUMER.toLong(),
+        ) {
             "Invalid component type"
         }
         return PowerMonitorObservation(
             channel = PowerMonitorChannel(
-                type.toInt(), requireNotNull(string(NAME)), string(DISCRIMINATOR)
+                type.toInt(),
+                requireNotNull(string(NAME)),
+                string(DISCRIMINATOR),
             ),
             segment = requireNotNull(string(SEGMENT)),
             energyMicroJoules = requireNotNull(integer(ENERGY)),
             sourceElapsedMillis = requireNotNull(integer(ELAPSED)),
             sourceTimeMillis = requireNotNull(integer(TIME)),
             intervalMillis = integer(INTERVAL_TIME),
-            intervalMicroJoules = integer(INTERVAL_ENERGY)
+            intervalMicroJoules = integer(INTERVAL_ENERGY),
         ).also { it.validate() }
     }
 
     private fun PowerMonitorObservation.validate() {
-        require(channel.type == PowerMonitorChannel.TYPE_MEASUREMENT || channel.type == PowerMonitorChannel.TYPE_CONSUMER) {
+        require(
+            channel.type == PowerMonitorChannel.TYPE_MEASUREMENT || channel.type == PowerMonitorChannel.TYPE_CONSUMER,
+        ) {
             "Invalid component type"
         }
         require(channel.name.length in 1..MAX_NAME_LENGTH && segment.length in 1..MAX_ID_LENGTH)
@@ -199,24 +207,26 @@ internal object PowerMonitorBackup {
         require(intervalMicroJoules == null || intervalMicroJoules in 0..energyMicroJoules)
     }
 
-    fun writeStaged(output: DataOutputStream, readings: List<PowerMonitorObservation>) =
-        with(output) {
-            writeShort(readings.size)
-            for ((channel, segment, energyMicroJoules, sourceElapsedMillis, sourceTimeMillis, intervalMillis, intervalMicroJoules) in readings) {
-                writeInt(channel.type)
-                writeUTF(channel.name)
-                writeUTF(channel.discriminator.orEmpty())
-                writeUTF(segment)
-                writeLong(energyMicroJoules)
-                writeLong(sourceElapsedMillis)
-                writeLong(sourceTimeMillis)
-                writeBoolean(intervalMillis != null)
-                intervalMillis?.let {
-                    writeLong(it)
-                    writeLong(requireNotNull(intervalMicroJoules))
-                }
+    fun writeStaged(output: DataOutputStream, readings: List<PowerMonitorObservation>) = with(output) {
+        writeShort(readings.size)
+        for ((
+            channel, segment, energyMicroJoules, sourceElapsedMillis,
+            sourceTimeMillis, intervalMillis, intervalMicroJoules,
+        ) in readings) {
+            writeInt(channel.type)
+            writeUTF(channel.name)
+            writeUTF(channel.discriminator.orEmpty())
+            writeUTF(segment)
+            writeLong(energyMicroJoules)
+            writeLong(sourceElapsedMillis)
+            writeLong(sourceTimeMillis)
+            writeBoolean(intervalMillis != null)
+            intervalMillis?.let {
+                writeLong(it)
+                writeLong(requireNotNull(intervalMicroJoules))
             }
         }
+    }
 
     fun readStaged(input: DataInputStream): List<PowerMonitorObservation> = with(input) {
         val count = readUnsignedShort()
@@ -235,7 +245,7 @@ internal object PowerMonitorBackup {
                 elapsed,
                 time,
                 if (hasInterval) readLong() else null,
-                if (hasInterval) readLong() else null
+                if (hasInterval) readLong() else null,
             )
         }
     }

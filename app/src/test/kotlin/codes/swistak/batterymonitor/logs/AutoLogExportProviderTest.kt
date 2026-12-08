@@ -33,13 +33,15 @@ class AutoLogExportProviderTest {
     private val context get() = RuntimeEnvironment.getApplication()
     private val settings
         get() = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
 
     @Before
     fun registerProvider() {
         Robolectric.setupContentProvider(
-            AutoLogExportProvider::class.java, "${context.packageName}.log-export"
+            AutoLogExportProvider::class.java,
+            "${context.packageName}.log-export",
         )
         settings.edit().clear().commit()
     }

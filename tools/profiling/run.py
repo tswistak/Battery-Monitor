@@ -19,10 +19,10 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
 import subprocess
 import uuid
+from pathlib import Path
 
 from capture import PACKAGE, command, snapshot, verify_device, write_json
 
@@ -31,8 +31,10 @@ METHOD_TIMEOUT_SECONDS = 900
 CLASS_TIMEOUT_SECONDS = 7200
 TEST_CLASS = f"{BENCHMARK_PACKAGE}.BatteryPerformanceBenchmark"
 RUNNER = f"{BENCHMARK_PACKAGE}/androidx.test.runner.AndroidJUnitRunner"
-BENCHMARK_SOURCE = (Path(__file__).resolve().parents[2] / "macrobenchmark/src/main/kotlin/codes/swistak/"
-                    "batterymonitor/macrobenchmark/BatteryPerformanceBenchmark.kt")
+BENCHMARK_SOURCE = (
+    Path(__file__).resolve().parents[2] / "macrobenchmark/src/main/kotlin/codes/swistak/"
+    "batterymonitor/macrobenchmark/BatteryPerformanceBenchmark.kt"
+)
 
 
 def validate_config(config):
@@ -69,20 +71,29 @@ def shizuku_arguments(method, phase, enable, reader_checks, privileged, legacy_a
     phase = methods[method] if phase is None else phase
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", phase):
         raise ValueError("Shizuku phase must contain 1 to 48 ASCII letters, digits, underscores or hyphens")
-    return {"shizukuPhase": phase, "shizukuEnable": str(enable).lower(),
-            "shizukuReaderChecks": str(reader_checks).lower()}
+    return {
+        "shizukuPhase": phase,
+        "shizukuEnable": str(enable).lower(),
+        "shizukuReaderChecks": str(reader_checks).lower(),
+    }
 
 
 def validate_apk(aapt, path, expected_package):
-    badging = subprocess.run(["rtk", "proxy", aapt, "dump", "badging", str(path)],
-                             capture_output=True, text=True, timeout=60, check=True).stdout
+    badging = subprocess.run(
+        ["rtk", "proxy", aapt, "dump", "badging", str(path)], capture_output=True, text=True, timeout=60, check=True
+    ).stdout
     match = re.search(r"(?m)^package: name='([^']+)'", badging)
     if match is None or match[1] != expected_package:
         raise ValueError(f"Refusing APK {path}: expected package {expected_package}")
     if expected_package == PACKAGE and "application-debuggable" in badging:
         raise ValueError("The tested app must be non-debuggable")
-    manifest = subprocess.run(["rtk", "proxy", aapt, "dump", "xmltree", str(path), "AndroidManifest.xml"],
-                              capture_output=True, text=True, timeout=60, check=True).stdout
+    manifest = subprocess.run(
+        ["rtk", "proxy", aapt, "dump", "xmltree", str(path), "AndroidManifest.xml"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    ).stdout
     if "android:sharedUserId" in manifest:
         raise ValueError("Refusing an APK with a sharedUserId")
     for process in re.findall(r'android:process[^\n]*?="([^"]+)"', manifest):
@@ -101,22 +112,33 @@ def validate_apk(aapt, path, expected_package):
             for name in authority[1].split(";"):
                 if name != expected_package and not name.startswith(expected_package + "."):
                     raise ValueError(f"Refusing a provider authority outside {expected_package}: {name}")
-    return {"path": str(path.resolve()), "package": expected_package,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "badging": badging, "manifest": manifest}
+    return {
+        "path": str(path.resolve()),
+        "package": expected_package,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "badging": badging,
+        "manifest": manifest,
+    }
 
 
 def instrumentation_passed(exit_code, text):
     success = re.search(r"(?m)^OK \(([1-9][0-9]*) tests?\)\s*$", text)
-    failure = re.search(r"(?m)^(FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|"
-                        r"INSTRUMENTATION_RESULT: shortMsg=|INSTRUMENTATION_STATUS_CODE: -[12]\b|Error:)", text)
+    failure = re.search(
+        r"(?m)^(FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED|"
+        r"INSTRUMENTATION_RESULT: shortMsg=|INSTRUMENTATION_STATUS_CODE: -[12]\b|Error:)",
+        text,
+    )
     return exit_code == 0 and success is not None and failure is None
 
 
 def verify_installed_apk(device, apk, output):
     located = device("shell", "pm", "path", apk["package"], check=False)
     paths = re.findall(r"(?m)^package:(.+)$", located.stdout)
-    if located.returncode or len(paths) != 1 or not re.fullmatch(r"/data/app/[-A-Za-z0-9_+./=~]+/base\.apk", paths[0].strip()):
+    if (
+        located.returncode
+        or len(paths) != 1
+        or not re.fullmatch(r"/data/app/[-A-Za-z0-9_+./=~]+/base\.apk", paths[0].strip())
+    ):
         raise RuntimeError(f"Cannot verify one installed base APK for {apk['package']}")
     path = paths[0].strip()
     hashed = device("shell", "sha256sum", path, check=False)
@@ -146,23 +168,43 @@ def main():
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path, help="New local directory")
     parser.add_argument("--method", help="One existing @Test method for smoke/retries; otherwise entire class")
-    parser.add_argument("--use-installed", action="store_true", help="Verify installed code hashes instead of installing APKs")
-    parser.add_argument("--legacy-atrace", action="store_true", help="Use explicit native ATrace/gfxinfo fallback instead of Macrobenchmark")
+    parser.add_argument(
+        "--use-installed", action="store_true", help="Verify installed code hashes instead of installing APKs"
+    )
+    parser.add_argument(
+        "--legacy-atrace",
+        action="store_true",
+        help="Use explicit native ATrace/gfxinfo fallback instead of Macrobenchmark",
+    )
     parser.add_argument("--shizuku-phase", help="Retained phase label for a selected Shizuku probe; no fixture reset")
-    parser.add_argument("--shizuku-enable", action="store_true", help="Explicitly enable Access for Shizuku acquisition warmup")
-    parser.add_argument("--shizuku-reader-checks", action="store_true", help="Run separate production reader checks during Shizuku acquisition")
+    parser.add_argument(
+        "--shizuku-enable", action="store_true", help="Explicitly enable Access for Shizuku acquisition warmup"
+    )
+    parser.add_argument(
+        "--shizuku-reader-checks",
+        action="store_true",
+        help="Run separate production reader checks during Shizuku acquisition",
+    )
     args = parser.parse_args()
     config = validate_config(json.loads(args.config.read_text()))
     validate_method(args.method, BENCHMARK_SOURCE.read_text())
-    probe_arguments = shizuku_arguments(args.method, args.shizuku_phase, args.shizuku_enable,
-                                       args.shizuku_reader_checks, config["privileged"], args.legacy_atrace)
+    probe_arguments = shizuku_arguments(
+        args.method,
+        args.shizuku_phase,
+        args.shizuku_enable,
+        args.shizuku_reader_checks,
+        config["privileged"],
+        args.legacy_atrace,
+    )
     identity = verify_device(args.adb, args.serial)
     if config["privileged"] and identity["api"] != "33":
         parser.error("Privileged scenarios are allowed only on the rooted OnePlus 2")
     if args.legacy_atrace and identity["api"] != "33":
         parser.error("Rooted legacy ATrace is allowed only on the OnePlus 2")
-    apks = [validate_apk(args.aapt, args.app_apk, PACKAGE),
-            validate_apk(args.aapt, args.benchmark_apk, BENCHMARK_PACKAGE)]
+    apks = [
+        validate_apk(args.aapt, args.app_apk, PACKAGE),
+        validate_apk(args.aapt, args.benchmark_apk, BENCHMARK_PACKAGE),
+    ]
     args.output.mkdir(parents=True, exist_ok=False)
     write_json(args.output / "run-config.json", config)
     write_json(args.output / "apks.json", apks)
@@ -171,8 +213,7 @@ def main():
     def device(*arguments, check=True):
         argv = command(args.adb, args.serial, *map(str, arguments))
         result = subprocess.run(argv, capture_output=True, text=True, timeout=180)
-        record = {"command": argv, "exit_code": result.returncode,
-                  "stdout": result.stdout, "stderr": result.stderr}
+        record = {"command": argv, "exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
         records.append(record)
         write_json(args.output / "commands.json", records)
         if check and result.returncode:
@@ -180,18 +221,28 @@ def main():
         return result
 
     remote = f"/sdcard/Android/media/{BENCHMARK_PACKAGE}/performance/{uuid.uuid4().hex}"
-    result = {"serial": args.serial, "identity": identity, "remote_output": remote,
-              "method": args.method, "fullTracing": identity["api"] == "33" and not args.legacy_atrace,
-              "measurementBackend": "legacyAtrace" if args.legacy_atrace else "macrobenchmark", "passed": False,
-              "timeout_seconds": METHOD_TIMEOUT_SECONDS if args.method else CLASS_TIMEOUT_SECONDS,
-              "use_installed": args.use_installed}
+    result = {
+        "serial": args.serial,
+        "identity": identity,
+        "remote_output": remote,
+        "method": args.method,
+        "fullTracing": identity["api"] == "33" and not args.legacy_atrace,
+        "measurementBackend": "legacyAtrace" if args.legacy_atrace else "macrobenchmark",
+        "passed": False,
+        "timeout_seconds": METHOD_TIMEOUT_SECONDS if args.method else CLASS_TIMEOUT_SECONDS,
+        "use_installed": args.use_installed,
+    }
     if probe_arguments:
-        result["probe"] = {"kind": "shizuku", "probeStatusOnly": args.method == "shizukuStatus",
-                           "instrumentationArguments": probe_arguments,
-                           "fixtureResetRequested": False, "noATraceCaptured": True,
-                           "successScope": "Status report delivered; availability must be read from its JSON"
-                           if args.method == "shizukuStatus" else
-                           "Actual acquisition and any requested reader checks; inspect retained JSON"}
+        result["probe"] = {
+            "kind": "shizuku",
+            "probeStatusOnly": args.method == "shizukuStatus",
+            "instrumentationArguments": probe_arguments,
+            "fixtureResetRequested": False,
+            "noATraceCaptured": True,
+            "successScope": "Status report delivered; availability must be read from its JSON"
+            if args.method == "shizukuStatus"
+            else "Actual acquisition and any requested reader checks; inspect retained JSON",
+        }
     try:
         for apk in apks:
             verify_device(args.adb, args.serial)
@@ -211,15 +262,31 @@ def main():
         write_json(args.output / "conditions-before.json", snapshot(args.adb, args.serial))
         verify_device(args.adb, args.serial)
         device("shell", "mkdir", "-p", remote)
-        arguments = ["shell", "am", "instrument", "-w", "-e", "class",
-                     TEST_CLASS + (f"#{args.method}" if args.method else "")]
+        arguments = [
+            "shell",
+            "am",
+            "instrument",
+            "-w",
+            "-e",
+            "class",
+            TEST_CLASS + (f"#{args.method}" if args.method else ""),
+        ]
         for key, value in config.items():
             arguments += ["-e", key, str(value).lower()]
         for key, value in probe_arguments.items():
             arguments += ["-e", key, value]
-        arguments += ["-e", "androidx.benchmark.fullTracing.enable", str(result["fullTracing"]).lower(),
-                      "-e", "measurementBackend", result["measurementBackend"],
-                      "-e", "additionalTestOutputDir", remote, RUNNER]
+        arguments += [
+            "-e",
+            "androidx.benchmark.fullTracing.enable",
+            str(result["fullTracing"]).lower(),
+            "-e",
+            "measurementBackend",
+            result["measurementBackend"],
+            "-e",
+            "additionalTestOutputDir",
+            remote,
+            RUNNER,
+        ]
         verify_device(args.adb, args.serial)
         argv = command(args.adb, args.serial, *arguments)
         result["instrumentation_command"] = argv
@@ -227,13 +294,22 @@ def main():
         print(f"Benchmark running on {args.serial}; output: {args.output / 'instrumentation.txt'}", flush=True)
         try:
             with (args.output / "instrumentation.txt").open("x") as output:
-                measured = subprocess.run(argv, stdout=output, stderr=subprocess.STDOUT, text=True,
-                                          timeout=result["timeout_seconds"])
+                measured = subprocess.run(
+                    argv, stdout=output, stderr=subprocess.STDOUT, text=True, timeout=result["timeout_seconds"]
+                )
             result["instrumentation_exit_code"] = measured.returncode
-            result["passed"] = instrumentation_passed(measured.returncode, (args.output / "instrumentation.txt").read_text())
+            result["passed"] = instrumentation_passed(
+                measured.returncode, (args.output / "instrumentation.txt").read_text()
+            )
         except subprocess.TimeoutExpired:
-            result.update({"timed_out": True, "status": "unavailable", "instrumentation_exit_code": None,
-                           "reason": f"Instrumentation exceeded {result['timeout_seconds']} seconds"})
+            result.update(
+                {
+                    "timed_out": True,
+                    "status": "unavailable",
+                    "instrumentation_exit_code": None,
+                    "reason": f"Instrumentation exceeded {result['timeout_seconds']} seconds",
+                }
+            )
             try:
                 verify_device(args.adb, args.serial)
                 device("shell", "am", "force-stop", BENCHMARK_PACKAGE)

@@ -25,9 +25,9 @@ import codes.swistak.batterymonitor.logs.LogExport
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
-import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import java.io.EOFException
 import java.io.File
 import java.io.IOException
@@ -39,11 +39,13 @@ import java.math.BigDecimal
 import java.nio.charset.StandardCharsets
 
 internal enum class DeviceDataType {
-    LOGS, PREDICTOR_DATA
+    LOGS,
+    PREDICTOR_DATA,
 }
 
 internal enum class LogImportMode {
-    REPLACE, ADD
+    REPLACE,
+    ADD,
 }
 
 internal object DeviceDataBackup {
@@ -57,7 +59,7 @@ internal object DeviceDataBackup {
         context: Context,
         uri: Uri,
         selectedData: Set<DeviceDataType>,
-        predictorState: PredictorStoredState? = null
+        predictorState: PredictorStoredState? = null,
     ) {
         writeStagedBackupExport(context, { uri }) {
             writeBackup(context, BackupExportOutputStream(it), selectedData, predictorState)
@@ -68,7 +70,7 @@ internal object DeviceDataBackup {
         context: Context,
         output: OutputStream,
         selectedData: Set<DeviceDataType>,
-        predictorState: PredictorStoredState? = null
+        predictorState: PredictorStoredState? = null,
     ) {
         require(selectedData.isNotEmpty()) { "No device-specific data selected" }
         val writer = backupWriter(output)
@@ -92,7 +94,7 @@ internal object DeviceDataBackup {
                 state.averages[preferenceKey]?.let { writer.name(backupKey).value(it.toDouble()) }
             }
             writer.name(Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION).value(
-                version.toLong()
+                version.toLong(),
             )
             writer.endObject()
         }
@@ -115,11 +117,12 @@ internal object DeviceDataBackup {
         for (record in records) writeLogRecord(record)
         endArray()
         val preferences = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         if (preferences.contains(SettingsContract.KEY_LAST_LOG_EXPORT_TIME)) {
             name(Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME).value(
-                preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 0L)
+                preferences.getLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, 0L),
             )
         }
     }
@@ -155,11 +158,14 @@ internal object DeviceDataBackup {
     fun read(input: InputStream, logsFile: File): PreparedDeviceDataBackup = try {
         DeviceBackupReader.read(
             InputStreamReader(BackupImportInputStream(input), StandardCharsets.UTF_8.newDecoder()),
-            logsFile
+            logsFile,
         )
     } catch (failure: Exception) {
-        if (failure is MalformedJsonException || failure is EOFException || failure is CharacterCodingException || failure is IllegalStateException) throw IllegalArgumentException(
-            "Invalid device-specific backup", failure
+        if (failure is MalformedJsonException || failure is EOFException || failure is CharacterCodingException ||
+            failure is IllegalStateException
+        ) throw IllegalArgumentException(
+            "Invalid device-specific backup",
+            failure,
         )
         throw failure
     }
@@ -176,7 +182,7 @@ internal object DeviceDataBackup {
     }
 
     fun predictorSnapshot(context: Context): Bundle = SettingsSnapshot.capture(
-        context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE)
+        context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE),
     )
 
     // KTX edit discards the commit results required before marking restored data complete.
@@ -185,7 +191,7 @@ internal object DeviceDataBackup {
         context: Context,
         backup: PreparedDeviceDataBackup,
         selectedData: Set<DeviceDataType>,
-        logImportMode: LogImportMode
+        logImportMode: LogImportMode,
     ) {
         validate(backup, selectedData)
         val logs = if (DeviceDataType.LOGS in selectedData) backup.logs?.getOrThrow() else null
@@ -194,42 +200,45 @@ internal object DeviceDataBackup {
             backup.predictor?.getOrThrow()
         } else null
 
-        restoreData(restoreLogs = logs?.let { records ->
-            {
-                val database = LogDatabase(context)
-                try {
-                    records.read { rows ->
-                        when (logImportMode) {
-                            LogImportMode.REPLACE -> database.replaceAllLogs(rows)
-                            LogImportMode.ADD -> database.addLogs(rows)
+        restoreData(
+            restoreLogs = logs?.let { records ->
+                {
+                    val database = LogDatabase(context)
+                    try {
+                        records.read { rows ->
+                            when (logImportMode) {
+                                LogImportMode.REPLACE -> database.replaceAllLogs(rows)
+                                LogImportMode.ADD -> database.addLogs(rows)
+                            }
+                        }
+                    } finally {
+                        database.close()
+                    }
+                    lastLogExportTime?.let { timestamp ->
+                        LogExport.withWatermarkLock(context) {
+                            check(
+                                context.getSharedPreferences(
+                                    SettingsContract.SETTINGS_FILE,
+                                    Context.MODE_PRIVATE,
+                                ).edit().putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, timestamp)
+                                    .remove(SettingsContract.KEY_LAST_LOG_EXPORT_ID).commit(),
+                            ) { "Could not restore the last log export time" }
                         }
                     }
-                } finally {
-                    database.close()
                 }
-                lastLogExportTime?.let { timestamp ->
-                    LogExport.withWatermarkLock(context) {
-                        check(
-                            context.getSharedPreferences(
-                                SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
-                            ).edit().putLong(SettingsContract.KEY_LAST_LOG_EXPORT_TIME, timestamp)
-                                .remove(SettingsContract.KEY_LAST_LOG_EXPORT_ID).commit()
-                        ) { "Could not restore the last log export time" }
-                    }
+            },
+            restorePredictor = predictor?.let { state ->
+                {
+                    val preferences =
+                        context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE)
+                    val editor = preferences.edit().clear()
+                    for ((key, value) in state.averages) editor.putFloat(key, value)
+                    editor.putInt(Predictor.KEY_STATE_VERSION, requireNotNull(state.version))
+                    check(editor.commit()) { "Could not restore predictor data" }
                 }
-            }
-        }, restorePredictor = predictor?.let { state ->
-            {
-                val preferences =
-                    context.getSharedPreferences(Predictor.STORE_NAME, Context.MODE_PRIVATE)
-                val editor = preferences.edit().clear()
-                for ((key, value) in state.averages) editor.putFloat(key, value)
-                editor.putInt(Predictor.KEY_STATE_VERSION, requireNotNull(state.version))
-                check(editor.commit()) { "Could not restore predictor data" }
-            }
-        })
+            },
+        )
     }
-
 
     internal fun restoreData(restoreLogs: (() -> Unit)?, restorePredictor: (() -> Unit)?) {
         val completed = linkedSetOf<GeneralBackupDataType>()
@@ -251,7 +260,10 @@ internal object DeviceDataBackup {
     }
 
     internal fun prepareLogsAppend(
-        original: File, output: OutputStream, records: Sequence<LogRecord>, maxBytes: Int
+        original: File,
+        output: OutputStream,
+        records: Sequence<LogRecord>,
+        maxBytes: Int,
     ): Boolean {
         require(original.isFile && original.length() <= maxBytes) { "Invalid staged JSON history" }
         val empty = original.length() == 0L
@@ -344,7 +356,7 @@ internal object DeviceDataBackup {
     }
 
     private fun File.appendReader() = JsonReader(
-        BoundedJsonTokens(InputStreamReader(inputStream(), StandardCharsets.UTF_8.newDecoder()))
+        BoundedJsonTokens(InputStreamReader(inputStream(), StandardCharsets.UTF_8.newDecoder())),
     )
 
     private fun File.appendVersion(): Int = appendReader().use { reader ->
@@ -362,7 +374,6 @@ internal object DeviceDataBackup {
         }
         throw IllegalArgumentException("Missing JSON history version")
     }
-
 }
 
 internal inline fun JsonReader.appendObjectFields(copy: (String) -> Unit): Set<String> {
@@ -407,7 +418,9 @@ internal fun JsonReader.copyAppendValue(writer: JsonWriter): Any? = when (peek()
     }
 
     JsonToken.STRING -> nextString().also { writer.value(it) }
+
     JsonToken.BOOLEAN -> nextBoolean().also { writer.value(it) }
+
     JsonToken.NULL -> {
         nextNull()
         writer.nullValue()

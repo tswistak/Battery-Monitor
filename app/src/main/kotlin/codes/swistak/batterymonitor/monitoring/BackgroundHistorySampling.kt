@@ -23,15 +23,13 @@ internal class BackgroundHistorySampling(
     private val handler: Handler,
     private val requestedMode: () -> String?,
     private val lastSampleElapsed: () -> Long?,
-    private val sample: (PowerManager.WakeLock?) -> Unit
+    private val sample: (PowerManager.WakeLock?) -> Unit,
 ) {
     private val packageName = context.packageName
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val power = context.getSystemService(PowerManager::class.java)
 
-    private data class ScheduledSample(
-        val elapsed: Long, val listener: AlarmManager.OnAlarmListener
-    )
+    private data class ScheduledSample(val elapsed: Long, val listener: AlarmManager.OnAlarmListener)
 
     private var scheduledSample: ScheduledSample? = null
     private var continuousWakeLock: PowerManager.WakeLock? = null
@@ -42,7 +40,9 @@ internal class BackgroundHistorySampling(
         scheduledSample = null
         val mode = availableMode()
         reconcile(mode)
-        if (mode != SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM || lastSampleElapsed()?.let { now - it in 0..<HISTORY_SAMPLE_INTERVAL_MS } == true) return
+        if (mode != SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM ||
+            lastSampleElapsed()?.let { now - it in 0..<HISTORY_SAMPLE_INTERVAL_MS } == true
+        ) return
 
         sampleWakeLock?.release()
         val lock = newWakeLock("BatteryMonitor:HistorySample") { acquire(SAMPLE_WAKE_TIMEOUT_MS) }
@@ -61,9 +61,13 @@ internal class BackgroundHistorySampling(
 
     private fun availableMode(): String? {
         val mode = requestedMode()
-        if (mode != SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM && mode != SettingsContract.HISTORY_SAMPLING_MODE_KEEP_CPU_AWAKE) return null
+        if (mode != SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM &&
+            mode != SettingsContract.HISTORY_SAMPLING_MODE_KEEP_CPU_AWAKE
+        ) return null
         if (power?.isIgnoringBatteryOptimizations(packageName) != true) return null
-        if (mode == SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM && (alarms == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarms.canScheduleExactAlarms())) return null
+        if (mode == SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM &&
+            (alarms == null || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarms.canScheduleExactAlarms()))
+        ) return null
         return mode
     }
 
@@ -120,7 +124,8 @@ internal class BackgroundHistorySampling(
     }
 
     private inline fun newWakeLock(
-        name: String, acquireLock: PowerManager.WakeLock.() -> Unit
+        name: String,
+        acquireLock: PowerManager.WakeLock.() -> Unit,
     ): PowerManager.WakeLock? = try {
         power?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, name)?.apply {
             setReferenceCounted(false)

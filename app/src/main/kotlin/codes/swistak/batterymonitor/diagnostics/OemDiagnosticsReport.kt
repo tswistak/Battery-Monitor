@@ -20,9 +20,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.isComponentEnergyOrPower
 import java.time.Instant
 import java.util.Locale
 
-internal fun diagnosticReportHeader(
-    context: Context, title: String, capturedAtMillis: Long
-): String {
+internal fun diagnosticReportHeader(context: Context, title: String, capturedAtMillis: Long): String {
     val app = context.packageManager.getPackageInfo(context.packageName, 0)
     return buildString {
         appendLine(title)
@@ -31,7 +29,9 @@ internal fun diagnosticReportHeader(
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("Battery Monitor: ${app.versionName} (${PackageInfoCompat.getLongVersionCode(app)})")
-        appendLine("Product: ${Build.PRODUCT}; device: ${Build.DEVICE}; board: ${Build.BOARD}; hardware: ${Build.HARDWARE}")
+        appendLine(
+            "Product: ${Build.PRODUCT}; device: ${Build.DEVICE}; board: ${Build.BOARD}; hardware: ${Build.HARDWARE}",
+        )
         appendLine("Build ID: ${Build.ID}; security patch: ${Build.VERSION.SECURITY_PATCH}")
         System.getProperty("os.version")?.let { appendLine("Kernel: $it") }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -43,20 +43,26 @@ internal fun diagnosticReportHeader(
 internal fun StringBuilder.appendOemDiagnostics(
     snapshots: List<AdvancedBatterySnapshot>,
     includeRaw: Boolean,
-    includeInterpreted: Boolean = true
+    includeInterpreted: Boolean = true,
 ) = appendOemReadings(
-    snapshots.flatMap(AdvancedBatterySnapshot::oemReadings), includeRaw, includeInterpreted
+    snapshots.flatMap(AdvancedBatterySnapshot::oemReadings),
+    includeRaw,
+    includeInterpreted,
 )
 
 internal fun StringBuilder.appendOemReadings(
-    oemReadings: List<OemReading>, includeRaw: Boolean, includeInterpreted: Boolean = true
+    oemReadings: List<OemReading>,
+    includeRaw: Boolean,
+    includeInterpreted: Boolean = true,
 ) {
     appendLine().appendLine("OEM telemetry")
-    val readings = oemReadings.sortedWith(compareByDescending<OemReading> {
-        it.attempt?.elapsedMillis ?: Long.MIN_VALUE
-    }.thenByDescending { it.attempt?.wallMillis ?: Long.MIN_VALUE }).distinctBy(OemReading::key)
+    val readings = oemReadings.sortedWith(
+        compareByDescending<OemReading> {
+            it.attempt?.elapsedMillis ?: Long.MIN_VALUE
+        }.thenByDescending { it.attempt?.wallMillis ?: Long.MIN_VALUE },
+    ).distinctBy(OemReading::key)
         .filter { !includeRaw || it.hasReading }.sortedWith(
-            compareBy(OemReading::provider, OemReading::schema, { it.raw.path }, { it.backend })
+            compareBy(OemReading::provider, OemReading::schema, { it.raw.path }, { it.backend }),
         )
     if (readings.isEmpty()) {
         appendLine("No matching OEM readings captured.")
@@ -81,7 +87,8 @@ internal fun StringBuilder.appendOemReadings(
             if (!includeRaw && !public) continue
             if (!includeInterpreted && public && measurement.isComponentEnergyOrPower) continue
             if (includeInterpreted || measurement.scope in setOf(
-                    OemScope.RAIL, OemScope.COMPONENT
+                    OemScope.RAIL,
+                    OemScope.COMPONENT,
                 )
             ) {
                 appendMeasurement(measurement)
@@ -103,9 +110,9 @@ private fun StringBuilder.appendMeasurement(measurement: OemMeasurement) {
     append(
         " (${measurement.scope.name.lowercase(Locale.ROOT)}, ${
             measurement.kind.name.lowercase(
-                Locale.ROOT
+                Locale.ROOT,
             )
-        })"
+        })",
     )
     appendSourceTime(measurement.sourceTimestampMillis, measurement.sourceClock)
     measurement.durationMillis?.let { append("; source duration=$it ms") }

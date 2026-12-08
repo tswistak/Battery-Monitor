@@ -61,8 +61,9 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != LogDatabase.ACTION_HISTORY_CHANGED || !registered || !lifecycle.currentState.isAtLeast(
-                        Lifecycle.State.STARTED
+                if (intent?.action != LogDatabase.ACTION_HISTORY_CHANGED || !registered ||
+                    !lifecycle.currentState.isAtLeast(
+                        Lifecycle.State.STARTED,
                     )
                 ) return
                 scheduleChange()
@@ -75,7 +76,7 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
                 context,
                 receiver,
                 IntentFilter(LogDatabase.ACTION_HISTORY_CHANGED),
-                ContextCompat.RECEIVER_NOT_EXPORTED
+                ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             settings.registerOnSharedPreferenceChangeListener(settingsListener)
             registered = true
@@ -93,6 +94,7 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> start()
+
                 Lifecycle.Event.ON_RESUME -> {
                     start()
                     pending?.cancel()
@@ -100,6 +102,7 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
                 }
 
                 Lifecycle.Event.ON_STOP -> stop()
+
                 else -> Unit
             }
         }

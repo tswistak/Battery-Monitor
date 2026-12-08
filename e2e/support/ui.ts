@@ -16,19 +16,16 @@
 import { readFileSync } from 'node:fs';
 import { browser, expect } from '@wdio/globals';
 import { XMLParser } from 'fast-xml-parser';
-import { appId, apks, directory, launchApp, readLivePreferences, shell } from './device.js';
+import { apks, appId, directory, launchApp, readLivePreferences, shell } from './device.js';
 
 const timeout = 20_000;
 const pickerPackages = ['com.google.android.documentsui', 'com.android.documentsui'];
 
-export const textSelector = (text: string) =>
-    `android=new UiSelector().text(${JSON.stringify(text)})`;
+export const textSelector = (text: string) => `android=new UiSelector().text(${JSON.stringify(text)})`;
 
-const textStartsWithSelector = (text: string) =>
-    `android=new UiSelector().textStartsWith(${JSON.stringify(text)})`;
+const textStartsWithSelector = (text: string) => `android=new UiSelector().textStartsWith(${JSON.stringify(text)})`;
 
-const resourceSelector = (resource: string) =>
-    `android=new UiSelector().resourceId(${JSON.stringify(resource)})`;
+const resourceSelector = (resource: string) => `android=new UiSelector().resourceId(${JSON.stringify(resource)})`;
 
 const documentRowSelector = (text: string) =>
     `android=new UiSelector().resourceId("android:id/title").text(${JSON.stringify(text)}).enabled(true)`;
@@ -41,7 +38,7 @@ export async function requireText(text: string) {
 
 async function scrollToText(selector: string) {
     const element = await browser.$(selector);
-    if (!await element.isDisplayed()) {
+    if (!(await element.isDisplayed())) {
         const target = selector.replace(/^android=/, '');
         await browser.$(
             `android=new UiScrollable(new UiSelector().scrollable(true)).setMaxSearchSwipes(12).scrollIntoView(${target})`,
@@ -59,37 +56,51 @@ export async function clickTextStartingWith(text: string) {
     await (await scrollToText(textStartsWithSelector(text))).click();
 }
 
-export async function checkSystemAppError({dismissBootLauncherAnr = false} = {}) {
-    const close = await browser.$('android=new UiSelector().packageName("android").resourceId("android:id/aerr_close")');
-    if (!await close.isDisplayed()) return;
-    const title = await browser.$('android=new UiSelector().packageName("android").resourceId("android:id/alertTitle")');
+export async function checkSystemAppError({ dismissBootLauncherAnr = false } = {}) {
+    const close = await browser.$(
+        'android=new UiSelector().packageName("android").resourceId("android:id/aerr_close")',
+    );
+    if (!(await close.isDisplayed())) return;
+    const title = await browser.$(
+        'android=new UiSelector().packageName("android").resourceId("android:id/alertTitle")',
+    );
     const message = await title.getText();
-    if (!dismissBootLauncherAnr || !["Pixel Launcher isn't responding", "Quickstep isn't responding"].includes(message)) {
+    if (
+        !dismissBootLauncherAnr ||
+        !["Pixel Launcher isn't responding", "Quickstep isn't responding"].includes(message)
+    ) {
         throw new Error(`Android app error blocks E2E: ${message}`);
     }
     // A cold-boot launcher ANR can outlive every APK installation; never dismiss the app under test's errors.
     console.warn(`Closing unrelated emulator dialog: ${message}`);
     await close.click();
-    await close.waitForDisplayed({reverse: true, timeout, timeoutMsg: `Launcher ANR dialog did not close: ${message}`});
+    await close.waitForDisplayed({
+        reverse: true,
+        timeout,
+        timeoutMsg: `Launcher ANR dialog did not close: ${message}`,
+    });
 }
 
 async function allowStartupPermission() {
     const allow = await browser.$(resourceSelector('com.android.permissioncontroller:id/permission_allow_button'));
-    if (!await allow.isDisplayed()) return false;
+    if (!(await allow.isDisplayed())) return false;
     await allow.click();
     return true;
 }
 
 export async function launchApplication(section?: string, detail?: string) {
     await launchApp({ section, detail });
-    await browser.waitUntil(async () => {
-        await checkSystemAppError();
-        if (await allowStartupPermission()) return false;
-        return await browser.getCurrentPackage() === appId;
-    }, {
-        timeout,
-        timeoutMsg: 'Battery Monitor Activity did not become foreground',
-    });
+    await browser.waitUntil(
+        async () => {
+            await checkSystemAppError();
+            if (await allowStartupPermission()) return false;
+            return (await browser.getCurrentPackage()) === appId;
+        },
+        {
+            timeout,
+            timeoutMsg: 'Battery Monitor Activity did not become foreground',
+        },
+    );
 }
 
 async function applicationWindowHasFocus() {
@@ -98,53 +109,63 @@ async function applicationWindowHasFocus() {
     return activity.includes('mResumed=true') && activity.includes('mHasWindowFocus=true');
 }
 
-export async function completeOnboarding(
-    { verifyFirstRunPreference = true }: { verifyFirstRunPreference?: boolean } = {},
-) {
-    await browser.waitUntil(async () => {
-        await checkSystemAppError();
-        if (await browser.$(textSelector("What's new in Battery Monitor")).isDisplayed()) {
-            throw new Error('Unexpected changelog interrupted startup');
-        }
-        if (await allowStartupPermission()) return false;
+export async function completeOnboarding({
+    verifyFirstRunPreference = true,
+}: {
+    verifyFirstRunPreference?: boolean;
+} = {}) {
+    await browser.waitUntil(
+        async () => {
+            await checkSystemAppError();
+            if (await browser.$(textSelector("What's new in Battery Monitor")).isDisplayed()) {
+                throw new Error('Unexpected changelog interrupted startup');
+            }
+            if (await allowStartupPermission()) return false;
             if (await browser.$(textSelector('Status Bar Battery Chip')).isDisplayed()) {
-            const dismiss = await browser.$(textSelector('Dismiss'));
-            if (await dismiss.isDisplayed()) {
-                await dismiss.click();
-                return false;
+                const dismiss = await browser.$(textSelector('Dismiss'));
+                if (await dismiss.isDisplayed()) {
+                    await dismiss.click();
+                    return false;
+                }
             }
-        }
-        for (const selector of [
-            textSelector('Cancel'),
-            textSelector('Got it'),
-        ]) {
-            const action = await browser.$(selector);
-            if (await action.isDisplayed()) {
-                await action.click();
-                return false;
+            for (const selector of [textSelector('Cancel'), textSelector('Got it')]) {
+                const action = await browser.$(selector);
+                if (await action.isDisplayed()) {
+                    await action.click();
+                    return false;
+                }
             }
-        }
-        const firstRunFinished = !verifyFirstRunPreference || (await readLivePreferences()).first_run === false;
-        return firstRunFinished && await applicationWindowHasFocus() &&
-            (await browser.$('~Open menu').isDisplayed() || await browser.$('~Navigate up').isDisplayed());
-    }, {
-        timeout,
-        timeoutMsg: 'Startup did not finish onboarding and return focus to the real Activity',
-    });
+            const firstRunFinished = !verifyFirstRunPreference || (await readLivePreferences()).first_run === false;
+            return (
+                firstRunFinished &&
+                (await applicationWindowHasFocus()) &&
+                ((await browser.$('~Open menu').isDisplayed()) || (await browser.$('~Navigate up').isDisplayed()))
+            );
+        },
+        {
+            timeout,
+            timeoutMsg: 'Startup did not finish onboarding and return focus to the real Activity',
+        },
+    );
 }
 
 export async function assertCompletedStartupHasNoChangelog() {
     await completeOnboarding();
-    await browser.waitUntil(async () => {
-        await browser.execute('mobile: resetAccessibilityCache');
-        const main = await readLivePreferences();
-        return main.last_acknowledged_version_code === apks().current.versionCode &&
-            await applicationWindowHasFocus() &&
-            !await browser.$(textSelector("What's new in Battery Monitor")).isDisplayed();
-    }, {
-        timeout,
-        timeoutMsg: 'Startup did not settle with persistent acknowledgement and no changelog',
-    });
+    await browser.waitUntil(
+        async () => {
+            await browser.execute('mobile: resetAccessibilityCache');
+            const main = await readLivePreferences();
+            return (
+                main.last_acknowledged_version_code === apks().current.versionCode &&
+                (await applicationWindowHasFocus()) &&
+                !(await browser.$(textSelector("What's new in Battery Monitor")).isDisplayed())
+            );
+        },
+        {
+            timeout,
+            timeoutMsg: 'Startup did not settle with persistent acknowledgement and no changelog',
+        },
+    );
     await expect(browser.$(textSelector("What's new in Battery Monitor"))).not.toBeDisplayed();
     expect(await applicationWindowHasFocus()).toBe(true);
     const main = await readLivePreferences();
@@ -157,9 +178,9 @@ export async function assertUpgradeChangelog() {
     const xml = readFileSync(new URL('../../app/src/main/res/values/changelog.xml', import.meta.url), 'utf8');
     const resources = new XMLParser({ ignoreAttributes: false, trimValues: false }).parse(xml);
     const strings = Array.isArray(resources.resources.string)
-        ? resources.resources.string : [resources.resources.string];
-    const release = strings.find((entry: Record<string, string>) =>
-        entry['@_name'] === 'latest_release_changelog');
+        ? resources.resources.string
+        : [resources.resources.string];
+    const release = strings.find((entry: Record<string, string>) => entry['@_name'] === 'latest_release_changelog');
     expect(release).toBeDefined();
     const expectedContent = String(release['#text']).replace(/\\n/g, '\n').replace(/\\'/g, "'");
     const content = browser.$(textStartsWithSelector(expectedContent.split('\n')[0]));
@@ -192,7 +213,7 @@ export async function chooseReplaceHistory() {
 async function dismissDocumentKeyboard() {
     if (await browser.isKeyboardShown()) {
         await browser.hideKeyboard();
-        await browser.waitUntil(async () => !await browser.isKeyboardShown(), {
+        await browser.waitUntil(async () => !(await browser.isKeyboardShown()), {
             timeout,
             timeoutMsg: 'DocumentsUI keyboard did not close',
         });
@@ -222,35 +243,38 @@ async function documentDirectoryRow(name: string) {
     const pickerPackage = await browser.getCurrentPackage();
     const selector = documentRowSelector(name);
     let gestures = 0;
-    await browser.waitUntil(async () => {
-        await browser.execute('mobile: resetAccessibilityCache');
-        const node = await browser.$(selector);
-        const footer = await browser.$('android=new UiSelector().className("android.widget.EditText")');
-        const footerBounds = await footer.isDisplayed() ? await boundsOf(footer) : null;
-        if (await node.isDisplayed()) {
-            const row = await boundsOf(node);
-            if (row.bottom > row.top && (!footerBounds || row.bottom <= footerBounds.top)) return true;
-        }
-        if (gestures++ >= 12) throw new Error(`DocumentsUI directory '${name}' remains unavailable or obscured`);
-        const list = await browser.$(resourceSelector(`${pickerPackage}:id/dir_list`));
-        const listBounds = await boundsOf(list);
-        const toolbar = await browser.$(resourceSelector(`${pickerPackage}:id/toolbar`));
-        const toolbarBounds = await boundsOf(toolbar);
-        // DocumentsUI reports a list extending behind the Save footer; derive its unobscured content area.
-        const margin = Math.max(1, Math.floor((listBounds.right - listBounds.left) / 20));
-        const top = Math.max(listBounds.top, toolbarBounds.bottom) + margin;
-        const bottom = Math.min(listBounds.bottom, footerBounds?.top ?? listBounds.bottom) - margin;
-        expect(bottom).toBeGreaterThan(top);
-        await browser.execute('mobile: scrollGesture', {
-            left: listBounds.left + margin,
-            top,
-            width: listBounds.right - listBounds.left - margin * 2,
-            height: bottom - top,
-            direction: 'down',
-            percent: 0.75,
-        });
-        return false;
-    }, { timeout, timeoutMsg: `DocumentsUI directory '${name}' was not accessible` });
+    await browser.waitUntil(
+        async () => {
+            await browser.execute('mobile: resetAccessibilityCache');
+            const node = await browser.$(selector);
+            const footer = await browser.$('android=new UiSelector().className("android.widget.EditText")');
+            const footerBounds = (await footer.isDisplayed()) ? await boundsOf(footer) : null;
+            if (await node.isDisplayed()) {
+                const row = await boundsOf(node);
+                if (row.bottom > row.top && (!footerBounds || row.bottom <= footerBounds.top)) return true;
+            }
+            if (gestures++ >= 12) throw new Error(`DocumentsUI directory '${name}' remains unavailable or obscured`);
+            const list = await browser.$(resourceSelector(`${pickerPackage}:id/dir_list`));
+            const listBounds = await boundsOf(list);
+            const toolbar = await browser.$(resourceSelector(`${pickerPackage}:id/toolbar`));
+            const toolbarBounds = await boundsOf(toolbar);
+            // DocumentsUI reports a list extending behind the Save footer; derive its unobscured content area.
+            const margin = Math.max(1, Math.floor((listBounds.right - listBounds.left) / 20));
+            const top = Math.max(listBounds.top, toolbarBounds.bottom) + margin;
+            const bottom = Math.min(listBounds.bottom, footerBounds?.top ?? listBounds.bottom) - margin;
+            expect(bottom).toBeGreaterThan(top);
+            await browser.execute('mobile: scrollGesture', {
+                left: listBounds.left + margin,
+                top,
+                width: listBounds.right - listBounds.left - margin * 2,
+                height: bottom - top,
+                direction: 'down',
+                percent: 0.75,
+            });
+            return false;
+        },
+        { timeout, timeoutMsg: `DocumentsUI directory '${name}' was not accessible` },
+    );
     await clickDocumentControl(selector);
     await browser.$(documentTitleSelector(pickerPackage, name)).waitForDisplayed({ timeout });
 }
@@ -275,18 +299,18 @@ async function documentDirectory(forTree = false) {
     const drawer = resourceSelector(`${pickerPackage}:id/roots_list`);
     const storageTitle = documentTitleSelector(pickerPackage, model);
 
-        if (forTree) {
+    if (forTree) {
         const breadcrumb = (name: string) =>
             `${resourceSelector(`${pickerPackage}:id/breadcrumb_text`)}.text(${JSON.stringify(name)})`;
         const downloadBreadcrumb = await browser.$(breadcrumb('Download'));
         const fixtureTitle = await browser.$(documentTitleSelector(pickerPackage, 'battery-monitor-e2e'));
-        if (await fixtureTitle.isDisplayed() && await downloadBreadcrumb.isDisplayed()) return;
+        if ((await fixtureTitle.isDisplayed()) && (await downloadBreadcrumb.isDisplayed())) return;
 
         const internalStorage = await browser.$(breadcrumb(model));
-        if (await internalStorage.isDisplayed() || await browser.$(storageTitle).isDisplayed()) {
-            if (!await browser.$(storageTitle).isDisplayed()) {
+        if ((await internalStorage.isDisplayed()) || (await browser.$(storageTitle).isDisplayed())) {
+            if (!(await browser.$(storageTitle).isDisplayed())) {
                 await clickDocumentControl(breadcrumb(model));
-                await browser.$(storageTitle).waitForDisplayed({timeout});
+                await browser.$(storageTitle).waitForDisplayed({ timeout });
             }
             await documentDirectoryRow('Download');
             await documentDirectoryRow('battery-monitor-e2e');
@@ -294,20 +318,28 @@ async function documentDirectory(forTree = false) {
         }
     }
 
-    await browser.waitUntil(async () => {
-        await browser.execute('mobile: resetAccessibilityCache');
-        if (await browser.$(drawer).isDisplayed()) return true;
-        const openDrawer = await browser.$('android=new UiSelector().descriptionMatches("Show roots|Show navigation drawer")');
-        if (await openDrawer.isDisplayed()) await openDrawer.click();
-        return false;
-    }, { timeout, interval: 500, timeoutMsg: 'DocumentsUI storage drawer did not open' });
-    await browser.waitUntil(async () => {
-        await browser.execute('mobile: resetAccessibilityCache');
-        if (!await browser.$(drawer).isDisplayed()) return await browser.$(storageTitle).isDisplayed();
-        const internalStorage = await browser.$(documentRowSelector(model));
-        if (await internalStorage.isDisplayed()) await internalStorage.click();
-        return false;
-    }, { timeout, interval: 500, timeoutMsg: `DocumentsUI did not select internal storage '${model}'` });
+    await browser.waitUntil(
+        async () => {
+            await browser.execute('mobile: resetAccessibilityCache');
+            if (await browser.$(drawer).isDisplayed()) return true;
+            const openDrawer = await browser.$(
+                'android=new UiSelector().descriptionMatches("Show roots|Show navigation drawer")',
+            );
+            if (await openDrawer.isDisplayed()) await openDrawer.click();
+            return false;
+        },
+        { timeout, interval: 500, timeoutMsg: 'DocumentsUI storage drawer did not open' },
+    );
+    await browser.waitUntil(
+        async () => {
+            await browser.execute('mobile: resetAccessibilityCache');
+            if (!(await browser.$(drawer).isDisplayed())) return await browser.$(storageTitle).isDisplayed();
+            const internalStorage = await browser.$(documentRowSelector(model));
+            if (await internalStorage.isDisplayed()) await internalStorage.click();
+            return false;
+        },
+        { timeout, interval: 500, timeoutMsg: `DocumentsUI did not select internal storage '${model}'` },
+    );
     await documentDirectoryRow('Download');
     await documentDirectoryRow('battery-monitor-e2e');
 }
@@ -325,7 +357,7 @@ export async function chooseImportFile(action: string, filename: string) {
     await browser.pressKeyCode(66);
     await dismissDocumentKeyboard();
     await clickDocumentControl(documentRowSelector(filename));
-    await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
+    await browser.waitUntil(async () => (await browser.getCurrentPackage()) === appId, {
         timeout,
         timeoutMsg: `Application did not receive selected file ${filename}`,
     });
@@ -334,12 +366,12 @@ export async function chooseImportFile(action: string, filename: string) {
 export async function chooseAutomaticExportFolder() {
     await documentDirectory(true);
     const useFolder = await browser.$('android=new UiSelector().textMatches("(?i)Use this folder")');
-    await useFolder.waitForEnabled({timeout});
+    await useFolder.waitForEnabled({ timeout });
     await useFolder.click();
     const confirm = await browser.$('android=new UiSelector().textMatches("(?i)Allow")');
-    await confirm.waitForDisplayed({timeout});
+    await confirm.waitForDisplayed({ timeout });
     await confirm.click();
-    await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
+    await browser.waitUntil(async () => (await browser.getCurrentPackage()) === appId, {
         timeout,
         timeoutMsg: 'Application did not receive automatic export folder',
     });
@@ -357,7 +389,7 @@ export async function saveBackupThroughFilePicker(filename: string) {
     await clickDocumentControl(saveSelector);
     const replace = await browser.$(textSelector('Replace'));
     if (await replace.isDisplayed()) await replace.click();
-    await browser.waitUntil(async () => await browser.getCurrentPackage() === appId, {
+    await browser.waitUntil(async () => (await browser.getCurrentPackage()) === appId, {
         timeout,
         timeoutMsg: `DocumentsUI did not save ${filename}`,
     });

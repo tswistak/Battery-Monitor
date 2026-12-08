@@ -30,26 +30,29 @@ import codes.swistak.batterymonitor.devicebackup.writeStagedBackupExport
 import codes.swistak.batterymonitor.settings.SettingsContract
 import java.util.concurrent.TimeUnit
 
-internal enum class AutoLogExportFrequency(
-    val preferenceValue: String, val intervalHours: Int?
-) {
-    OFF("off", null), ONE_DAY("24", 24), TWO_DAYS("48", 48), FOUR_DAYS("96", 96), ONE_WEEK(
-        "168", 168
+internal enum class AutoLogExportFrequency(val preferenceValue: String, val intervalHours: Int?) {
+    OFF("off", null),
+    ONE_DAY("24", 24),
+    TWO_DAYS("48", 48),
+    FOUR_DAYS("96", 96),
+    ONE_WEEK(
+        "168",
+        168,
     ),
-    TWO_WEEKS("336", 336), THREE_WEEKS("504", 504), FOUR_WEEKS("672", 672);
+    TWO_WEEKS("336", 336),
+    THREE_WEEKS("504", 504),
+    FOUR_WEEKS("672", 672),
+    ;
 
     companion object {
         fun fromPreference(value: String?): AutoLogExportFrequency =
             entries.firstOrNull { it.preferenceValue == value } ?: OFF
 
-        fun enabledForRetention(maxLogAgeHours: Int): List<AutoLogExportFrequency> =
-            entries.filter { frequency ->
-                frequency.intervalHours?.let { maxLogAgeHours !in 0..<it } == true
-            }
+        fun enabledForRetention(maxLogAgeHours: Int): List<AutoLogExportFrequency> = entries.filter { frequency ->
+            frequency.intervalHours?.let { maxLogAgeHours !in 0..<it } == true
+        }
 
-        fun cappedForRetention(
-            frequency: AutoLogExportFrequency, maxLogAgeHours: Int
-        ): AutoLogExportFrequency {
+        fun cappedForRetention(frequency: AutoLogExportFrequency, maxLogAgeHours: Int): AutoLogExportFrequency {
             val enabled = enabledForRetention(maxLogAgeHours)
             return frequency.takeIf { it in enabled } ?: enabled.lastOrNull() ?: ONE_DAY
         }
@@ -57,7 +60,9 @@ internal enum class AutoLogExportFrequency(
 }
 
 internal enum class AutoLogExportMode(val preferenceValue: String) {
-    NEW_FILE("new"), APPEND("append");
+    NEW_FILE("new"),
+    APPEND("append"),
+    ;
 
     companion object {
         fun fromPreference(value: String?): AutoLogExportMode =
@@ -66,19 +71,21 @@ internal enum class AutoLogExportMode(val preferenceValue: String) {
 }
 
 internal enum class AutoLogExportSetupAction {
-    START_INITIAL_EXPORT, RESCHEDULE
+    START_INITIAL_EXPORT,
+    RESCHEDULE,
 }
 
 internal fun autoLogExportSetupAction(wasConfigured: Boolean): AutoLogExportSetupAction =
     if (wasConfigured) AutoLogExportSetupAction.RESCHEDULE
     else AutoLogExportSetupAction.START_INITIAL_EXPORT
 
-internal fun shouldCreateNewAutoLogExportFile(
-    hasRecords: Boolean, createFileWhenEmpty: Boolean
-): Boolean = hasRecords || createFileWhenEmpty
+internal fun shouldCreateNewAutoLogExportFile(hasRecords: Boolean, createFileWhenEmpty: Boolean): Boolean =
+    hasRecords || createFileWhenEmpty
 
 internal fun shouldRunAutoLogExport(
-    loggingEnabled: Boolean, frequency: AutoLogExportFrequency, directoryConfigured: Boolean
+    loggingEnabled: Boolean,
+    frequency: AutoLogExportFrequency,
+    directoryConfigured: Boolean,
 ): Boolean = loggingEnabled && frequency != AutoLogExportFrequency.OFF && directoryConfigured
 
 internal object AutoLogExportScheduler {
@@ -92,12 +99,12 @@ internal object AutoLogExportScheduler {
     internal fun ensureScheduledInMainProcess(context: Context) {
         val preferences = preferences(context)
         val frequency = AutoLogExportFrequency.fromPreference(
-            preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null)
+            preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null),
         )
         if (!shouldRunAutoLogExport(
                 preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
                 frequency,
-                preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY)
+                preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY),
             )
         ) {
             cancelInMainProcess(context)
@@ -120,20 +127,21 @@ internal object AutoLogExportScheduler {
         cancel(context)
         context.applicationContext.sendBroadcast(
             Intent(context.applicationContext, AutoLogExportReceiver::class.java).putExtra(
-                AutoLogExportReceiver.EXTRA_CREATE_FILE_WHEN_EMPTY, true
-            )
+                AutoLogExportReceiver.EXTRA_CREATE_FILE_WHEN_EMPTY,
+                true,
+            ),
         )
     }
 
     internal fun scheduleAfterRunInMainProcess(context: Context) {
         val preferences = preferences(context)
         val frequency = AutoLogExportFrequency.fromPreference(
-            preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null)
+            preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null),
         )
         if (!shouldRunAutoLogExport(
                 preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
                 frequency,
-                preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY)
+                preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY),
             )
         ) {
             cancelInMainProcess(context)
@@ -159,7 +167,9 @@ internal object AutoLogExportScheduler {
         val alarmManager =
             context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP, time, pendingIntent(context)
+            AlarmManager.RTC_WAKEUP,
+            time,
+            pendingIntent(context),
         )
     }
 
@@ -167,11 +177,12 @@ internal object AutoLogExportScheduler {
         context,
         REQUEST_CODE,
         Intent(context, AutoLogExportReceiver::class.java),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
     private fun preferences(context: Context) = context.getSharedPreferences(
-        SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+        SettingsContract.SETTINGS_FILE,
+        Context.MODE_PRIVATE,
     )
 }
 
@@ -184,7 +195,8 @@ internal class AutoLogExportReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val result = goAsync()
         val createFileWhenEmpty = intent?.getBooleanExtra(
-            EXTRA_CREATE_FILE_WHEN_EMPTY, false
+            EXTRA_CREATE_FILE_WHEN_EMPTY,
+            false,
         ) == true
         Thread {
             try {
@@ -205,14 +217,15 @@ internal object AutoLogExporter {
 
     fun isEnabled(context: Context): Boolean {
         val preferences = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         return shouldRunAutoLogExport(
             preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
             AutoLogExportFrequency.fromPreference(
-                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null)
+                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, null),
             ),
-            preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY)
+            preferences.contains(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY),
         )
     }
 
@@ -222,9 +235,7 @@ internal object AutoLogExporter {
     fun exportBeforeAutomaticLogPruning(context: Context): Boolean =
         exportBeforeLogDeletion(context, rescheduleAfterExport = true)
 
-    private fun exportBeforeLogDeletion(
-        context: Context, rescheduleAfterExport: Boolean
-    ): Boolean {
+    private fun exportBeforeLogDeletion(context: Context, rescheduleAfterExport: Boolean): Boolean {
         return try {
             export(context)
             if (rescheduleAfterExport) AutoLogExportScheduler.reschedule(context)
@@ -249,16 +260,18 @@ internal object AutoLogExporter {
         LogExport.withDocumentLock(context) {
             if (!isEnabled(context)) return@withDocumentLock
             val preferences = context.getSharedPreferences(
-                SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+                SettingsContract.SETTINGS_FILE,
+                Context.MODE_PRIVATE,
             )
             val treeUri = preferences.getString(
-                SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, null
+                SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY,
+                null,
             )?.let(Uri::parse) ?: return@withDocumentLock
             val format = LogExportFormat.fromPreference(
-                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, null)
+                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, null),
             )
             val mode = AutoLogExportMode.fromPreference(
-                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, null)
+                preferences.getString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, null),
             )
             val exportThrough = System.currentTimeMillis()
             val timeKey = SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME
@@ -276,11 +289,12 @@ internal object AutoLogExporter {
                     AutoLogExportMode.NEW_FILE -> database.readExportRecords(
                         previous,
                         exportThrough,
-                        preferences.exportWatermarkId(previous, timeKey, idKey)
+                        preferences.exportWatermarkId(previous, timeKey, idKey),
                     ) { rows ->
                         val iterator = rows.iterator()
                         if (shouldCreateNewAutoLogExportFile(
-                                iterator.hasNext(), createFileWhenEmpty
+                                iterator.hasNext(),
+                                createFileWhenEmpty,
                             )
                         ) {
                             writeNewFile(context, format, iterator.asSequence().map(::record)) {
@@ -288,7 +302,7 @@ internal object AutoLogExporter {
                                     context,
                                     treeUri,
                                     mimeType(format),
-                                    LogExport.fileName(format, exportThrough)
+                                    LogExport.fileName(format, exportThrough),
                                 )
                             }
                         }
@@ -298,7 +312,10 @@ internal object AutoLogExporter {
                         val fileName = LogExport.appendFileName(format)
                         val existingUri = findDocument(context, treeUri, fileName)
                         val uri = existingUri ?: createDocument(
-                            context, treeUri, mimeType(format), fileName
+                            context,
+                            treeUri,
+                            mimeType(format),
+                            fileName,
                         )
                         LogExport.recoverAppend(context, uri)
                         val after = preferences.getLong(timeKey, 0)
@@ -306,23 +323,30 @@ internal object AutoLogExporter {
                         database.readExportRecords(
                             after,
                             exportThrough,
-                            preferences.exportWatermarkId(after, timeKey, idKey)
+                            preferences.exportWatermarkId(after, timeKey, idKey),
                         ) { rows ->
                             val records = rows.map(::record)
                             val watermark = {
                                 lastWritten?.let {
                                     AppendWatermark(
-                                        AppendWatermarkStore.AUTOMATIC, it
+                                        AppendWatermarkStore.AUTOMATIC,
+                                        it,
                                     )
                                 }
                             }
                             when (format) {
                                 LogExportFormat.CSV -> LogExport.appendCsv(
-                                    context, uri, records, watermark
+                                    context,
+                                    uri,
+                                    records,
+                                    watermark,
                                 )
 
                                 LogExportFormat.JSON -> LogExport.appendJson(
-                                    context, uri, records, watermark
+                                    context,
+                                    uri,
+                                    records,
+                                    watermark,
                                 )
                             }
                         }
@@ -342,12 +366,15 @@ internal object AutoLogExporter {
         context: Context,
         format: LogExportFormat,
         records: Sequence<LogRecord>,
-        destination: () -> Uri
+        destination: () -> Uri,
     ) {
         writeStagedBackupExport(context, destination) { output ->
             when (format) {
                 LogExportFormat.CSV -> LogExport.writeCsv(
-                    context, BackupExportOutputStream(output), records, includeHeader = true
+                    context,
+                    BackupExportOutputStream(output),
+                    records,
+                    includeHeader = true,
                 )
 
                 LogExportFormat.JSON -> DeviceDataBackup.writeHistory(context, output, records)
@@ -358,24 +385,30 @@ internal object AutoLogExporter {
     private fun findDocument(context: Context, treeUri: Uri, displayName: String): Uri? {
         val resolver = context.contentResolver
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
-            treeUri, DocumentsContract.getTreeDocumentId(treeUri)
+            treeUri,
+            DocumentsContract.getTreeDocumentId(treeUri),
         )
         resolver.query(
-            childrenUri, arrayOf(
+            childrenUri,
+            arrayOf(
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME
-            ), null, null, null
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            ),
+            null,
+            null,
+            null,
         )?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(
-                DocumentsContract.Document.COLUMN_DOCUMENT_ID
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             )
             val nameColumn = cursor.getColumnIndexOrThrow(
-                DocumentsContract.Document.COLUMN_DISPLAY_NAME
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             )
             while (cursor.moveToNext()) {
                 if (cursor.getString(nameColumn) == displayName) {
                     return DocumentsContract.buildDocumentUriUsingTree(
-                        treeUri, cursor.getString(idColumn)
+                        treeUri,
+                        cursor.getString(idColumn),
                     )
                 }
             }
@@ -383,16 +416,18 @@ internal object AutoLogExporter {
         return null
     }
 
-    private fun createDocument(
-        context: Context, treeUri: Uri, mimeType: String, displayName: String
-    ): Uri {
+    private fun createDocument(context: Context, treeUri: Uri, mimeType: String, displayName: String): Uri {
         val parentUri = DocumentsContract.buildDocumentUriUsingTree(
-            treeUri, DocumentsContract.getTreeDocumentId(treeUri)
+            treeUri,
+            DocumentsContract.getTreeDocumentId(treeUri),
         )
         return requireNotNull(
             DocumentsContract.createDocument(
-                context.contentResolver, parentUri, mimeType, displayName
-            )
+                context.contentResolver,
+                parentUri,
+                mimeType,
+                displayName,
+            ),
         ) { "Could not create automatic export file" }
     }
 

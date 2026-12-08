@@ -23,7 +23,8 @@ class CurrentStateModelTest {
         val reached = prediction(BatteryInfo.Prediction.NONE, 80, true).copy(hours = 0, minutes = 0)
         val cleared = prediction(BatteryInfo.Prediction.NONE, 0)
         val paused = snapshot(BatteryInfo.STATUS_NOT_CHARGING, 88, reached, cleared).copy(
-            plugged = BatteryInfo.PLUGGED_USB, effectivePredictionTargetPercent = 80
+            plugged = BatteryInfo.PLUGGED_USB,
+            effectivePredictionTargetPercent = 80,
         )
         val configured = currentStateModel(live(paused))
         assertTrue(configured.hasAlternative)
@@ -37,7 +38,7 @@ class CurrentStateModelTest {
         assertEquals(CurrentCondition.PAUSED, full.condition)
         val resumed = paused.copy(
             status = BatteryInfo.STATUS_CHARGING,
-            fullRangePrediction = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100)
+            fullRangePrediction = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100),
         )
         assertEquals(paused.predictionSelectionContext(), resumed.predictionSelectionContext())
         assertTrue(currentStateModel(live(resumed), true).showingFullRange)
@@ -63,7 +64,7 @@ class CurrentStateModelTest {
             assertEquals(0, currentStateModel(live(discharge), true).targetPercent)
             assertEquals(
                 BatteryInfo.Prediction.UNTIL_DRAINED,
-                currentStateModel(live(discharge), true).prediction?.direction
+                currentStateModel(live(discharge), true).prediction?.direction,
             )
             assertFalse(paused.predictionSelectionContext() == discharge.predictionSelectionContext())
         }
@@ -77,8 +78,8 @@ class CurrentStateModelTest {
                 "temperature" to "ACTION_BATTERY_CHANGED / temperature",
                 "voltage" to "/sys/class/power_supply/bms/voltage_now",
                 "health" to "dumpsys battery / health",
-                "charge_counter" to "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER"
-            )
+                "charge_counter" to "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER",
+            ),
         )
         val current = "BatteryManager / BATTERY_PROPERTY_CURRENT_AVERAGE"
         val expected = mapOf(
@@ -88,7 +89,7 @@ class CurrentStateModelTest {
             CurrentMeasurement.CURRENT to current,
             CurrentMeasurement.POWER to "/sys/class/power_supply/bms/voltage_now × $current",
             CurrentMeasurement.ANDROID_HEALTH to reading.fieldSources["health"],
-            CurrentMeasurement.REMAINING_CHARGE to reading.fieldSources["charge_counter"]
+            CurrentMeasurement.REMAINING_CHARGE to reading.fieldSources["charge_counter"],
         )
         for ((measurement, source) in expected) {
             assertEquals(source, currentMeasurementSource(measurement, reading, current))
@@ -101,16 +102,20 @@ class CurrentStateModelTest {
         assertEquals(null, currentMeasurementSource(CurrentMeasurement.POWER, snapshot(), current))
     }
 
-    private fun prediction(direction: Int, target: Int, reached: Boolean = false) =
-        PredictionSnapshot(
-            direction, target, reached, 0, 2, 20
-        )
+    private fun prediction(direction: Int, target: Int, reached: Boolean = false) = PredictionSnapshot(
+        direction,
+        target,
+        reached,
+        0,
+        2,
+        20,
+    )
 
     private fun snapshot(
         status: Int = BatteryInfo.STATUS_DISCHARGING,
         level: Int = 72,
         configured: PredictionSnapshot = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 20),
-        fullRange: PredictionSnapshot = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0)
+        fullRange: PredictionSnapshot = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0),
     ) = MonitoringSnapshot(
         level,
         status,
@@ -124,11 +129,12 @@ class CurrentStateModelTest {
         1000L,
         configured,
         fullRange,
-        2000L
+        2000L,
     )
 
     private fun live(snapshot: MonitoringSnapshot) = MonitoringUiState(
-        MonitoringAvailability.LIVE, snapshot
+        MonitoringAvailability.LIVE,
+        snapshot,
     )
 
     @Test
@@ -138,23 +144,25 @@ class CurrentStateModelTest {
             snapshot(
                 status = BatteryInfo.STATUS_CHARGING,
                 configured = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 80),
-                fullRange = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100)
+                fullRange = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100),
             ) to CurrentCondition.CHARGING,
             snapshot(status = BatteryInfo.STATUS_FULLY_CHARGED) to CurrentCondition.FULL,
             snapshot(status = BatteryInfo.STATUS_NOT_CHARGING) to CurrentCondition.PAUSED,
             snapshot(
                 status = BatteryInfo.STATUS_CHARGING,
-                configured = prediction(BatteryInfo.Prediction.NONE, 80, true)
+                configured = prediction(BatteryInfo.Prediction.NONE, 80, true),
             ) to CurrentCondition.TARGET_REACHED,
             snapshot(
-                level = 15, configured = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 20, true)
+                level = 15,
+                configured = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 20, true),
             ) to CurrentCondition.BELOW_TARGET,
             snapshot(level = 5) to CurrentCondition.LOW,
             snapshot(
                 configured = prediction(
-                    BatteryInfo.Prediction.NONE, 20
-                )
-            ) to CurrentCondition.INSUFFICIENT
+                    BatteryInfo.Prediction.NONE,
+                    20,
+                ),
+            ) to CurrentCondition.INSUFFICIENT,
         )
         cases.forEach { (reading, expected) ->
             assertEquals(expected, currentStateModel(live(reading)).condition)
@@ -170,7 +178,7 @@ class CurrentStateModelTest {
         assertEquals(reading, stale.snapshot)
         assertEquals(
             CurrentCondition.DISABLED,
-            currentStateModel(live(reading), monitoringEnabled = false).condition
+            currentStateModel(live(reading), monitoringEnabled = false).condition,
         )
         val denied = currentStateModel(live(reading), notificationsEnabled = false)
         assertTrue(denied.notificationsDisabled)
@@ -182,7 +190,7 @@ class CurrentStateModelTest {
         val reading = snapshot(
             level = 20,
             configured = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 20, true),
-            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0)
+            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0),
         )
 
         val configured = currentStateModel(live(reading))
@@ -203,7 +211,7 @@ class CurrentStateModelTest {
         val reading = snapshot(
             level = 19,
             configured = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0),
-            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0)
+            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0),
         )
 
         val model = currentStateModel(live(reading), showingFullRange = true)
@@ -220,13 +228,13 @@ class CurrentStateModelTest {
             status = BatteryInfo.STATUS_CHARGING,
             level = 80,
             configured = prediction(BatteryInfo.Prediction.NONE, 80, true),
-            fullRange = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100)
+            fullRange = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100),
         )
         val unplugged = snapshot(
             status = BatteryInfo.STATUS_DISCHARGING,
             level = 80,
             configured = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 20),
-            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0)
+            fullRange = prediction(BatteryInfo.Prediction.UNTIL_DRAINED, 0),
         )
         assertEquals(CurrentCondition.TARGET_REACHED, currentStateModel(live(charging)).condition)
         assertTrue(currentStateModel(live(charging)).hasAlternative)
@@ -238,10 +246,10 @@ class CurrentStateModelTest {
             currentStateModel(
                 live(
                     snapshot(
-                        configured = prediction(BatteryInfo.Prediction.NONE, 20)
-                    )
-                )
-            ).hasAlternative
+                        configured = prediction(BatteryInfo.Prediction.NONE, 20),
+                    ),
+                ),
+            ).hasAlternative,
         )
     }
 }

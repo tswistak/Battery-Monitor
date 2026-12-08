@@ -29,7 +29,7 @@ internal object MotorolaBatteryLogSource : OemDataSource by BatteryLogSource(
     tag = "BatteryService",
     brands = listOf("motorola", "moto"),
     parse = ::motorolaFields,
-    interpretField = ::motorolaMeasurement
+    interpretField = ::motorolaMeasurement,
 )
 
 internal object XiaomiBatteryLogSource : OemDataSource by BatteryLogSource(
@@ -43,7 +43,7 @@ internal object XiaomiBatteryLogSource : OemDataSource by BatteryLogSource(
             LogFields(it, it["chargerType"]?.toIntOrNull() != null && isPercent(it["batteryLevel"]))
         }
     },
-    interpretField = ::xiaomiMeasurement
+    interpretField = ::xiaomiMeasurement,
 )
 
 internal object OplusChargeTimeLogSource : OemDataSource by BatteryLogSource(
@@ -57,7 +57,7 @@ internal object OplusChargeTimeLogSource : OemDataSource by BatteryLogSource(
             LogFields(it, isPercent(it["soc"]) && isPercent(it["ui_soc"]))
         }
     },
-    interpretField = ::oplusMeasurement
+    interpretField = ::oplusMeasurement,
 )
 
 private data class LogFields(val values: Map<String, String>, val schemaMatches: Boolean)
@@ -68,7 +68,7 @@ private class BatteryLogSource(
     private val tag: String,
     private val brands: List<String>,
     private val parse: (String) -> LogFields?,
-    private val interpretField: (OemRaw) -> OemMeasurement?
+    private val interpretField: (OemRaw) -> OemMeasurement?,
 ) : OemDataSource {
     private val path = "logcat / $tag"
 
@@ -89,8 +89,10 @@ private class BatteryLogSource(
             timestamp to fields
         }.lastOrNull() ?: return listOf(
             output.copy(
-                path = path, value = null, availability = OemAvailability.MISSING
-            )
+                path = path,
+                value = null,
+                availability = OemAvailability.MISSING,
+            ),
         )
 
         val (timestamp, fields) = latest
@@ -105,14 +107,14 @@ private class BatteryLogSource(
                 path = "$path / $key",
                 value = value,
                 availability = state,
-                sourceTimestampMillis = timestamp
+                sourceTimestampMillis = timestamp,
             )
         }
     }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.mapNotNull { item ->
         if (item.availability == OemAvailability.SUCCESS && item.sourceTimestampMillis != null) interpretField(
-            item
+            item,
         )
         else null
     }
@@ -120,7 +122,7 @@ private class BatteryLogSource(
 
 // The calendar form can be recognized without inventing its year or time zone. Runtime requests epoch format.
 private val logPrefix = Regex(
-    """\s*(?:(\d{9,11})\.(\d{3,9})|\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d{3})\s+\d+\s+\d+\s+[VDIWEFA]\s+([\w.-]+)\s*:\s*(.+)"""
+    """\s*(?:(\d{9,11})\.(\d{3,9})|\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d{3})\s+\d+\s+\d+\s+[VDIWEFA]\s+([\w.-]+)\s*:\s*(.+)""",
 )
 private val keyValue =
     Regex("""(?:^|[\s,])([A-Za-z][A-Za-z0-9_]*)=([A-Za-z0-9_+./():-]{1,128})(?=$|[\s,])""")
@@ -140,7 +142,7 @@ private val oplusKeys = setOf(
     "debug",
     "region",
     "ttf",
-    "ui_ttf"
+    "ui_ttf",
 )
 private val motorolaKeys = setOf(
     "TYPE",
@@ -163,7 +165,7 @@ private val motorolaKeys = setOf(
     "CHARGE_CONTROL_LIMIT",
     "CHARGE_CONTROL_LIMIT_MAX",
     "STATUS",
-    "CAPACITY"
+    "CAPACITY",
 )
 
 private fun keyValueFields(message: String, allowed: Set<String>): Map<String, String> =
@@ -199,24 +201,42 @@ private fun motorolaMeasurement(reading: OemRaw): OemMeasurement? {
     val value = raw.toIntOrNull()
     return when (key) {
         "CHARGE_FULL" -> numeric(reading, "log_full_charge", value?.takeIf { it > 0 }, OemUnit.UAh)
+
         "CHARGE_FULL_DESIGN" -> numeric(
-            reading, "log_design_charge", value?.takeIf { it > 0 }, OemUnit.UAh, OemKind.METADATA
+            reading,
+            "log_design_charge",
+            value?.takeIf { it > 0 },
+            OemUnit.UAh,
+            OemKind.METADATA,
         )
 
         "CHARGE_COUNTER" -> numeric(
-            reading, "log_remaining_charge", value?.takeIf { it >= 0 }, OemUnit.UAh
+            reading,
+            "log_remaining_charge",
+            value?.takeIf { it >= 0 },
+            OemUnit.UAh,
         )
 
         "CYCLE_COUNT" -> numeric(
-            reading, "log_cycle_count", value?.takeIf { it >= 0 }, OemUnit.COUNT, OemKind.COUNTER
+            reading,
+            "log_cycle_count",
+            value?.takeIf { it >= 0 },
+            OemUnit.COUNT,
+            OemKind.COUNTER,
         )
 
         "VOLTAGE_NOW" -> numeric(
-            reading, "log_battery_voltage", value?.takeIf { it > 0 }, OemUnit.UV
+            reading,
+            "log_battery_voltage",
+            value?.takeIf { it > 0 },
+            OemUnit.UV,
         )
 
         "VOLTAGE_OCV" -> numeric(
-            reading, "log_open_circuit_voltage", value?.takeIf { it > 0 }, OemUnit.UV
+            reading,
+            "log_open_circuit_voltage",
+            value?.takeIf { it > 0 },
+            OemUnit.UV,
         )
 
         "VOLTAGE_MAX" -> numeric(
@@ -224,22 +244,28 @@ private fun motorolaMeasurement(reading: OemRaw): OemMeasurement? {
             "log_battery_voltage_limit",
             value?.takeIf { it > 0 },
             OemUnit.UV,
-            OemKind.LIMIT
+            OemKind.LIMIT,
         )
 
         "CURRENT_NOW" -> numeric(
-            reading, "log_battery_current", value?.takeIf { it != Int.MIN_VALUE }, OemUnit.UA
+            reading,
+            "log_battery_current",
+            value?.takeIf { it != Int.MIN_VALUE },
+            OemUnit.UA,
         )
 
         "TEMP" -> numeric(
             reading,
             "log_battery_temperature",
             value?.takeIf { it in -1000..2000 }?.div(10.0),
-            OemUnit.CELSIUS
+            OemUnit.CELSIUS,
         )
 
         "CAPACITY" -> numeric(
-            reading, "log_state_of_charge", value?.takeIf { it in 0..100 }, OemUnit.PERCENT
+            reading,
+            "log_state_of_charge",
+            value?.takeIf { it in 0..100 },
+            OemUnit.PERCENT,
         )
 
         "STATUS" -> if (raw in setOf("Charging", "Discharging", "Not charging", "Full")) {
@@ -249,7 +275,7 @@ private fun motorolaMeasurement(reading: OemRaw): OemMeasurement? {
                 raw,
                 OemUnit.NONE,
                 OemKind.STATE,
-                OemScope.CHARGER
+                OemScope.CHARGER,
             )
         } else null
 
@@ -266,11 +292,14 @@ private fun xiaomiMeasurement(reading: OemRaw): OemMeasurement? {
             value?.takeIf { it >= 0 },
             OemUnit.NONE,
             OemKind.STATE,
-            OemScope.CHARGER
+            OemScope.CHARGER,
         )
 
         "batteryLevel" -> numeric(
-            reading, "log_state_of_charge", value?.takeIf { it in 0..100 }, OemUnit.PERCENT
+            reading,
+            "log_state_of_charge",
+            value?.takeIf { it in 0..100 },
+            OemUnit.PERCENT,
         )
 
         else -> null
@@ -283,11 +312,19 @@ private fun oplusMeasurement(reading: OemRaw): OemMeasurement? {
     val value = reading.value ?: return null
     return when (val key = reading.path.substringAfterLast(" / ")) {
         "soc", "ui_soc", "reserve_soc" -> numeric(
-            reading, "log_$key", value.toIntOrNull()?.takeIf { it in 0..100 }, OemUnit.PERCENT
+            reading,
+            "log_$key",
+            value.toIntOrNull()?.takeIf { it in 0..100 },
+            OemUnit.PERCENT,
         )
 
         "type" -> OemMeasurement(
-            "log_charger_type", reading.path, value, OemUnit.NONE, OemKind.STATE, OemScope.CHARGER
+            "log_charger_type",
+            reading.path,
+            value,
+            OemUnit.NONE,
+            OemKind.STATE,
+            OemScope.CHARGER,
         )
 
         "ttf", "ui_ttf" -> {
@@ -296,7 +333,12 @@ private fun oplusMeasurement(reading: OemRaw): OemMeasurement? {
             val normalized = seconds.toLong()
                 .takeIf { it == hours.toLong() * 3600 + minutes.toLong() * 60 + remainder.toLong() }
             numeric(
-                reading, "log_$key", normalized, OemUnit.SECONDS, OemKind.ESTIMATE, OemScope.CHARGER
+                reading,
+                "log_$key",
+                normalized,
+                OemUnit.SECONDS,
+                OemKind.ESTIMATE,
+                OemScope.CHARGER,
             )
         }
 
@@ -310,6 +352,5 @@ private fun numeric(
     number: Number?,
     unit: OemUnit,
     kind: OemKind = OemKind.MEASUREMENT,
-    scope: OemScope = OemScope.BATTERY
-): OemMeasurement? =
-    number?.let { OemMeasurement(metric, reading.path, it.toString(), unit, kind, scope) }
+    scope: OemScope = OemScope.BATTERY,
+): OemMeasurement? = number?.let { OemMeasurement(metric, reading.path, it.toString(), unit, kind, scope) }

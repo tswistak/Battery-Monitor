@@ -29,8 +29,9 @@ class SettingsBackupValidationTest {
                 SettingsContract.KEY_HISTORY_SAMPLING_MODE to SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM,
                 SettingsContract.KEY_PREDICTION_TYPE to "600000",
                 SettingsContract.KEY_MAX_LOG_AGE to "-1",
-                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER to "-1000"
-            ), Version4SettingsImporter.schema
+                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER to "-1000",
+            ),
+            Version4SettingsImporter.schema,
         )
     }
 
@@ -39,7 +40,7 @@ class SettingsBackupValidationTest {
         for (value in listOf("2", "17", Int.MAX_VALUE.toString(), "never")) {
             SettingsBackupValidation.validate(
                 mapOf(SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES to value),
-                Version4SettingsImporter.schema
+                Version4SettingsImporter.schema,
             )
         }
     }
@@ -62,14 +63,16 @@ class SettingsBackupValidationTest {
             SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES to "2147483648",
             SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES to "custom",
             SettingsContract.KEY_TEMPERATURE_UNIT to "kelvin",
-            "ui_brightness" to "invalid"
+            "ui_brightness" to "invalid",
         )
         for ((key, value) in invalidValues) {
             assertThrows(
-                "Expected rejection for $key=$value", IllegalArgumentException::class.java
+                "Expected rejection for $key=$value",
+                IllegalArgumentException::class.java,
             ) {
                 SettingsBackupValidation.validate(
-                    mapOf(key to value), Version4SettingsImporter.schema
+                    mapOf(key to value),
+                    Version4SettingsImporter.schema,
                 )
             }
         }
@@ -82,8 +85,9 @@ class SettingsBackupValidationTest {
                 SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER to "-1000",
                 SettingsContract.KEY_CHIP_CONTENT to "switching",
                 SettingsContract.KEY_PREDICTION_TYPE to "120000",
-                "future_setting" to 12.5
-            ), Version1SettingsImporter.schema
+                "future_setting" to 12.5,
+            ),
+            Version1SettingsImporter.schema,
         )
     }
 
@@ -94,7 +98,7 @@ class SettingsBackupValidationTest {
         for (brightness in listOf("System", "Light", "Dark", "TrueBlack")) {
             SettingsBackupValidation.validate(
                 mapOf("ui_color_source" to "BatteryBlue", "ui_brightness" to brightness),
-                Version4SettingsImporter.schema
+                Version4SettingsImporter.schema,
             )
         }
     }

@@ -41,14 +41,22 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
             try {
                 val result = when (intent.action) {
                     ACTION_SEED -> seed(context, intent)
+
                     ACTION_APPEND -> append(context)
+
                     ACTION_HISTORY_WATCH -> ProfileHistoryObserver.watch(context)
+
                     ACTION_HISTORY_STATE -> ProfileHistoryObserver.snapshot(context, intent)
+
                     ACTION_HISTORY_IO -> ProfileHistoryIoVerification.run(context, intent)
+
                     ACTION_HISTORY_RESTORE -> ProfileHistoryIoVerification.restore(context, intent)
+
                     ACTION_VERIFY_JOURNAL -> ProfileJournalVerification.run(context, intent)
+
                     ACTION_SHIZUKU_STATUS -> ShizukuProfilingProbe.status(
-                        context, intent.getStringExtra("phase") ?: "status"
+                        context,
+                        intent.getStringExtra("phase") ?: "status",
                     )
 
                     ACTION_MEASURE_SHIZUKU -> {
@@ -59,17 +67,19 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
                             context,
                             intent.getStringExtra("phase") ?: "measurement",
                             intent.getBooleanExtra("enable", false),
-                            intent.getBooleanExtra("readerChecks", false)
+                            intent.getBooleanExtra("readerChecks", false),
                         )
                     }
 
                     ACTION_MEASURE_PRIVILEGED -> {
                         check(
                             intent.getBooleanExtra(
-                                "privileged", false
+                                "privileged",
+                                false,
                             ) && context.getSharedPreferences(
-                                SettingsContract.SETTINGS_FILE, 0
-                            ).getBoolean(SettingsContract.KEY_USE_ROOT, false)
+                                SettingsContract.SETTINGS_FILE,
+                                0,
+                            ).getBoolean(SettingsContract.KEY_USE_ROOT, false),
                         ) {
                             "Privileged profiling requires an explicitly enabled privileged fixture"
                         }
@@ -83,9 +93,11 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
             } catch (error: Exception) {
                 Log.e("ProfileFixture", "Fixture failed", error)
                 pending.resultCode = Activity.RESULT_CANCELED
-                pending.setResultExtras(Bundle().apply {
-                    putString("error", error.javaClass.simpleName + ": " + error.message)
-                })
+                pending.setResultExtras(
+                    Bundle().apply {
+                        putString("error", error.javaClass.simpleName + ": " + error.message)
+                    },
+                )
             } finally {
                 pending.finish()
             }
@@ -113,24 +125,25 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
                 .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")
                 .putBoolean(SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT, false)
                 .putString(SettingsContract.KEY_TEMPERATURE_UNIT, "celsius")
-                .putString(SettingsContract.KEY_AUTOSTART, "auto").commit()
+                .putString(SettingsContract.KEY_AUTOSTART, "auto").commit(),
         )
         val installed = context.packageManager.getPackageInfo(context.packageName, 0)
         val version = PackageInfoCompat.getLongVersionCode(installed)
         check(
             context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, 0).edit().clear()
                 .putBoolean(SettingsContract.KEY_FIRST_RUN, false)
-                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit()
+                .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, version).commit(),
         )
         check(
             context.getSharedPreferences(SettingsContract.SP_SERVICE_FILE, 0).edit().clear()
-                .commit()
+                .commit(),
         )
         check(context.getSharedPreferences(Predictor.STORE_NAME, 0).edit().clear().commit())
         check(MonitoringDesiredState.write(context, monitoring))
         context.deleteDatabase("alarms.db")
         // The next process needs durable fixture state; KTX edit discards commit failures.
-        @SuppressLint("UseKtx") val fixtureCommitted =
+        @SuppressLint("UseKtx")
+        val fixtureCommitted =
             context.getSharedPreferences("profile_fixture", 0).edit().clear()
                 .putLong("anchorMillis", anchor).putInt("appended", 0).commit()
         check(fixtureCommitted)
@@ -144,14 +157,14 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
                 status = if (index == 10_030) LogDatabase.STATUS_BOOT_COMPLETED else LogDatabase.encodeStatus(
                     if (charging) BatteryManager.BATTERY_STATUS_CHARGING else BatteryManager.BATTERY_STATUS_DISCHARGING,
                     if (charging) BatteryManager.BATTERY_PLUGGED_USB else 0,
-                    if (phase == 0) LogDatabase.STATUS_NEW else LogDatabase.STATUS_SAMPLE
+                    if (phase == 0) LogDatabase.STATUS_NEW else LogDatabase.STATUS_SAMPLE,
                 ),
                 charge = level,
                 time = anchor - (SAMPLE_COUNT - index) * SAMPLE_INTERVAL_MILLIS,
                 temperature = 250 + index % 80,
                 voltage = 3500 + level * 7,
                 currentMicroAmps = if (charging) 600_000L + index % 70 * 1_000 else -250_000L - index % 50 * 1_000,
-                remainingChargeMicroampHours = level * 30_000L
+                remainingChargeMicroampHours = level * 30_000L,
             )
         }
         val database = LogDatabase(context)
@@ -183,22 +196,23 @@ class ProfileFixtureReceiver : BroadcastReceiver() {
                         status = LogDatabase.encodeStatus(
                             BatteryManager.BATTERY_STATUS_CHARGING,
                             BatteryManager.BATTERY_PLUGGED_USB,
-                            LogDatabase.STATUS_SAMPLE
+                            LogDatabase.STATUS_SAMPLE,
                         ),
                         charge = 79,
                         time = anchor + sequence * 1_000L,
                         temperature = 310 + sequence,
                         voltage = 4053,
                         currentMicroAmps = 650_000L + sequence * 1_000L,
-                        remainingChargeMicroampHours = 2_370_000L
-                    )
-                )
+                        remainingChargeMicroampHours = 2_370_000L,
+                    ),
+                ),
             )
         } finally {
             database.close()
         }
         // Verify durable sequencing before reporting success; KTX edit discards commit failures.
-        @SuppressLint("UseKtx") val fixtureCommitted =
+        @SuppressLint("UseKtx")
+        val fixtureCommitted =
             fixture.edit().putInt("appended", sequence).commit()
         check(fixtureCommitted)
         return Bundle().apply { putInt("appended", sequence) }

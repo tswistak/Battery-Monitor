@@ -19,14 +19,16 @@ class AutoLogExportDirectoryLabelTest {
     @Test
     fun `primary storage prefix is hidden in settings summary`() {
         assertEquals(
-            "Download/path/to/logs", displayPathForDocumentId("primary:Download/path/to/logs")
+            "Download/path/to/logs",
+            displayPathForDocumentId("primary:Download/path/to/logs"),
         )
     }
 
     @Test
     fun `non-primary storage identifier is preserved`() {
         assertEquals(
-            "ABCD-1234:logs", displayPathForDocumentId("ABCD-1234:logs")
+            "ABCD-1234:logs",
+            displayPathForDocumentId("ABCD-1234:logs"),
         )
     }
 }

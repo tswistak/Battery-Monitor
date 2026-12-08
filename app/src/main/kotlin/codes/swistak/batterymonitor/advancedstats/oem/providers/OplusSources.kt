@@ -69,7 +69,7 @@ internal object OplusConfigfsSource : OemDataSource {
         "bdd_voltdiff_trend",
         "eis_current",
         "slow_chg_en",
-        "ppschg_power"
+        "ppschg_power",
     )
     private val usbFields = listOf(
         "fast_chg_type",
@@ -78,7 +78,7 @@ internal object OplusConfigfsSource : OemDataSource {
         "usbtemp_volt_r",
         "typec_cc_orientation",
         "reverse_chg_type",
-        "power_role"
+        "power_role",
     )
     private val commonFields = listOf(
         "deep_dischg_counts",
@@ -87,33 +87,45 @@ internal object OplusConfigfsSource : OemDataSource {
         "ui_power",
         "cpa_power",
         "protocol_type",
-        "slow_chg_en"
+        "slow_chg_en",
     )
     private val positiveValues =
         setOf("battery_soh", "battery_ui_soh", "soh_report", "battery_fcc", "design_capacity")
 
     override fun matches(device: OemDevice) = device.isOplus()
 
-    override fun collect(access: OemReadAccess): List<OemRaw> =
-        access.files(batteryFields.map { "$BATTERY/$it" } + usbFields.map { "$USB/$it" } + commonFields.map { "$COMMON/$it" } + listOf(
-            "$WIRELESS/real_type", "$WIRELESS/status_keep"
-        )).map { raw ->
-            val field = raw.path.substringAfterLast('/')
-            when {
-                raw.availability != OemAvailability.SUCCESS -> raw
-                raw.path == BCC && intTuple(raw.value.orEmpty()) == null -> raw.copy(availability = OemAvailability.MALFORMED)
+    override fun collect(access: OemReadAccess): List<OemRaw> = access.files(
+        batteryFields.map {
+            "$BATTERY/$it"
+        } + usbFields.map { "$USB/$it" } + commonFields.map { "$COMMON/$it" } +
+            listOf(
+                "$WIRELESS/real_type",
+                "$WIRELESS/status_keep",
+            ),
+    ).map { raw ->
+        val field = raw.path.substringAfterLast('/')
+        when {
+            raw.availability != OemAvailability.SUCCESS -> raw
 
-                raw.path == BCC && parseBcc(raw.value.orEmpty()) == null -> raw.copy(availability = OemAvailability.UNSUPPORTED)
+            raw.path == BCC && intTuple(
+                raw.value.orEmpty(),
+            ) == null -> raw.copy(availability = OemAvailability.MALFORMED)
 
-                raw.path == AGING && cellCount(raw.value.orEmpty()) == null -> raw.copy(availability = OemAvailability.MALFORMED)
+            raw.path == BCC && parseBcc(
+                raw.value.orEmpty(),
+            ) == null -> raw.copy(availability = OemAvailability.UNSUPPORTED)
 
-                field in positiveValues && raw.value?.trim()?.toIntOrNull() == 0 -> raw.copy(
-                    availability = OemAvailability.NOT_READY
-                )
+            raw.path == AGING && cellCount(
+                raw.value.orEmpty(),
+            ) == null -> raw.copy(availability = OemAvailability.MALFORMED)
 
-                else -> raw
-            }
+            field in positiveValues && raw.value?.trim()?.toIntOrNull() == 0 -> raw.copy(
+                availability = OemAvailability.NOT_READY,
+            )
+
+            else -> raw
         }
+    }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.flatMap { reading ->
         if (reading.availability != OemAvailability.SUCCESS) return@flatMap emptyList()
@@ -128,19 +140,21 @@ internal object OplusConfigfsSource : OemDataSource {
             kind: OemKind = OemKind.MEASUREMENT,
             scope: OemScope = OemScope.BATTERY,
             note: String? = null,
-            batteryStatistic: OemBatteryStatistic? = null
-        ) = listOfNotNull(number?.takeIf { it in range }?.let {
-            OemMeasurement(
-                metric,
-                path,
-                it.toString(),
-                unit,
-                kind,
-                scope,
-                note = note,
-                batteryStatistic = batteryStatistic
-            )
-        })
+            batteryStatistic: OemBatteryStatistic? = null,
+        ) = listOfNotNull(
+            number?.takeIf { it in range }?.let {
+                OemMeasurement(
+                    metric,
+                    path,
+                    it.toString(),
+                    unit,
+                    kind,
+                    scope,
+                    note = note,
+                    batteryStatistic = batteryStatistic,
+                )
+            },
+        )
 
         when (path) {
             BCC -> parseBcc(value)?.let { columns ->
@@ -154,8 +168,8 @@ internal object OplusConfigfsSource : OemDataSource {
                                 columns[column].toString(),
                                 OemUnit.MV,
                                 scope = OemScope.CELL,
-                                channel = index.toString()
-                            )
+                                channel = index.toString(),
+                            ),
                         )
                     }
                     if (columns[6] in 1500..5500) add(
@@ -165,104 +179,138 @@ internal object OplusConfigfsSource : OemDataSource {
                             columns[8].toString(),
                             OemUnit.MA,
                             scope = OemScope.PACK,
-                            note = "Gauge sign. Legacy tuples report average current. The driver may retain a sample during fast charging."
-                        )
+                            note = "Gauge sign. Legacy tuples report average current. The driver may retain a sample during fast charging.",
+                        ),
                     )
                 }
             }.orEmpty()
 
-            AGING -> listOfNotNull(cellCount(value)?.let {
-                OemMeasurement("cell_count", path, it.toString(), OemUnit.COUNT, OemKind.METADATA)
-            })
+            AGING -> listOfNotNull(
+                cellCount(value)?.let {
+                    OemMeasurement("cell_count", path, it.toString(), OemUnit.COUNT, OemKind.METADATA)
+                },
+            )
 
             "$BATTERY/battery_cc" -> numeric("cycle_count", OemUnit.COUNT, kind = OemKind.COUNTER)
+
             "$BATTERY/battery_ui_cc", "$BATTERY/cc_report" -> numeric(
-                unit = OemUnit.COUNT, kind = OemKind.COUNTER, note = "OEM-reported counter."
+                unit = OemUnit.COUNT,
+                kind = OemKind.COUNTER,
+                note = "OEM-reported counter.",
             )
 
             "$BATTERY/battery_fcc" -> numeric(
                 "reported_full_charge",
                 OemUnit.MAh,
                 1..Int.MAX_VALUE,
-                note = "May include OEM compensation and clamping."
+                note = "May include OEM compensation and clamping.",
             )
 
             "$BATTERY/battery_rm" -> numeric("remaining_charge", OemUnit.MAh)
+
             "$BATTERY/design_capacity" -> numeric(
                 "design_charge",
                 OemUnit.MAh,
                 1..Int.MAX_VALUE,
                 OemKind.METADATA,
-                batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE
+                batteryStatistic = OemBatteryStatistic.DESIGN_CHARGE,
             )
 
             "$BATTERY/battery_soh", "$BATTERY/battery_ui_soh", "$BATTERY/soh_report" -> numeric(
                 unit = OemUnit.PERCENT,
                 range = 1..100,
-                note = "OEM-reported health may include compensation."
+                note = "OEM-reported health may include compensation.",
             )
 
             "$BATTERY/chip_soc" -> numeric("state_of_charge", OemUnit.PERCENT, 0..100)
-            "$BATTERY/historic_soh_date" -> listOfNotNull(value.takeIf {
-                it.isNotBlank() && it !in setOf(
-                    "0", "unknown", "unsupport"
-                )
-            }?.let {
-                OemMeasurement(field, path, it, OemUnit.NONE, OemKind.METADATA)
-            })
 
-            "$BATTERY/charge_technology", "$BATTERY/voocchg_ing", "$BATTERY/ppschg_ing", "$BATTERY/battery_notify_code", "$BATTERY/slow_chg_en", "$COMMON/slow_chg_en", "$COMMON/protocol_type" -> numeric(
-                unit = OemUnit.NONE, kind = OemKind.STATE, scope = OemScope.CHARGER
+            "$BATTERY/historic_soh_date" -> listOfNotNull(
+                value.takeIf {
+                    it.isNotBlank() && it !in setOf(
+                        "0",
+                        "unknown",
+                        "unsupport",
+                    )
+                }?.let {
+                    OemMeasurement(field, path, it, OemUnit.NONE, OemKind.METADATA)
+                },
+            )
+
+            "$BATTERY/charge_technology", "$BATTERY/voocchg_ing", "$BATTERY/ppschg_ing", "$BATTERY/battery_notify_code",
+            "$BATTERY/slow_chg_en", "$COMMON/slow_chg_en", "$COMMON/protocol_type",
+            -> numeric(
+                unit = OemUnit.NONE,
+                kind = OemKind.STATE,
+                scope = OemScope.CHARGER,
             )
 
             "$BATTERY/authenticate", "$BATTERY/battery_used_flag" -> numeric(
-                unit = OemUnit.NONE, range = 0..1, kind = OemKind.STATE
+                unit = OemUnit.NONE,
+                range = 0..1,
+                kind = OemKind.STATE,
             )
 
             "$BATTERY/eis_current" -> if (number == 1 || number == -1) numeric(
-                "eis_charging_state", OemUnit.NONE, -1..1, OemKind.STATE, OemScope.CHARGER
+                "eis_charging_state",
+                OemUnit.NONE,
+                -1..1,
+                OemKind.STATE,
+                OemScope.CHARGER,
             ) else emptyList()
 
             "$BATTERY/vbat_uv" -> numeric(
-                "undervoltage_threshold", OemUnit.UNKNOWN, 1..Int.MAX_VALUE, OemKind.LIMIT
+                "undervoltage_threshold",
+                OemUnit.UNKNOWN,
+                1..Int.MAX_VALUE,
+                OemKind.LIMIT,
             )
 
             "$COMMON/deep_dischg_counts" -> numeric(
-                "deep_discharge_count", OemUnit.COUNT, kind = OemKind.COUNTER
+                "deep_discharge_count",
+                OemUnit.COUNT,
+                kind = OemKind.COUNTER,
             )
 
             "$COMMON/device_power" -> numeric(
                 "device_charge_power_limit",
                 OemUnit.MILLIWATTS,
                 kind = OemKind.LIMIT,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
 
             "$COMMON/adapter_power", "$COMMON/ui_power", "$COMMON/cpa_power" -> numeric(
-                unit = OemUnit.UNKNOWN, kind = OemKind.LIMIT, scope = OemScope.CHARGER
+                unit = OemUnit.UNKNOWN,
+                kind = OemKind.LIMIT,
+                scope = OemScope.CHARGER,
             )
 
-            "$USB/fast_chg_type", "$USB/usb_status", "$USB/typec_cc_orientation", "$USB/reverse_chg_type", "$USB/power_role" -> numeric(
-                unit = OemUnit.NONE, kind = OemKind.STATE, scope = OemScope.INPUT_PORT
+            "$USB/fast_chg_type", "$USB/usb_status", "$USB/typec_cc_orientation",
+            "$USB/reverse_chg_type", "$USB/power_role",
+            -> numeric(
+                unit = OemUnit.NONE,
+                kind = OemKind.STATE,
+                scope = OemScope.INPUT_PORT,
             )
 
             "$WIRELESS/real_type" -> numeric(
                 "wireless_charging_type",
                 OemUnit.NONE,
                 kind = OemKind.STATE,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
 
             "$WIRELESS/status_keep" -> numeric(
-                "wireless_status_keep", OemUnit.NONE, kind = OemKind.STATE, scope = OemScope.CHARGER
+                "wireless_status_keep",
+                OemUnit.NONE,
+                kind = OemKind.STATE,
+                scope = OemScope.CHARGER,
             )
 
             else -> emptyList()
         }
     }
 
-    private fun intTuple(value: String): List<Int>? =
-        value.split(',').map { it.trim().toIntOrNull() ?: return null }
+    private fun intTuple(value: String): List<Int>? = value.split(',').map { it.trim().toIntOrNull() ?: return null }
 
     // The legacy layout reserves columns 12–13. The v2 layout adds the topology discriminator.
     private fun parseBcc(value: String): List<Int>? = intTuple(value)?.takeIf {
@@ -289,15 +337,14 @@ internal object OplusLifecycleSource : OemDataSource {
         "battery_chem_id",
         "battery_manu_date",
         "battery_first_usage_date",
-        "gauge_type"
+        "gauge_type",
     )
 
     override fun matches(device: OemDevice) = device.isOplus()
 
-    override fun collect(access: OemReadAccess) =
-        access.files((fields + identifiers).map { "$BATTERY/$it" }).map {
-            if (it.path.substringAfterLast('/') in identifiers) it.copy(sensitivity = OemSensitivity.IDENTIFIER) else it
-        }
+    override fun collect(access: OemReadAccess) = access.files((fields + identifiers).map { "$BATTERY/$it" }).map {
+        if (it.path.substringAfterLast('/') in identifiers) it.copy(sensitivity = OemSensitivity.IDENTIFIER) else it
+    }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.mapNotNull { reading ->
         if (reading.availability != OemAvailability.SUCCESS || reading.sensitivity == OemSensitivity.IDENTIFIER) {
@@ -338,7 +385,7 @@ internal object OplusBatteryLogSource : OemDataSource {
         if (content == null || record.availability != OemAvailability.SUCCESS) {
             return listOf(
                 header,
-                record.copy(sensitivity = if (content == null) record.sensitivity else OemSensitivity.IDENTIFIER)
+                record.copy(sensitivity = if (content == null) record.sensitivity else OemSensitivity.IDENTIFIER),
             )
         }
         val confirmation = access.files(listOf(HEAD), multiline = true).singleOrNull()
@@ -370,7 +417,7 @@ internal object OplusBatteryLogSource : OemDataSource {
                 unit: OemUnit,
                 range: IntRange = 0..Int.MAX_VALUE,
                 kind: OemKind = OemKind.MEASUREMENT,
-                scope: OemScope = OemScope.BATTERY
+                scope: OemScope = OemScope.BATTERY,
             ) {
                 val value = fields[field]?.toIntOrNull()?.takeIf { it in range } ?: return
                 add(
@@ -381,8 +428,8 @@ internal object OplusBatteryLogSource : OemDataSource {
                         unit,
                         kind,
                         scope,
-                        note = "Battery log field: $field"
-                    )
+                        note = "Battery log field: $field",
+                    ),
                 )
             }
             number("vbat_mv", "gauge_voltage", OemUnit.MV, 1..Int.MAX_VALUE)
@@ -400,28 +447,28 @@ internal object OplusBatteryLogSource : OemDataSource {
                 OemUnit.NONE,
                 0..1,
                 OemKind.STATE,
-                OemScope.INPUT_PORT
+                OemScope.INPUT_PORT,
             )
             number(
                 "charge_type",
                 "charging_type",
                 OemUnit.NONE,
                 kind = OemKind.STATE,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
             number(
                 "notify_code",
                 "notify_code",
                 OemUnit.NONE,
                 kind = OemKind.STATE,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
             number(
                 "wired_ibus_ma",
                 "input_current",
                 OemUnit.MA,
                 -100_000..100_000,
-                scope = OemScope.INPUT_PORT
+                scope = OemScope.INPUT_PORT,
             )
             number("wired_vbus_mv", "input_voltage", OemUnit.MV, scope = OemScope.INPUT_PORT)
             number(
@@ -429,21 +476,21 @@ internal object OplusBatteryLogSource : OemDataSource {
                 "float_voltage_limit",
                 OemUnit.MV,
                 kind = OemKind.LIMIT,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
             number(
                 "fcc_ma",
                 "fast_charge_current_limit",
                 OemUnit.MA,
                 kind = OemKind.LIMIT,
-                scope = OemScope.CHARGER
+                scope = OemScope.CHARGER,
             )
             number(
                 "wired_icl_ma",
                 "input_current_limit",
                 OemUnit.MA,
                 kind = OemKind.LIMIT,
-                scope = OemScope.INPUT_PORT
+                scope = OemScope.INPUT_PORT,
             )
         }
     }
@@ -453,8 +500,10 @@ internal object OplusBatteryLogSource : OemDataSource {
         if (content.trim().lineSequence().count() != 1) return null
         val names = parseHeader(head) ?: return null
         val values = content.trim().split(',').map(String::trim)
-        if (names.size != values.size || names.first().isEmpty() && values.first()
-                .isNotEmpty()
+        if (names.size != values.size || (
+                names.first().isEmpty() && values.first()
+                    .isNotEmpty()
+                )
         ) return null
         return names.zip(values).filter { (name, _) -> name.isNotEmpty() }.toMap()
     }
@@ -505,7 +554,7 @@ internal object OplusTermCoefficientSource : OemDataSource {
                 value.toString(),
                 kind = OemKind.MODEL,
                 channel = (index / 3).toString(),
-                sensitivity = OemSensitivity.RAW
+                sensitivity = OemSensitivity.RAW,
             )
         }
     }

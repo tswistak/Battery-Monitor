@@ -14,10 +14,10 @@ package codes.swistak.batterymonitor.settings
 
 import android.content.SharedPreferences
 
-internal enum class TemperatureUnit(
-    val preferenceValue: String, val convertToFahrenheit: Boolean
-) {
-    CELSIUS("celsius", false), FAHRENHEIT("fahrenheit", true);
+internal enum class TemperatureUnit(val preferenceValue: String, val convertToFahrenheit: Boolean) {
+    CELSIUS("celsius", false),
+    FAHRENHEIT("fahrenheit", true),
+    ;
 
     companion object {
         fun fromPreference(value: String?): TemperatureUnit =

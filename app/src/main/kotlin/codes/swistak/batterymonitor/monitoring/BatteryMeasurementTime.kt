@@ -26,25 +26,27 @@ internal data class BatteryMeasurementTime(val wallMillis: Long, val elapsedMill
 
     companion object {
         fun now() = BatteryMeasurementTime(
-            System.currentTimeMillis(), runCatching { SystemClock.elapsedRealtime() }.getOrNull()
+            System.currentTimeMillis(),
+            runCatching { SystemClock.elapsedRealtime() }.getOrNull(),
         )
 
         fun fromBundle(bundle: Bundle?): BatteryMeasurementTime? {
             if (bundle == null || !bundle.containsKey("wall")) return null
             return BatteryMeasurementTime(
                 bundle.getLong("wall"),
-                bundle.getLong("elapsed").takeIf { bundle.containsKey("elapsed") && it >= 0 })
+                bundle.getLong("elapsed").takeIf { bundle.containsKey("elapsed") && it >= 0 },
+            )
         }
 
-        fun readMap(bundle: Bundle?): Map<String, BatteryMeasurementTime> =
-            bundle?.keySet()?.mapNotNull { key ->
-                fromBundle(bundle.getBundle(key))?.let { key to it }
-            }?.toMap().orEmpty()
+        fun readMap(bundle: Bundle?): Map<String, BatteryMeasurementTime> = bundle?.keySet()?.mapNotNull { key ->
+            fromBundle(bundle.getBundle(key))?.let { key to it }
+        }?.toMap().orEmpty()
     }
 }
 
 internal fun oldestMeasurementTime(
-    first: BatteryMeasurementTime?, second: BatteryMeasurementTime?
+    first: BatteryMeasurementTime?,
+    second: BatteryMeasurementTime?,
 ): BatteryMeasurementTime? {
     val firstElapsed = first?.elapsedMillis ?: return null
     val secondElapsed = second?.elapsedMillis ?: return null

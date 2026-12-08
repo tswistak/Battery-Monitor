@@ -16,7 +16,7 @@ internal val monochromaticDarkColorScheme = darkColorScheme(
     primary = Color.White,
     onPrimary = Color(0xFF1B1B1B),
     primaryContainer = Color(0xFFD4D4D4),
-    onPrimaryContainer = Color.Black
+    onPrimaryContainer = Color.Black,
 )
 
 internal fun contrast(foreground: Color, background: Color): Float {

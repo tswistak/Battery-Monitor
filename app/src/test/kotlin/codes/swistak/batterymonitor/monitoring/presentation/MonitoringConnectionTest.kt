@@ -58,7 +58,8 @@ class MonitoringConnectionTest {
         connection.expectCurrent(7)
         val waiting = connection.state.value
         val sample = CurrentSample(
-            BatteryCurrentReading(-420_000, "current_now", BatteryMeasurementTime(1_000, 100)), null
+            BatteryCurrentReading(-420_000, "current_now", BatteryMeasurementTime(1_000, 100)),
+            null,
         )
 
         assertTrue(connection.publishCurrent(generation, "process-a", 100, 7, sample))
@@ -168,8 +169,12 @@ class MonitoringConnectionTest {
 
         assertTrue(
             connection.publishCurrent(
-                generation, "process-a", 0, 7, CurrentSample(null, null)
-            )
+                generation,
+                "process-a",
+                0,
+                7,
+                CurrentSample(null, null),
+            ),
         )
 
         assertTrue(connection.current.value.connected)
@@ -179,18 +184,12 @@ class MonitoringConnectionTest {
     }
 
     private class FakeMessenger(private val connection: MonitoringConnection) {
-        fun send(
-            generation: Int,
-            process: String,
-            sequence: Long,
-            snapshot: MonitoringSnapshot = snapshot()
-        ): Boolean = connection.publishSnapshot(generation, process, sequence, snapshot)
+        fun send(generation: Int, process: String, sequence: Long, snapshot: MonitoringSnapshot = snapshot()): Boolean =
+            connection.publishSnapshot(generation, process, sequence, snapshot)
     }
 
     private companion object {
-        fun snapshot(
-            status: Int = 2, direction: Int = 2, target: Int = 80
-        ) = MonitoringSnapshot(
+        fun snapshot(status: Int = 2, direction: Int = 2, target: Int = 80) = MonitoringSnapshot(
             levelPercent = 72,
             status = status,
             health = 2,
@@ -203,9 +202,14 @@ class MonitoringConnectionTest {
             lastStatusTimeMillis = 1000,
             configuredPrediction = PredictionSnapshot(direction, target, false, 0, 1, 10),
             fullRangePrediction = PredictionSnapshot(
-                direction, if (status == 0) 0 else 100, false, 0, 2, 0
+                direction,
+                if (status == 0) 0 else 100,
+                false,
+                0,
+                2,
+                0,
             ),
-            observedAtMillis = 1500
+            observedAtMillis = 1500,
         )
     }
 
@@ -276,31 +280,31 @@ class MonitoringConnectionTest {
     }
 
     @Test
-    fun `unplug snapshot changes status direction and target in one state emission`() =
-        runBlocking {
-            val connection = MonitoringConnection()
-            connection.start()
-            val generation = connection.onServiceConnected()
-            assertTrue(connection.onHandshake(generation, "process-a"))
-            val messenger = FakeMessenger(connection)
-            val emissions = mutableListOf<MonitoringUiState>()
-            val collector = launch(Dispatchers.Unconfined) {
-                connection.state.collect { emissions += it }
-            }
-            try {
-                val charging = snapshot()
-                val unplugged = snapshot(0, 1, 20)
-                assertTrue(messenger.send(generation, "process-a", 1, charging))
-                assertTrue(messenger.send(generation, "process-a", 2, unplugged))
-                assertEquals(
-                    listOf(
-                        MonitoringUiState(),
-                        MonitoringUiState(MonitoringAvailability.LIVE, charging, "process-a", 1),
-                        MonitoringUiState(MonitoringAvailability.LIVE, unplugged, "process-a", 2)
-                    ), emissions
-                )
-            } finally {
-                collector.cancel()
-            }
+    fun `unplug snapshot changes status direction and target in one state emission`() = runBlocking {
+        val connection = MonitoringConnection()
+        connection.start()
+        val generation = connection.onServiceConnected()
+        assertTrue(connection.onHandshake(generation, "process-a"))
+        val messenger = FakeMessenger(connection)
+        val emissions = mutableListOf<MonitoringUiState>()
+        val collector = launch(Dispatchers.Unconfined) {
+            connection.state.collect { emissions += it }
         }
+        try {
+            val charging = snapshot()
+            val unplugged = snapshot(0, 1, 20)
+            assertTrue(messenger.send(generation, "process-a", 1, charging))
+            assertTrue(messenger.send(generation, "process-a", 2, unplugged))
+            assertEquals(
+                listOf(
+                    MonitoringUiState(),
+                    MonitoringUiState(MonitoringAvailability.LIVE, charging, "process-a", 1),
+                    MonitoringUiState(MonitoringAvailability.LIVE, unplugged, "process-a", 2),
+                ),
+                emissions,
+            )
+        } finally {
+            collector.cancel()
+        }
+    }
 }

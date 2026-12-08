@@ -32,15 +32,24 @@ internal object SettingsSnapshot {
 
     fun apply(preferences: SharedPreferences, snapshot: Bundle): Boolean {
         // KTX edit discards commit's Boolean; callers must detect a failed settings restore.
-        @SuppressLint("UseKtx") val editor = preferences.edit().clear()
+        @SuppressLint("UseKtx")
+        val editor = preferences.edit().clear()
         for (key in snapshot.keySet()) {
             // Preference values have heterogeneous types that must be inspected before choosing a setter.
-            when (@Suppress("DEPRECATION") val value = snapshot.get(key)) {
+            when (
+                @Suppress("DEPRECATION")
+                val value = snapshot.get(key)
+            ) {
                 is Boolean -> editor.putBoolean(key, value)
+
                 is Float -> editor.putFloat(key, value)
+
                 is Int -> editor.putInt(key, value)
+
                 is Long -> editor.putLong(key, value)
+
                 is String -> editor.putString(key, value)
+
                 is ArrayList<*> -> {
                     if (value.all { it is String }) {
                         editor.putStringSet(key, value.filterIsInstance<String>().toSet())
@@ -55,6 +64,7 @@ internal object SettingsSnapshot {
         for ((key, value) in values) {
             when (value) {
                 is Boolean, is Float, is Int, is Long, is String -> put(key, value)
+
                 is Set<*> -> if (value.all { it is String }) {
                     put(key, value.filterIsInstance<String>().toSet())
                 }

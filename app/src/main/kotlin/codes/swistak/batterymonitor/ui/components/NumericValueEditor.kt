@@ -45,9 +45,7 @@ sealed interface NumericInputResult {
     data class Error(val reason: NumericInputError) : NumericInputResult
 }
 
-fun parseLocalizedInt(
-    input: String, locale: Locale, min: Int, max: Int, step: Int
-): NumericInputResult {
+fun parseLocalizedInt(input: String, locale: Locale, min: Int, max: Int, step: Int): NumericInputResult {
     require(min <= max && step > 0)
     val text = input.trim()
     if (text.isEmpty()) return NumericInputResult.Error(NumericInputError.Empty)
@@ -59,7 +57,7 @@ fun parseLocalizedInt(
     }
     val position = ParsePosition(0)
     val number = parser.parse(text, position) as? BigDecimal ?: return NumericInputResult.Error(
-        NumericInputError.Invalid
+        NumericInputError.Invalid,
     )
     if (position.index != text.length) return NumericInputResult.Error(NumericInputError.Invalid)
     val value = try {
@@ -90,7 +88,7 @@ fun NumericValueDialog(
     modifier: Modifier = Modifier,
     message: String? = null,
     fieldLabel: String = label,
-    supportingText: String? = null
+    supportingText: String? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }
@@ -110,7 +108,7 @@ fun NumericValueDialog(
                 Modifier
                     .heightIn(max = 440.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm)
+                verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
             ) {
                 message?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 OutlinedTextField(
@@ -127,19 +125,22 @@ fun NumericValueDialog(
                     isError = result is NumericInputResult.Error,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done,
                     ),
                     keyboardActions = KeyboardActions(onDone = { valid?.let(onSave) }),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { valid?.let(onSave) }, enabled = valid != null
+                onClick = { valid?.let(onSave) },
+                enabled = valid != null,
             ) {
                 Text(saveLabel)
             }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(cancelLabel) } })
+        dismissButton = { TextButton(onClick = onCancel) { Text(cancelLabel) } },
+    )
 }

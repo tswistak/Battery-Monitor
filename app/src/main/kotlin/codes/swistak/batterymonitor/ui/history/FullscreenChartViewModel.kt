@@ -59,7 +59,7 @@ internal data class FullscreenChartUiState(
     val error: Boolean = false,
     val viewportCommand: Long = 0,
     val selectedMetric: HistorySelection? = null,
-    val componentChannels: List<HistoryPowerMonitorChannel> = emptyList()
+    val componentChannels: List<HistoryPowerMonitorChannel> = emptyList(),
 ) {
     val metrics: List<HistorySelection> get() = listOfNotNull(metric, comparison)
     val chart: DetailedHistoryChartModel? get() = charts[metric]
@@ -70,13 +70,14 @@ internal data class FullscreenChartUiState(
         return copy(
             metric = next,
             comparison = nextComparison,
-            selectedMetric = selectedMetric?.takeIf { it == next || it == nextComparison })
+            selectedMetric = selectedMetric?.takeIf { it == next || it == nextComparison },
+        )
     }
 
-    fun withComparison(next: HistorySelection?): FullscreenChartUiState =
-        if (next == metric) this else copy(
-            comparison = next,
-            selectedMetric = selectedMetric?.takeIf { it == metric || it == next })
+    fun withComparison(next: HistorySelection?): FullscreenChartUiState = if (next == metric) this else copy(
+        comparison = next,
+        selectedMetric = selectedMetric?.takeIf { it == metric || it == next },
+    )
 
     fun withAvailableComponents(channels: List<HistoryPowerMonitorChannel>): FullscreenChartUiState {
         fun available(selection: HistorySelection) =
@@ -92,13 +93,12 @@ internal data class FullscreenChartUiState(
             componentChannels = channels,
             selectedKey = selectedKey.takeIf { keepSelection },
             selectedRecord = selectedRecord.takeIf { keepSelection },
-            selectedMetric = selectedMetric.takeIf { keepSelection })
+            selectedMetric = selectedMetric.takeIf { keepSelection },
+        )
     }
 }
 
-internal fun boundedChartViewport(
-    range: HistoryRangeState, viewport: HistoryRangeState
-): HistoryRangeState {
+internal fun boundedChartViewport(range: HistoryRangeState, viewport: HistoryRangeState): HistoryRangeState {
     val start = viewport.start.coerceIn(range.start, range.end - 1)
     return HistoryRangeState(start, viewport.end.coerceIn(start + 1, range.end))
 }
@@ -126,11 +126,15 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             val current = mutable.value ?: return@launch
             try {
                 val changes = repository.historyChanges(
-                    appliedRevision, current.range.takeUnless { current.rangeLabel == "all" })
+                    appliedRevision,
+                    current.range.takeUnless {
+                        current.rangeLabel == "all"
+                    },
+                )
                 if (requestGeneration != generation) return@launch
                 if (changes.affectsRange) refresh()
                 else if (current.charts.isNotEmpty() && appliedChartGapMillis != repository.chartGapMillis) load(
-                    debounce = false
+                    debounce = false,
                 )
                 else {
                     appliedRevision = changes.revision
@@ -149,9 +153,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         }
     }
 
-    fun initialize(
-        metric: HistorySelection, range: HistoryRangeState, label: String, saved: Bundle?
-    ) {
+    fun initialize(metric: HistorySelection, range: HistoryRangeState, label: String, saved: Bundle?) {
         if (mutable.value != null) return
         val restoredRange = saved?.validRange("start", "end") ?: range
         val restoredMetric = savedHistorySelection(saved?.getString("metric")) ?: metric
@@ -166,7 +168,8 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             metric = restoredMetric,
             comparison = restoredComparison,
             viewport = boundedChartViewport(
-                restoredRange, saved?.validRange("visibleStart", "visibleEnd") ?: restoredRange
+                restoredRange,
+                saved?.validRange("visibleStart", "visibleEnd") ?: restoredRange,
             ),
             scaleMode = ChartScaleMode.entries.firstOrNull { it.name == saved?.getString("scale") }
                 ?: ChartScaleMode.AUTOMATIC,
@@ -178,9 +181,11 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             selectedMetric = restoredKey?.let {
                 val name = saved.getString("selectedMetric")
                 listOfNotNull(
-                    restoredMetric, restoredComparison
+                    restoredMetric,
+                    restoredComparison,
                 ).firstOrNull { it.savedName() == name }
-            })
+            },
+        )
         refresh()
     }
 
@@ -213,7 +218,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             selectedMetric = null,
             componentChannels = emptyList(),
             charts = emptyMap(),
-            boundsByMetric = emptyMap()
+            boundsByMetric = emptyMap(),
         )
         refresh()
     }
@@ -234,7 +239,8 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         if (before.viewport == bounded && pixels == pixelWidth) return
         pixelWidth = pixels
         mutable.value = before.copy(
-            viewport = bounded, viewportCommand = before.viewportCommand + if (command) 1 else 0
+            viewport = bounded,
+            viewportCommand = before.viewportCommand + if (command) 1 else 0,
         )
         load(debounce = true)
     }
@@ -257,7 +263,8 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
         mutable.value = current.copy(
             selectedKey = key,
             selectedRecord = null,
-            selectedMetric = metric.takeIf { key != null })
+            selectedMetric = metric.takeIf { key != null },
+        )
         loadSelection(key)
     }
 
@@ -279,7 +286,11 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
             try {
                 if (debounce) delay(120.milliseconds)
                 val changes = repository.historyChanges(
-                    appliedRevision, request.range.takeUnless { request.rangeLabel == "all" })
+                    appliedRevision,
+                    request.range.takeUnless {
+                        request.rangeLabel == "all"
+                    },
+                )
                 val revision = changes.revision
                 var resolved =
                     if (changes.affectsRange) request.copy(boundsByMetric = emptyMap()) else request
@@ -291,7 +302,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                             viewport = if (request.viewport == request.range) range
                             else boundedChartViewport(range, request.viewport),
                             charts = emptyMap(),
-                            boundsByMetric = emptyMap()
+                            boundsByMetric = emptyMap(),
                         )
                     }
                 }
@@ -309,7 +320,11 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                 }
                 val gapMillis = repository.chartGapMillis
                 val charts = repository.detailedCharts(
-                    resolved.range, resolved.metrics, resolved.viewport, width, gapMillis
+                    resolved.range,
+                    resolved.metrics,
+                    resolved.viewport,
+                    width,
+                    gapMillis,
                 )
                 ensureActive()
                 if (requestGeneration == generation) {
@@ -322,7 +337,7 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                             viewport = resolved.viewport,
                             charts = charts,
                             boundsByMetric = bounds,
-                            loading = false
+                            loading = false,
                         )
                     loadSelection(mutable.value?.selectedKey)
                     historyChanged()
@@ -352,7 +367,8 @@ internal class FullscreenChartViewModel(application: Application) : AndroidViewM
                     mutable.value = current.copy(
                         selectedKey = key.takeIf { record != null },
                         selectedRecord = record,
-                        selectedMetric = current.selectedMetric.takeIf { record != null })
+                        selectedMetric = current.selectedMetric.takeIf { record != null },
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled

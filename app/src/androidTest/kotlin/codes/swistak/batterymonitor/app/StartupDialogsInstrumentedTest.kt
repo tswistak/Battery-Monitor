@@ -69,11 +69,14 @@ class StartupDialogsInstrumentedTest {
     private lateinit var application: Application
     private lateinit var preferencePrefix: String
     private val granted = StartupEnvironment(
-        notificationPermissionRequired = true, notificationsGranted = true, batteryOptimized = false
+        notificationPermissionRequired = true,
+        notificationsGranted = true,
+        batteryOptimized = false,
     )
     private val preferences
         get() = context.getSharedPreferences(
-            SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+            SettingsContract.SP_MAIN_FILE,
+            Context.MODE_PRIVATE,
         )
     private val installedVersion: Long
         get() {
@@ -125,14 +128,15 @@ class StartupDialogsInstrumentedTest {
             assertTrue(
                 mainPreferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, installedVersion - 1)
-                    .commit()
+                    .commit(),
             )
             instrumentation.startActivitySync(
                 Intent(
-                    target, BatteryInfoActivity::class.java
+                    target,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoActivity.EXTRA_SECTION, "current")
                     .putExtra(BatteryInfoActivity.EXTRA_DETAIL, "measurement:voltage")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
             val title = target.getString(R.string.changelog_title)
             await { find(title) != null }
@@ -141,7 +145,7 @@ class StartupDialogsInstrumentedTest {
             assertEquals("Only the startup dialog may have a Compose dialog window", 1, dialogs())
             assertEquals(
                 installedVersion - 1,
-                mainPreferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+                mainPreferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
             )
             val original = requireNotNull(monitor.lastActivity)
             main { original.recreate() }
@@ -152,7 +156,7 @@ class StartupDialogsInstrumentedTest {
             assertEquals("Recreation keeps exactly one changelog dialog", 1, dialogs())
             assertEquals(
                 installedVersion - 1,
-                mainPreferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+                mainPreferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
             )
         } finally {
             main { monitor.lastActivity?.finish() }
@@ -164,7 +168,8 @@ class StartupDialogsInstrumentedTest {
             if (hadFirstRun) restore.putBoolean(SettingsContract.KEY_FIRST_RUN, firstRun)
             else restore.remove(SettingsContract.KEY_FIRST_RUN)
             if (hadAcknowledgement) restore.putLong(
-                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, acknowledgement
+                StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION,
+                acknowledgement,
             )
             else restore.remove(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION)
             assertTrue("Restore startup preferences after the Activity test", restore.commit())
@@ -195,8 +200,14 @@ class StartupDialogsInstrumentedTest {
                     val startup = ViewModelProvider(current)[StartupDialogViewModel::class.java]
                     val alarms = ViewModelProvider(current)[AlarmsViewModel::class.java].state.value
                     state =
-                        "lifecycle=${current.lifecycle.currentState},focused=${current.hasWindowFocus()}," + "destroyed=${current.isDestroyed},presentation=${startup.presentation}," + "systemAction=${startup.systemAction},blocksContentDialogs=${startup.blocksContentDialogs}," + "alarms.loading=${alarms.loading},alarms.hasSnapshot=${alarms.hasSnapshot}," + "alarms.readError=${alarms.readError},alarms.error=${alarms.error},alarms.busy=${alarms.busy}," + "visibleLabels=" + activitySemantics(
-                            current.window.decorView
+                        "lifecycle=${current.lifecycle.currentState},focused=${current.hasWindowFocus()}," +
+                        "destroyed=${current.isDestroyed},presentation=${startup.presentation}," +
+                        "systemAction=${startup.systemAction},blocksContentDialogs=${startup.blocksContentDialogs}," +
+                        "alarms.loading=${alarms.loading},alarms.hasSnapshot=${alarms.hasSnapshot}," +
+                        "alarms.readError=${alarms.readError},alarms.error=${alarms.error},alarms.busy=${alarms.busy}," +
+                        "visibleLabels=" +
+                        activitySemantics(
+                            current.window.decorView,
                         ).filterNot(::hiddenActivityNode).flatMap {
                             it.config.getOrNull(SemanticsProperties.Text).orEmpty()
                         }.take(12).joinToString("|") { it.text.take(80) }
@@ -204,7 +215,11 @@ class StartupDialogsInstrumentedTest {
             }
             val permission = when {
                 Build.VERSION.SDK_INT < 33 -> "not required"
-                target.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED -> "granted"
+
+                target.checkSelfPermission(
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED -> "granted"
+
                 else -> "denied"
             }
             val windows = automation.windows.take(8).joinToString(";") {
@@ -223,26 +238,28 @@ class StartupDialogsInstrumentedTest {
             if (Build.VERSION.SDK_INT >= 33) {
                 // This scenario needs permission before launch; revoking it would kill instrumentation.
                 automation.grantRuntimePermission(
-                    target.packageName, Manifest.permission.POST_NOTIFICATIONS
+                    target.packageName,
+                    Manifest.permission.POST_NOTIFICATIONS,
                 )
                 assertEquals(
                     "Notification permission prerequisite",
                     PackageManager.PERMISSION_GRANTED,
-                    target.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    target.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
                 )
             }
             assertTrue(MonitoringDesiredState.write(target, desired = false))
             assertTrue(
                 mainPreferences.edit().putBoolean(SettingsContract.KEY_FIRST_RUN, false)
                     .putLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, installedVersion)
-                    .commit()
+                    .commit(),
             )
             stage = "Launch the alarms activity with notification permission granted"
             val original = instrumentation.startActivitySync(
                 Intent(
-                    target, BatteryInfoActivity::class.java
+                    target,
+                    BatteryInfoActivity::class.java,
                 ).putExtra(BatteryInfoActivity.EXTRA_SECTION, SectionOwner.ALARMS.route)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             ) as BatteryInfoActivity
             activity = original
             lateinit var alarms: AlarmsViewModel
@@ -260,7 +277,7 @@ class StartupDialogsInstrumentedTest {
                         startup.presentation == StartupPresentation.BATTERY_OPTIMIZATION
                     ready =
                         !startup.blocksContentDialogs && original.lifecycle.currentState.isAtLeast(
-                            Lifecycle.State.RESUMED
+                            Lifecycle.State.RESUMED,
                         ) && original.hasWindowFocus()
                 }
                 ready || (batteryPromptVisible && find(target.getString(R.string.battery_optimized)) != null)
@@ -273,8 +290,9 @@ class StartupDialogsInstrumentedTest {
                 var ready = false
                 main {
                     ready =
-                        !startup.blocksContentDialogs && alarms.state.value.canMutate && original.lifecycle.currentState.isAtLeast(
-                            Lifecycle.State.RESUMED
+                        !startup.blocksContentDialogs && alarms.state.value.canMutate &&
+                        original.lifecycle.currentState.isAtLeast(
+                            Lifecycle.State.RESUMED,
                         ) && original.hasWindowFocus()
                 }
                 ready
@@ -284,7 +302,9 @@ class StartupDialogsInstrumentedTest {
             main {
                 val destination = activityDrawerItem(original, R.string.nav_current)
                 alarms.beginThreshold(
-                    "charge_rises", false, target.resources.configuration.locales[0]
+                    "charge_rises",
+                    false,
+                    target.resources.configuration.locales[0],
                 )
                 alarms.changeDraftInput("47")
                 assertTrue(alarms.hasUnsavedChanges)
@@ -315,20 +335,25 @@ class StartupDialogsInstrumentedTest {
                         val manualContainsConfirmation =
                             manualConfirmation != null && manualNodeWindowId == window.id
                         if (active && focused && manualContainsConfirmation) focusReady = true
-                        "id=${window.id},type=${window.type},active=$active,focused=$focused," + "platformContainsConfirmation=$platformContainsConfirmation," + "manualContainsConfirmation=$manualContainsConfirmation"
+                        "id=${window.id},type=${window.type},active=$active,focused=$focused," +
+                            "platformContainsConfirmation=$platformContainsConfirmation," +
+                            "manualContainsConfirmation=$manualContainsConfirmation"
                     }
                     lastFocusWindows = states.take(8).joinToString(";")
                     focusReady
                 }
             } finally {
-                instrumentation.sendStatus(0, Bundle().apply {
-                    putString("testDiagnostic", "alarmConfirmationFocus")
-                    putLong("elapsedMillis", android.os.SystemClock.uptimeMillis() - focusStartedAt)
-                    putBoolean("ready", focusReady)
-                    putInt("windowCount", focusWindowCount)
-                    putInt("manualNodeWindowId", manualNodeWindowId)
-                    putString("windows", lastFocusWindows)
-                })
+                instrumentation.sendStatus(
+                    0,
+                    Bundle().apply {
+                        putString("testDiagnostic", "alarmConfirmationFocus")
+                        putLong("elapsedMillis", android.os.SystemClock.uptimeMillis() - focusStartedAt)
+                        putBoolean("ready", focusReady)
+                        putInt("windowCount", focusWindowCount)
+                        putInt("manualNodeWindowId", manualNodeWindowId)
+                        putString("windows", lastFocusWindows)
+                    },
+                )
             }
             awaitNavigation("Close the drawer behind the dirty-draft confirmation") {
                 var closed = false
@@ -341,7 +366,7 @@ class StartupDialogsInstrumentedTest {
                 assertEquals(SectionOwner.ALARMS.route, saved.getString("nav_selected"))
                 assertEquals(
                     SectionOwner.CURRENT.route,
-                    saved.getBundle("pending_alarm_navigation")?.getString("section")
+                    saved.getBundle("pending_alarm_navigation")?.getString("section"),
                 )
                 assertEquals("47", alarms.state.value.draft?.thresholdInput)
             }
@@ -351,8 +376,9 @@ class StartupDialogsInstrumentedTest {
                 main {
                     val current = monitor.lastActivity as? BatteryInfoActivity
                     ready =
-                        current != null && current !== original && !current.isDestroyed && current.lifecycle.currentState.isAtLeast(
-                            Lifecycle.State.RESUMED
+                        current != null && current !== original && !current.isDestroyed &&
+                        current.lifecycle.currentState.isAtLeast(
+                            Lifecycle.State.RESUMED,
                         ) && !ViewModelProvider(current)[StartupDialogViewModel::class.java].blocksContentDialogs
                 }
                 ready
@@ -370,7 +396,7 @@ class StartupDialogsInstrumentedTest {
             main {
                 assertEquals(
                     "47",
-                    ViewModelProvider(restored)[AlarmsViewModel::class.java].state.value.draft?.thresholdInput
+                    ViewModelProvider(restored)[AlarmsViewModel::class.java].state.value.draft?.thresholdInput,
                 )
                 restored.selectSection(SectionOwner.CURRENT)
             }
@@ -386,7 +412,7 @@ class StartupDialogsInstrumentedTest {
             main {
                 assertTrue(
                     "Discard must first activate Current State",
-                    activityHasVisibleLabel(restored, R.string.nav_current)
+                    activityHasVisibleLabel(restored, R.string.nav_current),
                 )
             }
             stage = "Open the recreated activity drawer"
@@ -398,12 +424,14 @@ class StartupDialogsInstrumentedTest {
                 assertEquals(
                     "History must dispatch synchronously before the external intent",
                     SectionOwner.HISTORY.route,
-                    beforeExternal.getString("nav_selected")
+                    beforeExternal.getString("nav_selected"),
                 )
                 instrumentation.callActivityOnNewIntent(
-                    restored, Intent(
-                        target, BatteryInfoActivity::class.java
-                    ).putExtra(BatteryInfoActivity.EXTRA_SECTION, SectionOwner.HELP.route)
+                    restored,
+                    Intent(
+                        target,
+                        BatteryInfoActivity::class.java,
+                    ).putExtra(BatteryInfoActivity.EXTRA_SECTION, SectionOwner.HELP.route),
                 )
             }
             val externalStartedAt = android.os.SystemClock.uptimeMillis()
@@ -423,17 +451,19 @@ class StartupDialogsInstrumentedTest {
                             putString("navDetail", navigation.getString("nav_detail"))
                             putBoolean(
                                 "pendingAlarmNavigation",
-                                navigation.getBundle("pending_alarm_navigation") != null
+                                navigation.getBundle("pending_alarm_navigation") != null,
                             )
                             putString("lifecycle", restored.lifecycle.currentState.name)
                             putBoolean(
-                                "fragmentStateSaved", restored.supportFragmentManager.isStateSaved
+                                "fragmentStateSaved",
+                                restored.supportFragmentManager.isStateSaved,
                             )
                             putString(
                                 "visibleLabels",
                                 nodes.filterNot(::hiddenActivityNode).flatMap {
                                     it.config.getOrNull(SemanticsProperties.Text).orEmpty()
-                                }.take(12).joinToString("|") { it.text.take(80) })
+                                }.take(12).joinToString("|") { it.text.take(80) },
+                            )
                             putString(
                                 "drawerItems",
                                 nodes.filter { it.config.contains(SemanticsProperties.Selected) }
@@ -443,10 +473,11 @@ class StartupDialogsInstrumentedTest {
                                                 .joinToString { text -> text.text }.take(80)
                                         }:" + "selected=${it.config[SemanticsProperties.Selected]},hidden=${
                                             hiddenActivityNode(
-                                                it
+                                                it,
                                             )
                                         }"
-                                    })
+                                    },
+                            )
                         }
                         externalReady = drawerClosed && helpVisible
                     }
@@ -455,7 +486,8 @@ class StartupDialogsInstrumentedTest {
             } finally {
                 lastExternalState.putString("testDiagnostic", "externalHelpReadiness")
                 lastExternalState.putLong(
-                    "elapsedMillis", android.os.SystemClock.uptimeMillis() - externalStartedAt
+                    "elapsedMillis",
+                    android.os.SystemClock.uptimeMillis() - externalStartedAt,
                 )
                 lastExternalState.putBoolean("ready", externalReady)
                 instrumentation.sendStatus(0, lastExternalState)
@@ -466,7 +498,7 @@ class StartupDialogsInstrumentedTest {
                 assertNull(saved.getString("nav_detail"))
                 assertNull(
                     "Discard must consume the pending navigation",
-                    saved.getBundle("pending_alarm_navigation")
+                    saved.getBundle("pending_alarm_navigation"),
                 )
             }
             main { restored.openHelp("licenses") }
@@ -476,9 +508,10 @@ class StartupDialogsInstrumentedTest {
                     val saved = activityNavigationState(restored)
                     opened =
                         saved.getString("nav_selected") == SectionOwner.HELP.route && saved.getString(
-                            "nav_detail"
+                            "nav_detail",
                         ) == "help:licenses" && activityHasVisibleLabel(
-                            restored, R.string.help_licenses_title
+                            restored,
+                            R.string.help_licenses_title,
                         )
                 }
                 opened
@@ -492,25 +525,29 @@ class StartupDialogsInstrumentedTest {
                 assertEquals(SectionOwner.HELP.route, saved.getString("nav_selected"))
                 assertNull(
                     "Same-owner navigation must leave the license detail for the section root",
-                    saved.getString("nav_detail")
+                    saved.getString("nav_detail"),
                 )
             }
             awaitNavigation("Return same-owner navigation to the Help root") {
                 var rootVisible = false
                 main {
                     rootVisible = activityDrawerClosed(restored) && activityHasVisibleLabel(
-                        restored, R.string.nav_help
+                        restored,
+                        R.string.nav_help,
                     ) && activityHasVisibleLabel(restored, R.string.help_cat_version)
                 }
                 rootVisible
             }
         } catch (failure: Throwable) {
             val details = runCatching(::diagnostics).getOrElse { "Diagnostics unavailable: $it" }
-            instrumentation.sendStatus(0, Bundle().apply {
-                putString("testDiagnostic", "alarmNavigationFailure")
-                putString("stage", stage)
-                putString("state", details)
-            })
+            instrumentation.sendStatus(
+                0,
+                Bundle().apply {
+                    putString("testDiagnostic", "alarmNavigationFailure")
+                    putString("stage", stage)
+                    putString("state", details)
+                },
+            )
             throw failure
         } finally {
             main { monitor.lastActivity?.finish() }
@@ -557,13 +594,14 @@ class StartupDialogsInstrumentedTest {
             assertTrue(
                 find(
                     context.getString(
-                        R.string.changelog_version, controller.versionName
-                    )
-                ) != null
+                        R.string.changelog_version,
+                        controller.versionName,
+                    ),
+                ) != null,
             )
             assertEquals(
                 installedVersion - 1,
-                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
             )
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             instrumentation.waitForIdleSync()
@@ -576,7 +614,7 @@ class StartupDialogsInstrumentedTest {
             assertEquals(1, confirmations)
             assertEquals(
                 installedVersion,
-                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1)
+                preferences.getLong(StartupDialogViewModel.KEY_ACKNOWLEDGED_VERSION, -1),
             )
             val nextLaunch = controller()
             main { nextLaunch.advance(granted) }
@@ -588,7 +626,6 @@ class StartupDialogsInstrumentedTest {
             automation.serviceInfo = info
         }
     }
-
 
     private fun controller(handle: SavedStateHandle = SavedStateHandle()): StartupDialogViewModel {
         lateinit var controller: StartupDialogViewModel
@@ -603,7 +640,8 @@ class StartupDialogsInstrumentedTest {
     }
 
     private fun applicationWindows() = instrumentation.uiAutomation.windows.filter {
-        it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == instrumentation.targetContext.packageName
+        it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
+            it.root?.packageName?.toString() == instrumentation.targetContext.packageName
     }
 
     private fun dialogs(): Int = main {
@@ -625,9 +663,7 @@ class StartupDialogsInstrumentedTest {
 
     private fun activitySemantics(root: View): List<SemanticsNode> = composeNodes(root)
 
-    private fun openActivityDrawer(
-        activity: BatteryInfoActivity, stage: String, diagnostics: () -> String
-    ) {
+    private fun openActivityDrawer(activity: BatteryInfoActivity, stage: String, diagnostics: () -> String) {
         main {
             val menu = activitySemantics(activity.window.decorView).first {
                 it.config.getOrNull(SemanticsProperties.ContentDescription)
@@ -647,11 +683,15 @@ class StartupDialogsInstrumentedTest {
     }
 
     private fun activityDrawerItem(
-        activity: BatteryInfoActivity, label: Int, includeHidden: Boolean = false
+        activity: BatteryInfoActivity,
+        label: Int,
+        includeHidden: Boolean = false,
     ): SemanticsNode = activitySemantics(activity.window.decorView).first {
-        it.config.contains(SemanticsProperties.Selected) && (includeHidden || !hiddenActivityNode(
-            it
-        )) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
+        it.config.contains(SemanticsProperties.Selected) && (
+            includeHidden || !hiddenActivityNode(
+                it,
+            )
+            ) && it.config.getOrNull(SemanticsProperties.Text)?.any { text ->
             text.text == activity.getString(label)
         } == true
     }
@@ -671,7 +711,8 @@ class StartupDialogsInstrumentedTest {
         }
 
     private fun hiddenActivityNode(node: SemanticsNode): Boolean =
-        node.config.contains(SemanticsProperties.HideFromAccessibility) || node.parent?.let(::hiddenActivityNode) == true
+        node.config.contains(SemanticsProperties.HideFromAccessibility) ||
+            node.parent?.let(::hiddenActivityNode) == true
 
     private fun find(text: String): AccessibilityNodeInfo? {
         fun search(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
@@ -684,11 +725,7 @@ class StartupDialogsInstrumentedTest {
         return instrumentation.uiAutomation.rootInActiveWindow?.let(::search)
     }
 
-    private fun click(
-        text: String,
-        stage: String = "Find clickable text: $text",
-        diagnostics: () -> String = { "" }
-    ) {
+    private fun click(text: String, stage: String = "Find clickable text: $text", diagnostics: () -> String = { "" }) {
         await(stage, diagnostics) { find(text) != null }
         var node = find(text)
         while (node != null && !node.isClickable) node = node.parent
@@ -699,7 +736,7 @@ class StartupDialogsInstrumentedTest {
     private fun await(
         stage: String = "Startup dialogs did not reach the expected state",
         diagnostics: () -> String = { "" },
-        condition: () -> Boolean
+        condition: () -> Boolean,
     ) = awaitCondition({
         val details = runCatching(diagnostics).getOrElse { "Diagnostics unavailable: $it" }
         "$stage: $details"

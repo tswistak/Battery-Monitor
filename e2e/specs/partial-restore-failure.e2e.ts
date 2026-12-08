@@ -54,9 +54,9 @@ describe('Partial general backup restore failure', () => {
         await confirmAllAvailableCategories();
         await chooseReplaceHistory();
         await requireText(
-            'Some data could not be restored. Successfully restored: Settings. '
-            + 'Data that may have been partly restored: Alarms. '
-            + 'Please check these sections before trying again.',
+            'Some data could not be restored. Successfully restored: Settings. ' +
+                'Data that may have been partly restored: Alarms. ' +
+                'Please check these sections before trying again.',
         );
         await clickText('Okay');
 
@@ -68,8 +68,13 @@ describe('Partial general backup restore failure', () => {
         await expect(after.logs).toEqual(before.logs);
         await expect(after.logs).toEqual([
             {
-                status: 3, charge: 33, time: 1_710_000_000_000,
-                temperature: 299, voltage: 3999, current: null, remaining_charge_uah: null,
+                status: 3,
+                charge: 33,
+                time: 1_710_000_000_000,
+                temperature: 299,
+                voltage: 3999,
+                current: null,
+                remaining_charge_uah: null,
             },
         ]);
         await expect(after.predictor).toEqual(before.predictor);

@@ -17,18 +17,15 @@ package codes.swistak.batterymonitor.monitoring
 
 import java.util.concurrent.Executor
 
-internal data class CurrentSample(
-    val now: BatteryCurrentReading?, val average: BatteryCurrentReading?
-) {
-    fun selected(preferAverage: Boolean): BatteryCurrentReading? =
-        if (preferAverage) average ?: now else now
+internal data class CurrentSample(val now: BatteryCurrentReading?, val average: BatteryCurrentReading?) {
+    fun selected(preferAverage: Boolean): BatteryCurrentReading? = if (preferAverage) average ?: now else now
 }
 
 internal class CurrentAcquisition(
     private val readNow: () -> BatteryCurrentReading?,
     private val readAverage: () -> BatteryCurrentReading?,
     private val executor: Executor,
-    private val deliver: (() -> Unit) -> Unit
+    private val deliver: (() -> Unit) -> Unit,
 ) {
     private class Request {
         var includeAverage = false

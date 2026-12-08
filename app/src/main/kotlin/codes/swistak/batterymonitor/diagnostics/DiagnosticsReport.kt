@@ -31,7 +31,9 @@ internal object DiagnosticsReport {
     private const val MAX_EXIT_DESCRIPTION_LENGTH = 240
 
     enum class ShizukuStatus {
-        NOT_RUNNING, PERMISSION_GRANTED, PERMISSION_MISSING
+        NOT_RUNNING,
+        PERMISSION_GRANTED,
+        PERMISSION_MISSING,
     }
 
     data class Captured(
@@ -40,7 +42,7 @@ internal object DiagnosticsReport {
         val processExits: List<ProcessExit>?,
         val debugLogs: String,
         val oemReadings: List<OemReading>,
-        val oemLimitations: List<String>
+        val oemLimitations: List<String>,
     )
 
     data class ProcessExit(val summary: String, val description: String?)
@@ -50,7 +52,7 @@ internal object DiagnosticsReport {
         rootAvailable: Boolean?,
         shizukuStatus: ShizukuStatus,
         oemSnapshots: List<AdvancedBatterySnapshot> = emptyList(),
-        oemLimitations: List<String> = emptyList()
+        oemLimitations: List<String> = emptyList(),
     ): Captured {
         val capturedAtMillis = System.currentTimeMillis()
         val processExitsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
@@ -61,35 +63,36 @@ internal object DiagnosticsReport {
             runCatching {
                 buildString {
                     DebugLogCollector.appendToReport(
-                        context, this
+                        context,
+                        this,
                     )
                 }
             }.getOrDefault("\nDebug logs unavailable\n"),
             oemSnapshots.flatMap(AdvancedBatterySnapshot::oemReadings),
-            oemLimitations.toList()
+            oemLimitations.toList(),
         )
     }
 
-    fun create(
-        captured: Captured, includeDebugLogs: Boolean = false, includeOemRaw: Boolean = false
-    ): String = buildString {
-        append(captured.summary)
-        if (captured.processExitsAvailable) {
-            appendProcessExits(captured.processExits, includeDebugLogs)
+    fun create(captured: Captured, includeDebugLogs: Boolean = false, includeOemRaw: Boolean = false): String =
+        buildString {
+            append(captured.summary)
+            if (captured.processExitsAvailable) {
+                appendProcessExits(captured.processExits, includeDebugLogs)
+            }
+            appendOemReadings(captured.oemReadings, includeRaw = includeOemRaw)
+            captured.oemLimitations.forEach { appendLine(it) }
+            if (includeDebugLogs) append(captured.debugLogs)
         }
-        appendOemReadings(captured.oemReadings, includeRaw = includeOemRaw)
-        captured.oemLimitations.forEach { appendLine(it) }
-        if (includeDebugLogs) append(captured.debugLogs)
-    }
 
     private fun summary(
         context: Context,
         rootAvailable: Boolean?,
         shizukuStatus: ShizukuStatus,
-        capturedAtMillis: Long
+        capturedAtMillis: Long,
     ): String {
         val settings = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE
+            SettingsContract.SETTINGS_FILE,
+            Context.MODE_PRIVATE,
         )
         val healthState = MonitoringHealthStore.read(context)
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -98,9 +101,14 @@ internal object DiagnosticsReport {
         val now = SystemClock.elapsedRealtime()
         val heartbeat = healthState.serviceHeartbeatElapsedTime
         val databaseHeartbeat = healthState.databaseHeartbeatElapsedTime
-        @SuppressLint("AppBundleLocaleChanges") val reportContext =
+
+        @SuppressLint("AppBundleLocaleChanges")
+        val reportContext =
             context.createConfigurationContext(
-                Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) })
+                Configuration(context.resources.configuration).apply {
+                    setLocale(Locale.ENGLISH)
+                },
+            )
 
         fun booleanStatus(value: Boolean): String = if (value) "Yes" else "No"
         fun line(label: String, value: CharSequence): String = "$label: $value"
@@ -122,8 +130,9 @@ internal object DiagnosticsReport {
             append(diagnosticReportHeader(context, "Diagnostics", capturedAtMillis))
             appendLine(
                 line(
-                    "Notifications", booleanStatus(notificationManager.areNotificationsEnabled())
-                )
+                    "Notifications",
+                    booleanStatus(notificationManager.areNotificationsEnabled()),
+                ),
             )
             appendLine(line("Root access", rootStatus))
             appendLine(line("Shizuku access", shizukuStatusText))
@@ -132,8 +141,8 @@ internal object DiagnosticsReport {
                 appendLine(
                     line(
                         permission.permissionName,
-                        if (permission in adbGrants) "Granted" else "Not granted"
-                    )
+                        if (permission in adbGrants) "Granted" else "Not granted",
+                    ),
                 )
             }
             appendLine(line("Battery optimization", optimizationStatus))
@@ -141,38 +150,41 @@ internal object DiagnosticsReport {
                 context.getSystemService(ActivityManager::class.java)?.let {
                     appendLine(
                         line(
-                            "Background restricted", booleanStatus(it.isBackgroundRestricted)
-                        )
+                            "Background restricted",
+                            booleanStatus(it.isBackgroundRestricted),
+                        ),
                     )
                 }
             }
             appendLine(
                 line(
-                    "Monitoring service", monitoringStatus(
+                    "Monitoring service",
+                    monitoringStatus(
                         reportContext,
                         BackgroundServiceWatchdog.isServiceDesired(context),
                         now,
                         heartbeat,
-                        "No recent response"
-                    )
-                )
+                        "No recent response",
+                    ),
+                ),
             )
             appendLine(
                 line(
-                    "Logging database", monitoringStatus(
+                    "Logging database",
+                    monitoringStatus(
                         reportContext,
                         settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
                         now,
                         databaseHeartbeat,
-                        "No recent successful database access"
-                    )
-                )
+                        "No recent successful database access",
+                    ),
+                ),
             )
             appendLine(
                 line(
                     "Debug logs",
-                    booleanStatus(settings.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false))
-                )
+                    booleanStatus(settings.getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false)),
+                ),
             )
         }
     }
@@ -188,16 +200,15 @@ internal object DiagnosticsReport {
         return exits.map { exit ->
             val reason = exitReasonName(exit.reason)
             val summary =
-                "${Instant.ofEpochMilli(exit.timestamp)} ${exit.processName} (pid=${exit.pid}): " + "$reason (${exit.reason}), status=${exit.status}, importance=${exit.importance}"
+                "${Instant.ofEpochMilli(exit.timestamp)} ${exit.processName} (pid=${exit.pid}): " +
+                    "$reason (${exit.reason}), status=${exit.status}, importance=${exit.importance}"
             val description = exit.description?.lineSequence()?.firstOrNull()?.trim()
                 ?.take(MAX_EXIT_DESCRIPTION_LENGTH)?.takeIf(String::isNotEmpty)
             ProcessExit(summary, description)
         }
     }
 
-    private fun StringBuilder.appendProcessExits(
-        exits: List<ProcessExit>?, includeDebugLogs: Boolean
-    ) {
+    private fun StringBuilder.appendProcessExits(exits: List<ProcessExit>?, includeDebugLogs: Boolean) {
         appendLine().appendLine("Recent Android process exits")
         if (exits.isNullOrEmpty()) {
             appendLine(if (exits == null) "Unavailable" else "None recorded by Android")
@@ -207,7 +218,7 @@ internal object DiagnosticsReport {
             append(summary)
             if (includeDebugLogs) description?.let {
                 append("; Android description: ").append(
-                    it
+                    it,
                 )
             }
             appendLine()
@@ -235,7 +246,11 @@ internal object DiagnosticsReport {
     }
 
     private fun monitoringStatus(
-        context: Context, enabled: Boolean, now: Long, timestamp: Long, unavailableText: String
+        context: Context,
+        enabled: Boolean,
+        now: Long,
+        timestamp: Long,
+        unavailableText: String,
     ): String {
         if (!enabled) return "Disabled"
         if (timestamp !in 1..now) return unavailableText

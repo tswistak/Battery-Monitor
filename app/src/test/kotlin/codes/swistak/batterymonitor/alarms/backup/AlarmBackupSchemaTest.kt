@@ -27,7 +27,8 @@ class AlarmBackupSchemaTest {
     fun `alarm backups use the latest schema version`() {
         assertEquals(3, AlarmBackup.SCHEMA_VERSION)
         assertEquals(
-            setOf("enabled", "type", "threshold"), Version1AlarmImporter.schema.keys
+            setOf("enabled", "type", "threshold"),
+            Version1AlarmImporter.schema.keys,
         )
         assertFalse(Version1AlarmImporter.schema.containsKey("_id"))
         assertFalse(Version1AlarmImporter.schema.containsKey("ringtone"))
@@ -36,23 +37,26 @@ class AlarmBackupSchemaTest {
     @Test
     fun `version one restores all supported alarm settings`() {
         assertEquals(
-            AlarmRecord(false, "temp_rises", "375"), Version1AlarmImporter.restore(
-                mapOf("enabled" to false, "type" to "temp_rises", "threshold" to "375")
-            )
+            AlarmRecord(false, "temp_rises", "375"),
+            Version1AlarmImporter.restore(
+                mapOf("enabled" to false, "type" to "temp_rises", "threshold" to "375"),
+            ),
         )
     }
 
     @Test
     fun `missing and invalid values use safe defaults`() {
         assertEquals(
-            AlarmRecord(true, "charge_drops", "20"), Version1AlarmImporter.restore(
-                mapOf("type" to "charge_drops", "threshold" to "invalid")
-            )
+            AlarmRecord(true, "charge_drops", "20"),
+            Version1AlarmImporter.restore(
+                mapOf("type" to "charge_drops", "threshold" to "invalid"),
+            ),
         )
         assertEquals(
-            AlarmRecord(true, "fully_charged", ""), Version1AlarmImporter.restore(
-                mapOf("type" to "fully_charged", "threshold" to "50")
-            )
+            AlarmRecord(true, "fully_charged", ""),
+            Version1AlarmImporter.restore(
+                mapOf("type" to "fully_charged", "threshold" to "50"),
+            ),
         )
     }
 
@@ -64,7 +68,8 @@ class AlarmBackupSchemaTest {
     @Test
     fun `version two contains the same portable alarm fields`() {
         assertEquals(
-            setOf("enabled", "type", "threshold"), Version2AlarmImporter.schema.keys
+            setOf("enabled", "type", "threshold"),
+            Version2AlarmImporter.schema.keys,
         )
         assertFalse(Version2AlarmImporter.schema.containsKey("_id"))
         assertFalse(Version2AlarmImporter.schema.containsKey("ringtone"))
@@ -73,18 +78,20 @@ class AlarmBackupSchemaTest {
     @Test
     fun `charging limit met is imported as a threshold-less alarm`() {
         assertEquals(
-            AlarmRecord(true, "charging_limit_met", ""), Version2AlarmImporter.restore(
-                mapOf("enabled" to true, "type" to "charging_limit_met", "threshold" to "80")
-            )
+            AlarmRecord(true, "charging_limit_met", ""),
+            Version2AlarmImporter.restore(
+                mapOf("enabled" to true, "type" to "charging_limit_met", "threshold" to "80"),
+            ),
         )
     }
 
     @Test
     fun `discharging limit met is imported as a threshold-less alarm`() {
         assertEquals(
-            AlarmRecord(false, "discharging_limit_met", ""), Version2AlarmImporter.restore(
-                mapOf("enabled" to false, "type" to "discharging_limit_met", "threshold" to "20")
-            )
+            AlarmRecord(false, "discharging_limit_met", ""),
+            Version2AlarmImporter.restore(
+                mapOf("enabled" to false, "type" to "discharging_limit_met", "threshold" to "20"),
+            ),
         )
     }
 
@@ -92,17 +99,18 @@ class AlarmBackupSchemaTest {
     fun `target alarm records round trip with an empty threshold`() {
         for (type in listOf("charging_limit_met", "discharging_limit_met")) {
             val record = Version2AlarmImporter.restore(
-                mapOf("enabled" to true, "type" to type, "threshold" to "50")
+                mapOf("enabled" to true, "type" to type, "threshold" to "50"),
             )!!
             assertEquals("", record.threshold)
             assertEquals(
-                record, Version2AlarmImporter.restore(
+                record,
+                Version2AlarmImporter.restore(
                     mapOf(
                         "enabled" to record.enabled,
                         "type" to record.type,
-                        "threshold" to record.threshold
-                    )
-                )
+                        "threshold" to record.threshold,
+                    ),
+                ),
             )
         }
     }
@@ -110,14 +118,16 @@ class AlarmBackupSchemaTest {
     @Test
     fun `version two keeps validating generic threshold alarms`() {
         assertEquals(
-            AlarmRecord(true, "charge_rises", "90"), Version2AlarmImporter.restore(
-                mapOf("enabled" to true, "type" to "charge_rises", "threshold" to "90")
-            )
+            AlarmRecord(true, "charge_rises", "90"),
+            Version2AlarmImporter.restore(
+                mapOf("enabled" to true, "type" to "charge_rises", "threshold" to "90"),
+            ),
         )
         assertEquals(
-            AlarmRecord(true, "charge_rises", "90"), Version2AlarmImporter.restore(
-                mapOf("enabled" to true, "type" to "charge_rises", "threshold" to "not_a_number")
-            )
+            AlarmRecord(true, "charge_rises", "90"),
+            Version2AlarmImporter.restore(
+                mapOf("enabled" to true, "type" to "charge_rises", "threshold" to "not_a_number"),
+            ),
         )
     }
 

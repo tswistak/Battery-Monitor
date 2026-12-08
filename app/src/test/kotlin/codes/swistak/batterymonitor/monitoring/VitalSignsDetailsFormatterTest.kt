@@ -20,13 +20,14 @@ class VitalSignsDetailsFormatterTest {
         SettingsContract.VITAL_SIGN_HEALTH to "Healthy",
         SettingsContract.VITAL_SIGN_TEMPERATURE to "25.0°C",
         SettingsContract.VITAL_SIGN_VOLTAGE to "4.1V",
-        SettingsContract.VITAL_SIGN_STATUS_DURATION to "2h"
+        SettingsContract.VITAL_SIGN_STATUS_DURATION to "2h",
     )
 
     @Test
     fun `collapsed line joins values without labels`() {
         assertEquals(
-            "Healthy / 25.0°C / 4.1V / 2h", VitalSignsDetailsFormatter.collapsedLine(entries)
+            "Healthy / 25.0°C / 4.1V / 2h",
+            VitalSignsDetailsFormatter.collapsedLine(entries),
         )
     }
 

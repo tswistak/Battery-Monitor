@@ -17,9 +17,7 @@ import android.content.SharedPreferences
 internal interface SettingsImporter {
     val schema: Map<String, Class<*>>
 
-    fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    )
+    fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>)
 }
 
 internal fun settingsImporterForVersion(version: Int): SettingsImporter {

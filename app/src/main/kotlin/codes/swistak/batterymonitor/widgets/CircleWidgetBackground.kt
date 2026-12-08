@@ -52,7 +52,10 @@ internal class CircleWidgetBackground(context: Context) {
         val bottomRight = dimension - (arcStrokeWidth / 2).toInt()
 
         val oval = RectF(
-            topLeft.toFloat(), topLeft.toFloat(), bottomRight.toFloat(), bottomRight.toFloat()
+            topLeft.toFloat(),
+            topLeft.toFloat(),
+            bottomRight.toFloat(),
+            bottomRight.toFloat(),
         )
 
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)

@@ -17,7 +17,11 @@ import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 
 internal fun batteryHistoryObservation(
-    fields: Map<String, Int>, time: Long, current: Long?, remainingCharge: Long?, percent: Int
+    fields: Map<String, Int>,
+    time: Long,
+    current: Long?,
+    remainingCharge: Long?,
+    percent: Int,
 ): LogRecord {
     val plugged =
         fields["plugged"]?.takeIf { it in setOf(0, 1, 2, 4) } ?: BatteryInfo.PLUGGED_UNKNOWN
@@ -32,5 +36,6 @@ internal fun batteryHistoryObservation(
         temperature = fields["temperature"]?.takeIf { it in -1000..2000 },
         voltage = fields["voltage"]?.takeIf(BatteryVoltageValidator::isValidBroadcastMillivolts),
         currentMicroAmps = current?.takeIf(BatteryCurrent::isValidMicroAmps),
-        remainingChargeMicroampHours = remainingCharge?.takeIf { it >= 0 })
+        remainingChargeMicroampHours = remainingCharge?.takeIf { it >= 0 },
+    )
 }

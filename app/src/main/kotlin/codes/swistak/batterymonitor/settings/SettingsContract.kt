@@ -109,7 +109,7 @@ internal object SettingsContract {
         CHIP_CONTENT_VOLTAGE,
         CHIP_CONTENT_CURRENT,
         CHIP_CONTENT_CHARGE,
-        CHIP_CONTENT_POWER
+        CHIP_CONTENT_POWER,
     )
 
     val DEFAULT_CHIP_CONTENT: Set<String> = setOf(CHIP_CONTENT_PERCENTAGE)
@@ -141,7 +141,7 @@ internal object SettingsContract {
         VITAL_SIGN_CURRENT,
         VITAL_SIGN_CHARGE,
         VITAL_SIGN_STATUS_DURATION,
-        VITAL_SIGN_POWER
+        VITAL_SIGN_POWER,
     )
 
     val DEFAULT_VITAL_SIGNS_CONTENT: Set<String> = ALL_VITAL_SIGNS_CONTENT.take(3).toSet()

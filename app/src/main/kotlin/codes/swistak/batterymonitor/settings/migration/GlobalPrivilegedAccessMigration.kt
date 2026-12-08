@@ -18,17 +18,17 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 internal object GlobalPrivilegedAccessMigration : SettingsMigration {
     override val version: Int = 5
 
-    override fun migrate(
-        preferences: SharedPreferences, editor: SharedPreferences.Editor
-    ) {
+    override fun migrate(preferences: SharedPreferences, editor: SharedPreferences.Editor) {
         if (!preferences.contains(SettingsContract.KEY_USE_PRIVILEGED_ACCESS) && preferences.contains(
-                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT
+                SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
             )
         ) {
             editor.putBoolean(
-                SettingsContract.KEY_USE_PRIVILEGED_ACCESS, preferences.getBoolean(
-                    SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT, false
-                )
+                SettingsContract.KEY_USE_PRIVILEGED_ACCESS,
+                preferences.getBoolean(
+                    SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT,
+                    false,
+                ),
             )
         }
         editor.remove(SettingsContract.LEGACY_KEY_USE_PRIVILEGED_BATTERY_CURRENT)

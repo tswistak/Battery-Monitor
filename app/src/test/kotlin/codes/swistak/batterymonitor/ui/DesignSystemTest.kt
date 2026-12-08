@@ -9,11 +9,10 @@ package codes.swistak.batterymonitor.ui
 
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import codes.swistak.batterymonitor.ui.navigation.startPaneWidth
 import codes.swistak.batterymonitor.ui.components.NumericInputError
-
 import codes.swistak.batterymonitor.ui.components.NumericInputResult
 import codes.swistak.batterymonitor.ui.components.parseLocalizedInt
+import codes.swistak.batterymonitor.ui.navigation.startPaneWidth
 import codes.swistak.batterymonitor.ui.theme.Brightness
 import codes.swistak.batterymonitor.ui.theme.ColorSource
 import codes.swistak.batterymonitor.ui.theme.isDark
@@ -34,37 +33,36 @@ class DesignSystemTest {
         assertEquals(300.dp, startPaneWidth(300.dp, 320.dp, 340.dp, LayoutDirection.Ltr))
     }
 
-
     @Test
     fun `numeric input accepts localized whole numbers and rejects invalid range and step`() {
         assertEquals(NumericInputResult.Valid(80), parseLocalizedInt("80", Locale.US, 0, 100, 5))
         assertEquals(
             NumericInputResult.Valid(80),
-            parseLocalizedInt("٨٠", Locale.forLanguageTag("ar"), 0, 100, 5)
+            parseLocalizedInt("٨٠", Locale.forLanguageTag("ar"), 0, 100, 5),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.Invalid),
-            parseLocalizedInt("1,2", Locale.US, 0, 100, 1)
+            parseLocalizedInt("1,2", Locale.US, 0, 100, 1),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.Invalid),
-            parseLocalizedInt("1,5", Locale.GERMANY, 0, 100, 1)
+            parseLocalizedInt("1,5", Locale.GERMANY, 0, 100, 1),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.Invalid),
-            parseLocalizedInt("broken", Locale.US, 0, 100, 1)
+            parseLocalizedInt("broken", Locale.US, 0, 100, 1),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.Empty),
-            parseLocalizedInt(" ", Locale.US, 0, 100, 1)
+            parseLocalizedInt(" ", Locale.US, 0, 100, 1),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.OutOfRange),
-            parseLocalizedInt("101", Locale.US, 0, 100, 1)
+            parseLocalizedInt("101", Locale.US, 0, 100, 1),
         )
         assertEquals(
             NumericInputResult.Error(NumericInputError.WrongStep),
-            parseLocalizedInt("82", Locale.US, 0, 100, 5)
+            parseLocalizedInt("82", Locale.US, 0, 100, 5),
         )
     }
 

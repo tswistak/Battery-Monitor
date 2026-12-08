@@ -42,20 +42,30 @@ export function expectedComponentHistory(time: number) {
     };
     return [
         {
-            status: 3, charge: 72, time, temperature: 287, voltage: 4011,
-            currentMicroAmps: -120_000, remainingChargeMicroampHours: 2_100_000,
+            status: 3,
+            charge: 72,
+            time,
+            temperature: 287,
+            voltage: 4011,
+            currentMicroAmps: -120_000,
+            remainingChargeMicroampHours: 2_100_000,
             powerMonitors: [firstSubsystem, firstRail],
         },
         {
-            status: 3, charge: 71, time, temperature: 291, voltage: 4007,
-            currentMicroAmps: -140_000, remainingChargeMicroampHours: 2_070_000,
+            status: 3,
+            charge: 71,
+            time,
+            temperature: 291,
+            voltage: 4007,
+            currentMicroAmps: -140_000,
+            remainingChargeMicroampHours: 2_070_000,
             powerMonitors: [laterRail],
         },
     ];
 }
 
 export function parseExactJson(text: string) {
-    return JSON.parse(text, (_key, value, context?: {source: string}) => {
+    return JSON.parse(text, (_key, value, context?: { source: string }) => {
         if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value)) {
             if (!context?.source) throw new Error('JSON integer source text is unavailable.');
             return BigInt(context.source);

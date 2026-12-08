@@ -25,7 +25,7 @@ class VitalSignsOrderTest {
             SettingsContract.VITAL_SIGN_CURRENT,
             SettingsContract.VITAL_SIGN_TEMPERATURE,
             SettingsContract.VITAL_SIGN_STATUS_DURATION,
-            SettingsContract.VITAL_SIGN_VOLTAGE
+            SettingsContract.VITAL_SIGN_VOLTAGE,
         )
 
         assertEquals(order, VitalSignsOrder.parse(VitalSignsOrder.serialize(order)))
@@ -41,8 +41,9 @@ class VitalSignsOrderTest {
                 SettingsContract.VITAL_SIGN_VOLTAGE,
                 SettingsContract.VITAL_SIGN_CURRENT,
                 SettingsContract.VITAL_SIGN_STATUS_DURATION,
-                SettingsContract.VITAL_SIGN_POWER
-            ), VitalSignsOrder.parse("unknown,charge,charge,health")
+                SettingsContract.VITAL_SIGN_POWER,
+            ),
+            VitalSignsOrder.parse("unknown,charge,charge,health"),
         )
     }
 

@@ -34,8 +34,7 @@ private const val XM_POWER = "/sys/class/xm_power"
 
 private fun OemDevice.isXiaomi() = isBrand("Xiaomi", "Redmi", "POCO")
 
-private fun OemReadAccess.fields(directory: String, names: List<String>) =
-    files(names.map { "$directory/$it" })
+private fun OemReadAccess.fields(directory: String, names: List<String>) = files(names.map { "$directory/$it" })
 
 private val OemRaw.field get() = path.substringAfterLast('/')
 
@@ -53,7 +52,7 @@ private fun OemRaw.numeric(
     scope: OemScope = OemScope.BATTERY,
     channel: String? = null,
     note: String? = null,
-    batteryStatistic: OemBatteryStatistic? = null
+    batteryStatistic: OemBatteryStatistic? = null,
 ): OemMeasurement? = successValue?.toLongOrNull()?.takeIf { it in minimum..maximum }?.let {
     OemMeasurement(
         metric,
@@ -64,13 +63,11 @@ private fun OemRaw.numeric(
         scope,
         channel,
         note,
-        batteryStatistic = batteryStatistic
+        batteryStatistic = batteryStatistic,
     )
 }
 
-private fun OemRaw.state(
-    scope: OemScope, metric: String = field, channel: String? = null
-): OemMeasurement? =
+private fun OemRaw.state(scope: OemScope, metric: String = field, channel: String? = null): OemMeasurement? =
     successValue?.takeIf { it.isNotBlank() && it.length <= 96 && it.none(Char::isISOControl) }
         ?.let {
             OemMeasurement(metric, path, it, OemUnit.NONE, OemKind.STATE, scope, channel)
@@ -179,7 +176,7 @@ internal object XiaomiQcomBatterySource : OemDataSource {
         "maxtemptime",
         "moisture_detection_status",
         "wireless_type",
-        "battery_parallel_cell_count"
+        "battery_parallel_cell_count",
     )
     private val parallelCount =
         Regex("Parallel battery cell count \\(available/total\\): ([0-9]+)/([0-9]+)")
@@ -195,13 +192,14 @@ internal object XiaomiQcomBatterySource : OemDataSource {
             "real_type", "usb_real_type", "typec_mode" -> listOfNotNull(reading.state(OemScope.INPUT_PORT))
 
             "wireless_type" -> listOfNotNull(reading.state(OemScope.CHARGER))
+
             "moisture_detection_status" -> listOfNotNull(
                 reading.numeric(
                     unit = OemUnit.NONE,
                     maximum = 1,
                     kind = OemKind.STATE,
-                    scope = OemScope.INPUT_PORT
-                )
+                    scope = OemScope.INPUT_PORT,
+                ),
             )
 
             "battery_parallel_cell_count" -> {
@@ -215,15 +213,16 @@ internal object XiaomiQcomBatterySource : OemDataSource {
                         available.toString(),
                         OemUnit.COUNT,
                         OemKind.METADATA,
-                        OemScope.PACK
-                    ), OemMeasurement(
+                        OemScope.PACK,
+                    ),
+                    OemMeasurement(
                         "parallel_cells_total",
                         reading.path,
                         total.toString(),
                         OemUnit.COUNT,
                         OemKind.METADATA,
-                        OemScope.PACK
-                    )
+                        OemScope.PACK,
+                    ),
                 )
             }
 
@@ -246,7 +245,7 @@ internal object XiaomiChargePumpSource : OemDataSource {
         "ti_bus_current",
         "ti_bus_temperature",
         "ti_die_temperature",
-        "ti_reg_status"
+        "ti_reg_status",
     )
 
     override fun matches(device: OemDevice) = device.isXiaomi()
@@ -269,7 +268,7 @@ internal object XiaomiChargePumpSource : OemDataSource {
                 kind = OemKind.STATE,
                 scope = OemScope.CHARGER,
                 channel = channel,
-                note = "The driver can retain the previous register value on error."
+                note = "The driver can retain the previous register value on error.",
             )
 
             "ti_reg_status" -> reading.numeric(
@@ -277,7 +276,7 @@ internal object XiaomiChargePumpSource : OemDataSource {
                 maximum = 3,
                 kind = OemKind.STATE,
                 scope = OemScope.CHARGER,
-                channel = channel
+                channel = channel,
             )
 
             else -> null
@@ -299,7 +298,7 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
         "resistance_id",
         "cycle_count",
         "battery_type",
-        "soc_reporting_ready"
+        "soc_reporting_ready",
     )
 
     override fun matches(device: OemDevice) = device.isXiaomi()
@@ -309,6 +308,7 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
             ?: return emptyList()
         val extras = when (driver.value) {
             FG -> listOf("charge_now", "esr_count", "cycle_count_id", "capacity_raw")
+
             else -> listOf(
                 "cycle_counts",
                 "time_to_full_avg",
@@ -318,15 +318,23 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
                 "esr_nominal",
                 "soh",
                 "cc_soc",
-                "batt_profile_version"
+                "batt_profile_version",
             )
         }
         val fields = access.fields(BMS, shared + extras)
         val ready = fields.firstOrNull { it.field == "soc_reporting_ready" }?.successValue
         return listOf(driver) + fields.map {
-            if (it.availability == OemAvailability.SUCCESS && (it.successValue == "-22" || ready == "0" && it.field in setOf(
-                    "charge_full", "charge_counter", "voltage_ocv", "soh"
-                ))
+            if (it.availability == OemAvailability.SUCCESS &&
+                (
+                    it.successValue == "-22" || (
+                        ready == "0" && it.field in setOf(
+                            "charge_full",
+                            "charge_counter",
+                            "voltage_ocv",
+                            "soh",
+                        )
+                        )
+                    )
             ) it.copy(availability = OemAvailability.NOT_READY) else it
         }
     }
@@ -345,7 +353,7 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
                         OemUnit.UAh,
                         minimum = 1,
                         note = "Separately reported from nominal capacity.",
-                        batteryStatistic = if (ready) OemBatteryStatistic.FULL_CHARGE else null
+                        batteryStatistic = if (ready) OemBatteryStatistic.FULL_CHARGE else null,
                     )
                 } else null
 
@@ -354,37 +362,47 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
                     OemUnit.UAh,
                     minimum = 1,
                     kind = OemKind.METADATA,
-                    batteryStatistic = if (ready) OemBatteryStatistic.DESIGN_CHARGE else null
+                    batteryStatistic = if (ready) OemBatteryStatistic.DESIGN_CHARGE else null,
                 )
 
                 "charge_counter" -> reading.numeric("remaining_charge", OemUnit.UAh)
+
                 "charge_now" -> reading.numeric(
-                    "charge_learning_state", OemUnit.UAh, scope = OemScope.PACK
+                    "charge_learning_state",
+                    OemUnit.UAh,
+                    scope = OemScope.PACK,
                 )
 
                 "voltage_ocv" -> reading.numeric("open_circuit_voltage", OemUnit.UV, minimum = 1)
+
                 "cycle_count" -> reading.numeric(
                     if (driver == FG) "selected_cycle_bucket_count" else "cycle_count",
                     OemUnit.COUNT,
-                    kind = OemKind.COUNTER
+                    kind = OemKind.COUNTER,
                 )
 
                 "esr_count" -> reading.numeric(unit = OemUnit.COUNT, kind = OemKind.COUNTER)
+
                 "resistance" -> if (driver == QG) reading.numeric(
-                    unit = OemUnit.MICRO_OHM, minimum = 1
+                    unit = OemUnit.MICRO_OHM,
+                    minimum = 1,
                 ) else null
 
                 "resistance_id" -> if (driver == QG) reading.numeric(
-                    unit = OemUnit.OHM, minimum = 1
+                    unit = OemUnit.OHM,
+                    minimum = 1,
                 ) else null
 
                 "esr_actual", "esr_nominal" -> reading.numeric(
-                    unit = OemUnit.MICRO_OHM, minimum = 1
+                    unit = OemUnit.MICRO_OHM,
+                    minimum = 1,
                 )
 
                 "soh" -> reading.numeric("gauge_soh", OemUnit.PERCENT, minimum = 1, maximum = 100)
+
                 "time_to_full_avg", "time_to_empty_avg" -> reading.numeric(
-                    unit = OemUnit.SECONDS, kind = OemKind.ESTIMATE
+                    unit = OemUnit.SECONDS,
+                    kind = OemKind.ESTIMATE,
                 )
 
                 else -> null
@@ -421,7 +439,7 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
         "soa_alert_level",
         "chip_ok",
         "charge_done",
-        "shutdown_voltage"
+        "shutdown_voltage",
     )
 
     override fun matches(device: OemDevice) = device.isXiaomi()
@@ -441,13 +459,15 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                 add(
                     if (!ready && first.availability == OemAvailability.SUCCESS) {
                         first.copy(availability = OemAvailability.NOT_READY)
-                    } else first
+                    } else first,
                 )
                 if (ready && modelName == "bq28z610") addAll(access.files(listOf("$BMS_DEVICE/qmax1")))
             }
         }
         return listOfNotNull(driver, model) + (bms + i2c).map {
-            if (it.path == "$BMS/soh" && it.successValue == "50") it.copy(availability = OemAvailability.NOT_READY) else it
+            if (it.path == "$BMS/soh" &&
+                it.successValue == "50"
+            ) it.copy(availability = OemAvailability.NOT_READY) else it
         }
     }
 
@@ -461,7 +481,8 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
         val cacheNote = "The gauge can substitute or retain a value after a bus error."
         return raw.mapNotNull { reading ->
             if ((errorCount ?: 0) > 0 && reading.field !in setOf(
-                    "i2c_error_count", "chip_ok"
+                    "i2c_error_count",
+                    "chip_ok",
                 )
             ) return@mapNotNull null
             when (reading.path) {
@@ -471,7 +492,7 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                     minimum = 1,
                     scope = OemScope.PACK,
                     kind = if (dual) OemKind.ESTIMATE else OemKind.MEASUREMENT,
-                    note = if (dual) "Driver reports twice the maximum cell voltage." else cacheNote
+                    note = if (dual) "Driver reports twice the maximum cell voltage." else cacheNote,
                 )
 
                 "$BMS/current_now" -> reading.numeric(
@@ -479,7 +500,7 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                     OemUnit.UA,
                     minimum = -100_000_000,
                     maximum = 100_000_000,
-                    note = cacheNote
+                    note = cacheNote,
                 )
 
                 "$BMS/temp" -> reading.successValue?.toIntOrNull()?.takeIf { it in -1000..1500 }
@@ -489,17 +510,19 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                             reading.path,
                             (it / 10.0).toString(),
                             OemUnit.CELSIUS,
-                            note = cacheNote
+                            note = cacheNote,
                         )
                     }
 
                 "$BMS/charge_full", "$BMS/charge_full_design" -> reading.numeric(
-                    if (reading.field == "charge_full") "gauge_reported_full_charge" else "gauge_reported_design_charge",
+                    if (reading.field ==
+                        "charge_full"
+                    ) "gauge_reported_full_charge" else "gauge_reported_design_charge",
                     OemUnit.UAh,
                     minimum = 1,
                     scope = OemScope.PACK,
                     kind = if (reading.field == "charge_full") OemKind.MEASUREMENT else OemKind.METADATA,
-                    note = if (dual) "Driver doubles the gauge value. $cacheNote" else cacheNote
+                    note = if (dual) "Driver doubles the gauge value. $cacheNote" else cacheNote,
                 )
 
                 "$BMS/fcc", "$BMS_DEVICE/fcc" -> reading.numeric(
@@ -507,23 +530,35 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                     OemUnit.MAh,
                     minimum = 1,
                     scope = OemScope.PACK,
-                    note = cacheNote
+                    note = cacheNote,
                 )
 
                 "$BMS/rm", "$BMS_DEVICE/rm" -> reading.numeric(
-                    "gauge_remaining_charge", OemUnit.MAh, scope = OemScope.PACK, note = cacheNote
+                    "gauge_remaining_charge",
+                    OemUnit.MAh,
+                    scope = OemScope.PACK,
+                    note = cacheNote,
                 )
 
                 "$BMS/rsoc", "$BMS_DEVICE/rsoc" -> reading.numeric(
-                    "gauge_state_of_charge", OemUnit.PERCENT, maximum = 100, note = cacheNote
+                    "gauge_state_of_charge",
+                    OemUnit.PERCENT,
+                    maximum = 100,
+                    note = cacheNote,
                 )
 
                 "$BMS/soh" -> reading.numeric(
-                    "gauge_soh", OemUnit.PERCENT, minimum = 1, maximum = 100, note = cacheNote
+                    "gauge_soh",
+                    OemUnit.PERCENT,
+                    minimum = 1,
+                    maximum = 100,
+                    note = cacheNote,
                 )?.takeUnless { it.value == "50" }
 
                 "$BMS/cycle_count", "$BMS/i2c_error_count" -> reading.numeric(
-                    unit = OemUnit.COUNT, kind = OemKind.COUNTER, note = cacheNote
+                    unit = OemUnit.COUNT,
+                    kind = OemKind.COUNTER,
+                    note = cacheNote,
                 )
 
                 "$BMS_DEVICE/cell0_voltage", "$BMS_DEVICE/cell1_voltage" -> reading.numeric(
@@ -533,11 +568,12 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
                     maximum = 5500,
                     scope = OemScope.CELL,
                     channel = if (reading.field == "cell0_voltage") "0" else "1",
-                    note = cacheNote
+                    note = cacheNote,
                 )?.takeIf { dual || reading.field == "cell0_voltage" }
 
                 "$BMS/chip_ok", "$BMS/charge_done", "$BMS/isc_alert_level", "$BMS/soa_alert_level" -> reading.numeric(
-                    unit = OemUnit.NONE, kind = OemKind.STATE
+                    unit = OemUnit.NONE,
+                    kind = OemKind.STATE,
                 )
 
                 else -> null
@@ -568,7 +604,7 @@ internal object XiaomiMtkChargerSource : OemDataSource {
         "jeita_chg_index",
         "adapter_id",
         "typec_burn",
-        "warm_term"
+        "warm_term",
     )
     private val platformFields = listOf(
         "ADC_Charger_Voltage",
@@ -577,7 +613,7 @@ internal object XiaomiMtkChargerSource : OemDataSource {
         "pd_type",
         "Pump_Express",
         "Thermal_throttle",
-        "BatteryNotify"
+        "BatteryNotify",
     )
 
     override fun matches(device: OemDevice) = device.isXiaomi()
@@ -585,7 +621,12 @@ internal object XiaomiMtkChargerSource : OemDataSource {
     override fun collect(access: OemReadAccess): List<OemRaw> {
         val devices = access.entries(CHARGER_DRIVER).asSequence().filter {
             platformDevice.matches(it) && it !in setOf(
-                "bind", "unbind", "uevent", "module", "new_id", "remove_id"
+                "bind",
+                "unbind",
+                "uevent",
+                "module",
+                "new_id",
+                "remove_id",
             )
         }.take(8).map { "$CHARGER_DRIVER/$it" }.filter { platform ->
             val uevent = access.files(listOf("$platform/uevent"), multiline = true)
@@ -605,7 +646,9 @@ internal object XiaomiMtkChargerSource : OemDataSource {
         if (reading.path.startsWith("$USB/")) {
             when (reading.field) {
                 "pmic_vbus" -> reading.numeric(
-                    "pmic_input_voltage", OemUnit.MV, scope = OemScope.INPUT_PORT
+                    "pmic_input_voltage",
+                    OemUnit.MV,
+                    scope = OemScope.INPUT_PORT,
                 )
 
                 "charge_full" -> reading.numeric(
@@ -613,14 +656,15 @@ internal object XiaomiMtkChargerSource : OemDataSource {
                     OemUnit.NONE,
                     maximum = 1,
                     kind = OemKind.STATE,
-                    scope = OemScope.CHARGER
+                    scope = OemScope.CHARGER,
                 )
 
                 "quick_charge_type", "pd_type", "typec_mode", "typec_cc_orientation", "typec_burn" -> reading.state(
-                    OemScope.INPUT_PORT
+                    OemScope.INPUT_PORT,
                 )
 
                 "ffc_enable", "jeita_chg_index", "warm_term" -> reading.state(OemScope.CHARGER)
+
                 else -> null
             }
         } else {
@@ -630,7 +674,7 @@ internal object XiaomiMtkChargerSource : OemDataSource {
                     "charger_adc_input_voltage",
                     OemUnit.MV,
                     scope = OemScope.INPUT_PORT,
-                    channel = channel
+                    channel = channel,
                 )
 
                 "ADC_Charging_Current" -> reading.numeric(
@@ -639,11 +683,12 @@ internal object XiaomiMtkChargerSource : OemDataSource {
                     minimum = -100_000,
                     maximum = 100_000,
                     scope = OemScope.CHARGER,
-                    channel = channel
+                    channel = channel,
                 )
 
                 "chr_type", "pd_type", "Pump_Express", "Thermal_throttle", "BatteryNotify" -> reading.state(
-                    OemScope.CHARGER, channel = channel
+                    OemScope.CHARGER,
+                    channel = channel,
                 )
 
                 else -> null
@@ -692,7 +737,7 @@ internal object XiaomiXmPowerSource : OemDataSource {
         "min_life_temp",
         "over_vol_duration",
         "run_time",
-        "chip_ok"
+        "chip_ok",
     )
     private val slave = listOf(
         "ui_soh",
@@ -703,11 +748,16 @@ internal object XiaomiXmPowerSource : OemDataSource {
         "rm",
         "average_current",
         "vbatt",
-        "remaining_time"
+        "remaining_time",
     )
     private val charger = listOf("quick_charge_type", "power_max", "real_type")
     private val pd = listOf(
-        "verified", "current_state", "data_role", "is_pd_adapter", "adapter_id", "adapter_svid"
+        "verified",
+        "current_state",
+        "data_role",
+        "is_pd_adapter",
+        "adapter_id",
+        "adapter_svid",
     )
     private val strategy = listOf(
         "fast_charge",
@@ -715,18 +765,23 @@ internal object XiaomiXmPowerSource : OemDataSource {
         "soc_decimal_rate",
         "battery_num",
         "authentic",
-        "slave_authentic"
+        "slave_authentic",
     )
     private val wireless =
         listOf("rx_iout", "rx_vout", "rx_vrect", "rx_ss", "tx_adapter", "reverse_pen_soc")
 
     override fun matches(device: OemDevice) = device.isXiaomi()
 
-    override fun collect(access: OemReadAccess): List<OemRaw> =
-        access.files(master.map { "$XM_POWER/fg_master/$it" } + slave.map { "$XM_POWER/fg_slave/$it" } + charger.map { "$XM_POWER/charger/charger_common/$it" } + pd.map { "$XM_POWER/typec/strategy_pd_auth/$it" } + strategy.map { "$XM_POWER/fuelgauge/strategy_fg/$it" } + wireless.map { "$XM_POWER/wireless_master/$it" })
-            .map {
-                if (it.field == "adapter_id") it.identifier() else it
-            }
+    override fun collect(access: OemReadAccess): List<OemRaw> = access.files(
+        master.map { "$XM_POWER/fg_master/$it" } + slave.map { "$XM_POWER/fg_slave/$it" } +
+            charger.map { "$XM_POWER/charger/charger_common/$it" } +
+            pd.map { "$XM_POWER/typec/strategy_pd_auth/$it" } +
+            strategy.map { "$XM_POWER/fuelgauge/strategy_fg/$it" } +
+            wireless.map { "$XM_POWER/wireless_master/$it" },
+    )
+        .map {
+            if (it.field == "adapter_id") it.identifier() else it
+        }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = emptyList()
 }
@@ -742,7 +797,7 @@ internal object XiaomiXmPowerMetadataSource : OemDataSource {
         "vendor",
         "pack_vendor",
         "fw_ver",
-        "eeprom_version"
+        "eeprom_version",
     )
 
     override fun matches(device: OemDevice) = device.isXiaomi()

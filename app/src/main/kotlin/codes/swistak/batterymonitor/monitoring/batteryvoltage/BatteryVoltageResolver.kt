@@ -19,11 +19,14 @@ import codes.swistak.batterymonitor.common.DirectSysfsAccessor
 import codes.swistak.batterymonitor.common.SysfsAccessor
 
 internal data class BatteryVoltageReading(
-    val millivolts: Int, val source: BatteryVoltageSource, val sourceDetail: String
+    val millivolts: Int,
+    val source: BatteryVoltageSource,
+    val sourceDetail: String,
 )
 
 internal enum class BatteryVoltageSource {
-    BROADCAST, SYSFS_DIRECT
+    BROADCAST,
+    SYSFS_DIRECT,
 }
 
 private val PREFERRED_BATTERY_SUPPLY_NAMES = listOf("battery", "bms")
@@ -34,7 +37,7 @@ private val voltageDevice by lazy { OemDevice.current() }
 internal fun discoverBatteryVoltage(
     accessor: SysfsAccessor,
     root: String = BatteryVoltageResolver.SYSFS_ROOT,
-    device: OemDevice = voltageDevice
+    device: OemDevice = voltageDevice,
 ): Pair<String, Int>? {
     for (name in PREFERRED_BATTERY_SUPPLY_NAMES) {
         if (!PowerSupplyReadPolicy.allows(name, VOLTAGE_NOW_FILE_NAME, device)) continue
@@ -46,7 +49,9 @@ internal fun discoverBatteryVoltage(
 
     for (name in accessor.list(root).asSequence().filter(::isValidSupplyName).sorted()) {
         if (name in PREFERRED_BATTERY_SUPPLY_NAMES || !PowerSupplyReadPolicy.allows(
-                name, VOLTAGE_NOW_FILE_NAME, device
+                name,
+                VOLTAGE_NOW_FILE_NAME,
+                device,
             )
         ) continue
         val supplyDir = "$root/$name"
@@ -67,7 +72,12 @@ private fun isBatterySupply(accessor: SysfsAccessor, supplyDir: String): Boolean
 private fun isValidSupplyName(name: String): Boolean {
     if (name.isEmpty() || name.indexOf('/') >= 0) return false
     for (character in name) {
-        if (!(Character.isLetterOrDigit(character) || character == '_' || character == '-' || character == '.')) return false
+        if (!(
+                Character.isLetterOrDigit(
+                    character,
+                ) || character == '_' || character == '-' || character == '.'
+                )
+        ) return false
     }
     return true
 }
@@ -76,7 +86,7 @@ internal class BatteryVoltageResolver(
     private val directSysfs: SysfsAccessor = DirectSysfsAccessor(),
     private val logger: (Int, String, String) -> Unit = { priority, tag, message ->
         Log.println(priority, tag, message)
-    }
+    },
 ) {
     companion object {
         private const val LOG_TAG = "BatteryVoltageResolver"
@@ -93,7 +103,7 @@ internal class BatteryVoltageResolver(
             return BatteryVoltageReading(
                 rawBroadcastMillivolts,
                 BatteryVoltageSource.BROADCAST,
-                "ACTION_BATTERY_CHANGED / voltage"
+                "ACTION_BATTERY_CHANGED / voltage",
             )
         }
 
@@ -102,7 +112,7 @@ internal class BatteryVoltageResolver(
             logger(
                 Log.INFO,
                 LOG_TAG,
-                "Battery voltage from broadcast rejected: $rawBroadcastMillivolts mV"
+                "Battery voltage from broadcast rejected: $rawBroadcastMillivolts mV",
             )
         }
 
@@ -119,7 +129,7 @@ internal class BatteryVoltageResolver(
             logger(
                 Log.DEBUG,
                 LOG_TAG,
-                "Cached direct sysfs voltage path is no longer usable: $cachedPath"
+                "Cached direct sysfs voltage path is no longer usable: $cachedPath",
             )
         }
 
@@ -128,10 +138,12 @@ internal class BatteryVoltageResolver(
         logger(
             Log.INFO,
             LOG_TAG,
-            "Using battery voltage fallback: SYSFS_DIRECT, path=${discovered.first}"
+            "Using battery voltage fallback: SYSFS_DIRECT, path=${discovered.first}",
         )
         return BatteryVoltageReading(
-            discovered.second, BatteryVoltageSource.SYSFS_DIRECT, discovered.first
+            discovered.second,
+            BatteryVoltageSource.SYSFS_DIRECT,
+            discovered.first,
         )
     }
 

@@ -71,8 +71,11 @@ describe('Standalone settings backup round trip', () => {
             chip_content: ['charge', 'current', 'power'],
             chip_content_order: 'power,charge,current,voltage,temperature,percentage',
         };
-        assert.deepEqual(Object.keys(expected).sort(), Object.keys(defaults).sort(),
-            'The fixture must include every portable setting from the app');
+        assert.deepEqual(
+            Object.keys(expected).sort(),
+            Object.keys(defaults).sort(),
+            'The fixture must include every portable setting from the app',
+        );
         for (const [key, value] of Object.entries(expected)) {
             assert.notDeepEqual(normalize(value), normalize(defaults[key]), `Fixture uses the default for ${key}`);
         }
@@ -89,8 +92,11 @@ describe('Standalone settings backup round trip', () => {
         await clearAppData();
         const cleared = (await readState()).settings;
         for (const key of Object.keys(expected)) {
-            assert.deepEqual(normalize(cleared[key] ?? defaults[key]), normalize(defaults[key]),
-                `Clearing app data did not restore the default for ${key}`);
+            assert.deepEqual(
+                normalize(cleared[key] ?? defaults[key]),
+                normalize(defaults[key]),
+                `Clearing app data did not restore the default for ${key}`,
+            );
         }
 
         // A full battery prevents startup from auto-detecting the multiplier before import.

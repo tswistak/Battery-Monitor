@@ -26,12 +26,10 @@ internal data class PredictorRecentState(
     val observedPoints: Int,
     val observationDurationMillis: Long,
     val currentLevelDurationMillis: Long,
-    val usesPartial: Boolean
+    val usesPartial: Boolean,
 )
 
-internal class PredictorCore(
-    avgDischarge: Float, avgRechargeAc: Float, avgRechargeWl: Float, avgRechargeUsb: Float
-) {
+internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRechargeWl: Float, avgRechargeUsb: Float) {
     companion object {
         const val DISCHARGE: Int = 0
         const val RECHARGE_AC: Int = 1
@@ -57,7 +55,7 @@ internal class PredictorCore(
             24 * 60 * 60 * 1000 / 100,
             3 * 60 * 60 * 1000 / 100,
             4 * 60 * 60 * 1000 / 100,
-            6 * 60 * 60 * 1000 / 100
+            6 * 60 * 60 * 1000 / 100,
         )
     }
 
@@ -121,7 +119,9 @@ internal class PredictorCore(
     fun setTargets(chargingTargetPercent: Int, dischargingTargetPercent: Int) {
         val newChargingTarget = chargingTargetPercent.coerceIn(1, 100)
         val newDischargingTarget = dischargingTargetPercent.coerceIn(0, 99)
-        if (this.chargingTargetPercent == newChargingTarget && this.dischargingTargetPercent == newDischargingTarget) return
+        if (this.chargingTargetPercent == newChargingTarget &&
+            this.dischargingTargetPercent == newDischargingTarget
+        ) return
 
         this.chargingTargetPercent = newChargingTarget
         this.dischargingTargetPercent = newDischargingTarget
@@ -154,9 +154,14 @@ internal class PredictorCore(
             lastPrediction = now + MIN_PREDICTION
         }
 
-        if (info.status != lastStatus || info.plugged != lastPlugged || info.status == BatteryInfo.STATUS_FULLY_CHARGED || (info.status == BatteryInfo.STATUS_CHARGING && info.percent < tsHead) || (isDischarging(
-                info.status
-            ) && info.percent > tsHead)
+        if (info.status != lastStatus || info.plugged != lastPlugged ||
+            info.status == BatteryInfo.STATUS_FULLY_CHARGED ||
+            (info.status == BatteryInfo.STATUS_CHARGING && info.percent < tsHead) ||
+            (
+                isDischarging(
+                    info.status,
+                ) && info.percent > tsHead
+                )
         ) {
             initial = true
             usePartial = false
@@ -170,7 +175,9 @@ internal class PredictorCore(
             return
         }
 
-        if ((info.status == BatteryInfo.STATUS_CHARGING && info.percent < lastLevel) || (info.status != BatteryInfo.STATUS_CHARGING && info.percent > lastLevel)) {
+        if ((info.status == BatteryInfo.STATUS_CHARGING && info.percent < lastLevel) ||
+            (info.status != BatteryInfo.STATUS_CHARGING && info.percent > lastLevel)
+        ) {
             usePartial = false
             timestamps[info.percent] = now
             finishPredictionStateUpdate()
@@ -223,17 +230,22 @@ internal class PredictorCore(
         } else {
             info.prediction.update(
                 predictionAtLeastOneMinute(
-                    prediction(chargingTargetPercent, dischargingTargetPercent)
-                ), targetFor(info, chargingTargetPercent, dischargingTargetPercent)
+                    prediction(chargingTargetPercent, dischargingTargetPercent),
+                ),
+                targetFor(info, chargingTargetPercent, dischargingTargetPercent),
             )
             info.fullRangePrediction.update(
                 predictionAtLeastOneMinute(
                     prediction(
-                        chargingTargetPercent = 100, dischargingTargetPercent = 0
-                    )
-                ), targetFor(
-                    info = info, chargingTargetPercent = 100, dischargingTargetPercent = 0
-                )
+                        chargingTargetPercent = 100,
+                        dischargingTargetPercent = 0,
+                    ),
+                ),
+                targetFor(
+                    info = info,
+                    chargingTargetPercent = 100,
+                    dischargingTargetPercent = 0,
+                ),
             )
         }
 
@@ -266,7 +278,7 @@ internal class PredictorCore(
             observedPoints = abs(tsHead - info.percent),
             observationDurationMillis = now - timestamps[tsHead],
             currentLevelDurationMillis = now - timestamps[info.percent],
-            usesPartial = usePartial
+            usesPartial = usePartial,
         )
     }
 
@@ -294,18 +306,18 @@ internal class PredictorCore(
 
     private fun updateReferencePrediction() {
         lastPrediction = predictionAtLeastOneMinute(
-            prediction(chargingTargetPercent = 100, dischargingTargetPercent = 0)
+            prediction(chargingTargetPercent = 100, dischargingTargetPercent = 0),
         )
     }
 
-    private fun predictionAtLeastOneMinute(prediction: Long): Long =
-        maxOf(prediction, now + MIN_PREDICTION)
+    private fun predictionAtLeastOneMinute(prediction: Long): Long = maxOf(prediction, now + MIN_PREDICTION)
 
     private fun prediction(chargingTargetPercent: Int, dischargingTargetPercent: Int): Long {
         return when (curInfo!!.status) {
             BatteryInfo.STATUS_CHARGING -> whenCharged(chargingTargetPercent)
+
             BatteryInfo.STATUS_DISCHARGING, BatteryInfo.STATUS_UNPLUGGED -> whenDrained(
-                dischargingTargetPercent
+                dischargingTargetPercent,
             )
 
             else -> 0
@@ -324,7 +336,7 @@ internal class PredictorCore(
         val target = targetFor(
             info = curInfo!!,
             chargingTargetPercent = chargingTargetPercent,
-            dischargingTargetPercent = dischargingTargetPercent
+            dischargingTargetPercent = dischargingTargetPercent,
         )
         return from + (recentAverage() * (level - target)).toLong()
     }
@@ -346,17 +358,16 @@ internal class PredictorCore(
         return from + (pointsRemaining * recentAverage()).toLong()
     }
 
-    private fun targetFor(
-        info: BatteryInfo, chargingTargetPercent: Int, dischargingTargetPercent: Int
-    ): Int = if (isDischarging(info.status)) {
-        if (dischargingTargetPercent > 0 && info.percent < dischargingTargetPercent) {
-            0
+    private fun targetFor(info: BatteryInfo, chargingTargetPercent: Int, dischargingTargetPercent: Int): Int =
+        if (isDischarging(info.status)) {
+            if (dischargingTargetPercent > 0 && info.percent < dischargingTargetPercent) {
+                0
+            } else {
+                dischargingTargetPercent
+            }
         } else {
-            dischargingTargetPercent
+            chargingTargetPercent
         }
-    } else {
-        chargingTargetPercent
-    }
 
     private fun isAtDischargingTarget(info: BatteryInfo): Boolean =
         isDischarging(info.status) && dischargingTargetPercent > 0 && info.percent == dischargingTargetPercent
@@ -366,8 +377,10 @@ internal class PredictorCore(
             info.status == BatteryInfo.STATUS_CHARGING -> chargingTargetPercent < 100 && info.percent >= target
 
             info.plugged != BatteryInfo.PLUGGED_UNPLUGGED && info.status in setOf(
-                BatteryInfo.STATUS_NOT_CHARGING, BatteryInfo.STATUS_FULLY_CHARGED
-            ) -> chargingTargetPercent < 100 && info.percent >= target
+                BatteryInfo.STATUS_NOT_CHARGING,
+                BatteryInfo.STATUS_FULLY_CHARGED,
+            ) ->
+                chargingTargetPercent < 100 && info.percent >= target
 
             else -> false
         }
@@ -397,7 +410,7 @@ internal class PredictorCore(
         else if (predictionType == AUTOMAGIC) middleOf(
             recentAverageByTime(FIVE_MINUTES.toDouble()),
             recentAverageByPoints(5.0),
-            average[curChargingStatus]
+            average[curChargingStatus],
         )
         else average[curChargingStatus]
     }
@@ -426,7 +439,9 @@ internal class PredictorCore(
             // if (i + dir_inc) is outside that range, the first branch is taken
             // so an index out of range in the second branch has to be from i itself
             val potentialMs =
-                if ((i == start && usePartial) || (i + dirInc > 100) || (i + dirInc < 0)) (now - timestamps[curInfo!!.percent]).toDouble()
+                if ((i == start && usePartial) || (i + dirInc > 100) ||
+                    (i + dirInc < 0)
+                ) (now - timestamps[curInfo!!.percent]).toDouble()
                 else (timestamps[i] - timestamps[i + dirInc]).toDouble()
 
             if (potentialMs > neededMs) {
@@ -457,7 +472,9 @@ internal class PredictorCore(
         var i = start
         while (i != tsHead && neededPoints > 0) {
             val newMs =
-                if ((i == start && usePartial) || (i + dirInc > 100) || (i + dirInc < 0)) (now - timestamps[curInfo!!.percent]).toDouble()
+                if ((i == start && usePartial) || (i + dirInc > 100) ||
+                    (i + dirInc < 0)
+                ) (now - timestamps[curInfo!!.percent]).toDouble()
                 else (timestamps[i] - timestamps[i + dirInc]).toDouble()
 
             totalMs += newMs

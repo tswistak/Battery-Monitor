@@ -57,8 +57,9 @@ class DiagnosticsProjectionCacheTest {
         val basic = snapshot(-900, 10).apply {
             metadataLabels.addAll(
                 listOf(
-                    "BATTERY_PROPERTY_CURRENT_NOW", "computeChargeTimeRemaining"
-                )
+                    "BATTERY_PROPERTY_CURRENT_NOW",
+                    "computeChargeTimeRemaining",
+                ),
             )
             metadataValues.addAll(listOf("-900", "-1"))
             sourceReadTimes["BatteryManager / computeChargeTimeRemaining"] =
@@ -68,8 +69,9 @@ class DiagnosticsProjectionCacheTest {
             accessMethod = "App UID"
             metadataLabels.addAll(
                 listOf(
-                    "BATTERY_PROPERTY_CURRENT_NOW", "BATTERY_PROPERTY_CHARGING_POLICY"
-                )
+                    "BATTERY_PROPERTY_CURRENT_NOW",
+                    "BATTERY_PROPERTY_CHARGING_POLICY",
+                ),
             )
             metadataValues.addAll(listOf("  -1200\n", Int.MIN_VALUE.toString()))
             sourceReadTimes["BatteryManager / BATTERY_PROPERTY_CHARGING_POLICY"] =
@@ -91,8 +93,8 @@ class DiagnosticsProjectionCacheTest {
             assertEquals(group.rows.size, group.rows.map { it.rawKey }.distinct().size)
             assertEquals(
                 sources.asSequence().flatMap(::rawDiagnosticGroups)
-                .filter { it.title == group.title }.flatMap { it.rows }.map { it.rawKey }.toSet(),
-                group.rows.map { it.rawKey }.toSet()
+                    .filter { it.title == group.title }.flatMap { it.rows }.map { it.rawKey }.toSet(),
+                group.rows.map { it.rawKey }.toSet(),
             )
         }
         val metadata = raw.single { it.title == R.string.diag_section_metadata }
@@ -105,16 +107,15 @@ class DiagnosticsProjectionCacheTest {
         assertEquals(20L, current.observedElapsedMillis)
         assertEquals("-1", row(raw, "computeChargeTimeRemaining").rawValue)
         assertEquals(
-            Int.MIN_VALUE.toString(), row(raw, "BATTERY_PROPERTY_CHARGING_POLICY").rawValue
+            Int.MIN_VALUE.toString(),
+            row(raw, "BATTERY_PROPERTY_CHARGING_POLICY").rawValue,
         )
         assertEquals("-1200", row(raw, "battery/current_now").rawValue)
         assertEquals("root value", row(raw, "root_only").rawValue)
         assertEquals(listOf(current), filterRawGroups(raw, "PROPERTY_CURRENT_NOW").single().rows)
         val report = diagnosticReport(raw, { it.toString() }, true)
-        assertEquals(
-            1, report.lineSequence().count { it == R.string.diag_section_metadata.toString() })
-        assertEquals(
-            1, report.lineSequence().count { it.startsWith("BATTERY_PROPERTY_CURRENT_NOW:") })
+        assertEquals(1, report.lineSequence().count { it == R.string.diag_section_metadata.toString() })
+        assertEquals(1, report.lineSequence().count { it.startsWith("BATTERY_PROPERTY_CURRENT_NOW:") })
         assertSame(raw, cache.groups(sources, defaults, DiagnosticsTab.RAW))
         assertTrue(cache.groups(emptyList(), defaults, DiagnosticsTab.RAW).isEmpty())
     }
@@ -126,8 +127,10 @@ class DiagnosticsProjectionCacheTest {
         val raw = cache.groups(sources, defaults, DiagnosticsTab.RAW)
         for (query in listOf("b", "BATTERY", " current_now ", "missing")) {
             val filtered = filterRawGroups(raw, query)
-            assertTrue(filtered.flatMap { it.rows }
-                .all { it.rawKey.contains(query.trim(), ignoreCase = true) })
+            assertTrue(
+                filtered.flatMap { it.rows }
+                    .all { it.rawKey.contains(query.trim(), ignoreCase = true) },
+            )
             assertSame(raw, cache.groups(sources, defaults, DiagnosticsTab.RAW))
         }
         val battery = cache.groups(sources, defaults, DiagnosticsTab.BATTERY)
@@ -176,8 +179,9 @@ class DiagnosticsProjectionCacheTest {
                 DiagnosticsTab.CHARGING,
                 DiagnosticsTab.COMPONENTS,
                 DiagnosticsTab.OVERVIEW,
-                DiagnosticsTab.RAW
-            ), DiagnosticsTab.entries.toList()
+                DiagnosticsTab.RAW,
+            ),
+            DiagnosticsTab.entries.toList(),
         )
         assertEquals(DiagnosticsTab.BATTERY, DiagnosticsTab.DEFAULT)
         assertEquals(DiagnosticsTab.BATTERY, DiagnosticsTab.fromSavedId(-1))
@@ -187,33 +191,45 @@ class DiagnosticsProjectionCacheTest {
                 DiagnosticsTab.BATTERY,
                 DiagnosticsTab.CHARGING,
                 DiagnosticsTab.RAW,
-                DiagnosticsTab.COMPONENTS
-            ), (0..4).map(DiagnosticsTab::fromSavedId)
+                DiagnosticsTab.COMPONENTS,
+            ),
+            (0..4).map(DiagnosticsTab::fromSavedId),
         )
     }
 
     @Test
     fun `Raw shows component energy before the resource and effective profile groups`() {
         val profile = SystemPowerProfileSnapshot(
-            nominalCapacityMah = null, components = emptyList(), raw = listOf(
+            nominalCapacityMah = null,
+            components = emptyList(),
+            raw = listOf(
                 PowerProfileRawValue("cpu.idle", null, 0.0, PowerProfileSource.FRAMEWORK_RESOURCE),
-                PowerProfileRawValue("cpu.idle", null, 0.0, PowerProfileSource.FRAMEWORK_EFFECTIVE)
-            )
+                PowerProfileRawValue("cpu.idle", null, 0.0, PowerProfileSource.FRAMEWORK_EFFECTIVE),
+            ),
         )
         val channel = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "test rail")
         val batch = PowerMonitorBatch.fromRaw(
-            listOf(PowerMonitorSample(channel, 120, 10)), 10, 100, listOf(channel)
+            listOf(PowerMonitorSample(channel, 120, 10)),
+            10,
+            100,
+            listOf(channel),
         )
         val monitor = ComponentMonitorState(channels = batch.channels, rawBatch = batch)
         val raw = DiagnosticsProjectionCache().groups(
-            emptyList(), defaults, DiagnosticsTab.RAW, profile, componentMonitor = monitor
+            emptyList(),
+            defaults,
+            DiagnosticsTab.RAW,
+            profile,
+            componentMonitor = monitor,
         )
         assertEquals(
             listOf(
                 R.string.diag_component_energy,
                 R.string.diag_profile_raw_resource,
-                R.string.diag_profile_raw_effective
-            ), raw.map { it.title })
+                R.string.diag_profile_raw_effective,
+            ),
+            raw.map { it.title },
+        )
     }
 
     @Test
@@ -224,15 +240,14 @@ class DiagnosticsProjectionCacheTest {
             900,
             Locale.US,
             { "unit" },
-            storedCheckedAtMillis = 1200
+            storedCheckedAtMillis = 1200,
         )
         assertEquals(null, projection.recent)
         val rows = requireNotNull(projection.stored).rows
         assertTrue(rows.all { it.observedAtMillis == 0L && it.checkedAtMillis == 1200L })
     }
 
-    private fun row(groups: List<DiagnosticGroup>, key: String) =
-        groups.flatMap { it.rows }.single { it.rawKey == key }
+    private fun row(groups: List<DiagnosticGroup>, key: String) = groups.flatMap { it.rows }.single { it.rawKey == key }
 
     private fun snapshot(current: Long, time: Long) = AdvancedBatterySnapshot().apply {
         accessMethod = "Android"

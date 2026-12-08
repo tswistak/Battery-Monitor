@@ -41,34 +41,37 @@ class PendingDrawerNavigationTest {
     }
 
     @Test
-    fun `rapid inputs each dispatch once and leave the newest destination selected`() =
-        runBlocking {
-            val closed = CompletableDeferred<Unit>()
-            var closingStarts = 0
-            val selected = mutableListOf<SectionOwner>()
-            val navigation = PendingDrawerNavigation(
-                CoroutineScope(coroutineContext), {
-                    closingStarts++
-                    closed.await()
-                }, selected::add
-            )
-            navigation.select(SectionOwner.HISTORY)
-            navigation.select(SectionOwner.SETTINGS)
-            assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.SETTINGS), selected)
-            yield()
-            assertEquals(1, closingStarts)
-            closed.complete(Unit)
-            yield()
-            assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.SETTINGS), selected)
-            assertEquals(SectionOwner.SETTINGS, selected.last())
-        }
+    fun `rapid inputs each dispatch once and leave the newest destination selected`() = runBlocking {
+        val closed = CompletableDeferred<Unit>()
+        var closingStarts = 0
+        val selected = mutableListOf<SectionOwner>()
+        val navigation = PendingDrawerNavigation(
+            CoroutineScope(coroutineContext),
+            {
+                closingStarts++
+                closed.await()
+            },
+            selected::add,
+        )
+        navigation.select(SectionOwner.HISTORY)
+        navigation.select(SectionOwner.SETTINGS)
+        assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.SETTINGS), selected)
+        yield()
+        assertEquals(1, closingStarts)
+        closed.complete(Unit)
+        yield()
+        assertEquals(listOf(SectionOwner.HISTORY, SectionOwner.SETTINGS), selected)
+        assertEquals(SectionOwner.SETTINGS, selected.last())
+    }
 
     @Test
     fun `cancellation stops only the queued close and cannot retract an input`() = runBlocking {
         var closingStarts = 0
         val selected = mutableListOf<SectionOwner>()
         val navigation = PendingDrawerNavigation(
-            CoroutineScope(coroutineContext), { closingStarts++ }, selected::add
+            CoroutineScope(coroutineContext),
+            { closingStarts++ },
+            selected::add,
         )
         navigation.select(SectionOwner.HISTORY)
         assertEquals(listOf(SectionOwner.HISTORY), selected)
@@ -83,8 +86,7 @@ class PendingDrawerNavigationTest {
         var closingStarts = 0
         val selected = mutableListOf<SectionOwner>()
         lateinit var navigation: PendingDrawerNavigation
-        navigation = PendingDrawerNavigation(
-            CoroutineScope(coroutineContext), { closingStarts++ }) { owner ->
+        navigation = PendingDrawerNavigation(CoroutineScope(coroutineContext), { closingStarts++ }) { owner ->
             selected += owner
             if (owner == SectionOwner.HISTORY) navigation.select(SectionOwner.CURRENT)
         }
@@ -101,8 +103,7 @@ class PendingDrawerNavigationTest {
         var owner = SectionOwner.CURRENT
         val closed = CompletableDeferred<Unit>()
         val selected = mutableListOf<SectionOwner>()
-        val navigation = PendingDrawerNavigation(
-            CoroutineScope(coroutineContext), { closed.await() }) { destination ->
+        val navigation = PendingDrawerNavigation(CoroutineScope(coroutineContext), { closed.await() }) { destination ->
             selected += destination
             owner = destination
         }
@@ -115,5 +116,4 @@ class PendingDrawerNavigationTest {
         assertEquals(listOf(SectionOwner.HISTORY), selected)
         assertEquals(SectionOwner.HELP, owner)
     }
-
 }

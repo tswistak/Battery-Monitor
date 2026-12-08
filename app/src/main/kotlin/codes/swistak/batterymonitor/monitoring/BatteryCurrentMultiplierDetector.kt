@@ -20,11 +20,7 @@ internal object BatteryCurrentMultiplierDetector {
     private const val CHARGING_TAPER_PERCENT = 90
     private val MAGNITUDE_MULTIPLIERS = intArrayOf(1, 10, 100, 1000)
 
-    fun detect(
-        milliAmpsAtMultiplierOne: Double,
-        batteryStatus: Int,
-        batteryPercent: Int
-    ): Int? {
+    fun detect(milliAmpsAtMultiplierOne: Double, batteryStatus: Int, batteryPercent: Int): Int? {
         if (!milliAmpsAtMultiplierOne.isFinite() || milliAmpsAtMultiplierOne == 0.0) {
             return null
         }

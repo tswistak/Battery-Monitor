@@ -25,7 +25,6 @@ internal object Version5SettingsImporter : SettingsImporter {
         PrivilegedAccessSettings.keys.forEach { put(it, Boolean::class.java) }
     }
 
-    override fun restore(
-        editor: SharedPreferences.Editor, settings: Map<String, Any>
-    ) = SettingsBackupCodec.restore(editor, settings)
+    override fun restore(editor: SharedPreferences.Editor, settings: Map<String, Any>) =
+        SettingsBackupCodec.restore(editor, settings)
 }

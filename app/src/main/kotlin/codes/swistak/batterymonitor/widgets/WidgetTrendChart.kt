@@ -88,7 +88,7 @@ internal object WidgetTrendChart {
         axisColor: Int,
         pixelBudget: Int,
         fahrenheit: Boolean = false,
-        currentMultiplier: Int = 1
+        currentMultiplier: Int = 1,
     ): Bitmap {
         val metrics = context.resources.displayMetrics
         val density = metrics.density
@@ -101,7 +101,7 @@ internal object WidgetTrendChart {
         val scaleFactor = minOf(
             1.0,
             minOf(MAX_EDGE, pixelBudget.toDouble()) / longestEdge,
-            sqrt(pixelBudget / (width.toDouble() * height))
+            sqrt(pixelBudget / (width.toDouble() * height)),
         )
         val key = ChartKey(
             trend,
@@ -118,12 +118,12 @@ internal object WidgetTrendChart {
             gridColor,
             axisColor,
             fahrenheit,
-            currentMultiplier
+            currentMultiplier,
         )
         cache.get(key)?.let { return it }
         val bitmap = createBitmap(
             (width * scaleFactor).toInt().coerceAtLeast(1),
-            (height * scaleFactor).toInt().coerceAtLeast(1)
+            (height * scaleFactor).toInt().coerceAtLeast(1),
         ).apply { this.density = Bitmap.DENSITY_NONE }
         val canvas = Canvas(bitmap).apply { scale(scaleFactor.toFloat(), scaleFactor.toFloat()) }
         val axisPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -139,7 +139,11 @@ internal object WidgetTrendChart {
         fun labelWidth(label: String) = ceil(Layout.getDesiredWidth(label, axisPaint)) + 1f
         fun drawLabel(label: String, left: Float, top: Float) {
             val layout = StaticLayout.Builder.obtain(
-                label, 0, label.length, axisPaint, labelWidth(label).toInt()
+                label,
+                0,
+                label.length,
+                axisPaint,
+                labelWidth(label).toInt(),
             ).setTextDirection(textDirection).setIncludePad(false).build()
             canvas.withTranslation(left, top) { layout.draw(this) }
         }
@@ -152,12 +156,14 @@ internal object WidgetTrendChart {
         val hasYAxis = showYAxis && hasYScale && height >= lineHeight + 2 * edge
         val yInset = if (hasYAxis && !compact) maxOf(edge, lineHeight / 2) else edge
         val scale = if (trend.metric == HistoryMetric.LEVEL && trend.min == null) HistoryChartScale(
-            0.0, 100.0, emptyList()
+            0.0,
+            100.0,
+            emptyList(),
         ) else historyChartScale(
             HistorySeries(emptyList(), trend.min, trend.max),
             trend.metric,
             fahrenheit,
-            currentMultiplier
+            currentMultiplier,
         )
         val numberFormat = NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = if (trend.metric == HistoryMetric.LEVEL) 1 else 3
@@ -170,7 +176,7 @@ internal object WidgetTrendChart {
                 scale.minimum,
                 scale.maximum,
                 compact || plot.height() < lineHeight + axisGap,
-                includeMiddle = plot.height() >= 2 * (lineHeight + axisGap)
+                includeMiddle = plot.height() >= 2 * (lineHeight + axisGap),
             ).map { it to numberFormat.format(it) }
             val gutter = yLabels.maxOfOrNull { (_, label) -> labelWidth(label) + yGutterGap } ?: 0f
             if (plot.right - edge - gutter < 16 * density) yLabels = emptyList()
@@ -188,14 +194,13 @@ internal object WidgetTrendChart {
                 plot.right,
                 axisGap,
                 { formatter.format(Instant.ofEpochMilli(it)) },
-                ::labelWidth
+                ::labelWidth,
             )
         } else emptyList()
         if (canShowTime && timeLabels.isEmpty()) layoutPlot(withTimeAxis = false)
 
         if (plot.width() > 0 && plot.height() > 0) {
-            fun x(time: Long) =
-                timePosition(time, trend.rangeStart, trend.rangeEnd, plot.left, plot.right)
+            fun x(time: Long) = timePosition(time, trend.rangeStart, trend.rangeEnd, plot.left, plot.right)
 
             fun y(value: Double) =
                 plot.top + ((scale.maximum - value) / (scale.maximum - scale.minimum) * plot.height()).toFloat()
@@ -214,19 +219,26 @@ internal object WidgetTrendChart {
 
             val shortDashes = DashPathEffect(
                 floatArrayOf(ConnectedMarkerDash.value * density, PowerMarkerGap.value * density),
-                0f
+                0f,
             )
             val longDashes = DashPathEffect(
                 floatArrayOf(
-                    DisconnectedMarkerDash.value * density, PowerMarkerGap.value * density
-                ), 0f
+                    DisconnectedMarkerDash.value * density,
+                    PowerMarkerGap.value * density,
+                ),
+                0f,
             )
             val radius = RebootMarkerRadius.value * density
             val spacing = RebootMarkerSpacing.value * density
             paint.color = axisColor
             canvas.withClip(plot) {
                 forEachHistoryEventMarker(
-                    historyMarkerTimes(trend.events), plot.left, plot.right, radius, density, ::x
+                    historyMarkerTimes(trend.events),
+                    plot.left,
+                    plot.right,
+                    radius,
+                    density,
+                    ::x,
                 ) { code, markerX ->
                     when (code) {
                         HistoryEvent.REBOOT -> {
@@ -252,7 +264,7 @@ internal object WidgetTrendChart {
             paint.strokeCap = Paint.Cap.ROUND
             paint.pathEffect = null
             fun valueAt(point: WidgetTrendPoint) = y(
-                chartValue(requireNotNull(point.value), trend.metric, fahrenheit, currentMultiplier)
+                chartValue(requireNotNull(point.value), trend.metric, fahrenheit, currentMultiplier),
             )
             for (run in runs(trend.points, trend.rangeStart, trend.rangeEnd, trend.metric)) {
                 if (run.size == 1) {
@@ -269,7 +281,9 @@ internal object WidgetTrendChart {
             }
             for ((value, label) in yLabels) {
                 drawLabel(
-                    label, plot.left - yGutterGap - labelWidth(label), y(value) - lineHeight / 2
+                    label,
+                    plot.left - yGutterGap - labelWidth(label),
+                    y(value) - lineHeight / 2,
                 )
             }
             for ((_, _, label, left) in timeLabels) drawLabel(label, left, plot.bottom + axisGap)
@@ -280,9 +294,7 @@ internal object WidgetTrendChart {
         return result
     }
 
-    internal data class TimeTick(
-        val time: Long, val x: Float, val label: String, val left: Float, val width: Float
-    )
+    internal data class TimeTick(val time: Long, val x: Float, val label: String, val left: Float, val width: Float)
 
     internal fun timeTicks(
         start: Long,
@@ -291,7 +303,7 @@ internal object WidgetTrendChart {
         right: Float,
         gap: Float,
         format: (Long) -> String,
-        measure: (String) -> Float
+        measure: (String) -> Float,
     ): List<TimeTick> {
         for (count in 4 downTo 2) {
             val ticks = List(count) { index ->
@@ -320,7 +332,10 @@ internal object WidgetTrendChart {
         left + ((time - start).toDouble() / (end - start).coerceAtLeast(1) * (right - left)).toFloat()
 
     internal fun axisValues(
-        minimum: Double, maximum: Double, compact: Boolean, includeMiddle: Boolean = true
+        minimum: Double,
+        maximum: Double,
+        compact: Boolean,
+        includeMiddle: Boolean = true,
     ): List<Double> = when {
         compact -> listOf((minimum + maximum) / 2)
         includeMiddle -> listOf(maximum, (minimum + maximum) / 2, minimum)
@@ -331,13 +346,15 @@ internal object WidgetTrendChart {
         points: List<WidgetTrendPoint>,
         start: Long,
         end: Long,
-        metric: HistoryMetric = HistoryMetric.LEVEL
+        metric: HistoryMetric = HistoryMetric.LEVEL,
     ): List<List<WidgetTrendPoint>> {
         val runs = mutableListOf<MutableList<WidgetTrendPoint>>()
         var previous: WidgetTrendPoint? = null
         for (point in points) {
             val value = point.value
-            if (point.time !in start..end || value == null || !value.isFinite() || (metric == HistoryMetric.LEVEL && value !in 0.0..100.0)) {
+            if (point.time !in start..end || value == null || !value.isFinite() ||
+                (metric == HistoryMetric.LEVEL && value !in 0.0..100.0)
+            ) {
                 previous = null
                 continue
             }
@@ -365,6 +382,6 @@ internal object WidgetTrendChart {
         val gridColor: Int,
         val axisColor: Int,
         val fahrenheit: Boolean,
-        val currentMultiplier: Int
+        val currentMultiplier: Int,
     )
 }

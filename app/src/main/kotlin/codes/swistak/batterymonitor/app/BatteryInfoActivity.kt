@@ -122,8 +122,9 @@ class BatteryInfoActivity : AppCompatActivity() {
         override fun handleOnBackPressed() {
             when (selected) {
                 SectionOwner.HELP if detail != null -> handleNavigationBack(this)
+
                 SectionOwner.ALARMS if alarms.state.value.draft != null -> leaveAlarmEditor(
-                    AlarmEditorNavigation(AlarmEditorDestination.DISMISS)
+                    AlarmEditorNavigation(AlarmEditorDestination.DISMISS),
                 )
 
                 else -> leaveAlarmEditor(AlarmEditorNavigation(AlarmEditorDestination.BACK))
@@ -134,7 +135,7 @@ class BatteryInfoActivity : AppCompatActivity() {
     private lateinit var startup: StartupDialogViewModel
     private var activeDiagnosticsFragment by mutableStateOf<DiagnosticsFragment?>(null)
     private val notificationPermissionRequest = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
+        ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         startup.systemReturned()
         PersistentFragment.getInstance(supportFragmentManager).refreshMonitoringAfterPermission()
@@ -162,7 +163,7 @@ class BatteryInfoActivity : AppCompatActivity() {
         history = ViewModelProvider(this)[HistoryViewModel::class.java]
         alarms = ViewModelProvider(this)[AlarmsViewModel::class.java]
         pendingAlarmNavigation = AlarmEditorNavigation.restore(
-            savedInstanceState?.getBundle("pending_alarm_navigation")
+            savedInstanceState?.getBundle("pending_alarm_navigation"),
         ).takeIf { alarms.state.value.draft != null }
         history.restore(savedInstanceState?.getBundle("history_state"))
         currentMeasurement =
@@ -174,97 +175,107 @@ class BatteryInfoActivity : AppCompatActivity() {
         navigator = SectionNavigator.restore(savedInstanceState)
         selected = navigator.selected
         detail = navigator.detail
-        if (savedInstanceState == null && (intent.hasExtra(EXTRA_SECTION) || intent.hasExtra(
-                BatteryInfoService.EXTRA_CURRENT_INFO
-            ) || intent.hasExtra(BatteryInfoService.EXTRA_EDIT_ALARMS))
+        if (savedInstanceState == null && (
+                intent.hasExtra(EXTRA_SECTION) || intent.hasExtra(
+                    BatteryInfoService.EXTRA_CURRENT_INFO,
+                ) || intent.hasExtra(BatteryInfoService.EXTRA_EDIT_ALARMS)
+                )
         ) routeIntent(intent)
 
-        setContentView(ComposeView(this).apply {
-            setContent {
-                LaunchedEffect(startup.systemAction) {
-                    if (startup.systemAction == null) return@LaunchedEffect
-                    // Dispose the application dialog before Android shows its permission UI.
-                    lifecycle.withResumed {
-                        dispatchStartupSystemAction()
+        setContentView(
+            ComposeView(this).apply {
+                setContent {
+                    LaunchedEffect(startup.systemAction) {
+                        if (startup.systemAction == null) return@LaunchedEffect
+                        // Dispose the application dialog before Android shows its permission UI.
+                        lifecycle.withResumed {
+                            dispatchStartupSystemAction()
+                        }
                     }
-                }
-                val sections = rememberSaveableStateHolder()
-                var historyAction by rememberSaveable { mutableStateOf<String?>(null) }
-                val historyState by history.state.collectAsStateWithLifecycle()
-                val alarmState by alarms.state.collectAsStateWithLifecycle()
-                val monitoringState by persistent.monitoring.state.collectAsStateWithLifecycle()
-                var alarmSettingsVersion by remember { mutableIntStateOf(0) }
-                DisposableEffect(currentSettings) {
-                    val listener =
-                        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-                            alarmSettingsVersion++
-                        }
-                    currentSettings.registerOnSharedPreferenceChangeListener(listener)
-                    onDispose { currentSettings.unregisterOnSharedPreferenceChangeListener(listener) }
-                }
-                val temperatureUnit = remember(alarmSettingsVersion) {
-                    currentSettings.temperatureUnit(getString(R.string.default_temperature_unit))
-                }
-                val chargingTarget by alarms.chargingTarget.collectAsStateWithLifecycle()
-                val dischargingTarget = currentSettings.getInt(
-                    SettingsContract.KEY_DISCHARGING_TARGET,
-                    SettingsContract.DEFAULT_DISCHARGING_TARGET
-                ).coerceIn(0, 99)
-                LaunchedEffect(selected) {
-                    alarms.setTargetActive(
-                        selected == SectionOwner.ALARMS && lifecycle.currentState.isAtLeast(
-                            Lifecycle.State.RESUMED
-                        )
-                    )
-                    if (selected == SectionOwner.ALARMS) alarms.refresh()
-                }
-                val alarmLocale = LocalConfiguration.current.locales[0]
-                SideNavigationShell(
-                    selected = selected,
-                    externalNavigationRequest = externalNavigationRequest,
-                    detailTitle = detail?.let {
-                        getString(
-                            when {
-                                selected == SectionOwner.ALARMS -> R.string.alarm_settings_subtitle
-                                selected == SectionOwner.SETTINGS -> SettingsCategory.fromRoute(
-                                    it.substringAfter(
-                                        "settings:"
-                                    ).substringBefore(':')
-                                )?.title ?: R.string.settings_activity_subtitle
-
-                                selected == SectionOwner.HELP -> if (it == "help:licenses" || it.startsWith(
-                                        "help:licenses:"
-                                    )
-                                ) R.string.help_licenses_title else R.string.menu_help
-
-                                it.substringBefore(':') == "charging-tools" -> R.string.charging_diagnostics_title
-                                else -> R.string.diag_monitor_operation
+                    val sections = rememberSaveableStateHolder()
+                    var historyAction by rememberSaveable { mutableStateOf<String?>(null) }
+                    val historyState by history.state.collectAsStateWithLifecycle()
+                    val alarmState by alarms.state.collectAsStateWithLifecycle()
+                    val monitoringState by persistent.monitoring.state.collectAsStateWithLifecycle()
+                    var alarmSettingsVersion by remember { mutableIntStateOf(0) }
+                    DisposableEffect(currentSettings) {
+                        val listener =
+                            android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+                                alarmSettingsVersion++
                             }
+                        currentSettings.registerOnSharedPreferenceChangeListener(listener)
+                        onDispose { currentSettings.unregisterOnSharedPreferenceChangeListener(listener) }
+                    }
+                    val temperatureUnit = remember(alarmSettingsVersion) {
+                        currentSettings.temperatureUnit(getString(R.string.default_temperature_unit))
+                    }
+                    val chargingTarget by alarms.chargingTarget.collectAsStateWithLifecycle()
+                    val dischargingTarget = currentSettings.getInt(
+                        SettingsContract.KEY_DISCHARGING_TARGET,
+                        SettingsContract.DEFAULT_DISCHARGING_TARGET,
+                    ).coerceIn(0, 99)
+                    LaunchedEffect(selected) {
+                        alarms.setTargetActive(
+                            selected == SectionOwner.ALARMS && lifecycle.currentState.isAtLeast(
+                                Lifecycle.State.RESUMED,
+                            ),
                         )
-                    },
-                    onUp = ::navigateUp,
-                    onSelect = { owner ->
-                        if (owner != this@BatteryInfoActivity.selected || this@BatteryInfoActivity.detail != null) {
-                            selectSection(owner)
-                        }
-                    },
-                    onSettings = if (selected == SectionOwner.CURRENT) {
-                        { selectSection(SectionOwner.SETTINGS) }
-                    } else null,
-                    actions = {
-                        if (selected in setOf(
-                                SectionOwner.DIAGNOSTICS, SectionOwner.ALARMS, SectionOwner.SETTINGS
+                        if (selected == SectionOwner.ALARMS) alarms.refresh()
+                    }
+                    val alarmLocale = LocalConfiguration.current.locales[0]
+                    SideNavigationShell(
+                        selected = selected,
+                        externalNavigationRequest = externalNavigationRequest,
+                        detailTitle = detail?.let {
+                            getString(
+                                when {
+                                    selected == SectionOwner.ALARMS -> R.string.alarm_settings_subtitle
+
+                                    selected == SectionOwner.SETTINGS -> SettingsCategory.fromRoute(
+                                        it.substringAfter(
+                                            "settings:",
+                                        ).substringBefore(':'),
+                                    )?.title ?: R.string.settings_activity_subtitle
+
+                                    selected == SectionOwner.HELP -> if (it == "help:licenses" || it.startsWith(
+                                            "help:licenses:",
+                                        )
+                                    ) R.string.help_licenses_title else R.string.menu_help
+
+                                    it.substringBefore(':') == "charging-tools" -> R.string.charging_diagnostics_title
+
+                                    else -> R.string.diag_monitor_operation
+                                },
                             )
-                        ) TooltipIconButton(
-                            label = getString(R.string.menu_help), onClick = {
+                        },
+                        onUp = ::navigateUp,
+                        onSelect = { owner ->
+                            if (owner != this@BatteryInfoActivity.selected || this@BatteryInfoActivity.detail != null) {
+                                selectSection(owner)
+                            }
+                        },
+                        onSettings = if (selected == SectionOwner.CURRENT) {
+                            { selectSection(SectionOwner.SETTINGS) }
+                        } else null,
+                        actions = {
+                            if (selected in setOf(
+                                    SectionOwner.DIAGNOSTICS,
+                                    SectionOwner.ALARMS,
+                                    SectionOwner.SETTINGS,
+                                )
+                            ) TooltipIconButton(label = getString(R.string.menu_help), onClick = {
                                 val topic = when (selected) {
                                     SectionOwner.ALARMS -> SettingsContract.KEY_ALARMS_SETTINGS
+
                                     SectionOwner.DIAGNOSTICS -> diagnosticDetailHelpTopic(detail)
-                                    else -> when (SettingsCategory.fromRoute(
-                                        detail?.substringAfter(
-                                            "settings:"
-                                        )?.substringBefore(':')
-                                    )) {
+
+                                    else -> when (
+                                        SettingsCategory.fromRoute(
+                                            detail?.substringAfter(
+                                                "settings:",
+                                            )?.substringBefore(':'),
+                                        )
+                                    ) {
                                         SettingsCategory.General -> SettingsContract.KEY_OTHER_SETTINGS
                                         SettingsCategory.Current -> SettingsContract.KEY_CURRENT_STATE_SETTINGS
                                         SettingsCategory.Time -> SettingsContract.KEY_TIME_ESTIMATES_SETTINGS
@@ -276,235 +287,268 @@ class BatteryInfoActivity : AppCompatActivity() {
                                 }
                                 openHelp(topic)
                             }) {
-                            androidx.compose.material3.Icon(
-                                androidx.compose.ui.res.painterResource(R.drawable.ui_info),
-                                getString(R.string.menu_help)
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.ui.res.painterResource(R.drawable.ui_info),
+                                    getString(R.string.menu_help),
+                                )
+                            }
+                            if (selected == SectionOwner.HISTORY) HistoryActionsMenu(!historyState.busy) {
+                                historyAction = it
+                            }
+                        },
+                    ) { modifier ->
+                        Box(modifier) {
+                            AndroidView(
+                                factory = {
+                                    // AndroidView supplies sizing; XML inflation also reattaches restored fragments.
+                                    @SuppressLint("InflateParams")
+                                    val container =
+                                        layoutInflater.inflate(R.layout.compose_section_container, null)
+                                    container.apply {
+                                        post {
+                                            containerReady = true
+                                            showSection(selected)
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize(),
                             )
-                        }
-                        if (selected == SectionOwner.HISTORY) HistoryActionsMenu(!historyState.busy) {
-                            historyAction = it
-                        }
-                    }) { modifier ->
-                    Box(modifier) {
-                        AndroidView(
-                            factory = {
-                                // AndroidView supplies sizing; XML inflation also reattaches restored fragments.
-                                @SuppressLint("InflateParams") val container =
-                                    layoutInflater.inflate(R.layout.compose_section_container, null)
-                                container.apply {
-                                    post {
-                                        containerReady = true
-                                        showSection(selected)
+                            if (selected == SectionOwner.HELP) {
+                                sections.SaveableStateProvider(detail ?: "help:root") {
+                                    val topic = detail?.removePrefix("help:")
+                                    if (topic == "licenses" || topic?.startsWith("licenses:") == true) {
+                                        LicenseScreen(
+                                            componentId = topic.substringAfter(':', "")
+                                                .ifEmpty { null },
+                                            onOpenComponent = { openHelp("licenses:$it") },
+                                        )
+                                    } else {
+                                        HelpScreen(topic, onOpenLicenses = { openHelp("licenses") })
                                     }
                                 }
-                            }, modifier = Modifier.fillMaxSize()
-                        )
-                        if (selected == SectionOwner.HELP) {
-                            sections.SaveableStateProvider(detail ?: "help:root") {
-                                val topic = detail?.removePrefix("help:")
-                                if (topic == "licenses" || topic?.startsWith("licenses:") == true) {
-                                    LicenseScreen(
-                                        componentId = topic.substringAfter(':', "")
-                                            .ifEmpty { null },
-                                        onOpenComponent = { openHelp("licenses:$it") })
-                                } else {
-                                    HelpScreen(topic, onOpenLicenses = { openHelp("licenses") })
+                            }
+                            if (selected == SectionOwner.CURRENT) sections.SaveableStateProvider("current") {
+                                CurrentStateRoute(
+                                    viewModel = current,
+                                    monitoring = persistent.monitoring.state,
+                                    serviceCurrent = persistent.monitoring.current,
+                                    onCurrentDemand = persistent::setCurrentDemand,
+                                    onRefreshServiceCurrent = persistent::refreshCurrent,
+                                    settings = currentSettings,
+                                    onSection = ::selectSection,
+                                    onBatteryUsage = ::openBatteryUsage,
+                                    onMonitor = { openDiagnosticDetail("monitor") },
+                                    requestedMeasurement = currentMeasurement,
+                                    onMeasurementHandled = { currentMeasurement = null },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                            if (selected == SectionOwner.DIAGNOSTICS && detail == null) {
+                                sections.SaveableStateProvider("diagnostics") {
+                                    DiagnosticsRoute(
+                                        diagnostics,
+                                        { openDiagnosticDetail("monitor") },
+                                        { openDiagnosticDetail("charging-tools") },
+                                        persistent.monitoring.state,
+                                        monitorActions,
+                                        onPrivilegedAccessSettings = {
+                                            openSettingsCategory(
+                                                SettingsCategory.Advanced.route,
+                                                SettingsContract.KEY_USE_ADB_PERMISSIONS,
+                                            )
+                                        },
+                                        onRefreshAppOperation = { complete ->
+                                            activeDiagnosticsFragment?.refreshAppOperation(complete)
+                                        },
+                                        appOperationRefreshing =
+                                        activeDiagnosticsFragment?.appOperationRefreshing == true,
+                                        monitoringStopped = activeDiagnosticsFragment?.monitorActions?.get(
+                                            "monitor_start",
+                                        )?.isVisible == true,
+                                    )
                                 }
                             }
-                        }
-                        if (selected == SectionOwner.CURRENT) sections.SaveableStateProvider("current") {
-                            CurrentStateRoute(
-                                viewModel = current,
-                                monitoring = persistent.monitoring.state,
-                                serviceCurrent = persistent.monitoring.current,
-                                onCurrentDemand = persistent::setCurrentDemand,
-                                onRefreshServiceCurrent = persistent::refreshCurrent,
-                                settings = currentSettings,
-                                onSection = ::selectSection,
-                                onBatteryUsage = ::openBatteryUsage,
-                                onMonitor = { openDiagnosticDetail("monitor") },
-                                requestedMeasurement = currentMeasurement,
-                                onMeasurementHandled = { currentMeasurement = null },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                        if (selected == SectionOwner.DIAGNOSTICS && detail == null) {
-                            sections.SaveableStateProvider("diagnostics") {
-                                DiagnosticsRoute(
-                                    diagnostics,
-                                    { openDiagnosticDetail("monitor") },
-                                    { openDiagnosticDetail("charging-tools") },
-                                    persistent.monitoring.state,
-                                    monitorActions,
-                                    onPrivilegedAccessSettings = {
-                                        openSettingsCategory(
-                                            SettingsCategory.Advanced.route,
-                                            SettingsContract.KEY_USE_ADB_PERMISSIONS
+                            if (selected == SectionOwner.HISTORY) sections.SaveableStateProvider("history") {
+                                HistoryRoute(
+                                    history,
+                                    requestedAction = historyAction,
+                                    onActionHandled = { historyAction = null },
+                                    onOpenFullscreen = { metric, range, label ->
+                                        history.retainExactRange()
+                                        startActivity(
+                                            FullscreenChartActivity.intent(
+                                                this@BatteryInfoActivity,
+                                                metric,
+                                                range,
+                                                label,
+                                            ),
                                         )
                                     },
-                                    onRefreshAppOperation = { complete ->
-                                        activeDiagnosticsFragment?.refreshAppOperation(complete)
-                                    },
-                                    appOperationRefreshing = activeDiagnosticsFragment?.appOperationRefreshing == true,
-                                    monitoringStopped = activeDiagnosticsFragment?.monitorActions?.get(
-                                        "monitor_start"
-                                    )?.isVisible == true
+                                    modifier = Modifier.fillMaxSize(),
                                 )
                             }
-                        }
-                        if (selected == SectionOwner.HISTORY) sections.SaveableStateProvider("history") {
-                            HistoryRoute(
-                                history,
-                                requestedAction = historyAction,
-                                onActionHandled = { historyAction = null },
-                                onOpenFullscreen = { metric, range, label ->
-                                    history.retainExactRange()
-                                    startActivity(
-                                        FullscreenChartActivity.intent(
-                                            this@BatteryInfoActivity, metric, range, label
-                                        )
+                            if (selected == SectionOwner.ALARMS) {
+                                sections.SaveableStateProvider("alarms:list") {
+                                    AlarmsScreen(
+                                        state = alarmState,
+                                        convertFahrenheit = temperatureUnit.convertToFahrenheit,
+                                        chargingTarget = chargingTarget,
+                                        dischargingTarget = dischargingTarget,
+                                        monitoringAvailable =
+                                        monitoringState.availability == MonitoringAvailability.LIVE,
+                                        dismissLowBatteryOnRecovery = currentSettings.getBoolean(
+                                            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
+                                            false,
+                                        ),
+                                        onDismissLowBatteryOnRecovery = {
+                                            alarms.setDismissLowBatteryOnRecovery(
+                                                it,
+                                                persistent::reloadSettings,
+                                            )
+                                        },
+                                        onEdit = {
+                                            alarms.beginDraft(
+                                                it,
+                                                temperatureUnit.convertToFahrenheit,
+                                                alarmLocale,
+                                            )
+                                        },
+                                        onAdd = {
+                                            alarms.beginThreshold(
+                                                it,
+                                                temperatureUnit.convertToFahrenheit,
+                                                alarmLocale,
+                                            )
+                                        },
+                                        onEnabled = { type, rule, enabled ->
+                                            alarms.setEnabled(
+                                                type,
+                                                rule,
+                                                enabled,
+                                                persistent::reloadSettings,
+                                            )
+                                        },
+                                        onChannelSettings = { type, alarmId ->
+                                            alarms.openAlarmChannel(type, alarmId) { channelId ->
+                                                NotificationSettingsNavigator.openNotificationChannel(
+                                                    this@BatteryInfoActivity,
+                                                    channelId,
+                                                )
+                                            }
+                                        },
+                                        onSaveSettings = { type, alarm, expected, sound, action, onSaved ->
+                                            alarms.saveAlarmSettings(
+                                                type,
+                                                alarm,
+                                                expected,
+                                                sound,
+                                                action,
+                                            ) {
+                                                onSaved()
+                                                persistent.reloadSettings()
+                                            }
+                                        },
+                                        onRemoveCustomSettings = { alarm, expected ->
+                                            alarms.removeCustomSettings(
+                                                alarm,
+                                                expected,
+                                                persistent::reloadSettings,
+                                            )
+                                        },
+                                        onNotificationSettings = {
+                                            if (!NotificationSettingsNavigator.openNotifications(
+                                                    this@BatteryInfoActivity,
+                                                )
+                                            ) {
+                                                alarms.reportSettingsFailure()
+                                            }
+                                        },
+                                        onTargetSettings = { key ->
+                                            openSettingsCategory(SettingsCategory.Time.route, key)
+                                        },
+                                        onRetry = alarms::refresh,
+                                        onDisableInvalid = {
+                                            alarms.disableInvalid(
+                                                it,
+                                                persistent::reloadSettings,
+                                            )
+                                        },
+                                        onDeleteInvalid = {
+                                            alarms.deleteInvalid(
+                                                it,
+                                                persistent::reloadSettings,
+                                            )
+                                        },
+                                        onNoticeHandled = alarms::clearNotice,
+                                        onRevealHandled = alarms::clearReveal,
+                                    )
+                                }
+                                if (pendingAlarmNavigation == null) ThresholdDialog(
+                                    state = alarmState,
+                                    onInput = alarms::changeDraftInput,
+                                    onSave = { alarms.saveDraft(persistent::reloadSettings) },
+                                    onDelete = { alarms.deleteDraft(persistent::reloadSettings) },
+                                    onDismiss = {
+                                        leaveAlarmEditor(AlarmEditorNavigation(AlarmEditorDestination.DISMISS))
+                                    },
+                                    onCancel = {
+                                        if (!alarms.state.value.busy) {
+                                            pendingAlarmNavigation = null
+                                            alarms.discardDraft()
+                                        }
+                                    },
+                                    onEditExisting = alarms::editExistingThreshold,
+                                    onRetry = alarms::refresh,
+                                )
+                            }
+                            if (pendingAlarmNavigation != null && !startup.blocksContentDialogs) AlertDialog(
+                                modifier = Modifier.imePadding(),
+                                properties = DialogProperties(decorFitsSystemWindows = false),
+                                onDismissRequest = { pendingAlarmNavigation = null },
+                                text = {
+                                    Text(
+                                        getString(R.string.alarms_discard_confirmation),
+                                        Modifier.verticalScroll(rememberScrollState()),
                                     )
                                 },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                        if (selected == SectionOwner.ALARMS) {
-                            sections.SaveableStateProvider("alarms:list") {
-                                AlarmsScreen(
-                                    state = alarmState,
-                                    convertFahrenheit = temperatureUnit.convertToFahrenheit,
-                                    chargingTarget = chargingTarget,
-                                    dischargingTarget = dischargingTarget,
-                                    monitoringAvailable = monitoringState.availability == MonitoringAvailability.LIVE,
-                                    dismissLowBatteryOnRecovery = currentSettings.getBoolean(
-                                        SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY, false
-                                    ),
-                                    onDismissLowBatteryOnRecovery = {
-                                        alarms.setDismissLowBatteryOnRecovery(
-                                            it, persistent::reloadSettings
-                                        )
-                                    },
-                                    onEdit = {
-                                        alarms.beginDraft(
-                                            it, temperatureUnit.convertToFahrenheit, alarmLocale
-                                        )
-                                    },
-                                    onAdd = {
-                                        alarms.beginThreshold(
-                                            it, temperatureUnit.convertToFahrenheit, alarmLocale
-                                        )
-                                    },
-                                    onEnabled = { type, rule, enabled ->
-                                        alarms.setEnabled(
-                                            type, rule, enabled, persistent::reloadSettings
-                                        )
-                                    },
-                                    onChannelSettings = { type, alarmId ->
-                                        alarms.openAlarmChannel(type, alarmId) { channelId ->
-                                            NotificationSettingsNavigator.openNotificationChannel(
-                                                this@BatteryInfoActivity, channelId
-                                            )
-                                        }
-                                    },
-                                    onSaveSettings = { type, alarm, expected, sound, action, onSaved ->
-                                        alarms.saveAlarmSettings(
-                                            type, alarm, expected, sound, action
-                                        ) {
-                                            onSaved()
-                                            persistent.reloadSettings()
-                                        }
-                                    },
-                                    onRemoveCustomSettings = { alarm, expected ->
-                                        alarms.removeCustomSettings(
-                                            alarm, expected, persistent::reloadSettings
-                                        )
-                                    },
-                                    onNotificationSettings = {
-                                        if (!NotificationSettingsNavigator.openNotifications(this@BatteryInfoActivity)) {
-                                            alarms.reportSettingsFailure()
-                                        }
-                                    },
-                                    onTargetSettings = { key ->
-                                        openSettingsCategory(SettingsCategory.Time.route, key)
-                                    },
-                                    onRetry = alarms::refresh,
-                                    onDisableInvalid = {
-                                        alarms.disableInvalid(
-                                            it, persistent::reloadSettings
-                                        )
-                                    },
-                                    onDeleteInvalid = {
-                                        alarms.deleteInvalid(
-                                            it, persistent::reloadSettings
-                                        )
-                                    },
-                                    onNoticeHandled = alarms::clearNotice,
-                                    onRevealHandled = alarms::clearReveal
-                                )
-                            }
-                            if (pendingAlarmNavigation == null) ThresholdDialog(
-                                state = alarmState,
-                                onInput = alarms::changeDraftInput,
-                                onSave = { alarms.saveDraft(persistent::reloadSettings) },
-                                onDelete = { alarms.deleteDraft(persistent::reloadSettings) },
-                                onDismiss = {
-                                    leaveAlarmEditor(AlarmEditorNavigation(AlarmEditorDestination.DISMISS))
-                                },
-                                onCancel = {
-                                    if (!alarms.state.value.busy) {
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        val navigation = pendingAlarmNavigation
                                         pendingAlarmNavigation = null
                                         alarms.discardDraft()
+                                        navigation?.let(::performAlarmNavigation)
+                                    }) { Text(getString(R.string.alarms_discard)) }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { pendingAlarmNavigation = null }) {
+                                        Text(
+                                            getString(R.string.cancel),
+                                        )
                                     }
                                 },
-                                onEditExisting = alarms::editExistingThreshold,
-                                onRetry = alarms::refresh
                             )
-                        }
-                        if (pendingAlarmNavigation != null && !startup.blocksContentDialogs) AlertDialog(
-                            modifier = Modifier.imePadding(),
-                            properties = DialogProperties(decorFitsSystemWindows = false),
-                            onDismissRequest = { pendingAlarmNavigation = null },
-                            text = {
-                                Text(
-                                    getString(R.string.alarms_discard_confirmation),
-                                    Modifier.verticalScroll(rememberScrollState())
-                                )
-                            },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    val navigation = pendingAlarmNavigation
-                                    pendingAlarmNavigation = null
-                                    alarms.discardDraft()
-                                    navigation?.let(::performAlarmNavigation)
-                                }) { Text(getString(R.string.alarms_discard)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { pendingAlarmNavigation = null }) {
-                                    Text(
-                                        getString(R.string.cancel)
-                                    )
+                            if (selected == SectionOwner.DIAGNOSTICS && detail == null) {
+                                activeDiagnosticsFragment?.let { fragment ->
+                                    androidx.compose.runtime.key(fragment) { fragment.Dialogs() }
                                 }
-                            })
-                        if (selected == SectionOwner.DIAGNOSTICS && detail == null) {
-                            activeDiagnosticsFragment?.let { fragment ->
-                                androidx.compose.runtime.key(fragment) { fragment.Dialogs() }
                             }
+                            if (startup.blocksContentDialogs) {
+                                Box(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null,
+                                            onClick = {},
+                                        ),
+                                )
+                            }
+                            StartupDialogs(startup, ::continueStartup)
                         }
-                        if (startup.blocksContentDialogs) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        onClick = {})
-                            )
-                        }
-                        StartupDialogs(startup, ::continueStartup)
                     }
                 }
-            }
-        })
+            },
+        )
 
         onBackPressedDispatcher.addCallback(this, navigationBackCallback)
     }
@@ -553,8 +597,10 @@ class BatteryInfoActivity : AppCompatActivity() {
 
     private fun continueStartup() {
         window.decorView.post {
-            if (!isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && window.decorView.hasWindowFocus()) startup.advance(
-                startupEnvironment()
+            if (!isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                window.decorView.hasWindowFocus()
+            ) startup.advance(
+                startupEnvironment(),
             )
         }
     }
@@ -570,11 +616,12 @@ class BatteryInfoActivity : AppCompatActivity() {
     private fun startupEnvironment() = StartupEnvironment(
         notificationPermissionRequired = Build.VERSION.SDK_INT >= 33,
         notificationsGranted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
-            this, Manifest.permission.POST_NOTIFICATIONS
+            this,
+            Manifest.permission.POST_NOTIFICATIONS,
         ) == PackageManager.PERMISSION_GRANTED,
         batteryOptimized = !(getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(
-            packageName
-        )
+            packageName,
+        ),
     )
 
     private fun launchStartupSystemAction(action: StartupSystemAction) {
@@ -584,7 +631,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT >= 33) {
                     val permissions = if (Build.VERSION.SDK_INT >= 36) arrayOf(
                         Manifest.permission.POST_NOTIFICATIONS,
-                        "android.permission.POST_PROMOTED_NOTIFICATIONS"
+                        "android.permission.POST_PROMOTED_NOTIFICATIONS",
                     ) else arrayOf(Manifest.permission.POST_NOTIFICATIONS)
                     notificationPermissionRequest.launch(permissions)
                     true
@@ -592,11 +639,11 @@ class BatteryInfoActivity : AppCompatActivity() {
             }
 
             StartupSystemAction.LIVE_UPDATE_SETTINGS -> NotificationSettingsNavigator.openLiveUpdates(
-                this
+                this,
             )
 
             StartupSystemAction.BATTERY_SETTINGS -> BackgroundSettingsNavigator.openBatteryOptimization(
-                this
+                this,
             )
         }
         if (!launched) {
@@ -632,7 +679,8 @@ class BatteryInfoActivity : AppCompatActivity() {
         }
         navigator.openDetail(
             SectionOwner.SETTINGS,
-            "settings:$category" + (highlight?.let { ":$it" } ?: ""))
+            "settings:$category" + (highlight?.let { ":$it" } ?: ""),
+        )
         selected = navigator.selected
         detail = navigator.detail
         showSection(selected)
@@ -676,16 +724,20 @@ class BatteryInfoActivity : AppCompatActivity() {
     private fun performAlarmNavigation(navigation: AlarmEditorNavigation) {
         when (navigation.destination) {
             AlarmEditorDestination.DISMISS -> Unit
+
             AlarmEditorDestination.SECTION -> performSelectSection(requireNotNull(navigation.section))
+
             AlarmEditorDestination.UP -> performNavigateUp()
+
             AlarmEditorDestination.BACK -> handleNavigationBack(navigationBackCallback)
+
             AlarmEditorDestination.EDIT_ALARM -> {
                 performSelectSection(SectionOwner.ALARMS)
                 alarms.openLegacyAlarm(navigation.alarmId ?: -1)
             }
 
             AlarmEditorDestination.INTENT -> performRouteIntent(
-                Intent().putExtras(requireNotNull(navigation.intentExtras))
+                Intent().putExtras(requireNotNull(navigation.intentExtras)),
             )
         }
     }
@@ -705,10 +757,11 @@ class BatteryInfoActivity : AppCompatActivity() {
         externalNavigationRequest++
         val owner = when {
             intent.hasExtra(BatteryInfoService.EXTRA_EDIT_ALARMS) -> SectionOwner.ALARMS
+
             intent.hasExtra(EXTRA_SECTION) -> SectionRegistry.owner(
                 intent.getStringExtra(
-                    EXTRA_SECTION
-                )
+                    EXTRA_SECTION,
+                ),
             )
 
             else -> SectionOwner.CURRENT
@@ -729,19 +782,16 @@ class BatteryInfoActivity : AppCompatActivity() {
         }
         if (owner == SectionOwner.SETTINGS && requestedDetail?.startsWith("settings:") == true) {
             val route = requestedDetail.removePrefix("settings:")
-            openSettingsCategory(
-                route.substringBefore(':'), route.substringAfter(':', "").ifEmpty { null })
+            openSettingsCategory(route.substringBefore(':'), route.substringAfter(':', "").ifEmpty { null })
             return
         }
         performSelectSection(owner)
         if (owner == SectionOwner.DIAGNOSTICS) intent.getStringExtra(EXTRA_DETAIL)
             ?.takeIf { it.substringBefore(':') in setOf("monitor", "charging-tools") }?.let {
-                openDiagnosticDetail(
-                    it.substringBefore(':'), it.substringAfter(':', "").ifEmpty { null })
+                openDiagnosticDetail(it.substringBefore(':'), it.substringAfter(':', "").ifEmpty { null })
             }
         if (owner == SectionOwner.ALARMS && intent.getStringExtra(EXTRA_DETAIL) == "alarm-edit") {
-            openAlarmEditor(
-                intent.getIntExtra(AlarmEditActivity.EXTRA_ALARM_ID, -1).takeIf { it >= 0 })
+            openAlarmEditor(intent.getIntExtra(AlarmEditActivity.EXTRA_ALARM_ID, -1).takeIf { it >= 0 })
         }
     }
 
@@ -750,16 +800,20 @@ class BatteryInfoActivity : AppCompatActivity() {
         val manager = supportFragmentManager
         val actionsOnly = owner == SectionOwner.DIAGNOSTICS && detail == null
         val targetTag = when (owner) {
-            SectionOwner.DIAGNOSTICS -> "section:diagnostics:${
-                detail?.substringBefore(
-                    ':'
-                ) ?: "actions"
-            }"
+            SectionOwner.DIAGNOSTICS ->
+                "section:diagnostics:${
+                    detail?.substringBefore(
+                        ':',
+                    ) ?: "actions"
+                }"
 
             else -> "section:${owner.route}"
         }
         val target = if (owner in setOf(
-                SectionOwner.CURRENT, SectionOwner.HISTORY, SectionOwner.ALARMS, SectionOwner.HELP
+                SectionOwner.CURRENT,
+                SectionOwner.HISTORY,
+                SectionOwner.ALARMS,
+                SectionOwner.HELP,
             )
         ) null
         else manager.findFragmentByTag(targetTag)
@@ -785,8 +839,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                 else add(R.id.section_container, target, targetTag)
             }
         }
-        if (target is DiagnosticsFragment) target.highlightAction(
-            detail?.substringAfter(':', "")?.ifEmpty { null })
+        if (target is DiagnosticsFragment) target.highlightAction(detail?.substringAfter(':', "")?.ifEmpty { null })
         activeDiagnosticsFragment = target as? DiagnosticsFragment
         if (actionsOnly) {
             val actions = (target as DiagnosticsFragment).monitorActions
@@ -795,8 +848,7 @@ class BatteryInfoActivity : AppCompatActivity() {
         }
         if (target is SettingsFragment) {
             val route = detail?.removePrefix("settings:")
-            target.showCategory(
-                route?.substringBefore(':'), route?.substringAfter(':', "")?.ifEmpty { null })
+            target.showCategory(route?.substringBefore(':'), route?.substringAfter(':', "")?.ifEmpty { null })
         }
         shown = owner
         shownDetail = detail
@@ -816,9 +868,10 @@ class BatteryInfoActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
         } catch (_: Exception) {
             android.widget.Toast.makeText(
-                this, R.string.current_usage_unavailable, android.widget.Toast.LENGTH_SHORT
+                this,
+                R.string.current_usage_unavailable,
+                android.widget.Toast.LENGTH_SHORT,
             ).show()
         }
     }
-
 }

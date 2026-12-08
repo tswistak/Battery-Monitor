@@ -30,7 +30,8 @@ class ChargingLimitSnapshotTest {
                     check(release.await(5, TimeUnit.SECONDS))
                     fixed(80)
                 },
-                onTargetChanged = { changes++ })
+                onTargetChanged = { changes++ },
+            )
             assertNull(snapshot.refresh().state)
             assertTrue(entered.await(5, TimeUnit.SECONDS))
             assertNull(snapshot.refresh().state)
@@ -64,7 +65,8 @@ class ChargingLimitSnapshotTest {
                 if (fail) error("Unavailable")
                 result
             },
-            onTargetChanged = { changes++ })
+            onTargetChanged = { changes++ },
+        )
         assertNull(snapshot.refresh().state)
         work.removeFirst().run()
         access = ChargingLimitAccess(false, 2, 2)
@@ -96,7 +98,8 @@ class ChargingLimitSnapshotTest {
             { clock },
             { ChargingLimitAccess(true, 1, 1) },
             read = { fixed(80) },
-            onTargetChanged = {})
+            onTargetChanged = {},
+        )
         snapshot.refresh()
         work.removeFirst().run()
         deliveries.removeFirst().invoke()
@@ -128,7 +131,8 @@ class ChargingLimitSnapshotTest {
             { 0L },
             { ChargingLimitAccess(true, 1, 1, epoch) },
             read = { result },
-            onTargetChanged = {})
+            onTargetChanged = {},
+        )
         snapshot.refresh()
         work.removeFirst().run()
         epoch++
@@ -152,7 +156,8 @@ class ChargingLimitSnapshotTest {
             { 0L },
             { access },
             read = { fixed(80) },
-            onTargetChanged = { error("Stopped consumer updated") })
+            onTargetChanged = { error("Stopped consumer updated") },
+        )
         snapshot.refresh()
         work.removeFirst().run()
         access = null
@@ -162,6 +167,7 @@ class ChargingLimitSnapshotTest {
     }
 
     private fun fixed(percent: Int) = ChargingLimitState.Fixed(
-        percent, evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING)
+        percent,
+        evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING),
     )
 }

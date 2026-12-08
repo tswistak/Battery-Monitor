@@ -35,35 +35,45 @@ class FullscreenChartStateTest {
         val coordinates = HistoryRangeState(late - 120_000, late + 180_000)
         assertFalse(
             fullscreenCoordinatesNeedRebase(
-                coordinates, range, HistoryRangeState(late, late + 60_000)
-            )
+                coordinates,
+                range,
+                HistoryRangeState(late, late + 60_000),
+            ),
         )
         assertFalse(
             fullscreenCoordinatesNeedRebase(
-                coordinates, range, HistoryRangeState(late + 10_000, late + 70_000)
-            )
+                coordinates,
+                range,
+                HistoryRangeState(late + 10_000, late + 70_000),
+            ),
         )
         assertTrue(
             fullscreenCoordinatesNeedRebase(
-                coordinates, range, HistoryRangeState(late, late + 5_000)
-            )
+                coordinates,
+                range,
+                HistoryRangeState(late, late + 5_000),
+            ),
         )
         assertTrue(
             fullscreenCoordinatesNeedRebase(
-                coordinates, range, HistoryRangeState(late + 140_000, late + 200_000)
-            )
+                coordinates,
+                range,
+                HistoryRangeState(late + 140_000, late + 200_000),
+            ),
         )
         assertTrue(
             fullscreenCoordinatesNeedRebase(
-                coordinates, range, HistoryRangeState(late + 110_000, late + 170_000)
-            )
+                coordinates,
+                range,
+                HistoryRangeState(late + 110_000, late + 170_000),
+            ),
         )
         assertTrue(
             fullscreenCoordinatesNeedRebase(
                 coordinates,
                 HistoryRangeState(late, late + 60_000),
-                HistoryRangeState(late, late + 60_000)
-            )
+                HistoryRangeState(late, late + 60_000),
+            ),
         )
     }
 
@@ -78,7 +88,7 @@ class FullscreenChartStateTest {
         assertEquals(range, fullscreenViewportAround(range, range, 900))
         assertEquals(
             HistoryRangeState(501, 502),
-            fullscreenViewportAround(range, HistoryRangeState(500, 501), 501)
+            fullscreenViewportAround(range, HistoryRangeState(500, 501), 501),
         )
     }
 
@@ -88,7 +98,7 @@ class FullscreenChartStateTest {
         val viewport = HistoryRangeState(Long.MAX_VALUE - 1000, Long.MAX_VALUE - 500)
         assertEquals(
             HistoryRangeState(Long.MAX_VALUE - 500, Long.MAX_VALUE),
-            fullscreenViewportAround(range, viewport, Long.MAX_VALUE)
+            fullscreenViewportAround(range, viewport, Long.MAX_VALUE),
         )
         assertEquals(range, fullscreenViewportAround(range, range, Long.MAX_VALUE))
     }
@@ -99,12 +109,12 @@ class FullscreenChartStateTest {
         for (metric in HistoryMetric.entries) {
             assertEquals(
                 FullscreenChartRequest(metric, range),
-                fullscreenChartRequest(metric.name, range.start, range.end)
+                fullscreenChartRequest(metric.name, range.start, range.end),
             )
         }
         assertEquals(
             HistoryRangeState(0, Long.MAX_VALUE),
-            fullscreenChartRequest("LEVEL", 0, Long.MAX_VALUE)!!.range
+            fullscreenChartRequest("LEVEL", 0, Long.MAX_VALUE)!!.range,
         )
     }
 
@@ -123,36 +133,61 @@ class FullscreenChartStateTest {
         val range = HistoryRangeState(100, 200)
         assertEquals(range, boundedChartViewport(range, HistoryRangeState(0, 300)))
         assertEquals(
-            HistoryRangeState(110, 190), boundedChartViewport(range, HistoryRangeState(110, 190))
+            HistoryRangeState(110, 190),
+            boundedChartViewport(range, HistoryRangeState(110, 190)),
         )
         assertEquals(
-            HistoryRangeState(100, 101), boundedChartViewport(range, HistoryRangeState(0, 50))
+            HistoryRangeState(100, 101),
+            boundedChartViewport(range, HistoryRangeState(0, 50)),
         )
         assertEquals(
-            HistoryRangeState(199, 200), boundedChartViewport(range, HistoryRangeState(300, 400))
+            HistoryRangeState(199, 200),
+            boundedChartViewport(range, HistoryRangeState(300, 400)),
         )
         assertEquals(
-            HistoryRangeState(Long.MAX_VALUE - 1, Long.MAX_VALUE), boundedChartViewport(
+            HistoryRangeState(Long.MAX_VALUE - 1, Long.MAX_VALUE),
+            boundedChartViewport(
                 HistoryRangeState(0, Long.MAX_VALUE),
-                HistoryRangeState(Long.MAX_VALUE - 1, Long.MAX_VALUE)
-            )
+                HistoryRangeState(Long.MAX_VALUE - 1, Long.MAX_VALUE),
+            ),
         )
     }
 
     @Test
     fun `automatic scale uses local extrema and fixed scale uses full period`() {
         val automatic = fullscreenYBounds(
-            HistoryMetric.TEMPERATURE, ChartScaleMode.AUTOMATIC, 34.2, 35.1, 20.0, 45.0, false, 1
+            HistoryMetric.TEMPERATURE,
+            ChartScaleMode.AUTOMATIC,
+            34.2,
+            35.1,
+            20.0,
+            45.0,
+            false,
+            1,
         )
         val fixed = fullscreenYBounds(
-            HistoryMetric.TEMPERATURE, ChartScaleMode.FIXED, 34.2, 35.1, 20.0, 45.0, false, 1
+            HistoryMetric.TEMPERATURE,
+            ChartScaleMode.FIXED,
+            34.2,
+            35.1,
+            20.0,
+            45.0,
+            false,
+            1,
         )
         assertTrue(automatic.minimum <= 34.2 && automatic.maximum >= 35.1)
         assertTrue(fixed.minimum <= 20.0 && fixed.maximum >= 45.0)
         assertTrue(automatic.maximum - automatic.minimum < fixed.maximum - fixed.minimum)
         for (mode in listOf(ChartScaleMode.FIXED, ChartScaleMode.MANUAL)) {
             val level = fullscreenYBounds(
-                HistoryMetric.LEVEL, mode, 50.0, 51.0, 20.0, 80.0, false, 1
+                HistoryMetric.LEVEL,
+                mode,
+                50.0,
+                51.0,
+                20.0,
+                80.0,
+                false,
+                1,
             )
             assertEquals(0.0, level.minimum, 0.0)
             assertEquals(100.0, level.maximum, 0.0)
@@ -166,16 +201,32 @@ class FullscreenChartStateTest {
         assertEquals(100.0, fullscreenDisplayValue(-100.0, HistoryMetric.CURRENT, false, -1), 0.0)
         assertEquals(0.4, fullscreenDisplayValue(-0.4, HistoryMetric.POWER, false, -1), 0.0)
         for (metric in listOf(
-            HistoryMetric.LEVEL, HistoryMetric.VOLTAGE, HistoryMetric.REMAINING_CHARGE
+            HistoryMetric.LEVEL,
+            HistoryMetric.VOLTAGE,
+            HistoryMetric.REMAINING_CHARGE,
         )) {
             assertEquals(4.0, fullscreenDisplayValue(4.0, metric, true, -1), 0.0)
         }
         val current = fullscreenYBounds(
-            HistoryMetric.CURRENT, ChartScaleMode.AUTOMATIC, -200.0, 100.0, -999.0, 999.0, false, -1
+            HistoryMetric.CURRENT,
+            ChartScaleMode.AUTOMATIC,
+            -200.0,
+            100.0,
+            -999.0,
+            999.0,
+            false,
+            -1,
         )
         assertTrue(current.minimum <= -100.0 && current.maximum >= 200.0)
         val fahrenheit = fullscreenYBounds(
-            HistoryMetric.TEMPERATURE, ChartScaleMode.AUTOMATIC, 34.2, 35.1, 20.0, 45.0, true, 1
+            HistoryMetric.TEMPERATURE,
+            ChartScaleMode.AUTOMATIC,
+            34.2,
+            35.1,
+            20.0,
+            45.0,
+            true,
+            1,
         )
         assertTrue(fahrenheit.minimum <= 93.56 && fahrenheit.maximum >= 95.18)
     }
@@ -208,7 +259,7 @@ class FullscreenChartStateTest {
     fun `metric changes preserve range viewport selection and loaded data`() {
         val range = HistoryRangeState(100, 1000)
         val chart = DetailedHistoryChartModel(
-            range, range, HistoryMetric.LEVEL, 2, emptyList(), emptyList(), 20.0, 80.0, true
+            range, range, HistoryMetric.LEVEL, 2, emptyList(), emptyList(), 20.0, 80.0, true,
         )
         val initial = FullscreenChartUiState(
             range = range,
@@ -220,10 +271,11 @@ class FullscreenChartStateTest {
             selectedKey = HistoryKey(500, 7),
             charts = mapOf(HistoryMetric.LEVEL to chart),
             boundsByMetric = mapOf(HistoryMetric.LEVEL to DetailedHistoryBounds(2, 20.0, 80.0)),
-            valueScale = ChartValueScale.LOGARITHMIC
+            valueScale = ChartValueScale.LOGARITHMIC,
         )
         val states = listOf(
-            initial.withMetric(HistoryMetric.CURRENT), initial.withComparison(null)
+            initial.withMetric(HistoryMetric.CURRENT),
+            initial.withComparison(null),
         )
         for ((range1, rangeLabel, _, _, viewport, scaleMode, selectedKey, charts, boundsByMetric) in states) {
             assertEquals(initial.range, range1)
@@ -270,8 +322,8 @@ class FullscreenChartStateTest {
                 34.2,
                 HistoryMetric.TEMPERATURE,
                 false,
-                Locale.US
-            ).filterNot(Char::isWhitespace)
+                Locale.US,
+            ).filterNot(Char::isWhitespace),
         )
         assertEquals(
             "-12.5mA",
@@ -279,20 +331,33 @@ class FullscreenChartStateTest {
                 -12.5,
                 HistoryMetric.CURRENT,
                 false,
-                Locale.US
-            ).filterNot(Char::isWhitespace)
+                Locale.US,
+            ).filterNot(Char::isWhitespace),
         )
     }
-
 
     @Test
     fun `both axes scale independently in actual units`() {
         for (mode in ChartScaleMode.entries) {
             val level = fullscreenYBounds(
-                HistoryMetric.LEVEL, mode, 55.0, 56.0, 20.0, 80.0, false, 1
+                HistoryMetric.LEVEL,
+                mode,
+                55.0,
+                56.0,
+                20.0,
+                80.0,
+                false,
+                1,
             )
             val current = fullscreenYBounds(
-                HistoryMetric.CURRENT, mode, -1200.0, -1100.0, -3000.0, -100.0, false, -1
+                HistoryMetric.CURRENT,
+                mode,
+                -1200.0,
+                -1100.0,
+                -3000.0,
+                -100.0,
+                false,
+                -1,
             )
             assertTrue(level.minimum <= 55.0 && level.maximum >= 56.0)
             assertTrue(current.minimum <= 1100.0 && current.maximum >= 1200.0)
@@ -317,19 +382,31 @@ class FullscreenChartStateTest {
                 assertEquals(value, restored, 0.000000001)
                 assertEquals(
                     historyValue(value, metric, true, Locale.US, -1),
-                    historyValue(restored, metric, true, Locale.US, -1)
+                    historyValue(restored, metric, true, Locale.US, -1),
                 )
             }
         }
         assertEquals(
-            2.0, fullscreenChartValue(
-                100.0, HistoryMetric.REMAINING_CHARGE, false, 1, ChartValueScale.LOGARITHMIC
-            ), 0.0
+            2.0,
+            fullscreenChartValue(
+                100.0,
+                HistoryMetric.REMAINING_CHARGE,
+                false,
+                1,
+                ChartValueScale.LOGARITHMIC,
+            ),
+            0.0,
         )
         assertEquals(
-            100.0, fullscreenRawValue(
-                2.0, HistoryMetric.REMAINING_CHARGE, false, 1, ChartValueScale.LOGARITHMIC
-            ), 0.0
+            100.0,
+            fullscreenRawValue(
+                2.0,
+                HistoryMetric.REMAINING_CHARGE,
+                false,
+                1,
+                ChartValueScale.LOGARITHMIC,
+            ),
+            0.0,
         )
     }
 
@@ -340,15 +417,22 @@ class FullscreenChartStateTest {
         assertTrue(fullscreenLogAvailable(metrics, metrics.associateWith { positive }, false, 1))
         for (minimum in listOf(0.0, -1.0, Double.NaN, Double.NEGATIVE_INFINITY)) {
             val invalid =
-                metrics.associateWith { positive } + (HistoryMetric.CURRENT to DetailedHistoryBounds(
-                    3, minimum, 100.0
-                ))
+                metrics.associateWith { positive } + (
+                    HistoryMetric.CURRENT to DetailedHistoryBounds(
+                        3,
+                        minimum,
+                        100.0,
+                    )
+                    )
             assertFalse(fullscreenLogAvailable(metrics, invalid, false, 1))
         }
         assertFalse(
             fullscreenLogAvailable(
-                metrics, mapOf(HistoryMetric.LEVEL to positive), false, 1
-            )
+                metrics,
+                mapOf(HistoryMetric.LEVEL to positive),
+                false,
+                1,
+            ),
         )
         val empty = DetailedHistoryBounds(3, null, null)
         assertTrue(
@@ -356,8 +440,8 @@ class FullscreenChartStateTest {
                 metrics,
                 mapOf(HistoryMetric.LEVEL to positive, HistoryMetric.CURRENT to empty),
                 false,
-                1
-            )
+                1,
+            ),
         )
         assertFalse(fullscreenLogAvailable(metrics, metrics.associateWith { empty }, false, 1))
         assertFalse(fullscreenLogAvailable(emptyList(), emptyMap(), false, 1))
@@ -394,39 +478,55 @@ class FullscreenChartStateTest {
             emptyList(),
             10.0,
             80.0,
-            true
+            true,
         )
         assertTrue(
             fullscreenLogAvailable(
-                listOf(metric), bounds, false, 1, mapOf(metric to positive)
-            )
+                listOf(metric),
+                bounds,
+                false,
+                1,
+                mapOf(metric to positive),
+            ),
         )
         for (invalid in listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY)) {
             val stalePoint =
                 positive.copy(points = positive.points + HistoryPoint(HistoryKey(300, 3), invalid))
             assertFalse(
                 fullscreenLogAvailable(
-                    listOf(metric), bounds, false, 1, mapOf(metric to stalePoint)
-                )
+                    listOf(metric),
+                    bounds,
+                    false,
+                    1,
+                    mapOf(metric to stalePoint),
+                ),
             )
             val staleExtrema = positive.copy(min = invalid)
             assertFalse(
                 fullscreenLogAvailable(
-                    listOf(metric), bounds, false, 1, mapOf(metric to staleExtrema)
-                )
+                    listOf(metric),
+                    bounds,
+                    false,
+                    1,
+                    mapOf(metric to staleExtrema),
+                ),
             )
         }
-        val emptyPrimary = bounds + (metric to DetailedHistoryBounds(
-            0, null, null
-        )) + (HistoryMetric.CURRENT to DetailedHistoryBounds(1, 100.0, 100.0))
+        val emptyPrimary = bounds + (
+            metric to DetailedHistoryBounds(
+                0,
+                null,
+                null,
+            )
+            ) + (HistoryMetric.CURRENT to DetailedHistoryBounds(1, 100.0, 100.0))
         assertFalse(
             fullscreenLogAvailable(
                 listOf(metric, HistoryMetric.CURRENT),
                 emptyPrimary,
                 false,
                 1,
-                mapOf(metric to positive.copy(min = 0.0))
-            )
+                mapOf(metric to positive.copy(min = 0.0)),
+            ),
         )
     }
 
@@ -442,7 +542,7 @@ class FullscreenChartStateTest {
                 -1.0,
                 false,
                 -1,
-                ChartValueScale.LOGARITHMIC
+                ChartValueScale.LOGARITHMIC,
             )
             assertTrue(automatic.minimum <= 1.0 && automatic.maximum >= kotlin.math.log10(20.0))
             for (mode in listOf(ChartScaleMode.FIXED, ChartScaleMode.MANUAL)) {
@@ -455,7 +555,7 @@ class FullscreenChartStateTest {
                     -1.0,
                     false,
                     -1,
-                    ChartValueScale.LOGARITHMIC
+                    ChartValueScale.LOGARITHMIC,
                 )
                 assertTrue(full.minimum <= 0.0 && full.maximum >= 3.0)
                 assertTrue(full.maximum - full.minimum > automatic.maximum - automatic.minimum)
@@ -475,13 +575,21 @@ class FullscreenChartStateTest {
                 80.0,
                 false,
                 1,
-                ChartValueScale.LOGARITHMIC
+                ChartValueScale.LOGARITHMIC,
             )
             val lower = fullscreenRawValue(
-                scale.minimum, HistoryMetric.LEVEL, false, 1, ChartValueScale.LOGARITHMIC
+                scale.minimum,
+                HistoryMetric.LEVEL,
+                false,
+                1,
+                ChartValueScale.LOGARITHMIC,
             )
             val upper = fullscreenRawValue(
-                scale.maximum, HistoryMetric.LEVEL, false, 1, ChartValueScale.LOGARITHMIC
+                scale.maximum,
+                HistoryMetric.LEVEL,
+                false,
+                1,
+                ChartValueScale.LOGARITHMIC,
             )
             assertTrue(lower > 0.0 && lower <= 20.0)
             assertEquals(100.0, upper, 0.000001)
@@ -502,7 +610,7 @@ class FullscreenChartStateTest {
                         value,
                         false,
                         1,
-                        ChartValueScale.LOGARITHMIC
+                        ChartValueScale.LOGARITHMIC,
                     )
                     assertTrue(scale.minimum.isFinite() && scale.maximum.isFinite())
                     assertTrue(scale.maximum > scale.minimum)
@@ -514,8 +622,8 @@ class FullscreenChartStateTest {
                                 metric,
                                 false,
                                 1,
-                                ChartValueScale.LOGARITHMIC
-                            ).isFinite()
+                                ChartValueScale.LOGARITHMIC,
+                            ).isFinite(),
                         )
                     }
                 }
@@ -523,7 +631,11 @@ class FullscreenChartStateTest {
         }
         for (value in listOf(Double.MIN_VALUE, Double.MAX_VALUE)) {
             val coordinate = fullscreenChartValue(
-                value, HistoryMetric.CURRENT, false, 1, ChartValueScale.LOGARITHMIC
+                value,
+                HistoryMetric.CURRENT,
+                false,
+                1,
+                ChartValueScale.LOGARITHMIC,
             )
             assertTrue(coordinate.toFloat().isFinite())
             val inverse = fullscreenRawValue(
@@ -531,7 +643,7 @@ class FullscreenChartStateTest {
                 HistoryMetric.CURRENT,
                 false,
                 1,
-                ChartValueScale.LOGARITHMIC
+                ChartValueScale.LOGARITHMIC,
             )
             assertTrue(inverse.isFinite() && inverse > 0.0)
         }

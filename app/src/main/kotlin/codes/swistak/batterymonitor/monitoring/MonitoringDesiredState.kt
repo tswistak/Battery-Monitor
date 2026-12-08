@@ -48,17 +48,23 @@ internal object MonitoringDesiredState {
             var changed = false
             val desired = locked(context) { file ->
                 val previous = readFile(file)
-                if (previous != null && previous.bootCount == bootCount && (bootCount >= 0 || action != Intent.ACTION_BOOT_COMPLETED)) return@locked previous.desired
+                if (previous != null && previous.bootCount == bootCount &&
+                    (bootCount >= 0 || action != Intent.ACTION_BOOT_COMPLETED)
+                ) return@locked previous.desired
 
                 val autostart = readAutostart(context)
                 val wasDesired = previous?.desired ?: readLegacy(context, autostart)
                 val effective = when {
                     previous != null || action == Intent.ACTION_BOOT_COMPLETED -> shouldStartMonitoringAfterSystemEvent(
-                        Intent.ACTION_BOOT_COMPLETED, autostart, wasDesired
+                        Intent.ACTION_BOOT_COMPLETED,
+                        autostart,
+                        wasDesired,
                     )
 
                     action == Intent.ACTION_MY_PACKAGE_REPLACED -> shouldStartMonitoringAfterSystemEvent(
-                        action, autostart, wasDesired
+                        action,
+                        autostart,
+                        wasDesired,
                     )
 
                     else -> return@locked autostart != "never" && wasDesired
@@ -86,13 +92,16 @@ internal object MonitoringDesiredState {
             val existing = readFile(file)
             if (desired == null && existing == null) {
                 val service = context.getSharedPreferences(
-                    SettingsContract.SP_SERVICE_FILE, Context.MODE_PRIVATE
+                    SettingsContract.SP_SERVICE_FILE,
+                    Context.MODE_PRIVATE,
                 )
                 val main = context.getSharedPreferences(
-                    SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+                    SettingsContract.SP_MAIN_FILE,
+                    Context.MODE_PRIVATE,
                 )
                 if (service.contains(BatteryInfoService.KEY_SERVICE_DESIRED) || main.getBoolean(
-                        SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, false
+                        SettingsContract.KEY_MIGRATED_SERVICE_DESIRED,
+                        false,
                     )
                 ) {
                     mirror(context, readLegacy(context, readAutostart(context)))
@@ -103,7 +112,9 @@ internal object MonitoringDesiredState {
                 if (it.bootCount == bootCount) it.desired else {
                     val autostart = readAutostart(context)
                     shouldStartMonitoringAfterSystemEvent(
-                        Intent.ACTION_BOOT_COMPLETED, autostart, it.desired
+                        Intent.ACTION_BOOT_COMPLETED,
+                        autostart,
+                        it.desired,
                     )
                 }
             } ?: (readAutostart(context) != "never")
@@ -141,11 +152,13 @@ internal object MonitoringDesiredState {
     private fun mirror(context: Context, desired: Boolean) {
         try {
             val committed = context.getSharedPreferences(
-                SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE
+                SettingsContract.SP_MAIN_FILE,
+                Context.MODE_PRIVATE,
             ).edit().putBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, desired)
                 .putBoolean(SettingsContract.KEY_MIGRATED_SERVICE_DESIRED, true).commit()
             if (!committed) Log.w(
-                LOG_TAG, "Monitoring state saved; legacy preference mirror failed"
+                LOG_TAG,
+                "Monitoring state saved; legacy preference mirror failed",
             )
         } catch (error: Exception) {
             Log.w(LOG_TAG, "Monitoring state saved; legacy preference mirror failed", error)
@@ -197,13 +210,17 @@ internal object MonitoringDesiredState {
             mainDesired = main.getBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, false),
             autostart = autostart,
             serviceDesired = context.getSharedPreferences(
-                SettingsContract.SP_SERVICE_FILE, Context.MODE_PRIVATE
-            ).getBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, false)
+                SettingsContract.SP_SERVICE_FILE,
+                Context.MODE_PRIVATE,
+            ).getBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, false),
         )
     }
 
     internal fun legacyDesired(
-        migrated: Boolean, mainDesired: Boolean, autostart: String?, serviceDesired: Boolean
+        migrated: Boolean,
+        mainDesired: Boolean,
+        autostart: String?,
+        serviceDesired: Boolean,
     ): Boolean = if (migrated) mainDesired else autostart == "always" || serviceDesired
 
     internal fun encode(session: Session): ByteArray = ByteArrayOutputStream(ENCODED_SIZE).also {

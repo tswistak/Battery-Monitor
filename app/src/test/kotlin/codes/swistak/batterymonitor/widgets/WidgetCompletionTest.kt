@@ -22,7 +22,8 @@ class WidgetCompletionTest {
         val errors = mutableListOf<Exception>()
         val failure = IllegalStateException("Broadcast already finished")
         WidgetUpdateDispatcher.finishCallbacks(
-            listOf({ completed += 1 }, { throw failure }, { completed += 3 }), errors::add
+            listOf({ completed += 1 }, { throw failure }, { completed += 3 }),
+            errors::add,
         )
         WidgetUpdateDispatcher.finishCallbacks(listOf { completed += 4 }, errors::add)
 
