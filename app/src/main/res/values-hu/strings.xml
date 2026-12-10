@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Létfontosságú adatok</string>
     <string name="notification_until_charged" formatted="true">%1$s feltöltésig</string>
     <string name="notification_until_drained_mixed" formatted="true">%1$s maradt</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s maradt</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s maradt</item>
         <item quantity="other">%1$s maradt</item>

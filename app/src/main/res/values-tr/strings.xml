@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Hayati göstergeler</string>
     <string name="notification_until_charged" formatted="true">%1$s şarj olana kadar</string>
     <string name="notification_until_drained_mixed" formatted="true">%1$s kaldı</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s kaldı</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s kaldı</item>
         <item quantity="other">%1$s kaldı</item>

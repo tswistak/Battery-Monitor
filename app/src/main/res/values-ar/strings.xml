@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">علامات حيوية</string>
     <string name="notification_until_charged" formatted="true">%1$s حتى اكتمال الشحن</string>
     <string name="notification_until_drained_mixed" formatted="true">%1$s حتى نفاد البطارية</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s حتى نفاد البطارية</string>
     <plurals name="notification_until_drained_days">
         <item quantity="zero">%1$s حتى نفاد البطارية</item>
         <item quantity="one">%1$s حتى نفاد البطارية</item>

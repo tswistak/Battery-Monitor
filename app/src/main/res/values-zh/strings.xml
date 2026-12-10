@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">生命徵象</string>
     <string name="notification_until_charged" formatted="true">充滿電還需 %1$s</string>
     <string name="notification_until_drained_mixed" formatted="true">剩餘 %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">剩餘 %1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="other">剩餘 %1$s</item>
     </plurals>

@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">जीवन के संकेत</string>
     <string name="notification_until_charged" formatted="true">चार्ज होने में %1$s</string>
     <string name="notification_until_drained_mixed" formatted="true">%1$s शेष</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s शेष</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s शेष</item>
         <item quantity="other">%1$s शेष</item>

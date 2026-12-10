@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">סימנים חיוניים</string>
     <string name="notification_until_charged" formatted="true">%1$s עד לסיום הטעינה</string>
     <string name="notification_until_drained_mixed" formatted="true">הזמן שנותר: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">נותר %1$s</item>
         <item quantity="two">נותרו %1$s</item>

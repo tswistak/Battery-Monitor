@@ -62,10 +62,11 @@ class RemainingTimeMessageTest {
         longDurationFormat: LongDurationFormat = LongDurationFormat.DAYS_AND_HOURS,
         verbosity: String = "normal",
         expanded: Boolean = false,
+        expected: String = resources.templateOutput,
     ) {
         resources.calls.clear()
         assertEquals(
-            resources.templateOutput,
+            expected,
             RemainingTimeMessage.format(
                 resources,
                 days,
@@ -146,26 +147,21 @@ class RemainingTimeMessageTest {
                     minuteUnit to 0,
                 )
             }
-            for ((expanded, template) in listOf(
-                false to R.string.notification_until_drained_mixed,
-                true to R.string.notification_until_drained_mixed_expanded,
-            )) {
-                message(hours = 1, minutes = 30, verbosity = verbosity, expanded = expanded)
-                assertSelection(template, null, hourUnit to 1, minuteUnit to 30)
-            }
+            message(hours = 1, minutes = 30, verbosity = verbosity)
+            assertSelection(R.string.notification_until_drained_mixed, null, hourUnit to 1, minuteUnit to 30)
         }
     }
 
     @Test
-    fun `mixed day and hour output selects the ordinary or expanded template`() {
-        for ((expanded, template) in listOf(
-            false to R.string.notification_until_drained_mixed,
-            true to R.string.notification_until_drained_mixed_expanded,
-        )) {
-            for (verbosity in listOf("normal", "condensed", "verbose")) {
-                message(days = 1, hours = 2, verbosity = verbosity, expanded = expanded)
-                assertSelection(template, null, R.plurals.n_days to 1, R.plurals.n_hours to 2)
-            }
+    fun `mixed day and hour summary uses the mixed discharge template`() {
+        for (verbosity in listOf("normal", "condensed", "verbose")) {
+            message(days = 1, hours = 2, verbosity = verbosity)
+            assertSelection(
+                R.string.notification_until_drained_mixed,
+                null,
+                R.plurals.n_days to 1,
+                R.plurals.n_hours to 2,
+            )
         }
     }
 
@@ -193,28 +189,50 @@ class RemainingTimeMessageTest {
     }
 
     @Test
-    fun `charging selects its complete template ahead of single and mixed discharge templates`() {
-        for (expanded in listOf(false, true)) {
-            message(minutes = 1, untilCharged = true, expanded = expanded)
-            assertSelection(
-                R.string.notification_until_charged,
-                null,
-                R.plurals.n_minutes_long to 1,
-            )
-            message(hours = 1, minutes = 30, untilCharged = true, expanded = expanded)
-            assertSelection(
-                R.string.notification_until_charged,
-                null,
-                R.plurals.n_hours_long to 1,
-                R.plurals.n_minutes_medium to 30,
-            )
-            message(days = 1, hours = 23, minutes = 30, untilCharged = true, expanded = expanded)
-            assertSelection(
-                R.string.notification_until_charged,
-                null,
-                R.plurals.n_days to 2,
-                R.plurals.n_hours to 0,
-            )
+    fun `charging summary uses its own template for single and mixed durations`() {
+        message(minutes = 1, untilCharged = true)
+        assertSelection(
+            R.string.notification_until_charged,
+            null,
+            R.plurals.n_minutes_long to 1,
+        )
+        message(hours = 1, minutes = 30, untilCharged = true)
+        assertSelection(
+            R.string.notification_until_charged,
+            null,
+            R.plurals.n_hours_long to 1,
+            R.plurals.n_minutes_medium to 30,
+        )
+        message(days = 1, hours = 23, minutes = 30, untilCharged = true)
+        assertSelection(
+            R.string.notification_until_charged,
+            null,
+            R.plurals.n_days to 2,
+            R.plurals.n_hours to 0,
+        )
+    }
+
+    @Test
+    fun `expanded values contain only the formatted units for charging and discharging`() {
+        for ((totalMinutes, units) in listOf(
+            5 to listOf(R.plurals.n_minutes_long to 5),
+            0 to listOf(R.plurals.n_minutes_long to 0),
+            60 to listOf(R.plurals.n_hours_long to 1, R.plurals.n_minutes_medium to 0),
+            90 to listOf(R.plurals.n_hours_long to 1, R.plurals.n_minutes_medium to 30),
+            1440 to listOf(R.plurals.n_days to 1, R.plurals.n_hours to 0),
+            1560 to listOf(R.plurals.n_days to 1, R.plurals.n_hours to 2),
+        )) {
+            for (untilCharged in listOf(false, true)) {
+                message(
+                    days = totalMinutes / 1440,
+                    hours = totalMinutes / 60 % 24,
+                    minutes = totalMinutes % 60,
+                    untilCharged = untilCharged,
+                    expanded = true,
+                    expected = units.joinToString("") { (id, count) -> "[$id:$count]" },
+                )
+                assertEquals(units.map { (id, count) -> ResourceCall(id, count) }, resources.calls)
+            }
         }
     }
 }

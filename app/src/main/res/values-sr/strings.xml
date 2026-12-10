@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Vitalni znaci</string>
     <string name="notification_until_charged" formatted="true">%1$s do pune baterije</string>
     <string name="notification_until_drained_mixed" formatted="true">Preostalo vreme: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">Preostao je %1$s</item>
         <item quantity="few">Preostala su %1$s</item>

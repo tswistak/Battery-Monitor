@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Ζωτικά Σημεία</string>
     <string name="notification_until_charged" formatted="true">%1$s μέχρι την πλήρη φόρτιση</string>
     <string name="notification_until_drained_mixed" formatted="true">Χρόνος που απομένει: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">Απομένει %1$s</item>
         <item quantity="other">Απομένουν %1$s</item>
