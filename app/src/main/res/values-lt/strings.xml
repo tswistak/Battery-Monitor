@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Gyvybiniai požymiai</string>
     <string name="notification_until_charged" formatted="true">Iki visiško įkrovimo %1$s</string>
     <string name="notification_until_drained_mixed" formatted="true">Liko %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">Liko %1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">Liko %1$s</item>
         <item quantity="few">Liko %1$s</item>

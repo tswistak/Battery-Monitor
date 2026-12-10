@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Критически важные параметры</string>
     <string name="notification_until_charged" formatted="true">%1$s до полного заряда</string>
     <string name="notification_until_drained_mixed" formatted="true">Оставшееся время: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">Остался %1$s</item>
         <item quantity="few">Осталось %1$s</item>

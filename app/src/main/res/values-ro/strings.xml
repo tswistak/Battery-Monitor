@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Semne Vitale</string>
     <string name="notification_until_charged" formatted="true">%1$s pana la incarcare completa</string>
     <string name="notification_until_drained_mixed" formatted="true">Timp rămas: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s rămasă</item>
         <item quantity="few">%1$s rămase</item>

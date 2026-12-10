@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">علائم حیاتی</string>
     <string name="notification_until_charged" formatted="true">%1$s تا شارژ کامل</string>
     <string name="notification_until_drained_mixed" formatted="true">%1$s باقی‌مانده</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s باقی‌مانده</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s باقی‌مانده</item>
         <item quantity="other">%1$s باقی‌مانده</item>

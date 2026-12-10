@@ -15,6 +15,7 @@
 ### Fixed
 
 - Notification icon support in Android 17+.
+- Remaining time display format in expanded notification.
 
 ## 2.1.2
 

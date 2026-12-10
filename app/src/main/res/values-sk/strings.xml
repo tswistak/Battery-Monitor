@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Vitálne znaky</string>
     <string name="notification_until_charged" formatted="true">%1$s do nabitia</string>
     <string name="notification_until_drained_mixed" formatted="true">Zostávajúci čas: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">Zostáva %1$s</item>
         <item quantity="few">Zostávajú %1$s</item>

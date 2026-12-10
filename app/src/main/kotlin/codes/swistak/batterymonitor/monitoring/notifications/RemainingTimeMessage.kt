@@ -72,14 +72,9 @@ internal object RemainingTimeMessage {
         }
 
         return when {
+            expanded -> duration
             untilCharged -> resources.getString(R.string.notification_until_charged, duration)
-
-            mixed -> resources.getString(
-                if (expanded) R.string.notification_until_drained_mixed_expanded
-                else R.string.notification_until_drained_mixed,
-                duration,
-            )
-
+            mixed -> resources.getString(R.string.notification_until_drained_mixed, duration)
             else -> resources.getQuantityString(plural, quantity, duration)
         }
     }

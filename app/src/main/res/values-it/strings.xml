@@ -180,7 +180,6 @@
     <string name="vital_signs" formatted="false">Segni vitali</string>
     <string name="notification_until_charged" formatted="true">%1$s alla ricarica</string>
     <string name="notification_until_drained_mixed" formatted="true">Tempo rimasto: %1$s</string>
-    <string name="notification_until_drained_mixed_expanded" formatted="true">%1$s</string>
     <plurals name="notification_until_drained_days">
         <item quantity="one">%1$s rimasto</item>
         <item quantity="many">%1$s rimasti</item>
