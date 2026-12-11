@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 1024 500" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;">
+    <g id="Background">
+        <rect x="0" y="0" width="1024" height="500" style="fill:url(#_Linear1);"/>
+    </g>
+    <g id="Heading">
+        <g>
+            <g transform="matrix(1,0,0,1,137,219)">
+                <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:76px;letter-spacing:-1.73px;fill:rgb(23,35,45);">Batter<tspan style="letter-spacing:0px">y</tspan></text>
+            </g>
+            <g transform="matrix(1,0,0,1,137,293)">
+                <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:76px;letter-spacing:-1.73px;fill:rgb(23,35,45);">Monito<tspan style="letter-spacing:0px">r</tspan></text>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,140,334)">
+            <text x="0px" y="0px" style="font-family:'Helvetica';font-size:23px;fill:rgb(61,88,105);"><tspan style="letter-spacing:-2.6px">Y</tspan><tspan style="letter-spacing:2.6px">o</tspan>ur batter<tspan style="letter-spacing:-2.09px">y</tspan><tspan style="letter-spacing:2.09px">,</tspan> with context.</text>
+        </g>
+    </g>
+    <g id="Battery-card" affinity:id="Battery card">
+        <g id="Battery-shadow" affinity:id="Battery shadow">
+            <g id="shadow-corner" transform="matrix(-48,0,0,-48,557,98)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial2);"/>
+            </g>
+            <g id="shadow-edge" transform="matrix(239,0,0,-48,557,98)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear3);"/>
+            </g>
+            <g id="shadow-corner1" affinity:id="shadow-corner" transform="matrix(48,0,0,-48,796,98)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial4);"/>
+            </g>
+            <g id="shadow-edge1" affinity:id="shadow-edge" transform="matrix(-0,119,-48,-0,557,98)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear5);"/>
+            </g>
+            <g id="shadow-edge2" affinity:id="shadow-edge" transform="matrix(-0,119,48,0,796,98)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear6);"/>
+            </g>
+            <g id="shadow-corner2" affinity:id="shadow-corner" transform="matrix(-48,0,0,48,557,217)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial7);"/>
+            </g>
+            <g id="shadow-edge3" affinity:id="shadow-edge" transform="matrix(239,0,0,48,557,217)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear8);"/>
+            </g>
+            <g id="shadow-corner3" affinity:id="shadow-corner" transform="matrix(48,0,0,48,796,217)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial9);"/>
+            </g>
+        </g>
+        <path d="M796,67C809.798,67 821,78.202 821,92L821,211C821,224.798 809.798,236 796,236L557,236C543.202,236 532,224.798 532,211L532,92C532,78.202 543.202,67 557,67L796,67Z" style="fill:rgb(221,239,253);"/>
+        <g>
+            <g transform="matrix(1,0,0,1,551,102)">
+                <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:17px;fill:rgb(18,56,79);">Battery</text>
+            </g>
+            <g>
+                <g transform="matrix(1,0,0,1,550,164)">
+                    <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:56px;fill:rgb(18,56,79);">68</text>
+                </g>
+                <g transform="matrix(1,0,0,1,612,164)">
+                    <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:25px;fill:rgb(18,56,79);">%</text>
+                </g>
+            </g>
+            <g transform="matrix(1,0,0,1,551,195)">
+                <text x="0px" y="0px" style="font-family:'Helvetica';font-size:13px;fill:rgb(18,56,79);">Charging</text>
+            </g>
+            <g transform="matrix(1,0,0,1,551,215)">
+                <text x="0px" y="0px" style="font-family:'Helvetica';font-size:11px;fill:rgb(18,56,79);">AC · Remaining charge: 3,060 mAh</text>
+            </g>
+        </g>
+        <g id="battery-gauge">
+            <path d="M784,97C785.656,97 787,98.344 787,100L787,102C787,103.656 785.656,105 784,105L765,105C763.344,105 762,103.656 762,102L762,100C762,98.344 763.344,97 765,97L784,97Z" style="fill:rgb(110,139,157);"/>
+            <path d="M787,104C794.727,104 801,110.273 801,118L801,191C801,198.727 794.727,205 787,205L761,205C753.273,205 747,198.727 747,191L747,118C747,110.273 753.273,104 761,104L787,104Z" style="fill:rgb(221,239,253);stroke:rgb(18,56,79);stroke-width:2px;"/>
+            <path d="M787,138C792.519,138 797,142.481 797,148L797,191C797,196.519 792.519,201 787,201L761,201C755.481,201 751,196.519 751,191L751,148C751,142.481 755.481,138 761,138L787,138Z" style="fill:rgb(18,56,79);"/>
+            <path d="M752,126L791,126M754,132L760,132" style="fill:none;fill-rule:nonzero;stroke:rgb(18,56,79);stroke-opacity:0.65;stroke-width:1px;"/>
+            <path d="M754,155L760,155M754,178L760,178" style="fill:none;fill-rule:nonzero;stroke:rgb(221,239,253);stroke-width:1px;"/>
+            <circle cx="794" cy="126" r="2.6" style="fill:rgb(221,239,253);stroke:rgb(18,56,79);stroke-width:0.8px;"/>
+            <path d="M776,145L769,156L774,156L773,163L780,152L775,152L776,145Z" style="fill:none;fill-rule:nonzero;stroke:rgb(221,239,253);stroke-width:1.5px;"/>
+        </g>
+    </g>
+    <g id="History-card" affinity:id="History card">
+        <g id="History-shadow" affinity:id="History shadow">
+            <g id="shadow-corner4" affinity:id="shadow-corner" transform="matrix(-45,0,0,-45,596,283)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial10);"/>
+            </g>
+            <g id="shadow-edge4" affinity:id="shadow-edge" transform="matrix(245,0,0,-45,596,283)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear11);"/>
+            </g>
+            <g id="shadow-corner5" affinity:id="shadow-corner" transform="matrix(45,0,0,-45,841,283)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial12);"/>
+            </g>
+            <g id="shadow-edge5" affinity:id="shadow-edge" transform="matrix(-0,139,-45,-0,596,283)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear13);"/>
+            </g>
+            <g id="shadow-edge6" affinity:id="shadow-edge" transform="matrix(-0,139,45,0,841,283)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear14);"/>
+            </g>
+            <g id="shadow-corner6" affinity:id="shadow-corner" transform="matrix(-45,0,0,45,596,422)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial15);"/>
+            </g>
+            <g id="shadow-edge7" affinity:id="shadow-edge" transform="matrix(245,0,0,45,596,422)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Linear16);"/>
+            </g>
+            <g id="shadow-corner7" affinity:id="shadow-corner" transform="matrix(45,0,0,45,841,422)">
+                <rect x="0" y="0" width="1" height="1" style="fill:url(#_Radial17);"/>
+            </g>
+        </g>
+        <path d="M840.5,255.5C852.642,255.5 862.5,265.358 862.5,277.5L862.5,415.5C862.5,427.642 852.642,437.5 840.5,437.5L596.5,437.5C584.358,437.5 574.5,427.642 574.5,415.5L574.5,277.5C574.5,265.358 584.358,255.5 596.5,255.5L840.5,255.5Z" style="fill:white;stroke:rgb(209,226,238);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;"/>
+        <g transform="matrix(1,0,0,1,590,282)">
+            <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:15px;fill:rgb(23,35,45);">Battery level</text>
+        </g>
+        <g id="chart-guides">
+            <path d="M617,294L839,294M617,348L839,348M617,402L839,402" style="fill:none;fill-rule:nonzero;stroke:rgb(203,217,227);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:2,4;"/>
+            <path d="M767,294L767,402M787,294L787,402M830,294L830,402" style="fill:none;fill-rule:nonzero;stroke:rgb(99,119,133);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:2,4;"/>
+        </g>
+        <g>
+            <g transform="matrix(1,0,0,1,590,297)">
+                <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">100</text>
+            </g>
+            <g transform="matrix(1,0,0,1,590,351)">
+                <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">50</text>
+            </g>
+            <g transform="matrix(1,0,0,1,590,405)">
+                <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">0</text>
+            </g>
+            <g>
+                <g transform="matrix(1,0,0,1,628,423.5)">
+                    <g transform="matrix(1,0,0,1,-15.828,0)">
+                        <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">4:45 PM</text>
+                    </g>
+                </g>
+                <g transform="matrix(1,0,0,1,700,423.5)">
+                    <g transform="matrix(1,0,0,1,-17.959,0)">
+                        <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">12:45AM</text>
+                    </g>
+                </g>
+                <g transform="matrix(1,0,0,1,758,423.5)">
+                    <g transform="matrix(1,0,0,1,-15.595,0)">
+                        <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">8:45AM</text>
+                    </g>
+                </g>
+                <g transform="matrix(1,0,0,1,829,423.5)">
+                    <g transform="matrix(1,0,0,1,-15.828,0)">
+                        <text x="0px" y="0px" style="font-family:'Helvetica';font-size:8.5px;fill:rgb(77,96,111);">4:45 PM</text>
+                    </g>
+                </g>
+            </g>
+        </g>
+        <path id="battery-level-series" d="M617,355L630,360L647,365L679,371L694,372L707,374L721,375L735,377L746,378L753,380L761,382L767,383L775,346L781,323L786,310L800,320L814,327L824,354L829,369L834,350L839,329" style="fill:none;fill-rule:nonzero;stroke:rgb(0,100,147);stroke-width:2.3px;"/>
+        <circle cx="839" cy="329" r="3" style="fill:rgb(0,100,147);"/>
+    </g>
+    <defs>
+        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1024,0,0,1024,0,0)"><stop offset="0" style="stop-color:rgb(246,249,252);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(221,239,253);stop-opacity:1"/></linearGradient>
+        <radialGradient id="_Radial2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear3" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear5" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <linearGradient id="_Linear6" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial7" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear8" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial9" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <radialGradient id="_Radial10" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear11" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial12" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear13" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <linearGradient id="_Linear14" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial15" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+        <linearGradient id="_Linear16" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1,-1,0,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></linearGradient>
+        <radialGradient id="_Radial17" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,1,0,0)"><stop offset="0" style="stop-color:rgb(67,120,147);stop-opacity:0.17"/><stop offset="0.25" style="stop-color:rgb(67,120,147);stop-opacity:0.15"/><stop offset="0.36" style="stop-color:rgb(67,120,147);stop-opacity:0.13"/><stop offset="0.48" style="stop-color:rgb(67,120,147);stop-opacity:0.09"/><stop offset="0.61" style="stop-color:rgb(67,120,147);stop-opacity:0.05"/><stop offset="0.72" style="stop-color:rgb(67,120,147);stop-opacity:0.03"/><stop offset="0.83" style="stop-color:rgb(67,120,147);stop-opacity:0.01"/><stop offset="0.93" style="stop-color:rgb(67,120,147);stop-opacity:0"/><stop offset="1" style="stop-color:rgb(67,120,147);stop-opacity:0"/></radialGradient>
+    </defs>
+</svg>
