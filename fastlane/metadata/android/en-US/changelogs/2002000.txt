@@ -1,0 +1,14 @@
+New:
+
+- Privileged access using user-granted ADB permissions (#157).
+- Components power monitor and profile readings (#192, #217).
+
+Improved:
+
+- Improve Shizuku and root readings reliability (#197).
+- Reading OEM-specific battery data (#204).
+
+Fixed:
+
+- Notification icon support in Android 17+.
+- Remaining time display format in expanded notification.

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Notification audio channel change reliability.\n- Small UI improvements for alarm settings dialog.\n- Added battery power to notification\'s vital signs and Live Update.\n- Enforce showing notification icon on Android 17+.\n- Added body to notifications to ensure proper behavior on Xiaomi wearables.\n\nFixed:\n\n- Support for monochrome system color palette and color contrast fix.\n- Multiplier support in full-screen charts.\n- Navigation sidebar partially visible in horizontal mode.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">New:\n\n- Privileged access using user-granted ADB permissions (#157).\n- Components power monitor and profile readings (#192, #217).\n\nImproved:\n\n- Improve Shizuku and root readings reliability (#197).\n- Reading OEM-specific battery data (#204).\n\nFixed:\n\n- Notification icon support in Android 17+.\n- Remaining time display format in expanded notification.</string>
 </resources>
