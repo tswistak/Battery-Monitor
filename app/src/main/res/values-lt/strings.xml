@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Tiksliniai lygiai</string>
     <string name="pref_charging_target_mode" formatted="false">Įkrovimo tikslas</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automatiškai (rekomenduojama)“ režimas naudoja fiksuotą įrenginio įkrovimo ribą, jei Battery Monitor ją gali perskaityti, kitaip 100%. Adaptyvusis įkrovimas vis tiek siekia 100%. „Pasirinktinis“ režimas naudoja pasirinktą lygį įkrovimo įverčiams ir „Įkrovimo tikslas pasiektas“ aliarmams.\n
-    Automatinis aptikimas gali veikti Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme ir Sony Xperia įrenginiuose bei įrenginiuose su GrapheneOS ar LineageOS, ypač kai pasiekiama root arba Shizuku prieiga. Jis remiasi programinės įrangos signalais, todėl veikimas ir tikslumas negarantuojami net nurodytų gamintojų įrenginiuose. Gali veikti ir neišbandyti šių šeimų modeliai ar OS versijos, tačiau kitų gamintojų įrenginiai šiuo metu automatiškai neaptinkami.</string>
+    Automatinis aptikimas gali veikti kai kuriuose įrenginiuose ir sistemose, ypač turint root arba „Shizuku“ prieigą. Aptikimo prieinamumas ir tikslumas priklauso nuo programinės įrangos signalų.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Įrenginio įkrovimo riba: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Pasirinktinis tikslas</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Fiksuota įrenginio riba neaptikta — naudojama 100 %</string>
@@ -654,6 +654,16 @@
     <string name="diag_field_energy_counter" formatted="false">Energijos skaitiklis</string>
     <string name="diag_section_capacity" formatted="false">Talpa</string>
     <string name="diag_help_capacity" formatted="false">Rodo pilno įkrovimo talpą, projektinę talpą ir apskaičiuotą būklę. Apskaičiuota būklė gaunama pilno įkrovimo talpą padalijus iš projektinės talpos, todėl tikslumas priklauso nuo įrenginio pateikiamų reikšmių.</string>
+    <string name="charging_target_managed">Sistemos valdomas įkrovimo tikslas: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Apsauga įjungta. Riba nežinoma, todėl naudojama 100 %.</string>
+    <string name="diag_qg_power_limit">Įvertinta galima iškrovimo galia</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">„Android“ įvertinta talpa</string>
+    <string name="diag_android_learned">Paskutinė „Android“ nustatyta talpa</string>
+    <string name="diag_android_min">Mažiausia „Android“ nustatyta talpa</string>
+    <string name="diag_android_max">Didžiausia „Android“ nustatyta talpa</string>
+    <string name="diag_miui_cycles">Ciklų skaičius pagal MIUI paslaugą</string>
     <string name="diag_field_cycle_count" formatted="false">Ciklų skaičius</string>
     <string name="diag_field_equivalent_discharge_cycles">Lygiaverčiai iškrovimo ciklai</string>
     <string name="diag_field_reported_capacity" formatted="false">Pateikta talpa</string>

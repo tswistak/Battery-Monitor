@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">سطح‌های هدف</string>
     <string name="pref_charging_target_mode" formatted="false">هدف شارژ</string>
     <string name="pref_charging_target_mode_help" formatted="false">«خودکار (پیشنهادی)» از حد ثابت شارژ دستگاه، اگر Battery Monitor بتواند آن را بخواند، و در غیر این صورت از 100% استفاده می‌کند. شارژ تطبیقی همچنان 100% را هدف می‌گیرد. «سفارشی» از سطح انتخابی شما برای تخمین شارژ و آلارمهای «هدف شارژ محقق شد» استفاده می‌کند.\n
-    تشخیص خودکار ممکن است روی دستگاه‌های Google Pixel، Samsung Galaxy، Xiaomi/Redmi/POCO، OnePlus/Oppo/Realme و Sony Xperia و نیز دستگاه‌های دارای GrapheneOS یا LineageOS، به‌ویژه با دسترسی root یا Shizuku، کار کند. این قابلیت به سیگنال‌های نرم‌افزاری متکی است؛ بنابراین حتی برای سازندگان نام‌برده نیز دسترس‌پذیری و دقت تضمین نمی‌شود. مدل‌ها یا نسخه‌های آزمایش‌نشده در این خانواده‌ها نیز ممکن است کار کنند، اما دستگاه‌های سازندگان دیگر در حال حاضر خودکار شناسایی نمی‌شوند.</string>
+    تشخیص خودکار ممکن است روی برخی دستگاه‌ها و سیستم‌ها کار کند، به‌ویژه با دسترسی root یا Shizuku. دسترس‌پذیری و دقت آن به سیگنال‌های نرم‌افزاری بستگی دارد.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">محدودیت شارژ دستگاه: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">هدف سفارشی</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">محدودیت ثابت دستگاه شناسایی نشد — 100% استفاده می‌شود</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">شمارنده انرژی</string>
     <string name="diag_section_capacity" formatted="false">ظرفیت</string>
     <string name="diag_help_capacity" formatted="false">ظرفیت شارژ کامل، ظرفیت طراحی و سلامت تخمینی را نشان می دهد. سلامت تخمینی از تقسیم ظرفیت شارژ کامل بر ظرفیت طراحی به دست می آید، بنابراین دقت آن به داده های گزارش شده توسط دستگاه بستگی دارد.</string>
+    <string name="charging_target_managed">هدف شارژ تحت مدیریت سیستم: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">محافظت روشن است. چون حد مشخص نیست، از ۱۰۰٪ استفاده می‌شود.</string>
+    <string name="diag_qg_power_limit">توان تخلیهٔ در دسترس تخمینی</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">ظرفیت تخمینی Android</string>
+    <string name="diag_android_learned">آخرین ظرفیت آموخته‌شده در Android</string>
+    <string name="diag_android_min">کمترین ظرفیت آموخته‌شده در Android</string>
+    <string name="diag_android_max">بیشترین ظرفیت آموخته‌شده در Android</string>
+    <string name="diag_miui_cycles">تعداد چرخه‌ها طبق سرویس MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">تعداد چرخه</string>
     <string name="diag_field_equivalent_discharge_cycles">چرخه‌های معادل تخلیه</string>
     <string name="diag_field_reported_capacity" formatted="false">ظرفیت گزارش شده</string>

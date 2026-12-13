@@ -154,6 +154,9 @@ internal class DiagnosticsViewModel(application: Application, private val profil
     @Volatile
     private var loadGeneration = 0
 
+    @Volatile
+    private var explicitGeneration: Int? = null
+
     private var activeConnection: ShizukuUserServiceConnection? = null
     private var worker: Thread? = null
 
@@ -306,7 +309,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
             loadPowerProfile()
             configurePowerMonitors(retry = true)
         }
-        if (refreshBatteryStats) refreshStats()
+        if (refreshBatteryStats) refreshStats(explicitRefresh = true)
     }
 
     private fun loadPowerProfile() {
@@ -383,14 +386,14 @@ internal class DiagnosticsViewModel(application: Application, private val profil
     private fun canLoadPrivileged(generation: Int): Boolean =
         state.value.allowsPrivilegedCollection(active, statsVisible) && generation == loadGeneration
 
-    private fun refreshRaw() {
+    private fun refreshRaw(explicitRefresh: Boolean = false) {
         if (!active || state.value.rawLoading) return
         val generation = ++rawGeneration
         publish { copy(rawLoading = true, rawStatus = 0) }
         val deadline = android.os.SystemClock.elapsedRealtime() + 45_000
         rawWorker = Thread {
             val raw = runCatching {
-                AdvancedBatteryStatsCollector.collectAppRaw(getApplication()) {
+                AdvancedBatteryStatsCollector.collectAppRaw(getApplication(), explicitRefresh) {
                     generation != rawGeneration || !active || Thread.currentThread().isInterrupted ||
                         android.os.SystemClock.elapsedRealtime() > deadline
                 }
@@ -416,8 +419,8 @@ internal class DiagnosticsViewModel(application: Application, private val profil
         }
     }
 
-    fun refreshStats() {
-        if (statsVisible) refreshRaw()
+    fun refreshStats(explicitRefresh: Boolean = false) {
+        if (statsVisible) refreshRaw(explicitRefresh)
         if (active && loadState == LoadState.WAITING_FOR_SHIZUKU) {
             loadGeneration++
             loadState = LoadState.IDLE
@@ -428,6 +431,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
         PrivilegedAccess.initialize(getApplication())
         PrivilegedAccess.setEnabled(access)
         val generation = ++loadGeneration
+        explicitGeneration = generation.takeIf { explicitRefresh }
         loadState = LoadState.READING_ANDROID
         publish { startingRefresh(access, grants, statsVisible) }
         worker = Thread {
@@ -448,6 +452,36 @@ internal class DiagnosticsViewModel(application: Application, private val profil
         }
     }
 
+    private fun loadAdb(generation: Int, grants: Set<AdbBatteryPermission>) {
+        if (grants.isNotEmpty()) {
+            val snapshot = runCatching {
+                AdvancedBatteryStatsCollector.collectAdb(
+                    getApplication(),
+                    grants,
+                    mode = if (explicitGeneration == generation && !access.shellEnabled) {
+                        AdvancedBatteryStatsCollector.AdbMode.MANUAL_REFRESH
+                    } else {
+                        AdvancedBatteryStatsCollector.AdbMode.DIAGNOSTICS
+                    },
+                )
+            }.getOrNull()
+            mainHandler.post {
+                if (!canLoadPrivileged(generation)) return@post
+                mainHandler.removeCallbacks(timeout)
+                mainHandler.postDelayed(timeout, 45_000)
+                val currentGrants = AdbBatteryPermission.granted(getApplication())
+                publish {
+                    if (currentGrants == grants) copy(
+                        adb = snapshot?.retainFailedReadingsFrom(
+                            adb,
+                        ),
+                    )
+                    else copy(adbGrants = currentGrants, adb = null)
+                }
+            }
+        }
+    }
+
     private fun loadPrivileged(generation: Int) {
         if (!canLoadPrivileged(generation)) return
         loadState = LoadState.CHECKING_ROOT
@@ -460,25 +494,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
             rootEnabled && canLoadPrivileged(generation) && revision == PrivilegedAccess.accessRevision
         }
         worker = Thread {
-            if (grants.isNotEmpty()) {
-                val snapshot = runCatching {
-                    AdvancedBatteryStatsCollector.collectAdb(getApplication(), grants)
-                }.getOrNull()
-                mainHandler.post {
-                    if (!canLoadPrivileged(generation)) return@post
-                    mainHandler.removeCallbacks(timeout)
-                    mainHandler.postDelayed(timeout, 45_000)
-                    val currentGrants = AdbBatteryPermission.granted(getApplication())
-                    publish {
-                        if (currentGrants == grants) copy(
-                            adb = snapshot?.retainFailedReadingsFrom(
-                                adb,
-                            ),
-                        )
-                        else copy(adbGrants = currentGrants, adb = null)
-                    }
-                }
-            }
+            loadAdb(generation, grants)
             val executor = RootExecutor(allowed)
             val snapshot = runCatching {
                 if (!allowed() || executor.run("id")?.contains("uid=0") != true) null
@@ -489,6 +505,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
                     null,
                     true,
                     installedApk = getApplication<Application>().applicationInfo.sourceDir,
+                    explicitRefresh = explicitGeneration == generation,
                     readBatteryManager = { snapshot ->
                         val installedApk = getApplication<Application>().applicationInfo.sourceDir
                         RootBatteryManager.collect(snapshot, executor, installedApk)
@@ -661,7 +678,12 @@ internal class DiagnosticsViewModel(application: Application, private val profil
             try {
                 if (!canLoadPrivileged(generation)) return@Thread
                 val snapshot = AdvancedBatterySnapshot.fromBundle(
-                    requireNotNull(AdvancedStatsUserService.requestSnapshot(service)),
+                    requireNotNull(
+                        AdvancedStatsUserService.requestSnapshot(
+                            service,
+                            explicitGeneration == generation,
+                        ),
+                    ),
                 )
                 snapshot.shizukuVersion = Shizuku.getVersion()
                 postSnapshot(snapshot, generation)

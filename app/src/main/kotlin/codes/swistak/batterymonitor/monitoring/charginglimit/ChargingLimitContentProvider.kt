@@ -113,11 +113,12 @@ internal class ChargingLimitContentProvider : ContentProvider() {
 
         private fun unavailable() = ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
 
-        private fun ChargingLimitState.toBundle() = Bundle().apply {
+        internal fun ChargingLimitState.toBundle() = Bundle().apply {
             val evidence = when (val state = this@toBundle) {
                 is ChargingLimitState.Fixed -> {
                     putInt("configured", state.configuredPercent)
                     putInt("effective", state.effectivePercent)
+                    putBoolean("managed", state.systemManaged)
                     state.evidence
                 }
 
@@ -130,6 +131,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
                     putString("unavailable", state.reason.name)
                     putString("adapter", state.adapterId)
                     putString("detail", state.detail)
+                    putBoolean("enabled", state.protectionEnabled)
                     null
                 }
             }
@@ -139,15 +141,23 @@ internal class ChargingLimitContentProvider : ContentProvider() {
             }
         }
 
-        private fun fromBundle(bundle: Bundle?): ChargingLimitState {
-            if (bundle == null) return unavailable()
-            bundle.getString("unavailable")?.let {
-                return ChargingLimitState.Unavailable(
-                    ChargingLimitUnavailableReason.valueOf(it),
+        internal fun fromBundle(bundle: Bundle?): ChargingLimitState {
+            val failure = bundle?.getString("unavailable")
+            return when {
+                bundle == null -> unavailable()
+
+                failure != null -> ChargingLimitState.Unavailable(
+                    ChargingLimitUnavailableReason.valueOf(failure),
                     bundle.getString("adapter"),
                     bundle.getString("detail"),
+                    bundle.getBoolean("enabled"),
                 )
+
+                else -> decodeAvailable(bundle)
             }
+        }
+
+        private fun decodeAvailable(bundle: Bundle): ChargingLimitState {
             val evidence = ChargingLimitEvidence(
                 ChargingLimitEvidenceKind.valueOf(requireNotNull(bundle.getString("evidence"))),
                 requireNotNull(bundle.getStringArray("sources")).map(ReadSource::valueOf).toSet(),
@@ -159,6 +169,7 @@ internal class ChargingLimitContentProvider : ContentProvider() {
                 bundle.getInt("configured"),
                 bundle.getInt("effective"),
                 evidence,
+                bundle.getBoolean("managed"),
             ).takeIf { it.isValid } ?: unavailable()
         }
     }

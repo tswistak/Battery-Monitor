@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">目標残量</string>
     <string name="pref_charging_target_mode" formatted="false">充電目標</string>
     <string name="pref_charging_target_mode_help" formatted="false">「自動（推奨）」は、Battery Monitor が読み取れる場合は端末の固定充電上限を、それ以外は 100% を使います。アダプティブ充電でも目標は 100% です。「カスタム」は、充電の推定と「充電目標に到達」のアラームに、選択した残量を使います。\n
-    自動検出は、Google Pixel、Samsung Galaxy、Xiaomi/Redmi/POCO、OnePlus/Oppo/Realme、Sony Xperia、およびGrapheneOSまたはLineageOSを搭載した端末で動作する場合があります。rootまたはShizukuアクセスが利用できる場合は特に有効です。ソフトウェア信号に依存するため、記載したメーカーの端末でも利用可否や精度は保証されません。これらの系統の未検証モデルやOSバージョンでも動作する可能性がありますが、他メーカーの端末は現在自動検出されません。</string>
+    自動検出は一部の端末やシステムで動作する場合があります。root または Shizuku アクセスが利用できる場合は、検出できる可能性が高くなります。検出の可否と精度はソフトウェアから得られる情報に依存します。</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">端末の充電上限：%1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">カスタム目標</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">固定された端末上限を検出できません — 100% を使用します</string>
@@ -639,6 +639,16 @@
     <string name="diag_field_energy_counter" formatted="false">エネルギーカウンター</string>
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">満充電容量、設計容量、推定状態が表示されます。推定状態は満充電容量を設計容量で割って計算されるため、精度は端末が報告する値に依存します。</string>
+    <string name="charging_target_managed">システムが管理する充電目標: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">保護は有効です。上限が不明なため、100% を使用します。</string>
+    <string name="diag_qg_power_limit">推定放電可能電力</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android の推定容量</string>
+    <string name="diag_android_learned">Android が最後に学習した容量</string>
+    <string name="diag_android_min">Android が学習した最小容量</string>
+    <string name="diag_android_max">Android が学習した最大容量</string>
+    <string name="diag_miui_cycles">MIUI サービスのサイクル数</string>
     <string name="diag_field_cycle_count" formatted="false">サイクル回数</string>
     <string name="diag_field_equivalent_discharge_cycles">等価放電サイクル</string>
     <string name="diag_field_reported_capacity" formatted="false">報告容量</string>

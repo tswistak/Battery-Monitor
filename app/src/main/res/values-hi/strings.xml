@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">लक्ष्य स्तर</string>
     <string name="pref_charging_target_mode" formatted="false">चार्जिंग लक्ष्य</string>
     <string name="pref_charging_target_mode_help" formatted="false">“स्वचालित (अनुशंसित)” मोड Battery Monitor के पढ़ पाने पर डिवाइस की निश्चित चार्जिंग सीमा उपयोग करता है, अन्यथा 100%। अनुकूली चार्जिंग का लक्ष्य फिर भी 100% है। “कस्टम” मोड चार्जिंग अनुमान और “चार्जिंग लक्ष्य पूरा हुआ” अलार्म के लिए आपका चुना स्तर उपयोग करता है।\n
-    स्वचालित पहचान Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme और Sony Xperia डिवाइसों तथा GrapheneOS या LineageOS चलाने वाले डिवाइसों पर काम कर सकती है—खासकर जब root या Shizuku पहुँच उपलब्ध हो। यह सॉफ़्टवेयर संकेतों पर निर्भर है, इसलिए सूचीबद्ध निर्माताओं के डिवाइसों पर भी उपलब्धता या सटीकता की गारंटी नहीं है। इन परिवारों के बिना जाँचे मॉडल या OS संस्करण भी काम कर सकते हैं, लेकिन अन्य निर्माताओं के डिवाइस अभी स्वचालित रूप से पहचाने नहीं जाते।</string>
+    स्वचालित पहचान चुनिंदा डिवाइस और सिस्टम पर काम कर सकती है, खासकर जब root या Shizuku की पहुँच उपलब्ध हो। इसकी उपलब्धता और सटीकता सॉफ़्टवेयर संकेतों पर निर्भर करती है।</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">डिवाइस चार्जिंग सीमा: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">कस्टम लक्ष्य</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">कोई निश्चित डिवाइस सीमा नहीं मिली — 100% उपयोग किया जाएगा</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">ऊर्जा काउंटर</string>
     <string name="diag_section_capacity" formatted="false">क्षमता</string>
     <string name="diag_help_capacity" formatted="false">पूर्ण चार्ज क्षमता, डिज़ाइन क्षमता और अनुमानित स्वास्थ्य दिखाता है। अनुमानित स्वास्थ्य पूर्ण चार्ज क्षमता को डिज़ाइन क्षमता से विभाजित करके निकाला जाता है, इसलिए इसकी सटीकता डिवाइस द्वारा रिपोर्ट किए गए मानों पर निर्भर करती है।</string>
+    <string name="charging_target_managed">सिस्टम द्वारा तय चार्जिंग लक्ष्य: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">सुरक्षा चालू है। सीमा पता नहीं है, इसलिए 100% का उपयोग किया जाता है।</string>
+    <string name="diag_qg_power_limit">अनुमानित उपलब्ध डिस्चार्ज पावर</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android की अनुमानित क्षमता</string>
+    <string name="diag_android_learned">Android द्वारा सीखी गई पिछली क्षमता</string>
+    <string name="diag_android_min">Android द्वारा सीखी गई न्यूनतम क्षमता</string>
+    <string name="diag_android_max">Android द्वारा सीखी गई अधिकतम क्षमता</string>
+    <string name="diag_miui_cycles">MIUI सेवा के अनुसार चक्रों की संख्या</string>
     <string name="diag_field_cycle_count" formatted="false">सायकल गणना</string>
     <string name="diag_field_equivalent_discharge_cycles">समतुल्य निर्वहन चक्र</string>
     <string name="diag_field_reported_capacity" formatted="false">रिपोर्ट की गई क्षमता</string>

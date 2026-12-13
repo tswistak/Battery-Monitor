@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Niveluri țintă</string>
     <string name="pref_charging_target_mode" formatted="false">Țintă de încărcare</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automat (recomandat)” folosește o limită fixă de încărcare a dispozitivului când Battery Monitor o poate citi, altfel folosește 100%. Încărcarea adaptivă țintește în continuare 100%. „Personalizat” folosește nivelul ales pentru estimările de încărcare și alarmele „Ținta de încărcare atinsă”.\n
-    Detectarea automată poate funcționa pe dispozitive Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme și Sony Xperia, precum și pe dispozitive cu GrapheneOS sau LineageOS, mai ales când este disponibil accesul root sau Shizuku. Se bazează pe semnale software, astfel că disponibilitatea și precizia nu sunt garantate nici pentru producătorii enumerați. Pot funcționa și modele sau versiuni de sistem netestate din aceste familii, însă dispozitivele altor producători nu sunt detectate automat în prezent.</string>
+    Detectarea automată poate funcționa pe anumite dispozitive și sisteme, mai ales cu acces root sau Shizuku. Disponibilitatea și precizia depind de semnalele software.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Limita de încărcare a dispozitivului: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Țintă personalizată</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nu a fost detectată o limită fixă — se utilizează 100%</string>
@@ -649,6 +649,16 @@
     <string name="diag_field_energy_counter" formatted="false">Contor de energie</string>
     <string name="diag_section_capacity" formatted="false">Capacitate</string>
     <string name="diag_help_capacity" formatted="false">Afișează capacitatea la încărcare completă, capacitatea proiectată și starea estimată. Starea estimată se calculează ca raport între capacitatea la încărcare completă și capacitatea proiectată, astfel că precizia depinde de valorile raportate de dispozitiv.</string>
+    <string name="charging_target_managed">Țintă de încărcare gestionată de sistem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Protecția este activă. Limita este necunoscută, deci se folosește 100%.</string>
+    <string name="diag_qg_power_limit">Putere de descărcare disponibilă estimată</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Capacitate estimată de Android</string>
+    <string name="diag_android_learned">Ultima capacitate învățată de Android</string>
+    <string name="diag_android_min">Capacitate minimă învățată de Android</string>
+    <string name="diag_android_max">Capacitate maximă învățată de Android</string>
+    <string name="diag_miui_cycles">Cicluri conform serviciului MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Număr de cicluri</string>
     <string name="diag_field_equivalent_discharge_cycles">Cicluri de descărcare echivalente</string>
     <string name="diag_field_reported_capacity" formatted="false">Capacitate raportată</string>

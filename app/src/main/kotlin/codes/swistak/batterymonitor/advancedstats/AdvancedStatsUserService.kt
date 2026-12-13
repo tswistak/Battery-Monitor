@@ -33,12 +33,13 @@ class AdvancedStatsUserService : Binder {
         private const val TRANSACTION_DESTROY = 16777115
 
         @Throws(RemoteException::class)
-        fun requestSnapshot(binder: IBinder): Bundle? {
+        fun requestSnapshot(binder: IBinder, explicitRefresh: Boolean = false): Bundle? {
             val data = Parcel.obtain()
             val reply = Parcel.obtain()
 
             try {
                 data.writeInterfaceToken(DESCRIPTOR)
+                data.writeInt(if (explicitRefresh) 1 else 0)
                 binder.transact(TRANSACTION_GET_SNAPSHOT, data, reply, 0)
                 reply.readException()
                 return reply.readBundle(AdvancedBatterySnapshot::class.java.getClassLoader())
@@ -66,17 +67,17 @@ class AdvancedStatsUserService : Binder {
         this.context = context
     }
 
-    private val snapshot: Bundle
-        get() = AdvancedBatteryStatsCollector.collect(
-            PrivilegedShellExecutor(),
-            AdvancedBatterySnapshot.ACCESS_SHIZUKU,
-            Process.myUid(),
-            context,
-            allowPrivilegedBatteryApi = true,
-            readBatteryManager = if (context == null) {
-                { collectBatteryManagerWithoutContext(it) }
-            } else null,
-        ).toBundle()
+    private fun snapshot(explicitRefresh: Boolean): Bundle = AdvancedBatteryStatsCollector.collect(
+        PrivilegedShellExecutor(),
+        AdvancedBatterySnapshot.ACCESS_SHIZUKU,
+        Process.myUid(),
+        context,
+        allowPrivilegedBatteryApi = true,
+        explicitRefresh = explicitRefresh,
+        readBatteryManager = if (context == null) {
+            { collectBatteryManagerWithoutContext(it) }
+        } else null,
+    ).toBundle()
 
     private fun destroy() {
         exitProcess(0)
@@ -96,7 +97,7 @@ class AdvancedStatsUserService : Binder {
 
         if (code == TRANSACTION_GET_SNAPSHOT) {
             response.writeNoException()
-            response.writeBundle(this.snapshot)
+            response.writeBundle(snapshot(data.dataAvail() >= Int.SIZE_BYTES && data.readInt() == 1))
             return true
         }
 

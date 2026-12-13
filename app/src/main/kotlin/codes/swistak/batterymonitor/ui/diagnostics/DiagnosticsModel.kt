@@ -901,6 +901,10 @@ internal fun deviceDiagnosticGroups(
                 // Vendor charge_now and charge_now_raw can describe a charger or a learning accumulator.
                 // Keep fields with unverified semantics and units in Raw.
                 if (!charging) when (key) {
+                    "time_to_empty_now" -> gaugeSeconds(text)?.let {
+                        row.copy(label = R.string.diag_oem_field_time_to_empty, unit = "s", value = it.toString())
+                    }
+
                     "health" -> enumeration(R.string.diag_supply_health, supplyHealthLabel(text))
 
                     "voltage_ocv" -> number(R.string.diag_open_circuit_voltage, "µV", 1_000_000.0)
@@ -1016,11 +1020,28 @@ internal fun formattedDiagnosticValue(row: DiagnosticRow, label: (Int) -> String
 
 internal fun formattedDiagnosticValue(row: DiagnosticRow, label: (Int) -> String, locale: Locale): String? {
     if (row.valueLabel != 0) return label(row.valueLabel)
+    if (row.label in setOf(R.string.diag_oem_field_time_to_empty, R.string.diag_oem_field_time_to_empty_avg) &&
+        row.unit == "s"
+    ) {
+        val seconds = gaugeSeconds(row.oem?.normalizedValue ?: row.rawValue) ?: return null
+        return DiagnosticsDurationFormatter.format(locale, seconds * MILLIS_PER_GAUGE_SECOND, label)
+    }
     if (row.oem == null && row.label == R.string.diag_field_charge_time_remaining) {
         val milliseconds = row.rawValue?.toLongOrNull()?.takeIf { it >= 0 } ?: return null
         return DiagnosticsDurationFormatter.format(locale, milliseconds, label)
     }
     return row.value
+}
+
+private const val MILLIS_PER_GAUGE_SECOND = 1000L
+
+// MAX17042_TTE has 5.625-second ticks, with 0xffff reserved.
+private const val MAX_GAUGE_SECONDS = 368_628L
+private const val SATURATED_GAUGE_VALUE = 65_535L
+
+// Reject unsupported/saturated counters before converting seconds to milliseconds.
+internal fun gaugeSeconds(value: String?): Long? = value?.trim()?.toLongOrNull()?.takeIf {
+    it in 1L..MAX_GAUGE_SECONDS && it != SATURATED_GAUGE_VALUE
 }
 
 private fun supplyHealthLabel(value: String?): Int = when (value?.trim()?.lowercase(Locale.ROOT)) {

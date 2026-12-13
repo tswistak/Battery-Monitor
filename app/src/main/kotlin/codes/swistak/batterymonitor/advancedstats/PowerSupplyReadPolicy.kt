@@ -33,6 +33,8 @@ internal object PowerSupplyReadPolicy {
         "cycle_count",
         "state_of_health",
         "time_to_full_now",
+        "time_to_empty_now",
+        "charge_type",
         "voltage_now",
         "voltage_avg",
         "voltage_max",
@@ -64,6 +66,8 @@ internal object PowerSupplyReadPolicy {
 
     fun allows(supply: String, property: String, device: OemDevice): Boolean {
         if (property !in diagnosticProperties) return false
+        if (property == "time_to_empty_now" && supply != "max170xx_battery") return false
+        if (property == "charge_type" && !hasReviewedChargeType(supply, device)) return false
         if (device.isBrand("Xiaomi", "Redmi", "POCO")) {
             if (supply.equals("bms", true) && property in setOf(
                     "capacity",
@@ -125,5 +129,12 @@ internal object PowerSupplyReadPolicy {
             )
         ) return false
         return true
+    }
+
+    private fun hasReviewedChargeType(supply: String, device: OemDevice): Boolean {
+        if (supply != "battery") return supply == "qcom-battmgr-bat"
+        return (device.isBrand("Google") && device.matchesHardware("gs101", "oriole", "raven", "bluejay")) ||
+            (device.isBrand("Xiaomi", "Redmi", "POCO") && device.matchesHardware("kona", "SM8250")) ||
+            (device.isBrand("OnePlus") && device.matchesHardware("lahaina", "SM8350"))
     }
 }

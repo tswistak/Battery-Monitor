@@ -69,6 +69,7 @@ internal sealed interface ChargingLimitState {
         val configuredPercent: Int,
         val effectivePercent: Int = configuredPercent,
         val evidence: ChargingLimitEvidence,
+        val systemManaged: Boolean = false,
     ) : ChargingLimitState {
         val isValid: Boolean
             get() = configuredPercent in MIN_PLAUSIBLE_OEM_PERCENT..100 &&
@@ -81,6 +82,7 @@ internal sealed interface ChargingLimitState {
         val reason: ChargingLimitUnavailableReason,
         val adapterId: String? = null,
         val detail: String? = null,
+        val protectionEnabled: Boolean = false,
     ) : ChargingLimitState
 }
 
@@ -91,6 +93,10 @@ internal data class DeviceProfile(
     val sdkInt: Int,
     val hasLineageSettingsProvider: Boolean = false,
     val hasGrapheneOsSystemPackage: Boolean = false,
+    val oneUiMajor: Int? = null,
+    val oplusMajor: Int? = null,
+    val hyperOsMajor: Int? = null,
+    val hasNothingFeature: Boolean = false,
 )
 
 internal data class BatteryChargingSnapshot(val plugged: Boolean, val chargingState: Int)
@@ -211,7 +217,7 @@ internal class ChargingLimitDetector(
 internal class DeviceChargingLimitProvider(
     context: Context,
     private val privilegedAccessEnabled: () -> Boolean = { false },
-    privilegedCommand: (String) -> String? = PrivilegedAccess::run,
+    private val privilegedCommand: (String) -> String? = PrivilegedAccess::run,
     private val profile: DeviceProfile = AndroidDeviceProfile.current(context),
     private val adapters: List<ChargingLimitAdapter> = DEFAULT_CHARGING_LIMIT_ADAPTERS,
     private val cacheTtlMillis: Long = CHARGING_LIMIT_CACHE_MS,
@@ -233,8 +239,11 @@ internal class DeviceChargingLimitProvider(
             it.access == access && it.lineageOwner == owner && now - it.readAtMillis < cacheTtlMillis
         }?.let { return it.state }
 
+        // Stable identity is scoped to the same authorization as the settings read.
+        val qualified = cached?.takeIf { it.access == access }?.profile
+            ?: profile.readRomVersion(access.privileged, privilegedCommand)
         val state = ChargingLimitDetector(
-            profile.copy(hasLineageSettingsProvider = owner != null),
+            qualified.copy(hasLineageSettingsProvider = owner != null),
             settings,
             battery,
             powerSupply,
@@ -243,7 +252,7 @@ internal class DeviceChargingLimitProvider(
         if (currentAccess() != access || DeviceProfileSignals.lineageProvider(packageManager) != owner) {
             return ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED)
         }
-        cached = CachedState(state, elapsedRealtime(), access, owner)
+        cached = CachedState(state, elapsedRealtime(), access, owner, qualified)
         return state
     }
 
@@ -258,6 +267,7 @@ internal class DeviceChargingLimitProvider(
         val readAtMillis: Long,
         val access: ChargingLimitAccess,
         val lineageOwner: LineageProviderIdentity?,
+        val profile: DeviceProfile,
     )
 }
 
@@ -275,6 +285,8 @@ internal val DEFAULT_CHARGING_LIMIT_ADAPTERS: List<ChargingLimitAdapter> = listO
     SamsungChargingLimitAdapter,
     XiaomiChargingLimitAdapter,
     OplusChargingLimitAdapter,
+    NothingChargingLimitAdapter,
+    LenovoChargingLimitAdapter,
     SonyChargingLimitAdapter,
 )
 

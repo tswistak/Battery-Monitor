@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Célszintek</string>
     <string name="pref_charging_target_mode" formatted="false">Töltési cél</string>
     <string name="pref_charging_target_mode_help" formatted="false">Az „Automatikus (ajánlott)” a rögzített eszköztöltési korlátot használja, ha a Battery Monitor ki tudja olvasni, egyébként 100%-ot. Az adaptív töltés célja továbbra is 100%. Az „Egyéni” a választott szintet használja a töltési becslésekhez és a „Töltési cél elérve” riasztásaihoz.\n
-    Az automatikus felismerés működhet Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme és Sony Xperia eszközökön, valamint GrapheneOS vagy LineageOS rendszert futtató eszközökön, különösen root- vagy Shizuku-hozzáféréssel. Szoftveres jelekre támaszkodik, ezért az elérhetőség és a pontosság a felsorolt gyártóknál sem garantált. E családok nem tesztelt modelljei vagy rendszerverziói is működhetnek, más gyártók eszközeit azonban jelenleg nem ismeri fel automatikusan.</string>
+    Az automatikus felismerés egyes készülékeken és rendszereken működhet, különösen root- vagy Shizuku-hozzáféréssel. Elérhetősége és pontossága a szoftveres jelektől függ.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Az eszköz töltési korlátja: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Egyéni cél</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nem észlelhető rögzített eszközkorlát — 100% lesz használva</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">Energia-számláló</string>
     <string name="diag_section_capacity" formatted="false">Kapacitás</string>
     <string name="diag_help_capacity" formatted="false">A teljes töltési kapacitást, a névleges kapacitást és a becsült állapotot mutatja. A becsült állapot a teljes töltési kapacitás és a névleges kapacitás hányadosa, így pontossága a készülék által jelentett adatoktól függ.</string>
+    <string name="charging_target_managed">A rendszer által kezelt töltési cél: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">A védelem aktív. A korlát ismeretlen, ezért a cél 100%.</string>
+    <string name="diag_qg_power_limit">Becsült elérhető kisütési teljesítmény</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Az Android által becsült kapacitás</string>
+    <string name="diag_android_learned">Az Android által legutóbb meghatározott kapacitás</string>
+    <string name="diag_android_min">Az Android által meghatározott legkisebb kapacitás</string>
+    <string name="diag_android_max">Az Android által meghatározott legnagyobb kapacitás</string>
+    <string name="diag_miui_cycles">Ciklusszám a MIUI szolgáltatás szerint</string>
     <string name="diag_field_cycle_count" formatted="false">Ciklusszám</string>
     <string name="diag_field_equivalent_discharge_cycles">Egyenértékű kisütési ciklusok</string>
     <string name="diag_field_reported_capacity" formatted="false">Jelentett kapacitás</string>

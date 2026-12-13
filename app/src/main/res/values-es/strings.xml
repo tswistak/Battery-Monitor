@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Niveles objetivo</string>
     <string name="pref_charging_target_mode" formatted="false">Objetivo de carga</string>
     <string name="pref_charging_target_mode_help" formatted="false">«Automático (recomendado)» usa un límite fijo de carga del dispositivo cuando Battery Monitor puede leerlo; de lo contrario, usa el 100 %. La carga adaptativa sigue teniendo como objetivo el 100 %. «Personalizado» usa el nivel elegido para las estimaciones de carga y las alarmas «Objetivo de carga alcanzado».\n
-    La detección automática puede funcionar en dispositivos Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme y Sony Xperia, así como en dispositivos con GrapheneOS o LineageOS, especialmente si hay acceso root o Shizuku. Se basa en señales de software, por lo que no se garantiza su disponibilidad ni precisión ni siquiera para los fabricantes indicados. También pueden funcionar modelos o versiones del sistema no probados de estas familias, pero actualmente no se detectan automáticamente dispositivos de otros fabricantes.</string>
+    La detección automática puede funcionar en determinados dispositivos y sistemas, especialmente con acceso root o Shizuku. Su disponibilidad y precisión dependen de las señales del software.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Límite de carga del dispositivo: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Objetivo personalizado</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">No se detectó un límite fijo — se usará 100 %</string>
@@ -649,6 +649,16 @@
     <string name="diag_field_energy_counter" formatted="false">Contador de energía</string>
     <string name="diag_section_capacity" formatted="false">Capacidad</string>
     <string name="diag_help_capacity" formatted="false">Muestra la capacidad de carga completa, la capacidad de diseño y la salud estimada. La salud estimada se calcula como capacidad de carga completa dividida por capacidad de diseño, por lo que solo es tan precisa como los valores informados por el dispositivo.</string>
+    <string name="charging_target_managed">Objetivo de carga gestionado por el sistema: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">La protección está activa. Se usa el 100 % porque se desconoce el límite.</string>
+    <string name="diag_qg_power_limit">Potencia de descarga disponible estimada</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Capacidad estimada por Android</string>
+    <string name="diag_android_learned">Última capacidad aprendida por Android</string>
+    <string name="diag_android_min">Capacidad mínima aprendida por Android</string>
+    <string name="diag_android_max">Capacidad máxima aprendida por Android</string>
+    <string name="diag_miui_cycles">Ciclos según el servicio MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Número de ciclos</string>
     <string name="diag_field_equivalent_discharge_cycles">Ciclos de descarga equivalentes</string>
     <string name="diag_field_reported_capacity" formatted="false">Capacidad informada</string>

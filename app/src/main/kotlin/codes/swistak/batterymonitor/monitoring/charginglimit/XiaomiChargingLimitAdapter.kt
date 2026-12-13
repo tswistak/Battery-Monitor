@@ -16,8 +16,11 @@ internal object XiaomiChargingLimitAdapter : ChargingLimitAdapter {
     override val id: String = "xiaomi"
 
     private const val MODE_KEY = "security_pc_secure_protect_mode_key"
+    private const val HYPER_OS_THREE = 3
+    private const val PROTECTION_PERCENT = 80
 
-    override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.equals("Xiaomi", ignoreCase = true)
+    override fun supports(profile: DeviceProfile): Boolean =
+        profile.manufacturer.lowercase() in setOf("xiaomi", "redmi", "poco")
 
     override fun readState(
         profile: DeviceProfile,
@@ -31,13 +34,17 @@ internal object XiaomiChargingLimitAdapter : ChargingLimitAdapter {
 
                 "1" -> noFixedLimit(NoFixedLimitKind.ADAPTIVE, mode)
 
-                "2" -> ChargingLimitState.Fixed(
-                    80,
-                    evidence = chargingLimitEvidence(
-                        ChargingLimitEvidenceKind.CONFIG_SETTING,
-                        mode,
-                    ),
-                )
+                "2" -> when (profile.hyperOsMajor) {
+                    2 -> unknownValue(mode.value)
+
+                    HYPER_OS_THREE if profile.device.equals("marblein", true) ->
+                        unknownValue(mode.value)
+
+                    else -> ChargingLimitState.Fixed(
+                        PROTECTION_PERCENT,
+                        evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, mode),
+                    )
+                }
 
                 else -> unknownValue(mode.value)
             }

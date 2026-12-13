@@ -83,9 +83,26 @@ internal object PixelBatterySource : OemDataSource {
     override fun matches(device: OemDevice) = device.hasPixelBattery()
 
     override fun collect(access: OemReadAccess): List<OemRaw> = access.files(
-        batteryFields.map { "$BATTERY/$it" } + gaugeFields.map { "$GAUGE/$it" },
+        batteryFields.map { "$BATTERY/$it" } + gaugeFields.map { "$GAUGE/$it" } +
+            if (access.device.matchesHardware("oriole", "raven", "bluejay")) {
+                listOf("$GAUGE/time_to_empty_avg")
+            } else emptyList(),
         multiline = true,
     ).map(::classify)
+
+    private const val MAX_TTE_SECONDS = 184_314L
+
+    private fun timeAvailability(seconds: Long?) = when (seconds) {
+        null -> OemAvailability.MALFORMED
+        in 1L..MAX_TTE_SECONDS -> OemAvailability.SUCCESS
+        else -> OemAvailability.NOT_READY
+    }
+
+    private fun resistanceAvailability(number: Long?) = when {
+        number == null -> OemAvailability.MALFORMED
+        number <= 0 -> OemAvailability.NOT_READY
+        else -> OemAvailability.SUCCESS
+    }
 
     private fun classify(reading: OemRaw): OemRaw {
         val value = reading.value?.trim() ?: return reading
@@ -93,10 +110,10 @@ internal object PixelBatterySource : OemDataSource {
         val metric = reading.path.substringAfterLast('/')
         val number = value.toLongOrNull()
         val availability = when (metric) {
+            "time_to_empty_avg" -> timeAvailability(number)
             in metricsFields if value == "Not enough data." -> OemAvailability.NOT_READY
             in metricsFields if number == null -> OemAvailability.MALFORMED
-            in resistances if number != null && number <= 0 -> OemAvailability.NOT_READY
-            in resistances if number == null -> OemAvailability.MALFORMED
+            in resistances -> resistanceAvailability(number)
             "charge_limit" if number == -1L -> OemAvailability.NOT_READY
             "charge_deadline" if number != null && number < 0 -> OemAvailability.NOT_READY
             "charge_stage" if value !in stageNames -> OemAvailability.MALFORMED
@@ -134,6 +151,14 @@ internal object PixelBatterySource : OemDataSource {
         val field = path.substringAfterLast('/')
         val number = value.toLongOrNull()
         return when {
+            path == "$GAUGE/time_to_empty_avg" && number in 1L..MAX_TTE_SECONDS -> OemMeasurement(
+                field,
+                path,
+                value,
+                OemUnit.SECONDS,
+                OemKind.ESTIMATE,
+            )
+
             path == "$BATTERY/charge_stage" && value in stageNames -> OemMeasurement(
                 field,
                 path,

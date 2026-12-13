@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Doelniveaus</string>
     <string name="pref_charging_target_mode" formatted="false">Laaddoel</string>
     <string name="pref_charging_target_mode_help" formatted="false">“Automatisch (aanbevolen)” gebruikt een vaste laadlimiet van het apparaat als Battery Monitor deze kan lezen, anders 100%. Adaptief opladen blijft gericht op 100%. “Aangepast” gebruikt je gekozen niveau voor laadschattingen en alarmen “Laaddoel bereikt”.\n
-    Automatische detectie kan werken op Google Pixel-, Samsung Galaxy-, Xiaomi/Redmi/POCO-, OnePlus/Oppo/Realme- en Sony Xperia-apparaten, en op apparaten met GrapheneOS of LineageOS, vooral wanneer root- of Shizuku-toegang beschikbaar is. De detectie steunt op softwaresignalen; beschikbaarheid en nauwkeurigheid zijn daarom ook bij de genoemde fabrikanten niet gegarandeerd. Ongeteste modellen of OS-versies binnen deze families kunnen eveneens werken, maar apparaten van andere fabrikanten worden momenteel niet automatisch gedetecteerd.</string>
+    Automatische detectie kan werken op bepaalde apparaten en systemen, vooral met root- of Shizuku-toegang. Beschikbaarheid en nauwkeurigheid hangen af van de softwaresignalen.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Laadlimiet van apparaat: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Aangepast doel</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Geen vaste apparaatlimiet gevonden — 100% wordt gebruikt</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">Energieteller</string>
     <string name="diag_section_capacity" formatted="false">Capaciteit</string>
     <string name="diag_help_capacity" formatted="false">Toont volledige laadcapaciteit, ontwerpcapaciteit en geschatte gezondheid. De geschatte gezondheid wordt berekend als volledige laadcapaciteit gedeeld door ontwerpcapaciteit en is dus slechts zo nauwkeurig als de waarden die het apparaat rapporteert.</string>
+    <string name="charging_target_managed">Door het systeem beheerd laaddoel: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Beveiliging is actief. De limiet is onbekend, dus wordt 100% gebruikt.</string>
+    <string name="diag_qg_power_limit">Geschat beschikbaar ontlaadvermogen</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Door Android geschatte capaciteit</string>
+    <string name="diag_android_learned">Laatst door Android geleerde capaciteit</string>
+    <string name="diag_android_min">Laagste door Android geleerde capaciteit</string>
+    <string name="diag_android_max">Hoogste door Android geleerde capaciteit</string>
+    <string name="diag_miui_cycles">Aantal cycli volgens de MIUI-service</string>
     <string name="diag_field_cycle_count" formatted="false">Aantal cycli</string>
     <string name="diag_field_equivalent_discharge_cycles">Equivalente ontlaadcycli</string>
     <string name="diag_field_reported_capacity" formatted="false">Gerapporteerde capaciteit</string>

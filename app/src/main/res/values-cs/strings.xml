@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Cílové úrovně</string>
     <string name="pref_charging_target_mode" formatted="false">Cíl nabíjení</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automaticky (doporučeno)“ používá pevný limit nabíjení zařízení, pokud jej Battery Monitor může přečíst, jinak 100 %. Adaptivní nabíjení stále cílí na 100 %. „Vlastní“ používá zvolenou úroveň pro odhady nabíjení a alarmy „Dosažen cíl nabíjení“.\n
-    Automatické rozpoznání může fungovat na zařízeních Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme a Sony Xperia a také na zařízeních s GrapheneOS nebo LineageOS, zejména pokud je dostupný přístup root nebo Shizuku. Vychází ze softwarových signálů, proto není dostupnost ani přesnost zaručena ani u uvedených výrobců. Fungovat mohou také netestované modely či verze systému z těchto rodin, zařízení jiných výrobců však nyní automaticky rozpoznávána nejsou.</string>
+    Automatické rozpoznání může fungovat na vybraných zařízeních a systémech, zejména s přístupem root nebo Shizuku. Dostupnost a přesnost závisí na softwarových signálech.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Limit nabíjení zařízení: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Vlastní cíl</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nebyl zjištěn pevný limit zařízení — používá se 100 %</string>
@@ -655,6 +655,16 @@
     <string name="diag_field_energy_counter" formatted="false">Počítadlo energie</string>
     <string name="diag_section_capacity" formatted="false">Kapacita</string>
     <string name="diag_help_capacity" formatted="false">Zobrazuje kapacitu při plném nabití, návrhovou kapacitu a odhadované zdraví. Odhadované zdraví se počítá jako kapacita při plném nabití dělená návrhovou kapacitou, takže je přesné jen tolik, kolik je přesné hlášení zařízení.</string>
+    <string name="charging_target_managed">Cíl nabíjení řízený systémem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Ochrana je zapnutá. Limit není znám, proto se použije 100 %.</string>
+    <string name="diag_qg_power_limit">Odhad dostupného vybíjecího výkonu</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Kapacita odhadnutá Androidem</string>
+    <string name="diag_android_learned">Poslední kapacita zjištěná Androidem</string>
+    <string name="diag_android_min">Nejnižší kapacita zjištěná Androidem</string>
+    <string name="diag_android_max">Nejvyšší kapacita zjištěná Androidem</string>
+    <string name="diag_miui_cycles">Počet cyklů podle služby MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Počet cyklů</string>
     <string name="diag_field_equivalent_discharge_cycles">Ekvivalentní cykly vybíjení</string>
     <string name="diag_field_reported_capacity" formatted="false">Hlášená kapacita</string>

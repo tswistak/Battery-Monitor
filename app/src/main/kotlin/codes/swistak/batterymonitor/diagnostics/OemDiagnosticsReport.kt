@@ -61,7 +61,7 @@ internal fun StringBuilder.appendOemReadings(
             it.attempt?.elapsedMillis ?: Long.MIN_VALUE
         }.thenByDescending { it.attempt?.wallMillis ?: Long.MIN_VALUE },
     ).distinctBy(OemReading::key)
-        .filter { !includeRaw || it.hasReading }.sortedWith(
+        .filter { !includeRaw || it.hasReading || it.provider.startsWith("diagnostics.") }.sortedWith(
             compareBy(OemReading::provider, OemReading::schema, { it.raw.path }, { it.backend }),
         )
     if (readings.isEmpty()) {
@@ -81,6 +81,7 @@ internal fun StringBuilder.appendOemReadings(
         appendTime("attempted", reading.attempt?.wallMillis)
         appendSourceTime(reading.raw.sourceTimestampMillis, reading.raw.sourceClock)
         if (reading.retained) append("; retained from earlier read")
+        if (includeRaw) reading.contextScope()?.let { append("; scope=$it") }
         appendLine()
         for (measurement in reading.measurements) {
             val public = reading.isPublicInterpretation(measurement)
@@ -99,6 +100,16 @@ internal fun StringBuilder.appendOemReadings(
             raw.lineSequence().forEach { appendLine("    $it") }
         }
     }
+}
+
+private fun OemReading.contextScope(): String? = when (provider) {
+    "diagnostics.kernel" if raw.path.startsWith("/sys/class/wakeup/") -> "wakeup source since registration"
+    "diagnostics.kernel" -> "system suspend since boot"
+    "onyx.frontlight" if raw.path.contains("onyx_bl_br/") -> "frontlight brightness control"
+    "onyx.frontlight" -> "frontlight warmth control"
+    "diagnostics.services" if raw.path.startsWith("getprop / ") -> "system property, freshness unknown"
+    "diagnostics.services" if raw.path.startsWith("system/") -> "device setting"
+    else -> null
 }
 
 private fun StringBuilder.appendMeasurement(measurement: OemMeasurement) {

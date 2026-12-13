@@ -21,6 +21,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.annotation.RequiresApi
 import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
 import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import java.io.File
 
@@ -138,6 +139,12 @@ internal fun parsePrivilegedSettingOutput(output: String?, namespace: SettingNam
         ReadSource.PRIVILEGED_SHELL,
     )
     val value = output.trim()
+    if (value.contains("permission denial", true) || value.contains("permission denied", true) ||
+        value.contains("SecurityException", true)
+    ) return ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.PRIVILEGED_SHELL)
+    if ('\n' in value || '\r' in value) {
+        return ReadResult.Failed(ReadFailureReason.INVALID_OUTPUT, ReadSource.PRIVILEGED_SHELL)
+    }
     if (namespace == SettingNamespace.LINEAGE_SYSTEM) {
         if (value == "No result found.") {
             return ReadResult.Absent(ReadSource.PRIVILEGED_SHELL)
@@ -169,11 +176,50 @@ internal fun parsePrivilegedSettingOutput(output: String?, namespace: SettingNam
     }
 }
 
+private const val ONE_UI_MAJOR_SCALE = 10_000
+
+internal fun parseOneUiMajor(raw: String?): Int? = raw?.trim()?.takeIf {
+    it.matches(Regex("[1-9][0-9]{4,5}"))
+}?.toIntOrNull()?.div(ONE_UI_MAJOR_SCALE)
+
+internal fun parseOplusMajor(raw: String?): Int? = raw?.trim()?.takeIf {
+    it.matches(Regex("[Vv]?[1-9][0-9]?(?:[.][0-9]{1,3}){0,3}"))
+}?.trimStart('V', 'v')?.substringBefore('.')?.toIntOrNull()
+
+internal fun DeviceProfile.withRomVersion(read: (String) -> String?): DeviceProfile = when {
+    manufacturer.equals("Samsung", true) && oneUiMajor == null ->
+        copy(oneUiMajor = parseOneUiMajor(read("ro.build.version.oneui")))
+
+    manufacturer.lowercase() in OplusChargingLimitAdapter.manufacturers && oplusMajor == null ->
+        copy(oplusMajor = parseOplusMajor(read("ro.build.version.oplusrom")))
+
+    XiaomiChargingLimitAdapter.supports(this) && hyperOsMajor == null -> {
+        val code = read("ro.mi.os.version.code")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+        copy(hyperOsMajor = code)
+    }
+
+    else -> this
+}
+
+internal fun DeviceProfile.readRomVersion(
+    privileged: Boolean,
+    fallback: (String) -> String?,
+    direct: (String) -> String? = PrivilegedShellExecutor()::run,
+): DeviceProfile = withRomVersion { key ->
+    val command = "getprop $key"
+    direct(command)?.takeIf(String::isNotBlank) ?: if (privileged) fallback(command) else null
+}
+
 internal object AndroidDeviceProfile {
     fun current(context: Context): DeviceProfile {
         val appContext = context.applicationContext
+        val manufacturer = Build.MANUFACTURER.orEmpty()
+        val nothingFeature = NothingChargingLimitAdapter.systemFeatureFor(manufacturer)
         return DeviceProfile(
-            manufacturer = Build.MANUFACTURER.orEmpty(),
+            manufacturer = manufacturer,
+            hasNothingFeature = nothingFeature != null && runCatching {
+                appContext.packageManager.hasSystemFeature(nothingFeature)
+            }.getOrDefault(false),
             model = Build.MODEL.orEmpty(),
             device = Build.DEVICE.orEmpty(),
             sdkInt = Build.VERSION.SDK_INT,

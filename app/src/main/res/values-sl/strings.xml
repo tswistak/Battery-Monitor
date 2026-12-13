@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Ciljne ravni</string>
     <string name="pref_charging_target_mode" formatted="false">Cilj polnjenja</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Samodejno (priporočeno)“ uporabi fiksno omejitev polnjenja naprave, če jo Battery Monitor lahko prebere, sicer 100 %. Prilagodljivo polnjenje še vedno cilja na 100 %. „Po meri“ uporabi izbrano raven za ocene polnjenja in alarme „Cilj polnjenja dosežen“.\n
-    Samodejno zaznavanje lahko deluje na napravah Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme in Sony Xperia ter na napravah z GrapheneOS ali LineageOS, zlasti ko je na voljo dostop root ali Shizuku. Temelji na programskih signalih, zato razpoložljivost in natančnost nista zagotovljeni niti pri navedenih proizvajalcih. Delujejo lahko tudi nepreizkušeni modeli ali različice sistema iz teh družin, naprav drugih proizvajalcev pa trenutno ne zazna samodejno.</string>
+    Samodejno zaznavanje lahko deluje na nekaterih napravah in sistemih, zlasti z dostopom prek root ali Shizuku. Razpoložljivost in natančnost sta odvisni od programskih signalov.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Omejitev polnjenja naprave: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Cilj po meri</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Fiksna omejitev naprave ni zaznana — uporabljeno bo 100 %</string>
@@ -654,6 +654,16 @@
     <string name="diag_field_energy_counter" formatted="false">Števec energije</string>
     <string name="diag_section_capacity" formatted="false">Zmogljivost</string>
     <string name="diag_help_capacity" formatted="false">Prikazuje kapaciteto polnega polnjenja, projektno kapaciteto in ocenjeno zdravje. Ocenjeno zdravje se izračuna kot kapaciteta polnega polnjenja deljena s projektno kapaciteto, zato je natančno le toliko, kolikor so natančne vrednosti, ki jih poroča naprava.</string>
+    <string name="charging_target_managed">Cilj polnjenja, ki ga upravlja sistem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Zaščita je vklopljena. Omejitev ni znana, zato se uporabi 100 %.</string>
+    <string name="diag_qg_power_limit">Ocenjena razpoložljiva moč praznjenja</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Ocena zmogljivosti sistema Android</string>
+    <string name="diag_android_learned">Zadnja zmogljivost, ki jo je določil Android</string>
+    <string name="diag_android_min">Najnižja zmogljivost, ki jo je določil Android</string>
+    <string name="diag_android_max">Najvišja zmogljivost, ki jo je določil Android</string>
+    <string name="diag_miui_cycles">Število ciklov po podatkih storitve MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Število ciklov</string>
     <string name="diag_field_equivalent_discharge_cycles">Enakovredni cikli praznjenja</string>
     <string name="diag_field_reported_capacity" formatted="false">Prijavljena zmogljivost</string>

@@ -522,6 +522,22 @@ private fun oemMetricLabel(metric: String): Int = when (metric) {
 
     "samsung_gauge_asoc" -> R.string.diag_oem_field_samsung_gauge_asoc
 
+    "android_estimated" -> R.string.diag_android_estimated
+
+    "android_learned" -> R.string.diag_android_learned
+
+    "android_min" -> R.string.diag_android_min
+
+    "android_max" -> R.string.diag_android_max
+
+    "samsung_llb_man" -> R.string.diag_llb_man
+
+    "samsung_llb_cal" -> R.string.diag_llb_cal
+
+    "miui_cycles" -> R.string.diag_miui_cycles
+
+    "qg_power_limit" -> R.string.diag_qg_power_limit
+
     "samsung_saved_asoc" -> R.string.diag_oem_field_samsung_saved_asoc
 
     "samsung_saved_bsoh" -> R.string.diag_oem_field_samsung_saved_bsoh

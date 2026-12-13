@@ -86,6 +86,7 @@ import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
+import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
 import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
@@ -1259,23 +1260,28 @@ class SettingsFragment :
         timeEstimateJob?.cancel()
         val context = applicationContext
         timeEstimateJob = lifecycleScope.launch {
-            val target = withContext(Dispatchers.IO) {
-                runCatching {
-                    ChargingTargetResolver(preferences) {
-                        ChargingLimitContentProvider.read(context)
-                    }.resolveChargingTarget()
-                }.getOrDefault(ResolvedTarget(100, TargetSource.DEFAULT))
+            val (target, limit) = withContext(Dispatchers.IO) {
+                val state = if (customMode) null else ChargingLimitContentProvider.read(context)
+                val resolved = runCatching { ChargingTargetResolver(preferences).resolveChargingTarget(state) }
+                    .getOrDefault(ResolvedTarget(100, TargetSource.DEFAULT))
+                resolved to state
             }
             if (!isAdded) return@launch
             val targetSummary = when (target.source) {
                 TargetSource.DEVICE -> getString(
-                    R.string.pref_charging_target_mode_summary_device,
+                    if ((limit as? ChargingLimitState.Fixed)?.systemManaged == true) {
+                        R.string.charging_target_managed
+                    } else R.string.pref_charging_target_mode_summary_device,
                     target.percent,
                 )
 
                 TargetSource.CUSTOM -> getString(R.string.pref_charging_target_mode_summary_custom)
 
-                TargetSource.DEFAULT -> getString(R.string.pref_charging_target_mode_summary_default)
+                TargetSource.DEFAULT -> getString(
+                    if ((limit as? ChargingLimitState.Unavailable)?.protectionEnabled == true) {
+                        R.string.charging_target_unresolved
+                    } else R.string.pref_charging_target_mode_summary_default,
+                )
             }
             val summary = if (customMode) targetSummary else getString(
                 R.string.pref_charging_target_mode_summary_automatic_help,

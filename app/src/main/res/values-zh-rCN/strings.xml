@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">目标电量</string>
     <string name="pref_charging_target_mode" formatted="false">充电目标</string>
     <string name="pref_charging_target_mode_help" formatted="false">“自动（推荐）”模式在 Battery Monitor 可读取时使用设备的固定充电上限，否则使用 100%。自适应充电的目标仍为 100%。“自定义”模式会使用您选择的电量，作为充电估算及“已达到充电目标”警报的目标。\n
-    自动检测可能适用于 Google Pixel、Samsung Galaxy、Xiaomi/Redmi/POCO、OnePlus/Oppo/Realme、Sony Xperia，以及运行 GrapheneOS 或 LineageOS 的设备，尤其是在具有 root 或 Shizuku 访问权限时。检测依赖软件信号，因此即使是列出的制造商，也不保证可用性或准确性。这些系列中未经测试的型号或操作系统版本也可能适用，但目前不会自动检测其他制造商的设备。</string>
+    自动检测可能适用于部分设备和系统，尤其是具有 root 或 Shizuku 访问权限时。可用性和准确性取决于软件信号。</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">设备充电上限：%1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">自定义目标</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">未检测到固定的设备上限 — 使用 100%</string>
@@ -639,6 +639,16 @@
     <string name="diag_field_energy_counter" formatted="false">能量计数器</string>
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">会显示满充容量、设计容量和估算健康度。估算健康度通过满充容量除以设计容量计算，因此准确性取决于设备上报的数值。</string>
+    <string name="charging_target_managed">系统管理的充电目标: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">保护已开启。由于上限未知，将使用 100%。</string>
+    <string name="diag_qg_power_limit">预计可用放电功率</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android 估算容量</string>
+    <string name="diag_android_learned">Android 最近学习到的容量</string>
+    <string name="diag_android_min">Android 学习到的最低容量</string>
+    <string name="diag_android_max">Android 学习到的最高容量</string>
+    <string name="diag_miui_cycles">MIUI 服务报告的循环次数</string>
     <string name="diag_field_cycle_count" formatted="false">循环次数</string>
     <string name="diag_field_equivalent_discharge_cycles">等效放电循环次数</string>
     <string name="diag_field_reported_capacity" formatted="false">报告容量</string>
