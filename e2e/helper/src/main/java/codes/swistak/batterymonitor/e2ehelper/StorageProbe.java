@@ -54,6 +54,7 @@ public final class StorageProbe extends Probe {
         require(
                 APP.equals(context.getPackageName()),
                 "Storage probe target is not the released application ID");
+        waitForIdleSync();
         switch (phase) {
             case "seedRunning":
                 seed(context, true);
@@ -98,14 +99,14 @@ public final class StorageProbe extends Probe {
                 return;
             case "seedPortableSettings":
                 seedPortableSettings(context);
-                break;
+                return;
+            case "stopMonitoring":
+                stopCurrentMonitoring(context);
+                return;
             case "seedSentinelData":
                 seedSentinelData(context);
                 break;
             case "readState":
-                break;
-            case "stopMonitoring":
-                stopCurrentMonitoring(context);
                 break;
             case "startMonitoringForAlarm":
                 startMonitoringForAlarm(context);
@@ -698,7 +699,8 @@ public final class StorageProbe extends Probe {
                                 Integer.class,
                                 Long.class,
                                 Long.class,
-                                List.class);
+                                List.class,
+                                boolean.class);
         Object first =
                 record.newInstance(
                         3,
@@ -708,7 +710,8 @@ public final class StorageProbe extends Probe {
                         4011,
                         -120000L,
                         2100000L,
-                        Arrays.asList(firstSubsystem, firstRail));
+                        Arrays.asList(firstSubsystem, firstRail),
+                        false);
         Object second =
                 record.newInstance(
                         3,
@@ -718,7 +721,8 @@ public final class StorageProbe extends Probe {
                         4007,
                         -140000L,
                         2070000L,
-                        Collections.singletonList(laterRail));
+                        Collections.singletonList(laterRail),
+                        true);
         Object database = construct(context, "logs.LogDatabase");
         try {
             if ("appendComponentHistory".equals(arguments.getString("phase"))) {
@@ -890,6 +894,10 @@ public final class StorageProbe extends Probe {
                             index < 0 || rows.isNull(index)
                                     ? JSONObject.NULL
                                     : rows.getLong(index));
+                }
+                int warning = rows.getColumnIndex("charge_warning");
+                if (warning >= 0 && !rows.isNull(warning)) {
+                    record.put("charge_warning", rows.getInt(warning));
                 }
                 result.put(record);
             }

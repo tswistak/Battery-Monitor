@@ -75,6 +75,7 @@ describe('Complete general backup round trip', () => {
             voltage: row.voltage,
             current: row.currentMicroAmps,
             remaining_charge_uah: row.remainingChargeMicroampHours,
+            ...(row.remainingChargeWarning ? { charge_warning: 1 } : {}),
         }));
         const expectedPredictor = {
             key_ave_discharge: 456_789,
@@ -106,7 +107,7 @@ describe('Complete general backup round trip', () => {
         await expect(JSON.parse(archive.readAsText('settings.json')).settings).toMatchObject(expectedSettings);
         await expect(JSON.parse(archive.readAsText('alarms.json')).alarms).toEqual(expectedAlarms);
         const data = parseExactJson(archive.readAsText('device-specific.json'));
-        await expect(data.version).toBe(3);
+        await expect(data.version).toBe(4);
         await expect(data.logs).toEqual(expectedHistory);
         await expect(data.predictor).toEqual({
             averageDischarge: 456_789,

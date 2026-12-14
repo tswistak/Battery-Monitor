@@ -55,7 +55,7 @@ const componentHistoryTime = 1_700_000_000_000;
 const currentRecords = expectedComponentHistory(componentHistoryTime);
 const csvHeader =
     'date,time,status,charge_percentage,degrees_celsius,degrees_fahrenheit,volts,Current (µA),Remaining charge (µAh),Power (W)';
-const csvComponentHeader = 'power_monitors_v1';
+const csvHistoryColumns = ['power_monitors_v1', 'remaining_charge_reliability_v1'];
 const oldCsvRow = '9/13/20,2:26:40 PM,Discharging,62,,,,,,';
 
 async function openExport(format: string) {
@@ -115,6 +115,7 @@ function expectCsvMeasurements(rows: string[][]) {
     expect(Number(rows[0][9])).toBeCloseTo(-0.48132, 8);
     expect(Number(rows[1][9])).toBeCloseTo(-0.56098, 8);
     expect(rows.map((row) => parseExactJson(row[10]))).toEqual(currentRecords.map((row) => row.powerMonitors));
+    expect(rows.map((row) => row.slice(11))).toEqual([[''], ['suspect']]);
 }
 
 describe('Manual history export format and scope', () => {
@@ -169,15 +170,15 @@ describe('Manual history export format and scope', () => {
             const appended = await pullSharedFile(filename);
             if (format === 'JSON') {
                 const document = parseExactJson(appended.toString('utf8'));
-                expect(document.version).toBe(3);
+                expect(document.version).toBe(4);
                 expect(document.logs).toEqual([oldRecord, ...currentRecords]);
                 expect(document.predictor).toEqual(predictor);
                 expect(document.metadata).toEqual(metadata);
             } else {
                 const [oldHeader, oldRow] = parseCsv(original);
                 const [header, retained, ...rows] = parseCsv(appended);
-                expect(header).toEqual([...oldHeader, csvComponentHeader]);
-                expect(retained).toEqual([...oldRow, '']);
+                expect(header).toEqual([...oldHeader, ...csvHistoryColumns]);
+                expect(retained).toEqual([...oldRow, '', '']);
                 expectCsvMeasurements(rows);
             }
 
@@ -200,12 +201,12 @@ describe('Manual history export format and scope', () => {
                 const bytes = await pullSharedFile(output);
                 if (format === 'JSON') {
                     const document = parseExactJson(bytes.toString('utf8'));
-                    expect(document.version).toBe(3);
+                    expect(document.version).toBe(4);
                     expect(document.logs).toEqual(count ? currentRecords : []);
                 } else {
                     const [header, ...rows] = parseCsv(bytes);
                     expect(header[7]).toContain('µA');
-                    expect(header[10]).toBe(csvComponentHeader);
+                    expect(header.slice(10)).toEqual(csvHistoryColumns);
                     expect(rows).toHaveLength(count);
                     if (count) expectCsvMeasurements(rows);
                 }
@@ -262,9 +263,9 @@ describe('Configured automatic history append', () => {
             'Battery current (µA)',
             'Remaining charge (µAh)',
             'Battery power (W)',
-            csvComponentHeader,
+            ...csvHistoryColumns,
         ]);
-        expect(retained).toEqual([...oldRow, '', '', '', '']);
+        expect(retained).toEqual([...oldRow, '', '', '', '', '']);
         expect(pending).toEqual([]);
         expect(await watermark(true)).toEqual(before);
         await helperProbe('Storage', 'runAutomaticAppend');
