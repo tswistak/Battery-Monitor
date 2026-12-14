@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Configurações da tela “Estado atual”</string>
     <string name="current_state_settings_help" formatted="false">Escolha se deseja mostrar a carga restante e se “Estado atual” deve preferir a corrente média da bateria. A corrente é sempre medida quando disponível. O multiplicador corrige a corrente e a potência calculada em todo o aplicativo; os registros mantêm a corrente instantânea original para que o multiplicador possa ser alterado mais tarde.</string>
     <string name="pref_show_remaining_charge" formatted="false">Mostrar carga restante</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Mostrar a carga restante da bateria informada pelo dispositivo em mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Mostre a carga restante da bateria informada pelo dispositivo em mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Mostrar a carga restante da bateria informada pelo dispositivo em mAh? Valores inconsistentes podem ser ocultados automaticamente.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Alguns dispositivos fornecem valores imprecisos. O Battery Monitor continua coletando e analisando as medições mesmo quando estão ocultas. Você pode voltar a exibi-las nas configurações ou ao editar um widget. O histórico pode incluir avisos. Se as medições voltarem a ser consistentes, o app poderá sugerir que você as exiba de novo.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplicador</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Alguns dispositivos informam unidades ou sinais inesperados. Multiplique aqui o valor informado para corrigir o resultado exibido. Use “Detectar automaticamente” para tentar deduzir o multiplicador de corrente a partir de uma leitura da bateria.\n
     \n
@@ -1227,4 +1227,14 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+    <string name="charge_assessment" formatted="false">Tendência da carga restante</string>
+    <string name="charge_warning" formatted="false">A carga restante pode não ser confiável</string>
+    <string name="charge_expected" formatted="false">A carga restante em mAh deve subir e descer com a porcentagem da bateria. O dispositivo indicou a tendência oposta.</string>
+    <string name="charge_hidden" formatted="false">Para evitar informações enganosas, o Battery Monitor ocultou automaticamente a carga restante nos locais abaixo. Você pode voltar a exibi-la nas configurações ou ao editar um widget. A análise continua em segundo plano.</string>
+    <string name="charge_recovered" formatted="false">As medições recentes parecem consistentes de novo. Exibir os valores ocultados automaticamente?</string>
+    <string name="charge_restore" formatted="false">Voltar a exibir</string>
+    <string name="charge_keep" formatted="false">Manter ocultos</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent" formatted="false">As medições recentes parecem consistentes</string>
+    <string name="charge_unknown" formatted="false">Dados insuficientes</string>
 </resources>

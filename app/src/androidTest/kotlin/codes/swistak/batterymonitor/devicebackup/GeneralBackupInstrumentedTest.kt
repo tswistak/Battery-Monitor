@@ -362,7 +362,10 @@ class GeneralBackupInstrumentedTest {
         }
 
         assertEquals(emptySet<GeneralBackupDataType>(), failure.completedData)
-        assertEquals(setOf(GeneralBackupDataType.SETTINGS), failure.failedData)
+        assertEquals(
+            setOf(GeneralBackupDataType.SETTINGS, GeneralBackupDataType.CHARGE_ASSESSMENT),
+            failure.failedData,
+        )
         assertEquals(before, storedState())
     }
 
@@ -384,7 +387,10 @@ class GeneralBackupInstrumentedTest {
             GeneralBackup.restore(context, preferences, archive, allData, LogImportMode.REPLACE)
         }
 
-        assertEquals(setOf(GeneralBackupDataType.SETTINGS), failure.completedData)
+        assertEquals(
+            setOf(GeneralBackupDataType.SETTINGS, GeneralBackupDataType.CHARGE_ASSESSMENT),
+            failure.completedData,
+        )
         assertEquals(setOf(GeneralBackupDataType.ALARMS), failure.failedData)
         assertFalse(preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true))
         assertEquals(existingAlarms, alarms())
@@ -450,7 +456,11 @@ class GeneralBackupInstrumentedTest {
         }
 
         assertEquals(
-            setOf(GeneralBackupDataType.SETTINGS, GeneralBackupDataType.ALARMS),
+            setOf(
+                GeneralBackupDataType.SETTINGS,
+                GeneralBackupDataType.CHARGE_ASSESSMENT,
+                GeneralBackupDataType.ALARMS,
+            ),
             failure.completedData,
         )
         assertEquals(setOf(GeneralBackupDataType.LOGS), failure.failedData)

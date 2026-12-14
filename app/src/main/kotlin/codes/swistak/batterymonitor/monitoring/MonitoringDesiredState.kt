@@ -19,6 +19,7 @@ import android.provider.Settings
 import android.util.AtomicFile
 import android.util.Log
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -199,9 +200,8 @@ internal object MonitoringDesiredState {
         null
     }
 
-    private fun readAutostart(context: Context): String? =
-        context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-            .getString(SettingsContract.KEY_AUTOSTART, "auto")
+    private fun readAutostart(context: Context): String? = context.processSettings()
+        .getString(SettingsContract.KEY_AUTOSTART, "auto")
 
     private fun readLegacy(context: Context, autostart: String?): Boolean {
         val main = context.getSharedPreferences(SettingsContract.SP_MAIN_FILE, Context.MODE_PRIVATE)

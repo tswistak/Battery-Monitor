@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Ustawienia ekranu „Aktualny stan”</string>
     <string name="current_state_settings_help" formatted="false">Wybierz, czy pokazywać pozostały poziom naładowania i czy „Aktualny stan” ma preferować średni prąd baterii. Prąd jest zawsze mierzony, gdy odczyt jest dostępny. Mnożnik koryguje prąd i obliczaną moc w całej aplikacji; logi przechowują oryginalny prąd chwilowy, dlatego mnożnik może zostać zmieniony później.</string>
     <string name="pref_show_remaining_charge" formatted="false">Wyświetlaj pozostały poziom naładowania</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Czy wyświetlać odnotowany przez urządzenie pozostały poziom naładowania baterii w mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Wyświetlaj pozostały poziom naładowania baterii zgłaszany przez urządzenie w mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Czy wyświetlać odnotowany przez urządzenie pozostały poziom naładowania baterii w mAh? Aplikacja może automatycznie ukryć niespójne odczyty.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Niektóre urządzenia podają niedokładne wartości. Battery Monitor zbiera odczyty i analizuje ich zmiany nawet po ukryciu. Możesz je ponownie włączyć w ustawieniach lub podczas edycji widżetu. W historii przy takich pomiarach może pojawić się ostrzeżenie. Gdy odczyty znów będą spójne, aplikacja może zaproponować przywrócenie ich wyświetlania.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Mnożnik</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Niektóre urządzenia zgłaszają nieoczekiwane jednostki lub znaki. Pomnóż tutaj zgłoszoną wartość, aby poprawić wyświetlany wynik. Użyj „Wykryj automatycznie”, aby spróbować wywnioskować mnożnik prądu z odczytu baterii.\n
     \n
@@ -1242,4 +1242,14 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+    <string name="charge_assessment" formatted="false">Zmiany pozostałego ładunku</string>
+    <string name="charge_warning" formatted="false">Odczyty pozostałego ładunku mogą być niewiarygodne</string>
+    <string name="charge_expected" formatted="false">Pozostały ładunek w mAh powinien rosnąć i maleć wraz z procentem naładowania. Urządzenie zgłosiło odwrotną zależność.</string>
+    <string name="charge_hidden" formatted="false">Aby nie wprowadzać w błąd, Battery Monitor automatycznie ukrył pozostały ładunek w poniższych miejscach. Możesz go ponownie włączyć w ustawieniach lub podczas edycji widżetu. Analiza trwa w tle.</string>
+    <string name="charge_recovered" formatted="false">Ostatnie odczyty znów wydają się spójne. Przywrócić wyświetlanie tam, gdzie aplikacja je ukryła?</string>
+    <string name="charge_restore" formatted="false">Przywróć wyświetlanie</string>
+    <string name="charge_keep" formatted="false">Pozostaw ukryte</string>
+    <string name="charge_widgets" formatted="false">Widżety</string>
+    <string name="charge_consistent">Ostatnie odczyty wydają się spójne</string>
+    <string name="charge_unknown">Za mało danych</string>
 </resources>

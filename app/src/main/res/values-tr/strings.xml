@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">“Geçerli durum” ekranı ayarları</string>
     <string name="current_state_settings_help" formatted="false">Kalan şarjın gösterilip gösterilmeyeceğini ve “Geçerli durum”un ortalama pil akımını tercih edip etmeyeceğini seçin. Akım, mevcut olduğunda her zaman ölçülür. Çarpan, uygulama genelinde akımı ve hesaplanan gücü düzeltir; günlükler özgün anlık akımı korur, böylece çarpan daha sonra değiştirilebilir.</string>
     <string name="pref_show_remaining_charge" formatted="false">Kalan şarjı göster</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Cihazın bildirdiği kalan pil şarjı mAh olarak gösterilsin mi?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Cihazın bildirdiği kalan pil şarjını mAh olarak gösterin.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Cihazın bildirdiği kalan pil şarjı mAh olarak gösterilsin mi? Tutarsız ölçümler otomatik olarak gizlenebilir.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Bazı cihazlar hatalı değerler bildirir. Battery Monitor gizli ölçümleri de toplar ve değişimleri analiz eder. Ayarlardan veya bir widget’ı düzenlerken değerleri tekrar gösterebilirsiniz. Geçmişte uyarılar görünebilir. Ölçümler yeniden tutarlı hâle gelirse uygulama bunları tekrar göstermeyi önerebilir.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Çarpan</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Bazı cihazlar akımı beklenmeyen birimlerde veya işaretle bildirir. Görüntülenen sonucu düzeltmek için bildirilen değeri burada çarpın. Bir pil ölçümünden akım çarpanını çıkarmayı denemek için “Otomatik algıla” seçeneğini kullanın.\n
     \n
@@ -1210,4 +1210,14 @@
     <string name="unit_hours">%dsa</string>
     <string name="unit_minutes">%ddk</string>
     <string name="unit_seconds" formatted="true">%dsn</string>
+    <string name="charge_assessment" formatted="false">Kalan şarj eğilimi</string>
+    <string name="charge_warning" formatted="false">Kalan şarj değeri güvenilir olmayabilir</string>
+    <string name="charge_expected" formatted="false">Kalan şarjın mAh değeri pil yüzdesiyle birlikte artıp azalmalıdır. Cihaz tam tersi bir eğilim bildirdi.</string>
+    <string name="charge_hidden" formatted="false">Yanıltıcı bilgileri önlemek için Battery Monitor aşağıdaki yerlerde kalan şarjı otomatik olarak gizledi. Ayarlardan veya bir widget’ı düzenlerken tekrar gösterebilirsiniz. Kontrol arka planda sürüyor.</string>
+    <string name="charge_recovered" formatted="false">Son ölçümler yeniden tutarlı görünüyor. Otomatik olarak gizlenen değerler gösterilsin mi?</string>
+    <string name="charge_restore" formatted="false">Tekrar göster</string>
+    <string name="charge_keep" formatted="false">Gizli tut</string>
+    <string name="charge_widgets" formatted="false">Widget’lar</string>
+    <string name="charge_consistent" formatted="false">Son ölçümler tutarlı görünüyor</string>
+    <string name="charge_unknown" formatted="false">Yeterli veri yok</string>
 </resources>

@@ -86,6 +86,8 @@ fun BatteryCellHero(
     targetPercent: Int? = null,
     charging: Boolean = false,
     expanded: Boolean = false,
+    remainingCharge: String = "",
+    onChargeWarning: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val levelActionLabel = stringResource(R.string.history_battery_level)
@@ -100,7 +102,11 @@ fun BatteryCellHero(
     ) {
         BoxWithConstraints(
             Modifier
-                .clearAndSetSemantics { contentDescription = spokenSummary }
+                .then(
+                    if (onChargeWarning == null) {
+                        Modifier.clearAndSetSemantics { contentDescription = spokenSummary }
+                    } else Modifier,
+                )
                 .fillMaxWidth()
                 .heightIn(min = if (expanded) 263.dp else 208.dp),
         ) {
@@ -117,11 +123,18 @@ fun BatteryCellHero(
                     ),
                 verticalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
             ) {
-                Text(
-                    title,
-                    style = if (expanded) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
-                    color = colors.onPrimaryContainer,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = if (expanded) MaterialTheme.typography.bodyMedium
+                        else MaterialTheme.typography.titleLarge,
+                        color = colors.onPrimaryContainer,
+                    )
+                    if (remainingCharge.isBlank() && onChargeWarning != null) {
+                        ChargeWarningIcon(colors.primaryContainer, onChargeWarning)
+                    }
+                }
                 Text(
                     buildAnnotatedString {
                         append(level?.toString() ?: "—")
@@ -147,11 +160,29 @@ fun BatteryCellHero(
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onPrimaryContainer,
                 )
-                Text(
-                    detail,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onPrimaryContainer,
-                )
+                if (onChargeWarning != null && remainingCharge.isNotBlank()) {
+                    if (detail.isNotBlank()) {
+                        Text(detail, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+                    }
+                    Row(
+                        Modifier.clickable(role = Role.Button, onClick = onChargeWarning).heightIn(min = 48.dp),
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ChargeWarningSymbol(colors.primaryContainer)
+                        Text(
+                            remainingCharge,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onPrimaryContainer,
+                        )
+                    }
+                } else {
+                    Text(
+                        listOf(detail, remainingCharge).filter(String::isNotBlank).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onPrimaryContainer,
+                    )
+                }
             }
             if (!compact) Column(
                 Modifier

@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">تنظیمات صفحه «وضعیت فعلی»</string>
     <string name="current_state_settings_help" formatted="false">نمایش شارژ باقی‌مانده و ترجیح جریان میانگین باتری در «وضعیت فعلی» را انتخاب کنید. جریان هر زمان موجود باشد اندازه‌گیری می‌شود. ضریب، جریان و توان محاسبه‌شده را در سراسر برنامه اصلاح می‌کند؛ گزارش‌ها جریان لحظه‌ای اصلی را نگه می‌دارند تا ضریب بعداً قابل تغییر باشد.</string>
     <string name="pref_show_remaining_charge" formatted="false">نمایش شارژ باقی‌مانده</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">شارژ باقی‌مانده باتری که دستگاه گزارش می‌کند بر حسب mAh نمایش داده شود؟</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">شارژ باقی‌مانده باتری که دستگاه گزارش می‌کند را بر حسب mAh نمایش دهید.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">شارژ باقی‌مانده باتری که دستگاه گزارش می‌کند بر حسب mAh نمایش داده شود؟ ممکن است مقادیر ناسازگار خودکار پنهان شوند.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">بعضی دستگاه‌ها مقادیر نادقیق گزارش می‌کنند. حتی وقتی مقادیر پنهان هستند، Battery Monitor به گردآوری و بررسی روند آن‌ها ادامه می‌دهد. می‌توانید در تنظیمات یا هنگام ویرایش ابزارک دوباره آن‌ها را نمایش دهید. ممکن است در سابقه هشدار ببینید. اگر مقادیر دوباره سازگار شوند، برنامه ممکن است نمایش دوباره را پیشنهاد کند.</string>
     <string name="pref_battery_current_multiplier" formatted="false">ضرب کننده</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">برخی دستگاه‌ها واحدها یا علامت‌های غیرمنتظره گزارش می‌کنند. برای اصلاح نتیجه نمایش‌داده‌شده، مقدار گزارش‌شده را در اینجا ضرب کنید. برای تلاش جهت استنتاج ضریب جریان از خوانش باتری، از «تشخیص خودکار» استفاده کنید.\n
     \n
@@ -1212,4 +1212,14 @@
     <string name="unit_hours">%dس</string>
     <string name="unit_minutes">%dد</string>
     <string name="unit_seconds" formatted="true">%dث</string>
+    <string name="charge_assessment" formatted="false">روند شارژ باقی‌مانده</string>
+    <string name="charge_warning" formatted="false">ممکن است مقدار شارژ باقی‌مانده قابل اعتماد نباشد</string>
+    <string name="charge_expected" formatted="false">شارژ باقی‌مانده برحسب mAh باید همراه با درصد باتری افزایش و کاهش یابد. دستگاه روندی معکوس گزارش کرده است.</string>
+    <string name="charge_hidden" formatted="false">برای جلوگیری از نمایش مقادیر گمراه‌کننده، Battery Monitor شارژ باقی‌مانده را در مکان‌های زیر خودکار پنهان کرد. در تنظیمات یا هنگام ویرایش ابزارک می‌توانید آن را دوباره نمایش دهید. بررسی در پس‌زمینه ادامه دارد.</string>
+    <string name="charge_recovered" formatted="false">به نظر می‌رسد مقادیر اخیر دوباره سازگارند. مقادیری که خودکار پنهان شدند نمایش داده شوند؟</string>
+    <string name="charge_restore" formatted="false">نمایش دوباره</string>
+    <string name="charge_keep" formatted="false">پنهان بمانند</string>
+    <string name="charge_widgets" formatted="false">ابزارک‌ها</string>
+    <string name="charge_consistent" formatted="false">مقادیر اخیر سازگار به نظر می‌رسند</string>
+    <string name="charge_unknown" formatted="false">داده کافی نیست</string>
 </resources>

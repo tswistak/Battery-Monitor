@@ -25,6 +25,9 @@ import codes.swistak.batterymonitor.logs.LogExport
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.charge.ChargeCodec
+import codes.swistak.batterymonitor.monitoring.charge.ChargePolicy
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
@@ -41,6 +44,7 @@ import java.nio.charset.StandardCharsets
 internal enum class DeviceDataType {
     LOGS,
     PREDICTOR_DATA,
+    CHARGE_ASSESSMENT,
 }
 
 internal enum class LogImportMode {
@@ -49,7 +53,7 @@ internal enum class LogImportMode {
 }
 
 internal object DeviceDataBackup {
-    const val SCHEMA_VERSION: Int = Version3DeviceDataImporter.VERSION
+    const val SCHEMA_VERSION: Int = Version4DeviceDataImporter.VERSION
 
     private const val KEY_VERSION = "version"
     private const val KEY_LOGS = "logs"
@@ -71,9 +75,14 @@ internal object DeviceDataBackup {
         output: OutputStream,
         selectedData: Set<DeviceDataType>,
         predictorState: PredictorStoredState? = null,
+        assessment: ChargePolicy? = null,
     ) {
         require(selectedData.isNotEmpty()) { "No device-specific data selected" }
         val writer = backupWriter(output)
+        if (DeviceDataType.CHARGE_ASSESSMENT in selectedData) {
+            val policy = assessment ?: ChargeSettings.read(ChargeSettings.preferences(context))
+            writer.name(Version4DeviceDataImporter.POLICY).value(ChargeCodec.encode(policy, backup = true))
+        }
         if (DeviceDataType.LOGS in selectedData) {
             val database = LogDatabase(context)
             try {
@@ -140,6 +149,8 @@ internal object DeviceDataBackup {
         name(Version1DeviceDataImporter.KEY_LOG_VOLTAGE).value(voltage as Number?)
         name(Version2DeviceDataImporter.KEY_LOG_CURRENT).value(current as Number?)
         name(Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE).value(remainingCharge as Number?)
+        if (record.chargeWarning) name(Version4DeviceDataImporter.WARNING).value(true)
+        record.chargeSession?.let { name(Version4DeviceDataImporter.SESSION).value(it) }
         if (record.powerMonitors.isNotEmpty()) {
             name(Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS)
             PowerMonitorBackup.write(this, record.powerMonitors)
@@ -179,6 +190,7 @@ internal object DeviceDataBackup {
             backup.watermark?.getOrThrow()
         }
         if (DeviceDataType.PREDICTOR_DATA in selectedData) backup.predictor?.getOrThrow()
+        if (DeviceDataType.CHARGE_ASSESSMENT in selectedData) requireNotNull(backup.assessment).getOrThrow()
     }
 
     fun predictorSnapshot(context: Context): Bundle = SettingsSnapshot.capture(
@@ -194,6 +206,9 @@ internal object DeviceDataBackup {
         logImportMode: LogImportMode,
     ) {
         validate(backup, selectedData)
+        val assessment = if (DeviceDataType.CHARGE_ASSESSMENT in selectedData) {
+            requireNotNull(backup.assessment).getOrThrow()
+        } else null
         val logs = if (DeviceDataType.LOGS in selectedData) backup.logs?.getOrThrow() else null
         val lastLogExportTime = if (logs != null) backup.watermark?.getOrThrow() else null
         val predictor = if (DeviceDataType.PREDICTOR_DATA in selectedData) {
@@ -201,6 +216,9 @@ internal object DeviceDataBackup {
         } else null
 
         restoreData(
+            restoreAssessment = assessment?.let {
+                { ChargeSettings.restore(ChargeSettings.preferences(context), it) }
+            },
             restoreLogs = logs?.let { records ->
                 {
                     val database = LogDatabase(context)
@@ -240,10 +258,19 @@ internal object DeviceDataBackup {
         )
     }
 
-    internal fun restoreData(restoreLogs: (() -> Unit)?, restorePredictor: (() -> Unit)?) {
+    internal fun restoreData(
+        restoreLogs: (() -> Unit)?,
+        restorePredictor: (() -> Unit)?,
+        restoreAssessment: (() -> Unit)? = null,
+    ) {
         val completed = linkedSetOf<GeneralBackupDataType>()
         var attempted = emptySet<GeneralBackupDataType>()
         try {
+            restoreAssessment?.let {
+                attempted = setOf(GeneralBackupDataType.CHARGE_ASSESSMENT)
+                it()
+                completed += attempted
+            }
             restoreLogs?.let {
                 attempted = setOf(GeneralBackupDataType.LOGS)
                 it()
@@ -264,13 +291,14 @@ internal object DeviceDataBackup {
         output: OutputStream,
         records: Sequence<LogRecord>,
         maxBytes: Int,
+        suspectSessions: Set<String> = emptySet(),
     ): Boolean {
         require(original.isFile && original.length() <= maxBytes) { "Invalid staged JSON history" }
         val empty = original.length() == 0L
         val version = if (empty) SCHEMA_VERSION else original.appendVersion()
         val appended = records.iterator()
-        val writeReplacement = empty || version != SCHEMA_VERSION || appended.hasNext()
-        val destination = if (writeReplacement) {
+        var writeReplacement = empty || version != SCHEMA_VERSION || appended.hasNext()
+        val destination = if (writeReplacement || suspectSessions.isNotEmpty()) {
             BackupExportOutputStream(output, maxBytes)
         } else {
             object : OutputStream() {
@@ -303,16 +331,34 @@ internal object DeviceDataBackup {
                                 writer.beginObject()
                                 val log = mutableMapOf<String, Any?>()
                                 var powerMonitors = emptyList<PowerMonitorObservation>()
+                                var suspect = false
                                 reader.appendObjectFields { field ->
+                                    if (field == Version4DeviceDataImporter.WARNING) {
+                                        log[field] = if (reader.peek() == JsonToken.NULL) reader.nextNull().let { null }
+                                        else reader.nextBoolean()
+                                        return@appendObjectFields
+                                    }
                                     writer.name(field)
                                     if (field == Version3DeviceDataImporter.KEY_LOG_POWER_MONITORS) {
                                         powerMonitors = PowerMonitorBackup.read(reader, writer)
                                     } else {
                                         val value = reader.copyAppendValue(writer)
+                                        if (field ==
+                                            Version4DeviceDataImporter.SESSION &&
+                                            value is String
+                                        ) {
+                                            suspect = value in suspectSessions
+                                        }
                                         if (field in DeviceBackupReader.logKeys) log[field] = value
                                     }
                                 }
-                                Version3DeviceDataImporter.restoreLog(log, powerMonitors)
+                                val restored = Version4DeviceDataImporter.restoreLog(log, powerMonitors)
+                                if (restored.chargeWarning ||
+                                    (suspect && restored.remainingChargeMicroampHours != null)
+                                ) {
+                                    if (!restored.chargeWarning) writeReplacement = true
+                                    writer.name(Version4DeviceDataImporter.WARNING).value(true)
+                                }
                                 writer.endObject()
                             }
                             reader.endArray()

@@ -27,10 +27,56 @@ import androidx.compose.ui.window.DialogProperties
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.common.showToast
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
+import codes.swistak.batterymonitor.monitoring.charge.ChargeDisplay
+import codes.swistak.batterymonitor.monitoring.charge.ChargeNotice
+import codes.swistak.batterymonitor.monitoring.charge.WidgetDecision
 
 @Composable
-internal fun StartupDialogs(controller: StartupDialogViewModel, onContinue: () -> Unit) {
+internal fun StartupDialogs(
+    controller: StartupDialogViewModel,
+    onSettings: (Boolean) -> Unit = {},
+    onContinue: () -> Unit,
+) {
     val context = LocalContext.current
+    controller.chargeDialog?.let { shown ->
+        val recovered = shown.notice == ChargeNotice.RECOVERED
+        val current = ChargeDisplay.CURRENT in shown.hidden
+        val locations = listOfNotNull(
+            R.string.nav_current.takeIf { current },
+            R.string.vital_signs.takeIf { ChargeDisplay.VITALS in shown.hidden },
+            R.string.status_bar_chip_settings.takeIf { ChargeDisplay.CHIP in shown.hidden },
+            R.string.charge_widgets.takeIf { WidgetDecision.AUTO_HIDDEN in shown.widgets.values },
+        )
+        fun answer(positive: Boolean) {
+            if (controller.answerCharge(shown, positive && recovered)) {
+                if (!positive && !recovered) onSettings(current)
+                onContinue()
+            } else context.showToast(R.string.monitoring_state_save_failed)
+        }
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(if (recovered) R.string.charge_assessment else R.string.charge_warning)) },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(stringResource(if (recovered) R.string.charge_recovered else R.string.charge_hidden))
+                    locations.forEach { Text("• " + stringResource(it)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { answer(true) }) {
+                    Text(stringResource(if (recovered) R.string.charge_restore else R.string.changelog_got_it))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { answer(false) }) {
+                    Text(stringResource(if (recovered) R.string.charge_keep else R.string.settings_activity_subtitle))
+                }
+            },
+        )
+    }
     when (controller.presentation) {
         StartupPresentation.CHANGELOG -> AlertDialog(
             onDismissRequest = {},

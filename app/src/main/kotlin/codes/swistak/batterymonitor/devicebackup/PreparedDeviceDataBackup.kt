@@ -12,6 +12,8 @@ import android.util.JsonToken
 import android.util.MalformedJsonException
 import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.charge.ChargeCodec
+import codes.swistak.batterymonitor.monitoring.charge.ChargePolicy
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -19,14 +21,18 @@ import java.io.File
 import java.io.FilterReader
 import java.io.Reader
 
+private const val CHARGE_WARNING_FLAG = 32
+
 internal data class PreparedDeviceDataBackup(
     val version: Int,
     val logs: Result<PreparedBackupLogs>?,
     val watermark: Result<Long>?,
     val predictor: Result<PredictorStoredState>?,
+    val assessment: Result<ChargePolicy>? = null,
 ) {
     val available: Set<DeviceDataType> = buildSet {
         if (logs != null) add(DeviceDataType.LOGS)
+        if (assessment != null) add(DeviceDataType.CHARGE_ASSESSMENT)
         if (predictor != null) add(DeviceDataType.PREDICTOR_DATA)
     }
 }
@@ -51,6 +57,7 @@ internal class PreparedBackupLogs(private val file: File, private val count: Int
                             currentMicroAmps = if (nulls and 8 == 0) input.readLong() else null,
                             remainingChargeMicroampHours = if (nulls and 16 == 0) input.readLong() else null,
                             powerMonitors = PowerMonitorBackup.readStaged(input),
+                            chargeWarning = nulls and CHARGE_WARNING_FLAG != 0,
                         ),
                     )
                 }
@@ -72,6 +79,7 @@ internal object DeviceBackupReader {
         Version1DeviceDataImporter.KEY_LOG_VOLTAGE,
         Version2DeviceDataImporter.KEY_LOG_CURRENT,
         Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE,
+        Version4DeviceDataImporter.WARNING,
     )
     private val predictorKeys =
         Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys +
@@ -81,6 +89,7 @@ internal object DeviceBackupReader {
         try {
             return JsonReader(BoundedJsonTokens(source)).use { reader ->
                 var version = 0
+                var assessment: Result<ChargePolicy>? = null
                 var logs: Result<PreparedBackupLogs>? = null
                 var watermark: Result<Long>? = null
                 var predictor: Result<Map<String, Any?>>? = null
@@ -89,13 +98,20 @@ internal object DeviceBackupReader {
                 while (reader.hasNext()) {
                     val name = reader.nextName()
                     when (name) {
-                        KEY_VERSION, KEY_LOGS, KEY_PREDICTOR, Version1DeviceDataImporter
-                            .KEY_LAST_LOG_EXPORT_TIME,
+                        Version4DeviceDataImporter.POLICY,
+                        KEY_VERSION,
+                        KEY_LOGS,
+                        KEY_PREDICTOR,
+                        Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME,
                         -> require(
                             seen.add(name),
                         ) { "Duplicate device backup field" }
                     }
                     when (name) {
+                        Version4DeviceDataImporter.POLICY ->
+                            assessment =
+                                reader.readAssessment()
+
                         KEY_VERSION -> version = reader.readScalar() as? Int ?: 0
 
                         KEY_LOGS -> if (reader.peek() == JsonToken.NULL) reader.nextNull()
@@ -126,7 +142,7 @@ internal object DeviceBackupReader {
                         fields[Version2DeviceDataImporter.KEY_PREDICTOR_STATE_VERSION],
                     )
                 }
-                PreparedDeviceDataBackup(version, logs, watermark, predictorResult)
+                PreparedDeviceDataBackup(version, logs, watermark, predictorResult, assessment)
             }
         } catch (failure: Exception) {
             logsFile.delete()
@@ -205,7 +221,12 @@ internal object DeviceBackupReader {
         }
         endObject()
         invalid?.let { throw it }
-        return Version3DeviceDataImporter.restoreLog(values, powerMonitors)
+        return Version4DeviceDataImporter.restoreLog(values, powerMonitors)
+    }
+
+    private fun JsonReader.readAssessment(): Result<ChargePolicy> {
+        val encoded = if (peek() == JsonToken.STRING) nextString() else skipValue().let { null }
+        return runCatching { ChargeCodec.decode(requireNotNull(encoded), backup = true) }
     }
 
     private fun JsonReader.readPredictor(): Result<Map<String, Any?>> {
@@ -234,6 +255,8 @@ internal object DeviceBackupReader {
             literal.toIntOrNull() ?: literal.toLongOrNull() ?: literal.toBigDecimalOrNull() ?: Unit
         }
 
+        JsonToken.BOOLEAN -> nextBoolean()
+
         JsonToken.NULL -> nextNull().let { null }
 
         else -> {
@@ -248,6 +271,7 @@ internal object DeviceBackupReader {
         if (record.voltage == null) nulls = nulls or 4
         if (record.currentMicroAmps == null) nulls = nulls or 8
         if (record.remainingChargeMicroampHours == null) nulls = nulls or 16
+        if (record.chargeWarning) nulls = nulls or CHARGE_WARNING_FLAG
         writeByte(nulls)
         writeInt(record.status)
         record.charge?.let(::writeInt)

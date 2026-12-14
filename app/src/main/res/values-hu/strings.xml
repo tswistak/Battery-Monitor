@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">A „Jelenlegi állapot” képernyő beállításai</string>
     <string name="current_state_settings_help" formatted="false">Válassza ki, megjelenjen-e a hátralévő töltés, és a „Jelenlegi állapot” az átlagos áramot részesítse-e előnyben. Az áramot mindig mérjük, ha elérhető. A szorzó az egész alkalmazásban korrigálja az áramot és a számított teljesítményt; a naplók megőrzik az eredeti pillanatnyi áramot, így a szorzó később is módosítható.</string>
     <string name="pref_show_remaining_charge" formatted="false">Hátralévő töltés megjelenítése</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Megjelenjen az eszköz által jelentett hátralévő akkumulátortöltés mAh-ban?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Jelenítsd meg az eszköz által jelentett hátralévő akkumulátortöltést mAh-ban.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Megjelenjen az eszköz által jelentett hátralévő akkumulátortöltés mAh-ban? Az ellentmondásos értékek automatikusan elrejthetők.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Egyes készülékek pontatlan értékeket adnak meg. A Battery Monitor a rejtett értékeket is gyűjti és elemzi. A beállításokban vagy a modul szerkesztésekor újra megjelenítheti őket. Az előzményekben figyelmeztetés jelenhet meg. Ha az értékek újra összhangban vannak, az alkalmazás felajánlhatja a megjelenítésüket.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Szorzó</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Egyes készülékek váratlan mértékegységben vagy előjellel jelentik az áramot. A kijelzett eredmény javításához itt szorozd meg a jelentett értéket. A „Automatikus felismerés“ beállítással megpróbálhatja meghatározni az áram szorzóját egy akkumulátormérésből.\n
     \n
@@ -1212,4 +1212,14 @@
     <string name="unit_hours">%dóra</string>
     <string name="unit_minutes">%dperc</string>
     <string name="unit_seconds" formatted="true">%dmp</string>
+    <string name="charge_assessment" formatted="false">A maradék töltés változása</string>
+    <string name="charge_warning" formatted="false">A maradék töltés értéke megbízhatatlan lehet</string>
+    <string name="charge_expected" formatted="false">A maradék töltés mAh-ban mért értékének a töltöttségi százalékkal együtt kell nőnie és csökkennie. A készülék az ellenkezőjét jelezte.</string>
+    <string name="charge_hidden" formatted="false">A félreértések elkerülése érdekében a Battery Monitor automatikusan elrejtette a maradék töltést az alábbi helyeken. A beállításokban vagy a modul szerkesztésekor újra megjelenítheti. Az ellenőrzés a háttérben folytatódik.</string>
+    <string name="charge_recovered" formatted="false">A legutóbbi mérések ismét összhangban látszanak. Megjeleníti az automatikusan elrejtett értékeket?</string>
+    <string name="charge_restore" formatted="false">Megjelenítés újra</string>
+    <string name="charge_keep" formatted="false">Maradjanak rejtve</string>
+    <string name="charge_widgets" formatted="false">Modulok</string>
+    <string name="charge_consistent" formatted="false">A legutóbbi mérések összhangban látszanak</string>
+    <string name="charge_unknown" formatted="false">Nincs elég adat</string>
 </resources>

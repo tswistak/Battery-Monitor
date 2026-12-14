@@ -38,7 +38,7 @@ import codes.swistak.batterymonitor.alarms.AlarmThresholdKey
 import codes.swistak.batterymonitor.alarms.AlarmVolumeCategory
 import codes.swistak.batterymonitor.alarms.LogicalAlarm
 import codes.swistak.batterymonitor.alarms.projectAlarms
-import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import java.io.RandomAccessFile
 import java.text.NumberFormat
@@ -577,8 +577,10 @@ internal object NotificationChannels {
         val locale = context.resources.configuration.locales[0]
         val value = if (key.type == CHAN_ID_A_TDROP || key.type == CHAN_ID_A_TRISE) {
             val fahrenheit =
-                context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-                    .temperatureUnit(context.getString(R.string.default_temperature_unit)).convertToFahrenheit
+                context.processSettings()
+                    .temperatureUnit(
+                        context.getString(R.string.default_temperature_unit),
+                    ).convertToFahrenheit
             val measure = if (fahrenheit) {
                 Measure((key.threshold * 1.8).roundToInt() / 10.0 + 32, MeasureUnit.FAHRENHEIT)
             } else Measure(key.threshold / 10.0, MeasureUnit.CELSIUS)

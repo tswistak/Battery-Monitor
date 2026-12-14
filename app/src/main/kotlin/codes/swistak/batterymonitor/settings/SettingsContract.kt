@@ -14,6 +14,8 @@ package codes.swistak.batterymonitor.settings
 
 internal object SettingsContract {
     const val SETTINGS_FILE: String = "codes.swistak.batterymonitor_preferences"
+    const val MONITORING_SETTINGS_FILE: String = "monitoring_settings_mirror"
+
     const val SP_SERVICE_FILE: String = "sp_store"
     const val SP_MAIN_FILE: String = "sp_store_main"
 

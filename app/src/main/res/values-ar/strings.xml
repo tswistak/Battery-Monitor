@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">إعدادات شاشة «الحالة الحالية»</string>
     <string name="current_state_settings_help" formatted="false">اختر ما إذا كنت تريد عرض الشحنة المتبقية وما إذا كانت «الحالة الحالية» تفضل متوسط تيار البطارية. يُقاس التيار دائمًا عند توفره. يصحح المضاعف التيار والقدرة المحسوبة في التطبيق كله؛ تحتفظ السجلات بالتيار اللحظي الأصلي لتتمكن من تغيير المضاعف لاحقًا.</string>
     <string name="pref_show_remaining_charge" formatted="false">عرض الشحنة المتبقية</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">عرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh؟</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">اعرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">عرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh؟ قد تُخفى القراءات غير المتسقة تلقائيًا.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">تعطي بعض الأجهزة قيمًا غير دقيقة. يواصل Battery Monitor جمع القراءات وتحليل اتجاهها حتى عند إخفائها. يمكنك إظهارها مجددًا من الإعدادات أو عند تعديل أداة. قد تظهر تحذيرات في السجل. إذا عادت القراءات إلى الاتساق فقد يقترح التطبيق إظهارها مجددًا.</string>
     <string name="pref_battery_current_multiplier" formatted="false">المُضاعِف</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">تبلغ بعض الأجهزة عن وحدات أو إشارات غير متوقعة. اضرب القيمة المُبلّغ عنها هنا لتصحيح النتيجة المعروضة. استخدم «اكتشاف تلقائي» لمحاولة استنتاج مُضاعِف التيار من قراءة البطارية.\n
     \n
@@ -1272,4 +1272,14 @@
     <string name="unit_hours">%dس</string>
     <string name="unit_minutes">%dد</string>
     <string name="unit_seconds" formatted="true">%dث</string>
+    <string name="charge_assessment" formatted="false">تغيّر الشحنة المتبقية</string>
+    <string name="charge_warning" formatted="false">قد تكون قراءة الشحنة المتبقية غير موثوقة</string>
+    <string name="charge_expected" formatted="false">يُفترض أن تزيد الشحنة المتبقية بوحدة mAh وتنقص مع نسبة البطارية. أبلغ الجهاز عن اتجاه معاكس.</string>
+    <string name="charge_hidden" formatted="false">لتجنب عرض قيم مضللة، أخفى Battery Monitor الشحنة المتبقية تلقائيًا في المواضع التالية. يمكنك إظهارها من الإعدادات أو عند تعديل أداة. يستمر التحليل في الخلفية.</string>
+    <string name="charge_recovered" formatted="false">تبدو القراءات الأخيرة متسقة مجددًا. هل تريد إظهار القيم التي أُخفيت تلقائيًا؟</string>
+    <string name="charge_restore" formatted="false">إظهار مجددًا</string>
+    <string name="charge_keep" formatted="false">إبقاء القيم مخفية</string>
+    <string name="charge_widgets" formatted="false">الأدوات</string>
+    <string name="charge_consistent" formatted="false">تبدو القراءات الأخيرة متسقة</string>
+    <string name="charge_unknown" formatted="false">البيانات غير كافية</string>
 </resources>

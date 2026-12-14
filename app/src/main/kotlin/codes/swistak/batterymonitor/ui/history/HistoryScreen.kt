@@ -119,6 +119,7 @@ import codes.swistak.batterymonitor.logs.historyFilterKeys
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
+import codes.swistak.batterymonitor.ui.components.HistoryChargeWarning
 import codes.swistak.batterymonitor.ui.components.MeasurementChart
 import codes.swistak.batterymonitor.ui.components.TooltipIconButton
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
@@ -466,6 +467,9 @@ internal fun HistoryRoute(
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
+                            if (chart?.chargeWarning == true &&
+                                state.metric == HistoryMetric.REMAINING_CHARGE
+                            ) HistoryChargeWarning()
                             TooltipIconButton(
                                 label = stringResource(R.string.history_open_fullscreen),
                                 onClick = {
@@ -832,6 +836,7 @@ internal fun HistoryRoute(
                                     )
                                 }
                             }
+                            if (record.chargeWarning) HistoryChargeWarning()
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     historyValue(

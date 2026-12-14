@@ -71,6 +71,8 @@ import codes.swistak.batterymonitor.logs.LogResult
 import codes.swistak.batterymonitor.logs.maintainHistory
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageResolver
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageSource
+import codes.swistak.batterymonitor.monitoring.charge.ChargeMonitor
+import codes.swistak.batterymonitor.monitoring.charge.includeVital
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitAccess
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitSnapshot
@@ -100,6 +102,7 @@ import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
 import codes.swistak.batterymonitor.settings.VitalSignsOrder
+import codes.swistak.batterymonitor.settings.monitoringSettings
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.widgets.BatteryInfoAppWidgetProvider
 import codes.swistak.batterymonitor.widgets.CircleWidgetBackground
@@ -383,6 +386,29 @@ class BatteryInfoService : Service() {
 
     private val voltageResolver = BatteryVoltageResolver()
 
+    private val chargeMonitor by lazy {
+        ChargeMonitor(applicationContext) { id ->
+            val database = logDb ?: LogDatabase(applicationContext).also { logDb = it }
+            database.markSuspect(id) !is LogResult.Failed
+        }
+    }
+    private val refreshChargeNotification = Runnable {
+        if (!destroyed && mainNotificationForegroundStarted) {
+            configureVitalSigns()
+            configureChipContent()
+            chipContentIndex = 0
+            startForegroundWithRetry()
+        }
+    }
+    private val chargeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == SettingsContract.KEY_SHOW_REMAINING_CHARGE ||
+            key == SettingsContract.KEY_VITAL_SIGNS_CONTENT || key == SettingsContract.KEY_CHIP_CONTENT
+        ) {
+            mHandler.removeCallbacks(refreshChargeNotification)
+            mHandler.post(refreshChargeNotification)
+        }
+    }
+
     private lateinit var remainingChargeReader: RemainingChargeReader
 
     private data class PendingBatteryUpdate(
@@ -541,6 +567,7 @@ class BatteryInfoService : Service() {
         alarmManager = getSystemService(ALARM_SERVICE) as AlarmManager?
 
         loadSettingsFiles()
+        settings.registerOnSharedPreferenceChangeListener(chargeListener)
         historyBootCount = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1)
         setUpChannels()
         currentWorker.execute {
@@ -657,6 +684,8 @@ class BatteryInfoService : Service() {
     }
 
     override fun onDestroy() {
+        if (::settings.isInitialized) settings.unregisterOnSharedPreferenceChangeListener(chargeListener)
+        mHandler.removeCallbacks(refreshChargeNotification)
         historySamplingSession = false
         historySampling.stop()
         if (historyPowerReceiverRegistered) unregisterReceiver(historyPowerReceiver)
@@ -1024,7 +1053,7 @@ class BatteryInfoService : Service() {
     }
 
     private fun loadSettingsFiles() {
-        settings = getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE)
+        settings = monitoringSettings()
         spService = getSharedPreferences(SettingsContract.SP_SERVICE_FILE, MODE_PRIVATE)
     }
 
@@ -1066,7 +1095,7 @@ class BatteryInfoService : Service() {
         }
     }
 
-    private fun configureBatteryCurrent() {
+    private fun configureVitalSigns() {
         vitalSignsContent = settings.getStringSet(
             SettingsContract.KEY_VITAL_SIGNS_CONTENT,
             SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT,
@@ -1074,6 +1103,10 @@ class BatteryInfoService : Service() {
         vitalSignsOrder = VitalSignsOrder.parse(
             settings.getString(SettingsContract.KEY_VITAL_SIGNS_ORDER, null),
         )
+    }
+
+    private fun configureBatteryCurrent() {
+        configureVitalSigns()
         val access = PrivilegedAccessSettings.read(settings)
         if (access.shizuku) PrivilegedAccess.enableShizukuMultiProcessSupport(this)
         PrivilegedAccess.setEnabled(access)
@@ -1394,7 +1427,7 @@ class BatteryInfoService : Service() {
         else fallback?.fieldMeasurementTimes?.get("charge_counter")
             ?.takeIf { fallback.remainingChargeUah != null }
         if (chargeTime != null) info!!.fieldMeasurementTimes += "charge_counter" to chargeTime
-        recordHistory(resolvedFields, observedElapsed)
+        recordHistory(resolvedFields, observedElapsed, remainingChargeSource, chargeTime?.elapsedMillis)
 
         predictor!!.setPredictionType(
             settings.getString(
@@ -1881,14 +1914,20 @@ class BatteryInfoService : Service() {
         return settings.getBoolean(SettingsContract.KEY_EXPANDED_LIVE_UPDATE_DETAILS, false)
     }
 
-    private fun vitalStatEntries(): List<Pair<String, String>> {
+    private fun vitalStatEntries(expanded: Boolean = false): List<Pair<String, String>> {
         val convertF = settings.temperatureUnit(
             res.getString(R.string.default_temperature_unit),
         ).convertToFahrenheit
 
         val entries = mutableListOf<Pair<String, String>>()
         for (vitalSign in vitalSignsOrder) {
-            if (vitalSign !in vitalSignsContent) continue
+            if (!includeVital(
+                    vitalSign,
+                    vitalSignsContent,
+                    expanded,
+                    settings.getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
+                )
+            ) continue
             val value: String? = when (vitalSign) {
                 SettingsContract.VITAL_SIGN_HEALTH -> {
                     DisplayStrings.healths[info!!.health]
@@ -1949,7 +1988,7 @@ class BatteryInfoService : Service() {
             res,
             predictionLine(expanded = true),
             statusDurationLine(),
-            vitalStatEntries(),
+            vitalStatEntries(expanded = true),
             info!!.health,
         )
     }
@@ -2062,14 +2101,14 @@ class BatteryInfoService : Service() {
         currentWorker.execute { MonitoringHealthStore.record(context, serviceElapsed = elapsed) }
     }
 
-    private fun recordHistory(fields: Map<String, Int>, elapsed: Long) {
+    private fun recordHistory(fields: Map<String, Int>, elapsed: Long, source: String?, measured: Long?) {
         val logging = settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
-        if (!logging) return
+        val acquired = SystemClock.elapsedRealtime()
         val refreshExactAlarm = settings.getString(
             SettingsContract.KEY_HISTORY_SAMPLING_MODE,
             null,
         ) == SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM
-        val observation = batteryHistoryObservation(
+        val raw = batteryHistoryObservation(
             fields,
             now,
             currentMicroAmps,
@@ -2083,6 +2122,13 @@ class BatteryInfoService : Service() {
         )?.toIntOrNull() ?: -1
         val context = applicationContext
         monitoringPersistence.execute {
+            val observation = runCatching {
+                chargeMonitor.observe(raw, source, acquired, measured, logging)
+            }.getOrElse { failure ->
+                Log.e(LOG_TAG, "Could not assess remaining charge", failure)
+                raw
+            }
+            if (!logging) return@execute
             var databaseHealthy = false
             try {
                 if (!settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) return@execute

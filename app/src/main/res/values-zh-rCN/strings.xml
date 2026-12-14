@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">“当前状态”屏幕设置</string>
     <string name="current_state_settings_help" formatted="false">选择是否显示剩余电荷量，以及“当前状态”是否优先使用平均电流。电流可用时会持续测量。倍率会修正整个应用中的电流与计算功率；记录保留原始瞬时电流，以便日后变更倍率。</string>
     <string name="pref_show_remaining_charge" formatted="false">显示剩余电量</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">是否以 mAh 显示设备报告的电池剩余电量？</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">以 mAh 显示设备报告的电池剩余电量。</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">是否以 mAh 显示设备报告的电池剩余电量？读数不一致时可能会自动隐藏。</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">部分设备提供的数值不准确。即使读数已隐藏，Battery Monitor 仍会收集读数并分析趋势。你可以在设置中或编辑微件时重新显示。历史记录中可能会出现警告。读数恢复一致后，应用可能会询问是否重新显示。</string>
     <string name="pref_battery_current_multiplier" formatted="false">乘数</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">某些设备会报告意外的单位或符号。请在此处乘以报告值以修正显示结果。 可使用“自动检测”尝试根据电池读数推算电流乘数。\n
     \n
@@ -1195,4 +1195,14 @@
     <string name="unit_hours">%d小时</string>
     <string name="unit_minutes">%d分</string>
     <string name="unit_seconds" formatted="true">%d秒</string>
+    <string name="charge_assessment" formatted="false">剩余电量趋势</string>
+    <string name="charge_warning" formatted="false">剩余电量读数可能不可靠</string>
+    <string name="charge_expected" formatted="false">以 mAh 表示的剩余电量应随电池百分比一起升降，但设备报告了相反的趋势。</string>
+    <string name="charge_hidden" formatted="false">为避免误导，Battery Monitor 已自动隐藏以下位置的剩余电量。你可以在设置中或编辑微件时重新显示。后台分析仍会继续。</string>
+    <string name="charge_recovered" formatted="false">最近的读数似乎已恢复一致。要重新显示自动隐藏的数值吗？</string>
+    <string name="charge_restore" formatted="false">重新显示</string>
+    <string name="charge_keep" formatted="false">保持隐藏</string>
+    <string name="charge_widgets" formatted="false">微件</string>
+    <string name="charge_consistent" formatted="false">最近的读数似乎一致</string>
+    <string name="charge_unknown" formatted="false">数据不足</string>
 </resources>

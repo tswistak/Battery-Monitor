@@ -130,7 +130,7 @@ class GeneralBackupArchiveTest {
                 GeneralBackup.containsNewerSchema(newer),
             )
             assertEquals(
-                GeneralBackupDataType.entries.toSet(),
+                GeneralBackupDataType.entries.toSet() - GeneralBackupDataType.CHARGE_ASSESSMENT,
                 GeneralBackup.getAvailableData(newer),
             )
         }

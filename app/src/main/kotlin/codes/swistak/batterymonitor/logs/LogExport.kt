@@ -25,6 +25,8 @@ import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_COLUMN
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_HEADER
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.LEGACY_COLUMN_COUNT
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.MEASUREMENT_COLUMN_COUNT
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.RELIABILITY_COLUMN_COUNT
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.RELIABILITY_HEADER
 import codes.swistak.batterymonitor.devicebackup.PowerMonitorBackup
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -92,7 +94,11 @@ internal object LogExport {
 
     internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean = (
         columns.size == MEASUREMENT_COLUMN_COUNT ||
-            (columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER)
+            (columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER) ||
+            (
+                columns.size == RELIABILITY_COLUMN_COUNT && columns[MEASUREMENT_COLUMN_COUNT] == COMPONENT_HEADER &&
+                    columns.last() == RELIABILITY_HEADER
+                )
         ) &&
         columns[7].contains(
             "µA",
@@ -118,6 +124,15 @@ internal object LogExport {
             context.getString(label),
             BidiFormatter.getInstance(context.resources.configuration.locales[0]).unicodeWrap(unit),
         )
+    }
+
+    internal fun suspectSessions(context: Context): Set<String> {
+        val database = LogDatabase(context)
+        return try {
+            database.suspectSessions()
+        } finally {
+            database.close()
+        }
     }
 
     private fun currentMultiplier(context: Context): Int =
@@ -162,54 +177,75 @@ internal object LogExport {
     ).buffered().use { reader ->
         val existing = CsvLogImporter.readCsvRows(reader).iterator()
         val empty = original.length() == 0L
-        val header = if (empty) emptyList() else {
-            require(existing.hasNext()) { "Missing CSV history header" }
-            existing.next().also {
-                require(
-                    CsvLogImporter.matchesHistoryHeader(
-                        context,
-                        it,
-                    ),
-                ) { "Unrecognized CSV history header" }
-            }
-        }
+        val header = if (empty) emptyList() else csvHeader(context, existing)
         val columnCount = if (empty) 0 else CsvLogImporter.historyColumnCount(header)
         val pending = records.iterator()
-        val current = columnCount == COMPONENT_COLUMN_COUNT
+        val suspects = if (columnCount == RELIABILITY_COLUMN_COUNT) suspectSessions(context) else emptySet()
+        val current = columnCount == RELIABILITY_COLUMN_COUNT && suspects.isEmpty()
         val timestampFor = CsvLogImporter.historyTimestampParser(context)
         if (current) {
             validateCsvRows(existing, columnCount, timestampFor) {}
             if (!pending.hasNext()) return@use false
         }
-        FileOutputStream(prepared).use { file ->
+        FileOutputStream(prepared).use writeFile@{ file ->
             val output = BackupExportOutputStream(file)
             when {
                 current -> {
-                    original.inputStream().use { it.copyTo(output) }
-                    RandomAccessFile(original, "r").use { source ->
-                        source.seek(source.length() - 1)
-                        if (source.read() !in listOf('\r'.code, '\n'.code)) {
-                            output.write("\r\n".toByteArray(StandardCharsets.UTF_8))
-                        }
-                    }
+                    copyCsvForAppend(original, output)
                 }
 
                 !empty -> {
-                    val writer = OutputStreamWriter(output, StandardCharsets.UTF_8).buffered()
-                    val legacy = columnCount == LEGACY_COLUMN_COUNT
-                    val newHeaders = if (legacy) measurementColumns(context) else emptyList()
-                    val newFields = List(COMPONENT_COLUMN_COUNT - columnCount) { "" }
-                    writer.writeCsvRow(header + newHeaders + COMPONENT_HEADER)
-                    validateCsvRows(existing, columnCount, timestampFor) { row ->
-                        writer.writeCsvRow(row + newFields)
-                    }
-                    writer.flush()
+                    val changed = upgradeCsvRows(context, output, header, existing, suspects)
+                    if (!changed && !pending.hasNext()) return@use false
                 }
             }
             writeCsv(context, output, pending.asSequence(), includeHeader = empty)
             file.fd.sync()
         }
         true
+    }
+
+    private fun csvHeader(context: Context, existing: Iterator<List<String>>): List<String> {
+        require(existing.hasNext()) { "Missing CSV history header" }
+        val header = existing.next()
+        require(CsvLogImporter.matchesHistoryHeader(context, header)) { "Unrecognized CSV history header" }
+        return header
+    }
+
+    private fun copyCsvForAppend(original: File, output: OutputStream) {
+        original.inputStream().use { it.copyTo(output) }
+        RandomAccessFile(original, "r").use { source ->
+            source.seek(source.length() - 1)
+            if (source.read() !in listOf('\r'.code, '\n'.code)) {
+                output.write("\r\n".toByteArray(StandardCharsets.UTF_8))
+            }
+        }
+    }
+
+    private fun upgradeCsvRows(
+        context: Context,
+        output: OutputStream,
+        header: List<String>,
+        existing: Iterator<List<String>>,
+        suspects: Set<String>,
+    ): Boolean {
+        val columnCount = CsvLogImporter.historyColumnCount(header)
+        val timestampFor = CsvLogImporter.historyTimestampParser(context)
+        val writer = OutputStreamWriter(output, StandardCharsets.UTF_8).buffered()
+        val legacy = columnCount == LEGACY_COLUMN_COUNT
+        val newHeaders = if (legacy) measurementColumns(context) else emptyList()
+        val newFields = List(RELIABILITY_COLUMN_COUNT - columnCount) { "" }
+        val suffix = listOf(COMPONENT_HEADER, RELIABILITY_HEADER).takeLast(minOf(2, newFields.size))
+        writer.writeCsvRow(header + newHeaders + suffix)
+        var corrected = false
+        validateCsvRows(existing, columnCount, timestampFor) { row ->
+            if (row.getOrNull(COMPONENT_COLUMN_COUNT)?.removePrefix("pending:") in suspects) {
+                corrected = true
+                writer.writeCsvRow(row.take(COMPONENT_COLUMN_COUNT) + "suspect")
+            } else writer.writeCsvRow(row + newFields)
+        }
+        writer.flush()
+        return columnCount != RELIABILITY_COLUMN_COUNT || corrected
     }
 
     private inline fun validateCsvRows(
@@ -295,7 +331,9 @@ internal object LogExport {
         val writer = BufferedWriter(OutputStreamWriter(output, StandardCharsets.UTF_8))
 
         if (includeHeader) {
-            writer.writeCsvRow(batteryCsvHeader(context) + measurementColumns(context) + COMPONENT_HEADER)
+            writer.writeCsvRow(
+                batteryCsvHeader(context) + measurementColumns(context) + COMPONENT_HEADER + RELIABILITY_HEADER,
+            )
         }
 
         val date = Date()
@@ -323,6 +361,9 @@ internal object LogExport {
                 csvPowerField(record, multiplier),
                 record.powerMonitors.takeIf { it.isNotEmpty() }?.let(PowerMonitorBackup::encode)
                     .orEmpty(),
+                if (record.chargeWarning) "suspect" else record.chargeSession?.let {
+                    "pending:$it"
+                }.orEmpty(),
             )
             writer.writeCsvRow(values)
         }

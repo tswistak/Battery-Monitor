@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">הגדרות למסך ״מצב נוכחי״</string>
     <string name="current_state_settings_help" formatted="false">בחרו אם להציג מטען שנותר ואם ״מצב נוכחי״ מעדיף זרם סוללה ממוצע. הזרם נמדד תמיד כשהוא זמין. המכפיל מתקן את הזרם ואת ההספק המחושב בכל האפליקציה; היומנים שומרים את הזרם הרגעי המקורי כדי לאפשר שינוי של המכפיל בהמשך.</string>
     <string name="pref_show_remaining_charge" formatted="false">הצגת הטעינה הנותרת</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">להציג את טעינת הסוללה הנותרת שהמכשיר מדווח עליה ב־mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">הציגו את טעינת הסוללה הנותרת שהמכשיר מדווח עליה, ב־mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">להציג את טעינת הסוללה הנותרת שהמכשיר מדווח עליה ב־mAh? קריאות לא עקביות עשויות להיות מוסתרות אוטומטית.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">חלק מהמכשירים מדווחים על ערכים לא מדויקים. גם כשהקריאות מוסתרות, Battery Monitor ממשיך לאסוף אותן ולנתח מגמות. אפשר להציג אותן שוב בהגדרות או בעת עריכת וידג׳ט. בהיסטוריה עשויות להופיע אזהרות. כשהקריאות יחזרו להיות עקביות, האפליקציה עשויה להציע להציג אותן שוב.</string>
     <string name="pref_battery_current_multiplier" formatted="false">מַכפִּיל</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">מכשירים מסוימים מדווחים על יחידות או סימנים בלתי צפויים. הכפל כאן את הערך המדווח כדי לתקן את התוצאה המוצגת. השתמשו ב״זיהוי אוטומטי״ כדי לנסות להסיק את מכפיל הזרם מקריאת סוללה.\n
     \n
@@ -1227,4 +1227,14 @@
     <string name="unit_hours">%dש</string>
     <string name="unit_minutes">%dד</string>
     <string name="unit_seconds" formatted="true">%dשנ׳</string>
+    <string name="charge_assessment" formatted="false">מגמות במטען שנותר</string>
+    <string name="charge_warning" formatted="false">ייתכן שקריאת המטען שנותר אינה אמינה</string>
+    <string name="charge_expected" formatted="false">המטען שנותר ב־mAh אמור לעלות ולרדת יחד עם אחוז הסוללה. המכשיר דיווח על מגמה הפוכה.</string>
+    <string name="charge_hidden" formatted="false">כדי למנוע הצגת מידע מטעה, Battery Monitor הסתיר אוטומטית את המטען שנותר במקומות הבאים. אפשר להציג אותו שוב בהגדרות או בעת עריכת וידג׳ט. הבדיקה נמשכת ברקע.</string>
+    <string name="charge_recovered" formatted="false">נראה שהקריאות האחרונות שוב עקביות. להציג את הערכים שהוסתרו אוטומטית?</string>
+    <string name="charge_restore" formatted="false">הצגה מחדש</string>
+    <string name="charge_keep" formatted="false">להשאיר מוסתרים</string>
+    <string name="charge_widgets" formatted="false">וידג׳טים</string>
+    <string name="charge_consistent" formatted="false">נראה שהקריאות האחרונות עקביות</string>
+    <string name="charge_unknown" formatted="false">אין מספיק נתונים</string>
 </resources>

@@ -561,7 +561,7 @@ class BatteryHistoryInstrumentedTest {
         val export = File(directory, "device.json")
         DeviceDataBackup.exportToUri(context, Uri.fromFile(export), selected)
         val backup = export.readText()
-        assertEquals(3, JSONObject(backup).getInt("version"))
+        assertEquals(4, JSONObject(backup).getInt("version"))
         assertEquals(
             JSONObject(writeDeviceHistory(records)).toString(),
             JSONObject(backup).toString(),
@@ -837,8 +837,8 @@ class BatteryHistoryInstrumentedTest {
             val rows = CsvLogImporter.parseCsv(file.readText())
             assertEquals(3, rows.size)
             assertTrue(LogExport.hasMeasurementCsvHeader(rows.first()))
-            assertEquals(11, rows.first().size)
-            assertEquals("power_monitors_v1", rows.first().last())
+            assertEquals(12, rows.first().size)
+            assertEquals("power_monitors_v1", rows.first()[10])
             val records = file.bufferedReader().use {
                 CsvLogImporter.decodeRecords(
                     CsvLogImporter.readCsvRows(it),

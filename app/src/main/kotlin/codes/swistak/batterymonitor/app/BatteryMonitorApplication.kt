@@ -20,10 +20,12 @@ import android.os.Build
 import android.os.LocaleList
 import android.os.Process
 import codes.swistak.batterymonitor.diagnostics.DebugLogCollector
+import codes.swistak.batterymonitor.logs.AutoLogExportProvider
 import codes.swistak.batterymonitor.logs.AutoLogExportScheduler
 import codes.swistak.batterymonitor.monitoring.notifications.NotificationChannels
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.migration.SettingsMigrationManager
+import codes.swistak.batterymonitor.settings.processSettings
 import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
 import codes.swistak.batterymonitor.widgets.WidgetUpdateDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -33,38 +35,40 @@ import kotlinx.coroutines.launch
 
 class BatteryMonitorApplication : Application() {
     private var notificationChannelLocales = LocaleList.getEmptyLocaleList()
-    private var ownsWidgets = false
+
+    private val runningProcessName by lazy { currentProcessName() }
+    internal val isMonitoringProcess by lazy {
+        val widgetProcess = packageManager.getReceiverInfo(
+            ComponentName(this, WidgetSettingsReceiver::class.java),
+            0,
+        ).processName
+        runningProcessName == widgetProcess
+    }
+
     private val channelRefreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
 
-        SettingsMigrationManager.migrate(
-            getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE),
-        )
+        if (isMonitoringProcess) {
+            AutoLogExportProvider.refreshMirror(this)
+        } else {
+            SettingsMigrationManager.migrate(getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE))
+        }
         refreshChannelNames()
         notificationChannelLocales = resources.configuration.locales
         AutoLogExportScheduler.ensureScheduled(this)
-        val processName = currentProcessName()
-        val widgetProcessName = packageManager.getReceiverInfo(
-            ComponentName(this, WidgetSettingsReceiver::class.java),
-            0,
-        ).processName
-        ownsWidgets = processName == widgetProcessName
-        if (DebugLogCollector.shouldStartInProcess(processName)) {
+        if (DebugLogCollector.shouldStartInProcess(runningProcessName)) {
             DebugLogCollector.sync(
                 this,
-                getSharedPreferences(SettingsContract.SETTINGS_FILE, MODE_PRIVATE).getBoolean(
-                    SettingsContract.KEY_DEBUG_LOGGING,
-                    false,
-                ),
+                processSettings().getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false),
             )
         }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (ownsWidgets) WidgetUpdateDispatcher.refresh(this)
+        if (isMonitoringProcess) WidgetUpdateDispatcher.refresh(this)
         val locales = resources.configuration.locales
         if (locales != notificationChannelLocales) {
             refreshChannelNames()

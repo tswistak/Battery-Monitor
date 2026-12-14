@@ -51,6 +51,19 @@ class DeviceDataRestoreTest {
     }
 
     @Test
+    fun `assessment is reported complete when a later history restore fails`() {
+        val failure = assertThrows(GeneralBackupRestoreException::class.java) {
+            DeviceDataBackup.restoreData(
+                restoreAssessment = {},
+                restoreLogs = { error("History storage failure") },
+                restorePredictor = null,
+            )
+        }
+        assertEquals(setOf(GeneralBackupDataType.CHARGE_ASSESSMENT), failure.completedData)
+        assertEquals(setOf(GeneralBackupDataType.LOGS), failure.failedData)
+    }
+
+    @Test
     fun `selected stages retain their restore order`() {
         val restored = mutableListOf<String>()
 

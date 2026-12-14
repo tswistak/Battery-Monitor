@@ -133,6 +133,7 @@ class JsonLogAppendTest {
             AutoLogExportProvider::class.java,
             "${context.packageName}.log-export",
         )
+        preferences.edit().putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false).commit()
         val monitor = context.getSharedPreferences("monitor-lock", 0)
         val snapshot = Bundle().apply {
             putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false)
@@ -197,7 +198,7 @@ class JsonLogAppendTest {
             )
 
             val result = JSONObject(file.readText())
-            assertEquals(3, result.getInt("version"))
+            assertEquals(4, result.getInt("version"))
             assertEquals(
                 component.energyMicroJoules,
                 result.getJSONArray("logs").getJSONObject(1).getJSONArray("powerMonitors")
@@ -248,14 +249,14 @@ class JsonLogAppendTest {
             // The old record is present only in the file. The unknown integer exceeds Long's range.
             file.writeText(
                 document(old).replace(
-                    "\"version\":3",
+                    "\"version\":4",
                     "\"data\":18446744073709551617,\"version\":$version",
                 ),
             )
             exportHistory(context, uri, request)
             val migrated = file.readText()
             assertTrue(migrated.contains("\"data\":18446744073709551617"))
-            assertEquals(3, JSONObject(migrated).getInt("version"))
+            assertEquals(4, JSONObject(migrated).getInt("version"))
             assertEquals(listOf(old), decodedLogs(migrated))
             exportHistory(context, uri, request)
             assertEquals(migrated, file.readText())
@@ -354,7 +355,7 @@ class JsonLogAppendTest {
             "[]",
             "{\"version\":2}",
             "{\"version\":2,\"logs\":null}",
-            "{\"version\":4,\"logs\":[]}",
+            """{"version":5,"logs":[]}""",
             "{\"version\":3,\"logs\":[{\"status\":100,\"time\":1,\"powerMonitors\":[{}]}]}",
             "{\"version\":2.5,\"logs\":[]}",
             "{\"version\":\"2\",\"logs\":[]}",
@@ -481,7 +482,7 @@ class JsonLogAppendTest {
 
         val treeUri = Uri.parse("content://json-append/tree/root/document/history")
         exportHistory(context, treeUri, request)
-        assertEquals(3, JSONObject(file.readText()).getInt("version"))
+        assertEquals(4, JSONObject(file.readText()).getInt("version"))
         assertEquals(listOf(old, observation), decodedLogs(file.readText()))
         assertFalse(copies.single().exists())
         assertEquals(200L, preferences.getLong(timeKey, -1))

@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Einstellungen für den Bildschirm „Aktueller Zustand“</string>
     <string name="current_state_settings_help" formatted="false">Wählen Sie, ob die verbleibende Ladung angezeigt wird und ob „Aktueller Zustand“ den durchschnittlichen Akkustrom bevorzugt. Strom wird immer gemessen, wenn verfügbar. Der Multiplikator korrigiert Strom und berechnete Leistung in der gesamten App; Protokolle behalten den ursprünglichen Momentanstrom, damit der Multiplikator später geändert werden kann.</string>
     <string name="pref_show_remaining_charge" formatted="false">Verbleibende Ladung anzeigen</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Vom Gerät gemeldete verbleibende Akkuladung in mAh anzeigen?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Zeige die vom Gerät gemeldete verbleibende Akkuladung in mAh an.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Vom Gerät gemeldete verbleibende Akkuladung in mAh anzeigen? Widersprüchliche Werte können automatisch ausgeblendet werden.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Manche Geräte liefern ungenaue Werte. Battery Monitor erfasst und prüft den Verlauf auch bei ausgeblendeten Werten. In den Einstellungen oder beim Anpassen eines Widgets lassen sie sich wieder einblenden. Der Verlauf kann Warnungen enthalten. Bei wieder stimmigen Messungen kann die App die Anzeige erneut anbieten.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplikator</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Einige Geräte melden unerwartete Einheiten oder Vorzeichen. Multipliziere den gemeldeten Wert hier, um die Anzeige zu korrigieren. Mit „Automatisch erkennen“ kannst du versuchen, den Strommultiplikator aus einem Akkumesswert abzuleiten.\n
     \n
@@ -1212,4 +1212,14 @@
     <string name="unit_hours">%dStd</string>
     <string name="unit_minutes">%dMin</string>
     <string name="unit_seconds" formatted="true">%dSek</string>
+    <string name="charge_assessment" formatted="false">Verlauf der Restladung</string>
+    <string name="charge_warning" formatted="false">Die Restladung ist möglicherweise unzuverlässig</string>
+    <string name="charge_expected" formatted="false">Die Restladung in mAh sollte mit dem Akkustand in Prozent steigen und fallen. Das Gerät meldete den umgekehrten Verlauf.</string>
+    <string name="charge_hidden" formatted="false">Um irreführende Angaben zu vermeiden, hat Battery Monitor die Restladung an folgenden Stellen automatisch ausgeblendet. In den Einstellungen oder beim Anpassen eines Widgets können Sie sie wieder einblenden. Die Prüfung läuft im Hintergrund weiter.</string>
+    <string name="charge_recovered" formatted="false">Die letzten Messungen wirken wieder stimmig. Automatisch ausgeblendete Werte wieder anzeigen?</string>
+    <string name="charge_restore" formatted="false">Wieder anzeigen</string>
+    <string name="charge_keep" formatted="false">Ausgeblendet lassen</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent" formatted="false">Die letzten Messungen wirken stimmig</string>
+    <string name="charge_unknown" formatted="false">Zu wenige Daten</string>
 </resources>

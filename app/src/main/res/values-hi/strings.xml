@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">“वर्तमान स्थिति” स्क्रीन की सेटिंग</string>
     <string name="current_state_settings_help" formatted="false">चुनें कि शेष चार्ज दिखे या नहीं और “वर्तमान स्थिति” में औसत बैटरी करंट को प्राथमिकता मिले या नहीं। करंट उपलब्ध होने पर हमेशा मापा जाता है। गुणक पूरे ऐप में करंट और गणना की गई पावर ठीक करता है; लॉग मूल तात्कालिक करंट रखते हैं ताकि गुणक बाद में बदला जा सके।</string>
     <string name="pref_show_remaining_charge" formatted="false">शेष चार्ज दिखाएँ</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">डिवाइस द्वारा रिपोर्ट किया गया शेष बैटरी चार्ज mAh में दिखाएँ?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">डिवाइस द्वारा रिपोर्ट किया गया शेष बैटरी चार्ज mAh में दिखाएँ।</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">डिवाइस द्वारा रिपोर्ट किया गया शेष बैटरी चार्ज mAh में दिखाएँ? असंगत रीडिंग अपने आप छिपाई जा सकती हैं।</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">कुछ डिवाइस गलत मान बताते हैं। रीडिंग छिपी होने पर भी Battery Monitor उन्हें इकट्ठा करता है और बदलावों की जाँच करता है। सेटिंग में या विजेट में बदलाव करते समय आप उन्हें फिर से दिखा सकते हैं। इतिहास में चेतावनी दिख सकती है। रीडिंग फिर से संगत होने पर ऐप उन्हें दोबारा दिखाने का विकल्प दे सकता है।</string>
     <string name="pref_battery_current_multiplier" formatted="false">गुणक</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">कुछ डिवाइस अनपेक्षित इकाइयों या चिह्नों में करंट की रिपोर्ट करते हैं। दिखाए गए परिणाम को सही करने के लिए रिपोर्ट किए गए मान को यहाँ गुणा करें। बैटरी की रीडिंग से करंट गुणक का अनुमान लगाने के लिए “अपने आप पता लगाएँ” का उपयोग करें।\n
     \n
@@ -1212,4 +1212,14 @@
     <string name="unit_hours">%dघं</string>
     <string name="unit_minutes">%dमि</string>
     <string name="unit_seconds" formatted="true">%dसे</string>
+    <string name="charge_assessment" formatted="false">बचे हुए चार्ज में बदलाव</string>
+    <string name="charge_warning" formatted="false">बचे हुए चार्ज की रीडिंग भरोसेमंद नहीं हो सकती</string>
+    <string name="charge_expected" formatted="false">mAh में बचा हुआ चार्ज बैटरी के प्रतिशत के साथ बढ़ना और घटना चाहिए। डिवाइस ने इसके उलट बदलाव बताया।</string>
+    <string name="charge_hidden" formatted="false">भ्रामक जानकारी से बचने के लिए Battery Monitor ने नीचे दी गई जगहों पर बचा हुआ चार्ज अपने आप छिपा दिया है। सेटिंग में या विजेट में बदलाव करते समय इसे दोबारा दिखा सकते हैं। जाँच बैकग्राउंड में जारी है।</string>
+    <string name="charge_recovered" formatted="false">हाल की रीडिंग फिर से संगत लगती हैं। अपने आप छिपाए गए मान फिर से दिखाएँ?</string>
+    <string name="charge_restore" formatted="false">फिर से दिखाएँ</string>
+    <string name="charge_keep" formatted="false">छिपा रहने दें</string>
+    <string name="charge_widgets" formatted="false">विजेट</string>
+    <string name="charge_consistent" formatted="false">हाल की रीडिंग संगत लगती हैं</string>
+    <string name="charge_unknown" formatted="false">पर्याप्त डेटा नहीं है</string>
 </resources>

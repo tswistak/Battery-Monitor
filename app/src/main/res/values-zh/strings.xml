@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">「目前狀態」畫面設定</string>
     <string name="current_state_settings_help" formatted="false">選擇是否顯示剩餘電荷量，以及「目前狀態」是否優先使用平均電流。電流可用時會持續測量。倍率會修正整個應用程式中的電流與計算功率；記錄保留原始瞬時電流，以便日後變更倍率。</string>
     <string name="pref_show_remaining_charge" formatted="false">顯示剩餘電量</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">要以 mAh 顯示裝置回報的電池剩餘電量嗎？</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">以 mAh 顯示裝置回報的電池剩餘電量。</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">要以 mAh 顯示裝置回報的電池剩餘電量嗎？系統可能自動隱藏不一致的讀數。</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">部分裝置提供的數值不準確。即使讀數已隱藏，Battery Monitor 仍會收集讀數並分析趨勢。你可以在設定或編輯小工具時重新顯示。歷史記錄可能會標示警告。讀數恢復一致後，應用程式可能會詢問是否重新顯示。</string>
     <string name="pref_battery_current_multiplier" formatted="false">乘數</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">某些裝置會回報非預期的單位或正負號。請在此處乘以回報值，以修正顯示結果。 可使用「自動偵測」嘗試根據電池讀數推算電流乘數。\n
     \n
@@ -1197,4 +1197,14 @@
     <string name="unit_hours">%d小時</string>
     <string name="unit_minutes">%d分</string>
     <string name="unit_seconds" formatted="true">%d秒</string>
+    <string name="charge_assessment" formatted="false">剩餘電量趨勢</string>
+    <string name="charge_warning" formatted="false">剩餘電量讀數可能不可靠</string>
+    <string name="charge_expected" formatted="false">以 mAh 表示的剩餘電量應隨電池百分比一起升降，但裝置回報了相反的趨勢。</string>
+    <string name="charge_hidden" formatted="false">為避免顯示誤導資訊，Battery Monitor 已自動隱藏下列位置的剩餘電量。你可以在設定或編輯小工具時重新顯示。背景分析仍會繼續。</string>
+    <string name="charge_recovered" formatted="false">最近的讀數似乎已恢復一致。要重新顯示自動隱藏的數值嗎？</string>
+    <string name="charge_restore" formatted="false">重新顯示</string>
+    <string name="charge_keep" formatted="false">保持隱藏</string>
+    <string name="charge_widgets" formatted="false">小工具</string>
+    <string name="charge_consistent" formatted="false">最近的讀數似乎一致</string>
+    <string name="charge_unknown" formatted="false">資料不足</string>
 </resources>

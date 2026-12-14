@@ -61,6 +61,10 @@ internal object SettingsBackup {
                 settings.put(key, value)
             }
         }
+        settings.put(
+            SettingsContract.KEY_SHOW_REMAINING_CHARGE,
+            prefs.getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
+        )
         for (key in PrivilegedAccessSettings.keys) {
             if (!settings.has(key)) settings.put(key, false)
         }

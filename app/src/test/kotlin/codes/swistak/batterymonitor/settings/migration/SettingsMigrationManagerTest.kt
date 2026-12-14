@@ -35,7 +35,7 @@ class SettingsMigrationManagerTest {
         )
 
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
-        assertEquals(6, preferences.commitCount)
+        assertEquals(7, preferences.commitCount)
         assertFalse(preferences.values.containsKey("enable_battery_current"))
         assertEquals("1000", preferences.values[SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER])
         assertEquals(true, preferences.values[SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT])
@@ -63,7 +63,7 @@ class SettingsMigrationManagerTest {
         val completedValues = preferences.values.toMap()
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(completedValues, preferences.values)
-        assertEquals(6, preferences.commitCount)
+        assertEquals(7, preferences.commitCount)
     }
 
     @Test
@@ -274,7 +274,7 @@ class SettingsMigrationManagerTest {
         val userChanges = preferences.values.toMap()
         assertTrue(SettingsMigrationManager.migrate(preferences.instance))
         assertEquals(userChanges, preferences.values)
-        assertEquals(6, preferences.commitCount)
+        assertEquals(7, preferences.commitCount)
     }
 
     private fun recordingMigration(migrationVersion: Int, executedVersions: MutableList<Int>): SettingsMigration =

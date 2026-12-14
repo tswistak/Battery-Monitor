@@ -19,7 +19,11 @@ import android.net.Uri
 import codes.swistak.batterymonitor.alarms.AlarmDatabase
 import codes.swistak.batterymonitor.alarms.backup.AlarmBackup
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
+import codes.swistak.batterymonitor.monitoring.charge.ChargeVisibility
+import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.backup.SettingsBackup
+import codes.swistak.batterymonitor.settings.backup.SettingsBackupCodec
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -37,6 +41,8 @@ internal enum class GeneralBackupDataType {
     ALARMS,
     LOGS,
     PREDICTOR_DATA,
+
+    CHARGE_ASSESSMENT,
 }
 
 internal data class GeneralBackupArchive(
@@ -84,7 +90,9 @@ internal object GeneralBackup {
         settingsPreferences: SharedPreferences,
         predictorState: PredictorStoredState? = null,
     ) {
-        val settings = SettingsBackup.exportToJson(settingsPreferences).toString()
+        val (settings, assessment) = synchronized(ChargeSettings) {
+            SettingsBackup.exportToJson(settingsPreferences).toString() to ChargeSettings.read(settingsPreferences)
+        }
         val alarms = AlarmDatabase(context).let { database ->
             try {
                 AlarmBackup.exportToJson(database).toString()
@@ -117,8 +125,9 @@ internal object GeneralBackup {
                     DeviceDataBackup.writeBackup(
                         context,
                         it,
-                        setOf(DeviceDataType.LOGS, DeviceDataType.PREDICTOR_DATA),
+                        DeviceDataType.entries.toSet(),
                         predictorState,
+                        assessment,
                     )
                 }
             }
@@ -252,6 +261,7 @@ internal object GeneralBackup {
         if (archive.settings != null) add(GeneralBackupDataType.SETTINGS)
         if (archive.alarms != null) add(GeneralBackupDataType.ALARMS)
         val device = archive.device?.available.orEmpty()
+        if (DeviceDataType.CHARGE_ASSESSMENT in device) add(GeneralBackupDataType.CHARGE_ASSESSMENT)
         if (DeviceDataType.LOGS in device) add(GeneralBackupDataType.LOGS)
         if (DeviceDataType.PREDICTOR_DATA in device) add(GeneralBackupDataType.PREDICTOR_DATA)
     }
@@ -305,11 +315,12 @@ internal object GeneralBackup {
         val completed = linkedSetOf<GeneralBackupDataType>()
         var attempted = emptySet<GeneralBackupDataType>()
         try {
-            if (settings != null) {
-                attempted = setOf(GeneralBackupDataType.SETTINGS)
-                val editor = settingsPreferences.edit()
-                SettingsBackup.restore(editor, settings)
-                check(editor.commit()) { "Could not restore settings" }
+            attempted = selectedData.intersect(
+                setOf(GeneralBackupDataType.SETTINGS, GeneralBackupDataType.CHARGE_ASSESSMENT),
+            )
+            if (attempted.isNotEmpty()) {
+                val restorePolicy = GeneralBackupDataType.CHARGE_ASSESSMENT in attempted
+                restoreSettings(settingsPreferences, settings, device, restorePolicy)
                 completed += attempted
             }
             if (alarms != null) {
@@ -322,11 +333,12 @@ internal object GeneralBackup {
                 }
                 completed += attempted
             }
-            if (device != null) {
+            val remaining = deviceSelection - DeviceDataType.CHARGE_ASSESSMENT
+            if (remaining.isNotEmpty()) {
                 attempted = selectedData.intersect(
                     setOf(GeneralBackupDataType.LOGS, GeneralBackupDataType.PREDICTOR_DATA),
                 )
-                DeviceDataBackup.restore(context, device, deviceSelection, logImportMode)
+                DeviceDataBackup.restore(context, requireNotNull(device), remaining, logImportMode)
                 completed += attempted
             }
         } catch (error: GeneralBackupRestoreException) {
@@ -340,7 +352,27 @@ internal object GeneralBackup {
         }
     }
 
+    private fun restoreSettings(
+        settingsPreferences: SharedPreferences,
+        settings: Pair<Int, Map<String, Any>>?,
+        device: PreparedDeviceDataBackup?,
+        restorePolicy: Boolean,
+    ) {
+        val imported = if (restorePolicy) requireNotNull(device?.assessment).getOrThrow() else null
+        val matching = settings?.takeIf { it.first >= 3 }?.second?.let { values ->
+            ChargeVisibility(
+                values[SettingsContract.KEY_SHOW_REMAINING_CHARGE] as? Boolean ?: true,
+                SettingsBackupCodec.vitalSignsContentFromBackup(values),
+                SettingsBackupCodec.chipContentFromBackup(values),
+            )
+        }
+        ChargeSettings.restore(settingsPreferences, imported, matching) { editor ->
+            if (settings != null) SettingsBackup.restore(editor, settings)
+        }
+    }
+
     private fun deviceSelection(selectedData: Set<GeneralBackupDataType>): Set<DeviceDataType> = buildSet {
+        if (GeneralBackupDataType.CHARGE_ASSESSMENT in selectedData) add(DeviceDataType.CHARGE_ASSESSMENT)
         if (GeneralBackupDataType.LOGS in selectedData) add(DeviceDataType.LOGS)
         if (GeneralBackupDataType.PREDICTOR_DATA in selectedData) add(DeviceDataType.PREDICTOR_DATA)
     }

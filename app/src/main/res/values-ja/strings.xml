@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">「現在の状態」画面の設定</string>
     <string name="current_state_settings_help" formatted="false">残りの充電量を表示するか、「現在の状態」で平均電流を優先するかを選びます。電流は取得できる場合に常に測定します。倍率はアプリ全体の電流と計算した電力を補正します。ログは元の瞬間電流を保持するため、後から倍率を変更できます。</string>
     <string name="pref_show_remaining_charge" formatted="false">残りの充電量を表示</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示しますか？</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示します。</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示しますか？矛盾する値は自動的に非表示になることがあります。</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">一部の端末は不正確な値を返します。Battery Monitor は非表示の間も測定値を収集し、変化を分析します。設定やウィジェットの編集で再表示できます。履歴に警告が付く場合があります。測定値の整合性が戻ると、アプリが再表示を提案することがあります。</string>
     <string name="pref_battery_current_multiplier" formatted="false">倍率</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">一部の端末では、予期しない単位や符号で電流が報告されます。表示結果を補正するには、報告値にここで指定した倍率を掛けます。 「自動検出」を選ぶと、バッテリーの測定値から電流の倍率の推定を試みます。\n
     \n
@@ -1197,4 +1197,14 @@
     <string name="unit_hours">%d時間</string>
     <string name="unit_minutes">%d分</string>
     <string name="unit_seconds" formatted="true">%d秒</string>
+    <string name="charge_assessment" formatted="false">残りの電荷量の推移</string>
+    <string name="charge_warning" formatted="false">残りの電荷量が正しくない可能性があります</string>
+    <string name="charge_expected" formatted="false">残りの電荷量（mAh）はバッテリー残量の割合とともに増減するはずですが、端末が報告した値は逆の動きを示しました。</string>
+    <string name="charge_hidden" formatted="false">誤解を招かないよう、Battery Monitor は次の場所で残りの電荷量を自動的に非表示にしました。設定やウィジェットの編集で再表示できます。分析はバックグラウンドで続きます。</string>
+    <string name="charge_recovered" formatted="false">最近の測定値には再び整合性があるようです。自動的に非表示になった値を再表示しますか？</string>
+    <string name="charge_restore" formatted="false">再表示する</string>
+    <string name="charge_keep" formatted="false">非表示のままにする</string>
+    <string name="charge_widgets" formatted="false">ウィジェット</string>
+    <string name="charge_consistent" formatted="false">最近の測定値には整合性があるようです</string>
+    <string name="charge_unknown" formatted="false">データ不足</string>
 </resources>

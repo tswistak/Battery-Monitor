@@ -84,6 +84,10 @@ import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import codes.swistak.batterymonitor.monitoring.MonitoringDesiredState
 import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReader
+import codes.swistak.batterymonitor.monitoring.charge.ChargeDisplay
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSession
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
+import codes.swistak.batterymonitor.monitoring.charge.WidgetDecision
 import codes.swistak.batterymonitor.monitoring.oldestMeasurementTime
 import codes.swistak.batterymonitor.monitoring.presentation.CurrentDemand
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringCurrentState
@@ -101,6 +105,7 @@ import codes.swistak.batterymonitor.ui.components.MetricDisplay
 import codes.swistak.batterymonitor.ui.components.MetricGrid
 import codes.swistak.batterymonitor.ui.components.TooltipIconButton
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
+import codes.swistak.batterymonitor.ui.components.chargeEvidence
 import codes.swistak.batterymonitor.ui.components.historyValue
 import codes.swistak.batterymonitor.ui.history.HistoryChangeEffect
 import codes.swistak.batterymonitor.ui.navigation.SectionOwner
@@ -134,9 +139,16 @@ internal data class CurrentPreferences(
     val predictionMethod: String,
     val loggingEnabled: Boolean,
     val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings(),
+    val chargeEvidence: ChargeSession? = null,
 )
 
 private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) = CurrentPreferences(
+    chargeEvidence = ChargeSettings.read(this).let { state ->
+        state.evidence?.takeIf {
+            ChargeSettings.visibility(this).let { values -> ChargeDisplay.entries.any(values::enabled) } ||
+                WidgetDecision.FORCED in state.widgets.values
+        }
+    },
     showRemainingCharge = getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
     preferAverageCurrent = getBoolean(
         SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
@@ -649,11 +661,12 @@ internal fun CurrentStateScreen(
                 title = stringResource(R.string.nav_battery_group),
                 level = snapshot?.levelPercent,
                 onLevelClick = { detailSheet = CurrentMeasurement.LEVEL.route },
+                onChargeWarning = if (preferences.chargeEvidence != null) {
+                    { detailSheet = CurrentMeasurement.REMAINING_CHARGE.route }
+                } else null,
                 status = heroStatus,
-                detail = listOfNotNull(
-                    heroPlug,
-                    remainingCharge.takeIf(String::isNotBlank),
-                ).joinToString(" · "),
+                detail = heroPlug.orEmpty(),
+                remainingCharge = remainingCharge,
                 spokenSummary = listOfNotNull(
                     snapshot?.levelPercent?.let { "$it%" } ?: unavailable,
                     heroStatus,
@@ -1049,6 +1062,14 @@ internal fun CurrentStateScreen(
                     ),
                 )
                 metric.missingReason?.let { Text(it) }
+                if (metric.measurement ==
+                    CurrentMeasurement.REMAINING_CHARGE
+                ) preferences.chargeEvidence?.let {
+                    Text(stringResource(R.string.charge_warning), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.charge_expected))
+                    Text(chargeEvidence(resources, it))
+                    Text(stringResource(R.string.pref_show_remaining_charge_help))
+                }
                 if (stale) Text(stringResource(R.string.current_stale))
                 if (metric.measurement == CurrentMeasurement.LEVEL && remainingCharge.isNotBlank()) {
                     TextButton(onClick = {

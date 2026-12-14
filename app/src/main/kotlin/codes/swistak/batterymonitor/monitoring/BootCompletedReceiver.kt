@@ -20,6 +20,7 @@ import android.util.Log
 import codes.swistak.batterymonitor.logs.AutoLogExportScheduler
 import codes.swistak.batterymonitor.logs.LogDatabase
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.monitoringSettings
 import codes.swistak.batterymonitor.widgets.LegacyWidgetRenderer
 import codes.swistak.batterymonitor.widgets.WidgetUpdateDispatcher
 
@@ -30,10 +31,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val action = intent.action
         if (Intent.ACTION_BOOT_COMPLETED != action && Intent.ACTION_MY_PACKAGE_REPLACED != action) return
 
-        val settings = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE,
-            Context.MODE_PRIVATE,
-        )
+        val settings = context.monitoringSettings()
         val shouldStart = MonitoringDesiredState.afterSystemEvent(context, action)
         val logBoot = action == Intent.ACTION_BOOT_COMPLETED && settings.getBoolean(
             SettingsContract.KEY_ENABLE_LOGGING,

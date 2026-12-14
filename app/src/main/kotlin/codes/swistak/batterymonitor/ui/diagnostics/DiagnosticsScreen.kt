@@ -93,6 +93,7 @@ import codes.swistak.batterymonitor.devicebackup.PredictorBackupReader
 import codes.swistak.batterymonitor.diagnostics.appendOemDiagnostics
 import codes.swistak.batterymonitor.diagnostics.diagnosticReportHeader
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
@@ -100,6 +101,7 @@ import codes.swistak.batterymonitor.ui.components.ActionLabel
 import codes.swistak.batterymonitor.ui.components.SettingRow
 import codes.swistak.batterymonitor.ui.components.TooltipIconButton
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
+import codes.swistak.batterymonitor.ui.components.chargeEvidence
 import codes.swistak.batterymonitor.ui.components.groupedCardBorder
 import codes.swistak.batterymonitor.ui.settings.settingIcon
 import kotlinx.coroutines.Dispatchers
@@ -306,8 +308,12 @@ internal fun DiagnosticsScreen(
     var displayRevision by remember { mutableIntStateOf(0) }
     DisposableEffect(preferences) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == SettingsContract.KEY_TEMPERATURE_UNIT ||
-                key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+            if (key in setOf(
+                    null,
+                    ChargeSettings.KEY,
+                    SettingsContract.KEY_TEMPERATURE_UNIT,
+                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
+                )
             ) {
                 displayRevision++
             }
@@ -315,6 +321,7 @@ internal fun DiagnosticsScreen(
         preferences.registerOnSharedPreferenceChangeListener(listener)
         onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
+    val assessment = remember(displayRevision) { ChargeSettings.read(preferences) }
     val defaultTemperatureUnit = stringResource(R.string.default_temperature_unit)
     val display = remember(displayRevision, locale, defaultTemperatureUnit) {
         DiagnosticsFormat(
@@ -566,6 +573,35 @@ internal fun DiagnosticsScreen(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(if (rawTab) 0.dp else 16.dp),
         ) {
+            if (visibleTab == DiagnosticsTab.BATTERY) item(key = "charge:assessment") {
+                DiagnosticCard(stringResource(R.string.charge_assessment)) {
+                    Column(
+                        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val label = when {
+                            assessment.unreliable -> R.string.charge_warning
+                            assessment.consistent -> R.string.charge_consistent
+                            else -> R.string.charge_unknown
+                        }
+                        Text(stringResource(label))
+                        Text(
+                            assessment.source ?: stringResource(R.string.diag_value_not_available),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        assessment.evidence?.let {
+                            Text(chargeEvidence(resources, it), style = MaterialTheme.typography.bodyMedium)
+                            val up = stringResource(R.string.status_charging)
+                            val down = stringResource(R.string.status_discharging)
+                            Text(
+                                "$up ${assessment.charging}/2 · $down ${assessment.discharging}/2",
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                }
+            }
             if (rawTab) item(key = "raw:start", contentType = "rawStart") {
                 Spacer(Modifier.height(1.dp))
             }

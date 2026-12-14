@@ -36,6 +36,10 @@ internal object CsvLogImporter {
     internal const val LEGACY_COLUMN_COUNT = 7
     internal const val MEASUREMENT_COLUMN_COUNT = 10
     internal const val COMPONENT_COLUMN_COUNT = 11
+
+    internal const val RELIABILITY_COLUMN_COUNT = 12
+    internal const val RELIABILITY_HEADER = "remaining_charge_reliability_v1"
+
     internal const val COMPONENT_HEADER = "power_monitors_v1"
 
     internal const val MAX_ROW_CHARS = 64 * 1024 + 2 * PowerMonitorBackup.MAX_PAYLOAD_CHARS
@@ -117,7 +121,7 @@ internal object CsvLogImporter {
                 ?: throw IllegalArgumentException("Invalid timestamp in CSV row ${index + 2}")
             val isBoot = statusCode == LogDatabase.STATUS_BOOT_COMPLETED
 
-            val powerMonitors = if (columnCount == COMPONENT_COLUMN_COUNT) {
+            val powerMonitors = if (columnCount >= COMPONENT_COLUMN_COUNT) {
                 row[10].takeIf(String::isNotBlank)?.let(PowerMonitorBackup::decode).orEmpty()
             } else emptyList()
             require(!isBoot || powerMonitors.isEmpty()) { "Invalid component readings in boot row" }
@@ -148,6 +152,7 @@ internal object CsvLogImporter {
                     index + 2,
                 )?.also { require(it >= 0) { "Invalid remaining charge in CSV row ${index + 2}" } },
                 powerMonitors = powerMonitors,
+                chargeWarning = chargeWarning(row) && !isBoot,
             )
         }
     }
@@ -180,7 +185,7 @@ internal object CsvLogImporter {
     }
 
     internal fun normalizeHistoryRow(row: List<String>, columnCount: Int, line: Int): List<String> {
-        require(row.size >= columnCount && (columnCount != COMPONENT_COLUMN_COUNT || row.size == columnCount)) {
+        require(row.size >= columnCount && (columnCount < COMPONENT_COLUMN_COUNT || row.size == columnCount)) {
             "Invalid CSV row $line"
         }
         if (row.size == columnCount) return row
@@ -209,9 +214,21 @@ internal object CsvLogImporter {
                 "Invalid power in CSV row $line"
             }
         }
-        if (row.size == COMPONENT_COLUMN_COUNT && row[10].isNotBlank()) {
+        chargeWarning(row)
+        if (row.size >= COMPONENT_COLUMN_COUNT && row[10].isNotBlank()) {
             PowerMonitorBackup.decode(row[10])
         }
+    }
+
+    private fun chargeWarning(row: List<String>): Boolean {
+        val value = row.getOrNull(COMPONENT_COLUMN_COUNT).orEmpty()
+        if (value.isEmpty()) return false
+        require(row[8].isNotBlank())
+        if (value != "suspect") {
+            val id = java.util.UUID.fromString(value.substringAfter(':'))
+            require(value == "pending:$id")
+        }
+        return value == "suspect"
     }
 
     private fun sampleStatusCode(label: String): Int? {

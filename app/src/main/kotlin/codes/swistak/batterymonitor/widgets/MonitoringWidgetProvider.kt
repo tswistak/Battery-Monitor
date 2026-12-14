@@ -14,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import codes.swistak.batterymonitor.logs.AutoLogExportProvider
 
 abstract class MonitoringWidgetProvider : AppWidgetProvider() {
     private fun owned(context: Context, id: Int): Boolean =
@@ -34,7 +35,10 @@ abstract class MonitoringWidgetProvider : AppWidgetProvider() {
         val manager = AppWidgetManager.getInstance(context)
         val deleted =
             appWidgetIds.filter { it > 0 && manager.getAppWidgetInfo(it) == null }.toIntArray()
-        if (!WidgetConfigurationStore(context).delete(deleted)) Log.w(
+        if (deleted.isEmpty()) return
+        if (!WidgetConfigurationStore(context).delete(deleted) ||
+            !remapCharge(context, deleted, intArrayOf())
+        ) Log.w(
             "WidgetConfiguration",
             "Unable to remove deleted widget configuration",
         )
@@ -49,10 +53,20 @@ abstract class MonitoringWidgetProvider : AppWidgetProvider() {
                 isBound = { manager.getAppWidgetInfo(it) != null },
             )
         ) return
-        if (!WidgetConfigurationStore(context).remap(oldWidgetIds, newWidgetIds)) {
+        if (!WidgetConfigurationStore(context).remap(oldWidgetIds, newWidgetIds) ||
+            !remapCharge(context, oldWidgetIds, newWidgetIds)
+        ) {
             Log.w("WidgetConfiguration", "Unable to remap restored widget configuration")
         }
     }
+
+    private fun remapCharge(context: Context, old: IntArray, new: IntArray) = AutoLogExportProvider.transition(
+        context,
+        Bundle().apply {
+            putIntArray("old", old)
+            putIntArray("new", new)
+        },
+    )
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_LOCALE_CHANGED || intent.action == Intent.ACTION_CONFIGURATION_CHANGED) {

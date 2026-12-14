@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Nastavenia obrazovky „Aktuálny stav“</string>
     <string name="current_state_settings_help" formatted="false">Zvoľte, či sa má zobrazovať zostávajúci náboj a či „Aktuálny stav“ uprednostňuje priemerný prúd batérie. Prúd sa meria vždy, keď je dostupný. Násobiteľ upravuje prúd a vypočítaný výkon v celej aplikácii; záznamy uchovávajú pôvodný okamžitý prúd, aby bolo možné násobiteľ neskôr zmeniť.</string>
     <string name="pref_show_remaining_charge" formatted="false">Zobraziť zostávajúci náboj</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Zobraziť zostávajúci náboj batérie hlásený zariadením v mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Zobrazte zostávajúci náboj batérie hlásený zariadením v mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Zobraziť zostávajúci náboj batérie hlásený zariadením v mAh? Nekonzistentné hodnoty sa môžu automaticky skryť.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Niektoré zariadenia hlásia nepresné hodnoty. Battery Monitor ďalej zbiera a vyhodnocuje merania aj po skrytí. Zobrazenie možno obnoviť v nastaveniach alebo pri úprave miniaplikácie. V histórii sa môže zobraziť upozornenie. Ak budú hodnoty opäť konzistentné, aplikácia môže ponúknuť obnovenie zobrazenia.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Násobiteľ</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Niektoré zariadenia hlásia neočakávané jednotky alebo znamienka. Vynásobte tu hlásenú hodnotu, aby ste opravili zobrazený výsledok. Pomocou „Zistiť automaticky“ sa môžete pokúsiť určiť násobiteľ prúdu z odčítanej hodnoty batérie.\n
     \n
@@ -1242,4 +1242,14 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dmin</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+    <string name="charge_assessment" formatted="false">Vývoj zostávajúceho náboja</string>
+    <string name="charge_warning" formatted="false">Údaj o zostávajúcom náboji môže byť nespoľahlivý</string>
+    <string name="charge_expected" formatted="false">Zostávajúci náboj v mAh by mal rásť a klesať spolu s percentom nabitia. Zariadenie hlásilo opačný vývoj.</string>
+    <string name="charge_hidden" formatted="false">Aby Battery Monitor nezobrazoval zavádzajúce údaje, automaticky skryl zostávajúci náboj na nasledujúcich miestach. Zobrazenie možno obnoviť v nastaveniach alebo pri úprave miniaplikácie. Kontrola pokračuje na pozadí.</string>
+    <string name="charge_recovered" formatted="false">Posledné merania sa zdajú byť opäť konzistentné. Obnoviť automaticky skryté údaje?</string>
+    <string name="charge_restore" formatted="false">Obnoviť zobrazenie</string>
+    <string name="charge_keep" formatted="false">Ponechať skryté</string>
+    <string name="charge_widgets" formatted="false">Miniaplikácie</string>
+    <string name="charge_consistent" formatted="false">Posledné merania sa zdajú byť konzistentné</string>
+    <string name="charge_unknown" formatted="false">Nedostatok údajov</string>
 </resources>

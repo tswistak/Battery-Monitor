@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Ρυθμίσεις για την οθόνη «Τρέχουσα κατάσταση»</string>
     <string name="current_state_settings_help" formatted="false">Επιλέξτε αν θα εμφανίζεται το υπολειπόμενο φορτίο και αν η «Τρέχουσα κατάσταση» θα προτιμά το μέσο ρεύμα μπαταρίας. Το ρεύμα μετριέται πάντα όταν είναι διαθέσιμο. Ο πολλαπλασιαστής διορθώνει το ρεύμα και την υπολογισμένη ισχύ σε όλη την εφαρμογή· οι καταγραφές διατηρούν το αρχικό στιγμιαίο ρεύμα ώστε ο πολλαπλασιαστής να μπορεί να αλλάξει αργότερα.</string>
     <string name="pref_show_remaining_charge" formatted="false">Εμφάνιση υπολειπόμενου φορτίου</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Εμφάνιση του υπολειπόμενου φορτίου μπαταρίας που αναφέρει η συσκευή σε mAh;</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Εμφανίστε το υπολειπόμενο φορτίο μπαταρίας που αναφέρει η συσκευή, σε mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Εμφάνιση του υπολειπόμενου φορτίου μπαταρίας που αναφέρει η συσκευή σε mAh; Οι ασυνεπείς τιμές μπορεί να αποκρυφτούν αυτόματα.</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Ορισμένες συσκευές δίνουν ανακριβείς τιμές. Το Battery Monitor συνεχίζει τη συλλογή και την ανάλυση των μετρήσεων ακόμη και μετά την απόκρυψη. Μπορείτε να τις εμφανίσετε ξανά στις ρυθμίσεις ή κατά την επεξεργασία ενός γραφικού στοιχείου. Στο ιστορικό μπορεί να εμφανιστούν προειδοποιήσεις. Αν οι μετρήσεις γίνουν πάλι συνεπείς, η εφαρμογή μπορεί να προτείνει την επανεμφάνισή τους.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Πολλαπλασιαστής</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Ορισμένες συσκευές αναφέρουν μη αναμενόμενες μονάδες ή πρόσημα. Πολλαπλασιάστε εδώ την αναφερόμενη τιμή για να διορθώσετε το εμφανιζόμενο αποτέλεσμα. Χρησιμοποιήστε την επιλογή «Αυτόματος εντοπισμός» για να προσπαθήσετε να προσδιορίσετε τον πολλαπλασιαστή ρεύματος από μια μέτρηση μπαταρίας.\n
     \n
@@ -1212,4 +1212,14 @@
     <string name="unit_hours">%dω</string>
     <string name="unit_minutes">%dλ</string>
     <string name="unit_seconds" formatted="true">%dδ</string>
+    <string name="charge_assessment" formatted="false">Μεταβολή υπολειπόμενου φορτίου</string>
+    <string name="charge_warning" formatted="false">Η ένδειξη του υπολειπόμενου φορτίου ίσως δεν είναι αξιόπιστη</string>
+    <string name="charge_expected" formatted="false">Το φορτίο σε mAh πρέπει να αυξάνεται και να μειώνεται μαζί με το ποσοστό της μπαταρίας. Η συσκευή ανέφερε την αντίθετη τάση.</string>
+    <string name="charge_hidden" formatted="false">Για να αποφύγει παραπλανητικές ενδείξεις, το Battery Monitor έκρυψε αυτόματα το υπολειπόμενο φορτίο στα παρακάτω σημεία. Μπορείτε να το εμφανίσετε ξανά στις ρυθμίσεις ή κατά την επεξεργασία ενός γραφικού στοιχείου. Ο έλεγχος συνεχίζεται στο παρασκήνιο.</string>
+    <string name="charge_recovered" formatted="false">Οι πρόσφατες μετρήσεις φαίνονται πάλι συνεπείς. Να εμφανιστούν οι τιμές που αποκρύφτηκαν αυτόματα;</string>
+    <string name="charge_restore" formatted="false">Επανεμφάνιση</string>
+    <string name="charge_keep" formatted="false">Διατήρηση απόκρυψης</string>
+    <string name="charge_widgets" formatted="false">Γραφικά στοιχεία</string>
+    <string name="charge_consistent" formatted="false">Οι πρόσφατες μετρήσεις φαίνονται συνεπείς</string>
+    <string name="charge_unknown" formatted="false">Ανεπαρκή δεδομένα</string>
 </resources>
