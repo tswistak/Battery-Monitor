@@ -58,7 +58,10 @@ import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 internal object OemTelemetry {
     // Keep the diagnostic payload comfortably below the shared Binder transaction limit.
     private const val MAX_READINGS = 360
+
     private const val MAX_PAYLOAD_CHARS = 100_000
+    private const val OUTCOME_ALLOWANCE = 128
+
     private const val STATIC_TTL_MS = 10 * 60 * 1000L
 
     private data class StaticKey(val device: OemDevice, val uid: Int?, val id: String, val schema: String)
@@ -72,12 +75,13 @@ internal object OemTelemetry {
         access: OemReadTransport,
         providers: List<OemDataSource> = oemSources,
         frameworkOnly: Boolean = false,
+        additional: List<OemDataSource> = emptyList(),
     ) {
         val readings = mutableListOf<OemReading>()
         var chars = 0
         val uid = snapshot.remoteUid.takeIf { it >= 0 }
         val backend = snapshot.accessMethod
-        for (provider in providers.filter {
+        for (provider in (providers + additional).filter {
             (!frameworkOnly || it.frameworkDump) && it.matches(
                 access.device,
             )
@@ -100,7 +104,7 @@ internal object OemTelemetry {
                     ) + row.measurements.sumOf {
                     it.metric.length + it.value.length + (it.note?.length ?: 0)
                 }
-                if (readings.size >= MAX_READINGS || chars > MAX_PAYLOAD_CHARS) {
+                if (readings.size >= MAX_READINGS - 1 || chars > MAX_PAYLOAD_CHARS - OUTCOME_ALLOWANCE) {
                     readings += collectionOutcome(
                         provider,
                         backend,

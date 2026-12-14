@@ -17,9 +17,11 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
 
     private const val REGULAR_KEY = "regular_charge_protection_switch_state"
     private const val SMART_KEY = "smart_charge_protection_switch_state"
-    private val MANUFACTURERS = setOf("oneplus", "oppo", "realme")
 
-    override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.lowercase() in MANUFACTURERS
+    private const val LEVEL_KEY = "regular_charge_protection_open_power_level"
+    val manufacturers = setOf("oneplus", "oppo", "realme")
+
+    override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.lowercase() in manufacturers
 
     override fun readState(
         profile: DeviceProfile,
@@ -32,10 +34,12 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
         if (regularRead is ReadResult.Failed) return unavailableSettingRead(id, regularRead)
         if (smartRead is ReadResult.Failed) return unavailableSettingRead(id, smartRead)
 
-        val regular = (regularRead as? ReadResult.Value)?.value
-        val smart = (smartRead as? ReadResult.Value)?.value
-        if (regular !in setOf(null, "0", "1")) return unknownValue(regular.orEmpty())
-        if (smart !in setOf(null, "0", "1")) return unknownValue(smart.orEmpty())
+        if (regularRead !is ReadResult.Value) return unavailableSettingRead(id, regularRead)
+        if (smartRead !is ReadResult.Value) return unavailableSettingRead(id, smartRead)
+        val regular = regularRead.value
+        val smart = smartRead.value
+        if (regular != "0" && regular != "1") return unknownValue(regular)
+        if (smart != "0" && smart != "1") return unknownValue(smart)
 
         val evidence = chargingLimitEvidence(
             ChargingLimitEvidenceKind.CONFIG_SETTING,
@@ -48,22 +52,49 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
                 id,
             )
 
-            regular == "1" -> ChargingLimitState.Fixed(80, evidence = evidence)
+            regular == "1" -> regularLimit(profile, settings, regularRead, smartRead)
 
             smart == "1" -> ChargingLimitState.NoFixedLimit(
                 NoFixedLimitKind.ADAPTIVE,
                 evidence,
             )
 
-            regular != null || smart != null -> ChargingLimitState.NoFixedLimit(
-                NoFixedLimitKind.DISABLED,
-                evidence,
+            else -> ChargingLimitState.NoFixedLimit(NoFixedLimitKind.DISABLED, evidence)
+        }
+    }
+
+    private const val FIXED_ROM = 15
+    private const val ADJUSTABLE_ROM = 16
+    private const val FIXED_LIMIT = 80
+    private val sliderLevels = setOf("80", "85", "90", "95", "100")
+
+    private fun regularLimit(
+        profile: DeviceProfile,
+        settings: SettingReader,
+        regular: ReadResult.Value<String>,
+        smart: ReadResult.Value<String>,
+    ): ChargingLimitState {
+        val level = settings.read(SettingNamespace.SYSTEM, LEVEL_KEY)
+        val evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, regular, smart, level)
+        val legacy = profile.oplusMajor == FIXED_ROM
+        val adjustable = profile.oplusMajor == ADJUSTABLE_ROM && profile.manufacturer.equals("realme", true) &&
+            profile.model.equals("RMX5000", true)
+        fun unknown(reason: ChargingLimitUnavailableReason) =
+            ChargingLimitState.Unavailable(reason, id, LEVEL_KEY, protectionEnabled = true)
+        return when {
+            legacy && level is ReadResult.Absent -> ChargingLimitState.Fixed(FIXED_LIMIT, evidence = evidence)
+
+            level !is ReadResult.Value -> unavailableSettingRead(id, level).copy(protectionEnabled = true)
+
+            level.value !in sliderLevels -> unknown(ChargingLimitUnavailableReason.INVALID_PERCENT)
+
+            legacy && level.value != FIXED_LIMIT.toString() -> unknown(
+                ChargingLimitUnavailableReason.CONFLICTING_SIGNALS,
             )
 
-            else -> ChargingLimitState.Unavailable(
-                ChargingLimitUnavailableReason.SETTING_ABSENT,
-                id,
-            )
+            legacy || adjustable -> ChargingLimitState.Fixed(level.value.toInt(), evidence = evidence)
+
+            else -> unknown(ChargingLimitUnavailableReason.UNKNOWN_VALUE)
         }
     }
 

@@ -219,7 +219,7 @@ internal object PrivilegedAccess : CommandExecutor {
             AdvancedBatteryStatsCollector.collectAdb(
                 context,
                 setOf(AdbBatteryPermission.DUMP),
-                forMonitoring = true,
+                mode = AdvancedBatteryStatsCollector.AdbMode.MONITORING,
             )
         }?.takeIf { accessRevision == revision && it.hasStats() }
     }

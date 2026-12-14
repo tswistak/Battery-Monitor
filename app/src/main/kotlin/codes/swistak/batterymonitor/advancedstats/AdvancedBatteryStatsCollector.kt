@@ -18,9 +18,13 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import codes.swistak.batterymonitor.advancedstats.oem.DiagnosticProbe
+import codes.swistak.batterymonitor.advancedstats.oem.KernelContextSource
 import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.advancedstats.oem.OemReadTransport
 import codes.swistak.batterymonitor.advancedstats.oem.OemTelemetry
+import codes.swistak.batterymonitor.advancedstats.oem.ServiceDiagnosticsSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnyxFrontlightSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherLenovoSource
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
@@ -295,6 +299,7 @@ internal object AdvancedBatteryStatsCollector {
         readBatteryManager: ((AdvancedBatterySnapshot) -> Unit)? = null,
         installedApk: String? = null,
         device: OemDevice = OemDevice.current(),
+        explicitRefresh: Boolean = false,
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot()
         snapshot.accessMethod = accessMethod
@@ -321,7 +326,7 @@ internal object AdvancedBatteryStatsCollector {
         }
         collectServiceFields(snapshot, batteryDump, dumpTime)
         collectSysfsFields(snapshot, executor, now, device)
-        collectOem(snapshot, executor, context, now, device, batteryDump, dumpTime, installedApk)
+        collectOem(snapshot, executor, context, now, device, batteryDump, dumpTime, installedApk, explicitRefresh)
         projectCollectedFields(snapshot, batteryDump)
         OemTelemetry.fillBatteryStatistics(snapshot)
 
@@ -329,13 +334,17 @@ internal object AdvancedBatteryStatsCollector {
         return snapshot
     }
 
+    enum class AdbMode { MONITORING, DIAGNOSTICS, MANUAL_REFRESH }
+
     fun collectAdb(
         context: Context,
         grants: Set<AdbBatteryPermission>,
         executor: CommandExecutor = PrivilegedShellExecutor(),
         now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
-        forMonitoring: Boolean = false,
+        mode: AdbMode = AdbMode.DIAGNOSTICS,
     ): AdvancedBatterySnapshot {
+        val forMonitoring = mode == AdbMode.MONITORING
+        val explicitRefresh = mode == AdbMode.MANUAL_REFRESH
         val snapshot = AdvancedBatterySnapshot().apply {
             accessMethod = AdvancedBatterySnapshot.ACCESS_ADB
             remoteUid = android.os.Process.myUid()
@@ -351,10 +360,14 @@ internal object AdvancedBatteryStatsCollector {
                 collectServiceFields(snapshot, fields, readTime)
                 projectServiceFields(snapshot, fields)
                 projectCollectedFields(snapshot, fields)
-                if (!forMonitoring) {
-                    collectOem(snapshot, null, context, now, OemDevice.current(), fields, readTime)
-                    OemTelemetry.fillBatteryStatistics(snapshot)
-                }
+            }
+            if (!forMonitoring && (fields.isNotEmpty() || explicitRefresh)) {
+                collectOem(
+                    snapshot, null, context, now, OemDevice.current(), fields, readTime,
+                    explicitRefresh = explicitRefresh,
+                    adbCapacity = { readAdbCapacity(context, executor) },
+                )
+                OemTelemetry.fillBatteryStatistics(snapshot)
             }
             val hasServiceTemperature =
                 fields["temperature"]?.toIntOrNull()?.let { it in -1000..2000 } == true
@@ -367,6 +380,12 @@ internal object AdvancedBatteryStatsCollector {
         }
         snapshot.capturedAtMillis = System.currentTimeMillis()
         return snapshot
+    }
+
+    private fun readAdbCapacity(context: Context, executor: CommandExecutor): String? {
+        fun allowed() = executor.isValid && !Thread.currentThread().isInterrupted &&
+            AdbBatteryPermission.DUMP.isGranted(context)
+        return if (allowed()) executor.runRaw(DiagnosticProbe.ANDROID.command)?.takeIf { allowed() } else null
     }
 
     private val thermalBatterySensor = Regex(
@@ -689,7 +708,11 @@ internal object AdvancedBatteryStatsCollector {
         }
     }
 
-    fun collectAppRaw(context: Context, cancelled: () -> Boolean): AdvancedBatterySnapshot {
+    fun collectAppRaw(
+        context: Context,
+        explicitRefresh: Boolean = false,
+        cancelled: () -> Boolean,
+    ): AdvancedBatterySnapshot {
         val shell = PrivilegedShellExecutor()
         val grants = AdbBatteryPermission.granted(context)
         fun active() = !cancelled() && !Thread.currentThread().isInterrupted
@@ -708,6 +731,7 @@ internal object AdvancedBatteryStatsCollector {
             context,
             AdbBatteryPermission.BATTERY_STATS !in grants,
             readServiceDump = AdbBatteryPermission.DUMP !in grants,
+            explicitRefresh = explicitRefresh,
         )
     }
 
@@ -720,7 +744,19 @@ internal object AdvancedBatteryStatsCollector {
         batteryDump: Map<String, String>,
         dumpTime: BatteryMeasurementTime,
         installedApk: String? = null,
+        explicitRefresh: Boolean = false,
+        adbCapacity: (() -> String?)? = null,
     ) {
+        val shell = snapshot.remoteUid in setOf(0, 2000) && snapshot.accessMethod in setOf(
+            AdvancedBatterySnapshot.ACCESS_ROOT,
+            AdvancedBatterySnapshot.ACCESS_SHIZUKU,
+        )
+        val probes = when {
+            !explicitRefresh -> emptySet()
+            executor == null -> setOf(DiagnosticProbe.ANDROID)
+            shell -> DiagnosticProbe.entries.toSet()
+            else -> setOf(DiagnosticProbe.PROPERTIES, DiagnosticProbe.GESTURES)
+        }
         val transport = OemReadTransport(
             executor,
             device,
@@ -737,16 +773,18 @@ internal object AdvancedBatteryStatsCollector {
                     }.getOrNull()
                 }
             },
-            allowLogs = snapshot.remoteUid in setOf(0, 2000) && snapshot.accessMethod in setOf(
-                AdvancedBatterySnapshot.ACCESS_ROOT,
-                AdvancedBatterySnapshot.ACCESS_SHIZUKU,
-            ),
+            allowLogs = shell,
+            probes = probes,
+            adbCapacity = adbCapacity,
             readLenovoBattery = {
                 val root = snapshot.accessMethod == AdvancedBatterySnapshot.ACCESS_ROOT
                 OtherLenovoSource.readFrom(executor.takeIf { root }, installedApk.takeIf { root })
             },
         )
-        OemTelemetry.collect(snapshot, transport, frameworkOnly = executor == null)
+        val additional = if (explicitRefresh) {
+            listOf(ServiceDiagnosticsSource, OnyxFrontlightSource, KernelContextSource)
+        } else emptyList()
+        OemTelemetry.collect(snapshot, transport, frameworkOnly = executor == null, additional = additional)
     }
 
     private fun parseDump(dump: String?): MutableMap<String, String> {

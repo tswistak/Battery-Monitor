@@ -138,7 +138,9 @@
     <string name="pref_cat_target_levels" formatted="false">Target levels</string>
     <string name="pref_charging_target_mode" formatted="false">Charging target</string>
     <string name="pref_charging_target_mode_help" formatted="false">“Automatic” uses a fixed device charging target when Battery Monitor can read one, and otherwise uses 100%. Adaptive charging still targets 100%. “Custom” uses your chosen level for charging estimates and “Charging target reached” alarms.\n
-    Automatic detection may work on Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme, and Sony Xperia devices, and on devices running GrapheneOS or LineageOS—particularly when root or Shizuku access is available. It relies on software signals, so availability and accuracy are not guaranteed even for the listed manufacturers. Untested models or OS versions in these families may also work, but devices from other manufacturers are not currently detected automatically.</string>
+    Detection may work on selected devices and systems, particularly when root or Shizuku access is available. It relies on software signals, so availability and accuracy are not guaranteed.</string>
+    <string name="charging_target_managed">System-managed charging target: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Protection is on. The limit is unknown, so Battery Monitor uses 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Device charging target: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Custom charging target</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">No fixed device charging target detected — using 100%</string>
@@ -644,6 +646,14 @@
     <string name="diag_field_energy_counter" formatted="false">Energy counter</string>
     <string name="diag_section_capacity" formatted="false">Capacity</string>
     <string name="diag_help_capacity" formatted="false">Shows full-charge capacity, design capacity, and estimated health. Estimated health is calculated as full-charge capacity divided by design capacity, so it is only as accurate as the values reported by the device.</string>
+    <string name="diag_qg_power_limit">Estimated discharge power capability</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android estimated capacity</string>
+    <string name="diag_android_learned">Android last learned capacity</string>
+    <string name="diag_android_min">Android historical minimum learned capacity</string>
+    <string name="diag_android_max">Android historical maximum learned capacity</string>
+    <string name="diag_miui_cycles">MIUI service cycle count</string>
     <string name="diag_field_cycle_count" formatted="false">Cycle count</string>
     <string name="diag_field_equivalent_discharge_cycles">Equivalent discharge cycles</string>
     <string name="diag_field_reported_capacity" formatted="false">Reported capacity</string>

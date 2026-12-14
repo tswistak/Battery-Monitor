@@ -66,6 +66,8 @@ internal interface OemReadAccess {
     fun log(tags: List<String>): OemRaw = OemRaw("logcat", availability = OemAvailability.UNSUPPORTED)
 
     fun batteryDump(keys: Set<String>): List<OemRaw> = emptyList()
+    fun probe(probe: DiagnosticProbe): List<OemRaw> = emptyList()
+
     fun batteryExtras(keys: Set<String>): List<OemRaw> = emptyList()
     fun lenovoBattery(): List<OemRaw> = emptyList()
 }

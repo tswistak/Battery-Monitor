@@ -272,6 +272,19 @@ class ChargingLimitAlarmRefreshTest {
         assertEquals(listOf(85), chargingAlarms)
     }
 
+    @Test
+    fun `a confirmed hundred percent never replays a lower target crossing`() = with(Session()) {
+        primeAt(79)
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        readResult = fixed(100)
+        observe(80)
+        completeRead()
+        assertEquals(100, predictionTarget)
+        observe(85)
+        observe(99)
+        assertTrue(chargingAlarms.isEmpty())
+    }
+
     private class Session {
         private val app = RuntimeEnvironment.getApplication()
         val preferences =

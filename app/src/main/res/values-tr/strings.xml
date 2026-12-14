@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Hedef seviyeler</string>
     <string name="pref_charging_target_mode" formatted="false">Şarj hedefi</string>
     <string name="pref_charging_target_mode_help" formatted="false">“Otomatik (önerilen)”, Battery Monitor okuyabiliyorsa sabit cihaz şarj sınırını, aksi halde 100% kullanır. Uyarlanabilir şarj yine 100% hedefler. “Özel”, şarj tahminleri ve “Şarj hedefine ulaşıldı” alarmları için seçtiğiniz seviyeyi kullanır.\n
-    Otomatik algılama Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme ve Sony Xperia cihazlarda ve GrapheneOS veya LineageOS çalıştıran cihazlarda, özellikle root ya da Shizuku erişimi varsa çalışabilir. Yazılım sinyallerine dayandığından, listelenen üreticilerde bile kullanılabilirlik ve doğruluk garanti edilmez. Bu ailelerdeki denenmemiş modeller veya işletim sistemi sürümleri de çalışabilir, ancak diğer üreticilerin cihazları şu anda otomatik olarak algılanmaz.</string>
+    Otomatik algılama, özellikle root veya Shizuku erişimi varsa bazı cihazlarda ve sistemlerde çalışabilir. Kullanılabilirlik ve doğruluk yazılım sinyallerine bağlıdır.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Cihaz şarj sınırı: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Özel hedef</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Sabit cihaz sınırı algılanmadı — 100% kullanılıyor</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">Enerji sayacı</string>
     <string name="diag_section_capacity" formatted="false">Kapasite</string>
     <string name="diag_help_capacity" formatted="false">Tam şarj kapasitesini, tasarım kapasitesini ve tahmini sağlığı gösterir. Tahmini sağlık, tam şarj kapasitesinin tasarım kapasitesine bölünmesiyle hesaplanır; bu nedenle doğruluğu cihazın bildirdiği değerlere bağlıdır.</string>
+    <string name="charging_target_managed">Sistemin yönettiği şarj hedefi: %%%1$d</string>
+    <string name="charging_target_unresolved" formatted="false">Koruma açık. Sınır bilinmediğinden %100 kullanılır.</string>
+    <string name="diag_qg_power_limit">Tahmini kullanılabilir deşarj gücü</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android’in tahmini kapasitesi</string>
+    <string name="diag_android_learned">Android’in son öğrendiği kapasite</string>
+    <string name="diag_android_min">Android’in öğrendiği en düşük kapasite</string>
+    <string name="diag_android_max">Android’in öğrendiği en yüksek kapasite</string>
+    <string name="diag_miui_cycles">MIUI hizmetine göre döngü sayısı</string>
     <string name="diag_field_cycle_count" formatted="false">Döngü sayısı</string>
     <string name="diag_field_equivalent_discharge_cycles">Eşdeğer deşarj döngüleri</string>
     <string name="diag_field_reported_capacity" formatted="false">Bildirilen kapasite</string>

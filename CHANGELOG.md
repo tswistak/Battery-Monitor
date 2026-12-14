@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Improved
+
+- OEM-specific data readings.
+
 ## 2.2.0
 
 ### New

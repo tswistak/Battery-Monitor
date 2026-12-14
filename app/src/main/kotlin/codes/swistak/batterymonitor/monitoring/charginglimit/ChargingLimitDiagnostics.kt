@@ -120,9 +120,13 @@ internal class ChargingLimitDiagnostics(
     )
 
     fun capture(condition: ChargingDiagnosticCondition): ChargingDiagnosticSnapshot {
-        val profile = AndroidDeviceProfile.current(appContext)
+        val propertyReads = PROPERTY_KEYS.associateWith { key -> runDiscoveryCommand("getprop $key") }
+        val profile = AndroidDeviceProfile.current(appContext).withRomVersion { key ->
+            propertyReads[key]?.takeIf { it.succeeded }?.output
+        }
         val sectionStatus = sortedMapOf<String, String>()
         val batteryState = collectBatteryState()
+        if (profile.hasLineageSettingsProvider) collectLineageHealth(sectionStatus)
         return ChargingDiagnosticSnapshot(
             condition = condition,
             capturedAtEpochMillis = System.currentTimeMillis(),
@@ -138,8 +142,8 @@ internal class ChargingLimitDiagnostics(
             ),
             discoveryAccess = collectDiscoveryAccess(),
             sectionStatus = sectionStatus,
-            settings = collectSettings(sectionStatus),
-            properties = collectProperties(sectionStatus),
+            settings = collectSettings(sectionStatus, profile),
+            properties = collectProperties(sectionStatus, propertyReads),
             systemPackages = collectSystemPackages(sectionStatus),
             powerSupplyNodes = collectPowerSupplyNodes(profile, sectionStatus),
             batteryState = batteryState,
@@ -173,7 +177,17 @@ internal class ChargingLimitDiagnostics(
         )
     }
 
-    private fun collectSettings(sectionStatus: MutableMap<String, String>): Map<String, String> {
+    private fun collectLineageHealth(status: MutableMap<String, String>) {
+        val owner = DeviceProfileSignals.lineageProvider(appContext.packageManager) ?: return
+        val read = runDiscoveryCommand("dumpsys -t 3 lineagehealth 2>&1 | head -c 8193")
+        if (DeviceProfileSignals.lineageProvider(appContext.packageManager) != owner) return
+        status["lineagehealth"] = "${lineageHealthSummary(read.output)} [${read.source}]"
+    }
+
+    private fun collectSettings(
+        sectionStatus: MutableMap<String, String>,
+        profile: DeviceProfile,
+    ): Map<String, String> {
         val result = sortedMapOf<String, String>()
         SettingNamespace.entries.filter { it != SettingNamespace.LINEAGE_SYSTEM }.forEach { ns ->
             val read = runDiscoveryCommand("settings list ${ns.commandName}")
@@ -182,7 +196,7 @@ internal class ChargingLimitDiagnostics(
                 val separator = line.indexOf('=')
                 if (separator <= 0) return@forEach
                 val key = line.substring(0, separator).trim()
-                if (!SETTINGS_DISCOVERY_NAME.containsMatchIn(key) || isSensitiveName(key)) {
+                if (!matchesDiscoverySetting(ns, key) || isSensitiveName(key)) {
                     return@forEach
                 }
                 result["${ns.commandName}/$key"] =
@@ -190,6 +204,11 @@ internal class ChargingLimitDiagnostics(
             }
         }
 
+        // Some builds deny listing a namespace but permit reading individual settings.
+        for ((ns, key) in diagnosticSettingKeys(profile)) {
+            val path = "${ns.commandName}/$key"
+            if (path !in result) result[path] = settingReader.read(ns, key).toDiagnosticValue()
+        }
         val lineageStatuses = linkedSetOf<String>()
         LINEAGE_KEYS.forEach { key ->
             val read = settingReader.read(SettingNamespace.LINEAGE_SYSTEM, key)
@@ -202,18 +221,19 @@ internal class ChargingLimitDiagnostics(
         return result
     }
 
-    private fun collectProperties(sectionStatus: MutableMap<String, String>): Map<String, String> =
-        PROPERTY_KEYS.associateWith { key ->
-            val read = runDiscoveryCommand("getprop $key")
-            sectionStatus["properties/$key"] = read.status
-            if (!read.succeeded) {
-                "<failed:COMMAND_FAILED> [${read.source}]"
-            } else if (read.output.isNullOrBlank()) {
-                "<absent> [${read.source}]"
-            } else {
-                "${sanitizeKnownProperty(read.output.trim())} [${read.source}]"
-            }
+    private fun collectProperties(
+        sectionStatus: MutableMap<String, String>,
+        reads: Map<String, DiscoveryCommandRead>,
+    ): Map<String, String> = reads.mapValues { (key, read) ->
+        sectionStatus["properties/$key"] = read.status
+        if (!read.succeeded) {
+            "<failed:COMMAND_FAILED> [${read.source}]"
+        } else if (read.output.isNullOrBlank()) {
+            "<absent> [${read.source}]"
+        } else {
+            "${sanitizeKnownProperty(read.output.trim())} [${read.source}]"
         }
+    }
 
     private fun collectSystemPackages(sectionStatus: MutableMap<String, String>): Map<String, String> {
         val read = runDiscoveryCommand("pm list packages -s")
@@ -470,21 +490,15 @@ internal class ChargingLimitDiagnostics(
 
     private fun ChargingLimitState.toDiagnosticText(): String = when (this) {
         is ChargingLimitState.Fixed ->
-            "fixed(configured=$configuredPercent,effective=$effectivePercent,evidence=${evidence.kind},sources=${
-                evidence.sources.sortedBy { it.name }
-            })"
+            "fixed(configured=$configuredPercent,effective=$effectivePercent,systemManaged=$systemManaged," +
+                "evidence=${evidence.kind},sources=${evidence.sources.sortedBy { it.name }})"
 
         is ChargingLimitState.NoFixedLimit ->
-            "no_fixed_limit(kind=$kind,evidence=${evidence.kind},sources=${evidence.sources.sortedBy {
-                it.name
-            }})"
+            "no_fixed_limit(kind=$kind,evidence=${evidence.kind},sources=${evidence.sources.sortedBy { it.name }})"
 
         is ChargingLimitState.Unavailable ->
-            "unavailable(reason=$reason,detail=${
-                detail?.let(
-                    redactor::sanitize,
-                ) ?: "none"
-            })"
+            "unavailable(reason=$reason,enabled=${if (protectionEnabled) "yes" else "unknown"}," +
+                "detail=${detail?.let(redactor::sanitize) ?: "none"})"
     }
 
     private fun isSensitiveName(name: String): Boolean = SENSITIVE_NAME.containsMatchIn(name)
@@ -501,6 +515,11 @@ internal class ChargingLimitDiagnostics(
             "battery|batt|charg|protect|lrc",
             RegexOption.IGNORE_CASE,
         )
+
+        internal fun matchesDiscoverySetting(namespace: SettingNamespace, key: String): Boolean =
+            SETTINGS_DISCOVERY_NAME.containsMatchIn(key) ||
+                (namespace == SettingNamespace.SYSTEM && key in setOf("UserSmartPeakCap", "asw_ui_state"))
+
         private val SENSITIVE_NAME = Regex(
             "(?:^|[^a-z0-9])(?:serial|serial_number|serialnumber|imei|imsi|android_id|battery_id|phone_number|subscriber_id|email|account_name|token|secret|password|credential)(?:$|[^a-z0-9])",
             RegexOption.IGNORE_CASE,
@@ -519,6 +538,7 @@ internal class ChargingLimitDiagnostics(
             "ro.lineage.version",
             "ro.build.version.oneui",
             "ro.mi.os.version.name",
+            "ro.mi.os.version.code",
             "ro.build.version.oplusrom",
             "ro.build.version.emui",
             "ro.build.version.magic",

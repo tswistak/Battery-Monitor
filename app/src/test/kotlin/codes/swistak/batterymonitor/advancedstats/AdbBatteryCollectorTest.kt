@@ -30,6 +30,46 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], application = Application::class)
 class AdbBatteryCollectorTest {
     @Test
+    fun `only explicit DUMP refresh reads the filtered capacity summary and revocation invalidates it`() {
+        val app = RuntimeEnvironment.getApplication()
+        val dump = AdbBatteryPermission.DUMP
+        shadowOf(app).grantPermissions(dump.permissionName)
+        var calls = 0
+        var revoke = false
+        val executor = object : CommandExecutor {
+            override fun run(command: String): String = when {
+                command == "dumpsys battery" -> "Current Battery Service state:\n  temperature: 235"
+
+                command == "dumpsys thermalservice" -> "HAL Ready: false"
+
+                "batterystats --charged" in command -> {
+                    calls++
+                    if (revoke) shadowOf(app).denyPermissions(dump.permissionName)
+                    "Last learned battery capacity: 4401 mAh\n__SUMMARY_END__"
+                }
+
+                else -> error("Unexpected DUMP-only command")
+            }
+        }
+        fun collect(mode: AdvancedBatteryStatsCollector.AdbMode) = AdvancedBatteryStatsCollector.collectAdb(
+            app,
+            setOf(dump),
+            executor,
+            mode = mode,
+        )
+        assertTrue(collect(AdvancedBatteryStatsCollector.AdbMode.MONITORING).oemReadings.isEmpty())
+        collect(AdvancedBatteryStatsCollector.AdbMode.DIAGNOSTICS)
+        assertEquals(0, calls)
+        val refresh = AdvancedBatteryStatsCollector.AdbMode.MANUAL_REFRESH
+        val reading = collect(refresh).oemReadings.single { it.raw.path.endsWith("Last learned battery capacity") }
+        assertEquals(AdvancedBatterySnapshot.ACCESS_ADB, reading.backend)
+        assertEquals("4401", reading.measurements.single().value)
+        revoke = true
+        assertTrue(collect(refresh).oemReadings.none { it.measurements.any { m -> m.metric == "android_learned" } })
+        assertEquals(2, calls)
+    }
+
+    @Test
     fun `independent grants expose only protected properties or the service report, and revocation removes their readings`() {
         val app = RuntimeEnvironment.getApplication()
         val manager = shadowOf(app.getSystemService(BatteryManager::class.java))

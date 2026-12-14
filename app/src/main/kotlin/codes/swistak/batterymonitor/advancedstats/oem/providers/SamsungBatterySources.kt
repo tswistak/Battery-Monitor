@@ -224,6 +224,8 @@ internal object SamsungFrameworkSource : OemDataSource {
         "mSavedBatteryBsoh",
         "mSavedBatteryFirstUseDate",
         "battery FirstUseDate",
+        "LLB MAN",
+        "LLB CAL",
     )
 
     override fun matches(device: OemDevice) = device.isBrand("samsung")
@@ -231,17 +233,21 @@ internal object SamsungFrameworkSource : OemDataSource {
     override fun collect(access: OemReadAccess): List<OemRaw> = access.batteryDump(fields).map { reading ->
         val value = reading.value
         if (reading.availability != OemAvailability.SUCCESS || value == null) reading
-        else if (packValues(value) == null) reading.copy(availability = OemAvailability.MALFORMED)
+        else if (reading.path.substringAfterLast(" / ") in llbMetrics) {
+            if (firstUseDate(value.trim()) == null) reading.copy(availability = OemAvailability.MALFORMED)
+            else reading
+        } else if (packValues(value) == null) reading.copy(availability = OemAvailability.MALFORMED)
         else reading
     }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> =
         raw.successfulReadings().flatMap { (path, rawValue) ->
             val field = path.substringAfterLast(" / ")
+            val llbMetric = llbMetrics[field]
+            if (llbMetric != null) return@flatMap llbDate(path, rawValue, llbMetric)
             val entries = packValues(rawValue) ?: return@flatMap emptyList()
             entries.mapIndexedNotNull { index, value ->
-                val channel =
-                    if (entries.size > 1 || rawValue.startsWith('[')) index.toString() else null
+                val channel = packChannel(rawValue, entries.size, index)
 
                 fun pack(metric: String, formatted: String, unit: OemUnit, kind: OemKind) =
                     OemMeasurement(metric, path, formatted, unit, kind, OemScope.PACK, channel)
@@ -268,6 +274,17 @@ internal object SamsungFrameworkSource : OemDataSource {
                 }
             }
         }
+
+    private fun packChannel(raw: String, size: Int, index: Int): String? =
+        if (size > 1 || raw.startsWith('[')) index.toString() else null
+
+    private val llbMetrics = mapOf("LLB MAN" to "samsung_llb_man", "LLB CAL" to "samsung_llb_cal")
+
+    private fun llbDate(path: String, raw: String, metric: String) = listOfNotNull(
+        firstUseDate(raw)?.let {
+            OemMeasurement(metric, path, it, OemUnit.NONE, OemKind.METADATA)
+        },
+    )
 
     private fun packValues(raw: String): List<String>? = when {
         raw.startsWith('[') && raw.endsWith(']') -> raw.substring(1, raw.lastIndex).split(',')

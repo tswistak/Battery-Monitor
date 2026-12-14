@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">目標電量</string>
     <string name="pref_charging_target_mode" formatted="false">充電目標</string>
     <string name="pref_charging_target_mode_help" formatted="false">「自動（建議）」模式在 Battery Monitor 可讀取時使用裝置的固定充電上限，否則使用 100%。自適應充電的目標仍為 100%。「自訂」模式會使用您選擇的電量，作為充電估算及「已達到充電目標」警報的目標。\n
-    自動偵測可能適用於 Google Pixel、Samsung Galaxy、Xiaomi/Redmi/POCO、OnePlus/Oppo/Realme、Sony Xperia，以及執行 GrapheneOS 或 LineageOS 的裝置，尤其是在具有 root 或 Shizuku 存取權時。偵測依賴軟體訊號，因此即使是列出的製造商，也不保證可用性或準確性。這些系列中未測試的機型或作業系統版本也可能適用，但目前不會自動偵測其他製造商的裝置。</string>
+    自動偵測可能適用於部分裝置和系統，尤其是具有 root 或 Shizuku 存取權時。能否使用及準確程度取決於軟體訊號。</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">裝置充電上限：%1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">自訂目標</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">未偵測到固定的裝置上限 — 使用 100%</string>
@@ -639,6 +639,16 @@
     <string name="diag_field_energy_counter" formatted="false">能量计数器</string>
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">會顯示滿充容量、設計容量與估計健康度。估計健康度是以滿充容量除以設計容量計算，因此準確度取決於裝置回報的數值。</string>
+    <string name="charging_target_managed">系統管理的充電目標: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">保護已啟用。由於上限不明，將使用 100%。</string>
+    <string name="diag_qg_power_limit">預估可用放電功率</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android 預估容量</string>
+    <string name="diag_android_learned">Android 最近學習到的容量</string>
+    <string name="diag_android_min">Android 學習到的最低容量</string>
+    <string name="diag_android_max">Android 學習到的最高容量</string>
+    <string name="diag_miui_cycles">MIUI 服務回報的循環次數</string>
     <string name="diag_field_cycle_count" formatted="false">循环次数</string>
     <string name="diag_field_equivalent_discharge_cycles">等效放電循環次數</string>
     <string name="diag_field_reported_capacity" formatted="false">报告容量</string>

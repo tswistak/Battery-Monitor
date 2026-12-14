@@ -138,7 +138,9 @@
     <string name="pref_cat_target_levels" formatted="false">Docelowe poziomy</string>
     <string name="pref_charging_target_mode" formatted="false">Cel ładowania</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automatyczny” używa stałego celu ładowania urządzenia, gdy Monitor baterii potrafi go odczytać, a w przeciwnym razie używa 100%. Ładowanie adaptacyjne nadal ma cel 100%. „Własny” używa wybranego przez Ciebie poziomu do szacunków ładowania i alarmów „Osiągnięto cel ładowania”.\n
-    Automatyczne wykrywanie może działać na urządzeniach Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme i Sony Xperia, a także na urządzeniach z GrapheneOS lub LineageOS — szczególnie gdy możliwy jest dostęp do roota albo Shizuku. Opiera się na sygnałach programowych, dlatego dostępność i dokładność nie są gwarantowane nawet u wymienionych producentów. Nieprzetestowane modele lub wersje systemów z tych rodzin mogą również działać, ale urządzenia innych producentów nie są obecnie wykrywane automatycznie.</string>
+    Wykrywanie może działać na wybranych urządzeniach i systemach, szczególnie gdy dostęp do roota albo Shizuku jest możliwy. Opiera się na sygnałach programowych, dlatego dostępność i dokładność nie są gwarantowane.</string>
+    <string name="charging_target_managed">Cel ładowania zarządzany przez system: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Ochrona jest włączona. Limit jest nieznany, dlatego Monitor baterii używa 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Cel ładowania urządzenia: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Własny cel</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nie wykryto stałego celu w urządzeniu — używane 100%</string>
@@ -654,6 +656,14 @@
     <string name="diag_field_energy_counter" formatted="false">Licznik energii</string>
     <string name="diag_section_capacity" formatted="false">Pojemność</string>
     <string name="diag_help_capacity" formatted="false">Pokazuje pojemność pełnego naładowania, pojemność projektową i szacowaną kondycję. Szacowana kondycja jest obliczana jako pojemność pełnego naładowania podzielona przez pojemność projektową, więc jej dokładność zależy od wartości odnotowanych przez urządzenie.</string>
+    <string name="diag_qg_power_limit">Szacowana wydajność mocy rozładowania</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Pojemność szacowana przez Androida</string>
+    <string name="diag_android_learned">Pojemność ostatnio wyuczona przez Androida</string>
+    <string name="diag_android_min">Minimalna historyczna pojemność wyuczona przez Androida</string>
+    <string name="diag_android_max">Maksymalna historyczna pojemność wyuczona przez Androida</string>
+    <string name="diag_miui_cycles">Liczba cykli usługi MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Liczba cykli</string>
     <string name="diag_field_equivalent_discharge_cycles">Ekwiwalent cykli rozładowania</string>
     <string name="diag_field_reported_capacity" formatted="false">Zgłoszona pojemność</string>

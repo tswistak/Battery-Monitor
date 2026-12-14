@@ -59,6 +59,8 @@ internal class OemReadTransport(
     private val allowed: () -> Boolean = { true },
     private val allowLogs: Boolean = false,
     private val readLenovoBattery: () -> List<OemRaw> = { emptyList() },
+    private val probes: Set<DiagnosticProbe> = emptySet(),
+    private val adbCapacity: (() -> String?)? = null,
 ) : OemReadAccess {
     private val stopAt = System.nanoTime() + TimeUnit.SECONDS.toNanos(25)
     private val batteryIntent by lazy(intent)
@@ -159,6 +161,17 @@ internal class OemReadTransport(
             "logcat -b main -b system -t '$earliest.000' -v threadtime -v epoch $filters '*:S' 2>/dev/null",
         )?.takeIf { active } else null
         return OemRaw(source, output, time = time)
+    }
+
+    override fun probe(probe: DiagnosticProbe): List<OemRaw> {
+        if (probe !in probes || !active) return emptyList()
+        val time = now()
+        val output = when {
+            executor != null -> executor.runRaw(probe.command)
+            probe == DiagnosticProbe.ANDROID -> adbCapacity?.invoke()
+            else -> null
+        }
+        return if (active) probe.commandRows(output).map { it.copy(time = time) } else emptyList()
     }
 
     override fun batteryDump(keys: Set<String>): List<OemRaw> = keys.mapNotNull { key ->

@@ -285,6 +285,14 @@ internal object XiaomiChargePumpSource : OemDataSource {
 }
 
 internal object XiaomiLegacyGaugeSource : OemDataSource {
+    private fun OemRaw.dischargeCapability() = numeric(
+        "qg_power_limit",
+        OemUnit.MICROWATTS,
+        maximum = Int.MAX_VALUE - 1L,
+        kind = OemKind.ESTIMATE,
+        note = "Estimated discharge capability at the minimum system voltage.",
+    )
+
     override val id = "xiaomi.qpnp_gauge"
     override val schema = "qpnp-fg-qg-1"
     private const val FG = "DRIVER=qcom,qpnp-fg"
@@ -311,6 +319,7 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
 
             else -> listOf(
                 "cycle_counts",
+                "power_now",
                 "time_to_full_avg",
                 "time_to_empty_avg",
                 "resistance_now",
@@ -387,6 +396,8 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
                     unit = OemUnit.MICRO_OHM,
                     minimum = 1,
                 ) else null
+
+                "power_now" -> if (driver == QG && ready) reading.dischargeCapability() else null
 
                 "resistance_id" -> if (driver == QG) reading.numeric(
                     unit = OemUnit.OHM,

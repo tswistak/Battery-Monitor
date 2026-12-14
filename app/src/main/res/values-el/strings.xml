@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Επίπεδα-στόχοι</string>
     <string name="pref_charging_target_mode" formatted="false">Στόχος φόρτισης</string>
     <string name="pref_charging_target_mode_help" formatted="false">Η «Αυτόματα (συνιστάται)» χρησιμοποιεί σταθερό όριο φόρτισης της συσκευής όταν το Battery Monitor μπορεί να το διαβάσει, διαφορετικά 100%. Η προσαρμοστική φόρτιση εξακολουθεί να στοχεύει το 100%. Η «Προσαρμοσμένο» χρησιμοποιεί την επιλεγμένη στάθμη για εκτιμήσεις φόρτισης και συναγερμούς «Επιτεύχθηκε ο στόχος φόρτισης».\n
-    Η αυτόματη ανίχνευση μπορεί να λειτουργήσει σε συσκευές Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme και Sony Xperia, καθώς και σε συσκευές με GrapheneOS ή LineageOS, ιδιαίτερα όταν υπάρχει πρόσβαση root ή Shizuku. Βασίζεται σε σήματα λογισμικού, επομένως η διαθεσιμότητα και η ακρίβεια δεν είναι εγγυημένες ούτε για τους κατασκευαστές που αναφέρονται. Μπορεί επίσης να λειτουργήσει σε μη δοκιμασμένα μοντέλα ή εκδόσεις λειτουργικού αυτών των οικογενειών, αλλά συσκευές άλλων κατασκευαστών δεν ανιχνεύονται αυτόματα προς το παρόν.</string>
+    Η αυτόματη ανίχνευση μπορεί να λειτουργεί σε επιλεγμένες συσκευές και συστήματα, ιδιαίτερα με πρόσβαση root ή Shizuku. Η διαθεσιμότητα και η ακρίβειά της εξαρτώνται από τα σήματα του λογισμικού.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Όριο φόρτισης συσκευής: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Προσαρμοσμένος στόχος</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Δεν εντοπίστηκε σταθερό όριο συσκευής — χρησιμοποιείται 100%</string>
@@ -644,6 +644,16 @@
     <string name="diag_field_energy_counter" formatted="false">Μετρητής ενέργειας</string>
     <string name="diag_section_capacity" formatted="false">Χωρητικότητα</string>
     <string name="diag_help_capacity" formatted="false">Εμφανίζει χωρητικότητα πλήρους φόρτισης, ονομαστική χωρητικότητα και εκτιμώμενη υγεία. Η εκτιμώμενη υγεία υπολογίζεται ως χωρητικότητα πλήρους φόρτισης δια την ονομαστική χωρητικότητα, επομένως είναι τόσο ακριβής όσο και οι τιμές που αναφέρει η συσκευή.</string>
+    <string name="charging_target_managed">Στόχος φόρτισης από το σύστημα: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Η προστασία είναι ενεργή. Το όριο είναι άγνωστο, οπότε χρησιμοποιείται το 100%.</string>
+    <string name="diag_qg_power_limit">Εκτιμώμενη διαθέσιμη ισχύς εκφόρτισης</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Εκτιμώμενη χωρητικότητα Android</string>
+    <string name="diag_android_learned">Τελευταία χωρητικότητα που υπολόγισε το Android</string>
+    <string name="diag_android_min">Ελάχιστη χωρητικότητα που υπολόγισε το Android</string>
+    <string name="diag_android_max">Μέγιστη χωρητικότητα που υπολόγισε το Android</string>
+    <string name="diag_miui_cycles">Κύκλοι κατά την υπηρεσία MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Αριθμός κύκλων</string>
     <string name="diag_field_equivalent_discharge_cycles">Ισοδύναμοι κύκλοι αποφόρτισης</string>
     <string name="diag_field_reported_capacity" formatted="false">Αναφερόμενη χωρητικότητα</string>

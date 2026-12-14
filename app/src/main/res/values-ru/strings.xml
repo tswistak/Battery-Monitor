@@ -138,7 +138,7 @@
     <string name="pref_cat_target_levels" formatted="false">Целевые уровни</string>
     <string name="pref_charging_target_mode" formatted="false">Цель зарядки</string>
     <string name="pref_charging_target_mode_help" formatted="false">Режим «Автоматически (рекомендуется)» использует фиксированный предел зарядки устройства, если Battery Monitor может его прочитать, иначе 100%. Адаптивная зарядка по-прежнему нацелена на 100%. «Пользовательский» режим использует выбранный уровень для оценок зарядки и сигналов «Цель зарядки достигнута».\n
-    Автоматическое определение может работать на устройствах Google Pixel, Samsung Galaxy, Xiaomi/Redmi/POCO, OnePlus/Oppo/Realme и Sony Xperia, а также на устройствах с GrapheneOS или LineageOS, особенно при наличии доступа root или Shizuku. Оно основано на программных сигналах, поэтому доступность и точность не гарантируются даже для перечисленных производителей. Непроверенные модели или версии ОС из этих семейств также могут работать, но устройства других производителей сейчас автоматически не определяются.</string>
+    Автоматическое определение может работать на некоторых устройствах и системах, особенно при наличии доступа root или Shizuku. Доступность и точность зависят от программных сигналов.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Лимит зарядки устройства: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Пользовательская цель</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Фиксированный лимит устройства не обнаружен — используется 100 %</string>
@@ -654,6 +654,16 @@
     <string name="diag_field_energy_counter" formatted="false">Счетчик энергии</string>
     <string name="diag_section_capacity" formatted="false">Емкость</string>
     <string name="diag_help_capacity" formatted="false">Показывает емкость полного заряда, проектную емкость и расчетное состояние. Расчетное состояние вычисляется как емкость полного заряда, деленная на проектную емкость, поэтому точность зависит от значений, сообщаемых устройством.</string>
+    <string name="charging_target_managed">Цель зарядки под управлением системы: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Защита включена. Предел неизвестен, поэтому используется 100%.</string>
+    <string name="diag_qg_power_limit">Оценка доступной мощности разряда</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Оценка ёмкости Android</string>
+    <string name="diag_android_learned">Последняя ёмкость, определённая Android</string>
+    <string name="diag_android_min">Минимальная ёмкость, определённая Android</string>
+    <string name="diag_android_max">Максимальная ёмкость, определённая Android</string>
+    <string name="diag_miui_cycles">Число циклов по данным службы MIUI</string>
     <string name="diag_field_cycle_count" formatted="false">Количество циклов</string>
     <string name="diag_field_equivalent_discharge_cycles">Эквивалентные циклы разряда</string>
     <string name="diag_field_reported_capacity" formatted="false">Заявленная емкость</string>
