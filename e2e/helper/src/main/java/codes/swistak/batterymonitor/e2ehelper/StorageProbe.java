@@ -103,6 +103,9 @@ public final class StorageProbe extends Probe {
             case "stopMonitoring":
                 stopCurrentMonitoring(context);
                 return;
+            case "seedEmptyHistory":
+                replaceCurrentLogs(context, false, true);
+                return;
             case "seedSentinelData":
                 seedSentinelData(context);
                 break;

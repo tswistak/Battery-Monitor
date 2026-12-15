@@ -219,6 +219,7 @@ describe('Configured automatic history append', () => {
     it('migrates a localized destination with no pending rows and exports later IDs at the same time', async () => {
         await cleanInstallCurrent();
         await stopMonitoring();
+        await helperProbe('Storage', 'seedEmptyHistory');
         await launchApplication('settings', 'settings:advanced');
         await completeOnboarding();
         await clickText('Periodically save new logs to a folder');
@@ -240,6 +241,7 @@ describe('Configured automatic history append', () => {
             .filter((name) => name.endsWith('.csv'));
         expect(files).toHaveLength(1);
         const [filename] = files;
+        expect(parseCsv(await pullSharedFile(filename))).toHaveLength(1);
         const oldHeader = [
             'data',
             'godzina',
