@@ -115,6 +115,7 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.ui.components.ConnectedMarkerDash
 import codes.swistak.batterymonitor.ui.components.DisconnectedMarkerDash
+import codes.swistak.batterymonitor.ui.components.HistoryChargeWarning
 import codes.swistak.batterymonitor.ui.components.HistoryChartScale
 import codes.swistak.batterymonitor.ui.components.PowerMarkerGap
 import codes.swistak.batterymonitor.ui.components.PowerMarkerStrokeWidth
@@ -670,6 +671,7 @@ internal fun FullscreenChartScreen(
                 horizontalArrangement = Arrangement.spacedBy(BatterySpacing.xs),
             ) {
                 ChartIcon(R.drawable.ui_back, R.string.nav_up, true, onBack)
+                if (models.values.any { it.chargeWarning }) HistoryChargeWarning()
                 Box(Modifier.weight(1f)) {
                     ChartSelector(
                         title,

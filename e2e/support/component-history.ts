@@ -59,6 +59,7 @@ export function expectedComponentHistory(time: number) {
             voltage: 4007,
             currentMicroAmps: -140_000,
             remainingChargeMicroampHours: 2_070_000,
+            remainingChargeWarning: true,
             powerMonitors: [laterRail],
         },
     ];

@@ -170,8 +170,7 @@ internal class LogsRepository(context: Context) {
             database {
                 val parent = readHistory(
                     HistoryQuery(
-                        "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah " +
-                            "FROM logs WHERE _id = ? AND time = ?",
+                        "SELECT $HISTORY_COLUMNS FROM logs WHERE _id = ? AND time = ?",
                         arrayOf(key.id.toString(), key.time.toString()),
                     ),
                 ) { it.firstOrNull() }

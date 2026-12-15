@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Setări pentru ecranul „Stare actuală”</string>
     <string name="current_state_settings_help" formatted="false">Alege dacă se afișează încărcarea rămasă și dacă „Stare actuală” preferă curentul mediu al bateriei. Curentul este măsurat întotdeauna când este disponibil. Multiplicatorul corectează curentul și puterea calculată în întreaga aplicație; jurnalele păstrează curentul instantaneu original pentru ca multiplicatorul să poată fi schimbat ulterior.</string>
     <string name="pref_show_remaining_charge" formatted="false">Afișează încărcarea rămasă</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Afișezi încărcarea rămasă a bateriei raportată de dispozitiv în mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Afișează încărcarea rămasă a bateriei raportată de dispozitiv, în mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Afișezi încărcarea rămasă a bateriei raportată de dispozitiv în mAh? Valorile inconsecvente pot fi ascunse automat</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Unele dispozitive raportează valori imprecise. Battery Monitor colectează și analizează măsurătorile chiar și când sunt ascunse. Le poți afișa din nou din setări sau editând un widget. Pe ecranul „Istoric”, măsurătorile afectate pot fi marcate cu un avertisment. Dacă măsurătorile redevin coerente, aplicația poate propune reafișarea lor.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplicator</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Unele dispozitive raportează unități sau semne neașteptate. Înmulțește aici valoarea raportată pentru a corecta rezultatul afișat. Folosește „Detectează automat” pentru a încerca să deduci multiplicatorul curentului dintr-o citire a bateriei.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Preferă curentul mediu</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Folosești media recentă când este disponibilă?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Unele dispozitive oferă o medie recentă pe lângă curentul instantaneu. Perioada de mediere diferă în funcție de dispozitiv. „Stare actuală” folosește curentul instantaneu când media nu este disponibilă. Această opțiune se aplică numai la „Stare actuală”; jurnalele salvează întotdeauna citirea instantanee originală.</string>
+
+    <string name="charge_assessment" formatted="false">Evoluția sarcinii rămase</string>
+    <string name="charge_warning" formatted="false">Valoarea sarcinii rămase poate fi incorectă.</string>
+    <string name="charge_expected" formatted="false">Sarcina rămasă în mAh ar trebui să crească și să scadă odată cu procentul bateriei. Dispozitivul a raportat tendința opusă.</string>
+    <string name="charge_hidden" formatted="false">Pentru a evita informațiile înșelătoare, Battery Monitor a ascuns automat sarcina rămasă în locurile de mai jos. O poți afișa din nou din setări sau editând un widget. Verificarea continuă în fundal.</string>
+    <string name="charge_recovered" formatted="false">Măsurătorile recente par din nou coerente. Afișezi valorile ascunse automat?</string>
+    <string name="charge_restore" formatted="false">Afișează din nou</string>
+    <string name="charge_keep" formatted="false">Păstrează ascunse</string>
+    <string name="charge_widgets" formatted="false">Widgeturi</string>
+    <string name="charge_consistent">Măsurătorile recente par coerente</string>
+    <string name="charge_unknown">Date insuficiente</string>
 
     <string name="activity_until_charged" formatted="false">pana la incarcare completa</string>
     <string name="activity_until_drained" formatted="false">pana la descarcare completa</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Țintă de încărcare</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automat (recomandat)” folosește o limită fixă de încărcare a dispozitivului când Battery Monitor o poate citi, altfel folosește 100%. Încărcarea adaptivă țintește în continuare 100%. „Personalizat” folosește nivelul ales pentru estimările de încărcare și alarmele „Ținta de încărcare atinsă”.\n
     Detectarea automată poate funcționa pe anumite dispozitive și sisteme, mai ales cu acces root sau Shizuku. Disponibilitatea și precizia depind de semnalele software.</string>
+    <string name="charging_target_managed">Țintă de încărcare gestionată de sistem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Protecția este activă. Limita este necunoscută, deci se folosește 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Limita de încărcare a dispozitivului: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Țintă personalizată</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nu a fost detectată o limită fixă — se utilizează 100%</string>
@@ -649,8 +662,6 @@
     <string name="diag_field_energy_counter" formatted="false">Contor de energie</string>
     <string name="diag_section_capacity" formatted="false">Capacitate</string>
     <string name="diag_help_capacity" formatted="false">Afișează capacitatea la încărcare completă, capacitatea proiectată și starea estimată. Starea estimată se calculează ca raport între capacitatea la încărcare completă și capacitatea proiectată, astfel că precizia depinde de valorile raportate de dispozitiv.</string>
-    <string name="charging_target_managed">Țintă de încărcare gestionată de sistem: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Protecția este activă. Limita este necunoscută, deci se folosește 100%.</string>
     <string name="diag_qg_power_limit">Putere de descărcare disponibilă estimată</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

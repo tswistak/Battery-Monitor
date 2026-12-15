@@ -172,6 +172,7 @@ internal data class HistoryChartModel(
     val count: Long,
     val series: Map<HistorySelection, HistorySeries>,
     val events: List<HistoryEvent>,
+    val chargeWarning: Boolean = false,
 )
 
 internal fun historyChart(
@@ -231,6 +232,7 @@ internal fun historyChart(
     val events = mutableMapOf<Pair<Int, Int>, HistoryEvent>()
     val segments = LongArray(HistoryMetric.entries.size)
     var count = 0L
+    var chargeWarning = false
     var previousTime: Long? = null
     for (entry in records) {
         val record = entry.record
@@ -238,6 +240,7 @@ internal fun historyChart(
         val timeGap = historyHasTimeGap(previousTime, record.time, gapThresholdMillis)
         previousTime = record.time
         count++
+        if (record.chargeWarning && record.remainingChargeMicroampHours != null) chargeWarning = true
         val bucket = bucketIndex(record.time)
         val eventCode = historyEventCode(record.status)
         val event = HistoryEvent.indexFor(eventCode)
@@ -286,8 +289,12 @@ internal fun historyChart(
             )
         },
         events.values.sortedBy { it.first },
+        chargeWarning,
     )
 }
+
+internal const val HISTORY_COLUMNS = "_id, status, charge, time, temperature, voltage, current, " +
+    "remaining_charge_uah, charge_warning, charge_session"
 
 internal data class HistoryQuery(val sql: String, val args: Array<String>) {
     override fun equals(other: Any?): Boolean {
@@ -353,11 +360,8 @@ internal fun historyQuery(
     val order = if (ascending) "ASC" else "DESC"
     require(limit == null || limit in 1..129)
     return HistoryQuery(
-        "SELECT _id, status, charge, time, temperature, voltage, current, remaining_charge_uah FROM logs WHERE ${
-            where.joinToString(
-                " AND ",
-            )
-        } ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
+        "SELECT $HISTORY_COLUMNS FROM logs WHERE ${where.joinToString(" AND ")} " +
+            "ORDER BY time $order, _id $order" + (limit?.let { " LIMIT $it" } ?: ""),
         args.toTypedArray(),
     )
 }

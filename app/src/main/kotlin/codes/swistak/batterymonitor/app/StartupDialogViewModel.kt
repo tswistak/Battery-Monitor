@@ -9,6 +9,7 @@ package codes.swistak.batterymonitor.app
 
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,6 +17,8 @@ import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
+import codes.swistak.batterymonitor.monitoring.charge.ChargePolicy
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 
 internal enum class StartupSystemAction { NOTIFICATIONS, LIVE_UPDATE_SETTINGS, BATTERY_SETTINGS }
@@ -69,10 +72,33 @@ internal class StartupDialogViewModel(application: Application, private val save
             savedState["startup_battery_prompt_shown"] = value
         }
 
+    private val chargePreferences = ChargeSettings.preferences(application)
+    var chargeDialog by mutableStateOf<ChargePolicy?>(null)
+        private set
+    private val chargeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (chargeDialog != null) checkChargeDialog()
+    }
+
+    private fun checkChargeDialog() {
+        chargeDialog = ChargeSettings.read(chargePreferences).takeIf { it.notice != null }
+    }
+
+    fun answerCharge(shown: ChargePolicy, restore: Boolean): Boolean {
+        val saved = ChargeSettings.answer(getApplication(), shown, restore)
+        checkChargeDialog()
+        return saved
+    }
+
+    override fun onCleared() {
+        chargePreferences.unregisterOnSharedPreferenceChangeListener(chargeListener)
+    }
+
     val blocksContentDialogs: Boolean
-        get() = presentation != StartupPresentation.NONE || systemAction != null || waitingForSystem
+        get() = chargeDialog != null || presentation != StartupPresentation.NONE || systemAction != null ||
+            waitingForSystem
 
     init {
+        chargePreferences.registerOnSharedPreferenceChangeListener(chargeListener)
         // Capture migration state before onboarding or monitoring initialization changes preferences.
         val decision = changelogVersionDecision(
             versionCode,
@@ -124,6 +150,8 @@ internal class StartupDialogViewModel(application: Application, private val save
                 batteryPromptShown = true
                 show(next)
             }
+
+            StartupPresentation.NONE -> checkChargeDialog()
 
             else -> show(next)
         }

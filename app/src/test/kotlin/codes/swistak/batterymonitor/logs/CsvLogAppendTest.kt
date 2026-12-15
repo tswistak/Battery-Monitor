@@ -50,7 +50,8 @@ class CsvLogAppendTest {
     private val uri = Uri.parse("content://csv-append/document/history")
     private val legacyHeader = "Date,Time,Status,Charge,Temperature,Temperature F,Voltage"
     private val measurementHeader = "$legacyHeader,Current (µA),Remaining charge (µAh),Power (W)"
-    private val modernHeader = "$measurementHeader,power_monitors_v1\r\n"
+
+    private val modernHeader = "$measurementHeader,power_monitors_v1,remaining_charge_reliability_v1\r\n"
 
     private val oldRow = "8/10/26,12:34:56,Discharging,50,30,86,4.0"
 
@@ -215,12 +216,12 @@ class CsvLogAppendTest {
         val migrated = file.readBytes()
         val rows = CsvLogImporter.parseCsv(migrated.toString(Charsets.UTF_8))
         assertEquals(CsvLogImporter.parseCsv(header).single(), rows[0].take(7))
-        assertEquals("power_monitors_v1", rows[0].last())
+        assertEquals("power_monitors_v1", rows[0][10])
         assertEquals(
             listOf(
                 CsvLogImporter.parseCsv(quoted).single(),
                 listOf("10.08.2026", "12:34:56.124", "Ładowanie, AC", "75", "31", "87.8", "4.125"),
-            ).map { it + List(4) { "" } },
+            ).map { it + List(5) { "" } },
             rows.drop(1),
         )
         assertEquals(1, provider.writes)
@@ -263,7 +264,7 @@ class CsvLogAppendTest {
         val appended = file.readText()
         val rows = CsvLogImporter.parseCsv(appended)
         assertEquals(CsvLogImporter.parseCsv(measurementHeader).single(), rows[0].take(10))
-        assertEquals(CsvLogImporter.parseCsv("$oldRow,-32,45,-0.000128").single() + "", rows[1])
+        assertEquals(CsvLogImporter.parseCsv("$oldRow,-32,45,-0.000128").single() + listOf("", ""), rows[1])
         assertEquals(
             listOf(sample, tied),
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> 200 }).toList()
@@ -300,8 +301,8 @@ class CsvLogAppendTest {
         val csv = file.readText()
         val rows = CsvLogImporter.parseCsv(csv)
         assertTrue(LogExport.hasMeasurementCsvHeader(rows.first()))
-        assertEquals(11, rows.first().size)
-        assertEquals("$oldRow,,,,", rows[1].joinToString(","))
+        assertEquals(12, rows.first().size)
+        assertEquals("$oldRow,,,,,", rows[1].joinToString(","))
         assertEquals(
             sample,
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).last(),

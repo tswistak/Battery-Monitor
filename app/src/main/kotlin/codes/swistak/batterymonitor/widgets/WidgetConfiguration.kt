@@ -58,6 +58,14 @@ internal data class WidgetConfiguration(
     val showYAxisLabels: Boolean = true,
     val trendMetric: HistoryMetric = HistoryMetric.LEVEL,
 ) {
+    fun selectsCharge(family: WidgetFamily): Boolean = when (family) {
+        WidgetFamily.STATUS -> statusExtra == WidgetStatusExtra.REMAINING_CHARGE
+        WidgetFamily.MEASUREMENTS -> WidgetMetric.REMAINING_CHARGE in selectedMetrics
+        WidgetFamily.TREND -> false
+    }
+
+    fun visibleMetrics(suppress: Boolean) = if (suppress) metrics - WidgetMetric.REMAINING_CHARGE else metrics
+
     val metrics: List<WidgetMetric> get() = metricOrder.filter(selectedMetrics::contains)
 
     fun canToggleMetric(metric: WidgetMetric): Boolean =

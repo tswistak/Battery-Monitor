@@ -15,6 +15,7 @@ import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -42,10 +43,7 @@ class BackgroundServiceWatchdog : BroadcastReceiver() {
             }
 
             if (!checkDatabase) return null
-            val settings = context.getSharedPreferences(
-                SettingsContract.SETTINGS_FILE,
-                Context.MODE_PRIVATE,
-            )
+            val settings = context.processSettings()
             if (!settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)) return null
 
             val lastSuccessfulLogCheck = healthState.databaseHeartbeatElapsedTime

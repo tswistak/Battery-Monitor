@@ -20,8 +20,9 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.net.toUri
-import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
+import codes.swistak.batterymonitor.settings.monitoringSettings
 
 internal class AutoLogExportProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
@@ -29,16 +30,11 @@ internal class AutoLogExportProvider : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val appContext = requireNotNull(context)
         return when (method) {
-            WATERMARKS -> Bundle().apply {
-                val preferences = appContext.getSharedPreferences(
-                    SettingsContract.SETTINGS_FILE,
-                    Context.MODE_PRIVATE,
-                )
-                for (key in watermarkKeys) {
-                    if (preferences.contains(key)) {
-                        putLong(key, preferences.getLong(key, 0))
-                    }
-                }
+            SNAPSHOT -> SettingsSnapshot.capture(ChargeSettings.preferences(appContext))
+
+            ChargeSettings.METHOD -> {
+                ChargeSettings.transition(appContext, requireNotNull(extras))
+                Bundle.EMPTY
             }
 
             else -> try {
@@ -99,18 +95,12 @@ internal class AutoLogExportProvider : ContentProvider() {
 
     companion object {
         private const val EXPORT = "export"
-        private const val WATERMARKS = "watermarks"
+
+        private const val SNAPSHOT = "settings.snapshot"
         private const val CREATE_WHEN_EMPTY = "createWhenEmpty"
         private const val SUCCESS = "success"
         private const val ERROR = "error"
         private const val RECOVERY = "recovery"
-        private val watermarkKeys = listOf(
-            SettingsContract.KEY_LAST_LOG_EXPORT_ID,
-            SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_ID,
-            SettingsContract.KEY_LAST_LOG_EXPORT_TIME,
-            SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME,
-        )
-
         private fun uri(context: Context): Uri = "content://${context.packageName}.log-export".toUri()
 
         fun export(context: Context, createFileWhenEmpty: Boolean) = request(
@@ -143,22 +133,22 @@ internal class AutoLogExportProvider : ContentProvider() {
             }
         }
 
+        fun transition(context: Context, data: Bundle): Boolean = runCatching {
+            checkNotNull(context.contentResolver.call(uri(context), ChargeSettings.METHOD, null, data))
+            refreshMirror(context)
+        }.getOrDefault(false)
+
+        fun refreshMirror(context: Context): Boolean =
+            applyMonitoringSnapshot(context, context.monitoringSettings(), Bundle.EMPTY)
+
+        // Incoming messages are invalidations, not authoritative preference values.
+        // Pull inside the lock so two delayed broadcasts cannot be applied out of order.
+        @Synchronized
+        @Suppress("UNUSED_PARAMETER")
         fun applyMonitoringSnapshot(context: Context, preferences: SharedPreferences, snapshot: Bundle): Boolean =
             runCatching {
-                LogExport.withWatermarkLock(context) {
-                    val latest = checkNotNull(
-                        context.contentResolver.call(
-                            uri(context),
-                            WATERMARKS,
-                            null,
-                            null,
-                        ),
-                    ) { "Could not read export watermarks" }
-                    val merged = Bundle(snapshot)
-                    for (key in watermarkKeys) merged.remove(key)
-                    merged.putAll(latest)
-                    SettingsSnapshot.apply(preferences, merged)
-                }
+                val latest = checkNotNull(context.contentResolver.call(uri(context), SNAPSHOT, null, null))
+                SettingsSnapshot.apply(preferences, latest)
             }.getOrDefault(false)
     }
 }

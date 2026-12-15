@@ -36,6 +36,8 @@ internal data class LogRecord @JvmOverloads constructor(
     val currentMicroAmps: Long? = null,
     val remainingChargeMicroampHours: Long? = null,
     val powerMonitors: List<PowerMonitorObservation> = emptyList(),
+    val chargeWarning: Boolean = false,
+    val chargeSession: String? = null,
 )
 
 internal data class HistoryPowerMonitorChannel(val channel: PowerMonitorChannel, val hasAveragePower: Boolean)
@@ -57,7 +59,12 @@ internal class LogDatabase(context: Context?) {
         private const val LOG_TAG = "LogDatabase"
 
         private const val DATABASE_NAME = "logs.db"
-        internal const val DATABASE_VERSION = 8
+
+        private const val CHARGE_ASSESSMENT_VERSION = 9
+        internal const val DATABASE_VERSION = CHARGE_ASSESSMENT_VERSION
+        private const val CHARGE_SESSION_INDEX = 9
+        private const val HISTORY_COLUMN_COUNT = CHARGE_SESSION_INDEX + 1
+
         private const val POWER_MONITORS_TABLE = "power_monitor_observations"
         private const val POWER_MONITOR_COLUMNS =
             "monitor_type, monitor_name, discriminator, segment, energy_uj, " +
@@ -311,7 +318,9 @@ internal class LogDatabase(context: Context?) {
                             HistoryRecord(
                                 cursor.getLong(0),
                                 cursor.logRecord(),
-                                componentCount = if (includeComponentCounts) cursor.getInt(8) else 0,
+                                componentCount = if (includeComponentCounts) cursor.getInt(
+                                    HISTORY_COLUMN_COUNT,
+                                ) else 0,
                             ),
                         )
                     }
@@ -328,6 +337,8 @@ internal class LogDatabase(context: Context?) {
         voltage = getNullableInt(5)?.takeIf(BatteryVoltageValidator::isValidBroadcastMillivolts),
         currentMicroAmps = getNullableLong(6),
         remainingChargeMicroampHours = getNullableLong(7),
+        chargeWarning = getInt(8) == 1 && !isNull(7),
+        chargeSession = getString(CHARGE_SESSION_INDEX),
     )
 
     private fun Cursor.powerMonitorObservation(offset: Int) = PowerMonitorObservation(
@@ -561,7 +572,7 @@ internal class LogDatabase(context: Context?) {
         // A single cursor streams parents with their children under the same query snapshot.
         return checkNotNull(rdb).rawQuery(
             """SELECT logs._id, status, charge, time, temperature, voltage, current,
-                   remaining_charge_uah, log_id, $POWER_MONITOR_COLUMNS
+                   remaining_charge_uah, charge_warning, charge_session, log_id, $POWER_MONITOR_COLUMNS
                FROM logs LEFT JOIN $POWER_MONITORS_TABLE monitors ON logs._id = monitors.log_id
                $where ORDER BY logs.time, logs._id, monitors.rowid""",
             whereArgs.toTypedArray(),
@@ -574,8 +585,8 @@ internal class LogDatabase(context: Context?) {
                         val record = cursor.logRecord()
                         val children = buildList {
                             do {
-                                if (!cursor.isNull(8)) {
-                                    add(cursor.powerMonitorObservation(9))
+                                if (!cursor.isNull(HISTORY_COLUMN_COUNT)) {
+                                    add(cursor.powerMonitorObservation(HISTORY_COLUMN_COUNT + 1))
                                 }
                                 hasRow = cursor.moveToNext()
                             } while (hasRow && cursor.getLong(0) == id)
@@ -640,6 +651,10 @@ internal class LogDatabase(context: Context?) {
             putNullable(KEY_VOLTAGE, record.voltage)
             putNullable(KEY_CURRENT, record.currentMicroAmps)
             putNullable(KEY_REMAINING_CHARGE, record.remainingChargeMicroampHours)
+            if (record.remainingChargeMicroampHours != null) {
+                if (record.chargeWarning) put("charge_warning", 1)
+                if (capturedBySampler) put("charge_session", record.chargeSession)
+            }
         }
         val id = insertOrThrow(LOG_TABLE_NAME, null, values)
         for ((
@@ -697,6 +712,31 @@ internal class LogDatabase(context: Context?) {
             false
         }
     }
+
+    fun markSuspect(session: String): LogResult {
+        val result = writeWithRetry("Marking inconsistent charge readings") { _, db ->
+            db.transaction {
+                // A short reversal may have a provisional ID before charging resumes.
+                // Bound it by this session's local inserts. Imported rows have no token.
+                val where = "charge_session IS NOT NULL AND charge_warning IS NULL AND " +
+                    "remaining_charge_uah IS NOT NULL AND _id BETWEEN " +
+                    "(SELECT MIN(_id) FROM logs WHERE charge_session = ?) AND " +
+                    "(SELECT MAX(_id) FROM logs WHERE charge_session = ?)"
+                val args = arrayOf(session, session)
+                val range = affectedTimes(where, args) ?: return@transaction LogResult.Duplicate
+                update(LOG_TABLE_NAME, ContentValues().apply { put("charge_warning", 1) }, where, args)
+                recordHistoryChange(range.first, range.last)
+                LogResult.Inserted
+            }
+        }
+        if (result == LogResult.Inserted) historyChanged(explicit = true)
+        return result
+    }
+
+    fun suspectSessions(): Set<String> = requireDatabases().first.rawQuery(
+        "SELECT DISTINCT charge_session FROM logs WHERE charge_warning = 1 AND charge_session IS NOT NULL",
+        null,
+    ).use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
 
     fun logObservation(
         observation: LogRecord,
@@ -823,6 +863,7 @@ internal class LogDatabase(context: Context?) {
                 "CREATE TABLE $LOG_TABLE_NAME ($KEY_ID INTEGER PRIMARY KEY,$KEY_STATUS_CODE INTEGER,$KEY_CHARGE INTEGER,$KEY_TIME INTEGER,$KEY_TEMPERATURE INTEGER,$KEY_VOLTAGE INTEGER,\"$KEY_CURRENT\" INTEGER,$KEY_REMAINING_CHARGE INTEGER);",
             )
             createHistoryChanges(db)
+            addChargeAssessment(db)
             createPowerMonitorObservations(db)
         }
 
@@ -844,6 +885,13 @@ internal class LogDatabase(context: Context?) {
             }
             if (oldVersion < 7) createHistoryChanges(db)
             if (oldVersion < 8) createPowerMonitorObservations(db)
+            if (oldVersion < CHARGE_ASSESSMENT_VERSION) addChargeAssessment(db)
+        }
+
+        private fun addChargeAssessment(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE logs ADD COLUMN charge_warning INTEGER")
+            db.execSQL("ALTER TABLE logs ADD COLUMN charge_session TEXT")
+            db.execSQL("CREATE INDEX logs_charge_session ON logs(charge_session)")
         }
 
         private fun createHistoryChanges(db: SQLiteDatabase) {

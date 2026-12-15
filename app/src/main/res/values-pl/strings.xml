@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Ustawienia ekranu „Aktualny stan”</string>
     <string name="current_state_settings_help" formatted="false">Wybierz, czy pokazywać pozostały poziom naładowania i czy „Aktualny stan” ma preferować średni prąd baterii. Prąd jest zawsze mierzony, gdy odczyt jest dostępny. Mnożnik koryguje prąd i obliczaną moc w całej aplikacji; logi przechowują oryginalny prąd chwilowy, dlatego mnożnik może zostać zmieniony później.</string>
     <string name="pref_show_remaining_charge" formatted="false">Wyświetlaj pozostały poziom naładowania</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Czy wyświetlać odnotowany przez urządzenie pozostały poziom naładowania baterii w mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Wyświetlaj pozostały poziom naładowania baterii zgłaszany przez urządzenie w mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Czy wyświetlać odnotowany przez urządzenie pozostały poziom naładowania baterii w mAh? Niespójne odczyty mogą być ukrywane automatycznie</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Niektóre urządzenia zgłaszają niedokładne wartości. Monitor baterii sprawdza trendy oraz stale zbiera i sprawdza odczyty nawet wtedy, gdy są ukryte. Możesz wyświetlić je ponownie w ustawieniach lub podczas dostosowywania widżetu. Na ekranie „Historia” takie odczyty mogą być oznaczone. Jeśli trendy ponownie staną się spójne, aplikacja może zaproponować przywrócenie ich wyświetlania.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Mnożnik</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Niektóre urządzenia zgłaszają nieoczekiwane jednostki lub znaki. Pomnóż tutaj zgłoszoną wartość, aby poprawić wyświetlany wynik. Użyj „Wykryj automatycznie”, aby spróbować wywnioskować mnożnik prądu z odczytu baterii.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Preferuj średni prąd</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Czy używać ostatniej średniej, gdy jest dostępna?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Niektóre urządzenia udostępniają ostatnią średnią oprócz prądu chwilowego. Okres uśredniania zależy od urządzenia. „Aktualny stan” używa prądu chwilowego, gdy średnia jest niedostępna. Ta opcja dotyczy tylko „Aktualny stan”; logi zawsze przechowują oryginalny chwilowy odczyt.</string>
+
+    <string name="charge_assessment" formatted="false">Trendy pozostałego poziomu naładowania</string>
+    <string name="charge_warning" formatted="false">Pozostały poziom naładowania może być niewiarygodny.</string>
+    <string name="charge_expected" formatted="false">Pozostały poziom naładowania w mAh powinien wzrastać i spadać z procentem baterii. Urządzenie zgłosiło odwrotny trend.</string>
+    <string name="charge_hidden" formatted="false">Aby uniknąć pokazywania mylących wartości, Monitor baterii automatycznie ukrył pozostały poziom naładowania w poniższych miejscach. Możesz go przywrócić w ustawieniach lub podczas dostosowywania widżetu. Sprawdzania trwają w tle.</string>
+    <string name="charge_recovered" formatted="false">Ostatnie odczyty ponownie wydają się być spójne. Czy przywrócić wyświetlanie ukrytych automatycznie?</string>
+    <string name="charge_restore" formatted="false">Przywróć wyświetlanie</string>
+    <string name="charge_keep" formatted="false">Pozostaw ukryte</string>
+    <string name="charge_widgets" formatted="false">Widżety</string>
+    <string name="charge_consistent">Ostatnie odczyty wydają się być spójne</string>
+    <string name="charge_unknown">Za mało danych</string>
 
     <string name="activity_until_charged" formatted="false">do naładowania</string>
     <string name="activity_until_drained" formatted="false">do rozładowania</string>

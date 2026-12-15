@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">「目前狀態」畫面設定</string>
     <string name="current_state_settings_help" formatted="false">選擇是否顯示剩餘電荷量，以及「目前狀態」是否優先使用平均電流。電流可用時會持續測量。倍率會修正整個應用程式中的電流與計算功率；記錄保留原始瞬時電流，以便日後變更倍率。</string>
     <string name="pref_show_remaining_charge" formatted="false">顯示剩餘電量</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">要以 mAh 顯示裝置回報的電池剩餘電量嗎？</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">以 mAh 顯示裝置回報的電池剩餘電量。</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">要以 mAh 顯示裝置回報的電池剩餘電量嗎？系統可能自動隱藏不一致的讀數</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">部分裝置提供的數值不準確。即使讀數已隱藏，Battery Monitor 仍會收集讀數並分析趨勢。你可以在設定或編輯小工具時重新顯示。「歷史記錄」畫面可能會在受影響的讀數旁顯示警告標記。讀數恢復一致後，應用程式可能會詢問是否重新顯示。</string>
     <string name="pref_battery_current_multiplier" formatted="false">乘數</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">某些裝置會回報非預期的單位或正負號。請在此處乘以回報值，以修正顯示結果。 可使用「自動偵測」嘗試根據電池讀數推算電流乘數。\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">優先使用平均電流</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">可用時使用最近的平均值？</string>
     <string name="pref_prefer_current_avg_help" formatted="false">部分裝置除了瞬時電流，也提供最近的平均值。平均期間依裝置而異。平均值無法取得時，「目前狀態」使用瞬時電流。此選項僅適用於「目前狀態」；記錄一律儲存原始瞬時讀數。</string>
+
+    <string name="charge_assessment" formatted="false">剩餘電量趨勢</string>
+    <string name="charge_warning" formatted="false">剩餘電量讀數可能不可靠。</string>
+    <string name="charge_expected" formatted="false">以 mAh 表示的剩餘電量應隨電池百分比一起升降，但裝置回報了相反的趨勢。</string>
+    <string name="charge_hidden" formatted="false">為避免顯示誤導資訊，Battery Monitor 已自動隱藏下列位置的剩餘電量。你可以在設定或編輯小工具時重新顯示。背景分析仍會繼續。</string>
+    <string name="charge_recovered" formatted="false">最近的讀數似乎已恢復一致。要重新顯示自動隱藏的數值嗎？</string>
+    <string name="charge_restore" formatted="false">重新顯示</string>
+    <string name="charge_keep" formatted="false">保持隱藏</string>
+    <string name="charge_widgets" formatted="false">小工具</string>
+    <string name="charge_consistent">最近的讀數似乎一致</string>
+    <string name="charge_unknown">資料不足</string>
 
     <string name="activity_until_charged" formatted="false">直到充電為止</string>
     <string name="activity_until_drained" formatted="false">直到排幹</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">充電目標</string>
     <string name="pref_charging_target_mode_help" formatted="false">「自動（建議）」模式在 Battery Monitor 可讀取時使用裝置的固定充電上限，否則使用 100%。自適應充電的目標仍為 100%。「自訂」模式會使用您選擇的電量，作為充電估算及「已達到充電目標」警報的目標。\n
     自動偵測可能適用於部分裝置和系統，尤其是具有 root 或 Shizuku 存取權時。能否使用及準確程度取決於軟體訊號。</string>
+    <string name="charging_target_managed">系統管理的充電目標: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">保護已啟用。由於上限不明，將使用 100%。</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">裝置充電上限：%1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">自訂目標</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">未偵測到固定的裝置上限 — 使用 100%</string>
@@ -639,8 +652,6 @@
     <string name="diag_field_energy_counter" formatted="false">能量计数器</string>
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">會顯示滿充容量、設計容量與估計健康度。估計健康度是以滿充容量除以設計容量計算，因此準確度取決於裝置回報的數值。</string>
-    <string name="charging_target_managed">系統管理的充電目標: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">保護已啟用。由於上限不明，將使用 100%。</string>
     <string name="diag_qg_power_limit">預估可用放電功率</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

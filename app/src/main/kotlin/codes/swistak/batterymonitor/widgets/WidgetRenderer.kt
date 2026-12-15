@@ -28,9 +28,11 @@ import codes.swistak.batterymonitor.common.operatingStatusLabel
 import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.settings.LongDurationFormat
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.TemperatureUnit
+import codes.swistak.batterymonitor.settings.processSettings
 import codes.swistak.batterymonitor.ui.components.historyValue
 import codes.swistak.batterymonitor.ui.theme.batteryColorScheme
 import codes.swistak.batterymonitor.ui.theme.brightness
@@ -55,10 +57,10 @@ internal object WidgetRenderer {
         trend: WidgetTrend?,
         monitoringEnabled: Boolean = snapshot?.monitoringEnabled ?: true,
         chartPixelBudget: Int? = null,
+        suppressCharge: Boolean = ChargeSettings.read(context.processSettings()).suppressWidget(appWidgetId),
     ): RemoteViews {
         DisplayStrings.setResources(context.resources)
-        val settings =
-            context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
+        val settings = context.processSettings()
         val scheme = batteryColorScheme(
             context,
             config.colorSource ?: colorSource(
@@ -273,7 +275,9 @@ internal object WidgetRenderer {
                         )
                     }
 
-                    WidgetStatusExtra.REMAINING_CHARGE -> currentReading?.remainingChargeMicroampHours?.let {
+                    WidgetStatusExtra.REMAINING_CHARGE -> currentReading?.takeUnless {
+                        suppressCharge
+                    }?.remainingChargeMicroampHours?.let {
                         context.getString(
                             R.string.remaining_charge_value,
                             DisplayStrings.formatChargeCompact(it),
@@ -343,7 +347,7 @@ internal object WidgetRenderer {
             WidgetFamily.MEASUREMENTS -> {
                 views.setImageViewResource(R.id.widget_family_icon, R.drawable.ui_current)
                 val body = RemoteViews(context.packageName, R.layout.widget_measurements_content)
-                val metrics = config.metrics
+                val metrics = config.visibleMetrics(suppressCharge)
                 val columns = measurementColumns(contentWidthDp, bodyHeightDp, metrics.size)
                 val rows = metrics.chunked(columns)
                 val values = metrics.associateWith { metric ->
@@ -402,7 +406,18 @@ internal object WidgetRenderer {
             }
 
             WidgetFamily.TREND -> {
-                views.setImageViewResource(R.id.widget_family_icon, R.drawable.ui_history)
+                val warning =
+                    config.trendMetric == HistoryMetric.REMAINING_CHARGE && trend?.chargeWarning == true
+                views.setImageViewResource(
+                    R.id.widget_family_icon,
+                    if (warning) R.drawable.ui_warning else R.drawable.ui_history,
+                )
+                views.setContentDescription(
+                    R.id.widget_title,
+                    if (warning) (titleWithTime ?: title) + " · " + context.getString(
+                        R.string.charge_warning,
+                    ) else null,
+                )
                 val body = RemoteViews(context.packageName, R.layout.widget_trend_content)
                 body.setTextColor(R.id.widget_level, foreground)
                 val metric = config.trendMetric
@@ -550,6 +565,7 @@ internal object WidgetRenderer {
         data: WidgetPreviewData,
         widthDp: Int,
         heightDp: Int,
+        suppressCharge: Boolean = false,
     ): RemoteViews = render(
         context,
         AppWidgetManager.INVALID_APPWIDGET_ID,
@@ -560,11 +576,13 @@ internal object WidgetRenderer {
         heightDp,
         data.trend,
         data.monitoringEnabled,
+        suppressCharge = suppressCharge,
     )
 
     internal fun usesCompactLayout(heightDp: Int, widthDp: Int): Boolean = heightDp < 148 || widthDp < 140
 
     internal fun measurementColumns(widthDp: Int, bodyHeightDp: Int, metricCount: Int): Int = when {
+        metricCount == 1 -> 1
         bodyHeightDp < 112 && widthDp >= metricCount * 78 -> metricCount
         widthDp < 155 && bodyHeightDp >= metricCount * 54 -> 1
         else -> 2

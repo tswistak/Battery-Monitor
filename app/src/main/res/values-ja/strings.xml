@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">「現在の状態」画面の設定</string>
     <string name="current_state_settings_help" formatted="false">残りの充電量を表示するか、「現在の状態」で平均電流を優先するかを選びます。電流は取得できる場合に常に測定します。倍率はアプリ全体の電流と計算した電力を補正します。ログは元の瞬間電流を保持するため、後から倍率を変更できます。</string>
     <string name="pref_show_remaining_charge" formatted="false">残りの充電量を表示</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示しますか？</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示します。</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">端末が報告するバッテリーの残りの充電量を mAh で表示しますか？矛盾する値は自動的に非表示になることがあります</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">一部の端末は不正確な値を返します。Battery Monitor は非表示の間も測定値を収集し、変化を分析します。設定やウィジェットの編集で再表示できます。「履歴」画面では、該当する測定値に警告が表示されることがあります。測定値の整合性が戻ると、アプリが再表示を提案することがあります。</string>
     <string name="pref_battery_current_multiplier" formatted="false">倍率</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">一部の端末では、予期しない単位や符号で電流が報告されます。表示結果を補正するには、報告値にここで指定した倍率を掛けます。 「自動検出」を選ぶと、バッテリーの測定値から電流の倍率の推定を試みます。\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">平均電流を優先</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">利用できる場合、直近の平均値を使用しますか？</string>
     <string name="pref_prefer_current_avg_help" formatted="false">一部の端末は瞬間電流に加えて直近の平均値も提供します。平均期間は端末によって異なります。「現在の状態」は平均値がなければ瞬間電流を使います。この設定は「現在の状態」のみに適用され、ログは常に元の瞬間電流を保存します。</string>
+
+    <string name="charge_assessment" formatted="false">残りの電荷量の推移</string>
+    <string name="charge_warning" formatted="false">残りの電荷量が正しくない可能性があります。</string>
+    <string name="charge_expected" formatted="false">残りの電荷量（mAh）はバッテリー残量の割合とともに増減するはずですが、端末が報告した値は逆の動きを示しました。</string>
+    <string name="charge_hidden" formatted="false">誤解を招かないよう、Battery Monitor は次の場所で残りの電荷量を自動的に非表示にしました。設定やウィジェットの編集で再表示できます。分析はバックグラウンドで続きます。</string>
+    <string name="charge_recovered" formatted="false">最近の測定値には再び整合性があるようです。自動的に非表示になった値を再表示しますか？</string>
+    <string name="charge_restore" formatted="false">再表示する</string>
+    <string name="charge_keep" formatted="false">非表示のままにする</string>
+    <string name="charge_widgets" formatted="false">ウィジェット</string>
+    <string name="charge_consistent">最近の測定値には整合性があるようです</string>
+    <string name="charge_unknown">データ不足</string>
 
     <string name="activity_until_charged" formatted="false">充電まで</string>
     <string name="activity_until_drained" formatted="false">放電まで</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">充電目標</string>
     <string name="pref_charging_target_mode_help" formatted="false">「自動（推奨）」は、Battery Monitor が読み取れる場合は端末の固定充電上限を、それ以外は 100% を使います。アダプティブ充電でも目標は 100% です。「カスタム」は、充電の推定と「充電目標に到達」のアラームに、選択した残量を使います。\n
     自動検出は一部の端末やシステムで動作する場合があります。root または Shizuku アクセスが利用できる場合は、検出できる可能性が高くなります。検出の可否と精度はソフトウェアから得られる情報に依存します。</string>
+    <string name="charging_target_managed">システムが管理する充電目標: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">保護は有効です。上限が不明なため、100% を使用します。</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">端末の充電上限：%1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">カスタム目標</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">固定された端末上限を検出できません — 100% を使用します</string>
@@ -639,8 +652,6 @@
     <string name="diag_field_energy_counter" formatted="false">エネルギーカウンター</string>
     <string name="diag_section_capacity" formatted="false">容量</string>
     <string name="diag_help_capacity" formatted="false">満充電容量、設計容量、推定状態が表示されます。推定状態は満充電容量を設計容量で割って計算されるため、精度は端末が報告する値に依存します。</string>
-    <string name="charging_target_managed">システムが管理する充電目標: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">保護は有効です。上限が不明なため、100% を使用します。</string>
     <string name="diag_qg_power_limit">推定放電可能電力</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

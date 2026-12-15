@@ -18,6 +18,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
@@ -59,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +88,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.logs.AutoLogExportProvider
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
+import codes.swistak.batterymonitor.settings.monitoringSettings
 import codes.swistak.batterymonitor.ui.components.NumericInputResult
 import codes.swistak.batterymonitor.ui.components.TooltipIconButton
 import codes.swistak.batterymonitor.ui.components.parseLocalizedInt
@@ -157,7 +162,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
                     providerInfo,
                     initial,
                     onCancel = { finish() },
-                    onSave = { configuration ->
+                    onSave = { configuration, show ->
                         if (familyForWidget(widgetId) != family) {
                             Toast.makeText(
                                 this,
@@ -167,10 +172,15 @@ class WidgetConfigurationActivity : ComponentActivity() {
                             finish()
                             false
                         } else if (!withContext(Dispatchers.IO) {
-                                store.save(
-                                    widgetId,
-                                    configuration,
-                                )
+                                store.save(widgetId, configuration) &&
+                                    AutoLogExportProvider.transition(
+                                        this@WidgetConfigurationActivity,
+                                        Bundle().apply {
+                                            putInt("widget", widgetId)
+                                            putBoolean("selected", configuration.selectsCharge(family))
+                                            if (show != null) putBoolean("show", show)
+                                        },
+                                    )
                             }
                         ) {
                             false
@@ -220,12 +230,29 @@ private fun WidgetConfigurationScreen(
     providerInfo: AppWidgetProviderInfo,
     initial: WidgetConfiguration,
     onCancel: () -> Unit,
-    onSave: suspend (WidgetConfiguration) -> Boolean,
+    onSave: suspend (WidgetConfiguration, Boolean?) -> Boolean,
 ) {
     var draftRecord by rememberSaveable(widgetId) { mutableStateOf(initial.encode()) }
     val draft = WidgetConfiguration.decode(draftRecord) ?: initial
-    val update: (WidgetConfiguration) -> Unit = { draftRecord = it.encode() }
     val context = LocalContext.current
+    val settings = remember(context) { context.monitoringSettings() }
+    var policy by remember(settings) { mutableStateOf(ChargeSettings.read(settings)) }
+    DisposableEffect(settings) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            policy = ChargeSettings.read(settings)
+        }
+        settings.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { settings.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    var showCharge by rememberSaveable(widgetId) { mutableStateOf<Boolean?>(null) }
+    val suppressCharge = !(showCharge ?: !policy.suppressWidget(widgetId))
+    val update: (WidgetConfiguration) -> Unit = {
+        if (it.selectsCharge(family) != draft.selectsCharge(family)) {
+            showCharge =
+                true.takeIf { _ -> it.selectsCharge(family) && !initial.selectsCharge(family) && policy.unreliable }
+        }
+        draftRecord = it.encode()
+    }
     val trendHours = draft.trendHours.takeIf { family == WidgetFamily.TREND }
     val previewData by key(trendHours, draft.trendMetric) {
         produceState<WidgetPreviewData?>(null, context) {
@@ -245,6 +272,7 @@ private fun WidgetConfigurationScreen(
         context,
         family,
         draft,
+        suppressCharge,
         previewData,
         targetSize,
         deviceConfiguration,
@@ -259,6 +287,7 @@ private fun WidgetConfigurationScreen(
                 data,
                 size.widthDp,
                 size.heightDp,
+                suppressCharge,
             )
         }
     }
@@ -310,7 +339,10 @@ private fun WidgetConfigurationScreen(
                         saving = true
                         saveFailed = false
                         scope.launch {
-                            saveFailed = !runCatching { onSave(draft) }.getOrDefault(false)
+                            saveFailed =
+                                !runCatching {
+                                    onSave(draft, showCharge)
+                                }.getOrDefault(false)
                             saving = false
                         }
                     },
@@ -400,6 +432,17 @@ private fun WidgetConfigurationScreen(
                         Checkbox(checked = draft.showYAxisLabels, onCheckedChange = null)
                         Text(stringResource(R.string.widget_y_axis_labels))
                     }
+                }
+            }
+            if (draft.selectsCharge(family) && (policy.unreliable || policy.suppressWidget(widgetId))) {
+                if (policy.unreliable) Text(stringResource(R.string.charge_warning))
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = !suppressCharge, role = Role.Checkbox, onValueChange = { showCharge = it }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = !suppressCharge, onCheckedChange = null)
+                    Text(stringResource(R.string.pref_show_remaining_charge))
                 }
             }
             if (family != WidgetFamily.TREND || draft.trendMetric == HistoryMetric.TEMPERATURE) {

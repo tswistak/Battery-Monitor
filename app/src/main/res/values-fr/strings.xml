@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Réglages de l’écran «\u00A0Infos actuelles\u00A0»</string>
     <string name="current_state_settings_help" formatted="false">Choisissez d’afficher ou non la charge restante et de privilégier ou non le courant moyen de la batterie dans «\u00A0Infos actuelles\u00A0». Le courant est toujours mesuré lorsqu’il est disponible. Le multiplicateur corrige le courant et la puissance calculée dans toute l’application ; les journaux conservent le courant instantané d’origine afin de pouvoir modifier le multiplicateur plus tard.</string>
     <string name="pref_show_remaining_charge" formatted="false">Afficher la charge restante</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Afficher la charge restante de la batterie signalée par l’appareil en mAh\u00A0?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Affichez la charge restante de la batterie signalée par l’appareil en mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Afficher la charge restante de la batterie signalée par l’appareil en mAh\u00A0? Les valeurs incohérentes peuvent être masquées automatiquement</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Certains appareils fournissent des valeurs imprécises. Battery Monitor continue à recueillir les mesures et à analyser leur évolution même si elles sont masquées. Vous pouvez les réafficher dans les paramètres ou en modifiant un widget. Sur l’écran «\u00A0Historique\u00A0», les mesures concernées peuvent être signalées par un avertissement. Si les mesures redeviennent cohérentes, l’application peut proposer de les réafficher.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplicateur</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Certains appareils signalent des unités ou des signes inattendus. Multipliez ici la valeur signalée pour corriger le résultat affiché. Utilisez «\u00A0Détecter automatiquement\u00A0» pour tenter de déduire le multiplicateur de courant à partir d’une mesure de la batterie.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Préférer le courant moyen</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Utiliser la moyenne récente lorsqu’elle est disponible ?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Certains appareils fournissent une moyenne récente en plus du courant instantané. La période de calcul varie selon l’appareil. «\u00A0Infos actuelles\u00A0» utilise le courant instantané si la moyenne n’est pas disponible. Cette option s’applique uniquement à «\u00A0Infos actuelles\u00A0» ; les journaux conservent toujours la mesure instantanée d’origine.</string>
+
+    <string name="charge_assessment" formatted="false">Évolution de la charge restante</string>
+    <string name="charge_warning" formatted="false">La charge restante peut être peu fiable.</string>
+    <string name="charge_expected" formatted="false">La charge restante en mAh devrait varier dans le même sens que le pourcentage de batterie. L’appareil a signalé la tendance inverse.</string>
+    <string name="charge_hidden" formatted="false">Pour éviter des indications trompeuses, Battery Monitor a masqué automatiquement la charge restante aux endroits suivants. Vous pouvez la réafficher dans les paramètres ou en modifiant un widget. L’analyse se poursuit en arrière-plan.</string>
+    <string name="charge_recovered" formatted="false">Les dernières mesures semblent à nouveau cohérentes. Réafficher les valeurs masquées automatiquement ?</string>
+    <string name="charge_restore" formatted="false">Réafficher</string>
+    <string name="charge_keep" formatted="false">Laisser masquées</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent">Les dernières mesures semblent cohérentes</string>
+    <string name="charge_unknown">Données insuffisantes</string>
 
     <string name="activity_until_charged" formatted="false">jusqu’à charge</string>
     <string name="activity_until_drained" formatted="false">jusqu’à décharge</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Objectif de charge</string>
     <string name="pref_charging_target_mode_help" formatted="false">«\u00A0Automatique (recommandé)\u00A0» utilise une limite de charge fixe de l’appareil si Battery Monitor peut la lire, sinon 100 %. La charge adaptative vise toujours 100 %. «\u00A0Personnalisé\u00A0» utilise le niveau choisi pour les estimations de charge et les alarmes «\u00A0Objectif de charge atteint\u00A0».\n
     La détection automatique peut fonctionner sur certains appareils et systèmes, notamment avec un accès root ou Shizuku. Sa disponibilité et sa précision dépendent des signaux logiciels.</string>
+    <string name="charging_target_managed">Objectif de charge géré par le système: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">La protection est active. La limite étant inconnue, la valeur utilisée est 100 %.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Limite de charge de l’appareil : %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Objectif personnalisé</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Aucune limite fixe détectée — utilisation de 100 %</string>
@@ -649,8 +662,6 @@
     <string name="diag_field_energy_counter" formatted="false">Compteur d\'énergie</string>
     <string name="diag_section_capacity" formatted="false">Capacité</string>
     <string name="diag_help_capacity" formatted="false">Affiche la capacité à pleine charge, la capacité nominale et l état estimé. L état estimé est calculé comme la capacité à pleine charge divisée par la capacité nominale, donc sa précision dépend des valeurs rapportées par l appareil.</string>
-    <string name="charging_target_managed">Objectif de charge géré par le système: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">La protection est active. La limite étant inconnue, la valeur utilisée est 100 %.</string>
     <string name="diag_qg_power_limit">Puissance de décharge disponible estimée</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

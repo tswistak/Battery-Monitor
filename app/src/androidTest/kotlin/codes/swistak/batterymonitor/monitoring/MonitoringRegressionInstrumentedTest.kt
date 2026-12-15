@@ -163,8 +163,7 @@ class MonitoringRegressionInstrumentedTest {
     fun explicit_stop_remains_authoritative_after_reopening_storage_despite_legacy_running_state() {
         assertTrue(settings.edit().putString(SettingsContract.KEY_AUTOSTART, "always").commit())
         assertTrue(
-            servicePreferences.edit().putBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, true)
-                .commit(),
+            servicePreferences.edit().putBoolean(BatteryInfoService.KEY_SERVICE_DESIRED, true).commit(),
         )
         assertTrue(MonitoringDesiredState.write(context, desired = false))
         val reopened = object : ContextWrapper(context) {
@@ -216,10 +215,9 @@ class MonitoringRegressionInstrumentedTest {
             LogRecord(0, 47, 1_000L, 315, 3_920, -123_000L, 2_100_000L),
             LogRecord(200, 47, 121_000L, 315, 3_920, -123_000L, 2_100_000L),
         )
-        val actual =
-            database.readHistory(historyQuery(HistoryRangeState(0, Long.MAX_VALUE))) { rows ->
-                rows.map { it.record }.toList()
-            }
+        val actual = database.readHistory(historyQuery(HistoryRangeState(0, Long.MAX_VALUE))) { rows ->
+            rows.map { it.record }.toList()
+        }
         assertEquals(expected, actual)
         assertTrue(MonitoringHealthStore.read(context).databaseHeartbeatElapsedTime > 0L)
     }
@@ -316,7 +314,9 @@ class MonitoringRegressionInstrumentedTest {
             "recordHistory",
             Map::class.java,
             Long::class.javaPrimitiveType,
-        ).apply { isAccessible = true }.invoke(service, fields, elapsed)
+            String::class.java,
+            Long::class.javaObjectType,
+        ).apply { isAccessible = true }.invoke(service, fields, elapsed, null, null)
     }
 
     @Test
@@ -343,8 +343,7 @@ class MonitoringRegressionInstrumentedTest {
             expanded.contains(DisplayStrings.formatVoltage(3_920)),
         )
         assertTrue(
-            settings.edit().putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, false)
-                .commit(),
+            settings.edit().putBoolean(SettingsContract.KEY_EXPANDED_NOTIFICATION_DETAILS, false).commit(),
         )
         assertFalse(
             (
@@ -416,8 +415,7 @@ class MonitoringRegressionInstrumentedTest {
                 notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
             )
             assertTrue(
-                labeled in notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
-                    .toString().lines(),
+                labeled in notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().lines(),
             )
             @Suppress("KotlinConstantConditions")
             if (live && Build.VERSION.SDK_INT >= 36) {
@@ -546,14 +544,12 @@ class MonitoringRegressionInstrumentedTest {
             val postDeadline = SystemClock.elapsedRealtime() + 5_000L
             var posted: Notification? = null
             while (posted == null && SystemClock.elapsedRealtime() < postDeadline) {
-                posted =
-                    notificationManager.activeNotifications.singleOrNull {
-                        it.notification.channelId == channel
-                    }?.notification
+                posted = notificationManager.activeNotifications.singleOrNull {
+                    it.notification.channelId == channel
+                }?.notification
                 if (posted == null) SystemClock.sleep(40)
             }
-            val notification =
-                checkNotNull(posted) { "Fully charged alarm notification was not posted" }
+            val notification = checkNotNull(posted) { "Fully charged alarm notification was not posted" }
             assertEquals(current, notification.contentIntent)
             assertEquals(Notification.CATEGORY_ALARM, notification.category)
             notification.contentIntent.send()
@@ -670,9 +666,9 @@ class MonitoringRegressionInstrumentedTest {
                     )
 
                     "death" -> {
-                        val death = registration.javaClass.getDeclaredField("deathRecipient")
-                            .apply { isAccessible = true }
-                            .get(registration) as IBinder.DeathRecipient
+                        val death =
+                            registration.javaClass.getDeclaredField("deathRecipient").apply { isAccessible = true }
+                                .get(registration) as IBinder.DeathRecipient
                         death.binderDied()
                     }
 
@@ -684,8 +680,8 @@ class MonitoringRegressionInstrumentedTest {
                 val registration = currentClients()[client]
                 if (registration != null) {
                     assertNull(
-                        registration.javaClass.getDeclaredField("demand")
-                            .apply { isAccessible = true }.get(registration),
+                        registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
+                            .get(registration),
                     )
                 }
                 service.onUnbind(null)
@@ -702,21 +698,26 @@ class MonitoringRegressionInstrumentedTest {
         set("clientMessengers", hashMapOf<Messenger, Any>())
         set(
             "currentAcquisition",
-            CurrentAcquisition(readNow = {
-                nowReads++
-                BatteryCurrentReading(
-                    -400_000,
-                    "fake/current_now",
-                    BatteryMeasurementTime(2_000, 2_000),
-                )
-            }, readAverage = {
-                averageReads++
-                BatteryCurrentReading(
-                    -350_000,
-                    "fake/current_average",
-                    BatteryMeasurementTime(2_001, 2_001),
-                )
-            }, executor = { pending.addLast(it) }, deliver = { it() }),
+            CurrentAcquisition(
+                readNow = {
+                    nowReads++
+                    BatteryCurrentReading(
+                        -400_000,
+                        "fake/current_now",
+                        BatteryMeasurementTime(2_000, 2_000),
+                    )
+                },
+                readAverage = {
+                    averageReads++
+                    BatteryCurrentReading(
+                        -350_000,
+                        "fake/current_average",
+                        BatteryMeasurementTime(2_001, 2_001),
+                    )
+                },
+                executor = { pending.addLast(it) },
+                deliver = { it() },
+            ),
         )
         assertTrue(MonitoringDesiredState.write(context, true))
         val client = Messenger(Handler(Looper.getMainLooper()))
@@ -783,8 +784,7 @@ class MonitoringRegressionInstrumentedTest {
             )
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration),
+                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }.get(registration),
             )
             service.onUnbind(null)
         }
@@ -810,8 +810,7 @@ class MonitoringRegressionInstrumentedTest {
             sendCurrentDemand(client, 1, 1, CurrentDemand(1_000, false))
             val registration = currentClients().getValue(client)
             assertNull(
-                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }
-                    .get(registration),
+                registration.javaClass.getDeclaredField("demand").apply { isAccessible = true }.get(registration),
             )
             assertEquals(0, acquisitions)
             assertFalse(MonitoringDesiredState.read(context))
@@ -856,17 +855,15 @@ class MonitoringRegressionInstrumentedTest {
                 what = BatteryInfoService.RemoteConnection.SERVICE_SET_CURRENT_DEMAND
                 replyTo = client
                 arg1 = generation
-                data = demand?.toBundle(token) ?: android.os.Bundle()
-                    .apply { putLong("current_token", token) }
+                data = demand?.toBundle(token) ?: android.os.Bundle().apply { putLong("current_token", token) }
             },
         )
     }
 
     private fun serviceMessage(message: Message) {
-        val type =
-            BatteryInfoService::class.java.declaredClasses.first { it.simpleName == "MessageHandler" }
-        val handler = type.getDeclaredConstructor(BatteryInfoService::class.java)
-            .apply { isAccessible = true }.newInstance(service) as Handler
+        val type = BatteryInfoService::class.java.declaredClasses.first { it.simpleName == "MessageHandler" }
+        val handler = type.getDeclaredConstructor(BatteryInfoService::class.java).apply { isAccessible = true }
+            .newInstance(service) as Handler
         handler.handleMessage(message)
     }
 
@@ -875,15 +872,12 @@ class MonitoringRegressionInstrumentedTest {
             .get(activity) as SectionNavigator
 
     private fun set(name: String, value: Any) {
-        BatteryInfoService::class.java.getDeclaredField(name).apply { isAccessible = true }
-            .set(service, value)
+        BatteryInfoService::class.java.getDeclaredField(name).apply { isAccessible = true }.set(service, value)
     }
 
     private fun field(name: String): Any? =
-        BatteryInfoService::class.java.getDeclaredField(name).apply { isAccessible = true }
-            .get(service)
+        BatteryInfoService::class.java.getDeclaredField(name).apply { isAccessible = true }.get(service)
 
     private fun call(name: String): Any? =
-        BatteryInfoService::class.java.getDeclaredMethod(name).apply { isAccessible = true }
-            .invoke(service)
+        BatteryInfoService::class.java.getDeclaredMethod(name).apply { isAccessible = true }.invoke(service)
 }

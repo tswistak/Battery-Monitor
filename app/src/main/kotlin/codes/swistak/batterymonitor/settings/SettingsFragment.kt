@@ -85,6 +85,7 @@ import codes.swistak.batterymonitor.monitoring.BatteryCurrentMultiplierDetector
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
@@ -166,6 +167,7 @@ class SettingsFragment :
         private const val SHIZUKU_PERMISSION_REQUEST_CODE = 7001
 
         private val RESET_SERVICE = setOf(
+            SettingsContract.KEY_SHOW_REMAINING_CHARGE,
             SettingsContract.KEY_COLOR_SOURCE,
             SettingsContract.KEY_BRIGHTNESS,
             SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
@@ -248,7 +250,9 @@ class SettingsFragment :
                     predictor = true,
                 )
 
-                GeneralBackupDataType.SETTINGS in changed || GeneralBackupDataType.ALARMS in changed -> reloadService(
+                GeneralBackupDataType.CHARGE_ASSESSMENT in changed ||
+                    GeneralBackupDataType.SETTINGS in changed ||
+                    GeneralBackupDataType.ALARMS in changed -> reloadService(
                     context,
                     settings,
                     messenger,
@@ -520,6 +524,15 @@ class SettingsFragment :
                     return
                 }
             }
+        }
+        if (key == SettingsContract.KEY_SHOW_REMAINING_CHARGE && value is Boolean) {
+            if (!ChargeSettings.current(
+                    requireContext(),
+                    value,
+                )
+            ) requireContext().showToast(R.string.settings_reset_failed)
+            refreshSettingsRows()
+            return
         }
         mSharedPreferences.edit {
             when (value) {
@@ -957,13 +970,14 @@ class SettingsFragment :
             onConfirm = { items ->
                 mSharedPreferences.unregisterOnSharedPreferenceChangeListener(this)
                 try {
-                    mSharedPreferences.edit {
-                        putStringSet(
-                            contentKey,
+                    if (!ChargeSettings.ordered(
+                            requireContext(),
+                            orderKey,
+                            serialize(items.map { it.value }).takeUnless { it == serialize(order) },
+                            selected,
                             items.filter { it.selected }.mapTo(linkedSetOf()) { it.value },
                         )
-                        putString(orderKey, serialize(items.map { it.value }))
-                    }
+                    ) requireContext().showToast(R.string.settings_reset_failed)
                 } finally {
                     if (isResumed) mSharedPreferences.registerOnSharedPreferenceChangeListener(this)
                 }
@@ -1861,7 +1875,9 @@ class SettingsFragment :
                 options = types.map(::generalBackupItemLabel),
                 selected = types.indices.toSet(),
                 supportingText = if (types.any {
-                        it == GeneralBackupDataType.LOGS || it == GeneralBackupDataType.PREDICTOR_DATA
+                        it == GeneralBackupDataType.LOGS ||
+                            it == GeneralBackupDataType.PREDICTOR_DATA ||
+                            it == GeneralBackupDataType.CHARGE_ASSESSMENT
                     }
                 ) getString(R.string.general_backup_device_data_warning) else null,
                 onConfirm = { selected ->
@@ -1905,6 +1921,7 @@ class SettingsFragment :
                 GeneralBackupDataType.ALARMS -> R.string.alarm_settings
                 GeneralBackupDataType.LOGS -> R.string.device_data_logs
                 GeneralBackupDataType.PREDICTOR_DATA -> R.string.device_data_predictor
+                GeneralBackupDataType.CHARGE_ASSESSMENT -> R.string.charge_assessment
             },
         )
         return label
@@ -2011,6 +2028,7 @@ class SettingsFragment :
                     when (type) {
                         DeviceDataType.LOGS -> R.string.device_data_logs
                         DeviceDataType.PREDICTOR_DATA -> R.string.device_data_predictor
+                        DeviceDataType.CHARGE_ASSESSMENT -> R.string.charge_assessment
                     },
                 )
             },
@@ -2060,6 +2078,11 @@ class SettingsFragment :
             } finally {
                 request?.let(::deleteBackupDialogCache)
             }
+            if (DeviceDataType.CHARGE_ASSESSMENT in selectedData &&
+                DeviceDataType.PREDICTOR_DATA !in selectedData
+            ) {
+                reloadService(context, settings, messenger)
+            }
             if (DeviceDataType.PREDICTOR_DATA in selectedData) reloadService(
                 context,
                 settings,
@@ -2094,22 +2117,22 @@ class SettingsFragment :
 
                 // Keep commit's Boolean result so failed resets are reported to the user.
                 @SuppressLint("UseKtx")
-                val editor = settings.edit()
-                SettingsReset.reset(editor)
-                SettingsDefinitions.defaultValues(defaultsContext::getString)
-                    .forEach { (key, value) ->
-                        when (value) {
-                            is Boolean -> editor.putBoolean(key, value)
-                            is Int -> editor.putInt(key, value)
-                            is String -> editor.putString(key, value)
-                            else -> error("Unsupported default value for $key")
+                ChargeSettings.restore(settings) { editor ->
+                    SettingsReset.reset(editor)
+                    SettingsDefinitions.defaultValues(defaultsContext::getString)
+                        .forEach { (key, value) ->
+                            when (value) {
+                                is Boolean -> editor.putBoolean(key, value)
+                                is Int -> editor.putInt(key, value)
+                                is String -> editor.putString(key, value)
+                                else -> error("Unsupported default value for $key")
+                            }
                         }
-                    }
-                editor.putBoolean(
-                    SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
-                    true,
-                )
-                check(editor.commit()) { "Could not reset settings" }
+                    editor.putBoolean(
+                        SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
+                        true,
+                    )
+                }
                 DebugLogCollector.sync(context, false)
                 PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
                 AutoLogExportScheduler.cancel(context)
@@ -2159,9 +2182,7 @@ class SettingsFragment :
         ) { context ->
             // Keep commit's Boolean result so failed imports are reported to the user.
             @SuppressLint("UseKtx")
-            val editor = settings.edit()
-            SettingsBackup.restore(editor, parsed)
-            if (!editor.commit()) throw IOException("Could not save imported settings")
+            ChargeSettings.restore(settings) { SettingsBackup.restore(it, parsed) }
             reloadService(context, settings, messenger)
         }
     }

@@ -543,7 +543,12 @@ class BatteryInfoActivity : AppCompatActivity() {
                                         ),
                                 )
                             }
-                            StartupDialogs(startup, ::continueStartup)
+                            StartupDialogs(startup, onSettings = { current ->
+                                openSettingsCategory(
+                                    (if (current) SettingsCategory.Current else SettingsCategory.Notification).route,
+                                    if (current) SettingsContract.KEY_SHOW_REMAINING_CHARGE else null,
+                                )
+                            }, onContinue = ::continueStartup)
                         }
                     }
                 }

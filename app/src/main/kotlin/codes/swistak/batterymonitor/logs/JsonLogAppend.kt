@@ -73,7 +73,13 @@ internal object JsonLogAppend {
                     }
                 }
                 FileOutputStream(prepared).use { output ->
-                    DeviceDataBackup.prepareLogsAppend(reading, output, records, MAX_BYTES).also {
+                    DeviceDataBackup.prepareLogsAppend(
+                        reading,
+                        output,
+                        records,
+                        MAX_BYTES,
+                        LogExport.suspectSessions(context),
+                    ).also {
                         if (it) output.fd.sync()
                     }
                 }

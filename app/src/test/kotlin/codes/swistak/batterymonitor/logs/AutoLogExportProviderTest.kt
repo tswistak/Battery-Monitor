@@ -50,12 +50,15 @@ class AutoLogExportProviderTest {
     fun `stale monitor snapshots preserve both current watermarks and respect their removal`() {
         val manual = SettingsContract.KEY_LAST_LOG_EXPORT_TIME
         val automatic = SettingsContract.KEY_LAST_AUTO_LOG_EXPORT_TIME
-        settings.edit().putLong(manual, 100).putLong(automatic, 200).commit()
+        settings.edit().putBoolean(
+            SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
+            true,
+        ).putLong(manual, 100).putLong(automatic, 200).commit()
         val remote = context.getSharedPreferences("stale-monitor", Context.MODE_PRIVATE)
         val stale = Bundle().apply {
             putLong(manual, 10)
             putLong(automatic, 20)
-            putBoolean(SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY, true)
+            putBoolean(SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY, false)
         }
         assertTrue(AutoLogExportProvider.applyMonitoringSnapshot(context, remote, stale))
         assertEquals(100, remote.getLong(manual, 0))

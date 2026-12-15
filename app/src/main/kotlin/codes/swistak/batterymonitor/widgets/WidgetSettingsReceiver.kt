@@ -13,8 +13,8 @@ import android.content.Intent
 import android.content.SharedPreferences
 import codes.swistak.batterymonitor.logs.AutoLogExportProvider.Companion.applyMonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
-import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsSnapshot
+import codes.swistak.batterymonitor.settings.monitoringSettings
 
 class WidgetSettingsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -26,7 +26,7 @@ class WidgetSettingsReceiver : BroadcastReceiver() {
         val snapshot = intent.getBundleExtra(EXTRA_SETTINGS)
         if (snapshot != null && !applyMonitoringSnapshot(
                 context,
-                context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE),
+                context.monitoringSettings(),
                 snapshot,
             )
         ) return

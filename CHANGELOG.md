@@ -5,6 +5,7 @@
 ### Improved
 
 - OEM-specific data readings.
+- Warn when remaining charge looks incorrect (#172).
 
 ## 2.2.0
 

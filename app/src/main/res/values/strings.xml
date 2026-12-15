@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Settings for the “Current state” screen</string>
     <string name="current_state_settings_help" formatted="false">Choose whether to show remaining charge and whether “Current state” prefers average battery current. Current is always measured when available. The multiplier corrects current and calculated power throughout the app; logs retain the original instantaneous current so the multiplier can be changed later.</string>
     <string name="pref_show_remaining_charge" formatted="false">Display remaining charge</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Display the device-reported remaining battery charge in mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Show the remaining battery charge reported by the device, in mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Display the device-reported remaining battery charge in mAh? Inconsistent readings may be hidden automatically</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Some devices report inaccurate values. Battery Monitor checks trends and keeps collecting and checking readings even when hidden. You can show them again in settings or when customizing a widget. On the “History” screen, affected readings may be flagged. If trends become consistent again, the app may offer to restore the display.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplier</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Some devices report unexpected units or signs. Multiply the reported value here to correct the displayed result. Use “Detect automatically” to try to infer the multiplier from a battery reading.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Prefer average current</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Use the recent average when available?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Some devices provide a recent average in addition to instantaneous current. The averaging period varies by device. “Current state” uses instantaneous current when the average is unavailable. This option applies only to “Current state”; logs always store the original instantaneous reading.</string>
+
+    <string name="charge_assessment" formatted="false">Remaining charge trends</string>
+    <string name="charge_warning" formatted="false">Remaining charge may be unreliable.</string>
+    <string name="charge_expected" formatted="false">Remaining charge in mAh should rise and fall with the battery percentage. The device reported the opposite trend.</string>
+    <string name="charge_hidden" formatted="false">To avoid showing misleading values, Battery Monitor automatically hid remaining charge in the following places. You can turn it back on in settings or when customizing a widget. Checks continue in the background.</string>
+    <string name="charge_recovered" formatted="false">Recent readings appear consistent again. Restore the displays hidden automatically?</string>
+    <string name="charge_restore" formatted="false">Restore displays</string>
+    <string name="charge_keep" formatted="false">Keep hidden</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent">Recent readings appear consistent</string>
+    <string name="charge_unknown">Not enough data</string>
 
     <string name="activity_until_charged" formatted="false">until charged</string>
     <string name="activity_until_drained" formatted="false">until drained</string>

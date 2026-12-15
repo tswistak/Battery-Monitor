@@ -27,6 +27,7 @@ internal object SettingsMigrationManager {
         TemperatureUnitPreferencesMigration,
         GlobalPrivilegedAccessMigration,
         SplitPrivilegedAccessMigration,
+        RemainingChargePreferencesMigration,
     )
 
     @Synchronized

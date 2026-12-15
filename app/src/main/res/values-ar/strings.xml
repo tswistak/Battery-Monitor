@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">إعدادات شاشة «الحالة الحالية»</string>
     <string name="current_state_settings_help" formatted="false">اختر ما إذا كنت تريد عرض الشحنة المتبقية وما إذا كانت «الحالة الحالية» تفضل متوسط تيار البطارية. يُقاس التيار دائمًا عند توفره. يصحح المضاعف التيار والقدرة المحسوبة في التطبيق كله؛ تحتفظ السجلات بالتيار اللحظي الأصلي لتتمكن من تغيير المضاعف لاحقًا.</string>
     <string name="pref_show_remaining_charge" formatted="false">عرض الشحنة المتبقية</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">عرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh؟</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">اعرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">عرض شحنة البطارية المتبقية التي يبلغ عنها الجهاز بوحدة mAh؟ قد تُخفى القراءات غير المتسقة تلقائيًا</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">تعطي بعض الأجهزة قيمًا غير دقيقة. يواصل Battery Monitor جمع القراءات وتحليل اتجاهها حتى عند إخفائها. يمكنك إظهارها مجددًا من الإعدادات أو عند تعديل أداة. قد تُميَّز القراءات المتأثرة بعلامة تحذير على شاشة «السجل». إذا عادت القراءات إلى الاتساق فقد يقترح التطبيق إظهارها مجددًا.</string>
     <string name="pref_battery_current_multiplier" formatted="false">المُضاعِف</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">تبلغ بعض الأجهزة عن وحدات أو إشارات غير متوقعة. اضرب القيمة المُبلّغ عنها هنا لتصحيح النتيجة المعروضة. استخدم «اكتشاف تلقائي» لمحاولة استنتاج مُضاعِف التيار من قراءة البطارية.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">تفضيل متوسط التيار</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">استخدام المتوسط الحديث عند توفره؟</string>
     <string name="pref_prefer_current_avg_help" formatted="false">توفر بعض الأجهزة متوسطًا حديثًا إلى جانب التيار اللحظي. تختلف فترة المتوسط حسب الجهاز. تستخدم «الحالة الحالية» التيار اللحظي عندما لا يتوفر المتوسط. ينطبق هذا الخيار على «الحالة الحالية» فقط؛ تحفظ السجلات القراءة اللحظية الأصلية دائمًا.</string>
+
+    <string name="charge_assessment" formatted="false">تغيّر الشحنة المتبقية</string>
+    <string name="charge_warning" formatted="false">قد تكون قراءة الشحنة المتبقية غير موثوقة.</string>
+    <string name="charge_expected" formatted="false">يُفترض أن تزيد الشحنة المتبقية بوحدة mAh وتنقص مع نسبة البطارية. أبلغ الجهاز عن اتجاه معاكس.</string>
+    <string name="charge_hidden" formatted="false">لتجنب عرض قيم مضللة، أخفى Battery Monitor الشحنة المتبقية تلقائيًا في المواضع التالية. يمكنك إظهارها من الإعدادات أو عند تعديل أداة. يستمر التحليل في الخلفية.</string>
+    <string name="charge_recovered" formatted="false">تبدو القراءات الأخيرة متسقة مجددًا. هل تريد إظهار القيم التي أُخفيت تلقائيًا؟</string>
+    <string name="charge_restore" formatted="false">إظهار مجددًا</string>
+    <string name="charge_keep" formatted="false">إبقاء القيم مخفية</string>
+    <string name="charge_widgets" formatted="false">الأدوات</string>
+    <string name="charge_consistent">تبدو القراءات الأخيرة متسقة</string>
+    <string name="charge_unknown">البيانات غير كافية</string>
 
     <string name="activity_until_charged" formatted="false">حتى الشحن</string>
     <string name="activity_until_drained" formatted="false">حتى الاستنزاف</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">هدف الشحن</string>
     <string name="pref_charging_target_mode_help" formatted="false">يستخدم «تلقائي (موصى به)» حد شحن الجهاز الثابت عندما يستطيع Battery Monitor قراءته، وإلا يستخدم 100%. يظل هدف الشحن التكيفي 100%. يستخدم «مخصص» المستوى الذي اخترته لتقديرات الشحن ومنبهات «تم بلوغ هدف الشحن».\n
     قد يعمل الاكتشاف التلقائي على بعض الأجهزة والأنظمة، خصوصًا عند توفر صلاحية root أو Shizuku. يعتمد توفره ودقته على الإشارات البرمجية.</string>
+    <string name="charging_target_managed">هدف الشحن الذي يديره النظام: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">الحماية مفعّلة. الحد غير معروف، لذا يُستخدم 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">حد شحن الجهاز: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">هدف مخصص</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">لم يُكتشف حد ثابت للجهاز — سيتم استخدام 100%</string>
@@ -664,8 +677,6 @@
     <string name="diag_field_energy_counter" formatted="false">عداد الطاقة</string>
     <string name="diag_section_capacity" formatted="false">السعة</string>
     <string name="diag_help_capacity" formatted="false">تعرض سعة الشحن الكامل والسعة التصميمية والحالة التقديرية. يتم حساب الحالة التقديرية بقسمة سعة الشحن الكامل على السعة التصميمية ولذلك تعتمد دقتها على ما يبلغه الجهاز.</string>
-    <string name="charging_target_managed">هدف الشحن الذي يديره النظام: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">الحماية مفعّلة. الحد غير معروف، لذا يُستخدم 100%.</string>
     <string name="diag_qg_power_limit">قدرة التفريغ المتاحة المقدّرة</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

@@ -28,6 +28,7 @@ internal data class DetailedHistoryChartModel(
     val min: Double?,
     val max: Double?,
     val raw: Boolean,
+    val chargeWarning: Boolean = false,
 )
 
 internal fun detailedHistoryCoordinateRange(range: HistoryRangeState, viewport: HistoryRangeState): HistoryRangeState {
@@ -180,6 +181,9 @@ private class DetailedHistoryReducer(
     private val events = mutableMapOf<Pair<Int, Int>, DetailedHistoryEvent>()
     private val observations = ArrayList<HistoryPoint>(rawLimit + 2)
     private var raw = true
+
+    private var chargeWarning = false
+
     private var count = 0L
     private var minimum: Double? = null
     private var maximum: Double? = null
@@ -188,6 +192,12 @@ private class DetailedHistoryReducer(
     fun add(entry: HistoryRecord) {
         val record = entry.record
         val value = historyObservationValue(metric as HistoryMetric, record)
+        val affected = metric == HistoryMetric.REMAINING_CHARGE && value != null && record.chargeWarning
+        if (affected &&
+            viewport.contains(record.time)
+        ) {
+            chargeWarning = true
+        }
         if (value == null || historyHasTimeGap(
                 previous?.sampleTime,
                 record.time,
@@ -248,7 +258,7 @@ private class DetailedHistoryReducer(
             events.values.sortedWith(
                 compareBy({ it.key.time }, { it.key.id }),
             ),
-            minimum, maximum, raw,
+            minimum, maximum, raw, chargeWarning,
         )
     }
 }

@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">„Dabartinė būsena“ ekrano nustatymai</string>
     <string name="current_state_settings_help" formatted="false">Pasirinkite, ar rodyti likusį krūvį ir ar skiltyje „Dabartinė būsena“ teikti pirmenybę vidutinei srovei. Srovė matuojama visada, kai pasiekiama. Daugiklis taiso srovę ir apskaičiuotą galią visoje programoje; žurnalai išsaugo pradinę momentinę srovę, kad daugiklį būtų galima keisti vėliau.</string>
     <string name="pref_show_remaining_charge" formatted="false">Rodyti likusį įkrovos kiekį</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Rodyti įrenginio nurodytą likusį akumuliatoriaus įkrovos kiekį mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Rodykite įrenginio nurodytą likusį akumuliatoriaus įkrovos kiekį mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Rodyti įrenginio nurodytą likusį akumuliatoriaus įkrovos kiekį mAh? Prieštaringi rodmenys gali būti automatiškai paslėpti</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Kai kurie įrenginiai pateikia netikslius duomenis. „Battery Monitor“ toliau renka ir analizuoja net paslėptus rodmenis. Juos vėl galima įjungti nuostatose arba redaguojant valdiklį. Ekrane „Istorija“ tokie rodmenys gali būti pažymėti įspėjamuoju ženklu. Jei rodmenys vėl taps nuoseklūs, programa gali pasiūlyti juos rodyti.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Daugiklis</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Kai kurie įrenginiai srovę pateikia netikėtais vienetais arba su netikėtu ženklu. Čia padauginkite pateiktą reikšmę, kad pataisytumėte rodomą rezultatą. Pasirinkę „Aptikti automatiškai“ galite pabandyti nustatyti srovės daugiklį pagal akumuliatoriaus rodmenį.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Teikti pirmenybę vidutinei srovei</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Naudoti naujausią vidurkį, kai pasiekiamas?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Kai kurie įrenginiai kartu su momentine srove pateikia naujausią vidurkį. Vidurkinimo laikotarpis priklauso nuo įrenginio. „Dabartinė būsena“ naudoja momentinę srovę, jei vidurkis nepasiekiamas. Ši parinktis taikoma tik skiltyje „Dabartinė būsena“; žurnalai visada saugo pradinį momentinį rodmenį.</string>
+
+    <string name="charge_assessment" formatted="false">Likusio krūvio pokyčiai</string>
+    <string name="charge_warning" formatted="false">Likusio krūvio rodmenys gali būti nepatikimi.</string>
+    <string name="charge_expected" formatted="false">Likęs krūvis mAh turėtų didėti ir mažėti kartu su akumuliatoriaus įkrovos procentu. Įrenginys pranešė apie priešingą tendenciją.</string>
+    <string name="charge_hidden" formatted="false">Kad neklaidintų, „Battery Monitor“ automatiškai paslėpė likusį krūvį toliau nurodytose vietose. Jį vėl galima įjungti nuostatose arba redaguojant valdiklį. Patikra tęsiama fone.</string>
+    <string name="charge_recovered" formatted="false">Paskutiniai rodmenys vėl atrodo nuoseklūs. Rodyti automatiškai paslėptas reikšmes?</string>
+    <string name="charge_restore" formatted="false">Vėl rodyti</string>
+    <string name="charge_keep" formatted="false">Palikti paslėptas</string>
+    <string name="charge_widgets" formatted="false">Valdikliai</string>
+    <string name="charge_consistent">Paskutiniai rodmenys atrodo nuoseklūs</string>
+    <string name="charge_unknown">Nepakanka duomenų</string>
 
     <string name="activity_until_charged" formatted="false">kol bus apkaltintas</string>
     <string name="activity_until_drained" formatted="false">kol nuvarvins</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Įkrovimo tikslas</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automatiškai (rekomenduojama)“ režimas naudoja fiksuotą įrenginio įkrovimo ribą, jei Battery Monitor ją gali perskaityti, kitaip 100%. Adaptyvusis įkrovimas vis tiek siekia 100%. „Pasirinktinis“ režimas naudoja pasirinktą lygį įkrovimo įverčiams ir „Įkrovimo tikslas pasiektas“ aliarmams.\n
     Automatinis aptikimas gali veikti kai kuriuose įrenginiuose ir sistemose, ypač turint root arba „Shizuku“ prieigą. Aptikimo prieinamumas ir tikslumas priklauso nuo programinės įrangos signalų.</string>
+    <string name="charging_target_managed">Sistemos valdomas įkrovimo tikslas: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Apsauga įjungta. Riba nežinoma, todėl naudojama 100 %.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Įrenginio įkrovimo riba: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Pasirinktinis tikslas</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Fiksuota įrenginio riba neaptikta — naudojama 100 %</string>
@@ -654,8 +667,6 @@
     <string name="diag_field_energy_counter" formatted="false">Energijos skaitiklis</string>
     <string name="diag_section_capacity" formatted="false">Talpa</string>
     <string name="diag_help_capacity" formatted="false">Rodo pilno įkrovimo talpą, projektinę talpą ir apskaičiuotą būklę. Apskaičiuota būklė gaunama pilno įkrovimo talpą padalijus iš projektinės talpos, todėl tikslumas priklauso nuo įrenginio pateikiamų reikšmių.</string>
-    <string name="charging_target_managed">Sistemos valdomas įkrovimo tikslas: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Apsauga įjungta. Riba nežinoma, todėl naudojama 100 %.</string>
     <string name="diag_qg_power_limit">Įvertinta galima iškrovimo galia</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

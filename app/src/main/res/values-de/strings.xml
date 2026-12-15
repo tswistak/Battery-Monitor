@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Einstellungen für den Bildschirm „Aktueller Zustand“</string>
     <string name="current_state_settings_help" formatted="false">Wählen Sie, ob die verbleibende Ladung angezeigt wird und ob „Aktueller Zustand“ den durchschnittlichen Akkustrom bevorzugt. Strom wird immer gemessen, wenn verfügbar. Der Multiplikator korrigiert Strom und berechnete Leistung in der gesamten App; Protokolle behalten den ursprünglichen Momentanstrom, damit der Multiplikator später geändert werden kann.</string>
     <string name="pref_show_remaining_charge" formatted="false">Verbleibende Ladung anzeigen</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Vom Gerät gemeldete verbleibende Akkuladung in mAh anzeigen?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Zeige die vom Gerät gemeldete verbleibende Akkuladung in mAh an.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Vom Gerät gemeldete verbleibende Akkuladung in mAh anzeigen? Widersprüchliche Werte können automatisch ausgeblendet werden</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Manche Geräte liefern ungenaue Werte. Battery Monitor erfasst und prüft den Verlauf auch bei ausgeblendeten Werten. In den Einstellungen oder beim Anpassen eines Widgets lassen sie sich wieder einblenden. Auf dem Bildschirm „Verlauf“ können betroffene Messwerte mit einem Warnsymbol gekennzeichnet sein. Bei wieder stimmigen Messungen kann die App die Anzeige erneut anbieten.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplikator</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Einige Geräte melden unerwartete Einheiten oder Vorzeichen. Multipliziere den gemeldeten Wert hier, um die Anzeige zu korrigieren. Mit „Automatisch erkennen“ kannst du versuchen, den Strommultiplikator aus einem Akkumesswert abzuleiten.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Durchschnittsstrom bevorzugen</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Den aktuellen Durchschnitt verwenden, wenn verfügbar?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Einige Geräte liefern neben dem Momentanstrom einen aktuellen Durchschnitt. Der Mittelungszeitraum ist geräteabhängig. „Aktueller Zustand“ verwendet den Momentanstrom, wenn der Durchschnitt nicht verfügbar ist. Diese Option gilt nur für „Aktueller Zustand“; Protokolle speichern immer den ursprünglichen Momentanwert.</string>
+
+    <string name="charge_assessment" formatted="false">Verlauf der Restladung</string>
+    <string name="charge_warning" formatted="false">Die Restladung ist möglicherweise unzuverlässig.</string>
+    <string name="charge_expected" formatted="false">Die Restladung in mAh sollte mit dem Akkustand in Prozent steigen und fallen. Das Gerät meldete den umgekehrten Verlauf.</string>
+    <string name="charge_hidden" formatted="false">Um irreführende Angaben zu vermeiden, hat Battery Monitor die Restladung an folgenden Stellen automatisch ausgeblendet. In den Einstellungen oder beim Anpassen eines Widgets können Sie sie wieder einblenden. Die Prüfung läuft im Hintergrund weiter.</string>
+    <string name="charge_recovered" formatted="false">Die letzten Messungen wirken wieder stimmig. Automatisch ausgeblendete Werte wieder anzeigen?</string>
+    <string name="charge_restore" formatted="false">Wieder anzeigen</string>
+    <string name="charge_keep" formatted="false">Ausgeblendet lassen</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent">Die letzten Messungen wirken stimmig</string>
+    <string name="charge_unknown">Zu wenige Daten</string>
 
     <string name="activity_until_charged" formatted="false">bis vollständig aufgeladen</string>
     <string name="activity_until_drained" formatted="false">bis der Akku leer ist</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Ladeziel</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automatisch (empfohlen)“ nutzt eine feste Ladegrenze des Geräts, wenn Battery Monitor sie lesen kann, andernfalls 100%. Adaptives Laden zielt weiterhin auf 100%. „Benutzerdefiniert“ verwendet den gewählten Ladestand für Ladeschätzungen und Alarme „Ladeziel erreicht“.\n
     Die automatische Erkennung kann auf ausgewählten Geräten und Systemen funktionieren, insbesondere mit Root- oder Shizuku-Zugriff. Verfügbarkeit und Genauigkeit hängen von den Softwaresignalen ab.</string>
+    <string name="charging_target_managed">Vom System verwaltetes Ladeziel: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Der Schutz ist aktiv. Da das Limit unbekannt ist, werden 100 % verwendet.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Ladelimit des Geräts: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Eigenes Ziel</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Kein festes Gerätelimit erkannt — 100% werden verwendet</string>
@@ -644,8 +657,6 @@
     <string name="diag_field_energy_counter" formatted="false">Energiezähler</string>
     <string name="diag_section_capacity" formatted="false">Kapazität</string>
     <string name="diag_help_capacity" formatted="false">Zeigt Vollladekapazität, Designkapazität und den geschätzten Zustand. Der geschätzte Zustand wird als Vollladekapazität geteilt durch Designkapazität berechnet und ist daher nur so genau wie die vom Gerät gemeldeten Werte.</string>
-    <string name="charging_target_managed">Vom System verwaltetes Ladeziel: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Der Schutz ist aktiv. Da das Limit unbekannt ist, werden 100 % verwendet.</string>
     <string name="diag_qg_power_limit">Geschätzte verfügbare Entladeleistung</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

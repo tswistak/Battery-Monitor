@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">“Geçerli durum” ekranı ayarları</string>
     <string name="current_state_settings_help" formatted="false">Kalan şarjın gösterilip gösterilmeyeceğini ve “Geçerli durum”un ortalama pil akımını tercih edip etmeyeceğini seçin. Akım, mevcut olduğunda her zaman ölçülür. Çarpan, uygulama genelinde akımı ve hesaplanan gücü düzeltir; günlükler özgün anlık akımı korur, böylece çarpan daha sonra değiştirilebilir.</string>
     <string name="pref_show_remaining_charge" formatted="false">Kalan şarjı göster</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Cihazın bildirdiği kalan pil şarjı mAh olarak gösterilsin mi?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Cihazın bildirdiği kalan pil şarjını mAh olarak gösterin.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Cihazın bildirdiği kalan pil şarjı mAh olarak gösterilsin mi? Tutarsız ölçümler otomatik olarak gizlenebilir</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Bazı cihazlar hatalı değerler bildirir. Battery Monitor gizli ölçümleri de toplar ve değişimleri analiz eder. Ayarlardan veya bir widget’ı düzenlerken değerleri tekrar gösterebilirsiniz. “Geçmiş” ekranında bu ölçümler bir uyarı simgesiyle işaretlenebilir. Ölçümler yeniden tutarlı hâle gelirse uygulama bunları tekrar göstermeyi önerebilir.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Çarpan</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Bazı cihazlar akımı beklenmeyen birimlerde veya işaretle bildirir. Görüntülenen sonucu düzeltmek için bildirilen değeri burada çarpın. Bir pil ölçümünden akım çarpanını çıkarmayı denemek için “Otomatik algıla” seçeneğini kullanın.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Ortalama akımı tercih et</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Kullanılabiliyorsa son ortalamayı kullan?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Bazı cihazlar anlık akıma ek olarak son ortalamayı sağlar. Ortalama alma süresi cihaza göre değişir. Ortalama yoksa “Geçerli durum” anlık akımı kullanır. Bu seçenek yalnızca “Geçerli durum”a uygulanır; günlükler her zaman özgün anlık ölçümü saklar.</string>
+
+    <string name="charge_assessment" formatted="false">Kalan şarj eğilimi</string>
+    <string name="charge_warning" formatted="false">Kalan şarj değeri güvenilir olmayabilir.</string>
+    <string name="charge_expected" formatted="false">Kalan şarjın mAh değeri pil yüzdesiyle birlikte artıp azalmalıdır. Cihaz tam tersi bir eğilim bildirdi.</string>
+    <string name="charge_hidden" formatted="false">Yanıltıcı bilgileri önlemek için Battery Monitor aşağıdaki yerlerde kalan şarjı otomatik olarak gizledi. Ayarlardan veya bir widget’ı düzenlerken tekrar gösterebilirsiniz. Kontrol arka planda sürüyor.</string>
+    <string name="charge_recovered" formatted="false">Son ölçümler yeniden tutarlı görünüyor. Otomatik olarak gizlenen değerler gösterilsin mi?</string>
+    <string name="charge_restore" formatted="false">Tekrar göster</string>
+    <string name="charge_keep" formatted="false">Gizli tut</string>
+    <string name="charge_widgets" formatted="false">Widget’lar</string>
+    <string name="charge_consistent">Son ölçümler tutarlı görünüyor</string>
+    <string name="charge_unknown">Yeterli veri yok</string>
 
     <string name="activity_until_charged" formatted="false">şarj olana kadar</string>
     <string name="activity_until_drained" formatted="false">tam boşalana kadar</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Şarj hedefi</string>
     <string name="pref_charging_target_mode_help" formatted="false">“Otomatik (önerilen)”, Battery Monitor okuyabiliyorsa sabit cihaz şarj sınırını, aksi halde 100% kullanır. Uyarlanabilir şarj yine 100% hedefler. “Özel”, şarj tahminleri ve “Şarj hedefine ulaşıldı” alarmları için seçtiğiniz seviyeyi kullanır.\n
     Otomatik algılama, özellikle root veya Shizuku erişimi varsa bazı cihazlarda ve sistemlerde çalışabilir. Kullanılabilirlik ve doğruluk yazılım sinyallerine bağlıdır.</string>
+    <string name="charging_target_managed">Sistemin yönettiği şarj hedefi: %%%1$d</string>
+    <string name="charging_target_unresolved" formatted="false">Koruma açık. Sınır bilinmediğinden %100 kullanılır.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Cihaz şarj sınırı: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Özel hedef</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Sabit cihaz sınırı algılanmadı — 100% kullanılıyor</string>
@@ -644,8 +657,6 @@
     <string name="diag_field_energy_counter" formatted="false">Enerji sayacı</string>
     <string name="diag_section_capacity" formatted="false">Kapasite</string>
     <string name="diag_help_capacity" formatted="false">Tam şarj kapasitesini, tasarım kapasitesini ve tahmini sağlığı gösterir. Tahmini sağlık, tam şarj kapasitesinin tasarım kapasitesine bölünmesiyle hesaplanır; bu nedenle doğruluğu cihazın bildirdiği değerlere bağlıdır.</string>
-    <string name="charging_target_managed">Sistemin yönettiği şarj hedefi: %%%1$d</string>
-    <string name="charging_target_unresolved" formatted="false">Koruma açık. Sınır bilinmediğinden %100 kullanılır.</string>
     <string name="diag_qg_power_limit">Tahmini kullanılabilir deşarj gücü</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

@@ -20,7 +20,7 @@ import androidx.core.content.edit
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingTargetResolver
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
-import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 
 internal data class ResolvedPredictionTargets(val charging: ResolvedTarget, val discharging: ResolvedTarget)
 
@@ -64,8 +64,8 @@ internal class Predictor(context: Context) {
     private val spPredictor: SharedPreferences =
         context.getSharedPreferences(STORE_NAME, 0).also { migratePredictorState(it) }
 
-    private val settings =
-        context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
+    private val settings = context.processSettings()
+
     private val targetResolver = ChargingTargetResolver(settings)
 
     private val editor: SharedPreferences.Editor = spPredictor.edit()

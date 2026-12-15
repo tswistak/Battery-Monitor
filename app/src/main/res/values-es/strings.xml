@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Ajustes de la pantalla «Estado actual»</string>
     <string name="current_state_settings_help" formatted="false">Elige si mostrar la carga restante y si «Estado actual» prefiere la corriente media de la batería. La corriente se mide siempre que está disponible. El multiplicador corrige la corriente y la potencia calculada en toda la aplicación; los registros conservan la corriente instantánea original para poder cambiar el multiplicador más adelante.</string>
     <string name="pref_show_remaining_charge" formatted="false">Mostrar carga restante</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">¿Mostrar la carga restante de la batería indicada por el dispositivo en mAh?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Muestra la carga restante de la batería indicada por el dispositivo en mAh.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">¿Mostrar la carga restante de la batería indicada por el dispositivo en mAh? Los valores incoherentes pueden ocultarse automáticamente</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Algunos dispositivos dan valores imprecisos. Battery Monitor sigue recopilando y analizando las mediciones aunque estén ocultas. Puedes volver a mostrarlas en los ajustes o al editar un widget. En la pantalla «Historial», las mediciones afectadas pueden aparecer marcadas con una advertencia. Si las mediciones vuelven a ser coherentes, la aplicación puede ofrecerte mostrarlas de nuevo.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Multiplicador</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Algunos dispositivos informan unidades o signos inesperados. Multiplica aquí el valor informado para corregir el resultado mostrado. Usa «Detectar automáticamente» para intentar deducir el multiplicador de corriente a partir de una lectura de batería.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Preferir corriente media</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">¿Usar la media reciente cuando esté disponible?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Algunos dispositivos proporcionan una media reciente además de la corriente instantánea. El periodo de cálculo varía según el dispositivo. «Estado actual» usa la corriente instantánea cuando la media no está disponible. Esta opción solo se aplica a «Estado actual»; los registros siempre guardan la lectura instantánea original.</string>
+
+    <string name="charge_assessment" formatted="false">Evolución de la carga restante</string>
+    <string name="charge_warning" formatted="false">La carga restante podría no ser fiable.</string>
+    <string name="charge_expected" formatted="false">La carga restante en mAh debería subir y bajar con el porcentaje de batería. El dispositivo indicó la tendencia contraria.</string>
+    <string name="charge_hidden" formatted="false">Para evitar confusiones, Battery Monitor ocultó automáticamente la carga restante en los siguientes lugares. Puedes volver a mostrarla en los ajustes o al editar un widget. El análisis continúa en segundo plano.</string>
+    <string name="charge_recovered" formatted="false">Las mediciones recientes vuelven a parecer coherentes. ¿Mostrar los valores ocultos automáticamente?</string>
+    <string name="charge_restore" formatted="false">Volver a mostrar</string>
+    <string name="charge_keep" formatted="false">Mantener ocultos</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent">Las mediciones recientes parecen coherentes</string>
+    <string name="charge_unknown">Datos insuficientes</string>
 
     <string name="activity_until_charged" formatted="false">hasta carga completa</string>
     <string name="activity_until_drained" formatted="false">hasta vaciado</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Objetivo de carga</string>
     <string name="pref_charging_target_mode_help" formatted="false">«Automático (recomendado)» usa un límite fijo de carga del dispositivo cuando Battery Monitor puede leerlo; de lo contrario, usa el 100 %. La carga adaptativa sigue teniendo como objetivo el 100 %. «Personalizado» usa el nivel elegido para las estimaciones de carga y las alarmas «Objetivo de carga alcanzado».\n
     La detección automática puede funcionar en determinados dispositivos y sistemas, especialmente con acceso root o Shizuku. Su disponibilidad y precisión dependen de las señales del software.</string>
+    <string name="charging_target_managed">Objetivo de carga gestionado por el sistema: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">La protección está activa. Se usa el 100 % porque se desconoce el límite.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Límite de carga del dispositivo: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Objetivo personalizado</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">No se detectó un límite fijo — se usará 100 %</string>
@@ -649,8 +662,6 @@
     <string name="diag_field_energy_counter" formatted="false">Contador de energía</string>
     <string name="diag_section_capacity" formatted="false">Capacidad</string>
     <string name="diag_help_capacity" formatted="false">Muestra la capacidad de carga completa, la capacidad de diseño y la salud estimada. La salud estimada se calcula como capacidad de carga completa dividida por capacidad de diseño, por lo que solo es tan precisa como los valores informados por el dispositivo.</string>
-    <string name="charging_target_managed">Objetivo de carga gestionado por el sistema: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">La protección está activa. Se usa el 100 % porque se desconoce el límite.</string>
     <string name="diag_qg_power_limit">Potencia de descarga disponible estimada</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

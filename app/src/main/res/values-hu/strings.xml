@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">A „Jelenlegi állapot” képernyő beállításai</string>
     <string name="current_state_settings_help" formatted="false">Válassza ki, megjelenjen-e a hátralévő töltés, és a „Jelenlegi állapot” az átlagos áramot részesítse-e előnyben. Az áramot mindig mérjük, ha elérhető. A szorzó az egész alkalmazásban korrigálja az áramot és a számított teljesítményt; a naplók megőrzik az eredeti pillanatnyi áramot, így a szorzó később is módosítható.</string>
     <string name="pref_show_remaining_charge" formatted="false">Hátralévő töltés megjelenítése</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Megjelenjen az eszköz által jelentett hátralévő akkumulátortöltés mAh-ban?</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Jelenítsd meg az eszköz által jelentett hátralévő akkumulátortöltést mAh-ban.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Megjelenjen az eszköz által jelentett hátralévő akkumulátortöltés mAh-ban? Az ellentmondásos értékek automatikusan elrejthetők</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Egyes készülékek pontatlan értékeket adnak meg. A Battery Monitor a rejtett értékeket is gyűjti és elemzi. A beállításokban vagy a modul szerkesztésekor újra megjelenítheti őket. Az „Előzmények” képernyőn figyelmeztetés jelölheti az érintett értékeket. Ha az értékek újra összhangban vannak, az alkalmazás felajánlhatja a megjelenítésüket.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Szorzó</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Egyes készülékek váratlan mértékegységben vagy előjellel jelentik az áramot. A kijelzett eredmény javításához itt szorozd meg a jelentett értéket. A „Automatikus felismerés“ beállítással megpróbálhatja meghatározni az áram szorzóját egy akkumulátormérésből.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Átlagos áram előnyben részesítése</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">A legutóbbi átlag használata, ha elérhető?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Egyes eszközök a pillanatnyi áram mellett közelmúltbeli átlagot is adnak. Az átlagolási idő eszközfüggő. Ha az átlag nem elérhető, a „Jelenlegi állapot” pillanatnyi áramot használ. Ez az opció csak a „Jelenlegi állapot”ra vonatkozik; a naplók mindig az eredeti pillanatnyi mérést tárolják.</string>
+
+    <string name="charge_assessment" formatted="false">A maradék töltés változása</string>
+    <string name="charge_warning" formatted="false">A maradék töltés értéke megbízhatatlan lehet.</string>
+    <string name="charge_expected" formatted="false">A maradék töltés mAh-ban mért értékének a töltöttségi százalékkal együtt kell nőnie és csökkennie. A készülék az ellenkezőjét jelezte.</string>
+    <string name="charge_hidden" formatted="false">A félreértések elkerülése érdekében a Battery Monitor automatikusan elrejtette a maradék töltést az alábbi helyeken. A beállításokban vagy a modul szerkesztésekor újra megjelenítheti. Az ellenőrzés a háttérben folytatódik.</string>
+    <string name="charge_recovered" formatted="false">A legutóbbi mérések ismét összhangban látszanak. Megjeleníti az automatikusan elrejtett értékeket?</string>
+    <string name="charge_restore" formatted="false">Megjelenítés újra</string>
+    <string name="charge_keep" formatted="false">Maradjanak rejtve</string>
+    <string name="charge_widgets" formatted="false">Modulok</string>
+    <string name="charge_consistent">A legutóbbi mérések összhangban látszanak</string>
+    <string name="charge_unknown">Nincs elég adat</string>
 
     <string name="activity_until_charged" formatted="false">feltöltésig</string>
     <string name="activity_until_drained" formatted="false">lemerülésig</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Töltési cél</string>
     <string name="pref_charging_target_mode_help" formatted="false">Az „Automatikus (ajánlott)” a rögzített eszköztöltési korlátot használja, ha a Battery Monitor ki tudja olvasni, egyébként 100%-ot. Az adaptív töltés célja továbbra is 100%. Az „Egyéni” a választott szintet használja a töltési becslésekhez és a „Töltési cél elérve” riasztásaihoz.\n
     Az automatikus felismerés egyes készülékeken és rendszereken működhet, különösen root- vagy Shizuku-hozzáféréssel. Elérhetősége és pontossága a szoftveres jelektől függ.</string>
+    <string name="charging_target_managed">A rendszer által kezelt töltési cél: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">A védelem aktív. A korlát ismeretlen, ezért a cél 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Az eszköz töltési korlátja: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Egyéni cél</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nem észlelhető rögzített eszközkorlát — 100% lesz használva</string>
@@ -644,8 +657,6 @@
     <string name="diag_field_energy_counter" formatted="false">Energia-számláló</string>
     <string name="diag_section_capacity" formatted="false">Kapacitás</string>
     <string name="diag_help_capacity" formatted="false">A teljes töltési kapacitást, a névleges kapacitást és a becsült állapotot mutatja. A becsült állapot a teljes töltési kapacitás és a névleges kapacitás hányadosa, így pontossága a készülék által jelentett adatoktól függ.</string>
-    <string name="charging_target_managed">A rendszer által kezelt töltési cél: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">A védelem aktív. A korlát ismeretlen, ezért a cél 100%.</string>
     <string name="diag_qg_power_limit">Becsült elérhető kisütési teljesítmény</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>

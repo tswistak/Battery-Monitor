@@ -7,7 +7,6 @@
 */
 package codes.swistak.batterymonitor.ui.theme
 
-import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,9 +15,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsContract.KEY_BRIGHTNESS
 import codes.swistak.batterymonitor.settings.SettingsContract.KEY_COLOR_SOURCE
+import codes.swistak.batterymonitor.settings.processSettings
 
 internal fun colorSource(value: String?): ColorSource =
     ColorSource.entries.firstOrNull { it.name == value } ?: ColorSource.Dynamic
@@ -30,7 +29,7 @@ internal fun brightness(value: String?): Brightness =
 fun AppBatteryTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember(context) {
-        context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
+        context.processSettings()
     }
     var version by remember { mutableIntStateOf(0) }
     DisposableEffect(settings) {

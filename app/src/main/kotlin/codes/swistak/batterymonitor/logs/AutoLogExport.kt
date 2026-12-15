@@ -28,6 +28,7 @@ import codes.swistak.batterymonitor.devicebackup.BackupExportOutputStream
 import codes.swistak.batterymonitor.devicebackup.DeviceDataBackup
 import codes.swistak.batterymonitor.devicebackup.writeStagedBackupExport
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 import java.util.concurrent.TimeUnit
 
 internal enum class AutoLogExportFrequency(val preferenceValue: String, val intervalHours: Int?) {
@@ -216,10 +217,7 @@ internal object AutoLogExporter {
     private const val LOG_TAG = "AutoLogExport"
 
     fun isEnabled(context: Context): Boolean {
-        val preferences = context.getSharedPreferences(
-            SettingsContract.SETTINGS_FILE,
-            Context.MODE_PRIVATE,
-        )
+        val preferences = context.processSettings()
         return shouldRunAutoLogExport(
             preferences.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true),
             AutoLogExportFrequency.fromPreference(

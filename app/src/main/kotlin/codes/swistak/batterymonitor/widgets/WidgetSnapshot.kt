@@ -44,6 +44,7 @@ internal data class WidgetTrend(
     val max: Double?,
     val events: List<HistoryEvent>,
     val metric: HistoryMetric = HistoryMetric.LEVEL,
+    val chargeWarning: Boolean = false,
 ) {
     companion object {
         fun fromHistory(chart: HistoryChartModel, metric: HistoryMetric = HistoryMetric.LEVEL): WidgetTrend {
@@ -56,6 +57,7 @@ internal data class WidgetTrend(
                 series.max,
                 chart.events,
                 metric,
+                metric == HistoryMetric.REMAINING_CHARGE && chart.chargeWarning,
             )
         }
     }
