@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Настройки экрана «Текущее состояние»</string>
     <string name="current_state_settings_help" formatted="false">Выберите, показывать ли оставшийся заряд и предпочитать ли средний ток на экране «Текущее состояние». Ток измеряется всегда, когда доступен. Множитель корректирует ток и расчётную мощность во всём приложении; журналы хранят исходный мгновенный ток, чтобы множитель можно было изменить позже.</string>
     <string name="pref_show_remaining_charge" formatted="false">Показывать оставшийся заряд</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Показывать сообщаемый устройством оставшийся заряд аккумулятора в мА·ч? Противоречивые показания могут автоматически скрываться.</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Некоторые устройства передают неточные значения. Battery Monitor продолжает собирать и анализировать показания, даже если они скрыты. Их можно снова включить в настройках или при изменении виджета. В истории может появиться предупреждение. Когда показания снова станут согласованными, приложение может предложить вернуть их на экран.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Показывать сообщаемый устройством оставшийся заряд аккумулятора в мА·ч? Противоречивые показания могут автоматически скрываться</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Некоторые устройства передают неточные значения. Battery Monitor продолжает собирать и анализировать показания, даже если они скрыты. Их можно снова включить в настройках или при изменении виджета. На экране «История» такие показания могут быть отмечены значком предупреждения. Когда показания снова станут согласованными, приложение может предложить вернуть их на экран.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Множитель</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Некоторые устройства сообщают ток в неожиданных единицах или с обратным знаком. Умножьте сообщаемое значение здесь, чтобы скорректировать отображаемый результат. Используйте «Определить автоматически», чтобы попытаться определить множитель тока по показанию батареи.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Предпочитать средний ток</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Использовать последнее среднее, когда доступно?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Некоторые устройства предоставляют последнее среднее помимо мгновенного тока. Период усреднения зависит от устройства. «Текущее состояние» использует мгновенный ток, если средний недоступен. Эта опция относится только к экрану «Текущее состояние»; журналы всегда хранят исходное мгновенное измерение.</string>
+
+    <string name="charge_assessment" formatted="false">Динамика оставшегося заряда</string>
+    <string name="charge_warning" formatted="false">Показания оставшегося заряда могут быть недостоверны.</string>
+    <string name="charge_expected" formatted="false">Оставшийся заряд в мА·ч должен расти и снижаться вместе с процентом заряда. Устройство сообщило об обратной динамике.</string>
+    <string name="charge_hidden" formatted="false">Чтобы не вводить вас в заблуждение, Battery Monitor автоматически скрыл оставшийся заряд в перечисленных ниже местах. Его можно снова включить в настройках или при изменении виджета. Проверка продолжается в фоновом режиме.</string>
+    <string name="charge_recovered" formatted="false">Последние показания снова выглядят согласованными. Вернуть автоматически скрытые значения?</string>
+    <string name="charge_restore" formatted="false">Показывать снова</string>
+    <string name="charge_keep" formatted="false">Оставить скрытыми</string>
+    <string name="charge_widgets" formatted="false">Виджеты</string>
+    <string name="charge_consistent">Последние показания выглядят согласованными</string>
+    <string name="charge_unknown">Недостаточно данных</string>
 
     <string name="activity_until_charged" formatted="false">до полного заряда</string>
     <string name="activity_until_drained" formatted="false">до полного разряда</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Цель зарядки</string>
     <string name="pref_charging_target_mode_help" formatted="false">Режим «Автоматически (рекомендуется)» использует фиксированный предел зарядки устройства, если Battery Monitor может его прочитать, иначе 100%. Адаптивная зарядка по-прежнему нацелена на 100%. «Пользовательский» режим использует выбранный уровень для оценок зарядки и сигналов «Цель зарядки достигнута».\n
     Автоматическое определение может работать на некоторых устройствах и системах, особенно при наличии доступа root или Shizuku. Доступность и точность зависят от программных сигналов.</string>
+    <string name="charging_target_managed">Цель зарядки под управлением системы: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Защита включена. Предел неизвестен, поэтому используется 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Лимит зарядки устройства: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Пользовательская цель</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Фиксированный лимит устройства не обнаружен — используется 100 %</string>
@@ -654,8 +667,6 @@
     <string name="diag_field_energy_counter" formatted="false">Счетчик энергии</string>
     <string name="diag_section_capacity" formatted="false">Емкость</string>
     <string name="diag_help_capacity" formatted="false">Показывает емкость полного заряда, проектную емкость и расчетное состояние. Расчетное состояние вычисляется как емкость полного заряда, деленная на проектную емкость, поэтому точность зависит от значений, сообщаемых устройством.</string>
-    <string name="charging_target_managed">Цель зарядки под управлением системы: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Защита включена. Предел неизвестен, поэтому используется 100%.</string>
     <string name="diag_qg_power_limit">Оценка доступной мощности разряда</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>
@@ -1242,14 +1253,4 @@
     <string name="unit_hours">%dч</string>
     <string name="unit_minutes">%dм</string>
     <string name="unit_seconds" formatted="true">%dс</string>
-    <string name="charge_assessment" formatted="false">Динамика оставшегося заряда</string>
-    <string name="charge_warning" formatted="false">Показания оставшегося заряда могут быть недостоверны</string>
-    <string name="charge_expected" formatted="false">Оставшийся заряд в мА·ч должен расти и снижаться вместе с процентом заряда. Устройство сообщило об обратной динамике.</string>
-    <string name="charge_hidden" formatted="false">Чтобы не вводить вас в заблуждение, Battery Monitor автоматически скрыл оставшийся заряд в перечисленных ниже местах. Его можно снова включить в настройках или при изменении виджета. Проверка продолжается в фоновом режиме.</string>
-    <string name="charge_recovered" formatted="false">Последние показания снова выглядят согласованными. Вернуть автоматически скрытые значения?</string>
-    <string name="charge_restore" formatted="false">Показывать снова</string>
-    <string name="charge_keep" formatted="false">Оставить скрытыми</string>
-    <string name="charge_widgets" formatted="false">Виджеты</string>
-    <string name="charge_consistent" formatted="false">Последние показания выглядят согласованными</string>
-    <string name="charge_unknown" formatted="false">Недостаточно данных</string>
 </resources>

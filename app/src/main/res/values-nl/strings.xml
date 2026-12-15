@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Instellingen voor het scherm “Huidige status”</string>
     <string name="current_state_settings_help" formatted="false">Kies of de resterende lading wordt getoond en of “Huidige status” de voorkeur geeft aan gemiddelde batterijstroom. Stroom wordt altijd gemeten wanneer beschikbaar. De vermenigvuldigingsfactor corrigeert stroom en berekend vermogen in de hele app; logboeken bewaren de oorspronkelijke momentane stroom zodat de factor later kan worden gewijzigd.</string>
     <string name="pref_show_remaining_charge" formatted="false">Resterende lading tonen</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">De door het apparaat gemelde resterende batterijlading in mAh tonen? Afwijkende waarden kunnen automatisch worden verborgen.</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Sommige apparaten geven onnauwkeurige waarden door. Battery Monitor blijft metingen verzamelen en het verloop beoordelen als de waarden verborgen zijn. U kunt ze weer tonen via de instellingen of door een widget te bewerken. De geschiedenis kan waarschuwingen tonen. Bij een consistent verloop kan de app aanbieden de waarden weer te tonen.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">De door het apparaat gemelde resterende batterijlading in mAh tonen? Afwijkende waarden kunnen automatisch worden verborgen</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Sommige apparaten geven onnauwkeurige waarden door. Battery Monitor blijft metingen verzamelen en het verloop beoordelen als de waarden verborgen zijn. U kunt ze weer tonen via de instellingen of door een widget te bewerken. Op het scherm “Geschiedenis” kunnen de betreffende metingen met een waarschuwing worden gemarkeerd. Bij een consistent verloop kan de app aanbieden de waarden weer te tonen.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Vermenigvuldiger</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Sommige apparaten rapporteren onverwachte eenheden of tekens. Vermenigvuldig de gerapporteerde waarde hier om het weergegeven resultaat te corrigeren. Gebruik “Automatisch detecteren” om te proberen de stroomvermenigvuldiger af te leiden uit een batterijmeting.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Gemiddelde stroom verkiezen</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Het recente gemiddelde gebruiken wanneer beschikbaar?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Sommige apparaten leveren naast de momentane stroom een recent gemiddelde. De middelingsperiode verschilt per apparaat. “Huidige status” gebruikt momentane stroom als het gemiddelde niet beschikbaar is. Deze optie geldt alleen voor “Huidige status”; logboeken slaan altijd de oorspronkelijke momentane meting op.</string>
+
+    <string name="charge_assessment" formatted="false">Verloop van de resterende lading</string>
+    <string name="charge_warning" formatted="false">De resterende lading is mogelijk onbetrouwbaar.</string>
+    <string name="charge_expected" formatted="false">De resterende lading in mAh hoort met het batterijpercentage te stijgen en te dalen. Het apparaat meldde het omgekeerde.</string>
+    <string name="charge_hidden" formatted="false">Om misleidende informatie te voorkomen heeft Battery Monitor de resterende lading op de volgende plaatsen automatisch verborgen. U kunt deze weer tonen via de instellingen of door een widget te bewerken. De controle gaat op de achtergrond door.</string>
+    <string name="charge_recovered" formatted="false">De recente metingen lijken weer consistent. Automatisch verborgen waarden weer tonen?</string>
+    <string name="charge_restore" formatted="false">Weer tonen</string>
+    <string name="charge_keep" formatted="false">Verborgen houden</string>
+    <string name="charge_widgets" formatted="false">Widgets</string>
+    <string name="charge_consistent">De recente metingen lijken consistent</string>
+    <string name="charge_unknown">Onvoldoende gegevens</string>
 
     <string name="activity_until_charged" formatted="false">tot opgeladen</string>
     <string name="activity_until_drained" formatted="false">tot leeg</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Laaddoel</string>
     <string name="pref_charging_target_mode_help" formatted="false">“Automatisch (aanbevolen)” gebruikt een vaste laadlimiet van het apparaat als Battery Monitor deze kan lezen, anders 100%. Adaptief opladen blijft gericht op 100%. “Aangepast” gebruikt je gekozen niveau voor laadschattingen en alarmen “Laaddoel bereikt”.\n
     Automatische detectie kan werken op bepaalde apparaten en systemen, vooral met root- of Shizuku-toegang. Beschikbaarheid en nauwkeurigheid hangen af van de softwaresignalen.</string>
+    <string name="charging_target_managed">Door het systeem beheerd laaddoel: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Beveiliging is actief. De limiet is onbekend, dus wordt 100% gebruikt.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Laadlimiet van apparaat: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Aangepast doel</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Geen vaste apparaatlimiet gevonden — 100% wordt gebruikt</string>
@@ -644,8 +657,6 @@
     <string name="diag_field_energy_counter" formatted="false">Energieteller</string>
     <string name="diag_section_capacity" formatted="false">Capaciteit</string>
     <string name="diag_help_capacity" formatted="false">Toont volledige laadcapaciteit, ontwerpcapaciteit en geschatte gezondheid. De geschatte gezondheid wordt berekend als volledige laadcapaciteit gedeeld door ontwerpcapaciteit en is dus slechts zo nauwkeurig als de waarden die het apparaat rapporteert.</string>
-    <string name="charging_target_managed">Door het systeem beheerd laaddoel: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Beveiliging is actief. De limiet is onbekend, dus wordt 100% gebruikt.</string>
     <string name="diag_qg_power_limit">Geschat beschikbaar ontlaadvermogen</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>
@@ -1212,14 +1223,4 @@
     <string name="unit_hours">%du</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
-    <string name="charge_assessment" formatted="false">Verloop van de resterende lading</string>
-    <string name="charge_warning" formatted="false">De resterende lading is mogelijk onbetrouwbaar</string>
-    <string name="charge_expected" formatted="false">De resterende lading in mAh hoort met het batterijpercentage te stijgen en te dalen. Het apparaat meldde het omgekeerde.</string>
-    <string name="charge_hidden" formatted="false">Om misleidende informatie te voorkomen heeft Battery Monitor de resterende lading op de volgende plaatsen automatisch verborgen. U kunt deze weer tonen via de instellingen of door een widget te bewerken. De controle gaat op de achtergrond door.</string>
-    <string name="charge_recovered" formatted="false">De recente metingen lijken weer consistent. Automatisch verborgen waarden weer tonen?</string>
-    <string name="charge_restore" formatted="false">Weer tonen</string>
-    <string name="charge_keep" formatted="false">Verborgen houden</string>
-    <string name="charge_widgets" formatted="false">Widgets</string>
-    <string name="charge_consistent" formatted="false">De recente metingen lijken consistent</string>
-    <string name="charge_unknown" formatted="false">Onvoldoende gegevens</string>
 </resources>

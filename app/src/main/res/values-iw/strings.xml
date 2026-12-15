@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">הגדרות למסך ״מצב נוכחי״</string>
     <string name="current_state_settings_help" formatted="false">בחרו אם להציג מטען שנותר ואם ״מצב נוכחי״ מעדיף זרם סוללה ממוצע. הזרם נמדד תמיד כשהוא זמין. המכפיל מתקן את הזרם ואת ההספק המחושב בכל האפליקציה; היומנים שומרים את הזרם הרגעי המקורי כדי לאפשר שינוי של המכפיל בהמשך.</string>
     <string name="pref_show_remaining_charge" formatted="false">הצגת הטעינה הנותרת</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">להציג את טעינת הסוללה הנותרת שהמכשיר מדווח עליה ב־mAh? קריאות לא עקביות עשויות להיות מוסתרות אוטומטית.</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">חלק מהמכשירים מדווחים על ערכים לא מדויקים. גם כשהקריאות מוסתרות, Battery Monitor ממשיך לאסוף אותן ולנתח מגמות. אפשר להציג אותן שוב בהגדרות או בעת עריכת וידג׳ט. בהיסטוריה עשויות להופיע אזהרות. כשהקריאות יחזרו להיות עקביות, האפליקציה עשויה להציע להציג אותן שוב.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">להציג את טעינת הסוללה הנותרת שהמכשיר מדווח עליה ב־mAh? קריאות לא עקביות עשויות להיות מוסתרות אוטומטית</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">חלק מהמכשירים מדווחים על ערכים לא מדויקים. גם כשהקריאות מוסתרות, Battery Monitor ממשיך לאסוף אותן ולנתח מגמות. אפשר להציג אותן שוב בהגדרות או בעת עריכת וידג׳ט. במסך ״היסטוריה״ הקריאות האלה עשויות להיות מסומנות בסמל אזהרה. כשהקריאות יחזרו להיות עקביות, האפליקציה עשויה להציע להציג אותן שוב.</string>
     <string name="pref_battery_current_multiplier" formatted="false">מַכפִּיל</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">מכשירים מסוימים מדווחים על יחידות או סימנים בלתי צפויים. הכפל כאן את הערך המדווח כדי לתקן את התוצאה המוצגת. השתמשו ב״זיהוי אוטומטי״ כדי לנסות להסיק את מכפיל הזרם מקריאת סוללה.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">העדפת זרם ממוצע</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">להשתמש בממוצע האחרון כשהוא זמין?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">מכשירים מסוימים מספקים ממוצע עדכני נוסף לזרם הרגעי. תקופת הממוצע משתנה לפי המכשיר. ״מצב נוכחי״ משתמש בזרם הרגעי כשהממוצע אינו זמין. אפשרות זו חלה רק על ״מצב נוכחי״; היומנים תמיד שומרים את הקריאה הרגעית המקורית.</string>
+
+    <string name="charge_assessment" formatted="false">מגמות במטען שנותר</string>
+    <string name="charge_warning" formatted="false">ייתכן שקריאת המטען שנותר אינה אמינה.</string>
+    <string name="charge_expected" formatted="false">המטען שנותר ב־mAh אמור לעלות ולרדת יחד עם אחוז הסוללה. המכשיר דיווח על מגמה הפוכה.</string>
+    <string name="charge_hidden" formatted="false">כדי למנוע הצגת מידע מטעה, Battery Monitor הסתיר אוטומטית את המטען שנותר במקומות הבאים. אפשר להציג אותו שוב בהגדרות או בעת עריכת וידג׳ט. הבדיקה נמשכת ברקע.</string>
+    <string name="charge_recovered" formatted="false">נראה שהקריאות האחרונות שוב עקביות. להציג את הערכים שהוסתרו אוטומטית?</string>
+    <string name="charge_restore" formatted="false">הצגה מחדש</string>
+    <string name="charge_keep" formatted="false">להשאיר מוסתרים</string>
+    <string name="charge_widgets" formatted="false">וידג׳טים</string>
+    <string name="charge_consistent">נראה שהקריאות האחרונות עקביות</string>
+    <string name="charge_unknown">אין מספיק נתונים</string>
 
     <string name="activity_until_charged" formatted="false">עד לסיום הטעינה</string>
     <string name="activity_until_drained" formatted="false">עד לריקון</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">יעד טעינה</string>
     <string name="pref_charging_target_mode_help" formatted="false">״אוטומטי (מומלץ)״ משתמש במגבלת טעינה קבועה של המכשיר כש־Battery Monitor יכול לקרוא אותה, ואחרת ב־100%. טעינה מסתגלת עדיין מכוונת ל־100%. ״מותאם אישית״ משתמש ברמה שבחרתם להערכות טעינה ולהתרעות ״יעד הטעינה הושג״.\n
     זיהוי אוטומטי עשוי לפעול במכשירים ובמערכות מסוימים, במיוחד עם גישת root או Shizuku. הזמינות והדיוק תלויים באותות התוכנה.</string>
+    <string name="charging_target_managed">יעד טעינה בניהול המערכת: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">ההגנה פעילה. המגבלה אינה ידועה ולכן היעד הוא 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">מגבלת הטעינה של המכשיר: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">יעד מותאם אישית</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">לא זוהתה מגבלה קבועה — ייעשה שימוש ב־100%</string>
@@ -649,8 +662,6 @@
     <string name="diag_field_energy_counter" formatted="false">מונה אנרגיה</string>
     <string name="diag_section_capacity" formatted="false">קיבולת</string>
     <string name="diag_help_capacity" formatted="false">מציגה קיבולת טעינה מלאה, קיבולת תכנון ובריאות משוערת. הבריאות המשוערת מחושבת כקיבולת טעינה מלאה חלקי קיבולת התכנון, ולכן הדיוק שלה תלוי בדיוק הערכים שהמכשיר מדווח.</string>
-    <string name="charging_target_managed">יעד טעינה בניהול המערכת: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">ההגנה פעילה. המגבלה אינה ידועה ולכן היעד הוא 100%.</string>
     <string name="diag_qg_power_limit">הספק פריקה זמין משוער</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>
@@ -1227,14 +1238,4 @@
     <string name="unit_hours">%dש</string>
     <string name="unit_minutes">%dד</string>
     <string name="unit_seconds" formatted="true">%dשנ׳</string>
-    <string name="charge_assessment" formatted="false">מגמות במטען שנותר</string>
-    <string name="charge_warning" formatted="false">ייתכן שקריאת המטען שנותר אינה אמינה</string>
-    <string name="charge_expected" formatted="false">המטען שנותר ב־mAh אמור לעלות ולרדת יחד עם אחוז הסוללה. המכשיר דיווח על מגמה הפוכה.</string>
-    <string name="charge_hidden" formatted="false">כדי למנוע הצגת מידע מטעה, Battery Monitor הסתיר אוטומטית את המטען שנותר במקומות הבאים. אפשר להציג אותו שוב בהגדרות או בעת עריכת וידג׳ט. הבדיקה נמשכת ברקע.</string>
-    <string name="charge_recovered" formatted="false">נראה שהקריאות האחרונות שוב עקביות. להציג את הערכים שהוסתרו אוטומטית?</string>
-    <string name="charge_restore" formatted="false">הצגה מחדש</string>
-    <string name="charge_keep" formatted="false">להשאיר מוסתרים</string>
-    <string name="charge_widgets" formatted="false">וידג׳טים</string>
-    <string name="charge_consistent" formatted="false">נראה שהקריאות האחרונות עקביות</string>
-    <string name="charge_unknown" formatted="false">אין מספיק נתונים</string>
 </resources>

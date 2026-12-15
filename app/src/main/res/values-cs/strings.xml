@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Nastavení obrazovky „Aktuální stav“</string>
     <string name="current_state_settings_help" formatted="false">Zvolte, zda se má zobrazovat zbývající náboj a zda „Aktuální stav“ upřednostňuje průměrný proud baterie. Proud se měří vždy, když je dostupný. Násobitel upravuje proud a vypočtený výkon v celé aplikaci; záznamy uchovávají původní okamžitý proud, aby bylo možné násobitel později změnit.</string>
     <string name="pref_show_remaining_charge" formatted="false">Zobrazit zbývající náboj</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Zobrazit zbývající náboj baterie hlášený zařízením v mAh? Nekonzistentní hodnoty se mohou automaticky skrýt.</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Některá zařízení hlásí nepřesné hodnoty. Battery Monitor dál sbírá a vyhodnocuje měření i po skrytí. Zobrazení lze obnovit v nastavení nebo při úpravě widgetu. V historii se může objevit varování. Jakmile budou hodnoty opět konzistentní, aplikace může nabídnout obnovení zobrazení.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Zobrazit zbývající náboj baterie hlášený zařízením v mAh? Nekonzistentní hodnoty se mohou automaticky skrýt</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Některá zařízení hlásí nepřesné hodnoty. Battery Monitor dál sbírá a vyhodnocuje měření i po skrytí. Zobrazení lze obnovit v nastavení nebo při úpravě widgetu. Na obrazovce „Historie“ mohou být takové hodnoty označeny varováním. Jakmile budou hodnoty opět konzistentní, aplikace může nabídnout obnovení zobrazení.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Násobitel</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Některá zařízení hlásí neočekávané jednotky nebo znaménko. Zde můžete hlášenou hodnotu vynásobit a opravit tak zobrazený výsledek. Pomocí „Zjistit automaticky“ se můžete pokusit určit násobitel proudu z odečtu baterie.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Upřednostnit průměrný proud</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Použít nedávný průměr, je-li dostupný?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Některá zařízení poskytují kromě okamžitého proudu také nedávný průměr. Období průměrování závisí na zařízení. Pokud průměr není dostupný, „Aktuální stav“ použije okamžitý proud. Tato možnost platí jen pro „Aktuální stav“; záznamy vždy uchovávají původní okamžité měření.</string>
+
+    <string name="charge_assessment" formatted="false">Vývoj zbývajícího náboje</string>
+    <string name="charge_warning" formatted="false">Údaj o zbývajícím náboji může být nespolehlivý.</string>
+    <string name="charge_expected" formatted="false">Zbývající náboj v mAh by měl růst a klesat spolu s procentem nabití. Zařízení hlásilo opačný vývoj.</string>
+    <string name="charge_hidden" formatted="false">Aby Battery Monitor nezobrazoval zavádějící údaje, automaticky skryl zbývající náboj na následujících místech. Zobrazení lze obnovit v nastavení nebo při úpravě widgetu. Kontrola pokračuje na pozadí.</string>
+    <string name="charge_recovered" formatted="false">Poslední měření se zdají být opět konzistentní. Obnovit automaticky skryté údaje?</string>
+    <string name="charge_restore" formatted="false">Obnovit zobrazení</string>
+    <string name="charge_keep" formatted="false">Ponechat skryté</string>
+    <string name="charge_widgets" formatted="false">Widgety</string>
+    <string name="charge_consistent">Poslední měření se zdají být konzistentní</string>
+    <string name="charge_unknown">Nedostatek dat</string>
 
     <string name="activity_until_charged" formatted="false">do nabití</string>
     <string name="activity_until_drained" formatted="false">dokud se nevypustí</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Cíl nabíjení</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automaticky (doporučeno)“ používá pevný limit nabíjení zařízení, pokud jej Battery Monitor může přečíst, jinak 100 %. Adaptivní nabíjení stále cílí na 100 %. „Vlastní“ používá zvolenou úroveň pro odhady nabíjení a alarmy „Dosažen cíl nabíjení“.\n
     Automatické rozpoznání může fungovat na vybraných zařízeních a systémech, zejména s přístupem root nebo Shizuku. Dostupnost a přesnost závisí na softwarových signálech.</string>
+    <string name="charging_target_managed">Cíl nabíjení řízený systémem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Ochrana je zapnutá. Limit není znám, proto se použije 100 %.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Limit nabíjení zařízení: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Vlastní cíl</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nebyl zjištěn pevný limit zařízení — používá se 100 %</string>
@@ -655,8 +668,6 @@
     <string name="diag_field_energy_counter" formatted="false">Počítadlo energie</string>
     <string name="diag_section_capacity" formatted="false">Kapacita</string>
     <string name="diag_help_capacity" formatted="false">Zobrazuje kapacitu při plném nabití, návrhovou kapacitu a odhadované zdraví. Odhadované zdraví se počítá jako kapacita při plném nabití dělená návrhovou kapacitou, takže je přesné jen tolik, kolik je přesné hlášení zařízení.</string>
-    <string name="charging_target_managed">Cíl nabíjení řízený systémem: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Ochrana je zapnutá. Limit není znám, proto se použije 100 %.</string>
     <string name="diag_qg_power_limit">Odhad dostupného vybíjecího výkonu</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>
@@ -1243,14 +1254,4 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dmin</string>
     <string name="unit_seconds" formatted="true">%ds</string>
-    <string name="charge_assessment" formatted="false">Vývoj zbývajícího náboje</string>
-    <string name="charge_warning" formatted="false">Údaj o zbývajícím náboji může být nespolehlivý</string>
-    <string name="charge_expected" formatted="false">Zbývající náboj v mAh by měl růst a klesat spolu s procentem nabití. Zařízení hlásilo opačný vývoj.</string>
-    <string name="charge_hidden" formatted="false">Aby Battery Monitor nezobrazoval zavádějící údaje, automaticky skryl zbývající náboj na následujících místech. Zobrazení lze obnovit v nastavení nebo při úpravě widgetu. Kontrola pokračuje na pozadí.</string>
-    <string name="charge_recovered" formatted="false">Poslední měření se zdají být opět konzistentní. Obnovit automaticky skryté údaje?</string>
-    <string name="charge_restore" formatted="false">Obnovit zobrazení</string>
-    <string name="charge_keep" formatted="false">Ponechat skryté</string>
-    <string name="charge_widgets" formatted="false">Widgety</string>
-    <string name="charge_consistent" formatted="false">Poslední měření se zdají být konzistentní</string>
-    <string name="charge_unknown" formatted="false">Nedostatek dat</string>
 </resources>

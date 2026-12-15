@@ -98,8 +98,8 @@
     <string name="current_state_settings_summary" formatted="false">Podešavanja ekrana „Trenutno stanje“</string>
     <string name="current_state_settings_help" formatted="false">Izaberite da li se prikazuje preostali naboj i da li „Trenutno stanje“ daje prednost prosečnoj struji baterije. Struja se uvek meri kada je dostupna. Množilac koriguje struju i izračunatu snagu u celoj aplikaciji; evidencije zadržavaju izvornu trenutnu struju da bi množilac kasnije mogao da se promeni.</string>
     <string name="pref_show_remaining_charge" formatted="false">Prikaži preostali naboj</string>
-    <string name="pref_show_remaining_charge_summary" formatted="false">Prikazati preostali naboj baterije koji uređaj prijavljuje u mAh? Неусаглашене вредности се могу аутоматски сакрити.</string>
-    <string name="pref_show_remaining_charge_help" formatted="false">Неки уређаји дају непрецизне вредности. Battery Monitor прикупља мерења и прати промене и када су вредности скривене. Можете их поново приказати у подешавањима или уређивањем виџета. У историји се може појавити упозорење. Ако мерења поново буду усклађена, апликација може понудити да их прикаже.</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Prikazati preostali naboj baterije koji uređaj prijavljuje u mAh? Неусаглашене вредности се могу аутоматски сакрити</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Неки уређаји дају непрецизне вредности. Battery Monitor прикупља мерења и прати промене и када су вредности скривене. Можете их поново приказати у подешавањима или уређивањем виџета. На екрану „Istorija“ таква мерења могу бити означена упозорењем. Ако мерења поново буду усклађена, апликација може понудити да их прикаже.</string>
     <string name="pref_battery_current_multiplier" formatted="false">Množilac</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">Neki uređaji prijavljuju neočekivane jedinice ili predznake. Ovde pomnožite prijavljenu vrednost da biste ispravili prikazani rezultat. Izaberite „Otkrij automatski“ da pokušate da odredite množilac struje iz očitavanja baterije.\n
     \n
@@ -110,6 +110,17 @@
     <string name="pref_prefer_average_battery_current" formatted="false">Prednost prosečnoj struji</string>
     <string name="pref_prefer_average_battery_current_summary" formatted="false">Koristiti nedavni prosek kada je dostupan?</string>
     <string name="pref_prefer_current_avg_help" formatted="false">Neki uređaji pored trenutne struje daju i nedavni prosek. Period usrednjavanja zavisi od uređaja. „Trenutno stanje“ koristi trenutnu struju kada prosek nije dostupan. Ova opcija važi samo za „Trenutno stanje“; evidencije uvek čuvaju izvorno trenutno očitavanje.</string>
+
+    <string name="charge_assessment" formatted="false">Промене преосталог набоја</string>
+    <string name="charge_warning" formatted="false">Податак о преосталом набоју можда није поуздан.</string>
+    <string name="charge_expected" formatted="false">Преостали набој у mAh треба да расте и опада са процентом напуњености. Уређај је пријавио супротно кретање.</string>
+    <string name="charge_hidden" formatted="false">Да би избегао обмањујуће податке, Battery Monitor је аутоматски сакрио преостали набој на следећим местима. Можете га поново приказати у подешавањима или уређивањем виџета. Провера се наставља у позадини.</string>
+    <string name="charge_recovered" formatted="false">Последња мерења поново делују усклађено. Приказати аутоматски скривене вредности?</string>
+    <string name="charge_restore" formatted="false">Прикажи поново</string>
+    <string name="charge_keep" formatted="false">Остави скривено</string>
+    <string name="charge_widgets" formatted="false">Виџети</string>
+    <string name="charge_consistent">Последња мерења делују усклађено</string>
+    <string name="charge_unknown">Нема довољно података</string>
 
     <string name="activity_until_charged" formatted="false">do pune baterije</string>
     <string name="activity_until_drained" formatted="false">dok se baterija ne isprazni</string>
@@ -139,6 +150,8 @@
     <string name="pref_charging_target_mode" formatted="false">Cilj punjenja</string>
     <string name="pref_charging_target_mode_help" formatted="false">„Automatski (preporučeno)“ koristi fiksno ograničenje punjenja uređaja kada Battery Monitor može da ga pročita, inače 100%. Prilagodljivo punjenje i dalje cilja 100%. „Prilagođeno“ koristi izabrani nivo za procene punjenja i alarme „Dostignut cilj punjenja“.\n
     Automatsko prepoznavanje može da radi na određenim uređajima i sistemima, posebno uz root ili Shizuku pristup. Dostupnost i tačnost zavise od softverskih signala.</string>
+    <string name="charging_target_managed">Cilj punjenja kojim upravlja sistem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Zaštita je uključena. Ograničenje nije poznato, pa se koristi 100%.</string>
     <string name="pref_charging_target_mode_summary_device" formatted="true">Ograničenje punjenja uređaja: %1$d%%</string>
     <string name="pref_charging_target_mode_summary_custom" formatted="false">Prilagođeni cilj</string>
     <string name="pref_charging_target_mode_summary_default" formatted="false">Nije otkriveno fiksno ograničenje uređaja — koristi se 100%</string>
@@ -649,8 +662,6 @@
     <string name="diag_field_energy_counter" formatted="false">Brojač energije</string>
     <string name="diag_section_capacity" formatted="false">Kapacitet</string>
     <string name="diag_help_capacity" formatted="false">Prikazuje kapacitet punog punjenja, projektovani kapacitet i procenjeno zdravlje. Procenjeno zdravlje se računa kao kapacitet punog punjenja podeljen projektovanim kapacitetom, pa njegova tačnost zavisi od vrednosti koje uređaj prijavljuje.</string>
-    <string name="charging_target_managed">Cilj punjenja kojim upravlja sistem: %1$d%%</string>
-    <string name="charging_target_unresolved" formatted="false">Zaštita je uključena. Ograničenje nije poznato, pa se koristi 100%.</string>
     <string name="diag_qg_power_limit">Procenjena dostupna snaga pražnjenja</string>
     <string name="diag_llb_man">Samsung LLB MAN</string>
     <string name="diag_llb_cal">Samsung LLB CAL</string>
@@ -1227,14 +1238,4 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dmin</string>
     <string name="unit_seconds" formatted="true">%ds</string>
-    <string name="charge_assessment" formatted="false">Промене преосталог набоја</string>
-    <string name="charge_warning" formatted="false">Податак о преосталом набоју можда није поуздан</string>
-    <string name="charge_expected" formatted="false">Преостали набој у mAh треба да расте и опада са процентом напуњености. Уређај је пријавио супротно кретање.</string>
-    <string name="charge_hidden" formatted="false">Да би избегао обмањујуће податке, Battery Monitor је аутоматски сакрио преостали набој на следећим местима. Можете га поново приказати у подешавањима или уређивањем виџета. Провера се наставља у позадини.</string>
-    <string name="charge_recovered" formatted="false">Последња мерења поново делују усклађено. Приказати аутоматски скривене вредности?</string>
-    <string name="charge_restore" formatted="false">Прикажи поново</string>
-    <string name="charge_keep" formatted="false">Остави скривено</string>
-    <string name="charge_widgets" formatted="false">Виџети</string>
-    <string name="charge_consistent" formatted="false">Последња мерења делују усклађено</string>
-    <string name="charge_unknown" formatted="false">Нема довољно података</string>
 </resources>
