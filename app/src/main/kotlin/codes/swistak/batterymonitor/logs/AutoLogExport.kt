@@ -30,6 +30,7 @@ import codes.swistak.batterymonitor.devicebackup.writeStagedBackupExport
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.processSettings
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 internal enum class AutoLogExportFrequency(val preferenceValue: String, val intervalHours: Int?) {
     OFF("off", null),
@@ -124,14 +125,10 @@ internal object AutoLogExportScheduler {
         ensureScheduledInMainProcess(context)
     }
 
-    fun startInitialExport(context: Context) {
-        cancel(context)
-        context.applicationContext.sendBroadcast(
-            Intent(context.applicationContext, AutoLogExportReceiver::class.java).putExtra(
-                AutoLogExportReceiver.EXTRA_CREATE_FILE_WHEN_EMPTY,
-                true,
-            ),
-        )
+    fun startInitialExport(context: Context): Thread {
+        val app = context.applicationContext
+        reschedule(app)
+        return thread { AutoLogExporter.runAutomaticExport(app, createFileWhenEmpty = true) }
     }
 
     internal fun scheduleAfterRunInMainProcess(context: Context) {
@@ -188,28 +185,23 @@ internal object AutoLogExportScheduler {
 }
 
 internal class AutoLogExportReceiver : BroadcastReceiver() {
-    companion object {
-        const val EXTRA_CREATE_FILE_WHEN_EMPTY =
-            "codes.swistak.batterymonitor.extra.CREATE_AUTO_EXPORT_FILE_WHEN_EMPTY"
-    }
-
     override fun onReceive(context: Context, intent: Intent?) {
         val result = goAsync()
-        val createFileWhenEmpty = intent?.getBooleanExtra(
-            EXTRA_CREATE_FILE_WHEN_EMPTY,
-            false,
-        ) == true
-        Thread {
+        val app = context.applicationContext
+        thread {
             try {
-                AutoLogExporter.export(context.applicationContext, createFileWhenEmpty)
-            } catch (exception: Exception) {
-                Log.e("AutoLogExport", "Automatic log export failed", exception)
-                AutoLogExporter.showRecoveryFailure(context, exception)
+                AutoLogExporter.runAutomaticExport(app, createFileWhenEmpty = false)
+                AutoLogExportScheduler.scheduleAfterRun(app)
             } finally {
-                AutoLogExportScheduler.scheduleAfterRun(context.applicationContext)
                 result.finish()
             }
-        }.start()
+        }
+    }
+}
+
+private fun showRecoveryFailure(context: Context, exception: Exception) {
+    if (exception is LogExportRecoveryException) Handler(Looper.getMainLooper()).post {
+        Toast.makeText(context.applicationContext, exception.message, Toast.LENGTH_LONG).show()
     }
 }
 
@@ -245,9 +237,12 @@ internal object AutoLogExporter {
         }
     }
 
-    internal fun showRecoveryFailure(context: Context, exception: Exception) {
-        if (exception is LogExportRecoveryException) Handler(Looper.getMainLooper()).post {
-            Toast.makeText(context.applicationContext, exception.message, Toast.LENGTH_LONG).show()
+    fun runAutomaticExport(context: Context, createFileWhenEmpty: Boolean) {
+        try {
+            export(context, createFileWhenEmpty)
+        } catch (exception: Exception) {
+            Log.e(LOG_TAG, "Automatic log export failed", exception)
+            showRecoveryFailure(context, exception)
         }
     }
 

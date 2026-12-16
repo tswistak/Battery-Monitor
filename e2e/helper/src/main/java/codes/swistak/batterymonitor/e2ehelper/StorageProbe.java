@@ -16,7 +16,9 @@
 package codes.swistak.batterymonitor.e2ehelper;
 
 import android.app.ActivityManager;
+import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -40,6 +42,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -86,13 +89,8 @@ public final class StorageProbe extends Probe {
                 result.putString(
                         "componentHistoryJson", componentHistorySnapshot(context).toString());
                 return;
-            case "runAutomaticAppend":
-                invoke(
-                        singleton(context, "logs.AutoLogExporter"),
-                        "export",
-                        new Class<?>[] {Context.class, boolean.class},
-                        context,
-                        false);
+            case "fireExportAlarm":
+                fireExportAlarm(context);
                 return;
             case "settingsDefaults":
                 result.putString("defaultsJson", settingsDefaults(context).toString());
@@ -657,6 +655,39 @@ public final class StorageProbe extends Probe {
         } finally {
             invoke(database, "close");
         }
+    }
+
+    private void fireExportAlarm(Context context) throws Exception {
+        SharedPreferences settings = context.getSharedPreferences(SETTINGS, 0);
+        String key = "next_auto_log_export_time";
+        long previous = settings.getLong(key, 0);
+        long interval =
+                TimeUnit.HOURS.toMillis(
+                        Long.parseLong(settings.getString("auto_log_export_frequency", "0")));
+        PendingIntent alarm =
+                PendingIntent.getBroadcast(
+                        context,
+                        3084,
+                        new Intent(context, type(context, "logs.AutoLogExportReceiver")),
+                        PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        require(alarm != null, "Missing automatic export PendingIntent");
+        long start = System.currentTimeMillis();
+        require(previous > start && previous <= start + interval, "Invalid export schedule");
+
+        // Consume the one-shot alarm and deliver its existing intent without advancing device time.
+        context.getSystemService(AlarmManager.class).cancel(alarm);
+        alarm.send();
+        long deadline = SystemClock.elapsedRealtime() + 10000;
+        do {
+            long next = settings.getLong(key, 0);
+            if (next != previous
+                    && next >= start + interval
+                    && next <= System.currentTimeMillis() + interval) {
+                return;
+            }
+            SystemClock.sleep(50);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError("Export receiver did not schedule the next interval");
     }
 
     private void seedComponentHistory(Context context) throws Exception {

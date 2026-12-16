@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.logs
 
+import android.app.AlarmManager
 import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -44,6 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowContentResolver
 import java.io.ByteArrayOutputStream
@@ -599,6 +601,40 @@ class JsonLogAppendTest {
                 }
             }
         }
+    }
+
+    @Test
+    @Config(sdk = [26, 30, 35, 36])
+    fun initial_export_writes_history_without_waiting_for_an_alarm() {
+        Robolectric.setupContentProvider(AutoLogExportProvider::class.java, "${context.packageName}.log-export")
+        file.writeText(document(old))
+        addObservation()
+        preferences.edit()
+            .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, "24")
+            .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, "content://json-append/tree/root")
+            .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FORMAT, "json")
+            .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_MODE, "append")
+            .commit()
+
+        val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+        val start = System.currentTimeMillis()
+        val worker = AutoLogExportScheduler.startInitialExport(context)
+        val scheduled = System.currentTimeMillis()
+        worker.join(10_000)
+
+        assertFalse(worker.isAlive)
+        assertEquals(listOf(old, observation), decodedLogs(file.readText()))
+        val next = alarms.scheduledAlarms.single().triggerAtMs
+        assertTrue(next - TimeUnit.DAYS.toMillis(1) in start..scheduled)
+        assertEquals(next, preferences.getLong(SettingsContract.KEY_NEXT_AUTO_LOG_EXPORT_TIME, 0))
+
+        AutoLogExportScheduler.cancel(context)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        AutoLogExportScheduler.scheduleAfterRun(context)
+        assertEquals(
+            preferences.getLong(SettingsContract.KEY_NEXT_AUTO_LOG_EXPORT_TIME, 0),
+            alarms.scheduledAlarms.single().triggerAtMs,
+        )
     }
 
     @Test

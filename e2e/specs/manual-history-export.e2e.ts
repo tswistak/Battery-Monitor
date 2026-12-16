@@ -216,7 +216,7 @@ describe('Manual history export format and scope', () => {
 });
 
 describe('Configured automatic history append', () => {
-    it('migrates a localized destination with no pending rows and exports later IDs at the same time', async () => {
+    it('reschedules after each alarm, migrates a localized CSV and exports later IDs at the same time', async () => {
         await cleanInstallCurrent();
         await stopMonitoring();
         await helperProbe('Storage', 'seedEmptyHistory');
@@ -228,17 +228,20 @@ describe('Configured automatic history append', () => {
         await clickText('Append new logs to the existing file');
         await clickText('Okay');
 
-        await browser.waitUntil(
+        const files = await browser.waitUntil(
             async () => {
                 const prefs = await readLivePreferences(settingsFile);
-                return prefs.auto_log_export_mode === 'append' && Number(prefs.next_auto_log_export_time) > 0;
+                const scheduled =
+                    prefs.auto_log_export_mode === 'append' && Number(prefs.next_auto_log_export_time) > 0;
+                if (!scheduled) return false;
+                const names = (await shell('ls', [directory]))
+                    .trim()
+                    .split('\n')
+                    .filter((name) => name.endsWith('.csv'));
+                return names.length && (await pullSharedFile(names[0])).length ? names : false;
             },
             { timeout: 20_000, timeoutMsg: 'Automatic export setup did not complete its initial run' },
         );
-        const files = (await shell('ls', [directory]))
-            .trim()
-            .split('\n')
-            .filter((name) => name.endsWith('.csv'));
         expect(files).toHaveLength(1);
         const [filename] = files;
         expect(parseCsv(await pullSharedFile(filename))).toHaveLength(1);
@@ -256,8 +259,7 @@ describe('Configured automatic history append', () => {
         const before = await watermark(true);
         expect(before).toEqual({ time: 0, id: 0 });
 
-        // The scheduled receiver calls this same synchronous provider-backed exporter.
-        await helperProbe('Storage', 'runAutomaticAppend');
+        await helperProbe('Storage', 'fireExportAlarm');
         const migrated = await pullSharedFile(filename);
         const [header, retained, ...pending] = parseCsv(migrated);
         expect(header.slice(0, 7)).toEqual(oldHeader);
@@ -270,19 +272,19 @@ describe('Configured automatic history append', () => {
         expect(retained).toEqual([...oldRow, '', '', '', '', '']);
         expect(pending).toEqual([]);
         expect(await watermark(true)).toEqual(before);
-        await helperProbe('Storage', 'runAutomaticAppend');
+        await helperProbe('Storage', 'fireExportAlarm');
         expect(await pullSharedFile(filename)).toEqual(migrated);
 
         await helperProbe('Storage', 'seedComponentHistory', { componentHistoryTime, firstComponentRecordOnly: true });
         const firstRow = (await readLogRows()).at(-1)!;
-        await helperProbe('Storage', 'runAutomaticAppend');
+        await helperProbe('Storage', 'fireExportAlarm');
         expect(await watermark(true)).toEqual({ time: componentHistoryTime, id: firstRow._id });
 
         await helperProbe('Storage', 'appendComponentHistory', { componentHistoryTime });
         const lastRow = (await readLogRows()).at(-1)!;
         expect(lastRow._id).toBeGreaterThan(firstRow._id);
         const expected = { time: componentHistoryTime, id: lastRow._id };
-        await helperProbe('Storage', 'runAutomaticAppend');
+        await helperProbe('Storage', 'fireExportAlarm');
         const appended = await pullSharedFile(filename);
         const [appendedHeader, appendedOldRow, ...rows] = parseCsv(appended);
         expect(appendedHeader).toEqual(header);
@@ -290,7 +292,7 @@ describe('Configured automatic history append', () => {
         expectCsvMeasurements(rows);
         expect(await watermark(true)).toEqual(expected);
 
-        await helperProbe('Storage', 'runAutomaticAppend');
+        await helperProbe('Storage', 'fireExportAlarm');
         expect(await pullSharedFile(filename)).toEqual(appended);
         expect(await watermark(true)).toEqual(expected);
     });
