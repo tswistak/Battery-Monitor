@@ -1011,6 +1011,7 @@
     <string name="diag_value_copied" formatted="false">Hodnota bola skopírovaná</string>
     <string name="diag_predictor_read_failed" formatted="false">Nepodarilo sa prečítať uložené údaje predikcie.</string>
     <string name="diag_predictor_recent_title" formatted="false">Údaje predikcie — nedávne výpočty</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Čas do vybitia</string>
     <string name="diag_predictor_stored_title" formatted="false">Údaje predikcie — uložené dlhodobé priemery</string>
     <string name="diag_predictor_recent" formatted="false">Nedávne výpočty</string>
     <string name="diag_predictor_no_recent" formatted="false">Žiadny aktívny odhad. Nedávne údaje sú dostupné po meraní pri nabíjaní alebo vybíjaní.</string>

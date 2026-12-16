@@ -1011,6 +1011,7 @@
     <string name="diag_value_copied" formatted="false">Skopiowano wartość</string>
     <string name="diag_predictor_read_failed" formatted="false">Nie udało się odczytać zapisanych danych predykcyjnych.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dane predykcyjne — ostatnie obliczenia</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Czas do rozładowania</string>
     <string name="diag_predictor_stored_title" formatted="false">Dane predykcyjne — zapisane średnie długoterminowe</string>
     <string name="diag_predictor_recent" formatted="false">Ostatnie obliczenia</string>
     <string name="diag_predictor_no_recent" formatted="false">Brak aktywnego oszacowania. Ostatnie dane są dostępne po odczycie monitora podczas ładowania lub rozładowywania.</string>

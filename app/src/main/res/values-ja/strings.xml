@@ -996,6 +996,7 @@
     <string name="diag_value_copied" formatted="false">値をコピーしました</string>
     <string name="diag_predictor_read_failed" formatted="false">保存済みの予測データを読み取れませんでした。</string>
     <string name="diag_predictor_recent_title" formatted="false">予測データ：最近の計算</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">電池が切れるまでの時間</string>
     <string name="diag_predictor_stored_title" formatted="false">予測データ：保存済みの長期平均</string>
     <string name="diag_predictor_recent" formatted="false">最近の計算</string>
     <string name="diag_predictor_no_recent" formatted="false">有効な推定はありません。充電中または放電中に監視の測定値を取得すると、最近のデータを表示できます。</string>

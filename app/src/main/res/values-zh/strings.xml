@@ -996,6 +996,7 @@
     <string name="diag_value_copied" formatted="false">已複製數值</string>
     <string name="diag_predictor_read_failed" formatted="false">無法讀取儲存的預測資料。</string>
     <string name="diag_predictor_recent_title" formatted="false">預測資料：近期計算</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">距離電量耗盡的時間</string>
     <string name="diag_predictor_stored_title" formatted="false">預測資料：儲存的長期平均值</string>
     <string name="diag_predictor_recent" formatted="false">近期計算</string>
     <string name="diag_predictor_no_recent" formatted="false">沒有進行中的估算。充電或放電時取得監測讀數後，才會有近期資料。</string>

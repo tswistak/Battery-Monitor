@@ -1006,6 +1006,7 @@
     <string name="diag_value_copied" formatted="false">Valor copiado</string>
     <string name="diag_predictor_read_failed" formatted="false">No se pudieron leer los datos de predicción guardados.</string>
     <string name="diag_predictor_recent_title" formatted="false">Datos de predicción — cálculos recientes</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Tiempo hasta que se agote la batería</string>
     <string name="diag_predictor_stored_title" formatted="false">Datos de predicción — medias guardadas a largo plazo</string>
     <string name="diag_predictor_recent" formatted="false">Cálculos recientes</string>
     <string name="diag_predictor_no_recent" formatted="false">No hay ninguna estimación activa. Los datos recientes estarán disponibles tras una lectura del monitor durante la carga o descarga.</string>

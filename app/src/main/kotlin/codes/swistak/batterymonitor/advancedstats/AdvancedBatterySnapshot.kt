@@ -34,6 +34,8 @@ internal class AdvancedBatterySnapshot {
         const val ACCESS_ADB: String = "adb"
         const val THERMAL_SERVICE = "dumpsys thermalservice"
 
+        const val DISCHARGE_PREDICTION = "PowerManager / getBatteryDischargePrediction"
+
         private const val KEY_ACCESS_METHOD = "access_method"
         private const val KEY_REMOTE_UID = "remote_uid"
         private const val KEY_SHIZUKU_VERSION = "shizuku_version"
@@ -232,6 +234,7 @@ internal class AdvancedBatterySnapshot {
         ) {
             oldLabels.zip(oldValues).forEach { (key, value) ->
                 val canonical = when {
+                    key == DISCHARGE_PREDICTION -> key
                     key.startsWith("dumpsys power / ") -> key
                     key.startsWith("$THERMAL_SERVICE / ") -> key
                     key.startsWith("cmd battery ") -> key.substringBefore(" 2>")

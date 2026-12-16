@@ -595,12 +595,27 @@ internal object AdvancedBatteryStatsCollector {
         }
     }
 
+    private fun collectDischargeTime(
+        context: Context,
+        snapshot: AdvancedBatterySnapshot,
+        now: () -> BatteryMeasurementTime,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val source = AdvancedBatterySnapshot.DISCHARGE_PREDICTION
+        val millis = readAndroidProperty(snapshot, source, now, { it > 0L }) {
+            context.getSystemService(android.os.PowerManager::class.java)?.batteryDischargePrediction?.toMillis()
+        }
+        snapshot.checks[source]?.let { snapshot.checks["discharge_time_remaining"] = it }
+        addLabeledValue(snapshot.metadataLabels, snapshot.metadataValues, source, millis?.toString())
+    }
+
     fun collectBasic(
         context: Context,
         now: () -> BatteryMeasurementTime = { BatteryMeasurementTime.now() },
     ): AdvancedBatterySnapshot {
         val snapshot = AdvancedBatterySnapshot().apply { accessMethod = "Android" }
         collectBatteryManagerFields(snapshot, context, false, now)
+        collectDischargeTime(context, snapshot, now)
         fun currentFromFile(average: Boolean, key: String): Long? {
             val file = BatteryCurrent.findCurrentFile(File(SYSFS_ROOT), average) ?: return null
             val readTime = now()
@@ -905,7 +920,7 @@ internal object AdvancedBatteryStatsCollector {
         if (forMonitoring || !allowPrivilegedBatteryApi) return
 
         fun property(name: String, read: () -> String?) {
-            readBatteryManagerProperty(snapshot, name, now, { true }, read)?.let {
+            readAndroidProperty(snapshot, "BatteryManager / $name", now, { true }, read)?.let {
                 addLabeledValue(snapshot.metadataLabels, snapshot.metadataValues, name, it)
             }
         }
@@ -939,14 +954,13 @@ internal object AdvancedBatteryStatsCollector {
         }
     }
 
-    private fun <T> readBatteryManagerProperty(
+    private fun <T> readAndroidProperty(
         snapshot: AdvancedBatterySnapshot,
-        name: String,
+        source: String,
         now: () -> BatteryMeasurementTime,
         valid: (T) -> Boolean,
         read: () -> T?,
     ): T? {
-        val source = "BatteryManager / $name"
         val readTime = now()
         val result = runCatching(read)
         val value = result.getOrNull()
@@ -986,7 +1000,7 @@ internal object AdvancedBatteryStatsCollector {
             valid: (Long) -> Boolean = { it != Int.MIN_VALUE.toLong() && it != Long.MIN_VALUE },
             read: () -> Long?,
         ) {
-            properties[name] = readBatteryManagerProperty(snapshot, name, now, valid, read)
+            properties[name] = readAndroidProperty(snapshot, "BatteryManager / $name", now, valid, read)
         }
         if (!protectedOnly) {
             property("BATTERY_PROPERTY_CHARGE_COUNTER", { it >= 0 }) {

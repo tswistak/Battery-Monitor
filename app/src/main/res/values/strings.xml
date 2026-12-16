@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">Value copied</string>
     <string name="diag_predictor_read_failed" formatted="false">Could not read saved predictor data.</string>
     <string name="diag_predictor_recent_title" formatted="false">Predictor data — recent calculations</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Time until empty</string>
     <string name="diag_predictor_stored_title" formatted="false">Predictor data — saved long-term averages</string>
     <string name="diag_predictor_recent" formatted="false">Recent calculations</string>
     <string name="diag_predictor_no_recent" formatted="false">No active estimate. Recent data is available after a monitor reading while charging or discharging.</string>
