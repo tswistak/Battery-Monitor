@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">Değer kopyalandı</string>
     <string name="diag_predictor_read_failed" formatted="false">Kaydedilen tahmin verileri okunamadı.</string>
     <string name="diag_predictor_recent_title" formatted="false">Tahmin verileri — son hesaplamalar</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Pil bitene kadar kalan süre</string>
     <string name="diag_predictor_stored_title" formatted="false">Tahmin verileri — kaydedilen uzun vadeli ortalamalar</string>
     <string name="diag_predictor_recent" formatted="false">Son hesaplamalar</string>
     <string name="diag_predictor_no_recent" formatted="false">Etkin tahmin yok. Son veriler, şarj veya boşalma sırasında izleme ölçümünden sonra kullanılabilir.</string>

@@ -1012,6 +1012,7 @@
     <string name="diag_value_copied" formatted="false">Hodnota byla zkopírována</string>
     <string name="diag_predictor_read_failed" formatted="false">Nepodařilo se přečíst uložená data predikce.</string>
     <string name="diag_predictor_recent_title" formatted="false">Data predikce — nedávné výpočty</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Čas do vybití</string>
     <string name="diag_predictor_stored_title" formatted="false">Data predikce — uložené dlouhodobé průměry</string>
     <string name="diag_predictor_recent" formatted="false">Nedávné výpočty</string>
     <string name="diag_predictor_no_recent" formatted="false">Žádný aktivní odhad. Nedávné údaje jsou dostupné po měření při nabíjení nebo vybíjení.</string>

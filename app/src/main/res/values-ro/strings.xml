@@ -1006,6 +1006,7 @@
     <string name="diag_value_copied" formatted="false">Valoare copiată</string>
     <string name="diag_predictor_read_failed" formatted="false">Nu s-au putut citi datele de predicție salvate.</string>
     <string name="diag_predictor_recent_title" formatted="false">Date de predicție — calcule recente</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Timp până la descărcarea completă</string>
     <string name="diag_predictor_stored_title" formatted="false">Date de predicție — medii pe termen lung salvate</string>
     <string name="diag_predictor_recent" formatted="false">Calcule recente</string>
     <string name="diag_predictor_no_recent" formatted="false">Nicio estimare activă. Datele recente sunt disponibile după o citire a monitorului în timpul încărcării sau descărcării.</string>

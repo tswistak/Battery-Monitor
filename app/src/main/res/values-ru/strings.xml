@@ -1011,6 +1011,7 @@
     <string name="diag_value_copied" formatted="false">Значение скопировано</string>
     <string name="diag_predictor_read_failed" formatted="false">Не удалось прочитать сохранённые данные прогнозирования.</string>
     <string name="diag_predictor_recent_title" formatted="false">Данные прогнозирования — последние расчёты</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Время до полной разрядки</string>
     <string name="diag_predictor_stored_title" formatted="false">Данные прогнозирования — сохранённые долгосрочные средние</string>
     <string name="diag_predictor_recent" formatted="false">Последние расчёты</string>
     <string name="diag_predictor_no_recent" formatted="false">Нет активной оценки. Последние данные доступны после измерения при зарядке или разрядке.</string>

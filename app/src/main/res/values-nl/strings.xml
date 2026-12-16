@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">Waarde gekopieerd</string>
     <string name="diag_predictor_read_failed" formatted="false">Opgeslagen voorspellingsgegevens konden niet worden gelezen.</string>
     <string name="diag_predictor_recent_title" formatted="false">Voorspellingsgegevens — recente berekeningen</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Tijd tot de batterij leeg is</string>
     <string name="diag_predictor_stored_title" formatted="false">Voorspellingsgegevens — opgeslagen langetermijngemiddelden</string>
     <string name="diag_predictor_recent" formatted="false">Recente berekeningen</string>
     <string name="diag_predictor_no_recent" formatted="false">Geen actieve schatting. Recente gegevens zijn beschikbaar na een bewakingsmeting tijdens opladen of ontladen.</string>

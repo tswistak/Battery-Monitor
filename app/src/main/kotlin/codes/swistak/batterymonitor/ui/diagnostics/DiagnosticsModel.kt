@@ -344,7 +344,7 @@ internal fun normalizedDiagnosticGroups(
         ),
         DiagnosticGroup(
             R.string.diag_section_capacity,
-            listOf(
+            listOfNotNull(
                 technology,
                 row(
                     R.string.current_android_health,
@@ -365,6 +365,16 @@ internal fun normalizedDiagnosticGroups(
                     "%",
                     snapshot.reportedCapacityPercent?.let { "$it%" },
                 ),
+                snapshot.checks["discharge_time_remaining"]?.let {
+                    val source = AdvancedBatterySnapshot.DISCHARGE_PREDICTION
+                    row(
+                        R.string.diag_field_discharge_time_remaining,
+                        "discharge_time_remaining",
+                        snapshot.metadataValues.getOrNull(snapshot.metadataLabels.indexOf(source)),
+                        "ms",
+                        source = source,
+                    )
+                },
                 row(
                     R.string.diag_field_state_of_health,
                     "state_of_health",
@@ -1026,7 +1036,11 @@ internal fun formattedDiagnosticValue(row: DiagnosticRow, label: (Int) -> String
         val seconds = gaugeSeconds(row.oem?.normalizedValue ?: row.rawValue) ?: return null
         return DiagnosticsDurationFormatter.format(locale, seconds * MILLIS_PER_GAUGE_SECOND, label)
     }
-    if (row.oem == null && row.label == R.string.diag_field_charge_time_remaining) {
+    if (row.oem == null && (
+            row.label == R.string.diag_field_charge_time_remaining ||
+                row.label == R.string.diag_field_discharge_time_remaining
+            )
+    ) {
         val milliseconds = row.rawValue?.toLongOrNull()?.takeIf { it >= 0 } ?: return null
         return DiagnosticsDurationFormatter.format(locale, milliseconds, label)
     }
@@ -1189,7 +1203,8 @@ private fun rawRows(
     missingKeys: List<String> = emptyList(),
 ) = (keys.zip(values) + missingKeys.map { it to null }).map { (key, value) ->
     val commandSource =
-        key.startsWith("cmd battery ") || key.startsWith("dumpsys power / ") ||
+        key == AdvancedBatterySnapshot.DISCHARGE_PREDICTION ||
+            key.startsWith("cmd battery ") || key.startsWith("dumpsys power / ") ||
             key.startsWith("${AdvancedBatterySnapshot.THERMAL_SERVICE} / ")
     val canonicalSource = when {
         commandSource -> key.substringBefore(" 2>")

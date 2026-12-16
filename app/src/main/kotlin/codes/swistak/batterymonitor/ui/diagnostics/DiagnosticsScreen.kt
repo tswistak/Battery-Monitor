@@ -573,35 +573,6 @@ internal fun DiagnosticsScreen(
             contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(if (rawTab) 0.dp else 16.dp),
         ) {
-            if (visibleTab == DiagnosticsTab.BATTERY) item(key = "charge:assessment") {
-                DiagnosticCard(stringResource(R.string.charge_assessment)) {
-                    Column(
-                        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val label = when {
-                            assessment.unreliable -> R.string.charge_warning
-                            assessment.consistent -> R.string.charge_consistent
-                            else -> R.string.charge_unknown
-                        }
-                        Text(stringResource(label))
-                        Text(
-                            assessment.source ?: stringResource(R.string.diag_value_not_available),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        assessment.evidence?.let {
-                            Text(chargeEvidence(resources, it), style = MaterialTheme.typography.bodyMedium)
-                            val up = stringResource(R.string.status_charging)
-                            val down = stringResource(R.string.status_discharging)
-                            Text(
-                                "$up ${assessment.charging}/2 · $down ${assessment.discharging}/2",
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                }
-            }
             if (rawTab) item(key = "raw:start", contentType = "rawStart") {
                 Spacer(Modifier.height(1.dp))
             }
@@ -817,6 +788,35 @@ internal fun DiagnosticsScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
+                        }
+                    }
+                }
+            }
+            if (visibleTab == DiagnosticsTab.BATTERY) item(key = "charge:assessment") {
+                DiagnosticCard(stringResource(R.string.charge_assessment)) {
+                    Column(
+                        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val label = when {
+                            assessment.unreliable -> R.string.charge_warning
+                            assessment.consistent -> R.string.charge_consistent
+                            else -> R.string.charge_unknown
+                        }
+                        Text(stringResource(label))
+                        Text(
+                            assessment.source ?: stringResource(R.string.diag_value_not_available),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        assessment.evidence?.let {
+                            Text(chargeEvidence(resources, it), style = MaterialTheme.typography.bodyMedium)
+                            val up = stringResource(R.string.status_charging)
+                            val down = stringResource(R.string.status_discharging)
+                            Text(
+                                "$up ${assessment.charging}/2 · $down ${assessment.discharging}/2",
+                                style = MaterialTheme.typography.labelLarge,
+                            )
                         }
                     }
                 }

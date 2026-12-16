@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">مقدار کپی شد</string>
     <string name="diag_predictor_read_failed" formatted="false">خواندن داده‌های پیش‌بینی ذخیره‌شده ممکن نبود.</string>
     <string name="diag_predictor_recent_title" formatted="false">داده‌های پیش‌بینی — محاسبات اخیر</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">زمان تا خالی شدن باتری</string>
     <string name="diag_predictor_stored_title" formatted="false">داده‌های پیش‌بینی — میانگین‌های بلندمدت ذخیره‌شده</string>
     <string name="diag_predictor_recent" formatted="false">محاسبات اخیر</string>
     <string name="diag_predictor_no_recent" formatted="false">تخمین فعالی وجود ندارد. داده‌های اخیر پس از خوانش پایشگر هنگام شارژ یا تخلیه در دسترس قرار می‌گیرند.</string>

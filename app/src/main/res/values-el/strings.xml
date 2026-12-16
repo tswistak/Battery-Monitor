@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">Η τιμή αντιγράφηκε</string>
     <string name="diag_predictor_read_failed" formatted="false">Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων δεδομένων πρόβλεψης.</string>
     <string name="diag_predictor_recent_title" formatted="false">Δεδομένα πρόβλεψης — πρόσφατοι υπολογισμοί</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Χρόνος μέχρι την αποφόρτιση</string>
     <string name="diag_predictor_stored_title" formatted="false">Δεδομένα πρόβλεψης — αποθηκευμένοι μακροπρόθεσμοι μέσοι όροι</string>
     <string name="diag_predictor_recent" formatted="false">Πρόσφατοι υπολογισμοί</string>
     <string name="diag_predictor_no_recent" formatted="false">Δεν υπάρχει ενεργή εκτίμηση. Πρόσφατα δεδομένα γίνονται διαθέσιμα μετά από μέτρηση παρακολούθησης κατά τη φόρτιση ή την εκφόρτιση.</string>

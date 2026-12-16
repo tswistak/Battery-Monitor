@@ -1006,6 +1006,7 @@
     <string name="diag_value_copied" formatted="false">Valore copiato</string>
     <string name="diag_predictor_read_failed" formatted="false">Impossibile leggere i dati di previsione salvati.</string>
     <string name="diag_predictor_recent_title" formatted="false">Dati di previsione — calcoli recenti</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Tempo alla scarica completa</string>
     <string name="diag_predictor_stored_title" formatted="false">Dati di previsione — medie a lungo termine salvate</string>
     <string name="diag_predictor_recent" formatted="false">Calcoli recenti</string>
     <string name="diag_predictor_no_recent" formatted="false">Nessuna stima attiva. I dati recenti sono disponibili dopo una lettura del monitoraggio durante la carica o la scarica.</string>

@@ -1001,6 +1001,7 @@
     <string name="diag_value_copied" formatted="false">Wert kopiert</string>
     <string name="diag_predictor_read_failed" formatted="false">Gespeicherte Vorhersagedaten konnten nicht gelesen werden.</string>
     <string name="diag_predictor_recent_title" formatted="false">Vorhersagedaten — aktuelle Berechnungen</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Zeit bis zur vollständigen Entladung</string>
     <string name="diag_predictor_stored_title" formatted="false">Vorhersagedaten — gespeicherte Langzeitdurchschnittswerte</string>
     <string name="diag_predictor_recent" formatted="false">Aktuelle Berechnungen</string>
     <string name="diag_predictor_no_recent" formatted="false">Keine aktive Schätzung. Aktuelle Daten sind nach einer Überwachungsmessung beim Laden oder Entladen verfügbar.</string>
