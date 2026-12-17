@@ -8,6 +8,7 @@
 - Warn when remaining charge looks incorrect (#172).
 - Added system discharge prediction to Diagnostics (#203).
 - Rewritten triggering auto export to avoid issues on Android 17 (#166).
+- Different notification icon for each category (#208).
 
 ## 2.2.0
 

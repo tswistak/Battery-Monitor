@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import androidx.annotation.DrawableRes
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmProjection
@@ -29,6 +30,19 @@ internal object AlarmNotifications {
     private const val ACTION_STOP = "codes.swistak.batterymonitor.action.STOP_ALARM"
     private const val EXTRA_EVENT = "alarm_event"
     private const val EXTRA_TRIGGER_VALUE = "alarm_trigger_value"
+
+    @DrawableRes
+    private fun smallIcon(type: String): Int = when (type) {
+        NotificationChannels.CHAN_ID_A_CHARGED -> R.drawable.stat_notify_fully_charged
+        NotificationChannels.CHAN_ID_A_CRISE -> R.drawable.stat_notify_charge_rises
+        NotificationChannels.CHAN_ID_A_CDROP -> R.drawable.stat_notify_charge_drops
+        NotificationChannels.CHAN_ID_A_CHARGING_LIMIT -> R.drawable.stat_notify_charging_limit_met
+        NotificationChannels.CHAN_ID_A_DISCHARGING_LIMIT -> R.drawable.stat_notify_discharging_limit_met
+        NotificationChannels.CHAN_ID_A_TRISE -> R.drawable.stat_notify_temp_rises
+        NotificationChannels.CHAN_ID_A_TDROP -> R.drawable.stat_notify_temp_drops
+        NotificationChannels.CHAN_ID_A_HFAIL -> R.drawable.stat_notify_health_failure
+        else -> R.drawable.stat_notify_alarm
+    }
 
     private fun tag(type: String, thresholdId: Int?): String =
         TAG_PREFIX + type + if (thresholdId == null) "" else ":$thresholdId"
@@ -98,7 +112,7 @@ internal object AlarmNotifications {
         val tag = tag(type, thresholdId)
         val repeat = configuration.sound.playback == AlarmPlayback.REPEAT
         val builder =
-            Notification.Builder(context, channelId).setSmallIcon(R.drawable.stat_notify_alarm)
+            Notification.Builder(context, channelId).setSmallIcon(smallIcon(type))
                 .setContentTitle(context.getString(R.string.alarm_notification_title))
                 .setContentText(message).setStyle(Notification.BigTextStyle().bigText(message))
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true)
