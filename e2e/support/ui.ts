@@ -106,7 +106,10 @@ export async function launchApplication(section?: string, detail?: string) {
 async function applicationWindowHasFocus() {
     // Activity.dump reports its own DecorView focus; a dialog can share the Activity's window title.
     const activity = await shell('dumpsys', ['activity', `${appId}/.app.BatteryInfoActivity`]);
-    return activity.includes('mResumed=true') && activity.includes('mHasWindowFocus=true');
+    if (!activity.includes('mResumed=true')) return false;
+    if (activity.includes('mHasWindowFocus=')) return activity.includes('mHasWindowFocus=true');
+    // Older Android releases omit the DecorView focus field from Activity.dump.
+    return (await browser.getCurrentActivity()).endsWith('.BatteryInfoActivity');
 }
 
 export async function completeOnboarding({
@@ -300,6 +303,13 @@ async function documentDirectory(forTree = false) {
     const storageTitle = documentTitleSelector(pickerPackage, model);
 
     if (forTree) {
+        // Android 8 hides the storage root until the user enables it in the picker.
+        if (Number(await shell('getprop', ['ro.build.version.sdk'])) <= 27) {
+            await clickDocumentControl('~More options');
+            const showStorage = await browser.$(textSelector('Show internal storage'));
+            if (await showStorage.isDisplayed()) await showStorage.click();
+            else await browser.back();
+        }
         const breadcrumb = (name: string) =>
             `${resourceSelector(`${pickerPackage}:id/breadcrumb_text`)}.text(${JSON.stringify(name)})`;
         const downloadBreadcrumb = await browser.$(breadcrumb('Download'));
@@ -322,6 +332,7 @@ async function documentDirectory(forTree = false) {
         async () => {
             await browser.execute('mobile: resetAccessibilityCache');
             if (await browser.$(drawer).isDisplayed()) return true;
+            if (forTree && (await browser.$(storageTitle).isDisplayed())) return true;
             const openDrawer = await browser.$(
                 'android=new UiSelector().descriptionMatches("Show roots|Show navigation drawer")',
             );
@@ -365,12 +376,19 @@ export async function chooseImportFile(action: string, filename: string) {
 
 export async function chooseAutomaticExportFolder() {
     await documentDirectory(true);
-    const useFolder = await browser.$('android=new UiSelector().textMatches("(?i)Use this folder")');
+    const legacy = Number(await shell('getprop', ['ro.build.version.sdk'])) <= 27;
+    const useFolder = await browser.$(
+        legacy
+            ? 'android=new UiSelector().textMatches("(?i)Select( .*)?")'
+            : 'android=new UiSelector().textMatches("(?i)Use this folder")',
+    );
     await useFolder.waitForEnabled({ timeout });
     await useFolder.click();
-    const confirm = await browser.$('android=new UiSelector().textMatches("(?i)Allow")');
-    await confirm.waitForDisplayed({ timeout });
-    await confirm.click();
+    if (!legacy) {
+        const confirm = await browser.$('android=new UiSelector().textMatches("(?i)Allow")');
+        await confirm.waitForDisplayed({ timeout });
+        await confirm.click();
+    }
     await browser.waitUntil(async () => (await browser.getCurrentPackage()) === appId, {
         timeout,
         timeoutMsg: 'Application did not receive automatic export folder',

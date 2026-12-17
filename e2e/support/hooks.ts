@@ -29,7 +29,12 @@ export const mochaHooks = {
         await shell('settings', ['put', 'global', 'auto_time_zone', '0']);
         await shell('cmd', ['alarm', 'set-timezone', 'Europe/Warsaw']);
         assert.equal((await shell('getprop', ['persist.sys.timezone'])).trim(), 'Europe/Warsaw');
-        await shell('wm', ['user-rotation', 'lock', '0']);
+        if (Number(await shell('getprop', ['ro.build.version.sdk'])) <= 30) {
+            await shell('settings', ['put', 'system', 'accelerometer_rotation', '0']);
+            await shell('settings', ['put', 'system', 'user_rotation', '0']);
+        } else {
+            await shell('wm', ['user-rotation', 'lock', '0']);
+        }
         await shell('input', ['keyevent', 'KEYCODE_WAKEUP']);
         await shell('wm', ['dismiss-keyguard']);
         await checkSystemAppError({ dismissBootLauncherAnr: true });
