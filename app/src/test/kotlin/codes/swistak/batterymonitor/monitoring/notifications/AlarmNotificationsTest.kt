@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.alarms.ALARM_TYPES
 import codes.swistak.batterymonitor.alarms.AlarmConfiguration
 import codes.swistak.batterymonitor.alarms.AlarmPlayback
 import codes.swistak.batterymonitor.alarms.AlarmRule
@@ -12,6 +13,7 @@ import codes.swistak.batterymonitor.alarms.AlarmSnapshot
 import codes.swistak.batterymonitor.alarms.AlarmSoundSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,6 +28,35 @@ import org.robolectric.shadows.ShadowPendingIntent
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 35], application = Application::class)
 class AlarmNotificationsTest {
+    @Test
+    @Config(sdk = [35])
+    fun `each alarm posts its own small icon even on a custom channel`() {
+        val context = RuntimeEnvironment.getApplication()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val channel = "custom"
+        manager.createNotificationChannel(
+            NotificationChannel(channel, "Test", NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val typeByIcon = mutableMapOf<Int, String>()
+
+        for ((type, _, bounds) in ALARM_TYPES) {
+            val threshold = bounds?.let { 20 }
+            val rule = AlarmRule(1, true, type, threshold?.toString().orEmpty())
+            val snapshot = AlarmSnapshot(
+                rules = listOf(rule),
+                shared = mapOf(type to AlarmConfiguration(channelId = channel)),
+            )
+            AlarmNotifications.post(context, snapshot, type, "Test", null, threshold?.let { rule.id }, threshold)
+
+            val posted = manager.activeNotifications.single()
+            val iconId = posted.notification.smallIcon.resId
+            assertNotEquals("Missing small icon for $type", 0, iconId)
+            val previousType = typeByIcon.put(iconId, type)
+            assertNull("$type shares its small icon with $previousType", previousType)
+            manager.cancel(posted.tag, posted.id)
+        }
+    }
+
     @Test
     @Config(qualifiers = "pl")
     fun `both playback modes post the localized title and complete alarm message`() {
