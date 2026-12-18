@@ -116,12 +116,20 @@ export const eventActions = [
   'apk',
   'release',
   'fdroid',
+  'google-play',
   'source',
   'support',
   'report-issue',
 ] as const;
 const placements = new Set(['header', 'hero', 'download', 'help', 'footer', 'support']);
-const channels = new Set(['github', 'fdroid', 'github-sponsors', 'liberapay', 'suppi']);
+const channels = new Set([
+  'github',
+  'fdroid',
+  'google-play',
+  'github-sponsors',
+  'liberapay',
+  'suppi',
+]);
 
 export function eventDetails(
   action: string,
@@ -138,7 +146,9 @@ export function eventDetails(
     return null;
   const appVersion = /^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,40}$/.test(version) ? version : 'unknown';
   return {
-    category: ['apk', 'release', 'fdroid'].includes(action) ? 'Distribution' : 'Links',
+    category: ['apk', 'release', 'fdroid', 'google-play'].includes(action)
+      ? 'Distribution'
+      : 'Links',
     action,
     name: `${safePage(pageId).id}|${placement}|${channel}|${appVersion}`,
   };

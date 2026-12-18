@@ -14,7 +14,6 @@ export const ui = {
   contact: 'Contact',
   github: 'GitHub',
   preferences: 'Privacy settings',
-  comingSoon: 'Coming soon',
   watchRecording: 'Watch recording (MP4)',
   playRecording: 'Play recording',
   pauseRecording: 'Pause recording',
@@ -28,7 +27,7 @@ export const pageMeta = {
   download: {
     title: 'Download Battery Monitor for Android',
     description:
-      'Get Battery Monitor from F-Droid or download the latest APK from GitHub. Check Android requirements and learn how to install or update the app.',
+      'Get Battery Monitor on Google Play or F-Droid, or download the APK from GitHub. Check Android requirements and learn how to install or update the app.',
   },
   help: {
     title: 'Help & FAQ',

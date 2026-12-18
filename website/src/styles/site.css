@@ -1440,13 +1440,6 @@ h2 {
 .store-alternatives .store-official {
   flex: 1;
 }
-.store-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 207px;
-  max-width: 100%;
-}
 .store-official {
   display: inline-flex;
   align-items: center;
@@ -1466,17 +1459,6 @@ h2 {
   display: block;
   width: 100%;
   height: auto;
-}
-.store-official:disabled {
-  cursor: not-allowed;
-}
-.store-status {
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--muted);
-  /* The official badge reserves 41/646 of its width as transparent bottom padding. */
-  margin-top: calc(4px - 6.35%);
-  text-align: center;
 }
 .summary {
   max-width: 470px;
@@ -1778,7 +1760,7 @@ h2 {
     max-width: 422px;
     justify-content: center;
   }
-  .store-badges .store-choice {
+  .store-badges .store-play {
     width: calc((100% - 8px) / 2);
   }
   .guide-index {
