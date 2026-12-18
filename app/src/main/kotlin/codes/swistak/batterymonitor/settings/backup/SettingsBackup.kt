@@ -80,6 +80,15 @@ internal object SettingsBackup {
             )
         }
 
+        putContentSettings(settings, prefs)
+
+        val root = JSONObject()
+        root.put("version", SCHEMA_VERSION)
+        root.put("settings", settings)
+        return root
+    }
+
+    private fun putContentSettings(settings: JSONObject, prefs: SharedPreferences) {
         val vitalSignsContent = prefs.getStringSet(
             SettingsContract.KEY_VITAL_SIGNS_CONTENT,
             SettingsContract.DEFAULT_VITAL_SIGNS_CONTENT,
@@ -115,11 +124,6 @@ internal object SettingsBackup {
             SettingsContract.CHIP_CONTENT_POWER,
             SettingsBackupCodec.KEY_CHIP_CONTENT_POWER_ORDER,
         )
-
-        val root = JSONObject()
-        root.put("version", SCHEMA_VERSION)
-        root.put("settings", settings)
-        return root
     }
 
     private fun putContentOrder(
