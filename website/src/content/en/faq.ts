@@ -62,8 +62,8 @@ export const helpFaq: readonly FAQItem[] = [
   },
   {
     id: 'faq-google-play',
-    question: 'Will Battery Monitor be available on Google Play?',
-    html: '<p>Google Play support is coming soon. For now, use the official F-Droid listing or GitHub releases. <a href="/download/">See the available distribution channels</a>.</p>',
+    question: 'Is Battery Monitor available on Google Play?',
+    html: '<p>Yes. Buying Battery Monitor on Google Play helps fund future development. You can also get it from F-Droid or GitHub. <a href="/download/">See all download options</a>.</p>',
   },
 ];
 

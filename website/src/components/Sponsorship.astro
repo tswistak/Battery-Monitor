@@ -1,13 +1,24 @@
 ---
 import { content } from '../data/content';
-import { supportCopy as copy } from '../content/en/pages';
+import { googlePlayUrl, supportCopy as copy } from '../content/en/pages';
 const { github, liberapay, suppi } = content.funding;
 ---
 
 <section class="support" id="support" aria-labelledby="support-title">
   <div>
     <h2 id="support-title">{copy.title}</h2>
-    <p>{copy.description}</p>
+    <p>
+      {copy.description}{' '}
+      <a
+        href={googlePlayUrl}
+        data-analytics-event="support"
+        data-analytics-placement="support"
+        data-analytics-channel="google-play"
+      >
+        {copy.playLink}
+      </a>{' '}
+      {copy.playSupport}
+    </p>
     <p class="thanks">{copy.thanks}</p>
   </div>
   <div class="support-links">

@@ -73,7 +73,7 @@ export const downloadCopy = {
   releaseLink: 'GitHub release notes & assets',
   checksum: 'APK SHA-256',
   channelsTitle: 'Choose your distribution channel',
-  channels: "F-Droid's available version may differ from GitHub. Google Play is coming soon.",
+  channels: 'Available versions may differ between Google Play, F-Droid and GitHub.',
   setupTitle: 'Before you start',
   updates:
     'Keep using your existing distribution channel when updating. Packages from different channels may use different signing keys.',
@@ -85,10 +85,14 @@ export const downloadCopy = {
   helpContext: 'for setup and troubleshooting.',
 };
 
+export const googlePlayUrl =
+  'https://play.google.com/store/apps/details?id=codes.swistak.batterymonitor';
+
 export const supportCopy = {
   title: 'Help shape what comes next.',
-  description:
-    'If Battery Monitor is useful to you, your support helps fund the time and care behind its development.',
+  description: 'If Battery Monitor is useful to you, consider making a donation.',
+  playLink: 'Buying Battery Monitor on Google Play',
+  playSupport: 'also helps fund future development.',
   thanks: 'Every contribution is appreciated.',
   githubLink: 'Sponsor on GitHub',
   liberapayAlt: 'Donate using Liberapay',
