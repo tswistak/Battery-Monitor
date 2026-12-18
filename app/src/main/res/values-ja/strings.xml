@@ -597,6 +597,9 @@
     <string name="settings_brightness_light">ライト</string>
     <string name="settings_brightness_dark">ダーク</string>
     <string name="settings_brightness_true_black">完全な黒</string>
+    <string name="settings_color_battery_by_level">残量に応じてバッテリーの色を変更</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">30% 未満は赤、30～59% は黄、60% 以上は緑で表示しますか？</string>
+    <string name="settings_color_battery_by_level_help">オフにするとテーマの色が使われます。「バッテリー状態」ウィジェットごとに個別に設定できます。</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor を起動しています…</string>
     <string name="monitoring_state_save_failed">監視の状態を保存できませんでした。ストレージの空き容量を確認して再試行してください。</string>

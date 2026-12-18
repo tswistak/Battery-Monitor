@@ -22,6 +22,43 @@ import java.lang.reflect.Proxy
 
 class WidgetConfigurationStoreTest {
     @Test
+    fun `existing status widgets gain level colors on upgrade and keep an explicit opt out after restore`() {
+        val preferences = TestPreferences()
+        val metrics = "TEMPERATURE,VOLTAGE,CURRENT,REMAINING_CHARGE"
+        preferences.stored["widget_config_v1_17"] =
+            "5|Dark||fahrenheit|35|$metrics|TEMPERATURE|HISTORY|24|true|$metrics|LEVEL"
+        val store = WidgetConfigurationStore(preferences.preferences)
+        val original = store.load(17, WidgetFamily.STATUS)
+        assertTrue(original.colorBatteryByLevel)
+        assertEquals(Brightness.Dark, original.brightness)
+        assertEquals(35, original.backgroundOpacityPercent)
+        assertEquals(WidgetTapAction.HISTORY, original.tapAction)
+        assertEquals(0, preferences.commits)
+
+        val edited = original.copy(colorBatteryByLevel = false)
+        assertTrue(store.save(17, edited))
+        assertTrue(store.remap(intArrayOf(17), intArrayOf(51)))
+        assertEquals(edited, store.load(51, WidgetFamily.STATUS))
+    }
+
+    @Test
+    fun `new status widgets default to level colors and each saved choice is independent`() {
+        val store = WidgetConfigurationStore(TestPreferences().preferences)
+        val first = store.load(17, WidgetFamily.STATUS)
+        assertTrue(first.colorBatteryByLevel)
+        assertTrue(store.save(17, first.copy(colorBatteryByLevel = false)))
+        val second = store.load(21, WidgetFamily.STATUS)
+        assertTrue(second.colorBatteryByLevel)
+        assertTrue(store.save(21, second))
+        assertFalse(store.load(17, WidgetFamily.STATUS).colorBatteryByLevel)
+        assertTrue(store.load(21, WidgetFamily.STATUS).colorBatteryByLevel)
+        assertTrue(store.save(21, second.copy(colorBatteryByLevel = false)))
+        assertTrue(store.save(17, first))
+        assertTrue(store.load(17, WidgetFamily.STATUS).colorBatteryByLevel)
+        assertFalse(store.load(21, WidgetFamily.STATUS).colorBatteryByLevel)
+    }
+
+    @Test
     fun `saving and deleting one instance preserve all other widget configurations`() {
         val preferences = TestPreferences()
         val store = WidgetConfigurationStore(preferences.preferences)

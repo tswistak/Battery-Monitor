@@ -12,6 +12,7 @@ import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -24,6 +25,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +36,26 @@ import androidx.core.view.WindowCompat
 
 enum class ColorSource { Dynamic, BatteryBlue }
 enum class Brightness { System, Light, Dark, TrueBlack }
+
+private const val YELLOW_FROM_PERCENT = 30
+private const val GREEN_FROM_PERCENT = 60
+private const val FULL_CHARGE_PERCENT = 100
+private val darkRed = Color(0xFFB3261E)
+private val lightRed = Color(0xFFFF9A91)
+private val darkAmber = Color(0xFF986B00)
+private val lightAmber = Color(0xFFFFD35B)
+private val darkGreen = Color(0xFF15733F)
+private val lightGreen = Color(0xFF69DB94)
+
+internal fun ColorScheme.batteryLevelColor(level: Int?, enabled: Boolean): Color {
+    if (!enabled || level == null || level !in 0..FULL_CHARGE_PERCENT) return onPrimaryContainer
+    val lightBackground = primaryContainer.luminance() > onPrimaryContainer.luminance()
+    return when {
+        level < YELLOW_FROM_PERCENT -> if (lightBackground) darkRed else lightRed
+        level < GREEN_FROM_PERCENT -> if (lightBackground) darkAmber else lightAmber
+        else -> if (lightBackground) darkGreen else lightGreen
+    }
+}
 
 internal fun isDark(brightness: Brightness, systemDark: Boolean): Boolean = when (brightness) {
     Brightness.System -> systemDark
@@ -206,7 +228,7 @@ internal fun batteryColorScheme(
     systemDark: Boolean = context.resources.configuration.uiMode and
         android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
         android.content.res.Configuration.UI_MODE_NIGHT_YES,
-): androidx.compose.material3.ColorScheme {
+): ColorScheme {
     val dark = isDark(brightness, systemDark)
     val dynamic = useDynamicColors(source, Build.VERSION.SDK_INT)
     return when {

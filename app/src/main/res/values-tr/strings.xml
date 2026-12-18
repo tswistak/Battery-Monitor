@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Açık</string>
     <string name="settings_brightness_dark">Koyu</string>
     <string name="settings_brightness_true_black">Tam siyah</string>
+    <string name="settings_color_battery_by_level">Pil seviyesine göre renklendir</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">%30’un altında kırmızı, %30 ile %59 arasında sarı, %60 ve üzerinde yeşil kullanılsın mı?</string>
+    <string name="settings_color_battery_by_level_help">Tema rengini kullanmak için bu seçeneği kapatın. Her “Pil durumu” widget’ının kendi ayarı vardır.</string>
 
     <string name="background_service_starting" formatted="false">Pil İzleyici başlatılıyor…</string>
     <string name="monitoring_state_save_failed">İzleme durumu kaydedilemedi. Kullanılabilir depolama alanını kontrol edip yeniden deneyin.</string>

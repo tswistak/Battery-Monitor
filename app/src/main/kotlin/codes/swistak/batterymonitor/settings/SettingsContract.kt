@@ -165,6 +165,9 @@ internal object SettingsContract {
     const val KEY_COLOR_SOURCE: String = "ui_color_source"
     const val KEY_BRIGHTNESS: String = "ui_brightness"
 
+    const val KEY_COLOR_BATTERY_BY_LEVEL = "ui_color_battery_by_level"
+    const val DEFAULT_COLOR_BATTERY_BY_LEVEL = true
+
     const val LEGACY_KEY_ENABLE_CURRENT = "enable_current_hack"
     const val LEGACY_KEY_CONVERT_F = "convert_to_fahrenheit"
 

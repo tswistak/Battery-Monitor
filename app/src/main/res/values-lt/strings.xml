@@ -612,6 +612,9 @@
     <string name="settings_brightness_light">Šviesi</string>
     <string name="settings_brightness_dark">Tamsi</string>
     <string name="settings_brightness_true_black">Visiškai juoda</string>
+    <string name="settings_color_battery_by_level">Akumuliatoriaus spalva pagal įkrovos lygį</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Naudoti raudoną spalvą, kai įkrova mažesnė nei 30 %, geltoną nuo 30 % iki 59 % ir žalią nuo 60 %?</string>
+    <string name="settings_color_battery_by_level_help">Išjunkite šią parinktį, jei norite naudoti temos spalvą. Kiekvienas valdiklis „Akumuliatoriaus būsena“ turi atskirą nuostatą.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor paleidžiamas…</string>
     <string name="monitoring_state_save_failed">Nepavyko išsaugoti stebėjimo būsenos. Patikrinkite laisvą vietą ir bandykite dar kartą.</string>

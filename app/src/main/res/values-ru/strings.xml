@@ -612,6 +612,9 @@
     <string name="settings_brightness_light">Светлая</string>
     <string name="settings_brightness_dark">Тёмная</string>
     <string name="settings_brightness_true_black">Полностью чёрная</string>
+    <string name="settings_color_battery_by_level">Цвет батареи по уровню заряда</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Использовать красный цвет при заряде ниже 30%, жёлтый от 30% до 59% и зелёный от 60%?</string>
+    <string name="settings_color_battery_by_level_help">Отключите эту настройку, чтобы использовать цвет темы. У каждого виджета «Состояние батареи» своя настройка.</string>
 
     <string name="background_service_starting" formatted="false">Монитор батареи запускается…</string>
     <string name="monitoring_state_save_failed">Не удалось сохранить состояние мониторинга. Проверьте свободное место и повторите.</string>

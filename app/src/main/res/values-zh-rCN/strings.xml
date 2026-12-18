@@ -597,6 +597,9 @@
     <string name="settings_brightness_light">浅色</string>
     <string name="settings_brightness_dark">深色</string>
     <string name="settings_brightness_true_black">纯黑</string>
+    <string name="settings_color_battery_by_level">根据电量更改电池颜色</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">是否在低于 30% 时显示红色、30% 至 59% 时显示黄色、60% 及以上时显示绿色？</string>
+    <string name="settings_color_battery_by_level_help">关闭后将使用主题颜色。每个“电池状态”小部件都可以单独设置。</string>
 
     <string name="background_service_starting" formatted="false">电池监视器正在启动…</string>
     <string name="monitoring_state_save_failed">无法保存监测状态。请检查可用存储空间后再试一次。</string>

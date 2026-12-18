@@ -56,6 +56,10 @@ internal object SettingsBackup {
     @Throws(JSONException::class)
     fun exportToJson(prefs: SharedPreferences): JSONObject {
         val settings = JSONObject()
+        settings.put(
+            SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
+            SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL,
+        )
         for ((key, value) in prefs.all) {
             if (Version5SettingsImporter.schema.containsKey(key)) {
                 settings.put(key, value)

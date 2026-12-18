@@ -35,6 +35,7 @@ import codes.swistak.batterymonitor.settings.TemperatureUnit
 import codes.swistak.batterymonitor.settings.processSettings
 import codes.swistak.batterymonitor.ui.components.historyValue
 import codes.swistak.batterymonitor.ui.theme.batteryColorScheme
+import codes.swistak.batterymonitor.ui.theme.batteryLevelColor
 import codes.swistak.batterymonitor.ui.theme.brightness
 import codes.swistak.batterymonitor.ui.theme.colorSource
 import java.text.NumberFormat
@@ -296,13 +297,18 @@ internal object WidgetRenderer {
                     176,
                 ).coerceAtLeast(0)
                 val showBattery = artHeightDp >= 46
+                val batteryColor = scheme.batteryLevelColor(
+                    currentReading?.levelPercent,
+                    config.colorBatteryByLevel,
+                ).toArgb()
+                if (!showBattery) views.setInt(R.id.widget_family_icon, "setColorFilter", batteryColor)
                 body.setViewVisibility(
                     R.id.widget_battery_cell,
                     if (showBattery) View.VISIBLE else View.GONE,
                 )
                 if (showBattery) body.setImageViewBitmap(
                     R.id.widget_battery_cell,
-                    widgetBatteryBitmap(context, artHeightDp, foreground, reading?.levelPercent),
+                    widgetBatteryBitmap(context, artHeightDp, batteryColor, reading?.levelPercent),
                 )
                 val readingWidthDp = if (showBattery) {
                     contentWidthDp - (artHeightDp * BATTERY_ASPECT).roundToInt() - 8

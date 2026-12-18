@@ -375,6 +375,29 @@ private fun WidgetConfigurationScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             HorizontalDivider()
+            if (family == WidgetFamily.STATUS) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = draft.colorBatteryByLevel,
+                            role = Role.Checkbox,
+                            onValueChange = { update(draft.copy(colorBatteryByLevel = it)) },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
+                ) {
+                    Checkbox(checked = draft.colorBatteryByLevel, onCheckedChange = null)
+                    Column {
+                        Text(stringResource(R.string.settings_color_battery_by_level))
+                        Text(
+                            stringResource(R.string.settings_color_battery_by_level_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
             when (family) {
                 WidgetFamily.STATUS -> ChoiceField(
                     stringResource(R.string.widget_status_extra),

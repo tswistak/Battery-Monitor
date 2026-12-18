@@ -154,7 +154,9 @@ class WidgetConfigurationTest {
         for (invalid in listOf(
             "",
             record.substringBeforeLast('|'),
-            "6" + record.drop(1),
+            "7" + record.drop(1),
+            "5" + record.drop(1),
+            record.replace("|LEVEL|", "|UNKNOWN|"),
             record.replaceFirst("TEMPERATURE,VOLTAGE", "TEMPERATURE,TEMPERATURE"),
             record.replace(
                 "|TEMPERATURE,VOLTAGE,CURRENT,REMAINING_CHARGE|LEVEL",

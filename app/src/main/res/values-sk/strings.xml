@@ -612,6 +612,9 @@
     <string name="settings_brightness_light">Svetlý</string>
     <string name="settings_brightness_dark">Tmavý</string>
     <string name="settings_brightness_true_black">Úplne čierny</string>
+    <string name="settings_color_battery_by_level">Farba batérie podľa úrovne nabitia</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Použiť červenú pod 30 %, žltú od 30 % do 59 % a zelenú od 60 %?</string>
+    <string name="settings_color_battery_by_level_help">Po vypnutí sa použije farba motívu. Každá miniaplikácia „Stav batérie“ má vlastné nastavenie.</string>
 
     <string name="background_service_starting" formatted="false">Monitor batérie sa spúšťa…</string>
     <string name="monitoring_state_save_failed">Stav monitorovania sa nepodarilo uložiť. Skontrolujte voľné úložisko a skúste to znova.</string>

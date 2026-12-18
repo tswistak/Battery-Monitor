@@ -284,6 +284,18 @@ internal fun helpSections(
 
         SettingsContract.KEY_CURRENT_STATE_SETTINGS -> listOf(
             HelpSection(
+                R.string.settings_appearance,
+                listOf(
+                    HelpParagraph(
+                        R.string.settings_color_battery_by_level,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
+                    ),
+                    HelpParagraph(R.string.settings_color_battery_by_level_summary),
+                    HelpParagraph(R.string.settings_color_battery_by_level_help),
+                ),
+            ),
+            HelpSection(
                 R.string.remaining_charge,
                 listOf(
                     HelpParagraph(

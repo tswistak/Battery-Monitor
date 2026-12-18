@@ -612,6 +612,9 @@
     <string name="settings_brightness_light">Jasna</string>
     <string name="settings_brightness_dark">Ciemna</string>
     <string name="settings_brightness_true_black">Prawdziwa czerń</string>
+    <string name="settings_color_battery_by_level">Kolor baterii zależny od poziomu naładowania</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Używać koloru czerwonego poniżej 30%, żółtego od 30% do 59% i zielonego od 60%?</string>
+    <string name="settings_color_battery_by_level_help">Wyłącz tę opcję, aby używać koloru motywu. Każdy widżet „Stan baterii” ma osobne ustawienie.</string>
 
     <string name="background_service_starting" formatted="false">Monitor baterii uruchamia się…</string>
     <string name="monitoring_state_save_failed">Nie udało się zapisać stanu monitorowania. Sprawdź dostępną pamięć i spróbuj ponownie.</string>

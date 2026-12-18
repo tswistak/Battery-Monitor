@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Hell</string>
     <string name="settings_brightness_dark">Dunkel</string>
     <string name="settings_brightness_true_black">Echtes Schwarz</string>
+    <string name="settings_color_battery_by_level">Akkufarbe nach Ladestand</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Unter 30 % Rot, bei 30–59 % Gelb und ab 60 % Grün verwenden?</string>
+    <string name="settings_color_battery_by_level_help">Bei deaktivierter Option wird die Designfarbe verwendet. Jedes Widget „Akkustatus“ hat dafür eine eigene Einstellung.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor wird gestartet…</string>
     <string name="monitoring_state_save_failed">Der Überwachungsstatus konnte nicht gespeichert werden. Prüfen Sie den verfügbaren Speicher und versuchen Sie es erneut.</string>

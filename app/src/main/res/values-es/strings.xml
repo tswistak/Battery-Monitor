@@ -607,6 +607,9 @@
     <string name="settings_brightness_light">Claro</string>
     <string name="settings_brightness_dark">Oscuro</string>
     <string name="settings_brightness_true_black">Negro puro</string>
+    <string name="settings_color_battery_by_level">Color de la batería según el nivel de carga</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">¿Usar rojo por debajo del 30 %, amarillo del 30 % al 59 % y verde a partir del 60 %?</string>
+    <string name="settings_color_battery_by_level_help">Desactiva esta opción para usar el color del tema. Cada widget «Estado de la batería» tiene su propio ajuste.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor se está iniciando…</string>
     <string name="monitoring_state_save_failed">No se ha podido guardar el estado de monitorización. Comprueba el almacenamiento disponible e inténtalo de nuevo.</string>

@@ -57,6 +57,7 @@ internal data class WidgetConfiguration(
     val trendHours: Int = 24,
     val showYAxisLabels: Boolean = true,
     val trendMetric: HistoryMetric = HistoryMetric.LEVEL,
+    val colorBatteryByLevel: Boolean = DEFAULT_COLOR_BATTERY_BY_LEVEL,
 ) {
     fun selectsCharge(family: WidgetFamily): Boolean = when (family) {
         WidgetFamily.STATUS -> statusExtra == WidgetStatusExtra.REMAINING_CHARGE
@@ -108,12 +109,17 @@ internal data class WidgetConfiguration(
         showYAxisLabels.toString(),
         metricOrder.joinToString(",") { it.name },
         trendMetric.name,
+        colorBatteryByLevel.toString(),
     ).joinToString("|")
 
     companion object {
         const val TEMPERATURE_CELSIUS = "celsius"
         const val TEMPERATURE_FAHRENHEIT = "fahrenheit"
-        private const val SCHEMA_VERSION = 5
+
+        private const val LEGACY_SCHEMA_VERSION = 5
+        private const val SCHEMA_VERSION = 6
+        private const val FIELD_COUNT = 13
+        private const val DEFAULT_COLOR_BATTERY_BY_LEVEL = true
 
         fun defaults(family: WidgetFamily): WidgetConfiguration = WidgetConfiguration(
             tapAction = when (family) {
@@ -125,7 +131,11 @@ internal data class WidgetConfiguration(
 
         internal fun decode(value: String): WidgetConfiguration? = runCatching {
             val parts = value.split('|')
-            require(parts.size == 12 && parts[0].toInt() == SCHEMA_VERSION)
+            val version = parts[0].toInt()
+            require(
+                (version == LEGACY_SCHEMA_VERSION && parts.size == 12) ||
+                    (version == SCHEMA_VERSION && parts.size == FIELD_COUNT),
+            )
             val selected = parts[5].split(',').map(WidgetMetric::valueOf)
             require(selected.distinct().size == selected.size)
             val order = parts[10].split(',').map(WidgetMetric::valueOf)
@@ -141,6 +151,8 @@ internal data class WidgetConfiguration(
                 trendHours = parts[8].toInt(),
                 showYAxisLabels = parts[9].toBooleanStrict(),
                 trendMetric = HistoryMetric.valueOf(parts[11]),
+                colorBatteryByLevel =
+                parts.getOrNull(12)?.toBooleanStrict() ?: DEFAULT_COLOR_BATTERY_BY_LEVEL,
             ).takeIf(WidgetConfiguration::isValid)
         }.getOrNull()
     }

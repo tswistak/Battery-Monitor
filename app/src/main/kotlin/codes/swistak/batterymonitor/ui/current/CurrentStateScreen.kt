@@ -140,6 +140,7 @@ internal data class CurrentPreferences(
     val loggingEnabled: Boolean,
     val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings(),
     val chargeEvidence: ChargeSession? = null,
+    val colorBatteryByLevel: Boolean = SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL,
 )
 
 private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) = CurrentPreferences(
@@ -150,6 +151,10 @@ private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String)
         }
     },
     showRemainingCharge = getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
+    colorBatteryByLevel = getBoolean(
+        SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
+        SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL,
+    ),
     preferAverageCurrent = getBoolean(
         SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT,
         false,
@@ -660,6 +665,7 @@ internal fun CurrentStateScreen(
             BatteryCellHero(
                 title = stringResource(R.string.nav_battery_group),
                 level = snapshot?.levelPercent,
+                colorByLevel = preferences.colorBatteryByLevel && !stale,
                 onLevelClick = { detailSheet = CurrentMeasurement.LEVEL.route },
                 onChargeWarning = if (preferences.chargeEvidence != null) {
                     { detailSheet = CurrentMeasurement.REMAINING_CHARGE.route }

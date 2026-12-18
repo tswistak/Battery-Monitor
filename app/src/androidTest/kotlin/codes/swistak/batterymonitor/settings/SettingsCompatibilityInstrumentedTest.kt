@@ -142,10 +142,11 @@ class SettingsCompatibilityInstrumentedTest {
 
     @Test
     fun stored_preferences_export_and_restore_all_portable_effective_settings() {
+        val defaults = SettingsBackup.exportToJson(source).getJSONObject("settings")
+        assertTrue(defaults.getBoolean(SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL))
         assertEquals(
             SettingsContract.HISTORY_SAMPLING_MODE_STANDARD,
-            SettingsBackup.exportToJson(source).getJSONObject("settings")
-                .getString(SettingsContract.KEY_HISTORY_SAMPLING_MODE),
+            defaults.getString(SettingsContract.KEY_HISTORY_SAMPLING_MODE),
         )
         val portable = mapOf(
             SettingsContract.KEY_TEMPERATURE_UNIT to "fahrenheit",
@@ -180,6 +181,7 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_MAX_LOG_AGE to "-1",
             SettingsContract.KEY_COLOR_SOURCE to "BatteryBlue",
             SettingsContract.KEY_BRIGHTNESS to "TrueBlack",
+            SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL to false,
             SettingsContract.KEY_VITAL_SIGNS_CONTENT to setOf(
                 "charge",
                 "current",

@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Light</string>
     <string name="settings_brightness_dark">Dark</string>
     <string name="settings_brightness_true_black">True black</string>
+    <string name="settings_color_battery_by_level">Color battery by level</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Use red below 30%, yellow at 30–59%, and green at 60% or above?</string>
+    <string name="settings_color_battery_by_level_help">Turn this off to use the theme color. Each “Battery status” widget has its own setting.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor is starting…</string>
     <string name="monitoring_state_save_failed">Could not save the monitoring state. Check available storage and try again.</string>

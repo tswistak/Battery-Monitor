@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Világos</string>
     <string name="settings_brightness_dark">Sötét</string>
     <string name="settings_brightness_true_black">Teljesen fekete</string>
+    <string name="settings_color_battery_by_level">Az akkumulátor színe a töltöttség szerint</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Legyen az akkumulátor színe 30% alatt piros, 30–59% között sárga, 60%-tól zöld?</string>
+    <string name="settings_color_battery_by_level_help">Kikapcsoláskor a téma színe érvényesül. Ez minden „Akkumulátor állapota” modulnál külön beállítható.</string>
 
     <string name="background_service_starting" formatted="false">A Battery Monitor elindul…</string>
     <string name="monitoring_state_save_failed">A figyelés állapota nem menthető. Ellenőrizze a szabad tárhelyet, és próbálja újra.</string>
