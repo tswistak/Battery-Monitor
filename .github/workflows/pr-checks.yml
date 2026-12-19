@@ -30,6 +30,8 @@ jobs:
           node-version: '24'
       - id: changes
         run: node .github/scripts/website-ci.mjs
+      - name: Test Google Play publishing without credentials
+        run: node --test .github/scripts/play-*.test.mjs
 
   build:
     needs: changes

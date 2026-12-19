@@ -1,0 +1,177 @@
+name: Google Play release
+
+on:
+  workflow_run:
+    workflows: [ Build APK Release ]
+    types: [ completed ]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: google-play-production
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify the published GitHub release
+    if: >-
+      github.repository == 'tswistak/Battery-Monitor' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      vars.GOOGLE_PLAY_MODE != '' && vars.GOOGLE_PLAY_MODE != 'disabled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - id: mode
+        env:
+          MODE: ${{ vars.GOOGLE_PLAY_MODE }}
+        run: |
+          case "$MODE" in
+            validate|production) echo "mode=$MODE" >> "$GITHUB_OUTPUT" ;;
+            *) echo '::error::GOOGLE_PLAY_MODE must be disabled, validate or production'; exit 1 ;;
+          esac
+      - id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/play-release-context.mjs
+
+  bundle:
+    name: Build signed AAB from the verified tag
+    needs: release
+    if: needs.release.outputs.publish == 'true'
+    environment: google-play
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+      - name: Sign release bundle
+        env:
+          CI_VERSION_NAME: ${{ needs.release.outputs.tag }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE_STORE_FILE: ${{ runner.temp }}/upload.keystore
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?}" "${RELEASE_STORE_PASSWORD:?}" "${RELEASE_KEY_ALIAS:?}" "${RELEASE_KEY_PASSWORD:?}"
+          umask 077
+          trap 'rm -f "$RELEASE_STORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+          unset KEYSTORE_BASE64
+          ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' :app:bundleRelease
+          jarsigner -verify -strict -keystore "$RELEASE_STORE_FILE" -storepass:env RELEASE_STORE_PASSWORD \
+            app/build/outputs/bundle/release/app-release.aab "$RELEASE_KEY_ALIAS"
+      - name: Transfer the bundle to the publishing job
+        id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: play-bundle-${{ github.run_attempt }}
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    name: Google Play (${{ needs.release.outputs.mode }})
+    needs: [ release, bundle ]
+    environment: google-play
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Only run scripts from the trusted workflow revision. The tag supplies data only.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Read store metadata at the bundle revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          path: tagged
+          sparse-checkout: fastlane/metadata/android
+          persist-credentials: false
+      - name: Require this build's artifact and unchanged publishing mode
+        env:
+          ARTIFACT: ${{ needs.bundle.outputs.artifact }}
+          MODE: ${{ vars.GOOGLE_PLAY_MODE }}
+          EXPECTED_MODE: ${{ needs.release.outputs.mode }}
+        run: |
+          if [[ ! "$ARTIFACT" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Missing signed bundle artifact ID.'
+            exit 1
+          fi
+          if [[ "$MODE" != "$EXPECTED_MODE" ]]; then
+            echo '::error::Publishing mode changed. Re-run all jobs to use the current setting.'
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.bundle.outputs.artifact }}
+          path: ${{ runner.temp }}/bundle
+          merge-multiple: true
+      - name: Recheck GitHub release before authenticating
+        id: verified
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/play-release-context.mjs
+      - name: Validate tagged metadata and configuration
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+          VERIFIED_TAG: ${{ steps.verified.outputs.tag }}
+          PROVIDER: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          ACCOUNT: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+        run: |
+          : "${PROVIDER:?Missing Google identity provider}" "${ACCOUNT:?Missing Play service account}"
+          test "$TAG" = "$VERIFIED_TAG"
+          test -s "$RUNNER_TEMP/bundle/app-release.aab"
+          node .github/scripts/play-metadata.mjs tagged "$TAG"
+      - name: Get a short-lived Play access token
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          export_environment_variables: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Validate changes and submit only in production mode
+        env:
+          GOOGLE_PLAY_MODE: ${{ needs.release.outputs.mode }}
+          GOOGLE_PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: node .github/scripts/play-publish.mjs tagged "$TAG" "$RUNNER_TEMP/bundle/app-release.aab"
