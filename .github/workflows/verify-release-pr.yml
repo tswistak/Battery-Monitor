@@ -148,56 +148,6 @@ jobs:
 
           echo "New F-Droid changelog file found: $CHANGELOG_FILE"
 
-      - name: Validate F-Droid changelog character limit
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          VERSION_CODE="$(
-            sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*//p' fdroid-version.properties
-          )"
-          VERSION_CODE="${VERSION_CODE%$'\r'}"
-          if [[ ! "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
-            echo "Cannot determine the changelog file from versionCode '$VERSION_CODE'"
-            exit 1
-          fi
-
-          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
-          if [[ ! -f "$CHANGELOG_FILE" ]]; then
-            echo "Cannot count characters because $CHANGELOG_FILE is missing"
-            exit 1
-          fi
-
-          read -r CHARACTER_COUNT < <(LC_ALL=C.UTF-8 wc -m < "$CHANGELOG_FILE")
-          if (( CHARACTER_COUNT > 500 )); then
-            echo "$CHANGELOG_FILE contains $CHARACTER_COUNT characters; the limit is 500"
-            exit 1
-          fi
-
-          echo "$CHANGELOG_FILE contains $CHARACTER_COUNT of 500 allowed characters"
-
-      - name: Validate F-Droid metadata character limits
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          FAILED=0
-          for METADATA_FILE in fastlane/metadata/android/*/{title,short_description,full_description}.txt; do
-            [[ -f "$METADATA_FILE" ]] || continue
-            case "${METADATA_FILE##*/}" in
-              title.txt) LIMIT=50 ;;
-              short_description.txt) LIMIT=80 ;;
-              full_description.txt) LIMIT=4000 ;;
-            esac
-
-            read -r CHARACTER_COUNT < <(LC_ALL=C.UTF-8 wc -m < "$METADATA_FILE")
-            if (( CHARACTER_COUNT > LIMIT )); then
-              echo "$METADATA_FILE contains $CHARACTER_COUNT characters; the limit is $LIMIT"
-              FAILED=1
-            else
-              echo "$METADATA_FILE contains $CHARACTER_COUNT of $LIMIT allowed characters"
-            fi
-          done
-          exit "$FAILED"
-
       - name: Set up Node
         if: ${{ !cancelled() }}
         uses: actions/setup-node@v4
@@ -205,6 +155,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: .github/package-lock.json
+
+      - name: Validate F-Droid and Google Play metadata and localized changelogs
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: node .github/scripts/play-metadata.mjs . "$VERSION"
 
       - name: Install script dependencies
         if: ${{ !cancelled() }}
