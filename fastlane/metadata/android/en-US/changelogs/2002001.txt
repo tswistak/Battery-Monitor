@@ -1,0 +1,8 @@
+Improved:
+
+- Level-based battery colors (can be turned off in Settings) in Current State and widgets.
+- OEM-specific data readings.
+- Warn when remaining charge looks incorrect.
+- Added system discharge prediction to Diagnostics.
+- Rewritten triggering auto export to avoid issues on Android 17.
+- Different notification icon for each category.

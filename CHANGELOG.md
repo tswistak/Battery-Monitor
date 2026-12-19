@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 2.2.1
 
 ### Improved
 

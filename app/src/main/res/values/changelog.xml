@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">New:\n\n- Privileged access using user-granted ADB permissions (#157).\n- Components power monitor and profile readings (#192, #217).\n\nImproved:\n\n- Improve Shizuku and root readings reliability (#197).\n- Reading OEM-specific battery data (#204).\n\nFixed:\n\n- Notification icon support in Android 17+.\n- Remaining time display format in expanded notification.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Level-based battery colors (can be turned off in Settings) in Current State and widgets.\n- OEM-specific data readings.\n- Warn when remaining charge looks incorrect.\n- Added system discharge prediction to Diagnostics.\n- Rewritten triggering auto export to avoid issues on Android 17.\n- Different notification icon for each category.</string>
 </resources>
