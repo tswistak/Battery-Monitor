@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Φωτεινό</string>
     <string name="settings_brightness_dark">Σκοτεινό</string>
     <string name="settings_brightness_true_black">Απόλυτο μαύρο</string>
+    <string name="settings_color_battery_by_level">Χρώμα μπαταρίας ανάλογα με τη φόρτιση</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Να χρησιμοποιείται κόκκινο κάτω από 30%, κίτρινο από 30% έως 59% και πράσινο από 60% και πάνω;</string>
+    <string name="settings_color_battery_by_level_help">Απενεργοποιήστε αυτή την επιλογή για να χρησιμοποιήσετε το χρώμα του θέματος. Κάθε γραφικό στοιχείο «Κατάσταση μπαταρίας» έχει τη δική του ρύθμιση.</string>
 
     <string name="background_service_starting" formatted="false">Το Battery Monitor ξεκινά…</string>
     <string name="monitoring_state_save_failed">Δεν ήταν δυνατή η αποθήκευση της κατάστασης παρακολούθησης. Ελέγξτε τον διαθέσιμο χώρο και δοκιμάστε ξανά.</string>

@@ -607,6 +607,9 @@
     <string name="settings_brightness_light">בהיר</string>
     <string name="settings_brightness_dark">כהה</string>
     <string name="settings_brightness_true_black">שחור מלא</string>
+    <string name="settings_color_battery_by_level">צבע הסוללה לפי רמת הטעינה</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">להשתמש באדום מתחת ל־30%, בצהוב מ־30% עד 59% ובירוק מ־60% ומעלה?</string>
+    <string name="settings_color_battery_by_level_help">כדי להשתמש בצבע של ערכת הנושא, יש לכבות אפשרות זו. לכל ווידג׳ט „מצב הסוללה” יש הגדרה משלו.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor מופעל…</string>
     <string name="monitoring_state_save_failed">לא ניתן לשמור את מצב הניטור. יש לבדוק את נפח האחסון הפנוי ולנסות שוב.</string>

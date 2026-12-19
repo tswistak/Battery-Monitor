@@ -597,6 +597,9 @@
     <string name="settings_brightness_light">淺色</string>
     <string name="settings_brightness_dark">深色</string>
     <string name="settings_brightness_true_black">純黑</string>
+    <string name="settings_color_battery_by_level">依電量變更電池顏色</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">要在低於 30% 時顯示紅色、30% 至 59% 時顯示黃色、60% 以上時顯示綠色嗎？</string>
+    <string name="settings_color_battery_by_level_help">關閉後會使用主題顏色。每個「電池狀態」小工具都可以單獨設定。</string>
 
     <string name="background_service_starting" formatted="false">電池監視器正在啟動…</string>
     <string name="monitoring_state_save_failed">無法儲存監測狀態。請檢查可用儲存空間後再試一次。</string>

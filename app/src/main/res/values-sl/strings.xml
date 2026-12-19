@@ -612,6 +612,9 @@
     <string name="settings_brightness_light">Svetlo</string>
     <string name="settings_brightness_dark">Temno</string>
     <string name="settings_brightness_true_black">Povsem črno</string>
+    <string name="settings_color_battery_by_level">Barva baterije glede na napolnjenost</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Uporabim rdečo pod 30 %, rumeno od 30 % do 59 % in zeleno od 60 % naprej?</string>
+    <string name="settings_color_battery_by_level_help">Izklopite to možnost, če želite uporabiti barvo teme. Vsak pripomoček »Stanje baterije« ima svojo nastavitev.</string>
 
     <string name="background_service_starting" formatted="false">Nadzornik baterije se zaganja…</string>
     <string name="monitoring_state_save_failed">Stanja spremljanja ni bilo mogoče shraniti. Preverite prostor za shranjevanje in poskusite znova.</string>

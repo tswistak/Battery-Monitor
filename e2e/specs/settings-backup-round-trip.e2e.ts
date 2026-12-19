@@ -66,6 +66,7 @@ describe('Standalone settings backup round trip', () => {
             max_log_age: '-1',
             ui_color_source: 'BatteryBlue',
             ui_brightness: 'TrueBlack',
+            ui_color_battery_by_level: false,
             vital_signs_content: ['charge', 'current', 'status_duration', 'power'],
             vital_signs_order: 'status_duration,charge,power,current,voltage,temperature,health',
             chip_content: ['charge', 'current', 'power'],

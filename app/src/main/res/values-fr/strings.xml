@@ -607,6 +607,9 @@
     <string name="settings_brightness_light">Clair</string>
     <string name="settings_brightness_dark">Sombre</string>
     <string name="settings_brightness_true_black">Noir absolu</string>
+    <string name="settings_color_battery_by_level">Couleur de la batterie selon la charge</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Utiliser le rouge en dessous de 30 %, le jaune de 30 à 59 % et le vert à partir de 60 % ?</string>
+    <string name="settings_color_battery_by_level_help">Désactivez-le pour utiliser la couleur du thème. Chaque widget « État de la batterie » dispose de son propre réglage.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor démarre…</string>
     <string name="monitoring_state_save_failed">Impossible d’enregistrer l’état de surveillance. Vérifiez l’espace de stockage disponible et réessayez.</string>

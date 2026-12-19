@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">Licht</string>
     <string name="settings_brightness_dark">Donker</string>
     <string name="settings_brightness_true_black">Echt zwart</string>
+    <string name="settings_color_battery_by_level">Batterijkleur op basis van laadniveau</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Rood gebruiken onder 30%, geel van 30% tot en met 59% en groen vanaf 60%?</string>
+    <string name="settings_color_battery_by_level_help">Schakel dit uit om de themakleur te gebruiken. Elke widget ‘Batterijstatus’ heeft hiervoor een eigen instelling.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor wordt gestart…</string>
     <string name="monitoring_state_save_failed">De bewakingsstatus kon niet worden opgeslagen. Controleer de beschikbare opslagruimte en probeer het opnieuw.</string>

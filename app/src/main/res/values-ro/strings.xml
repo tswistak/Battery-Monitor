@@ -607,6 +607,9 @@
     <string name="settings_brightness_light">Luminos</string>
     <string name="settings_brightness_dark">Întunecat</string>
     <string name="settings_brightness_true_black">Negru pur</string>
+    <string name="settings_color_battery_by_level">Culoarea bateriei în funcție de nivelul de încărcare</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Folosești roșu sub 30%, galben între 30% și 59% și verde de la 60% în sus?</string>
+    <string name="settings_color_battery_by_level_help">Dezactivează această opțiune pentru a folosi culoarea temei. Fiecare widget „Starea bateriei” are propria setare.</string>
 
     <string name="background_service_starting" formatted="false">Monitorul bateriei pornește…</string>
     <string name="monitoring_state_save_failed">Starea monitorizării nu a putut fi salvată. Verifică spațiul de stocare disponibil și încearcă din nou.</string>

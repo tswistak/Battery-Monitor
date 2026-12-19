@@ -4,6 +4,7 @@
 
 ### Improved
 
+- Level-based battery colors (can be turned off in Settings) in Current State and widgets (#177).
 - OEM-specific data readings.
 - Warn when remaining charge looks incorrect (#172).
 - Added system discharge prediction to Diagnostics (#203).

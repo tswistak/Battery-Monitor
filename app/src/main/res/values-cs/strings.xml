@@ -613,6 +613,9 @@
     <string name="settings_brightness_light">Světlý</string>
     <string name="settings_brightness_dark">Tmavý</string>
     <string name="settings_brightness_true_black">Zcela černý</string>
+    <string name="settings_color_battery_by_level">Barva baterie podle úrovně nabití</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Použít červenou pod 30 %, žlutou od 30 % do 59 % a zelenou od 60 %?</string>
+    <string name="settings_color_battery_by_level_help">Po vypnutí se použije barva motivu. Každý widget „Stav baterie“ má vlastní nastavení.</string>
 
     <string name="background_service_starting" formatted="false">Monitor baterie se spouští…</string>
     <string name="monitoring_state_save_failed">Stav sledování se nepodařilo uložit. Zkontrolujte volné úložiště a zkuste to znovu.</string>

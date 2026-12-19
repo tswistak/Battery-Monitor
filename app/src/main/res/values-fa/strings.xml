@@ -602,6 +602,9 @@
     <string name="settings_brightness_light">روشن</string>
     <string name="settings_brightness_dark">تیره</string>
     <string name="settings_brightness_true_black">سیاه خالص</string>
+    <string name="settings_color_battery_by_level">رنگ باتری بر اساس میزان شارژ</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">زیر ۳۰٪ از رنگ قرمز، از ۳۰٪ تا ۵۹٪ از رنگ زرد و از ۶۰٪ به بالا از رنگ سبز استفاده شود؟</string>
+    <string name="settings_color_battery_by_level_help">برای استفاده از رنگ زمینهٔ برنامه، این گزینه را خاموش کنید. هر ابزارک «وضعیت باتری» تنظیم جداگانه‌ای دارد.</string>
 
     <string name="background_service_starting" formatted="false">پایشگر باتری در حال راه‌اندازی است…</string>
     <string name="monitoring_state_save_failed">ذخیره وضعیت پایش ممکن نشد. فضای ذخیره‌سازی موجود را بررسی کنید و دوباره تلاش کنید.</string>

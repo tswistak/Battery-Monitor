@@ -27,6 +27,11 @@ private val settingIcons = listOf(
         R.drawable.ui_brightness,
     ),
     SettingIcon(
+        SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
+        R.string.settings_color_battery_by_level,
+        R.drawable.ui_battery,
+    ),
+    SettingIcon(
         SettingsContract.KEY_CHANGE_APP_LANGUAGE,
         R.string.pref_change_app_language,
         R.drawable.ui_language,

@@ -39,6 +39,7 @@ class SettingsDefinitionsTest {
     @Test
     fun `defaults retain every stored key value and type`() {
         val expected: Map<String, Any> = mapOf(
+            SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL to true,
             SettingsContract.KEY_TEMPERATURE_UNIT to "celsius",
             SettingsContract.KEY_LONG_DURATION_FORMAT to "days_and_hours",
             SettingsContract.KEY_AUTOSTART to "auto",

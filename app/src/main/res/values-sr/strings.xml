@@ -607,6 +607,9 @@
     <string name="settings_brightness_light">Svetlo</string>
     <string name="settings_brightness_dark">Tamno</string>
     <string name="settings_brightness_true_black">Potpuno crno</string>
+    <string name="settings_color_battery_by_level">Boja baterije prema nivou napunjenosti</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Koristiti crvenu ispod 30%, žutu od 30% do 59% i zelenu od 60% naviše?</string>
+    <string name="settings_color_battery_by_level_help">Isključite ovu opciju da biste koristili boju teme. Svaki vidžet „Stanje baterije“ ima svoje podešavanje.</string>
 
     <string name="background_service_starting" formatted="false">Battery Monitor se pokreće…</string>
     <string name="monitoring_state_save_failed">Stanje praćenja nije moguće sačuvati. Proverite slobodan prostor i pokušajte ponovo.</string>

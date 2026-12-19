@@ -49,6 +49,10 @@ class SettingCatalogTest {
         assertEquals(SettingsCategory.General, SettingCatalog.routes[KEY_BRIGHTNESS])
         assertEquals(
             SettingsCategory.Current,
+            SettingCatalog.routes[SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL],
+        )
+        assertEquals(
+            SettingsCategory.Current,
             SettingCatalog.routes["prefer_average_battery_current"],
         )
         assertEquals(SettingsCategory.Backup, SettingCatalog.routes["reset_default_settings"])

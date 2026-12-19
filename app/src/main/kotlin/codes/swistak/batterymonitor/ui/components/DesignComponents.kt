@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.ui.theme.BatterySpacing
 import codes.swistak.batterymonitor.ui.theme.LocalBatterySemanticColors
+import codes.swistak.batterymonitor.ui.theme.batteryLevelColor
 
 data class MetricDisplay(val label: String, val value: String, val unit: String = "", val icon: Int? = null)
 
@@ -88,6 +89,7 @@ fun BatteryCellHero(
     expanded: Boolean = false,
     remainingCharge: String = "",
     onChargeWarning: (() -> Unit)? = null,
+    colorByLevel: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val levelActionLabel = stringResource(R.string.history_battery_level)
@@ -190,22 +192,22 @@ fun BatteryCellHero(
                     .padding(end = BatterySpacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                val filledColor = colors.batteryLevelColor(level, colorByLevel)
                 Box(
                     Modifier
                         .width(32.dp)
                         .height(8.dp)
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                        .background(colors.onPrimaryContainer.copy(alpha = 0.55f)),
+                        .background(filledColor.copy(alpha = 0.55f)),
                 )
                 Box(
                     Modifier
                         .width(if (expanded) 80.dp else 72.dp)
                         .height(if (expanded) 150.dp else 132.dp)
-                        .border(2.dp, colors.onPrimaryContainer, RoundedCornerShape(20.dp))
+                        .border(2.dp, filledColor, RoundedCornerShape(20.dp))
                         .padding(6.dp),
                 ) {
                     val emptyColor = colors.primaryContainer
-                    val filledColor = colors.onPrimaryContainer
                     val fillShape = RoundedCornerShape(12.dp)
                     val fillFraction = (level ?: 0).coerceIn(0, 100) / 100f
                     val bolt = if (charging) painterResource(R.drawable.ui_bolt) else null

@@ -122,6 +122,17 @@ internal object SettingsDefinitions {
         ),
         SettingsContract.KEY_CURRENT_STATE_SETTINGS to listOf(
             SettingsGroup(
+                title = R.string.settings_appearance,
+                preferences = listOf(
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
+                        title = R.string.settings_color_battery_by_level,
+                        summary = R.string.settings_color_battery_by_level_summary,
+                        control = SettingsControl.Toggle(SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL),
+                    ),
+                ),
+            ),
+            SettingsGroup(
                 title = R.string.remaining_charge,
                 preferences = listOf(
                     SettingsPreferenceDefinition(
