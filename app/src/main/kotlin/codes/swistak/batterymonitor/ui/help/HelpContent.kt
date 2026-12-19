@@ -291,7 +291,6 @@ internal fun helpSections(
                         subheading = true,
                         controlKey = SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
                     ),
-                    HelpParagraph(R.string.settings_color_battery_by_level_summary),
                     HelpParagraph(R.string.settings_color_battery_by_level_help),
                 ),
             ),
