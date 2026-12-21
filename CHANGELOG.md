@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Improved
+
+- Native support for popular Shizuku forks.
+
 ## 2.2.1
 
 ### Improved

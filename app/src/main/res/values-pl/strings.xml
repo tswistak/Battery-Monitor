@@ -643,7 +643,8 @@
     <string name="pref_root_request_failed">Monitor baterii nie mógł uzyskać dostępu do roota</string>
     <string name="pref_use_privileged_access_help" formatted="false">Wybierz, których metod dostępu Monitor baterii może używać dla dodatkowych odczytów w „Diagnostyka”, „Aktualny stan” i „Historia”. Każdy przełącznik działa niezależnie.</string>
     <string name="adb_help_commands_below">Zobacz polecenia ADB poniżej.</string>
-    <string name="pref_use_shizuku_help">Zainstaluj Shizuku i podążaj za znajdującymi się w nim instrukcjami, aby uruchomić usługę. Następnie włącz ten przełącznik i przyznaj Monitorowi baterii dostęp, gdy o to poprosi.</string>
+    <string name="pref_use_shizuku_help">Zainstaluj Shizuku i podążaj za znajdującymi się w nim instrukcjami, aby uruchomić usługę. Następnie włącz ten przełącznik i przyznaj Monitorowi baterii dostęp, gdy o to poprosi.\n
+    Aplikacja ma też wbudowaną obsługę czterech forków Shizuku (Shevery, Shizuku+, Shizako i Shizuku Next).</string>
     <string name="pref_use_root_help">Na zrootowanym urządzeniu włącz ten przełącznik i zatwierdź prośbę o superużytkownika dla Monitora baterii w Magisku lub Twoim menedżerze roota.</string>
     <string name="adb_help_battery_stats">BATTERY_STATS może odblokować datę produkcji, datę pierwszego użycia i, w niektórych wersjach Androida, stan kondycji baterii. Urządzenie musi zgłaszać te wartości.</string>
     <string name="adb_help_dump">DUMP pozwala Monitorowi baterii odczytywać raporty usługi Androida. W zależności od urządzenia mogą pokazywać temperaturę baterii, stan ograniczonej wydajności termicznej, limity ładowania, źródło zasilania i stan niskiego poziomu naładowania baterii.</string>

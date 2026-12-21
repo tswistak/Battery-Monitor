@@ -35,6 +35,21 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class ShizukuReceiverInstrumentedTest {
     @Test
+    fun sheveryAndShizukuDeliverToTheSameProtectedProvider() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val providers = listOf("shizuku", "shevery").map { suffix ->
+            requireNotNull(context.packageManager.resolveContentProvider("${context.packageName}.$suffix", 0))
+        }
+        assertEquals(providers.first().name, providers.last().name)
+        for (provider in providers) {
+            assertEquals(context.packageName, provider.packageName)
+            assertTrue(provider.exported && !provider.multiprocess)
+            assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", provider.readPermission)
+            assertEquals(provider.readPermission, provider.writePermission)
+        }
+    }
+
+    @Test
     fun legacyRegistrationRejectsOtherUidAndKeepsSameAppDelivery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext

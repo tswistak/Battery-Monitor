@@ -29,8 +29,17 @@
 
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <uses-permission android:name="com.hamondev.shevery.permission.PRIVILEGED_API" />
+    <uses-permission android:name="af.shizuku.plus.permission.API_V23" />
+    <uses-permission android:name="com.churan.shizako.permission.API_V23" />
+    
     <queries>
         <provider android:authorities="lineagesettings" />
+
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.hamondev.shevery" />
+        <package android:name="af.shizuku.plus.api" />
+        <package android:name="com.churan.shizako" />
 
         <package android:name="app.grapheneos.setupwizard" />
         <package android:name="app.grapheneos.info" />
@@ -256,7 +265,7 @@
 
         <provider
             android:name=".advancedstats.BatteryMonitorShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
+            android:authorities="${applicationId}.shizuku;${applicationId}.shevery"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
