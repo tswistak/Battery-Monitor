@@ -18,6 +18,7 @@ package codes.swistak.batterymonitor.diagnostics
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Resources
+import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_MAH
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -133,9 +134,11 @@ internal fun collectPowerProfile(
     val xml = profileAccess(resource).orEmpty()
     val effective = profileAccess { reflected(xml) }.orEmpty()
     val observations = xml + effective + profileAccess { config(xml + effective) }.orEmpty()
-    val known =
-        observations.asSequence().filter { it.presenceConfirmed && it.value?.isFinite() == true }
-            .associateBy { it.key to it.index }
+    val known = CpuProfileSteps.select(observations).asSequence().filter { reading ->
+        val value = reading.value ?: return@filter false
+        val validCapacity = reading.key != BATTERY_CAPACITY || (value > 0 && value <= MAX_BATTERY_CAPACITY_MAH)
+        reading.presenceConfirmed && value.isFinite() && validCapacity
+    }.associateBy { it.key to it.index }
     val nominalCapacity =
         known[BATTERY_CAPACITY to null]?.value ?: known[BATTERY_CAPACITY to 0]?.value
     val components = known.values.mapNotNull { reading ->
@@ -165,6 +168,55 @@ internal fun collectPowerProfile(
 
 private val LEGACY_DISPLAY_KEYS = listOf("screen.on", "screen.full", "ambient.on")
 
+private object CpuProfileSteps {
+    private val aliases = listOf(
+        "cpu.core_speeds" to "cpu.core_power",
+        "cpu.speeds" to "cpu.active",
+    )
+
+    private fun clusterNumber(key: String): Int? =
+        if (key.startsWith("cpu.")) key.substringAfterLast(".cluster", "").toIntOrNull()?.takeIf { it >= 0 } else null
+
+    fun addClusterKeys(keys: MutableSet<String>, ordinals: IntRange) {
+        val clusters = keys.mapNotNullTo(mutableSetOf(), ::clusterNumber)
+        clusters.addAll(ordinals)
+        clusters.forEach { cluster ->
+            aliases.forEach { (speeds, power) ->
+                keys.add("$speeds.cluster$cluster")
+                keys.add("$power.cluster$cluster")
+            }
+            keys.add("cpu.cluster_power.cluster$cluster")
+        }
+    }
+
+    fun select(observations: List<PowerProfileRawValue>): List<PowerProfileRawValue> {
+        val (arrays, other) = observations.partition { reading ->
+            val name = reading.key.substringBeforeLast('.')
+            reading.index != null && reading.presenceConfirmed && clusterNumber(reading.key) != null &&
+                aliases.any { (speeds, power) -> name == speeds || name == power }
+        }
+        return other + arrays.groupBy { it.key.substringAfterLast('.') }.flatMap { (cluster, entries) ->
+            val bySource = entries.groupBy { it.source }.values.toList().asReversed()
+            val candidates = aliases.flatMap { (speedKey, powerKey) ->
+                bySource.map { source ->
+                    source.filter { it.key == "$speedKey.$cluster" } to source.filter { it.key == "$powerKey.$cluster" }
+                }
+            }
+            val (speeds, currents) = candidates.firstOrNull { (speeds, currents) -> matches(speeds, currents) }
+                ?: candidates.first { (speeds, currents) -> speeds.isNotEmpty() || currents.isNotEmpty() }
+            speeds + currents
+        }
+    }
+
+    private fun matches(speeds: List<PowerProfileRawValue>, currents: List<PowerProfileRawValue>): Boolean =
+        speeds.isNotEmpty() && speeds.size == currents.size && speeds.indices.all { i ->
+            val speed = speeds[i].value ?: return@all false
+            val current = currents[i].value ?: return@all false
+            speeds[i].index == i && currents[i].index == i && speed.isFinite() && speed > 0 &&
+                current.isFinite() && current >= 0
+        }
+}
+
 private val KNOWN_ARRAYS = setOf(
     "wifi.controller.tx_levels",
     "wifi.batchedscan",
@@ -174,9 +226,9 @@ private val KNOWN_ARRAYS = setOf(
 )
 
 private fun expectsIndexedProfileValues(key: String): Boolean =
-    key in KNOWN_ARRAYS || key.startsWith("cpu.core_speeds.") || key.startsWith("cpu.speeds.") || key.startsWith(
-        "cpu.core_power.",
-    ) || key.startsWith("cpu.scaling_step_power.") || key.startsWith("cpu.power_brackets.")
+    key in KNOWN_ARRAYS || key.startsWith("cpu.core_speeds.") || key.startsWith("cpu.speeds.") ||
+        key.startsWith("cpu.core_power.") || key.startsWith("cpu.active.cluster") ||
+        key.startsWith("cpu.scaling_step_power.") || key.startsWith("cpu.power_brackets.")
 
 private fun powerProfileUnit(key: String): PowerProfileUnit = when {
     key.endsWith(".voltage") || key.endsWith(".voltage_mv") -> PowerProfileUnit.MILLIVOLTS
@@ -327,11 +379,7 @@ internal fun readEffectivePowerProfile(
         addAll(scalars?.keys.orEmpty().filterIsInstance<String>())
         addAll(arrays?.keys.orEmpty().filterIsInstance<String>())
         addAll(KNOWN_KEYS)
-        ordinals("getNumCpuClusters").forEach { cluster ->
-            add("cpu.core_speeds.cluster$cluster")
-            add("cpu.core_power.cluster$cluster")
-            add("cpu.cluster_power.cluster$cluster")
-        }
+        CpuProfileSteps.addClusterKeys(this, ordinals("getNumCpuClusters"))
         ordinals("getNumDisplays").forEach { display ->
             LEGACY_DISPLAY_KEYS.forEach { add("$it.display$display") }
         }

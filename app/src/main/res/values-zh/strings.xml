@@ -672,7 +672,8 @@
     <string name="diag_field_design_capacity" formatted="false">设计容量</string>
     <string name="diag_profile_capacity">標稱容量（系統電源設定檔）</string>
     <string name="diag_field_estimated_health" formatted="false">估计健康度</string>
-    <string name="diag_capacity_inconsistent">回報的滿充容量超過設計容量。無法根據這些讀數計算可靠的健康度估算。</string>
+    <string name="diag_capacity_inconsistent">回報的容量數值不一致，無法可靠地估算電池健康度。</string>
+    <string name="diag_charge_now_inconsistent">電池電量百分比高於零，但電量計回報的電量為零。此讀數已排除。</string>
     <string name="diag_field_capacity_level" formatted="false">容量级别</string>
     <string name="diag_capacity_critical">極低</string>
     <string name="diag_capacity_low">低</string>
@@ -692,9 +693,20 @@
     <string name="diag_charging_too_hot">溫度過高，無法充電</string>
 
     <string name="diag_component_energy">元件能量</string>
+    <string name="diag_power_monitor_unsupported">需要 Android 15 以上版本</string>
+    <string name="diag_power_monitor_unchecked">尚未檢查</string>
+    <string name="diag_power_monitor_running">正在搜尋通道…</string>
+    <string name="diag_power_monitor_empty">Android 未傳回任何通道</string>
+    <string name="diag_power_monitor_filtered">傳回的通道類型均不受支援</string>
+    <string name="diag_power_monitor_available">有可用的通道</string>
+    <string name="diag_power_monitor_timeout">搜尋通道逾時</string>
+    <string name="diag_power_monitor_provider_failed">無法連線至電力監測資料提供者</string>
+    <string name="diag_power_monitor_platform_failed">Android 無法列出通道</string>
+    <string name="diag_power_monitor_denied">Android 拒絕存取</string>
+    <string name="diag_power_monitor_read_timeout">讀取通道逾時</string>
     <string name="diag_help_component_energy">每個計數器顯示電源軌或子系統自開機以來消耗的能量。Android 會直接測量電源軌的能量，並可能估算子系統的能量。平均功率是依據兩筆樣本間的能量變化和經過時間計算。Android 可能傳回快取中的樣本。\n
     整台裝置的計數器涵蓋使用電池及連接充電器時的運作。電源軌和子系統的測量範圍可能重疊。</string>
-    <string name="diag_component_unavailable">暫時無法取得元件能量讀數。</string>
+    <string name="diag_component_unavailable">無法讀取偵測到的通道</string>
     <string name="diag_component_interval">測量間隔：%1$s</string>
     <string name="diag_profile_title">系統電源設定檔</string>
     <string name="diag_help_power_profile">裝置製造商提供用於建立能耗模型的固定參數，以及電池標稱容量等特性。</string>
@@ -782,6 +794,7 @@
     <string name="diag_oem_field_ffc_enable">已啟用快速滿充模式</string>
     <string name="diag_oem_field_filtered_soc">濾波後的充電百分比</string>
     <string name="diag_oem_field_float_voltage_limit">浮充電壓上限</string>
+    <string name="diag_oem_field_gauge_charge_error">電量計的電量測量誤差</string>
     <string name="diag_oem_field_gauge_coulomb_counter">電量計庫侖計數器</string>
     <string name="diag_oem_field_gauge_current">電量計電流</string>
     <string name="diag_oem_field_gauge_delta_charge">電量計電量校正值</string>
@@ -992,7 +1005,7 @@
     <string name="diag_additional_sources">其他來源</string>
     <string name="diag_missing_reading">已啟用的來源未傳回可用讀數。</string>
     <string name="diag_missing_average">平均電流是與瞬時電流不同的裝置讀數。裝置未提供平均值時，Battery Monitor 不會自行計算。</string>
-    <string name="diag_missing_estimated_health">此估算需要同一電池的正值滿充容量與設計容量。滿充容量不得超過設計容量。</string>
+    <string name="diag_missing_estimated_health">此估算需要同一顆電池可相互比較的滿充容量與設計容量。</string>
     <string name="diag_missing_charge_time">這是裝置回報的充電估算。「目前狀態」使用 Battery Monitor 設定的預測方法，即使沒有裝置估算，也可能顯示估算。</string>
     <string name="diagnostics_predictor_help" formatted="false">請檢視儲存的長期平均值與近期預測輸入。近期速率根據電池百分比變化，顯示每一個百分點所需時間、所選方法、目前充電來源、已觀測點數與時間，以及是否包含未完成區間。五分鐘與五個百分點的區間會以目前長期速率補足未觀測部分，並對跳過的電量進行內插。近期狀態保留在記憶體中，在監測重新啟動、充放電切換或充電來源變更時重設。儲存的已學習平均值在重新啟動後仍會保留。此資料獨立於歷史記錄；清除記錄不會重設估算。</string>
     <string name="diag_check_failed" formatted="false">最近一次讀取失敗</string>

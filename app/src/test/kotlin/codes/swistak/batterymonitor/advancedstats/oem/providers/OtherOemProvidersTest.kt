@@ -189,6 +189,19 @@ class OtherOemProvidersTest {
     }
 
     @Test
+    fun lgCappedAgeRequiresPlausibleGaugeValues() {
+        fun reportedAge(full: String) = OtherLgSm8150Source.interpret(
+            listOf(
+                OemRaw("/sys/devices/platform/lge-unified-nodes/battery_age", "100"),
+                OemRaw("/sys/class/power_supply/bms/charge_full", full),
+                OemRaw("/sys/class/power_supply/bms/charge_full_design", "3292000"),
+            ),
+        )
+        assertTrue(reportedAge("18772000").isEmpty())
+        assertEquals("100", reportedAge("3300000").single().value)
+    }
+
+    @Test
     fun lgThermalVotesKeepReleasedSeparateFromAnActiveZeroLimit() {
         val lg = "/sys/devices/platform/lge-unified-nodes"
         val values = OtherLgSm8150Source.interpret(

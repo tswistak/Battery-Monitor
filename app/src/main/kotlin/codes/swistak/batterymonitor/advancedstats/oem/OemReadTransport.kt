@@ -64,6 +64,9 @@ internal class OemReadTransport(
 ) : OemReadAccess {
     private val stopAt = System.nanoTime() + TimeUnit.SECONDS.toNanos(25)
     private val batteryIntent by lazy(intent)
+
+    override val bmsDriver: OemRaw? by lazy { super.bmsDriver }
+
     override val nowMillis: Long get() = now().wallMillis
     internal val active: Boolean
         get() = !Thread.currentThread().isInterrupted && allowed() && executor?.isValid != false &&
@@ -226,9 +229,7 @@ internal class OemReadTransport(
         if (path.startsWith("/sys/class/powercap/epm/") && path.endsWith("/power_uw")) return false
         if (!path.endsWith("/uevent")) return true
         // Only metadata uevents of parent buses. A power_supply uevent invokes all its getters.
-        return path == "/sys/class/power_supply/bms/device/uevent" || platformChargerUevent.matches(
-            path,
-        )
+        return path == BMS_DRIVER || platformChargerUevent.matches(path)
     }
 
     private fun validPath(path: String) = path.length <= 384 && kernelPath.matches(path) && path.split('/')

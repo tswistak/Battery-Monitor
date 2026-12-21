@@ -687,7 +687,8 @@
     <string name="diag_field_design_capacity" formatted="false">Projektinė talpa</string>
     <string name="diag_profile_capacity">Vardinė talpa (sistemos energijos profilis)</string>
     <string name="diag_field_estimated_health" formatted="false">Numatoma būklė</string>
-    <string name="diag_capacity_inconsistent">Pateikta pilna talpa viršija projektinę. Pagal šiuos rodmenis negalima patikimai įvertinti akumuliatoriaus būklės.</string>
+    <string name="diag_capacity_inconsistent">Pateikti talpos duomenys prieštarauja vieni kitiems. Akumuliatoriaus būklės negalima patikimai įvertinti.</string>
+    <string name="diag_charge_now_inconsistent">Matuoklis rodė nulinę įkrovą, nors akumuliatoriaus įkrovos lygis buvo didesnis už nulį. Į šį rodmenį neatsižvelgiama.</string>
     <string name="diag_field_capacity_level" formatted="false">Talpos lygis</string>
     <string name="diag_capacity_critical">Kritinis</string>
     <string name="diag_capacity_low">Žemas</string>
@@ -707,9 +708,20 @@
     <string name="diag_charging_too_hot">Per karšta įkrauti</string>
 
     <string name="diag_component_energy">Komponentų energija</string>
+    <string name="diag_power_monitor_unsupported">Reikalinga „Android 15“ arba naujesnė versija</string>
+    <string name="diag_power_monitor_unchecked">Nepatikrinta</string>
+    <string name="diag_power_monitor_running">Ieškoma kanalų…</string>
+    <string name="diag_power_monitor_empty">„Android“ nepateikė jokių kanalų</string>
+    <string name="diag_power_monitor_filtered">„Android“ pateikė tik nepalaikomų tipų kanalus</string>
+    <string name="diag_power_monitor_available">Kanalai pasiekiami</string>
+    <string name="diag_power_monitor_timeout">Baigėsi kanalų paieškos laikas</string>
+    <string name="diag_power_monitor_provider_failed">Nepavyko susisiekti su energijos duomenų teikėju</string>
+    <string name="diag_power_monitor_platform_failed">„Android“ nepavyko pateikti kanalų sąrašo</string>
+    <string name="diag_power_monitor_denied">„Android“ neleido pasiekti duomenų</string>
+    <string name="diag_power_monitor_read_timeout">Baigėsi kanalų nuskaitymo laikas</string>
     <string name="diag_help_component_energy">Kiekvienas skaitiklis rodo, kiek energijos maitinimo linija ar posistemė sunaudojo nuo įrenginio paleidimo. „Android“ maitinimo linijų energiją matuoja tiesiogiai, o posistemių energiją gali įvertinti apytiksliai. Vidutinė galia skaičiuojama pagal energijos pokytį ir laiką tarp dviejų rodmenų. „Android“ gali pateikti anksčiau įrašytą rodmenį.\n
     Įrenginio skaitikliai apima veikimo laiką naudojant akumuliatorių ir prijungus kroviklį. Maitinimo linijų ir posistemių rodmenys gali persidengti.</string>
-    <string name="diag_component_unavailable">Komponentų energijos rodmenys laikinai nepasiekiami.</string>
+    <string name="diag_component_unavailable">Nepavyko nuskaityti aptiktų kanalų duomenų</string>
     <string name="diag_component_interval">Matavimo intervalas: %1$s</string>
     <string name="diag_profile_title">Sistemos energijos profilis</string>
     <string name="diag_help_power_profile">Įrenginio gamintojas pateikia pastovius parametrus sąnaudų modeliui ir tokias savybes kaip vardinė akumuliatoriaus talpa.</string>
@@ -797,6 +809,7 @@
     <string name="diag_oem_field_ffc_enable">Spartaus įkrovimo iki pilnos įkrovos režimas įjungtas</string>
     <string name="diag_oem_field_filtered_soc">Filtruotas įkrovos lygis</string>
     <string name="diag_oem_field_float_voltage_limit">Palaikomojo įkrovimo įtampos riba</string>
+    <string name="diag_oem_field_gauge_charge_error">Įkrovos matuoklio paklaida</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Įkrovos matuoklio kulonų skaitiklis</string>
     <string name="diag_oem_field_gauge_current">Įkrovos matuoklio srovė</string>
     <string name="diag_oem_field_gauge_delta_charge">Įkrovos matuoklio įkrovos pataisa</string>
@@ -1007,7 +1020,7 @@
     <string name="diag_additional_sources">Papildomi šaltiniai</string>
     <string name="diag_missing_reading">Įjungti šaltiniai nepateikė tinkamo rodmens.</string>
     <string name="diag_missing_average">Vidutinė srovė yra atskiras įrenginio rodmuo, ne momentinė srovė. Battery Monitor neskaičiuoja savo vidurkio, jei įrenginys jo nepateikia.</string>
-    <string name="diag_missing_estimated_health">Šiam įverčiui reikia teigiamų to paties akumuliatoriaus pilnos įkrovos ir projektinės talpos verčių. Pilnos įkrovos talpa negali viršyti projektinės.</string>
+    <string name="diag_missing_estimated_health">Šiam įverčiui reikia palyginamų to paties akumuliatoriaus pilnos įkrovos ir projektinės talpos verčių.</string>
     <string name="diag_missing_charge_time">Tai įrenginio pateiktas įkrovimo įvertis. „Dabartinė būsena“ naudoja pasirinktą Battery Monitor prognozavimo metodą ir gali rodyti įvertį net jei įrenginys jo nepateikia.</string>
     <string name="diagnostics_predictor_help" formatted="false">Peržiūrėkite išsaugotus ilgalaikius vidurkius ir naujausius prognozavimo duomenis. Naujausi greičiai naudoja akumuliatoriaus procentų pokyčius ir rodo vieno procentinio punkto trukmę, pasirinktą metodą, aktyvų įkrovimo šaltinį, stebėtus punktus ir trukmes bei ar įtrauktas neužbaigtas intervalas. Penkių minučių ir penkių punktų langai nestebėtoms dalims naudoja aktyvų ilgalaikį greitį; praleisti lygiai interpoliuojami. Naujausia būsena laikoma atmintyje ir atkuriama iš naujo paleidus stebėjimą, perėjus iš įkrovimo į iškrovimą ar atvirkščiai arba pasikeitus įkrovimo šaltiniui. Išsaugoti išmokti vidurkiai išlieka paleidus iš naujo. Šie duomenys nepriklauso nuo istorijos žurnalų; jų išvalymas neatkuria įverčių.</string>
     <string name="diag_check_failed" formatted="false">Paskutinis bandymas nuskaityti nepavyko</string>

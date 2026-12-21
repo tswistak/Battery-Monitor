@@ -84,6 +84,7 @@ import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticReportDialog
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsViewModel
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorAction
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorOperationScreen
+import codes.swistak.batterymonitor.ui.diagnostics.monitorReport
 import codes.swistak.batterymonitor.ui.help.ADB_PERMISSIONS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.help.CHARGING_TOOLS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
@@ -552,6 +553,7 @@ class DiagnosticsFragment :
                         shizuku,
                         listOfNotNull(current.basic, appResult?.getOrNull(), adb, advanced),
                         limitations,
+                        current.componentMonitor.monitorReport(SystemClock.elapsedRealtime()),
                     )
                 }
             }

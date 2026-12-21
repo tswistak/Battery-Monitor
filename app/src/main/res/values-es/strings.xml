@@ -682,7 +682,8 @@
     <string name="diag_field_design_capacity" formatted="false">Capacidad de diseño</string>
     <string name="diag_profile_capacity">Capacidad nominal (perfil de potencia del sistema)</string>
     <string name="diag_field_estimated_health" formatted="false">Salud estimada</string>
-    <string name="diag_capacity_inconsistent">La capacidad completa indicada supera la capacidad de diseño. No se puede calcular una estimación de salud fiable a partir de estas lecturas.</string>
+    <string name="diag_capacity_inconsistent">Las capacidades indicadas no son coherentes. No es posible estimar la salud de la batería de forma fiable.</string>
+    <string name="diag_charge_now_inconsistent">El medidor ha indicado una carga nula aunque el nivel de batería era superior a cero. Se excluye esta lectura.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivel de capacidad</string>
     <string name="diag_capacity_critical">Crítica</string>
     <string name="diag_capacity_low">Baja</string>
@@ -702,9 +703,20 @@
     <string name="diag_charging_too_hot">Demasiado caliente para cargar</string>
 
     <string name="diag_component_energy">Energía de los componentes</string>
+    <string name="diag_power_monitor_unsupported">Requiere Android 15 o posterior</string>
+    <string name="diag_power_monitor_unchecked">Sin comprobar</string>
+    <string name="diag_power_monitor_running">Buscando canales…</string>
+    <string name="diag_power_monitor_empty">Android no ha devuelto ningún canal</string>
+    <string name="diag_power_monitor_filtered">Solo se han devuelto tipos de canal no compatibles</string>
+    <string name="diag_power_monitor_available">Hay canales disponibles</string>
+    <string name="diag_power_monitor_timeout">Se ha agotado el tiempo de búsqueda de canales</string>
+    <string name="diag_power_monitor_provider_failed">No se ha podido contactar con el proveedor de datos de energía</string>
+    <string name="diag_power_monitor_platform_failed">Android no ha podido enumerar los canales</string>
+    <string name="diag_power_monitor_denied">Android ha denegado el acceso</string>
+    <string name="diag_power_monitor_read_timeout">Se ha agotado el tiempo de lectura de los canales</string>
     <string name="diag_help_component_energy">Cada contador muestra la energía consumida desde el arranque por una línea de alimentación o un subsistema. Android mide directamente la energía de las líneas de alimentación y puede estimar la de los subsistemas. La potencia media se calcula a partir de la variación de energía y del tiempo entre dos muestras. Android puede devolver una muestra de la caché.\n
     Los contadores de todo el dispositivo incluyen el tiempo de uso con batería y con el cargador conectado. Las líneas de alimentación y los subsistemas pueden solaparse.</string>
-    <string name="diag_component_unavailable">Las lecturas de energía de los componentes no están disponibles temporalmente.</string>
+    <string name="diag_component_unavailable">No se han podido leer los canales detectados</string>
     <string name="diag_component_interval">Intervalo observado: %1$s</string>
     <string name="diag_profile_title">Perfil de potencia del sistema</string>
     <string name="diag_help_power_profile">El fabricante del dispositivo proporciona parámetros fijos para modelar el consumo y propiedades como la capacidad nominal de la batería.</string>
@@ -792,6 +804,7 @@
     <string name="diag_oem_field_ffc_enable">Modo de carga completa rápida activado</string>
     <string name="diag_oem_field_filtered_soc">Estado de carga filtrado</string>
     <string name="diag_oem_field_float_voltage_limit">Límite de voltaje de flotación</string>
+    <string name="diag_oem_field_gauge_charge_error">Error del medidor de carga</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Contador de culombios del medidor de carga</string>
     <string name="diag_oem_field_gauge_current">Corriente del medidor de carga</string>
     <string name="diag_oem_field_gauge_delta_charge">Ajuste de carga del medidor</string>
@@ -1002,7 +1015,7 @@
     <string name="diag_additional_sources">Fuentes adicionales</string>
     <string name="diag_missing_reading">Las fuentes activadas no han proporcionado una lectura utilizable.</string>
     <string name="diag_missing_average">La corriente media es una lectura del dispositivo distinta de la corriente instantánea. Battery Monitor no calcula su propia media si el dispositivo no la proporciona.</string>
-    <string name="diag_missing_estimated_health">Esta estimación requiere capacidades positivas de carga completa y de diseño de la misma batería. La capacidad de carga completa no debe superar la capacidad de diseño.</string>
+    <string name="diag_missing_estimated_health">Esta estimación requiere valores comparables de capacidad de carga completa y de diseño de la misma batería.</string>
     <string name="diag_missing_charge_time">Esta es la estimación de carga proporcionada por el dispositivo. «Estado actual» usa el método de predicción configurado en Battery Monitor y puede mostrar una estimación aunque el dispositivo no proporcione ninguna.</string>
     <string name="diagnostics_predictor_help" formatted="false">Revisa las medias guardadas a largo plazo y los datos recientes del predictor. Las tasas recientes usan los cambios en el porcentaje de batería y muestran el tiempo por punto porcentual, el método seleccionado, la fuente de carga activa, los puntos y duraciones observados y si se incluye el intervalo incompleto. Las ventanas de cinco minutos y cinco puntos usan la tasa activa a largo plazo para los tramos no observados; los niveles omitidos se interpolan. El estado reciente se conserva en memoria y se restablece al reiniciar la monitorización, al pasar de carga a descarga o al cambiar la fuente de carga. Las medias aprendidas guardadas sobreviven a los reinicios. Estos datos son independientes del historial; borrar los registros no restablece las estimaciones.</string>
     <string name="diag_check_failed" formatted="false">El último intento de lectura falló</string>

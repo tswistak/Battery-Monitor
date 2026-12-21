@@ -677,7 +677,8 @@
     <string name="diag_field_design_capacity" formatted="false">Tervezett kapacitás</string>
     <string name="diag_profile_capacity">Névleges kapacitás (rendszer-energiaprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Becsült állapot</string>
-    <string name="diag_capacity_inconsistent">A jelentett teljes kapacitás meghaladja a tervezettet. Ezekből a mérésekből nem számítható megbízható állapotbecslés.</string>
+    <string name="diag_capacity_inconsistent">A jelentett kapacitásértékek ellentmondanak egymásnak. Az akkumulátor állapota nem becsülhető meg megbízhatóan.</string>
+    <string name="diag_charge_now_inconsistent">A mérő nulla töltést jelzett, pedig az akkumulátor töltöttségi szintje nulla felett volt. Ezt a mérési eredményt az alkalmazás figyelmen kívül hagyja.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapacitásszint</string>
     <string name="diag_capacity_critical">Kritikus</string>
     <string name="diag_capacity_low">Alacsony</string>
@@ -697,9 +698,20 @@
     <string name="diag_charging_too_hot">Túl meleg a töltéshez</string>
 
     <string name="diag_component_energy">Összetevők energiája</string>
+    <string name="diag_power_monitor_unsupported">Android 15 vagy újabb verzió szükséges</string>
+    <string name="diag_power_monitor_unchecked">Nincs ellenőrizve</string>
+    <string name="diag_power_monitor_running">Csatornák keresése…</string>
+    <string name="diag_power_monitor_empty">Az Android egyetlen csatornát sem adott vissza</string>
+    <string name="diag_power_monitor_filtered">Az Android csak nem támogatott típusú csatornákat adott vissza</string>
+    <string name="diag_power_monitor_available">Vannak elérhető csatornák</string>
+    <string name="diag_power_monitor_timeout">Lejárt a csatornakeresés időkorlátja</string>
+    <string name="diag_power_monitor_provider_failed">Az energiaadatok szolgáltatója nem érhető el</string>
+    <string name="diag_power_monitor_platform_failed">Az Android nem tudta listázni a csatornákat</string>
+    <string name="diag_power_monitor_denied">Az Android megtagadta a hozzáférést</string>
+    <string name="diag_power_monitor_read_timeout">Lejárt a csatornák olvasásának időkorlátja</string>
     <string name="diag_help_component_energy">Minden számláló az adott tápvonal vagy alrendszer által az indítás óta felhasznált energiát mutatja. Az Android a tápvonalak energiáját közvetlenül méri, az alrendszerekét becsülheti. Az átlagteljesítmény az energiaváltozásból és a két minta között eltelt időből számítható. Az Android gyorsítótárazott mintát is visszaadhat.\n
     Az eszköz számlálói az akkumulátorról és a töltőre csatlakoztatva töltött üzemidőt is figyelembe veszik. A tápvonalak és az alrendszerek mérései átfedhetik egymást.</string>
-    <string name="diag_component_unavailable">Az összetevők energiaadatai átmenetileg nem érhetők el.</string>
+    <string name="diag_component_unavailable">Nem sikerült kiolvasni az észlelt csatornák adatait</string>
     <string name="diag_component_interval">Mért időköz: %1$s</string>
     <string name="diag_profile_title">Rendszer-energiaprofil</string>
     <string name="diag_help_power_profile">Az eszköz gyártója állandó paramétereket biztosít a fogyasztás modellezéséhez, valamint megad olyan jellemzőket, mint az akkumulátor névleges kapacitása.</string>
@@ -787,6 +799,7 @@
     <string name="diag_oem_field_ffc_enable">Gyors teljes töltési mód bekapcsolva</string>
     <string name="diag_oem_field_filtered_soc">Szűrt töltöttségi szint</string>
     <string name="diag_oem_field_float_voltage_limit">Csepptöltési feszültségkorlát</string>
+    <string name="diag_oem_field_gauge_charge_error">A töltöttségmérő mérési hibája</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Töltöttségmérő coulombszámlálója</string>
     <string name="diag_oem_field_gauge_current">Töltöttségmérő árama</string>
     <string name="diag_oem_field_gauge_delta_charge">Töltöttségmérő töltéskorrekciója</string>
@@ -997,7 +1010,7 @@
     <string name="diag_additional_sources">További források</string>
     <string name="diag_missing_reading">Az engedélyezett források nem adtak használható mérést.</string>
     <string name="diag_missing_average">Az átlagos áram a pillanatnyi áramtól különálló eszközmérés. A Battery Monitor nem számít saját átlagot, ha az eszköz nem ad meg ilyet.</string>
-    <string name="diag_missing_estimated_health">A becsléshez ugyanazon akkumulátor pozitív teljes töltési és tervezett kapacitása szükséges. A teljes töltési kapacitás nem haladhatja meg a tervezettet.</string>
+    <string name="diag_missing_estimated_health">A becsléshez ugyanazon akkumulátor teljes töltési és tervezett kapacitásának összehasonlítható értékei szükségesek.</string>
     <string name="diag_missing_charge_time">Ez az eszköz által jelentett töltési becslés. A „Jelenlegi állapot” a Battery Monitor beállított módszerét használja, és az eszköz becslése nélkül is mutathat becslést.</string>
     <string name="diagnostics_predictor_help" formatted="false">Tekintse át a mentett hosszú távú átlagokat és a legutóbbi előrejelzési bemeneteket. A közelmúlt ütemei a töltöttségi százalék változásából számolnak, és egy százalékpont idejét, a kiválasztott módszert, az aktív töltési forrást, a megfigyelt pontokat és időtartamokat, valamint a befejezetlen időszak beszámítását mutatják. Az ötperces és ötpontos ablakok a meg nem figyelt részekhez az aktív hosszú távú ütemet használják; a kihagyott szinteket interpolálják. A közelmúlt állapota memóriában marad, és a figyelés újraindításakor, töltés és merülés közötti váltáskor vagy a töltési forrás változásakor alaphelyzetbe áll. A mentett tanult átlagok megmaradnak. Ezek az adatok függetlenek az előzménynaplóktól; a naplók törlése nem állítja alaphelyzetbe a becsléseket.</string>
     <string name="diag_check_failed" formatted="false">A legutóbbi olvasási kísérlet sikertelen volt</string>

@@ -687,7 +687,8 @@
     <string name="diag_field_design_capacity" formatted="false">Nazivna zmogljivost</string>
     <string name="diag_profile_capacity">Nazivna kapaciteta (energijski profil sistema)</string>
     <string name="diag_field_estimated_health" formatted="false">Ocenjeno stanje</string>
-    <string name="diag_capacity_inconsistent">Poročana polna kapaciteta presega načrtovano kapaciteto. Iz teh meritev ni mogoče izračunati zanesljive ocene zdravja baterije.</string>
+    <string name="diag_capacity_inconsistent">Sporočene kapacitete se ne ujemajo. Zdravja baterije ni mogoče zanesljivo oceniti.</string>
+    <string name="diag_charge_now_inconsistent">Merilnik je prikazal ničelni naboj, čeprav je bila raven napolnjenosti baterije večja od nič. Ta odčitek se ne upošteva.</string>
     <string name="diag_field_capacity_level" formatted="false">Raven zmogljivosti</string>
     <string name="diag_capacity_critical">Kritična</string>
     <string name="diag_capacity_low">Nizka</string>
@@ -707,9 +708,20 @@
     <string name="diag_charging_too_hot">Prevroče za polnjenje</string>
 
     <string name="diag_component_energy">Energija komponent</string>
+    <string name="diag_power_monitor_unsupported">Potreben je Android 15 ali novejši</string>
+    <string name="diag_power_monitor_unchecked">Ni preverjeno</string>
+    <string name="diag_power_monitor_running">Iskanje kanalov…</string>
+    <string name="diag_power_monitor_empty">Android ni vrnil nobenega kanala</string>
+    <string name="diag_power_monitor_filtered">Android je vrnil le nepodprte vrste kanalov</string>
+    <string name="diag_power_monitor_available">Kanali so na voljo</string>
+    <string name="diag_power_monitor_timeout">Čas za iskanje kanalov je potekel</string>
+    <string name="diag_power_monitor_provider_failed">Povezava s ponudnikom podatkov o energiji ni uspela</string>
+    <string name="diag_power_monitor_platform_failed">Android ni mogel pridobiti seznama kanalov</string>
+    <string name="diag_power_monitor_denied">Android je zavrnil dostop</string>
+    <string name="diag_power_monitor_read_timeout">Čas za branje kanalov je potekel</string>
     <string name="diag_help_component_energy">Vsak števec prikazuje energijo, ki jo je napajalna veja ali podsistem porabil od zagona. Android neposredno meri energijo napajalnih vej, energijo podsistemov pa lahko oceni. Povprečna moč se izračuna iz spremembe energije in časa med dvema vzorcema. Android lahko vrne vzorec iz predpomnilnika.\n
     Števci celotne naprave vključujejo čas delovanja na baterijo in s priključenim polnilnikom. Napajalne veje in podsistemi se lahko prekrivajo.</string>
-    <string name="diag_component_unavailable">Odčitki energije komponent začasno niso na voljo.</string>
+    <string name="diag_component_unavailable">Podatkov iz zaznanih kanalov ni bilo mogoče prebrati</string>
     <string name="diag_component_interval">Obdobje merjenja: %1$s</string>
     <string name="diag_profile_title">Energijski profil sistema</string>
     <string name="diag_help_power_profile">Proizvajalec naprave zagotavlja stalne parametre za modeliranje porabe in lastnosti, kot je nazivna kapaciteta baterije.</string>
@@ -797,6 +809,7 @@
     <string name="diag_oem_field_ffc_enable">Hitro polnjenje do konca je vklopljeno</string>
     <string name="diag_oem_field_filtered_soc">Filtrirano stanje napolnjenosti</string>
     <string name="diag_oem_field_float_voltage_limit">Omejitev vzdrževalne napetosti</string>
+    <string name="diag_oem_field_gauge_charge_error">Napaka pri merjenju naboja z merilnikom baterije</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Kulonski števec merilnika baterije</string>
     <string name="diag_oem_field_gauge_current">Tok po podatkih merilnika baterije</string>
     <string name="diag_oem_field_gauge_delta_charge">Popravek naboja z merilnikom baterije</string>
@@ -1007,7 +1020,7 @@
     <string name="diag_additional_sources">Dodatni viri</string>
     <string name="diag_missing_reading">Omogočeni viri niso vrnili uporabne meritve.</string>
     <string name="diag_missing_average">Povprečni tok je ločena meritev naprave od trenutnega toka. Battery Monitor ne izračuna lastnega povprečja, če ga naprava ne zagotovi.</string>
-    <string name="diag_missing_estimated_health">Ta ocena potrebuje pozitivno kapaciteto pri polni napolnjenosti in pozitivno načrtovano kapaciteto iste baterije. Kapaciteta pri polni napolnjenosti ne sme presegati načrtovane.</string>
+    <string name="diag_missing_estimated_health">Za to oceno sta potrebna primerljiva podatka o kapaciteti pri polni napolnjenosti in načrtovani kapaciteti iste baterije.</string>
     <string name="diag_missing_charge_time">To je ocena polnjenja, ki jo poroča naprava. „Trenutno stanje“ uporablja nastavljeno metodo napovedovanja aplikacije Battery Monitor in lahko prikaže oceno tudi brez ocene naprave.</string>
     <string name="diagnostics_predictor_help" formatted="false">Preglejte shranjena dolgoročna povprečja in nedavne vhodne podatke napovedovanja. Nedavne hitrosti temeljijo na spremembah odstotka baterije in prikazujejo čas za eno odstotno točko, izbrano metodo, aktivni vir polnjenja, opazovane točke in trajanja ter ali je vključen nedokončan interval. Petminutna in pettočkovna okna za neopazovane dele uporabljajo aktivno dolgoročno hitrost; preskočene ravni se interpolirajo. Nedavno stanje je v pomnilniku in se ponastavi ob ponovnem zagonu spremljanja, prehodu med polnjenjem in praznjenjem ali spremembi vira polnjenja. Shranjena naučena povprečja se ohranijo po ponovnem zagonu. Ti podatki so neodvisni od dnevnikov zgodovine; brisanje dnevnikov ne ponastavi ocen.</string>
     <string name="diag_check_failed" formatted="false">Zadnji poskus branja ni uspel</string>

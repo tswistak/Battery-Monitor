@@ -697,7 +697,8 @@
     <string name="diag_field_design_capacity" formatted="false">السعة التصميمية</string>
     <string name="diag_profile_capacity">السعة الاسمية (ملف الطاقة للنظام)</string>
     <string name="diag_field_estimated_health" formatted="false">الحالة التقديرية</string>
-    <string name="diag_capacity_inconsistent">السعة الكاملة المبلغ عنها تتجاوز سعة التصميم. لا يمكن حساب تقدير موثوق للصحة من هذه القراءات.</string>
+    <string name="diag_capacity_inconsistent">قيم السعة المُبلّغ عنها غير متسقة. لا يمكن تقدير صحة البطارية بشكل موثوق.</string>
+    <string name="diag_charge_now_inconsistent">أبلغ مقياس شحنة البطارية عن شحنة تساوي صفرًا رغم أن مستوى البطارية كان أعلى من الصفر. استُبعدت هذه القراءة.</string>
     <string name="diag_field_capacity_level" formatted="false">مستوى السعة</string>
     <string name="diag_capacity_critical">حرج</string>
     <string name="diag_capacity_low">منخفض</string>
@@ -717,9 +718,20 @@
     <string name="diag_charging_too_hot">ساخنة جدًا للشحن</string>
 
     <string name="diag_component_energy">طاقة المكوّنات</string>
+    <string name="diag_power_monitor_unsupported">يتطلب Android 15 أو إصدارًا أحدث</string>
+    <string name="diag_power_monitor_unchecked">لم يتم التحقق بعد</string>
+    <string name="diag_power_monitor_running">جارٍ البحث عن القنوات…</string>
+    <string name="diag_power_monitor_empty">لم يُرجع Android أي قنوات</string>
+    <string name="diag_power_monitor_filtered">أنواع القنوات المُعادة كلها غير مدعومة</string>
+    <string name="diag_power_monitor_available">تتوفر قنوات</string>
+    <string name="diag_power_monitor_timeout">انتهت مهلة البحث عن القنوات</string>
+    <string name="diag_power_monitor_provider_failed">تعذّر الاتصال بمزوّد بيانات مراقبة الطاقة</string>
+    <string name="diag_power_monitor_platform_failed">تعذّر على Android سرد القنوات</string>
+    <string name="diag_power_monitor_denied">رفض Android الوصول</string>
+    <string name="diag_power_monitor_read_timeout">انتهت مهلة قراءة القنوات</string>
     <string name="diag_help_component_energy">يعرض كل عدّاد الطاقة المستهلكة منذ بدء التشغيل في خط طاقة أو نظام فرعي. يقيس Android طاقة خطوط التغذية مباشرةً، وقد يقدّر طاقة الأنظمة الفرعية. تُحسب القدرة المتوسطة من تغيّر الطاقة والوقت المنقضي بين عينتين. قد يعيد Android عينة مخزّنة مؤقتًا.\n
     تشمل عدادات الجهاز بالكامل وقت التشغيل على البطارية ووقت الاتصال بالشاحن. قد تتداخل قراءات خطوط الطاقة والأنظمة الفرعية.</string>
-    <string name="diag_component_unavailable">قراءات طاقة المكوّنات غير متاحة مؤقتًا.</string>
+    <string name="diag_component_unavailable">تعذّرت قراءة القنوات المكتشفة</string>
     <string name="diag_component_interval">فترة القياس: %1$s</string>
     <string name="diag_profile_title">ملف الطاقة للنظام</string>
     <string name="diag_help_power_profile">توفّر الشركة المصنّعة معلمات ثابتة لنمذجة الاستهلاك، إلى جانب خصائص مثل السعة الاسمية للبطارية.</string>
@@ -807,6 +819,7 @@
     <string name="diag_oem_field_ffc_enable">وضع الشحن الكامل السريع مفعّل</string>
     <string name="diag_oem_field_filtered_soc">حالة الشحن بعد التصفية</string>
     <string name="diag_oem_field_float_voltage_limit">حد جهد الشحن التعويمي</string>
+    <string name="diag_oem_field_gauge_charge_error">خطأ الشحنة حسب مقياس شحنة البطارية</string>
     <string name="diag_oem_field_gauge_coulomb_counter">عداد الكولوم في مقياس شحنة البطارية</string>
     <string name="diag_oem_field_gauge_current">تيار مقياس شحنة البطارية</string>
     <string name="diag_oem_field_gauge_delta_charge">تصحيح الشحنة في مقياس شحنة البطارية</string>
@@ -1017,7 +1030,7 @@
     <string name="diag_additional_sources">مصادر إضافية</string>
     <string name="diag_missing_reading">لم تُرجع المصادر المفعلة قراءة قابلة للاستخدام.</string>
     <string name="diag_missing_average">متوسط التيار قراءة يوفرها الجهاز منفصلة عن التيار اللحظي. لا يحسب Battery Monitor متوسطًا خاصًا به عندما لا يوفره الجهاز.</string>
-    <string name="diag_missing_estimated_health">يتطلب هذا التقدير سعة شحن كامل وسعة تصميم موجبتين من البطارية نفسها. يجب ألا تتجاوز سعة الشحن الكامل سعة التصميم.</string>
+    <string name="diag_missing_estimated_health">يتطلب هذا التقدير قيمتين قابلتين للمقارنة لسعة الشحن الكامل وسعة التصميم للبطارية نفسها.</string>
     <string name="diag_missing_charge_time">هذا تقدير الشحن الذي يبلغ عنه الجهاز. تستخدم «الحالة الحالية» طريقة التنبؤ المضبوطة في Battery Monitor ويمكنها عرض تقدير حتى دون توفر تقدير من الجهاز.</string>
     <string name="diagnostics_predictor_help" formatted="false">راجع المتوسطات طويلة الأجل المحفوظة ومدخلات التنبؤ الحديثة. تستخدم المعدلات الحديثة تغيّر نسبة البطارية وتعرض زمن النقطة المئوية الواحدة والطريقة المختارة ومصدر الشحن النشط والنقاط والمدد المرصودة وما إذا كانت الفترة غير المكتملة مشمولة. تستخدم نافذتا الخمس دقائق والخمس نقاط المعدل طويل الأجل النشط للأجزاء غير المرصودة؛ وتُستوفى المستويات المتجاوزة. تُحفظ الحالة الحديثة في الذاكرة وتُعاد ضبطها عند إعادة تشغيل المراقبة أو التبديل بين الشحن والتفريغ أو تغيّر مصدر الشحن. تبقى المتوسطات المتعلمة المحفوظة بعد إعادة التشغيل. هذه البيانات مستقلة عن سجلات التاريخ؛ مسح السجلات لا يعيد ضبط التقديرات.</string>
     <string name="diag_check_failed" formatted="false">فشلت أحدث محاولة قراءة</string>

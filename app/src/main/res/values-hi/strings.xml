@@ -677,7 +677,8 @@
     <string name="diag_field_design_capacity" formatted="false">डिज़ाइन क्षमता</string>
     <string name="diag_profile_capacity">नाममात्र क्षमता (सिस्टम पावर प्रोफ़ाइल)</string>
     <string name="diag_field_estimated_health" formatted="false">अनुमानित स्वास्थ्य</string>
-    <string name="diag_capacity_inconsistent">बताई गई पूर्ण क्षमता डिज़ाइन क्षमता से अधिक है। इन रीडिंग से स्वास्थ्य का विश्वसनीय अनुमान नहीं निकाला जा सकता।</string>
+    <string name="diag_capacity_inconsistent">बताई गई क्षमताओं में मेल नहीं है। बैटरी के स्वास्थ्य का भरोसेमंद अनुमान नहीं लगाया जा सकता।</string>
+    <string name="diag_charge_now_inconsistent">बैटरी का स्तर शून्य से ऊपर था, लेकिन चार्ज मापक ने शून्य चार्ज बताया। इस रीडिंग को गणना में शामिल नहीं किया जाता।</string>
     <string name="diag_field_capacity_level" formatted="false">क्षमता स्तर</string>
     <string name="diag_capacity_critical">अत्यंत कम</string>
     <string name="diag_capacity_low">कम</string>
@@ -697,9 +698,20 @@
     <string name="diag_charging_too_hot">चार्जिंग के लिए बहुत गर्म</string>
 
     <string name="diag_component_energy">घटकों की ऊर्जा</string>
+    <string name="diag_power_monitor_unsupported">Android 15 या इसके बाद का वर्शन ज़रूरी है</string>
+    <string name="diag_power_monitor_unchecked">जाँच नहीं हुई</string>
+    <string name="diag_power_monitor_running">चैनल खोजे जा रहे हैं…</string>
+    <string name="diag_power_monitor_empty">Android ने कोई चैनल नहीं लौटाया</string>
+    <string name="diag_power_monitor_filtered">सिर्फ़ ऐसे चैनल मिले जिनका प्रकार समर्थित नहीं है</string>
+    <string name="diag_power_monitor_available">चैनल उपलब्ध हैं</string>
+    <string name="diag_power_monitor_timeout">चैनल खोजने का समय समाप्त हुआ</string>
+    <string name="diag_power_monitor_provider_failed">पावर मॉनिटर के डेटा प्रदाता से संपर्क नहीं हो सका</string>
+    <string name="diag_power_monitor_platform_failed">Android चैनलों की सूची नहीं बना सका</string>
+    <string name="diag_power_monitor_denied">Android ने ऐक्सेस नहीं दिया</string>
+    <string name="diag_power_monitor_read_timeout">चैनलों की रीडिंग लेने का समय समाप्त हुआ</string>
     <string name="diag_help_component_energy">हर काउंटर दिखाता है कि किसी पावर रेल या सबसिस्टम ने डिवाइस चालू होने से अब तक कितनी ऊर्जा इस्तेमाल की है। Android पावर रेल की ऊर्जा सीधे मापता है और सबसिस्टम की ऊर्जा का अनुमान लगा सकता है। औसत पावर दो सैंपल के बीच ऊर्जा में हुए बदलाव और बीते समय से निकाली जाती है। Android कैश से सैंपल दे सकता है।\n
     पूरे डिवाइस के काउंटर में बैटरी पर और चार्जर से जुड़े रहने के दौरान का इस्तेमाल शामिल है। पावर रेल और सबसिस्टम की रीडिंग में कुछ ऊर्जा साझा हो सकती है।</string>
-    <string name="diag_component_unavailable">घटकों की ऊर्जा की रीडिंग अभी उपलब्ध नहीं हैं।</string>
+    <string name="diag_component_unavailable">मिले हुए चैनलों की रीडिंग नहीं ली जा सकी</string>
     <string name="diag_component_interval">माप का अंतराल: %1$s</string>
     <string name="diag_profile_title">सिस्टम पावर प्रोफ़ाइल</string>
     <string name="diag_help_power_profile">डिवाइस निर्माता खपत का मॉडल बनाने के लिए तय पैरामीटर और बैटरी की नाममात्र क्षमता जैसी जानकारी देता है।</string>
@@ -787,6 +799,7 @@
     <string name="diag_oem_field_ffc_enable">तेज़ पूर्ण चार्ज मोड चालू है</string>
     <string name="diag_oem_field_filtered_soc">फ़िल्टर किया गया चार्ज स्तर</string>
     <string name="diag_oem_field_float_voltage_limit">फ्लोट चार्ज वोल्टेज सीमा</string>
+    <string name="diag_oem_field_gauge_charge_error">बैटरी चार्ज मापक की मापन त्रुटि</string>
     <string name="diag_oem_field_gauge_coulomb_counter">बैटरी चार्ज मापक का कूलॉम काउंटर</string>
     <string name="diag_oem_field_gauge_current">बैटरी चार्ज मापक की धारा</string>
     <string name="diag_oem_field_gauge_delta_charge">बैटरी चार्ज मापक का चार्ज समायोजन</string>
@@ -997,7 +1010,7 @@
     <string name="diag_additional_sources">अतिरिक्त स्रोत</string>
     <string name="diag_missing_reading">सक्षम स्रोतों से कोई उपयोग योग्य रीडिंग नहीं मिली।</string>
     <string name="diag_missing_average">औसत करंट, तात्कालिक करंट से अलग डिवाइस रीडिंग है। डिवाइस औसत न दे तो Battery Monitor अपना औसत नहीं निकालता।</string>
-    <string name="diag_missing_estimated_health">इस अनुमान के लिए उसी बैटरी की धनात्मक पूर्ण-चार्ज और डिज़ाइन क्षमताएँ चाहिए। पूर्ण-चार्ज क्षमता डिज़ाइन क्षमता से अधिक नहीं होनी चाहिए।</string>
+    <string name="diag_missing_estimated_health">इस अनुमान के लिए एक ही बैटरी की पूर्ण चार्ज क्षमता और डिज़ाइन क्षमता के ऐसे मान चाहिए जिनकी आपस में तुलना की जा सके।</string>
     <string name="diag_missing_charge_time">यह डिवाइस द्वारा बताया गया चार्जिंग अनुमान है। “वर्तमान स्थिति”, Battery Monitor का चुना हुआ अनुमान तरीका उपयोग करती है और डिवाइस का अनुमान न होने पर भी अनुमान दिखा सकती है।</string>
     <string name="diagnostics_predictor_help" formatted="false">सहेजे गए दीर्घकालिक औसत और अनुमानक के हाल के इनपुट की समीक्षा करें। हाल की दरें बैटरी प्रतिशत में बदलाव से बनती हैं और एक प्रतिशत बिंदु का समय, चुना हुआ तरीका, सक्रिय चार्जिंग स्रोत, देखे गए बिंदु व अवधियाँ और अधूरी अवधि शामिल है या नहीं, दिखाती हैं। पाँच मिनट और पाँच बिंदु की अवधि के अनदेखे हिस्सों में सक्रिय दीर्घकालिक दर उपयोग होती है; छूटे स्तरों का प्रक्षेपण किया जाता है। हाल की स्थिति मेमोरी में रहती है और निगरानी फिर शुरू होने, चार्जिंग व डिस्चार्जिंग के बीच बदलने या चार्जिंग स्रोत बदलने पर रीसेट होती है। सहेजे गए सीखे हुए औसत पुनरारंभ के बाद भी रहते हैं। यह डेटा इतिहास लॉग से स्वतंत्र है; लॉग साफ़ करने से अनुमान रीसेट नहीं होते।</string>
     <string name="diag_check_failed" formatted="false">रीडिंग लेने का पिछला प्रयास विफल रहा</string>

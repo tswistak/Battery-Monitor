@@ -682,7 +682,8 @@
     <string name="diag_field_design_capacity" formatted="false">קיבולת תכנונית</string>
     <string name="diag_profile_capacity">קיבולת נומינלית (פרופיל צריכת החשמל של המערכת)</string>
     <string name="diag_field_estimated_health" formatted="false">בריאות משוערת</string>
-    <string name="diag_capacity_inconsistent">הקיבולת המלאה המדווחת עולה על קיבולת התכנון. לא ניתן לחשב הערכת בריאות אמינה מקריאות אלו.</string>
+    <string name="diag_capacity_inconsistent">נתוני הקיבולת שדווחו אינם עקביים. לא ניתן להעריך את בריאות הסוללה באופן מהימן.</string>
+    <string name="diag_charge_now_inconsistent">מד מטען הסוללה דיווח על מטען אפסי אף שרמת הסוללה הייתה מעל אפס. קריאה זו אינה נכללת בחישוב.</string>
     <string name="diag_field_capacity_level" formatted="false">רמת קיבולת</string>
     <string name="diag_capacity_critical">קריטית</string>
     <string name="diag_capacity_low">נמוכה</string>
@@ -702,9 +703,20 @@
     <string name="diag_charging_too_hot">חמה מדי לטעינה</string>
 
     <string name="diag_component_energy">אנרגיה של רכיבים</string>
+    <string name="diag_power_monitor_unsupported">נדרשת גרסת Android 15 ומעלה</string>
+    <string name="diag_power_monitor_unchecked">טרם נבדק</string>
+    <string name="diag_power_monitor_running">מתבצע חיפוש ערוצים…</string>
+    <string name="diag_power_monitor_empty">Android לא החזיר ערוצים</string>
+    <string name="diag_power_monitor_filtered">הוחזרו רק ערוצים מסוגים שאינם נתמכים</string>
+    <string name="diag_power_monitor_available">יש ערוצים זמינים</string>
+    <string name="diag_power_monitor_timeout">תם הזמן המוקצב לחיפוש ערוצים</string>
+    <string name="diag_power_monitor_provider_failed">לא ניתן להתחבר לספק נתוני ניטור ההספק</string>
+    <string name="diag_power_monitor_platform_failed">Android לא הצליח להציג את רשימת הערוצים</string>
+    <string name="diag_power_monitor_denied">Android דחה את בקשת הגישה</string>
+    <string name="diag_power_monitor_read_timeout">תם הזמן המוקצב לקריאת הערוצים</string>
     <string name="diag_help_component_energy">כל מונה מציג את האנרגיה שצרכו מסילת מתח או תת־מערכת מאז האתחול. Android מודד ישירות את האנרגיה של מסילות המתח ויכול לאמוד את האנרגיה של תת־המערכות. ההספק הממוצע מחושב לפי השינוי באנרגיה והזמן שחלף בין שתי דגימות. Android עשוי להחזיר דגימה מהמטמון.\n
     המונים של המכשיר כוללים את זמן הפעולה על הסוללה ובחיבור למטען. מסילות מתח ותת־מערכות עשויות לחפוף.</string>
-    <string name="diag_component_unavailable">קריאות האנרגיה של הרכיבים אינן זמינות זמנית.</string>
+    <string name="diag_component_unavailable">לא ניתן לקרוא את הערוצים שזוהו</string>
     <string name="diag_component_interval">משך המדידה: %1$s</string>
     <string name="diag_profile_title">פרופיל צריכת החשמל של המערכת</string>
     <string name="diag_help_power_profile">יצרן המכשיר מספק פרמטרים קבועים לבניית מודל הצריכה ומאפיינים כמו הקיבולת הנומינלית של הסוללה.</string>
@@ -792,6 +804,7 @@
     <string name="diag_oem_field_ffc_enable">מצב טעינה מלאה מהירה מופעל</string>
     <string name="diag_oem_field_filtered_soc">מצב טעינה מסונן</string>
     <string name="diag_oem_field_float_voltage_limit">מגבלת מתח טעינת ציפה</string>
+    <string name="diag_oem_field_gauge_charge_error">שגיאת המטען לפי מד מטען הסוללה</string>
     <string name="diag_oem_field_gauge_coulomb_counter">מונה קולון של מד מטען הסוללה</string>
     <string name="diag_oem_field_gauge_current">זרם מד מטען הסוללה</string>
     <string name="diag_oem_field_gauge_delta_charge">תיקון מטען במד מטען הסוללה</string>
@@ -1002,7 +1015,7 @@
     <string name="diag_additional_sources">מקורות נוספים</string>
     <string name="diag_missing_reading">המקורות המופעלים לא החזירו קריאה שימושית.</string>
     <string name="diag_missing_average">זרם ממוצע הוא קריאה נפרדת של המכשיר מהזרם הרגעי. Battery Monitor אינו מחשב ממוצע משלו כשהמכשיר אינו מספק אותו.</string>
-    <string name="diag_missing_estimated_health">הערכה זו דורשת קיבולת טעינה מלאה וקיבולת תכנון חיוביות מאותה סוללה. קיבולת הטעינה המלאה אינה יכולה לעלות על קיבולת התכנון.</string>
+    <string name="diag_missing_estimated_health">להערכה זו נדרשים נתונים בני השוואה על קיבולת הטעינה המלאה וקיבולת התכנון של אותה סוללה.</string>
     <string name="diag_missing_charge_time">זו הערכת הטעינה שמדווחת על ידי המכשיר. ״מצב נוכחי״ משתמש בשיטת החיזוי שהוגדרה ב־Battery Monitor ויכול להציג הערכה גם ללא הערכה מהמכשיר.</string>
     <string name="diagnostics_predictor_help" formatted="false">עיינו בממוצעים השמורים לטווח ארוך ובקלטים האחרונים לחיזוי. הקצבים האחרונים משתמשים בשינויים באחוז הסוללה ומציגים את הזמן לנקודת אחוז אחת, השיטה שנבחרה, מקור הטעינה הפעיל, הנקודות והמשכים שנצפו והאם המרווח שטרם הושלם נכלל. חלונות חמש הדקות וחמש נקודות האחוז משתמשים בקצב הפעיל לטווח ארוך עבור חלקים שלא נצפו; רמות שדולגו מחושבות באמצעות אינטרפולציה. המצב האחרון נשמר בזיכרון ומתאפס כשהניטור מופעל מחדש, במעבר בין טעינה לפריקה או בשינוי מקור הטעינה. ממוצעים שמורים שנלמדו נשארים לאחר אתחול. נתונים אלו עצמאיים מיומני ההיסטוריה; ניקוי היומנים אינו מאפס את ההערכות.</string>
     <string name="diag_check_failed" formatted="false">ניסיון הקריאה האחרון נכשל</string>

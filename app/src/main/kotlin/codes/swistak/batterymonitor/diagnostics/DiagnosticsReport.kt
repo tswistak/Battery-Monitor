@@ -53,11 +53,13 @@ internal object DiagnosticsReport {
         shizukuStatus: ShizukuStatus,
         oemSnapshots: List<AdvancedBatterySnapshot> = emptyList(),
         oemLimitations: List<String> = emptyList(),
+        powerMonitorReport: String = "",
     ): Captured {
         val capturedAtMillis = System.currentTimeMillis()
         val processExitsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         return Captured(
-            summary(context, rootAvailable, shizukuStatus, capturedAtMillis),
+            summary(context, rootAvailable, shizukuStatus, capturedAtMillis) +
+                if (powerMonitorReport.isEmpty()) "" else "$powerMonitorReport\n",
             processExitsAvailable,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) readProcessExits(context) else null,
             runCatching {

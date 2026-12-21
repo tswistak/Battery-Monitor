@@ -677,7 +677,8 @@
     <string name="diag_field_design_capacity" formatted="false">Tasarım kapasitesi</string>
     <string name="diag_profile_capacity">Nominal kapasite (sistem güç profili)</string>
     <string name="diag_field_estimated_health" formatted="false">Tahmini sağlık</string>
-    <string name="diag_capacity_inconsistent">Bildirilen tam kapasite, tasarım kapasitesini aşıyor. Bu ölçümlerden güvenilir bir sağlık tahmini hesaplanamaz.</string>
+    <string name="diag_capacity_inconsistent">Bildirilen kapasiteler tutarsız. Pil sağlığı güvenilir bir şekilde tahmin edilemiyor.</string>
+    <string name="diag_charge_now_inconsistent">Pil seviyesi sıfırın üzerindeyken şarj ölçer sıfır şarj bildirdi. Bu ölçüm dikkate alınmaz.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapasite seviyesi</string>
     <string name="diag_capacity_critical">Kritik</string>
     <string name="diag_capacity_low">Düşük</string>
@@ -697,9 +698,20 @@
     <string name="diag_charging_too_hot">Şarj için çok sıcak</string>
 
     <string name="diag_component_energy">Bileşen enerjisi</string>
+    <string name="diag_power_monitor_unsupported">Android 15 veya sonraki bir sürüm gerekir</string>
+    <string name="diag_power_monitor_unchecked">Kontrol edilmedi</string>
+    <string name="diag_power_monitor_running">Kanallar aranıyor…</string>
+    <string name="diag_power_monitor_empty">Android hiçbir kanal döndürmedi</string>
+    <string name="diag_power_monitor_filtered">Yalnızca desteklenmeyen kanal türleri döndürüldü</string>
+    <string name="diag_power_monitor_available">Kullanılabilir kanallar var</string>
+    <string name="diag_power_monitor_timeout">Kanal araması zaman aşımına uğradı</string>
+    <string name="diag_power_monitor_provider_failed">Enerji ölçümü sağlayıcısına ulaşılamadı</string>
+    <string name="diag_power_monitor_platform_failed">Android kanalları listeleyemedi</string>
+    <string name="diag_power_monitor_denied">Android erişimi reddetti</string>
+    <string name="diag_power_monitor_read_timeout">Kanal okuma işlemi zaman aşımına uğradı</string>
     <string name="diag_help_component_energy">Her sayaç, bir güç hattının veya alt sistemin cihaz açıldığından bu yana kullandığı enerjiyi gösterir. Android güç hatlarının enerjisini doğrudan ölçer ve alt sistemlerin enerjisini tahmin edebilir. Ortalama güç, iki örnek arasındaki enerji değişiminden ve geçen süreden hesaplanır. Android önbellekteki bir örneği döndürebilir.\n
     Cihazın sayaçları, pille ve şarj cihazına bağlıyken geçen çalışma süresini kapsar. Güç hatlarının ve alt sistemlerin ölçümleri çakışabilir.</string>
-    <string name="diag_component_unavailable">Bileşen enerjisi ölçümleri geçici olarak kullanılamıyor.</string>
+    <string name="diag_component_unavailable">Algılanan kanallar okunamadı</string>
     <string name="diag_component_interval">Gözlemlenen aralık: %1$s</string>
     <string name="diag_profile_title">Sistem güç profili</string>
     <string name="diag_help_power_profile">Cihaz üreticisi, tüketimi modellemek için sabit parametreler ve nominal pil kapasitesi gibi özellikler sağlar.</string>
@@ -787,6 +799,7 @@
     <string name="diag_oem_field_ffc_enable">Hızlı tam şarj modu etkin</string>
     <string name="diag_oem_field_filtered_soc">Filtrelenmiş şarj düzeyi</string>
     <string name="diag_oem_field_float_voltage_limit">Yüzdürme gerilimi sınırı</string>
+    <string name="diag_oem_field_gauge_charge_error">Şarj ölçüm hatası</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Pil şarj ölçerinin coulomb sayacı</string>
     <string name="diag_oem_field_gauge_current">Pil şarj ölçeri akımı</string>
     <string name="diag_oem_field_gauge_delta_charge">Pil şarj ölçeri şarj düzeltmesi</string>
@@ -997,7 +1010,7 @@
     <string name="diag_additional_sources">Ek kaynaklar</string>
     <string name="diag_missing_reading">Etkin kaynaklar kullanılabilir bir ölçüm döndürmedi.</string>
     <string name="diag_missing_average">Ortalama akım, anlık akımdan ayrı bir cihaz ölçümüdür. Cihaz ortalama sağlamıyorsa Battery Monitor kendi ortalamasını hesaplamaz.</string>
-    <string name="diag_missing_estimated_health">Bu tahmin için aynı pilin pozitif tam şarj ve tasarım kapasiteleri gerekir. Tam şarj kapasitesi tasarım kapasitesini aşmamalıdır.</string>
+    <string name="diag_missing_estimated_health">Bu tahmin için aynı pilin tam şarj kapasitesi ile tasarım kapasitesinin karşılaştırılabilir olması gerekir.</string>
     <string name="diag_missing_charge_time">Bu, cihazın bildirdiği şarj tahminidir. “Geçerli durum”, Battery Monitor için yapılandırılan tahmin yöntemini kullanır ve cihaz tahmini olmasa da tahmin gösterebilir.</string>
     <string name="diagnostics_predictor_help" formatted="false">Kaydedilmiş uzun vadeli ortalamaları ve son tahmin girdilerini inceleyin. Son hızlar pil yüzdesi değişimlerini kullanır; bir yüzde puanının süresini, seçilen yöntemi, etkin şarj kaynağını, gözlenen puan ve süreleri, tamamlanmamış aralığın dahil edilip edilmediğini gösterir. Beş dakikalık ve beş puanlık aralıklar gözlenmeyen kısımlar için etkin uzun vadeli hızı kullanır; atlanan seviyeler enterpole edilir. Son durum bellekte tutulur ve izleme yeniden başlatıldığında, şarj ile boşalma arasında geçiş yapıldığında veya şarj kaynağı değiştiğinde sıfırlanır. Kaydedilen öğrenilmiş ortalamalar yeniden başlatmada korunur. Bu veriler geçmiş günlüklerinden bağımsızdır; günlükleri temizlemek tahminleri sıfırlamaz.</string>
     <string name="diag_check_failed" formatted="false">Son okuma girişimi başarısız oldu</string>

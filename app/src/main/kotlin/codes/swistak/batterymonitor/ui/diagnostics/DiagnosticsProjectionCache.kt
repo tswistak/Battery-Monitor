@@ -60,9 +60,8 @@ internal class DiagnosticsProjectionCache {
                 raw ?: mergedRawDiagnosticGroups(sources).also { raw = it }
             } else mergedRawDiagnosticGroups(sources, includeOem = false)
             val componentGroups =
-                componentMonitor?.let(::rawComponentMonitorGroups).orEmpty() + profileRawGroups(
-                    profile,
-                )
+                componentMonitor?.let { rawComponentMonitorGroups(it, it.monitorDetails()) }
+                    .orEmpty() + profileRawGroups(profile)
             return if (componentGroups.isEmpty()) base else base + componentGroups
         }
         if (format != display) {

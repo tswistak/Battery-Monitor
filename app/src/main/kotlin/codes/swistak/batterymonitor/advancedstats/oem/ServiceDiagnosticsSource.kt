@@ -12,6 +12,8 @@
 */
 package codes.swistak.batterymonitor.advancedstats.oem
 
+import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_MAH
+
 internal enum class DiagnosticProbe(val path: String, val command: String) {
     ANDROID(
         "dumpsys batterystats",
@@ -133,7 +135,7 @@ private fun DiagnosticProbe.accepts(value: String): Boolean = when (this) {
 }
 
 private fun parseCapacity(value: String) = capacity.matchEntire(value)?.groupValues?.get(1)
-    ?.toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it <= 100000.toBigDecimal() }
+    ?.toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it <= MAX_BATTERY_CAPACITY_MAH.toBigDecimal() }
 
 private fun List<OemRaw>.rejectConflicts(): List<OemRaw> {
     val conflicts = groupBy { metric(it.path) }.filter { (key, rows) ->

@@ -687,7 +687,8 @@
     <string name="diag_field_design_capacity" formatted="false">Pojemność projektowa</string>
     <string name="diag_profile_capacity">Pojemność nominalna (profil mocy systemu)</string>
     <string name="diag_field_estimated_health" formatted="false">Szacowana kondycja</string>
-    <string name="diag_capacity_inconsistent">Zgłoszona pełna pojemność przekracza pojemność projektową. Wiarygodna kondycja nie może zostać obliczona z tych odczytów.</string>
+    <string name="diag_capacity_inconsistent">Zgłoszone pojemności są niespójne. Nie można wiarygodnie oszacować kondycji baterii.</string>
+    <string name="diag_charge_now_inconsistent">Układ pomiarowy wskazał zerowy ładunek, choć poziom naładowania baterii był większy od zera. Ten odczyt został pominięty.</string>
     <string name="diag_field_capacity_level" formatted="false">Poziom pojemności</string>
     <string name="diag_capacity_critical">Krytyczny</string>
     <string name="diag_capacity_low">Niski</string>
@@ -707,9 +708,20 @@
     <string name="diag_charging_too_hot">Za ciepło, aby ładować</string>
 
     <string name="diag_component_energy">Energia podzespołów</string>
+    <string name="diag_power_monitor_unsupported">Wymaga Androida 15 lub nowszego</string>
+    <string name="diag_power_monitor_unchecked">Nie sprawdzono</string>
+    <string name="diag_power_monitor_running">Sprawdzanie kanałów…</string>
+    <string name="diag_power_monitor_empty">Android nie zwrócił żadnych kanałów</string>
+    <string name="diag_power_monitor_filtered">Android zwrócił jedynie nieobsługiwane typy kanałów</string>
+    <string name="diag_power_monitor_available">Kanały dostępne</string>
+    <string name="diag_power_monitor_timeout">Upłynął limit czasu odkrywania kanałów</string>
+    <string name="diag_power_monitor_provider_failed">Nie udało się połączyć z dostawcą monitora</string>
+    <string name="diag_power_monitor_platform_failed">Android nie mógł wylistować kanałów</string>
+    <string name="diag_power_monitor_denied">Android odmówił dostępu</string>
+    <string name="diag_power_monitor_read_timeout">Upłynął limit czasu odczytu kanałów</string>
     <string name="diag_help_component_energy">Każdy licznik pokazuje energię zużytą od uruchomienia urządzenia przez szynę lub podsystem. Android mierzy energię szyny bezpośrednio i może szacować energię podsystemu. Średnia moc używa zmiany energii i czasu upłyniętego między dwoma próbkami. Android może zwrócić próbkę z pamięci podręcznej.\n
     Liczniki całego urządzenia uwzględniają czas działania na baterii i na ładowarce. Szyny i podsystemy mogą się na siebie nakładać.</string>
-    <string name="diag_component_unavailable">Odczyty energii podzespołów są tymczasowo niedostępne.</string>
+    <string name="diag_component_unavailable">Nie udało się odczytać wykrytych kanałów</string>
     <string name="diag_component_interval">Zaobserwowany interwał: %1$s</string>
     <string name="diag_profile_title">Profil mocy systemu</string>
     <string name="diag_help_power_profile">Producent urządzenia dostarcza statyczne parametry do modelowania zużycia razem z właściwościami takimi jak pojemność nominalna baterii.</string>
@@ -797,6 +809,7 @@
     <string name="diag_oem_field_ffc_enable">Włączony tryb szybkiego pełnego ładowania</string>
     <string name="diag_oem_field_filtered_soc">Filtrowany stan naładowania</string>
     <string name="diag_oem_field_float_voltage_limit">Limit napięcia podtrzymania</string>
+    <string name="diag_oem_field_gauge_charge_error">Błąd układu pomiarowego ładunku</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Licznik ładunku układu pomiarowego</string>
     <string name="diag_oem_field_gauge_current">Prąd z układu pomiarowego</string>
     <string name="diag_oem_field_gauge_delta_charge">Korekta ładunku w układzie pomiarowym</string>
@@ -1007,7 +1020,7 @@
     <string name="diag_additional_sources">Dodatkowe źródła</string>
     <string name="diag_missing_reading">Włączone źródła nie zwróciły użytecznego odczytu.</string>
     <string name="diag_missing_average">Średni prąd to odczyt urządzenia różny od prądu chwilowego. Monitor baterii nie oblicza własnej średniej, gdy urządzenie jej nie dostarcza.</string>
-    <string name="diag_missing_estimated_health">To szacowanie wymaga dodatnich wartości pojemności przy pełnym naładowaniu i pojemności projektowej tej samej baterii. Pojemność przy pełnym naładowaniu nie może przekraczać pojemności projektowej.</string>
+    <string name="diag_missing_estimated_health">Do oszacowania kondycji baterii potrzebne są porównywalne wartości pojemności przy pełnym naładowaniu i pojemności projektowej tej samej baterii.</string>
     <string name="diag_missing_charge_time">Jest to szacunek ładowania zgłoszony przez urządzenie. „Aktualny stan” używa skonfigurowanej metody predykcyjnej Monitora baterii i może pokazywać szacunek nawet wtedy, gdy nie jest dostępny szacunek urządzenia.</string>
     <string name="diagnostics_predictor_help" formatted="false">Przejrzyj zapisane średnie długoterminowe i ostatnie predykcyjne dane wejściowe. Ostatnie tempa zmian używają zmian w procentowym poziomie naładowania baterii i pokazują czas dla jednego punktu procentowego, wybraną metodę, aktywne źródło ładowania, zaobserwowane punkty i czas trwania oraz czy niedokończony interwał został uwzględniony. Pięciominutowe i pięciopuntkowe okna czasowe używają aktywnego tempa zmian długoterminowych dla niezaobserwowanych części; pominięte poziomy zostały zinterpolowane. Ostatni stan jest przechowywany w pamięci i resetowany po ponownym uruchomieniu monitorowania, przełączeniu między ładowaniem i rozładowywaniem lub zmianie źródła ładowania. Zapisane wyuczone średnie przetrwają po ponownym uruchomieniu. Dane te są niezależne od logów historii; czyszczenie logów nie resetuje szacunków.</string>
     <string name="diag_check_failed" formatted="false">Ostatnia próba odczytu nie powiodła się</string>

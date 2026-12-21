@@ -38,20 +38,40 @@ internal const val FINE_POWER_MONITOR_PERMISSION = "android.permission.ACCESS_FI
 internal const val POWER_MONITOR_DISCOVER = "discover"
 internal const val POWER_MONITOR_READ = "read"
 
-internal class PowerMonitorReader private constructor(private val context: Context) {
-    suspend fun discover(retry: Boolean = false): PowerMonitorDiscovery {
-        val result = call(POWER_MONITOR_DISCOVER, retry) ?: return PowerMonitorDiscovery()
-        return PowerMonitorDiscovery(
-            result.powerMonitorChannels(),
-            result.getBoolean("available"),
-        )
+internal class PowerMonitorReader(private val sdk: Int, private val transport: (String, Boolean) -> Bundle?) {
+    suspend fun discover(retry: Boolean = false): PowerMonitorDiscovery = call(POWER_MONITOR_DISCOVER, retry).discovery
+
+    suspend fun read(): PowerMonitorBatch? = readWithStatus().batch
+
+    suspend fun readWithStatus(): PowerMonitorReadResult = call(POWER_MONITOR_READ)
+
+    private suspend fun call(method: String, retry: Boolean = false): PowerMonitorReadResult {
+        fun unavailable(status: PowerMonitorStatus) = PowerMonitorReadResult(PowerMonitorDiscovery(status = status))
+        if (sdk < 35) return unavailable(PowerMonitorStatus.UNSUPPORTED)
+        return withContext(Dispatchers.IO) {
+            try {
+                transport(method, retry)?.decodeResult() ?: unavailable(PowerMonitorStatus.PROVIDER_FAILED)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: RuntimeException) {
+                unavailable(PowerMonitorStatus.PROVIDER_FAILED)
+            }
+        }
     }
 
-    suspend fun read(): PowerMonitorBatch? {
-        val result = call(POWER_MONITOR_READ) ?: return null
-        val samples = BundleCompat.getParcelableArrayList(result, "samples", Bundle::class.java)
-            ?: return null
-        return PowerMonitorBatch.fromRaw(
+    private fun Bundle.decodeResult(): PowerMonitorReadResult {
+        val counts = requireNotNull(getBundle("counts"))
+        val discovery = PowerMonitorDiscovery(
+            channels = powerMonitorChannels(),
+            available = getBoolean("available"),
+            status = PowerMonitorStatus.valueOf(requireNotNull(getString("status"))),
+            typeCounts = counts.keySet().associate { it.toInt() to counts.getInt(it) },
+            detectionMillis = getLong("detection").takeIf { containsKey("detection") },
+            lastDataElapsedMillis = getLong("lastData").takeIf { containsKey("lastData") },
+        )
+        val samples = BundleCompat.getParcelableArrayList(this, "samples", Bundle::class.java)
+            ?: return PowerMonitorReadResult(discovery)
+        val batch = PowerMonitorBatch.fromRaw(
             samples.map { sample ->
                 PowerMonitorSample(
                     sample.powerMonitorChannel(),
@@ -60,28 +80,25 @@ internal class PowerMonitorReader private constructor(private val context: Conte
                     sample.getString("identity"),
                 )
             },
-            result.getLong("elapsed"),
-            result.getLong("time"),
-            result.powerMonitorChannels(),
+            getLong("elapsed"),
+            getLong("time"),
+            discovery.channels,
         )
+        return PowerMonitorReadResult(discovery, batch)
     }
 
-    private suspend fun call(method: String, retry: Boolean = false): Bundle? {
-        if (Build.VERSION.SDK_INT < 35) return null
-        return withContext(Dispatchers.IO) {
-            runCatching {
-                context.contentResolver.call(
-                    "content://${context.packageName}.power-monitors".toUri(),
+    companion object {
+        fun get(context: Context): PowerMonitorReader {
+            val app = context.applicationContext
+            return PowerMonitorReader(Build.VERSION.SDK_INT) { method, retry ->
+                app.contentResolver.call(
+                    "content://${app.packageName}.power-monitors".toUri(),
                     method,
                     null,
                     Bundle().apply { putBoolean("retry", retry) },
                 )
-            }.getOrNull()
+            }
         }
-    }
-
-    companion object {
-        fun get(context: Context) = PowerMonitorReader(context.applicationContext)
 
         fun finePermissionDefined(context: Context): Boolean = Build.VERSION.SDK_INT >= 35 && runCatching {
             context.packageManager.getPermissionInfo(FINE_POWER_MONITOR_PERMISSION, 0)

@@ -10,6 +10,9 @@ package codes.swistak.batterymonitor.ui.diagnostics
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
+import codes.swistak.batterymonitor.advancedstats.FULL_BATTERY_PERCENT
+import codes.swistak.batterymonitor.advancedstats.capacityHealthPercent
+import codes.swistak.batterymonitor.advancedstats.sameCapacitySupply
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsDurationFormatter
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
@@ -56,6 +59,7 @@ internal data class DiagnosticRow(
     val oem: DiagnosticOemDetails? = null,
     val intervalMillis: Long? = null,
     val unconfirmedKey: Boolean = false,
+    val validationMessage: Int = 0,
 )
 
 internal enum class DiagnosticSection { BATTERY, CHARGING, COMPONENTS, RAW, PREDICTOR }
@@ -385,9 +389,9 @@ internal fun normalizedDiagnosticGroups(
                 row(
                     R.string.diag_field_full_charge_capacity,
                     "charge_full",
-                    snapshot.fullChargeUah,
+                    snapshot.reportedFullChargeUah,
                     "µAh",
-                    charge(snapshot.fullChargeUah),
+                    charge(snapshot.reportedFullChargeUah),
                 ),
                 row(
                     R.string.diag_field_design_capacity,
@@ -524,7 +528,7 @@ internal fun rawDiagnosticGroups(snapshot: AdvancedBatterySnapshot): List<Diagno
                 "/sys/class/power_supply",
                 snapshot,
                 access,
-            ),
+            ).withCapacityChecks(),
             section = DiagnosticSection.RAW,
         ),
         DiagnosticGroup(
@@ -1172,20 +1176,46 @@ internal fun diagnosticGroupSources(group: DiagnosticGroup): String = group.rows
 }.distinct().joinToString(" · ")
 
 internal fun capacityHealth(snapshot: AdvancedBatterySnapshot): Double? {
-    val fullSource = snapshot.fieldSources["charge_full"] ?: return null
-    val designSource = snapshot.fieldSources["charge_full_design"] ?: return null
-    if (fullSource.substringBeforeLast('/') != designSource.substringBeforeLast('/')) return null
-    val full = snapshot.fullChargeUah?.takeIf { it > 0 } ?: return null
-    val design = snapshot.designChargeUah?.takeIf { it > 0 } ?: return null
-    if (full > design) return null
-    return full * 100.0 / design
+    val sources = snapshot.fieldSources
+    if (!sameCapacitySupply(sources["charge_full"], sources["charge_full_design"])) return null
+    return capacityHealthPercent(snapshot.reportedFullChargeUah, snapshot.designChargeUah)
 }
 
-internal fun inconsistentCapacities(group: DiagnosticGroup): Boolean =
-    group.rows.firstOrNull { it.rawKey == "charge_full" }?.rawValue?.toLongOrNull()?.let { full ->
-        group.rows.firstOrNull { it.rawKey == "charge_full_design" }?.rawValue?.toLongOrNull()
-            ?.takeIf { it > 0 }?.let { full > it }
-    } == true
+internal fun inconsistentCapacities(group: DiagnosticGroup): Boolean {
+    val full = group.rows.firstOrNull { it.rawKey == "charge_full" }
+    val design = group.rows.firstOrNull { it.rawKey == "charge_full_design" }
+    return !(full == null || design == null) && full.accessMethod == design.accessMethod &&
+        sameCapacitySupply(full.source, design.source) &&
+        capacityHealthPercent(full.rawValue?.toLongOrNull(), design.rawValue?.toLongOrNull()) == null
+}
+
+private fun List<DiagnosticRow>.withCapacityChecks(): List<DiagnosticRow> {
+    val rows = associateBy { it.rawKey }
+    val supplies = AdvancedBatteryStatsCollector.batterySupplyNames(rows.mapValues { it.value.rawValue.orEmpty() })
+    return map { row ->
+        val supply = row.rawKey.substringBefore('/')
+        if (supply !in supplies) return@map row
+        val value = row.rawValue?.trim()?.toLongOrNull() ?: return@map row
+        fun other(key: String) = rows["$supply/$key"]?.takeUnless { it.retained || row.retained }
+            ?.rawValue?.trim()?.toLongOrNull()
+
+        when (row.rawKey.substringAfter('/')) {
+            "charge_full" -> {
+                val design = other("charge_full_design")
+                val invalid = design != null && capacityHealthPercent(value, design) == null
+                row.copy(unit = "µAh", validationMessage = if (invalid) R.string.diag_capacity_inconsistent else 0)
+            }
+
+            "charge_full_design" -> row.copy(unit = "µAh")
+
+            "charge_now" -> if (value == 0L && other("capacity") in 1L..FULL_BATTERY_PERCENT.toLong()) {
+                row.copy(validationMessage = R.string.diag_charge_now_inconsistent)
+            } else row
+
+            else -> row
+        }
+    }
+}
 
 internal fun filterRawGroups(groups: List<DiagnosticGroup>, query: String): List<DiagnosticGroup> {
     val trimmed = query.trim()
@@ -1250,6 +1280,9 @@ internal fun diagnosticReport(
         val rows = group.rows.filter { it.includeInReport(group.section, includeRaw) }
         if (rows.isEmpty()) return@forEach
         appendLine(label(group.title))
+        if (group.title == R.string.diag_section_capacity && inconsistentCapacities(group)) {
+            appendLine(label(R.string.diag_capacity_inconsistent))
+        }
         for (row in rows) {
             val checkStatus = when {
                 row.oem != null -> row.oem.status
@@ -1270,6 +1303,7 @@ internal fun diagnosticReport(
             )
             if (includeRaw && (row.oem == null || row.isRaw)) append("; raw=${row.rawValue}")
             append("; unit=${row.unit}")
+            if (row.validationMessage != 0) append("; validation=${label(row.validationMessage)}")
             if (row.checkedAtMillis > 0) append("; checked_at=${row.checkedAtMillis}")
             row.intervalMillis?.let { append("; interval_ms=$it") }
             if (row.observedElapsedMillis != null && group.section == DiagnosticSection.COMPONENTS && row.oem == null) {

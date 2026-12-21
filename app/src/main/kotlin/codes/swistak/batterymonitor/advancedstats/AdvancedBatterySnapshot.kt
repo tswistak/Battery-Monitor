@@ -20,6 +20,23 @@ import codes.swistak.batterymonitor.advancedstats.oem.writeOemReadings
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import kotlin.math.roundToInt
 
+internal const val MAX_BATTERY_CAPACITY_MAH = 100_000L
+internal const val MAX_BATTERY_CAPACITY_UAH = MAX_BATTERY_CAPACITY_MAH * 1000L
+internal const val FULL_BATTERY_PERCENT = 100
+private const val MAX_ESTIMATED_HEALTH_PERCENT = 110.0
+
+internal fun capacityHealthPercent(fullUah: Long?, designUah: Long?): Double? {
+    if (fullUah == null || designUah == null) return null
+    return if (fullUah in 1..MAX_BATTERY_CAPACITY_UAH && designUah in 1..MAX_BATTERY_CAPACITY_UAH) {
+        (fullUah.toDouble() * FULL_BATTERY_PERCENT / designUah).takeIf { it in 1.0..MAX_ESTIMATED_HEALTH_PERCENT }
+    } else null
+}
+
+internal fun sameCapacitySupply(fullSource: String?, designSource: String?): Boolean =
+    fullSource != null && designSource != null && fullSource != designSource &&
+        fullSource.startsWith("/sys/class/power_supply/") &&
+        fullSource.substringBeforeLast('/') == designSource.substringBeforeLast('/')
+
 internal data class DiagnosticCheck(
     val time: BatteryMeasurementTime,
     val failed: Boolean = false,
@@ -193,7 +210,7 @@ internal class AdvancedBatterySnapshot {
             energyCounterNwh = it
         }
         keep("cycle_count", cycleCount, previous.cycleCount) { cycleCount = it }
-        keep("charge_full", fullChargeUah, previous.fullChargeUah) { fullChargeUah = it }
+        keep("charge_full", reportedFullChargeUah, previous.reportedFullChargeUah) { fullChargeUah = it }
         keep("charge_full_design", designChargeUah, previous.designChargeUah) {
             designChargeUah = it
         }
@@ -287,7 +304,23 @@ internal class AdvancedBatterySnapshot {
     var currentAverageUa: Long? = null
     var energyCounterNwh: Long? = null
     var cycleCount: Long? = null
-    var fullChargeUah: Long? = null
+
+    // Keep the reported number for Diagnostics and IPC. Validate on access because
+    // either field can arrive first or be retained from an earlier failed refresh.
+    var reportedFullChargeUah: Long? = null
+        private set
+    var fullChargeUah: Long?
+        get() = reportedFullChargeUah?.takeIf { full ->
+            full in 1..MAX_BATTERY_CAPACITY_UAH && (
+                designChargeUah == null ||
+                    !sameCapacitySupply(fieldSources["charge_full"], fieldSources["charge_full_design"]) ||
+                    capacityHealthPercent(full, designChargeUah) != null
+                )
+        }
+        set(value) {
+            reportedFullChargeUah = value
+        }
+
     var designChargeUah: Long? = null
     var maxChargingCurrentUa: Long? = null
     var maxChargingVoltageUv: Long? = null
@@ -379,7 +412,7 @@ internal class AdvancedBatterySnapshot {
         putLong(bundle, KEY_CURRENT_AVERAGE_UA, currentAverageUa)
         putLong(bundle, KEY_ENERGY_COUNTER_NWH, energyCounterNwh)
         putLong(bundle, KEY_CYCLE_COUNT, cycleCount)
-        putLong(bundle, KEY_FULL_CHARGE_UAH, fullChargeUah)
+        putLong(bundle, KEY_FULL_CHARGE_UAH, reportedFullChargeUah)
         putLong(bundle, KEY_DESIGN_CHARGE_UAH, designChargeUah)
         putLong(bundle, KEY_MAX_CHARGING_CURRENT_UA, maxChargingCurrentUa)
         putLong(bundle, KEY_MAX_CHARGING_VOLTAGE_UV, maxChargingVoltageUv)
