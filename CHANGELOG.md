@@ -5,6 +5,7 @@
 ### Improved
 
 - Native support for popular Shizuku forks.
+- App icon is now showing a fuller battery to be less confusing (#244).
 
 ## 2.2.1
 
