@@ -86,6 +86,8 @@ Targets support estimates and alarms; Battery Monitor does not set a hardware ch
 - Light, dark and true-black appearance, with dynamic colors on supported devices
 - Additional readings through ADB-granted permissions, Shizuku or root. Diagnostics shows which source provided each reading. 
 
+The **Use Shizuku** switch also works with [Shevery](https://github.com/HmnDev-Tech/shevery), [Shizuku+](https://github.com/thejaustin/ShizukuPlus), [Shizako](https://github.com/cr1437/Shizako) and [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next). Start one manager at a time and grant Battery Monitor access there. No compatibility app is required.
+
 Requires Android 8.0/API 26 or newer. Optional readings, manufacturer-specific charging-limit detection and Live Updates depend on the device and Android version. Ordinary monitoring works with standard Android permissions.
 
 ## Privacy

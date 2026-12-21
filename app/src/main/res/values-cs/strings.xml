@@ -644,7 +644,8 @@
     <string name="pref_root_request_failed">Aplikaci Battery Monitor se nepodařilo získat přístup root.</string>
     <string name="pref_use_privileged_access_help" formatted="false">Vyberte, které způsoby přístupu smí Battery Monitor používat k získávání dalších údajů pro diagnostiku, aktuální stav a historii. Každý přepínač funguje samostatně.</string>
     <string name="adb_help_commands_below">Příkazy ADB najdete níže.</string>
-    <string name="pref_use_shizuku_help">Nainstalujte Shizuku a podle pokynů v aplikaci spusťte jeho službu. Pak zapněte tento přepínač a na výzvu povolte této aplikaci přístup.</string>
+    <string name="pref_use_shizuku_help">Nainstalujte Shizuku a podle pokynů v aplikaci spusťte jeho službu. Pak zapněte tento přepínač a na výzvu povolte této aplikaci přístup.\n
+    Aplikace má také vestavěnou podporu pro čtyři forky Shizuku (Shevery, Shizuku+, Shizako a Shizuku Next).</string>
     <string name="pref_use_root_help">Na zařízení s rootem zapněte tento přepínač a v Magisku nebo jiném správci rootu schvalte žádost této aplikace o oprávnění superuživatele.</string>
     <string name="adb_help_battery_stats">Oprávnění BATTERY_STATS může zpřístupnit datum výroby, datum prvního použití a na některých verzích Androidu také kondici baterie. Zařízení musí tyto údaje poskytovat.</string>
     <string name="adb_help_dump">Oprávnění DUMP umožňuje aplikaci Battery Monitor číst výpisy systémových služeb Androidu. Podle zařízení mohou obsahovat teplotu baterie, stav omezování výkonu kvůli teplotě, limity nabíjení, zdroj napájení a informaci o nízkém stavu baterie.</string>

@@ -990,9 +990,12 @@ class DiagnosticsFragment :
     }
 
     private fun openShizuku() {
-        val launchIntent = requireContext().packageManager.getLaunchIntentForPackage(
+        val launchIntent = listOf(
             "moe.shizuku.privileged.api",
-        )
+            "com.hamondev.shevery",
+            "af.shizuku.plus.api",
+            "com.churan.shizako",
+        ).firstNotNullOfOrNull(requireContext().packageManager::getLaunchIntentForPackage)
         if (launchIntent != null) {
             startActivity(launchIntent)
         } else {
