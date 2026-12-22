@@ -342,8 +342,11 @@ internal object OplusLifecycleSource : OemDataSource {
 
     override fun matches(device: OemDevice) = device.isOplus()
 
-    override fun collect(access: OemReadAccess) = access.files((fields + identifiers).map { "$BATTERY/$it" }).map {
-        if (it.path.substringAfterLast('/') in identifiers) it.copy(sensitivity = OemSensitivity.IDENTIFIER) else it
+    override fun collect(access: OemReadAccess): List<OemRaw> {
+        val requested = if (OnePlusQpnpSource.skipIdentifiers(access)) fields else fields + identifiers
+        return access.files(requested.map { "$BATTERY/$it" }).map {
+            if (it.path.substringAfterLast('/') in identifiers) it.copy(sensitivity = OemSensitivity.IDENTIFIER) else it
+        }
     }
 
     override fun interpret(raw: List<OemRaw>): List<OemMeasurement> = raw.mapNotNull { reading ->

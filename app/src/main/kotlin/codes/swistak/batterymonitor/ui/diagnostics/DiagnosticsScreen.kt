@@ -169,6 +169,7 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
             it.oem?.let { details -> putBundle("oem", details.toBundle()) }
             it.intervalMillis?.let { interval -> putLong("intervalMillis", interval) }
             putBoolean("unconfirmedKey", it.unconfirmedKey)
+            putInt("validationMessage", it.validationMessage)
         }
     }
 }, restore = { saved ->
@@ -195,6 +196,7 @@ internal val DiagnosticRowSaver = Saver<DiagnosticRow?, Bundle>(save = { row ->
         intervalMillis = saved.getLong("intervalMillis")
             .takeIf { saved.containsKey("intervalMillis") },
         unconfirmedKey = saved.getBoolean("unconfirmedKey"),
+        validationMessage = saved.getInt("validationMessage"),
     )
 })
 
@@ -576,8 +578,16 @@ internal fun DiagnosticsScreen(
             if (rawTab) item(key = "raw:start", contentType = "rawStart") {
                 Spacer(Modifier.height(1.dp))
             }
-            if (componentsTab && liveComponents) item(key = "components:public") {
+            if (componentsTab) item(key = "components:public") {
                 ComponentMonitorHeader(state.componentMonitor)
+            }
+            if (overview && !componentsVisible) item(key = "monitor:discovery") {
+                Text(
+                    stringResource(R.string.diag_component_energy) + " · " +
+                        stringResource(state.componentMonitor.discovery.status.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (overview) {
                 item(key = "operation") {
@@ -792,7 +802,7 @@ internal fun DiagnosticsScreen(
                     }
                 }
             }
-            if (visibleTab == DiagnosticsTab.BATTERY) item(key = "charge:assessment") {
+            if (visibleTab == DiagnosticsTab.BATTERY) item {
                 DiagnosticCard(stringResource(R.string.charge_assessment)) {
                     Column(
                         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -922,6 +932,7 @@ internal fun DiagnosticsScreen(
                         Text(stringResource(R.string.diag_missing_reading))
                     }
                     if (explanation != 0) Text(stringResource(explanation))
+                    if (row.validationMessage != 0) Text(stringResource(row.validationMessage))
                     if (row.unconfirmedKey) Text(stringResource(R.string.diag_profile_unconfirmed))
                     row.intervalMillis?.let { time ->
                         val interval =
@@ -1008,6 +1019,7 @@ internal fun DiagnosticsScreen(
     if (dialogsAllowed && dialog == "report") {
         val createReport = remember {
             val captureTime = System.currentTimeMillis()
+            val captureElapsed = android.os.SystemClock.elapsedRealtime()
             val reportCache = DiagnosticsProjectionCache()
             val render: (Boolean) -> String = { includeRaw ->
                 val reportPredictor = preparePredictorDiagnostics(
@@ -1067,6 +1079,9 @@ internal fun DiagnosticsScreen(
                     if (reportPredictor.combined != null && monitorAvailability != MonitoringAvailability.LIVE) {
                         appendLine(resources.getString(R.string.current_stale))
                     }
+                    if (!includeRaw) appendLine(
+                        state.componentMonitor.monitorReport(captureElapsed),
+                    )
                     append(diagnosticReport(readings, resources::getString, includeRaw, locale))
                     if (components.isNotBlank()) {
                         appendLine(resources.getString(R.string.history_components))
@@ -1097,12 +1112,12 @@ private fun ComponentMonitorHeader(state: ComponentMonitorState) {
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
+        Text(
+            stringResource(state.discovery.status.label),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (state.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (state.failed) {
-            Text(
-                stringResource(R.string.diag_component_unavailable),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
             state.readings.values.maxOfOrNull { it.sourceTimeMillis }?.let { lastRead ->
                 Text(
                     stringResource(R.string.current_detail_time, diagnosticTime(lastRead)),

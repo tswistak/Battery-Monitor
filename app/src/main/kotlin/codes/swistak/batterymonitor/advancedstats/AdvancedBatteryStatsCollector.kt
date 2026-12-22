@@ -24,6 +24,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.advancedstats.oem.OemReadTransport
 import codes.swistak.batterymonitor.advancedstats.oem.OemTelemetry
 import codes.swistak.batterymonitor.advancedstats.oem.ServiceDiagnosticsSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OnyxFrontlightSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherLenovoSource
 import codes.swistak.batterymonitor.common.CommandExecutor
@@ -568,30 +569,40 @@ internal object AdvancedBatteryStatsCollector {
         if (snapshot.capacityLevel == null) snapshot.capacityLevel =
             text("capacity_level", "capacity_level")
         if (snapshot.cycleCount == null) snapshot.cycleCount = number("cycle_count") { it > 0 }
-        if (snapshot.fullChargeUah == null) snapshot.fullChargeUah =
-            number("charge_full") { it > 0 }
-        if (snapshot.designChargeUah == null) snapshot.designChargeUah =
-            number("charge_full_design") { it > 0 }
-
-        val fullSource = snapshot.fieldSources["charge_full"]
-        val designSource = snapshot.fieldSources["charge_full_design"]
-        val mismatchedSysfsPair =
-            fullSource?.startsWith("$SYSFS_ROOT/") == true && designSource?.startsWith("$SYSFS_ROOT/") == true &&
-                fullSource.substringBeforeLast(
-                    '/',
-                ) != designSource.substringBeforeLast('/')
-        val pairSupply = supplies.firstOrNull {
-            (
-                parseLong(fields["$it/charge_full"])
-                    ?: 0
-                ) > 0 && (parseLong(fields["$it/charge_full_design"]) ?: 0) > 0
+        val legacyGauge = "bms" in supplies && snapshot.oemReadings.any {
+            it.provider == OnePlusQpnpSource.LEGACY.id && it.raw.path.startsWith("$SYSFS_ROOT/bms/")
         }
-        if (pairSupply != null && mismatchedSysfsPair) {
-            snapshot.fullChargeUah = parseLong(fields["$pairSupply/charge_full"])
-            snapshot.designChargeUah = parseLong(fields["$pairSupply/charge_full_design"])
-            snapshot.fieldSources["charge_full"] = "$SYSFS_ROOT/$pairSupply/charge_full"
-            snapshot.fieldSources["charge_full_design"] =
-                "$SYSFS_ROOT/$pairSupply/charge_full_design"
+        if (snapshot.cycleCount == null && legacyGauge && parseLong(fields["bms/cycle_count"]) == 0L) {
+            snapshot.cycleCount = 0L
+            snapshot.fieldSources["cycle_count"] = "$SYSFS_ROOT/bms/cycle_count"
+        }
+        // Prefer a usable pair over an unrelated or implausible first match. Otherwise
+        // preserve independent reports even when they cannot support a health estimate.
+        fun capacity(supply: String, key: String) =
+            parseLong(fields["$supply/$key"])?.takeIf { it in 1..MAX_BATTERY_CAPACITY_UAH }
+
+        fun hasValidPair(supply: String) =
+            capacityHealthPercent(capacity(supply, "charge_full"), capacity(supply, "charge_full_design")) != null
+
+        val pair = supplies.firstOrNull(::hasValidPair)
+        if (snapshot.designChargeUah == null) {
+            val supply = pair ?: supplies.firstOrNull { capacity(it, "charge_full_design") != null }
+            if (supply != null) {
+                snapshot.designChargeUah = capacity(supply, "charge_full_design")
+                snapshot.fieldSources["charge_full_design"] = "$SYSFS_ROOT/$supply/charge_full_design"
+            }
+        }
+        if (snapshot.reportedFullChargeUah == null) {
+            val supply = pair ?: supplies.firstOrNull {
+                capacity(it, "charge_full") != null && fields["$it/charge_full_design"] == null
+            } ?: supplies.firstOrNull {
+                snapshot.fieldSources["charge_full_design"] == "$SYSFS_ROOT/$it/charge_full_design" &&
+                    capacity(it, "charge_full") != null
+            }
+            if (supply != null) {
+                snapshot.fullChargeUah = capacity(supply, "charge_full")
+                snapshot.fieldSources["charge_full"] = "$SYSFS_ROOT/$supply/charge_full"
+            }
         }
     }
 

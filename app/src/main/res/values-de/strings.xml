@@ -677,7 +677,10 @@
     <string name="diag_field_design_capacity" formatted="false">Designkapazität</string>
     <string name="diag_profile_capacity">Nennkapazität (Systemenergieprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschätzter Zustand</string>
-    <string name="diag_capacity_inconsistent">Die gemeldete volle Kapazität übersteigt die Nennkapazität. Aus diesen Messwerten lässt sich kein zuverlässiger Akkuzustand schätzen.</string>
+    <string name="diag_capacity_inconsistent">Die gemeldeten Kapazitäten sind widersprüchlich. Der Akkuzustand lässt sich nicht zuverlässig schätzen.</string>
+    <string name="diag_capacity_malformed">Dieser Messwert in µAh ist keine ganze Zahl. Er wird bei der Berechnung der Kapazität und des Akkuzustands nicht berücksichtigt.</string>
+    <string name="diag_capacity_out_of_range">Dieser Messwert in µAh liegt außerhalb des unterstützten Bereichs. Er wird bei der Berechnung der Kapazität und des Akkuzustands nicht berücksichtigt.</string>
+    <string name="diag_charge_now_inconsistent">Der Akkumesschip meldete keine Restladung, obwohl der Akkustand über null lag. Dieser Messwert wird nicht berücksichtigt.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapazitätsstufe</string>
     <string name="diag_capacity_critical">Kritisch</string>
     <string name="diag_capacity_low">Niedrig</string>
@@ -697,9 +700,20 @@
     <string name="diag_charging_too_hot">Zu heiß zum Laden</string>
 
     <string name="diag_component_energy">Komponentenenergie</string>
+    <string name="diag_power_monitor_unsupported">Erfordert Android 15 oder höher</string>
+    <string name="diag_power_monitor_unchecked">Nicht geprüft</string>
+    <string name="diag_power_monitor_running">Kanäle werden gesucht…</string>
+    <string name="diag_power_monitor_empty">Android hat keine Kanäle zurückgegeben</string>
+    <string name="diag_power_monitor_filtered">Android hat nur nicht unterstützte Kanaltypen zurückgegeben</string>
+    <string name="diag_power_monitor_available">Kanäle verfügbar</string>
+    <string name="diag_power_monitor_timeout">Zeitüberschreitung bei der Kanalsuche</string>
+    <string name="diag_power_monitor_provider_failed">Anbieter für Energiemessdaten nicht erreichbar</string>
+    <string name="diag_power_monitor_platform_failed">Android konnte die Kanäle nicht auflisten</string>
+    <string name="diag_power_monitor_denied">Android hat den Zugriff verweigert</string>
+    <string name="diag_power_monitor_read_timeout">Zeitüberschreitung beim Auslesen der Kanäle</string>
     <string name="diag_help_component_energy">Jeder Zähler zeigt den Energieverbrauch einer Versorgungsleitung oder eines Subsystems ab dem Systemstart. Android misst die Energie von Versorgungsleitungen direkt und kann die Energie von Subsystemen schätzen. Die mittlere Leistung ergibt sich aus der Energieänderung und der Zeit zwischen zwei Messwerten. Android kann einen zwischengespeicherten Messwert liefern.\n
     Die Zähler für das gesamte Gerät erfassen den Betrieb im Akku- und Ladebetrieb. Messwerte von Versorgungsleitungen und Subsystemen können sich überschneiden.</string>
-    <string name="diag_component_unavailable">Messwerte zur Komponentenenergie sind vorübergehend nicht verfügbar.</string>
+    <string name="diag_component_unavailable">Erkannte Kanäle konnten nicht ausgelesen werden</string>
     <string name="diag_component_interval">Erfasstes Intervall: %1$s</string>
     <string name="diag_profile_title">Systemenergieprofil</string>
     <string name="diag_help_power_profile">Der Gerätehersteller stellt feste Parameter zur Modellierung des Verbrauchs und Eigenschaften wie die Nennkapazität des Akkus bereit.</string>
@@ -787,6 +801,7 @@
     <string name="diag_oem_field_ffc_enable">Schnellvolllademodus aktiviert</string>
     <string name="diag_oem_field_filtered_soc">Gefilterter Ladezustand</string>
     <string name="diag_oem_field_float_voltage_limit">Erhaltungsladespannungsgrenze</string>
+    <string name="diag_oem_field_gauge_charge_error">Fehler der Ladungsmessung im Akkumesschip</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Coulombzähler des Akkumesschips</string>
     <string name="diag_oem_field_gauge_current">Strom des Akkumesschips</string>
     <string name="diag_oem_field_gauge_delta_charge">Ladungskorrektur des Akkumesschips</string>
@@ -997,7 +1012,7 @@
     <string name="diag_additional_sources">Zusätzliche Quellen</string>
     <string name="diag_missing_reading">Die aktivierten Quellen haben keinen brauchbaren Messwert geliefert.</string>
     <string name="diag_missing_average">Der Durchschnittsstrom ist ein separater Gerätemesswert neben dem Momentanstrom. Battery Monitor berechnet keinen eigenen Durchschnitt, wenn das Gerät keinen liefert.</string>
-    <string name="diag_missing_estimated_health">Diese Schätzung benötigt positive Werte für die Vollladekapazität und die Nennkapazität desselben Akkus. Die Vollladekapazität darf die Nennkapazität nicht überschreiten.</string>
+    <string name="diag_missing_estimated_health">Für diese Schätzung sind vergleichbare Werte für die Vollladekapazität und die Nennkapazität desselben Akkus erforderlich.</string>
     <string name="diag_missing_charge_time">Dies ist die vom Gerät gemeldete Ladeschätzung. „Aktueller Zustand“ verwendet die eingestellte Vorhersagemethode von Battery Monitor und kann auch ohne Geräteschätzung eine Schätzung anzeigen.</string>
     <string name="diagnostics_predictor_help" formatted="false">Prüfen Sie gespeicherte Langzeitdurchschnittswerte und die aktuellen Eingabewerte der Vorhersage. Aktuelle Raten nutzen Änderungen des Akkuprozentsatzes und zeigen die Zeit für einen Prozentpunkt, die gewählte Methode, die aktive Ladequelle, beobachtete Punkte und Zeitdauern sowie die Einbeziehung des unvollständigen Intervalls. Die Fünf-Minuten- und Fünf-Prozentpunkte-Fenster nutzen für unbeobachtete Abschnitte die aktive Langzeitrate; übersprungene Ladestände werden interpoliert. Der aktuelle Zustand bleibt im Arbeitsspeicher und wird zurückgesetzt, wenn die Überwachung neu startet, zwischen Laden und Entladen wechselt oder sich die Ladequelle ändert. Gespeicherte erlernte Durchschnittswerte überstehen einen Neustart. Diese Daten sind von den Verlaufsprotokollen unabhängig; das Löschen von Protokollen setzt Schätzungen nicht zurück.</string>
     <string name="diag_check_failed" formatted="false">Der letzte Leseversuch ist fehlgeschlagen</string>

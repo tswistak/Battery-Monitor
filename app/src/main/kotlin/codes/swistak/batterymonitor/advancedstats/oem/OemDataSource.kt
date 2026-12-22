@@ -13,6 +13,7 @@
 package codes.swistak.batterymonitor.advancedstats.oem
 
 import android.os.Build
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 
 internal data class OemDevice(
@@ -56,7 +57,19 @@ internal interface OemDataSource {
     fun interpret(raw: List<OemRaw>): List<OemMeasurement>
 }
 
+internal const val BMS_DRIVER = "/sys/class/power_supply/bms/device/uevent"
+
 internal interface OemReadAccess {
+    val bmsDriver: OemRaw?
+        get() {
+            val raw = files(listOf(BMS_DRIVER), multiline = true).singleOrNull() ?: return null
+            if (raw.availability != OemAvailability.SUCCESS) return null
+            val lines = raw.value?.trim()?.lines() ?: return null
+            val identity = lines.firstOrNull { it.startsWith("DRIVER=") }
+                ?: lines.firstOrNull { it.startsWith("OF_COMPATIBLE_0=") }
+            return identity?.let { raw.copy(value = it) }
+        }
+
     val device: OemDevice
     val nowMillis: Long get() = System.currentTimeMillis()
     fun files(paths: List<String>, multiline: Boolean = false): List<OemRaw>
@@ -203,13 +216,12 @@ internal data class OemReading(
 
     // Include unsuccessful reads when an earlier compatible sample can be retained.
     fun retaining(previous: OemReading?): OemReading {
-        if (previous == null || previous.raw.value == null || previous.raw.path.startsWith("logcat / ") ||
-            previous.raw.availability != OemAvailability.SUCCESS ||
-            latestAvailability !in setOf(
-                OemAvailability.FAILED,
-                OemAvailability.NOT_READY,
-            )
+        if (previous?.raw?.value == null || previous.raw.path.startsWith("logcat / ") ||
+            previous.raw.availability != OemAvailability.SUCCESS
         ) return this
-        return copy(raw = previous.raw, measurements = previous.measurements, retained = true)
+        // Keep the legacy gauge's startup values as evidence, even after an earlier good sample.
+        val canRetain = latestAvailability == OemAvailability.FAILED ||
+            (latestAvailability == OemAvailability.NOT_READY && provider != OnePlusQpnpSource.LEGACY.id)
+        return if (canRetain) copy(raw = previous.raw, measurements = previous.measurements, retained = true) else this
     }
 }

@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.advancedstats.oem.providers
 
+import codes.swistak.batterymonitor.advancedstats.oem.BMS_DRIVER
 import codes.swistak.batterymonitor.advancedstats.oem.OemAvailability
 import codes.swistak.batterymonitor.advancedstats.oem.OemBatteryStatistic
 import codes.swistak.batterymonitor.advancedstats.oem.OemDataSource
@@ -27,7 +28,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
 private const val POWER_SUPPLY = "/sys/class/power_supply"
 private const val BMS = "$POWER_SUPPLY/bms"
 private const val BMS_DEVICE = "$BMS/device"
-private const val BMS_DRIVER = "$BMS_DEVICE/uevent"
+
 private const val MODEL_NAME = "$BMS/model_name"
 private const val CHARGER_DRIVER = "/sys/bus/platform/drivers/charger"
 private const val XM_POWER = "/sys/class/xm_power"
@@ -73,13 +74,7 @@ private fun OemRaw.state(scope: OemScope, metric: String = field, channel: Strin
             OemMeasurement(metric, path, it, OemUnit.NONE, OemKind.STATE, scope, channel)
         }
 
-// Use the parent device uevent. The power_supply uevent itself invokes property getters.
-private fun OemReadAccess.driverIdentity(path: String, expected: Set<String>): OemRaw? =
-    files(listOf(path), multiline = true).singleOrNull()?.let { raw ->
-        val driver = raw.successValue?.lineSequence()?.firstOrNull { it.startsWith("DRIVER=") }
-            ?.removePrefix("DRIVER=")
-        driver?.takeIf { it in expected }?.let { raw.copy(value = "DRIVER=$it") }
-    }
+internal const val QPNP_FG = "qcom,qpnp-fg"
 
 // The Xiaomi wrappers pass these firmware values through, generally without units.
 internal object XiaomiQcomBatterySource : OemDataSource {
@@ -295,7 +290,9 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
 
     override val id = "xiaomi.qpnp_gauge"
     override val schema = "qpnp-fg-qg-1"
-    private const val FG = "DRIVER=qcom,qpnp-fg"
+
+    private const val FG = "DRIVER=$QPNP_FG"
+
     private const val QG = "DRIVER=qcom,qpnp-qg"
     private val shared = listOf(
         "charge_full",
@@ -312,8 +309,7 @@ internal object XiaomiLegacyGaugeSource : OemDataSource {
     override fun matches(device: OemDevice) = device.isXiaomi()
 
     override fun collect(access: OemReadAccess): List<OemRaw> {
-        val driver = access.driverIdentity(BMS_DRIVER, setOf("qcom,qpnp-fg", "qcom,qpnp-qg"))
-            ?: return emptyList()
+        val driver = access.bmsDriver?.takeIf { it.value == FG || it.value == QG } ?: return emptyList()
         val extras = when (driver.value) {
             FG -> listOf("charge_now", "esr_count", "cycle_count_id", "capacity_raw")
 
@@ -456,7 +452,7 @@ internal object XiaomiMtkGaugeSource : OemDataSource {
     override fun matches(device: OemDevice) = device.isXiaomi()
 
     override fun collect(access: OemReadAccess): List<OemRaw> {
-        val driver = access.driverIdentity(BMS_DRIVER, setOf("bq28z610")) ?: return emptyList()
+        val driver = access.bmsDriver?.takeIf { it.value == "DRIVER=bq28z610" } ?: return emptyList()
         val model = access.files(listOf(MODEL_NAME)).singleOrNull()
         val modelName = model?.successValue
         val bms = access.fields(BMS, gaugeFields)

@@ -32,7 +32,9 @@ import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileCache
 import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
 import codes.swistak.batterymonitor.diagnostics.powerProfileResourceId
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBaseline
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorDiscovery
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorReader
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorStatus
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import codes.swistak.batterymonitor.privileged.RootBatteryManager
 import codes.swistak.batterymonitor.privileged.ShizukuUserServiceConnection
@@ -63,8 +65,11 @@ internal data class DiagnosticsState(
     val powerProfile: SystemPowerProfileSnapshot? = null,
     val powerProfileResourcePresent: Boolean = false,
     val componentMonitor: ComponentMonitorState = ComponentMonitorState(),
-    val componentDiscoveryPending: Boolean = false,
 ) {
+    val componentDiscoveryPending: Boolean
+        get() = componentMonitor.discovery.status == PowerMonitorStatus.UNCHECKED ||
+            componentMonitor.discovery.status == PowerMonitorStatus.RUNNING
+
     val privilegedAccessStatus: Int
         get() = when {
             !privilegedEnabled -> R.string.currently_disabled
@@ -173,7 +178,12 @@ internal class DiagnosticsViewModel(application: Application, private val profil
     private val mutableState = MutableStateFlow(
         DiagnosticsState(
             powerProfileResourcePresent = powerProfileResourceId(application.resources) != 0,
-            componentDiscoveryPending = Build.VERSION.SDK_INT >= 35,
+            componentMonitor = if (Build.VERSION.SDK_INT < 35) {
+                ComponentMonitorState(
+                    discovery = PowerMonitorDiscovery(status = PowerMonitorStatus.UNSUPPORTED),
+                    finePermission = FinePowerPermission.UNDEFINED,
+                )
+            } else ComponentMonitorState(),
         ),
     )
 
@@ -327,50 +337,43 @@ internal class DiagnosticsViewModel(application: Application, private val profil
         monitorJob?.cancel()
         val tab = selectedTab
         monitorJob = viewModelScope.launch {
-            val discovery = powerMonitorReader.discover(retry)
-            ensureActive()
+            val permission = when {
+                !PowerMonitorReader.finePermissionDefined(getApplication()) -> FinePowerPermission.UNDEFINED
+                PowerMonitorReader.finePermissionGranted(getApplication()) -> FinePowerPermission.GRANTED
+                else -> FinePowerPermission.NOT_GRANTED
+            }
             publish {
-                val channels = discovery.channels.ifEmpty {
-                    if (discovery.available) emptyList() else componentMonitor.channels
-                }
                 copy(
-                    componentDiscoveryPending = false,
                     componentMonitor = componentMonitor.copy(
-                        channels = channels,
-                        readings = componentMonitor.readings.filterKeys { it in channels },
-                        failed = !discovery.available,
-                        rawBatch = componentMonitor.rawBatch.takeIf { channels.isNotEmpty() },
-                        rawReadFailed = !discovery.available,
-                        checkedAtMillis = if (discovery.available) componentMonitor.checkedAtMillis
-                        else System.currentTimeMillis(),
+                        discovery = componentMonitor.discovery.copy(
+                            status = PowerMonitorStatus.RUNNING,
+                            available = false,
+                        ),
+                        finePermission = permission,
                     ),
                 )
             }
+            val discovery = powerMonitorReader.discover(retry)
+            ensureActive()
+            publish { copy(componentMonitor = componentMonitor.withDiscovery(discovery)) }
             if (!discovery.available || discovery.channels.isEmpty() || !tab.readsPowerMonitors) return@launch
-            val fine = tab == DiagnosticsTab.COMPONENTS && PowerMonitorReader.finePermissionDefined(
-                getApplication(),
-            ) && PowerMonitorReader.finePermissionGranted(getApplication())
+            val fine = tab == DiagnosticsTab.COMPONENTS && permission == FinePowerPermission.GRANTED
             while (isActive) {
-                val batch = powerMonitorReader.read()
+                val result = powerMonitorReader.readWithStatus()
                 ensureActive()
+                val batch = result.batch
                 val newReadings = batch?.let(powerMonitorBaseline::preview).orEmpty()
                 powerMonitorBaseline.commit(newReadings)
                 publish {
-                    val channels = batch?.channels ?: componentMonitor.channels
+                    val current = componentMonitor.withDiscovery(result.discovery)
+                    val raw = batch?.takeIf { it.rawSamples.isNotEmpty() }
                     copy(
-                        componentMonitor = componentMonitor.copy(
-                            channels = channels,
-                            readings = (componentMonitor.readings + newReadings.associateBy { it.channel }).filterKeys {
-                                it in
-                                    channels
-                            },
-                            latestChannels = batch?.samples.orEmpty()
-                                .mapTo(mutableSetOf()) { it.channel },
-                            failed = batch == null || (channels.isNotEmpty() && batch.samples.isEmpty()),
-                            rawBatch = batch ?: componentMonitor.rawBatch,
-                            rawReadFailed = batch == null,
-                            checkedAtMillis = batch?.collectedTimeMillis
-                                ?: System.currentTimeMillis(),
+                        componentMonitor = current.copy(
+                            readings = current.readings + newReadings.associateBy { it.channel },
+                            latestChannels = batch?.samples.orEmpty().mapTo(mutableSetOf()) { it.channel },
+                            rawBatch = raw ?: current.rawBatch,
+                            rawReadFailed = raw == null && current.failed,
+                            checkedAtMillis = batch?.collectedTimeMillis ?: System.currentTimeMillis(),
                         ),
                     )
                 }

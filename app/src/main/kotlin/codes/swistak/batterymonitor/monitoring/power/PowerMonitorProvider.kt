@@ -28,42 +28,11 @@ internal class PowerMonitorProvider : ContentProvider() {
         val collector = PowerMonitorHost.get(requireNotNull(context))
         return runBlocking {
             when (method) {
-                POWER_MONITOR_DISCOVER -> {
-                    val discovery = collector.discover(retry = extras?.getBoolean("retry") == true)
-                    Bundle().apply {
-                        putBoolean("available", discovery.available)
-                        putParcelableArrayList(
-                            "channels",
-                            ArrayList(discovery.channels.map { it.toBundle() }),
-                        )
-                    }
-                }
+                POWER_MONITOR_DISCOVER -> PowerMonitorReadResult(
+                    collector.discover(retry = extras?.getBoolean("retry") == true),
+                ).toBundle()
 
-                POWER_MONITOR_READ -> {
-                    val batch = collector.read()
-                    Bundle().apply {
-                        if (batch != null) {
-                            putLong("elapsed", batch.collectedElapsedMillis)
-                            putLong("time", batch.collectedTimeMillis)
-                            putParcelableArrayList(
-                                "channels",
-                                ArrayList(batch.channels.map { it.toBundle() }),
-                            )
-                            putParcelableArrayList(
-                                "samples",
-                                ArrayList(
-                                    batch.rawSamples.map { sample ->
-                                        sample.channel.toBundle().apply {
-                                            putLong("energy", sample.energyMicroJoules)
-                                            putLong("source", sample.sourceElapsedMillis)
-                                            putString("identity", sample.identity)
-                                        }
-                                    },
-                                ),
-                            )
-                        }
-                    }
-                }
+                POWER_MONITOR_READ -> collector.readWithStatus().toBundle()
 
                 else -> throw IllegalArgumentException("Unknown power monitor operation")
             }
@@ -87,4 +56,32 @@ internal class PowerMonitorProvider : ContentProvider() {
 
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException()
+}
+
+internal fun PowerMonitorReadResult.toBundle() = Bundle().apply {
+    putBoolean("available", discovery.available)
+    putString("status", discovery.status.name)
+    putParcelableArrayList("channels", ArrayList(discovery.channels.map { it.toBundle() }))
+    putBundle(
+        "counts",
+        Bundle().apply { discovery.typeCounts.forEach { (type, count) -> putInt(type.toString(), count) } },
+    )
+    discovery.detectionMillis?.let { putLong("detection", it) }
+    discovery.lastDataElapsedMillis?.let { putLong("lastData", it) }
+    if (batch != null) {
+        putLong("elapsed", batch.collectedElapsedMillis)
+        putLong("time", batch.collectedTimeMillis)
+        putParcelableArrayList(
+            "samples",
+            ArrayList(
+                batch.rawSamples.map { sample ->
+                    sample.channel.toBundle().apply {
+                        putLong("energy", sample.energyMicroJoules)
+                        putLong("source", sample.sourceElapsedMillis)
+                        putString("identity", sample.identity)
+                    }
+                },
+            ),
+        )
+    }
 }

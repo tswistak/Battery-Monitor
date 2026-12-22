@@ -5,6 +5,15 @@
 ### Improved
 
 - Native support for popular Shizuku forks.
+- Clearer status for missing component energy readings.
+- Support for older CPU power profiles.
+- More battery readings on OnePlus devices with compatible Qualcomm fuel gauges.
+
+### Fixed
+
+- Diagnostics could open scrolled to the bottom.
+- Component energy detection could get stuck after a timeout.
+- Incorrect battery health estimates and false zero readings for remaining charge.
 
 ## 2.2.1
 

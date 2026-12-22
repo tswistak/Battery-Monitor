@@ -13,6 +13,9 @@
 package codes.swistak.batterymonitor.advancedstats.oem
 
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.advancedstats.FULL_BATTERY_PERCENT
+import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_MAH
+import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_UAH
 import codes.swistak.batterymonitor.advancedstats.oem.providers.ComponentPac1934Provider
 import codes.swistak.batterymonitor.advancedstats.oem.providers.ComponentQcomSleepProvider
 import codes.swistak.batterymonitor.advancedstats.oem.providers.ComponentQtiEpmProvider
@@ -22,6 +25,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.providers.MediaTekMt6375So
 import codes.swistak.batterymonitor.advancedstats.oem.providers.MediaTekMt6878SwpmSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.MediaTekMt6895SwpmSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.MotorolaBatteryLogSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OplusBatteryLogSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OplusChargeTimeLogSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OplusConfigfsSource
@@ -115,10 +119,26 @@ internal object OemTelemetry {
                     snapshot.oemReadings = readings
                     return
                 }
-                readings += row
+                readings += row.checkRemainingCharge(snapshot)
             }
         }
         snapshot.oemReadings = readings
+    }
+
+    private fun OemReading.checkRemainingCharge(snapshot: AdvancedBatterySnapshot): OemReading {
+        if (!raw.path.endsWith("/charge_now") || raw.value?.trim()?.toLongOrNull() != 0L) return this
+        val supply = raw.path.removePrefix("/sys/class/power_supply/").substringBefore('/')
+        val key = "$supply/capacity"
+        val percent = snapshot.sysfsValues.getOrNull(snapshot.sysfsLabels.indexOf(key))?.trim()?.toIntOrNull()
+        return if (percent !in 1..FULL_BATTERY_PERCENT) this else copy(
+            measurements = measurements.map {
+                if (it.metric != "charge_remaining") it else it.copy(
+                    metric = "charge_now",
+                    sensitivity = OemSensitivity.RAW,
+                    note = "Excluded because the same gauge reported a nonzero battery level.",
+                )
+            },
+        )
     }
 
     private fun collectProvider(
@@ -255,13 +275,15 @@ internal object OemTelemetry {
     private fun positiveMicroAmpHours(value: Long, unit: OemUnit): Long? {
         if (value <= 0) return null
         return when (unit) {
-            OemUnit.UAh -> value
-            OemUnit.MAh -> value.takeIf { it <= Long.MAX_VALUE / 1000 }?.times(1000)
+            OemUnit.UAh -> value.takeIf { it <= MAX_BATTERY_CAPACITY_UAH }
+            OemUnit.MAh -> value.takeIf { it <= MAX_BATTERY_CAPACITY_MAH }?.times(1000)
             else -> null
         }
     }
 
     private val oemSources = listOf(
+        OnePlusQpnpSource.LEGACY,
+        OnePlusQpnpSource.GEN3,
         OplusConfigfsSource,
         OplusLifecycleSource,
         OplusBatteryLogSource,

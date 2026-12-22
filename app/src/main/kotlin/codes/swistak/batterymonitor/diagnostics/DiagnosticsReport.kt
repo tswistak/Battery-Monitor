@@ -43,7 +43,10 @@ internal object DiagnosticsReport {
         val debugLogs: String,
         val oemReadings: List<OemReading>,
         val oemLimitations: List<String>,
-    )
+    ) {
+        fun withPowerMonitorReport(report: String): Captured =
+            if (report.isEmpty()) this else copy(summary = "$summary$report\n")
+    }
 
     data class ProcessExit(val summary: String, val description: String?)
 

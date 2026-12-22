@@ -677,7 +677,10 @@
     <string name="diag_field_design_capacity" formatted="false">Ontwerpcapaciteit</string>
     <string name="diag_profile_capacity">Nominale capaciteit (systeemprofiel voor energieverbruik)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschatte gezondheid</string>
-    <string name="diag_capacity_inconsistent">De gemelde volledige capaciteit is hoger dan de ontwerpcapaciteit. Met deze metingen kan geen betrouwbare schatting van de batterijgezondheid worden berekend.</string>
+    <string name="diag_capacity_inconsistent">De gemelde capaciteiten zijn tegenstrijdig. De batterijgezondheid kan niet betrouwbaar worden geschat.</string>
+    <string name="diag_capacity_malformed">Deze meetwaarde in µAh is geen geheel getal. De waarde telt niet mee bij het berekenen van de capaciteit en de gezondheid van de batterij.</string>
+    <string name="diag_capacity_out_of_range">Deze meetwaarde in µAh valt buiten het ondersteunde bereik. De waarde telt niet mee bij het berekenen van de capaciteit en de gezondheid van de batterij.</string>
+    <string name="diag_charge_now_inconsistent">De batterijmeter gaf een lading van nul aan terwijl het batterijniveau boven nul lag. Deze meting wordt buiten beschouwing gelaten.</string>
     <string name="diag_field_capacity_level" formatted="false">Capaciteitsniveau</string>
     <string name="diag_capacity_critical">Kritiek</string>
     <string name="diag_capacity_low">Laag</string>
@@ -697,9 +700,20 @@
     <string name="diag_charging_too_hot">Te heet om op te laden</string>
 
     <string name="diag_component_energy">Energie van onderdelen</string>
+    <string name="diag_power_monitor_unsupported">Vereist Android 15 of hoger</string>
+    <string name="diag_power_monitor_unchecked">Niet gecontroleerd</string>
+    <string name="diag_power_monitor_running">Kanalen zoeken…</string>
+    <string name="diag_power_monitor_empty">Android heeft geen kanalen teruggegeven</string>
+    <string name="diag_power_monitor_filtered">Er zijn alleen niet-ondersteunde kanaaltypen teruggegeven</string>
+    <string name="diag_power_monitor_available">Kanalen beschikbaar</string>
+    <string name="diag_power_monitor_timeout">Time-out bij het zoeken naar kanalen</string>
+    <string name="diag_power_monitor_provider_failed">De provider van energiemetingen is niet bereikbaar</string>
+    <string name="diag_power_monitor_platform_failed">Android kon de kanalen niet weergeven</string>
+    <string name="diag_power_monitor_denied">Android heeft de toegang geweigerd</string>
+    <string name="diag_power_monitor_read_timeout">Time-out bij het uitlezen van kanalen</string>
     <string name="diag_help_component_energy">Elke teller toont hoeveel energie een voedingslijn of subsysteem sinds het opstarten heeft verbruikt. Android meet de energie van voedingslijnen rechtstreeks en kan die van subsystemen schatten. Het gemiddelde vermogen wordt berekend aan de hand van de verandering in energie en de tijd tussen twee metingen. Android kan een eerder opgeslagen meting teruggeven.\n
     De tellers voor het hele apparaat omvatten gebruik op de accu en aan de oplader. Voedingslijnen en subsystemen kunnen elkaar overlappen.</string>
-    <string name="diag_component_unavailable">Energiemetingen van onderdelen zijn tijdelijk niet beschikbaar.</string>
+    <string name="diag_component_unavailable">De gevonden kanalen konden niet worden uitgelezen</string>
     <string name="diag_component_interval">Gemeten interval: %1$s</string>
     <string name="diag_profile_title">Systeemprofiel voor energieverbruik</string>
     <string name="diag_help_power_profile">De fabrikant van het apparaat levert vaste parameters om het verbruik te modelleren, met eigenschappen zoals de nominale batterijcapaciteit.</string>
@@ -787,6 +801,7 @@
     <string name="diag_oem_field_ffc_enable">Modus voor snel volledig opladen ingeschakeld</string>
     <string name="diag_oem_field_filtered_soc">Gefilterde laadtoestand</string>
     <string name="diag_oem_field_float_voltage_limit">Druppellaadspanningslimiet</string>
+    <string name="diag_oem_field_gauge_charge_error">Meetfout van de batterijmeter</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Coulombteller van de batterijmeter</string>
     <string name="diag_oem_field_gauge_current">Stroom van de batterijmeter</string>
     <string name="diag_oem_field_gauge_delta_charge">Ladingscorrectie van de batterijmeter</string>
@@ -997,7 +1012,7 @@
     <string name="diag_additional_sources">Aanvullende bronnen</string>
     <string name="diag_missing_reading">De ingeschakelde bronnen hebben geen bruikbare meting geleverd.</string>
     <string name="diag_missing_average">Gemiddelde stroom is een afzonderlijke apparaatmeting naast de momentane stroom. Battery Monitor berekent geen eigen gemiddelde als het apparaat er geen levert.</string>
-    <string name="diag_missing_estimated_health">Deze schatting vereist positieve waarden voor de capaciteit bij volledige lading en de ontwerpcapaciteit van dezelfde batterij. De capaciteit bij volledige lading mag niet hoger zijn dan de ontwerpcapaciteit.</string>
+    <string name="diag_missing_estimated_health">Voor deze schatting zijn vergelijkbare waarden nodig voor de capaciteit bij volledige lading en de ontwerpcapaciteit van dezelfde batterij.</string>
     <string name="diag_missing_charge_time">Dit is de laadschatting die het apparaat meldt. “Huidige status” gebruikt de ingestelde voorspellingsmethode van Battery Monitor en kan ook een schatting tonen als het apparaat er geen levert.</string>
     <string name="diagnostics_predictor_help" formatted="false">Bekijk opgeslagen langetermijngemiddelden en de recente invoer voor voorspellingen. Recente snelheden gebruiken veranderingen in het batterijpercentage en tonen de tijd voor één procentpunt, de gekozen methode, de actieve laadbron, waargenomen punten en tijdsduren en of het onvoltooide interval meetelt. De vensters van vijf minuten en vijf procentpunten gebruiken de actieve langetermijnsnelheid voor niet-waargenomen delen; overgeslagen niveaus worden geïnterpoleerd. De recente status blijft in het geheugen en wordt gereset wanneer de bewaking herstart, wisselt tussen opladen en ontladen of wanneer de laadbron verandert. Opgeslagen aangeleerde gemiddelden blijven na een herstart behouden. Deze gegevens staan los van geschiedenislogboeken; logboeken wissen reset de schattingen niet.</string>
     <string name="diag_check_failed" formatted="false">De laatste leespoging is mislukt</string>

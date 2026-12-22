@@ -682,7 +682,10 @@
     <string name="diag_field_design_capacity" formatted="false">Projektovani kapacitet</string>
     <string name="diag_profile_capacity">Nazivni kapacitet (sistemski profil potrošnje energije)</string>
     <string name="diag_field_estimated_health" formatted="false">Procenjeno stanje</string>
-    <string name="diag_capacity_inconsistent">Prijavljeni puni kapacitet premašuje projektovani. Iz ovih očitavanja nije moguće izračunati pouzdanu procenu zdravlja baterije.</string>
+    <string name="diag_capacity_inconsistent">Prijavljeni kapaciteti nisu dosledni. Zdravlje baterije se ne može pouzdano proceniti.</string>
+    <string name="diag_capacity_malformed">Vrednost u µAh nije ceo broj. Ne uzima se u obzir pri izračunavanju kapaciteta i zdravlja baterije.</string>
+    <string name="diag_capacity_out_of_range">Vrednost u µAh je izvan podržanog opsega. Ne uzima se u obzir pri izračunavanju kapaciteta i zdravlja baterije.</string>
+    <string name="diag_charge_now_inconsistent">Merač je prijavio nulti naboj iako je nivo napunjenosti baterije bio iznad nule. Ovo očitavanje se ne uzima u obzir.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivo kapaciteta</string>
     <string name="diag_capacity_critical">Kritična</string>
     <string name="diag_capacity_low">Niska</string>
@@ -702,9 +705,20 @@
     <string name="diag_charging_too_hot">Previše toplo za punjenje</string>
 
     <string name="diag_component_energy">Energija komponenti</string>
+    <string name="diag_power_monitor_unsupported">Potreban je Android 15 ili noviji</string>
+    <string name="diag_power_monitor_unchecked">Nije provereno</string>
+    <string name="diag_power_monitor_running">Pretraga kanala…</string>
+    <string name="diag_power_monitor_empty">Android nije vratio nijedan kanal</string>
+    <string name="diag_power_monitor_filtered">Android je vratio samo nepodržane tipove kanala</string>
+    <string name="diag_power_monitor_available">Kanali su dostupni</string>
+    <string name="diag_power_monitor_timeout">Isteklo je vreme za pretragu kanala</string>
+    <string name="diag_power_monitor_provider_failed">Povezivanje sa dobavljačem podataka o energiji nije uspelo</string>
+    <string name="diag_power_monitor_platform_failed">Android nije mogao da prikaže spisak kanala</string>
+    <string name="diag_power_monitor_denied">Android je odbio pristup</string>
+    <string name="diag_power_monitor_read_timeout">Isteklo je vreme za očitavanje kanala</string>
     <string name="diag_help_component_energy">Svaki brojač prikazuje energiju koju je napojna linija ili podsistem potrošio od pokretanja uređaja. Android direktno meri energiju napojnih linija i može da procenjuje energiju podsistema. Prosečna snaga se računa na osnovu promene energije i vremena između dva uzorka. Android može da vrati uzorak iz keša.\n
     Brojači celog uređaja obuhvataju rad na bateriji i rad s priključenim punjačem. Napojne linije i podsistemi mogu da se preklapaju.</string>
-    <string name="diag_component_unavailable">Očitavanja energije komponenti privremeno nisu dostupna.</string>
+    <string name="diag_component_unavailable">Očitavanje otkrivenih kanala nije uspelo</string>
     <string name="diag_component_interval">Interval merenja: %1$s</string>
     <string name="diag_profile_title">Sistemski profil potrošnje energije</string>
     <string name="diag_help_power_profile">Proizvođač uređaja daje stalne parametre za modelovanje potrošnje i podatke kao što je nazivni kapacitet baterije.</string>
@@ -792,6 +806,7 @@
     <string name="diag_oem_field_ffc_enable">Uključen režim brzog punjenja do kraja</string>
     <string name="diag_oem_field_filtered_soc">Filtrirano stanje napunjenosti</string>
     <string name="diag_oem_field_float_voltage_limit">Ograničenje napona održavanja</string>
+    <string name="diag_oem_field_gauge_charge_error">Greška pri merenju naboja meračem baterije</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Kulonski brojač merača baterije</string>
     <string name="diag_oem_field_gauge_current">Struja prema meraču baterije</string>
     <string name="diag_oem_field_gauge_delta_charge">Korekcija naboja meračem baterije</string>
@@ -1002,7 +1017,7 @@
     <string name="diag_additional_sources">Dodatni izvori</string>
     <string name="diag_missing_reading">Omogućeni izvori nisu vratili upotrebljivo očitavanje.</string>
     <string name="diag_missing_average">Prosečna struja je posebno očitavanje uređaja, različito od trenutne struje. Battery Monitor ne računa sopstveni prosek ako ga uređaj ne daje.</string>
-    <string name="diag_missing_estimated_health">Ova procena zahteva pozitivan kapacitet pri punom punjenju i pozitivan projektovani kapacitet iste baterije. Kapacitet pri punom punjenju ne sme premašiti projektovani.</string>
+    <string name="diag_missing_estimated_health">Za ovu procenu potrebni su uporedivi podaci o kapacitetu pri punoj napunjenosti i projektovanom kapacitetu iste baterije.</string>
     <string name="diag_missing_charge_time">Ovo je procena punjenja koju prijavljuje uređaj. „Trenutno stanje“ koristi podešeni metod predviđanja aplikacije Battery Monitor i može prikazati procenu čak i kada procena uređaja nije dostupna.</string>
     <string name="diagnostics_predictor_help" formatted="false">Pregledajte sačuvane dugoročne proseke i nedavne ulazne podatke predviđanja. Nedavne brzine koriste promene procenta baterije i prikazuju vreme za jedan procentni poen, izabrani metod, aktivni izvor punjenja, posmatrane poene i trajanja i da li je uključen nezavršeni interval. Prozori od pet minuta i pet poena koriste aktivnu dugoročnu brzinu za neposmatrane delove; preskočeni nivoi se interpoliraju. Nedavno stanje čuva se u memoriji i poništava kada se praćenje ponovo pokrene, pređe između punjenja i pražnjenja ili promeni izvor punjenja. Sačuvani naučeni proseci ostaju posle ponovnog pokretanja. Ovi podaci su nezavisni od evidencija istorije; brisanje evidencija ne poništava procene.</string>
     <string name="diag_check_failed" formatted="false">Poslednji pokušaj očitavanja nije uspeo</string>

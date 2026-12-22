@@ -37,6 +37,24 @@ class ChargePolicyTest {
     )
 
     @Test
+    fun oneContradictoryGaugePointLeavesThePlatformCounterAndUserChoicesAlone() {
+        val (hidden, values) = suspect()
+        val manual = hidden.manual(ChargeDisplay.CURRENT, true).widget(11, selected = true, show = true)
+        val enabled = values.set(ChargeDisplay.CURRENT, true)
+        val sample = ChargeTrendEvaluator.evaluate(
+            "single",
+            "/sys/class/power_supply/bms/charge_now",
+            charging = false,
+            listOf(ChargePoint(74, 0, 1000)),
+        )
+        assertEquals(ChargeTrend.INSUFFICIENT_DATA, sample.trend)
+        val widgets = setOf(11, 12)
+        assertEquals(manual to enabled, manual.complete(sample, enabled, widgets))
+        val gauge = ChargePolicy(source = sample.source)
+        assertEquals(gauge to initial, gauge.complete(sample, initial, widgets))
+    }
+
+    @Test
     fun recoveryNeedsTwoDistinctSessionsEachWayAndRestoresOnlyAutomaticChanges() {
         for (startingUp in listOf(true, false)) {
             val (hidden, values) = suspect()
