@@ -42,6 +42,47 @@ BENCHMARK_APK="macrobenchmark/build/outputs/apk/profile/macrobenchmark-profile.a
 
 Run `./gradlew -Pprofiling :app:lintProfile` to lint the profiling app. The macrobenchmark sources use the [JVM quality checks](README.md#code-quality). Both run without a device.
 
+## Google Play checks for February 15, 2027
+
+### Release code
+
+Build the same variant as the Play workflow. With the [Android CLI](https://developer.android.com/google/play/vitals/code-optimization) installed, inspect the bundle before upload.
+
+```sh
+./gradlew :app:bundleRelease
+BUNDLE=app/build/outputs/bundle/release/app-release.aab
+android analyze --analysis=optimization --format=json "$BUNDLE"
+```
+
+For the current single-module AGP build, the same inputs are available with `unzip`.
+
+```sh
+unzip -l "$BUNDLE" | awk '$4 ~ /\/dex\/classes[0-9]*\.dex$/ { bytes += $1 } END { if (!bytes) exit 1; print bytes " uncompressed DEX bytes" }'
+unzip -p "$BUNDLE" BUNDLE-METADATA/com.android.tools/r8.json
+```
+
+Subtract each of `stats.noOptimizationPercentage`, `stats.noShrinkingPercentage` and `stats.noObfuscationPercentage` from 100. Use 10 MB of uncompressed DEX as a conservative threshold for checking that each available score reaches 25% on every form factor. Confirm the uploaded artifact in **Play Console → App bundle explorer**.
+
+The AAB embeds its own mapping. For APK crash reports, download the matching workflow run's `apk-mapping-*` artifact before it expires. If the optional upload fails, preserve `app/build/outputs/mapping/release/mapping.txt` from the exact APK build.
+
+### Memory and bitmaps
+
+Use the isolated profile installation above. Open Current state, History and the trend widget preview, then return Home with monitoring enabled. Repeat with monitoring stopped. Capture the following per process at each step on Android 16 or newer.
+
+```sh
+"$ADB" -s "$SERIAL" shell '
+    head -1 /proc/meminfo
+    for pid in $(pidof codes.swistak.batterymonitor.profile codes.swistak.batterymonitor.profile:BIS); do
+        echo "PID $pid, oom_score_adj $(cat /proc/$pid/oom_score_adj)"
+        grep -E "^(RssAnon|VmSwap):" /proc/$pid/status
+        dumpsys meminfo -s "$pid" | grep -F "Bitmap ("
+    done'
+```
+
+For a release APK on a dedicated test device, substitute `codes.swistak.batterymonitor` and `codes.swistak.batterymonitor.BIS`. Add `RssAnon` and `VmSwap` from the same observation. Add the final kB columns for [malloced and nonmalloced bitmaps](https://developer.android.com/topic/performance/memory/guide/bitmaps). Record unavailable or denied counters as missing. Keep these snapshots separate from production percentiles.
+
+In **Play Console → Android vitals → Memory**, check each daily P90 over the rolling seven days for phones and tablets across versions with data. Compare against the [Play app thresholds](https://support.google.com/googleplay/android-developer/answer/18852573?hl=en) by state and total RAM. The lowest applicable anonymous RSS plus swap limits are 2 GB in the foreground and 1 GB for user-perceived services or background processes. Bitmap limits are 200 MB for user-perceived services and background processes and 400 MB when cached. Leave the production check pending while data is unavailable.
+
 ## Run a benchmark
 
 Choose a new run name for every attempt. Create fresh local and device output directories; if directory creation fails, stop and choose an unused name. Save the fixture anchor once, using the device clock:

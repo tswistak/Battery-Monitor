@@ -8,6 +8,7 @@
 - Clearer status for missing component energy readings.
 - Support for older CPU power profiles.
 - More battery readings on OnePlus devices with compatible Qualcomm fuel gauges.
+- Prepared app package for new Google Play Product Requirements (#241).
 
 ### Fixed
 

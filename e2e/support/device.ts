@@ -200,10 +200,24 @@ export async function stageHistoricalFixtures() {
     writeFileSync(join(reports, 'historical-fixture-provenance.json'), JSON.stringify(provenance, null, 2));
 }
 
+// A release APK rejects run-as. Use the disposable emulator's su with the installed app's UID.
+export async function asApplication(command: 'cat' | 'base64' | 'kill', ...args: string[]) {
+    if (process.env.E2E_RELEASE !== 'true') return shell('run-as', [appId, command, ...args]);
+    const packages = await shell('cmd', ['package', 'list', 'packages', '--user', '0', '-U', appId]);
+    const uid = packages
+        .split('\n')
+        .find((line) => line.startsWith(`package:${appId} uid:`))
+        ?.split('uid:')[1]
+        ?.trim();
+    assert(uid && /^\d+$/.test(uid) && Number(uid) >= 10000, 'Expected the installed app UID');
+    const files = command === 'kill' ? args : args.map((file) => `/data/user/0/${appId}/${file}`);
+    return shell('su', [uid, command, ...files]);
+}
+
 export async function readLivePreferences(file = 'sp_store_main'): Promise<Record<string, unknown>> {
     let xml: string;
     try {
-        xml = await shell('run-as', [appId, 'cat', `shared_prefs/${file}.xml`]);
+        xml = await asApplication('cat', `shared_prefs/${file}.xml`);
     } catch (error) {
         if (String(error).includes('No such file')) return {};
         throw error;
@@ -223,11 +237,11 @@ export async function readLivePreferences(file = 'sp_store_main'): Promise<Recor
 // Read the real current database without starting instrumentation or opening the updated Activity.
 export async function readLogRows(): Promise<(LogRow & { _id: number })[]> {
     const snapshot = join(reports, 'live-observations.db');
-    const content = await shell('run-as', [appId, 'base64', 'databases/logs.db']);
+    const content = await asApplication('base64', 'databases/logs.db');
     writeFileSync(snapshot, Buffer.from(content.replace(/\s/g, ''), 'base64'));
     rmSync(`${snapshot}-shm`, { force: true });
     try {
-        const wal = await shell('run-as', [appId, 'base64', 'databases/logs.db-wal']);
+        const wal = await asApplication('base64', 'databases/logs.db-wal');
         writeFileSync(`${snapshot}-wal`, Buffer.from(wal.replace(/\s/g, ''), 'base64'));
     } catch (error) {
         if (!String(error).includes('No such file')) throw error;

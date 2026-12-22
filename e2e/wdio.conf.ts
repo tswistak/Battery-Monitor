@@ -116,6 +116,13 @@ export const config: WebdriverIO.Config = {
             }).trim();
         assert.equal(property('ro.kernel.qemu'), '1', 'Physical devices are rejected; use a disposable emulator.');
         assert.equal(property('sys.boot_completed'), '1', 'Emulator has not completed booting.');
+        if (process.env.E2E_RELEASE === 'true') {
+            try {
+                execFileSync(adb, ['-s', process.env.ANDROID_SERIAL!, 'shell', 'su', '2000', 'id']);
+            } catch (cause) {
+                throw new Error('Release E2E needs a disposable emulator with su available to shell.', { cause });
+            }
+        }
         assert.match(
             property('persist.sys.locale') || property('ro.product.locale'),
             /^en(?:-US)?$/i,

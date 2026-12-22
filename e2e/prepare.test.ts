@@ -19,15 +19,18 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import AdmZip from 'adm-zip';
 import type { ApkMetadata } from './prepare.js';
 import {
     buildCurrentApks,
     isJarSignatureEntry,
     parseApkBadging,
     parseSigningCertificate,
+    preComplianceApk,
     prepareApks,
     validateUpgrade,
     verifyPinnedFile,
+    verifyReleaseDex,
 } from './prepare.js';
 import { resetBattery } from './support/device.js';
 import { checkSystemAppError, launchApplication } from './support/ui.js';
@@ -138,6 +141,50 @@ test('upgrade preflight rejects incompatible package, signing, versions and hist
     }
 });
 
+test('pre-compliance baseline requires a forward upgrade even when the version name is unchanged', () => {
+    const older = { ...apk(2002001), ...preComplianceApk };
+    assert.equal(older.versionName, '2.2.1');
+    assert.equal(older.versionCode, 2002001);
+    assert.throws(() => validateUpgrade(older, older, older.applicationId), /must exceed baseline/);
+    validateUpgrade(older, { ...older, versionCode: 2002002 }, older.applicationId);
+});
+
+test('release preflight verifies all APK DEX files against optimized and obfuscated bundle metadata', () => {
+    const root = mkdtempSync(join(tmpdir(), 'battery-monitor-dex-'));
+    try {
+        const bundle = join(root, 'app/build/outputs/bundle/release');
+        mkdirSync(bundle, { recursive: true });
+        mkdirSync(join(root, 'e2e/build/reports'), { recursive: true });
+        const path = join(root, 'app-release.apk');
+        const code = ['first', 'second'];
+        const apk = new AdmZip();
+        apk.addFile('classes.dex', Buffer.from(code[0]));
+        apk.addFile('classes2.dex', Buffer.from(code[1]));
+        apk.writeZip(path);
+        const options = { isObfuscationEnabled: true, isShrinkingEnabled: true, isOptimizationsEnabled: true };
+        const writeBundle = (flags: typeof options) => {
+            const archive = new AdmZip();
+            const dexFiles = code.map((bytes) => ({ checksum: createHash('sha256').update(bytes).digest('hex') }));
+            archive.addFile(
+                'BUNDLE-METADATA/com.android.tools/r8.json',
+                Buffer.from(JSON.stringify({ options: flags, dexFiles })),
+            );
+            archive.writeZip(join(bundle, 'app-release.aab'));
+        };
+        for (const key of Object.keys(options)) {
+            writeBundle({ ...options, [key]: false });
+            assert.throws(() => verifyReleaseDex(root, path), /disabled/);
+        }
+        writeBundle(options);
+        verifyReleaseDex(root, path);
+        apk.updateFile('classes2.dex', Buffer.from('changed'));
+        apk.writeZip(path);
+        assert.throws(() => verifyReleaseDex(root, path), /differs/);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
 test('fresh build invokes repository Gradle with bounded resources and propagates a real subprocess failure', () => {
     const directory = mkdtempSync(join(tmpdir(), 'battery-monitor-apk-build-'));
     try {
@@ -156,6 +203,14 @@ process.exit(17);
             '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g',
             '-Pe2e',
             ':app:assembleDebug',
+            ':e2eHelper:assembleDebug',
+        ]);
+        assert.throws(() => buildCurrentApks(directory, true));
+        assert.deepEqual(JSON.parse(readFileSync(join(directory, 'build-arguments.json'), 'utf8')).slice(2), [
+            '-Pe2e',
+            '-Pe2eRelease',
+            ':app:assembleRelease',
+            ':app:bundleRelease',
             ':e2eHelper:assembleDebug',
         ]);
         assert.match(

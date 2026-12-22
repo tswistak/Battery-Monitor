@@ -7,7 +7,9 @@
 */
 package codes.swistak.batterymonitor.widgets
 
+import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -139,6 +141,15 @@ class WidgetTrendInstrumentedTest {
         assertNotSame(first, bitmap(configuredContext(densityDpi = 420)))
         assertNotSame(first, bitmap(configuredContext(densityDpi = 400, fontScale = 1.5f)))
         assertNotSame(first, bitmap(context, axisColor = 0xffdddddd.toInt()))
+
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val application = instrumentation.targetContext.applicationContext as Application
+        assertSame(first, bitmap(context))
+        instrumentation.runOnMainSync { application.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) }
+        val redrawn = bitmap(context)
+        assertNotSame(first, redrawn)
+        assertTrue(first.sameAs(redrawn))
+        assertSame(redrawn, bitmap(context))
     }
 
     private fun configuredContext(densityDpi: Int, fontScale: Float = 1f): Context {

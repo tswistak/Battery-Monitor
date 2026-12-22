@@ -64,3 +64,14 @@ tasks.register('verifyPlatformOnlyRuntime') {
 tasks.named('preBuild').configure {
     dependsOn 'verifyPlatformOnlyRuntime'
 }
+
+if (project.hasProperty('e2eRelease')) {
+    def fixtures = layout.buildDirectory.dir('generated/fixtureAssets').get().asFile
+    def prepareFixtures = tasks.register('prepareFixtureAssets', Sync) {
+        dependsOn ':app:assembleDebug'
+        from(rootProject.file('app/build/outputs/apk/debug/app-debug.apk'))
+        into(fixtures)
+    }
+    android.sourceSets.main.assets.srcDir(fixtures)
+    tasks.named('preBuild').configure { dependsOn prepareFixtures }
+}

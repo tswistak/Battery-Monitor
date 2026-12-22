@@ -1,6 +1,7 @@
 import { browser, expect } from '@wdio/globals';
 import {
     appId,
+    asApplication,
     cleanScenario,
     readLivePreferences,
     readLogRows,
@@ -36,7 +37,7 @@ describe('Charging-limit owner lifecycle', () => {
         expect(owner).toMatch(/^\d+$/);
         expect(owner).not.toBe(monitor);
         await browser.pressKeyCode(3);
-        await shell('run-as', [appId, 'kill', '-9', owner]);
+        await asApplication('kill', '-9', owner);
         await setBattery({ level: 62, ac: 1, status: 2 });
         await browser.waitUntil(async () => (await readLogRows()).some((row) => row.charge === 62), {
             timeout: 20_000,

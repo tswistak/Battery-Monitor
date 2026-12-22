@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.app
 
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.ComponentName
 import android.content.res.Configuration
 import android.os.Build
@@ -27,6 +28,7 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.migration.SettingsMigrationManager
 import codes.swistak.batterymonitor.settings.processSettings
 import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
+import codes.swistak.batterymonitor.widgets.WidgetTrendChart
 import codes.swistak.batterymonitor.widgets.WidgetUpdateDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,6 +66,11 @@ class BatteryMonitorApplication : Application() {
                 processSettings().getBoolean(SettingsContract.KEY_DEBUG_LOGGING, false),
             )
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) WidgetTrendChart.clearCache()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

@@ -59,6 +59,8 @@ internal object WidgetTrendChart {
         override fun sizeOf(key: ChartKey, value: Bitmap) = value.allocationByteCount
     }
 
+    fun clearCache() = cache.evictAll()
+
     @Suppress("DEPRECATION")
     fun payloadPixelBudget(context: Context): Int {
         val screen = Point()

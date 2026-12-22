@@ -24,6 +24,16 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const legacyWidgets = ['BatteryInfoAppWidgetProvider', 'FullAppWidgetProvider'];
 const signingPassword = 'battery-monitor-e2e';
 
+// Last published build before the R8 compliance changes. Keep the 1.7.3 import fixtures independent.
+export const preComplianceApk = {
+    applicationId: 'codes.swistak.batterymonitor',
+    versionName: '2.2.1',
+    versionCode: 2002001,
+    url: 'https://github.com/tswistak/Battery-Monitor/releases/download/2.2.1/battery-monitor-2.2.1.apk',
+    sha256: 'e820bfc8216a56ec86f81ead65e566f6e736a6bbf44f4d9565ed3c1a374feef3',
+    size: 8982368,
+};
+
 export interface ApkMetadata {
     path: string;
     applicationId: string;
@@ -163,9 +173,33 @@ function resign(root: string, original: string, output: string): void {
     );
 }
 
-function readApk(root: string, path: string): ApkMetadata {
+export function verifyReleaseDex(root: string, path: string) {
+    const bundle = join(root, 'app/build/outputs/bundle/release/app-release.aab');
+    const metadata = command(root, 'unzip', ['-p', bundle, 'BUNDLE-METADATA/com.android.tools/r8.json']);
+    const { options, dexFiles } = JSON.parse(metadata.toString());
+    assert.equal(options.isObfuscationEnabled, true, 'Release obfuscation is disabled');
+    assert.equal(options.isShrinkingEnabled, true, 'Release shrinking is disabled');
+    assert.equal(options.isOptimizationsEnabled, true, 'Release optimization is disabled');
+    const dex = command(root, 'unzip', ['-Z1', path])
+        .toString()
+        .split('\n')
+        .filter((name) => /^classes\d*\.dex$/.test(name));
+    assert(dex.length > 0, 'Release APK lacks DEX files');
+    assert.deepEqual(
+        dex.map((name) => sha256(command(root, 'unzip', ['-p', path, name]))).sort(),
+        dexFiles.map((file: { checksum: string }) => file.checksum).sort(),
+        'Release APK code differs from the R8 bundle',
+    );
+    writeFileSync(join(root, 'e2e/build/reports/r8.json'), metadata);
+}
+
+function readApk(root: string, path: string, release = false): ApkMetadata {
     assert(existsSync(path), `Missing APK ${path}; the fresh Gradle build did not produce it.`);
     const badging = command(root, sdkTool(root, 'aapt2'), ['dump', 'badging', path]).toString();
+    if (release) {
+        assert.doesNotMatch(badging, /^application-debuggable/m, 'Expected a non-debuggable release APK');
+        verifyReleaseDex(root, path);
+    }
     const manifest = command(root, sdkTool(root, 'aapt2'), [
         'dump',
         'xmltree',
@@ -192,7 +226,7 @@ function readApk(root: string, path: string): ApkMetadata {
     };
 }
 
-export function buildCurrentApks(root: string): void {
+export function buildCurrentApks(root: string, release = false): void {
     const reports = join(root, 'e2e/build/reports');
     mkdirSync(reports, { recursive: true });
     const started = performance.now();
@@ -205,7 +239,7 @@ export function buildCurrentApks(root: string): void {
                 '--max-workers=2',
                 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g',
                 '-Pe2e',
-                ':app:assembleDebug',
+                ...(release ? ['-Pe2eRelease', ':app:assembleRelease', ':app:bundleRelease'] : [':app:assembleDebug']),
                 ':e2eHelper:assembleDebug',
             ],
             30 * 60_000,
@@ -231,15 +265,12 @@ export async function prepareApks(root = projectRoot): Promise<PreparedApks> {
     rmSync(join(build, 'apks.json'), { force: true });
     sdkTool(root, 'apksigner');
     sdkTool(root, 'aapt2');
-    const fixture = JSON.parse(readFileSync(join(root, 'e2e/fixtures.json'), 'utf8')).historicalApk as {
-        applicationId: string;
-        versionCode: number;
-        versionName: string;
-        url: string;
-        sha256: string;
-        size: number;
-    };
-    const original = join(build, 'battery-monitor-1.7.3.original.apk');
+    const release = process.env.E2E_RELEASE === 'true';
+    const fixture: typeof preComplianceApk = release
+        ? preComplianceApk
+        : JSON.parse(readFileSync(join(root, 'e2e/fixtures.json'), 'utf8')).historicalApk;
+    const baseline = join(build, `battery-monitor-${fixture.versionName}`);
+    const original = `${baseline}.original.apk`;
     if (process.env.HISTORICAL_APK) writeFileSync(original, readFileSync(resolve(process.env.HISTORICAL_APK)));
     else if (!existsSync(original)) {
         const response = await fetch(fixture.url, { signal: AbortSignal.timeout(120_000) });
@@ -273,12 +304,13 @@ export async function prepareApks(root = projectRoot): Promise<PreparedApks> {
             '-noprompt',
         ]);
     }
-    const signedHistorical = join(build, 'battery-monitor-1.7.3.apk');
+    const signedHistorical = `${baseline}.apk`;
     resign(root, original, signedHistorical);
-    buildCurrentApks(root);
+    buildCurrentApks(root, release);
 
     const historical = { ...readApk(root, signedHistorical), originalPath: original };
-    const current = readApk(root, join(root, 'app/build/outputs/apk/debug/app-debug.apk'));
+    const variant = release ? 'release' : 'debug';
+    const current = readApk(root, join(root, `app/build/outputs/apk/${variant}/app-${variant}.apk`), release);
     const helperDirectory = join(root, 'e2e/helper/build/outputs/apk/debug');
     assert(existsSync(helperDirectory), 'The fresh build did not produce the helper APK directory.');
     const helperFiles = readdirSync(helperDirectory).filter((name) => name.endsWith('.apk'));
