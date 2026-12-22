@@ -43,7 +43,10 @@ internal object DiagnosticsReport {
         val debugLogs: String,
         val oemReadings: List<OemReading>,
         val oemLimitations: List<String>,
-    )
+    ) {
+        fun withPowerMonitorReport(report: String): Captured =
+            if (report.isEmpty()) this else copy(summary = "$summary$report\n")
+    }
 
     data class ProcessExit(val summary: String, val description: String?)
 
@@ -53,13 +56,11 @@ internal object DiagnosticsReport {
         shizukuStatus: ShizukuStatus,
         oemSnapshots: List<AdvancedBatterySnapshot> = emptyList(),
         oemLimitations: List<String> = emptyList(),
-        powerMonitorReport: String = "",
     ): Captured {
         val capturedAtMillis = System.currentTimeMillis()
         val processExitsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
         return Captured(
-            summary(context, rootAvailable, shizukuStatus, capturedAtMillis) +
-                if (powerMonitorReport.isEmpty()) "" else "$powerMonitorReport\n",
+            summary(context, rootAvailable, shizukuStatus, capturedAtMillis),
             processExitsAvailable,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) readProcessExits(context) else null,
             runCatching {

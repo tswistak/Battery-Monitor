@@ -689,6 +689,8 @@
     <string name="diag_profile_capacity">Jmenovitá kapacita (profil spotřeby systému)</string>
     <string name="diag_field_estimated_health" formatted="false">Odhadované zdraví</string>
     <string name="diag_capacity_inconsistent">Hlášené kapacity si odporují. Zdraví baterie nelze spolehlivě odhadnout.</string>
+    <string name="diag_capacity_malformed">Hodnota v µAh není celé číslo. Při výpočtu kapacity a zdraví baterie se nezohledňuje.</string>
+    <string name="diag_capacity_out_of_range">Hodnota v µAh je mimo podporovaný rozsah. Při výpočtu kapacity a zdraví baterie se nezohledňuje.</string>
     <string name="diag_charge_now_inconsistent">Měřič hlásil nulový náboj, přestože úroveň nabití baterie byla vyšší než nula. Tento údaj se nepoužije.</string>
     <string name="diag_field_capacity_level" formatted="false">Úroveň kapacity</string>
     <string name="diag_capacity_critical">Kritická</string>

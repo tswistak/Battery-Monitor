@@ -25,18 +25,26 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.os.BundleCompat
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.seconds
 
 internal const val FINE_POWER_MONITOR_PERMISSION = "android.permission.ACCESS_FINE_POWER_MONITORS"
 internal const val POWER_MONITOR_DISCOVER = "discover"
 internal const val POWER_MONITOR_READ = "read"
+
+private fun powerMonitorScope(dispatcher: CoroutineDispatcher = Dispatchers.IO) =
+    CoroutineScope(SupervisorJob() + dispatcher)
 
 internal class PowerMonitorReader(private val sdk: Int, private val transport: (String, Boolean) -> Bundle?) {
     suspend fun discover(retry: Boolean = false): PowerMonitorDiscovery = call(POWER_MONITOR_DISCOVER, retry).discovery
@@ -48,14 +56,22 @@ internal class PowerMonitorReader(private val sdk: Int, private val transport: (
     private suspend fun call(method: String, retry: Boolean = false): PowerMonitorReadResult {
         fun unavailable(status: PowerMonitorStatus) = PowerMonitorReadResult(PowerMonitorDiscovery(status = status))
         if (sdk < 35) return unavailable(PowerMonitorStatus.UNSUPPORTED)
-        return withContext(Dispatchers.IO) {
-            try {
+        // A blocked Binder call keeps the lock until it actually returns, even if the UI leaves.
+        val work = transportScope.async {
+            transportLock.withLock {
                 transport(method, retry)?.decodeResult() ?: unavailable(PowerMonitorStatus.PROVIDER_FAILED)
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (_: RuntimeException) {
-                unavailable(PowerMonitorStatus.PROVIDER_FAILED)
             }
+        }
+        val timeout = if (method == POWER_MONITOR_READ) PowerMonitorStatus.READ_TIMEOUT else PowerMonitorStatus.TIMEOUT
+        return try {
+            withTimeoutOrNull(3.seconds) { work.await() } ?: unavailable(timeout)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            unavailable(PowerMonitorStatus.PROVIDER_FAILED)
+        } finally {
+            // Drop expired waiters so they cannot issue stale requests when the lock becomes free.
+            work.cancel()
         }
     }
 
@@ -88,6 +104,10 @@ internal class PowerMonitorReader(private val sdk: Int, private val transport: (
     }
 
     companion object {
+        // Diagnostics and Help can create separate readers in the same process.
+        private val transportScope = powerMonitorScope()
+        private val transportLock = Mutex()
+
         fun get(context: Context): PowerMonitorReader {
             val app = context.applicationContext
             return PowerMonitorReader(Build.VERSION.SDK_INT) { method, retry ->
@@ -122,7 +142,7 @@ internal object PowerMonitorHost {
     @Synchronized
     fun get(context: Context): PowerMonitorCollector<PowerMonitor> = collector ?: PowerMonitorCollector(
         platform = AndroidPowerMonitorPlatform(context.applicationContext),
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        scope = powerMonitorScope(),
         elapsedNow = SystemClock::elapsedRealtime,
         wallNow = System::currentTimeMillis,
     ).also { collector = it }

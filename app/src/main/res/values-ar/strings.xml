@@ -698,6 +698,8 @@
     <string name="diag_profile_capacity">السعة الاسمية (ملف الطاقة للنظام)</string>
     <string name="diag_field_estimated_health" formatted="false">الحالة التقديرية</string>
     <string name="diag_capacity_inconsistent">قيم السعة المُبلّغ عنها غير متسقة. لا يمكن تقدير صحة البطارية بشكل موثوق.</string>
+    <string name="diag_capacity_malformed">قيمة هذه القراءة بوحدة µAh ليست عددًا صحيحًا. تُستبعد هذه القراءة من حسابات سعة البطارية وصحتها.</string>
+    <string name="diag_capacity_out_of_range">تقع هذه القراءة خارج النطاق المدعوم بوحدة µAh. تُستبعد هذه القراءة من حسابات سعة البطارية وصحتها.</string>
     <string name="diag_charge_now_inconsistent">أبلغ مقياس شحنة البطارية عن شحنة تساوي صفرًا رغم أن مستوى البطارية كان أعلى من الصفر. استُبعدت هذه القراءة.</string>
     <string name="diag_field_capacity_level" formatted="false">مستوى السعة</string>
     <string name="diag_capacity_critical">حرج</string>

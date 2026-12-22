@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">ظرفیت اسمی (نمایه توان سیستم)</string>
     <string name="diag_field_estimated_health" formatted="false">سلامت تخمینی</string>
     <string name="diag_capacity_inconsistent">مقادیر گزارش‌شده برای ظرفیت با هم سازگار نیستند. نمی‌توان سلامت باتری را با اطمینان تخمین زد.</string>
+    <string name="diag_capacity_malformed">مقدار این خوانش بر حسب µAh عدد صحیح نیست. این خوانش در محاسبهٔ ظرفیت و سلامت باتری لحاظ نمی‌شود.</string>
+    <string name="diag_capacity_out_of_range">این خوانش بر حسب µAh خارج از محدودهٔ پشتیبانی‌شده است. این خوانش در محاسبهٔ ظرفیت و سلامت باتری لحاظ نمی‌شود.</string>
     <string name="diag_charge_now_inconsistent">با اینکه سطح شارژ باتری بالاتر از صفر بود، سنجشگر شارژ را صفر گزارش کرد. این خوانش در محاسبه لحاظ نمی‌شود.</string>
     <string name="diag_field_capacity_level" formatted="false">سطح ظرفیت</string>
     <string name="diag_capacity_critical">بحرانی</string>

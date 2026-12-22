@@ -688,6 +688,8 @@
     <string name="diag_profile_capacity">Номинальная ёмкость (системный профиль энергопотребления)</string>
     <string name="diag_field_estimated_health" formatted="false">Оценка состояния</string>
     <string name="diag_capacity_inconsistent">Полученные значения ёмкости противоречат друг другу. Надёжно оценить здоровье батареи невозможно.</string>
+    <string name="diag_capacity_malformed">Значение в µAh не является целым числом. Оно не учитывается при расчёте ёмкости и оценке здоровья батареи.</string>
+    <string name="diag_capacity_out_of_range">Значение в µAh выходит за пределы допустимого диапазона. Оно не учитывается при расчёте ёмкости и оценке здоровья батареи.</string>
     <string name="diag_charge_now_inconsistent">Контроллер сообщил о нулевом заряде, хотя уровень заряда батареи был выше нуля. Это показание не учитывается.</string>
     <string name="diag_field_capacity_level" formatted="false">Уровень емкости</string>
     <string name="diag_capacity_critical">Критический</string>

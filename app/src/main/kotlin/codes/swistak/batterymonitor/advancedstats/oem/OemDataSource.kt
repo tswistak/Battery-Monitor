@@ -13,6 +13,7 @@
 package codes.swistak.batterymonitor.advancedstats.oem
 
 import android.os.Build
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 
 internal data class OemDevice(
@@ -215,13 +216,12 @@ internal data class OemReading(
 
     // Include unsuccessful reads when an earlier compatible sample can be retained.
     fun retaining(previous: OemReading?): OemReading {
-        if (previous == null || previous.raw.value == null || previous.raw.path.startsWith("logcat / ") ||
-            previous.raw.availability != OemAvailability.SUCCESS ||
-            latestAvailability !in setOf(
-                OemAvailability.FAILED,
-                OemAvailability.NOT_READY,
-            )
+        if (previous?.raw?.value == null || previous.raw.path.startsWith("logcat / ") ||
+            previous.raw.availability != OemAvailability.SUCCESS
         ) return this
-        return copy(raw = previous.raw, measurements = previous.measurements, retained = true)
+        // Keep the legacy gauge's startup values as evidence, even after an earlier good sample.
+        val canRetain = latestAvailability == OemAvailability.FAILED ||
+            (latestAvailability == OemAvailability.NOT_READY && provider != OnePlusQpnpSource.LEGACY.id)
+        return if (canRetain) copy(raw = previous.raw, measurements = previous.measurements, retained = true) else this
     }
 }

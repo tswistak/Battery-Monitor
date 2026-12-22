@@ -673,6 +673,8 @@
     <string name="diag_profile_capacity">公称容量（システム電力プロファイル）</string>
     <string name="diag_field_estimated_health" formatted="false">推定状態</string>
     <string name="diag_capacity_inconsistent">報告された容量の値に矛盾があります。バッテリーの健全性を正確に推定できません。</string>
+    <string name="diag_capacity_malformed">この測定値は µAh 単位の整数ではありません。バッテリーの容量と健全性の計算から除外されます。</string>
+    <string name="diag_capacity_out_of_range">この測定値は µAh 単位の対応範囲外です。バッテリーの容量と健全性の計算から除外されます。</string>
     <string name="diag_charge_now_inconsistent">バッテリー残量がゼロより多いにもかかわらず、残量計が電荷量をゼロと報告しました。この測定値は除外されます。</string>
     <string name="diag_field_capacity_level" formatted="false">容量レベル</string>
     <string name="diag_capacity_critical">危険</string>

@@ -688,6 +688,8 @@
     <string name="diag_profile_capacity">Nazivna kapaciteta (energijski profil sistema)</string>
     <string name="diag_field_estimated_health" formatted="false">Ocenjeno stanje</string>
     <string name="diag_capacity_inconsistent">Sporočene kapacitete se ne ujemajo. Zdravja baterije ni mogoče zanesljivo oceniti.</string>
+    <string name="diag_capacity_malformed">Vrednost v µAh ni celo število. Pri izračunu kapacitete in zdravja baterije se ne upošteva.</string>
+    <string name="diag_capacity_out_of_range">Vrednost v µAh je zunaj podprtega razpona. Pri izračunu kapacitete in zdravja baterije se ne upošteva.</string>
     <string name="diag_charge_now_inconsistent">Merilnik je prikazal ničelni naboj, čeprav je bila raven napolnjenosti baterije večja od nič. Ta odčitek se ne upošteva.</string>
     <string name="diag_field_capacity_level" formatted="false">Raven zmogljivosti</string>
     <string name="diag_capacity_critical">Kritična</string>

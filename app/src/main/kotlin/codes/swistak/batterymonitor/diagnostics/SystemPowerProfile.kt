@@ -61,6 +61,7 @@ internal data class PowerProfileRawValue(
     val source: PowerProfileSource,
     val presenceConfirmed: Boolean = true,
     val originKey: String? = null,
+    val expectedArraySize: Int? = null,
 )
 
 internal data class SystemPowerProfileSnapshot(
@@ -196,24 +197,30 @@ private object CpuProfileSteps {
                 aliases.any { (speeds, power) -> name == speeds || name == power }
         }
         return other + arrays.groupBy { it.key.substringAfterLast('.') }.flatMap { (cluster, entries) ->
-            val bySource = entries.groupBy { it.source }.values.toList().asReversed()
+            val bySource = entries.groupBy { it.source }.values.toList().asReversed().map { source ->
+                source.groupBy { it.key }.filterValues(::completeArray)
+            }
             val candidates = aliases.flatMap { (speedKey, powerKey) ->
                 bySource.map { source ->
-                    source.filter { it.key == "$speedKey.$cluster" } to source.filter { it.key == "$powerKey.$cluster" }
+                    source["$speedKey.$cluster"].orEmpty() to source["$powerKey.$cluster"].orEmpty()
                 }
             }
             val (speeds, currents) = candidates.firstOrNull { (speeds, currents) -> matches(speeds, currents) }
-                ?: candidates.first { (speeds, currents) -> speeds.isNotEmpty() || currents.isNotEmpty() }
+                ?: candidates.firstOrNull { (speeds, currents) -> speeds.isNotEmpty() || currents.isNotEmpty() }
+                ?: return@flatMap emptyList()
             speeds + currents
         }
+    }
+
+    private fun completeArray(values: List<PowerProfileRawValue>): Boolean = values.withIndex().all { (i, row) ->
+        row.index == i && (row.expectedArraySize == null || row.expectedArraySize == values.size)
     }
 
     private fun matches(speeds: List<PowerProfileRawValue>, currents: List<PowerProfileRawValue>): Boolean =
         speeds.isNotEmpty() && speeds.size == currents.size && speeds.indices.all { i ->
             val speed = speeds[i].value ?: return@all false
             val current = currents[i].value ?: return@all false
-            speeds[i].index == i && currents[i].index == i && speed.isFinite() && speed > 0 &&
-                current.isFinite() && current >= 0
+            speed.isFinite() && speed > 0 && current.isFinite() && current >= 0
         }
 }
 
@@ -386,7 +393,7 @@ internal fun readEffectivePowerProfile(
     }
     return buildList {
         for (key in keys) {
-            fun addReading(index: Int?, value: Number?, confirmed: Boolean) {
+            fun addReading(index: Int?, value: Number?, confirmed: Boolean, expectedArraySize: Int? = null) {
                 if (value != null) {
                     add(
                         PowerProfileRawValue(
@@ -395,6 +402,7 @@ internal fun readEffectivePowerProfile(
                             value.toDouble(),
                             PowerProfileSource.FRAMEWORK_EFFECTIVE,
                             confirmed,
+                            expectedArraySize = expectedArraySize,
                         ),
                     )
                 }
@@ -419,20 +427,19 @@ internal fun readEffectivePowerProfile(
                 )
 
                 mapArray != null -> mapArray.forEachIndexed { index, value ->
-                    addReading(
-                        index,
-                        value as? Number,
-                        true,
-                    )
+                    addReading(index, value as? Number, true, mapArray.size)
                 }
 
                 (count ?: 0) > 1 || xmlIndexes.isNotEmpty() || (count == 1 && knownArray) -> {
                     val indices = count?.let { 0 until it } ?: xmlIndexes
+                    // A scalar getter may expose only the first element of a longer array.
+                    val expectedSize = count ?: xmlIndexes.maxOrNull()?.plus(1)
                     if (getIndexed == null && indices.any()) {
                         addReading(
                             0,
                             profileAccess { getScalar?.invoke(profile, key) as? Number },
                             true,
+                            expectedSize,
                         )
                     } else {
                         for (index in indices) {
@@ -446,6 +453,7 @@ internal fun readEffectivePowerProfile(
                                     ) as? Number
                                 },
                                 true,
+                                expectedSize,
                             )
                         }
                     }

@@ -673,6 +673,8 @@
     <string name="diag_profile_capacity">标称容量（系统电源配置）</string>
     <string name="diag_field_estimated_health" formatted="false">估计健康度</string>
     <string name="diag_capacity_inconsistent">报告的容量数值不一致，无法可靠地估算电池健康度。</string>
+    <string name="diag_capacity_malformed">此读数以 µAh 为单位时不是整数。计算电池容量和健康度时会排除此读数。</string>
+    <string name="diag_capacity_out_of_range">此读数超出支持的范围（单位为 µAh）。计算电池容量和健康度时会排除此读数。</string>
     <string name="diag_charge_now_inconsistent">电池电量百分比高于零，但电量计报告的电量为零。已排除此读数。</string>
     <string name="diag_field_capacity_level" formatted="false">容量级别</string>
     <string name="diag_capacity_critical">极低</string>

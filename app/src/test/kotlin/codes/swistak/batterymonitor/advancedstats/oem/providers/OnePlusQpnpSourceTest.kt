@@ -146,6 +146,70 @@ class OnePlusQpnpSourceTest {
     }
 
     @Test
+    fun legacyStartupValuesStayRawAfterAGoodSampleAndRecoverOnTheNextRead() {
+        val previous = collect()
+        val startup = collect(sample.mapValues { "-22" }, now = BatteryMeasurementTime(2_000L))
+            .retainFailedReadingsFrom(previous)
+        val readings = startup.oemReadings.filter { it.provider == source.id }
+        assertEquals(sample.size, readings.size)
+        assertTrue(readings.all { it.latestAvailability == OemAvailability.NOT_READY })
+        assertTrue(readings.all { it.measurements.isEmpty() && !it.retained })
+        assertTrue(interpretedOemDiagnosticGroups(listOf(startup), format).isEmpty())
+        val raw = rawOemDiagnosticGroups(listOf(startup)).single().rows
+        assertEquals(sample.size, raw.size)
+        assertTrue(raw.all { it.rawValue == "-22\n" && it.observedAtMillis == 2_000L })
+        val report = buildString { appendOemDiagnostics(listOf(startup), includeRaw = true) }
+        assertTrue("$bms/charge_now_error: not_ready" in report && "-22" in report)
+        assertFalse("gauge_charge_error:" in report)
+
+        val recovered = collect(now = BatteryMeasurementTime(3_000L)).retainFailedReadingsFrom(startup)
+        val current = recovered.oemReadings.filter { it.provider == source.id }
+        assertTrue(current.all { it.latestAvailability == OemAvailability.SUCCESS && !it.retained })
+        assertEquals(sample.size, current.flatMap { it.measurements }.size)
+    }
+
+    @Test
+    fun partiallyInitializedGaugeOnlySuppressesCorroboratedSentinels() {
+        val snapshot = collect(
+            values = mapOf(
+                "capacity_raw" to "-22",
+                "charge_now_error" to "-22",
+                "charge_now_raw" to "-280",
+                "esr_count" to "0",
+            ),
+            failures = mapOf("voltage_ocv" to "MISSING", "resistance" to "INACCESSIBLE"),
+        )
+        val rows = snapshot.oemReadings.filter { it.provider == source.id }
+            .associateBy { it.raw.path.substringAfterLast('/') }
+        assertEquals(OemAvailability.NOT_READY, rows.getValue("capacity_raw").latestAvailability)
+        assertEquals(OemAvailability.NOT_READY, rows.getValue("charge_now_error").latestAvailability)
+        assertEquals(OemAvailability.MISSING, rows.getValue("voltage_ocv").latestAvailability)
+        assertEquals(OemAvailability.INACCESSIBLE, rows.getValue("resistance").latestAvailability)
+        assertEquals(
+            mapOf("gauge_coulomb_counter" to "-280", "esr_count" to "0"),
+            rows.values.flatMap { it.measurements }.associate { it.metric to it.value },
+        )
+    }
+
+    @Test
+    fun signedChargesAloneCannotEstablishAnUninitializedGauge() {
+        val signed = mapOf("charge_now_raw" to "-22", "charge_now_error" to "-22")
+        for (values in listOf(signed, sample + signed, sample + ("charge_now_error" to "-22"))) {
+            val readings = collect(values).oemReadings.filter { it.provider == source.id }
+            for (name in signed.keys) {
+                val reading = readings.single { it.raw.path == "$bms/$name" }
+                assertEquals(OemAvailability.SUCCESS, reading.latestAvailability)
+                assertEquals(values.getValue(name), reading.measurements.single().value)
+            }
+        }
+
+        val fields = (sample - "charge_now_error" - "esr_count").mapValues { "-22" }
+        val gen3 = collect(values = fields, metadata = "DRIVER=qcom,fg-gen3", expectedFields = fields.keys)
+        val counter = gen3.oemReadings.single { it.raw.path == "$bms/charge_now_raw" }
+        assertEquals("-22", counter.measurements.single().value)
+    }
+
+    @Test
     fun collectorAndReportsKeepDriverValuesSeparateFromChargeAndCycles() {
         val snapshot = collect()
         val readings = snapshot.oemReadings.filter { it.provider == source.id }

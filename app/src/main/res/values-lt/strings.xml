@@ -688,6 +688,8 @@
     <string name="diag_profile_capacity">Vardinė talpa (sistemos energijos profilis)</string>
     <string name="diag_field_estimated_health" formatted="false">Numatoma būklė</string>
     <string name="diag_capacity_inconsistent">Pateikti talpos duomenys prieštarauja vieni kitiems. Akumuliatoriaus būklės negalima patikimai įvertinti.</string>
+    <string name="diag_capacity_malformed">Rodmuo, išreikštas µAh, nėra sveikasis skaičius. Jis nenaudojamas skaičiuojant akumuliatoriaus talpą ir vertinant jo būklę.</string>
+    <string name="diag_capacity_out_of_range">Rodmuo nepatenka į palaikomą verčių intervalą, išreikštą µAh. Jis nenaudojamas skaičiuojant akumuliatoriaus talpą ir vertinant jo būklę.</string>
     <string name="diag_charge_now_inconsistent">Matuoklis rodė nulinę įkrovą, nors akumuliatoriaus įkrovos lygis buvo didesnis už nulį. Į šį rodmenį neatsižvelgiama.</string>
     <string name="diag_field_capacity_level" formatted="false">Talpos lygis</string>
     <string name="diag_capacity_critical">Kritinis</string>

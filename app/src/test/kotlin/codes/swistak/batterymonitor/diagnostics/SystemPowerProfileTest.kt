@@ -130,6 +130,76 @@ class SystemPowerProfileTest {
     }
 
     @Test
+    fun scalarOnlyReflectionKeepsCompleteXmlPairsAndGenuineSingleSteps() {
+        verifyPartialProfile(ScalarOnlyProfile::class.java)
+    }
+
+    @Test
+    fun inaccessibleLaterIndicesDoNotShortenBothArraysToTheSamePrefix() {
+        verifyPartialProfile(PartialIndexedProfile::class.java)
+    }
+
+    private fun verifyPartialProfile(type: Class<*>) {
+        val xml = """
+            <device>
+                <array name="cpu.core_speeds.cluster0"><value>384000</value><value>460800</value></array>
+                <array name="cpu.core_power.cluster0"><value>24.14</value><value>27.2</value></array>
+                <array name="cpu.speeds.cluster1"><value>384000</value><value>480000</value></array>
+                <array name="cpu.active.cluster1"><value>86.83</value><value>103.24</value></array>
+                <array name="cpu.speeds.cluster2"><value>384000</value></array>
+                <array name="cpu.active.cluster2"><value>20</value></array>
+            </device>
+        """.trimIndent()
+        val profile = collectPowerProfile(
+            { parseXml(xml) },
+            { readEffectivePowerProfile(RuntimeEnvironment.getApplication(), it, type) },
+        )
+        assertEquals(
+            mapOf(
+                "cpu.core_speeds.cluster0" to listOf(384000.0, 460800.0),
+                "cpu.core_power.cluster0" to listOf(24.14, 27.2),
+                "cpu.speeds.cluster1" to listOf(384000.0, 480000.0),
+                "cpu.active.cluster1" to listOf(86.83, 103.24),
+                "cpu.speeds.cluster2" to listOf(500000.0),
+                "cpu.active.cluster2" to listOf(22.0),
+            ),
+            profile.components.groupBy({ it.key }, { it.value }),
+        )
+        val raw = profile.raw.filter { it.source == PowerProfileSource.FRAMEWORK_EFFECTIVE && it.index == 0 }
+            .associate { it.key to it.value }
+        assertEquals(400000.0, requireNotNull(raw["cpu.core_speeds.cluster0"]), 0.0)
+        assertEquals(25.0, requireNotNull(raw["cpu.core_power.cluster0"]), 0.0)
+        assertEquals(410000.0, requireNotNull(raw["cpu.speeds.cluster1"]), 0.0)
+        assertEquals(88.0, requireNotNull(raw["cpu.active.cluster1"]), 0.0)
+        assertTrue(profile.raw.containsAll(parseXml(xml)))
+    }
+
+    open class ScalarOnlyProfile(val context: Context) {
+        private val entries = mapOf(
+            "cpu.core_speeds.cluster0" to listOf(400000.0, 600000.0),
+            "cpu.core_power.cluster0" to listOf(25.0, 32.0),
+            "cpu.speeds.cluster1" to listOf(410000.0, 610000.0),
+            "cpu.active.cluster1" to listOf(88.0, 104.0),
+            "cpu.speeds.cluster2" to listOf(500000.0),
+            "cpu.active.cluster2" to listOf(22.0),
+        )
+
+        fun getNumElements(key: String): Int {
+            if (key.endsWith(".cluster1")) throw IllegalAccessException()
+            return entries[key]?.size ?: 0
+        }
+
+        fun getAveragePower(key: String): Double = entries[key]?.first() ?: 0.0
+    }
+
+    class PartialIndexedProfile(context: Context) : ScalarOnlyProfile(context) {
+        fun getAveragePower(key: String, index: Int): Double {
+            if (index > 0) throw IllegalAccessException()
+            return getAveragePower(key)
+        }
+    }
+
+    @Test
     fun aliasesAreSelectedPerClusterWithoutSplicingEffectiveAndResourceArrays() {
         val xml = """
             <device>

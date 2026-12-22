@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">नाममात्र क्षमता (सिस्टम पावर प्रोफ़ाइल)</string>
     <string name="diag_field_estimated_health" formatted="false">अनुमानित स्वास्थ्य</string>
     <string name="diag_capacity_inconsistent">बताई गई क्षमताओं में मेल नहीं है। बैटरी के स्वास्थ्य का भरोसेमंद अनुमान नहीं लगाया जा सकता।</string>
+    <string name="diag_capacity_malformed">µAh में इस रीडिंग का मान पूर्णांक नहीं है। इसे बैटरी की क्षमता और स्वास्थ्य की गणना में शामिल नहीं किया जाता।</string>
+    <string name="diag_capacity_out_of_range">µAh में इस रीडिंग का मान समर्थित सीमा से बाहर है। इसे बैटरी की क्षमता और स्वास्थ्य की गणना में शामिल नहीं किया जाता।</string>
     <string name="diag_charge_now_inconsistent">बैटरी का स्तर शून्य से ऊपर था, लेकिन चार्ज मापक ने शून्य चार्ज बताया। इस रीडिंग को गणना में शामिल नहीं किया जाता।</string>
     <string name="diag_field_capacity_level" formatted="false">क्षमता स्तर</string>
     <string name="diag_capacity_critical">अत्यंत कम</string>

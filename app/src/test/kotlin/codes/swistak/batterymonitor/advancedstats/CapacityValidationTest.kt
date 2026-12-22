@@ -133,6 +133,47 @@ class CapacityValidationTest {
     }
 
     @Test
+    fun malformedAndOverflowingCapacitiesKeepRawEvidenceAndExplainOnlyTheAffectedField() {
+        val pair = mapOf("bms/charge_full" to "3766000", "bms/charge_full_design" to "4500000")
+        for (key in pair.keys) {
+            fun validation(input: String): Int {
+                val snapshot = AdvancedBatterySnapshot.fromBundle(project(pair + (key to input)).toBundle())
+                assertNull(capacityHealth(snapshot))
+                val groups = mergedRawDiagnosticGroups(listOf(snapshot))
+                val rows = groups.flatMap { it.rows }.associateBy { it.rawKey }
+                val affected = rows.getValue(key)
+                assertEquals(input, affected.rawValue)
+                assertEquals("µAh", affected.unit)
+                assertTrue(affected.validationMessage != 0)
+                assertEquals(0, rows.getValue(pair.keys.single { it != key }).validationMessage)
+                val report = diagnosticReport(groups, Int::toString, includeRaw = true)
+                assertTrue("raw=$input; unit=µAh; validation=${affected.validationMessage}" in report)
+                assertFalse(key in diagnosticReport(groups, Int::toString, includeRaw = false))
+                return affected.validationMessage
+            }
+            val malformed = validation(" 4000 mAh\n")
+            val overflow = validation("9223372036854775808\n")
+            assertTrue(malformed != overflow)
+            for (input in listOf("", "not available", "1.5", "+")) assertEquals(malformed, validation(input))
+            for (input in listOf("-9223372036854775809", Long.MAX_VALUE.toString(), "100000001", "-1", "0")) {
+                assertEquals(overflow, validation(input))
+            }
+        }
+    }
+
+    @Test
+    fun standaloneCapacityBoundsAreInclusiveAndPreserveFormatting() {
+        for (key in listOf("battery/charge_full", "battery/charge_full_design")) {
+            for (input in listOf(" 1\n", "+100000000")) {
+                val groups = mergedRawDiagnosticGroups(listOf(project(mapOf(key to input))))
+                val row = groups.flatMap { it.rows }.single { it.rawKey == key }
+                assertEquals(input, row.rawValue)
+                assertEquals(0, row.validationMessage)
+            }
+        }
+    }
+
+    @Test
     fun onePlus9ProAndRedmi7AKeepLearnedEstimatesAndNominalCapacitySeparate() {
         val fixtures = mapOf(
             4500 to mapOf("Last learned" to 3766, "Min learned" to 3708, "Max learned" to 3790),

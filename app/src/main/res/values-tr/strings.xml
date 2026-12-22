@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Nominal kapasite (sistem güç profili)</string>
     <string name="diag_field_estimated_health" formatted="false">Tahmini sağlık</string>
     <string name="diag_capacity_inconsistent">Bildirilen kapasiteler tutarsız. Pil sağlığı güvenilir bir şekilde tahmin edilemiyor.</string>
+    <string name="diag_capacity_malformed">µAh cinsinden ölçülen değer bir tam sayı değil. Bu değer pil kapasitesi ve sağlığı hesaplanırken dikkate alınmaz.</string>
+    <string name="diag_capacity_out_of_range">µAh cinsinden ölçülen değer desteklenen aralığın dışında. Bu değer pil kapasitesi ve sağlığı hesaplanırken dikkate alınmaz.</string>
     <string name="diag_charge_now_inconsistent">Pil seviyesi sıfırın üzerindeyken şarj ölçer sıfır şarj bildirdi. Bu ölçüm dikkate alınmaz.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapasite seviyesi</string>
     <string name="diag_capacity_critical">Kritik</string>

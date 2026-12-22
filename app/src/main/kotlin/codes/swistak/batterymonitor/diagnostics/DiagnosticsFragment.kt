@@ -547,14 +547,16 @@ class DiagnosticsFragment :
             }
             val report = runInterruptible(Dispatchers.IO) {
                 runCatching {
+                    val monitors = current.componentMonitor.monitorReport(
+                        SystemClock.elapsedRealtime(),
+                    )
                     DiagnosticsReport.capture(
                         appContext,
                         root,
                         shizuku,
                         listOfNotNull(current.basic, appResult?.getOrNull(), adb, advanced),
                         limitations,
-                        current.componentMonitor.monitorReport(SystemClock.elapsedRealtime()),
-                    )
+                    ).withPowerMonitorReport(monitors)
                 }
             }
             if (state.monitorReportRevision == revision && state.dialog == DiagnosticsDialog.MONITOR_REPORT) {

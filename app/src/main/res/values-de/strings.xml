@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Nennkapazität (Systemenergieprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschätzter Zustand</string>
     <string name="diag_capacity_inconsistent">Die gemeldeten Kapazitäten sind widersprüchlich. Der Akkuzustand lässt sich nicht zuverlässig schätzen.</string>
+    <string name="diag_capacity_malformed">Dieser Messwert in µAh ist keine ganze Zahl. Er wird bei der Berechnung der Kapazität und des Akkuzustands nicht berücksichtigt.</string>
+    <string name="diag_capacity_out_of_range">Dieser Messwert in µAh liegt außerhalb des unterstützten Bereichs. Er wird bei der Berechnung der Kapazität und des Akkuzustands nicht berücksichtigt.</string>
     <string name="diag_charge_now_inconsistent">Der Akkumesschip meldete keine Restladung, obwohl der Akkustand über null lag. Dieser Messwert wird nicht berücksichtigt.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapazitätsstufe</string>
     <string name="diag_capacity_critical">Kritisch</string>

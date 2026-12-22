@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Névleges kapacitás (rendszer-energiaprofil)</string>
     <string name="diag_field_estimated_health" formatted="false">Becsült állapot</string>
     <string name="diag_capacity_inconsistent">A jelentett kapacitásértékek ellentmondanak egymásnak. Az akkumulátor állapota nem becsülhető meg megbízhatóan.</string>
+    <string name="diag_capacity_malformed">A µAh-ban megadott érték nem egész szám. Az alkalmazás ezt az értéket nem veszi figyelembe az akkumulátor kapacitásának és állapotának kiszámításakor.</string>
+    <string name="diag_capacity_out_of_range">A µAh-ban megadott érték a támogatott tartományon kívül esik. Az alkalmazás ezt az értéket nem veszi figyelembe az akkumulátor kapacitásának és állapotának kiszámításakor.</string>
     <string name="diag_charge_now_inconsistent">A mérő nulla töltést jelzett, pedig az akkumulátor töltöttségi szintje nulla felett volt. Ezt a mérési eredményt az alkalmazás figyelmen kívül hagyja.</string>
     <string name="diag_field_capacity_level" formatted="false">Kapacitásszint</string>
     <string name="diag_capacity_critical">Kritikus</string>

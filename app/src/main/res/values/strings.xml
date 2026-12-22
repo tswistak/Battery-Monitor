@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Nominal capacity (system power profile)</string>
     <string name="diag_field_estimated_health" formatted="false">Estimated health</string>
     <string name="diag_capacity_inconsistent">The reported capacities are inconsistent. Battery health cannot be estimated reliably.</string>
+    <string name="diag_capacity_malformed">This reading is not a whole number in µAh. It is excluded from capacity and health calculations.</string>
+    <string name="diag_capacity_out_of_range">This reading is outside the supported range in µAh. It is excluded from capacity and health calculations.</string>
     <string name="diag_charge_now_inconsistent">The gauge reported zero charge while the battery level was above zero. This reading is excluded.</string>
     <string name="diag_field_capacity_level" formatted="false">Capacity level</string>
     <string name="diag_capacity_critical">Critical</string>

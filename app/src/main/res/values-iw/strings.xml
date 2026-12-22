@@ -683,6 +683,8 @@
     <string name="diag_profile_capacity">קיבולת נומינלית (פרופיל צריכת החשמל של המערכת)</string>
     <string name="diag_field_estimated_health" formatted="false">בריאות משוערת</string>
     <string name="diag_capacity_inconsistent">נתוני הקיבולת שדווחו אינם עקביים. לא ניתן להעריך את בריאות הסוללה באופן מהימן.</string>
+    <string name="diag_capacity_malformed">ערך הקריאה ביחידות µAh אינו מספר שלם. קריאה זו אינה נכללת בחישובי הקיבולת ובריאות הסוללה.</string>
+    <string name="diag_capacity_out_of_range">ערך הקריאה חורג מהטווח הנתמך ביחידות µAh. קריאה זו אינה נכללת בחישובי הקיבולת ובריאות הסוללה.</string>
     <string name="diag_charge_now_inconsistent">מד מטען הסוללה דיווח על מטען אפסי אף שרמת הסוללה הייתה מעל אפס. קריאה זו אינה נכללת בחישוב.</string>
     <string name="diag_field_capacity_level" formatted="false">רמת קיבולת</string>
     <string name="diag_capacity_critical">קריטית</string>

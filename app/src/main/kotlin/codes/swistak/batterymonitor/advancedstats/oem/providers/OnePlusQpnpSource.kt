@@ -41,6 +41,8 @@ internal enum class OnePlusQpnpSource(override val id: String) : OemDataSource {
         )
         private val legacyPaths = sharedPaths + listOf("$BMS/charge_now_error", "$BMS/esr_count")
 
+        private val signedPaths = setOf("$BMS/charge_now_raw", "$BMS/charge_now_error")
+
         private fun hasFallback(device: OemDevice) = device.model.equals("ONE A2003", true) ||
             listOf(device.device, device.product).any { it.equals("OnePlus2", true) }
 
@@ -64,10 +66,18 @@ internal enum class OnePlusQpnpSource(override val id: String) : OemDataSource {
 
     override fun collect(access: OemReadAccess): List<OemRaw> {
         if (detect(access) != this) return emptyList()
-        return access.files(paths).map { reading ->
-            if (reading.availability == OemAvailability.SUCCESS && measurement(reading) == null) {
-                reading.copy(availability = OemAvailability.MALFORMED)
-            } else reading
+        val readings = access.files(paths)
+        // The legacy qpnp-fg cache starts at -EINVAL. A signed charge can legitimately
+        // be -22 µAh, so require a matching sentinel in a nonnegative field in this batch.
+        val unset = readings.filter { it.successValue() == "-22" }
+        val initializing = this == LEGACY && unset.size > 1 && unset.any { it.path !in signedPaths }
+        return readings.map { reading ->
+            when {
+                reading.availability != OemAvailability.SUCCESS -> reading
+                initializing && reading in unset -> reading.copy(availability = OemAvailability.NOT_READY)
+                measurement(reading) == null -> reading.copy(availability = OemAvailability.MALFORMED)
+                else -> reading
+            }
         }
     }
 

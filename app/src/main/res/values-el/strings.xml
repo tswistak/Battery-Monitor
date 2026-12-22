@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Ονομαστική χωρητικότητα (προφίλ ισχύος συστήματος)</string>
     <string name="diag_field_estimated_health" formatted="false">Εκτιμώμενη υγεία</string>
     <string name="diag_capacity_inconsistent">Οι αναφερόμενες χωρητικότητες είναι ασύμβατες μεταξύ τους. Δεν μπορεί να εκτιμηθεί αξιόπιστα η υγεία της μπαταρίας.</string>
+    <string name="diag_capacity_malformed">Η ένδειξη σε µAh δεν είναι ακέραιος αριθμός. Δεν λαμβάνεται υπόψη στον υπολογισμό της χωρητικότητας και της υγείας της μπαταρίας.</string>
+    <string name="diag_capacity_out_of_range">Η ένδειξη σε µAh είναι εκτός του υποστηριζόμενου εύρους. Δεν λαμβάνεται υπόψη στον υπολογισμό της χωρητικότητας και της υγείας της μπαταρίας.</string>
     <string name="diag_charge_now_inconsistent">Ο μετρητής ανέφερε μηδενικό φορτίο ενώ η στάθμη της μπαταρίας ήταν πάνω από το μηδέν. Αυτή η μέτρηση εξαιρείται.</string>
     <string name="diag_field_capacity_level" formatted="false">Επίπεδο χωρητικότητας</string>
     <string name="diag_capacity_critical">Κρίσιμη</string>

@@ -683,6 +683,8 @@
     <string name="diag_profile_capacity">Capacitate nominală (profil energetic al sistemului)</string>
     <string name="diag_field_estimated_health" formatted="false">Stare estimată</string>
     <string name="diag_capacity_inconsistent">Capacitățile raportate sunt contradictorii. Starea de sănătate a bateriei nu poate fi estimată în mod fiabil.</string>
+    <string name="diag_capacity_malformed">Valoarea citită în µAh nu este un număr întreg. Aceasta nu este folosită la calcularea capacității și a stării de sănătate a bateriei.</string>
+    <string name="diag_capacity_out_of_range">Valoarea citită în µAh este în afara intervalului acceptat. Aceasta nu este folosită la calcularea capacității și a stării de sănătate a bateriei.</string>
     <string name="diag_charge_now_inconsistent">Indicatorul a raportat o sarcină nulă, deși nivelul bateriei era peste zero. Această citire este exclusă.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivel de capacitate</string>
     <string name="diag_capacity_critical">Critică</string>

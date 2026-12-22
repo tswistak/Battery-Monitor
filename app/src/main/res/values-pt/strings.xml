@@ -683,6 +683,8 @@
     <string name="diag_profile_capacity">Capacidade nominal (perfil energético do sistema)</string>
     <string name="diag_field_estimated_health" formatted="false">Saúde estimada</string>
     <string name="diag_capacity_inconsistent">As capacidades indicadas são incoerentes. Não é possível estimar a saúde da bateria de forma fiável.</string>
+    <string name="diag_capacity_malformed">O valor desta leitura em µAh não é um número inteiro. É excluído do cálculo da capacidade e do estado de saúde da bateria.</string>
+    <string name="diag_capacity_out_of_range">O valor desta leitura em µAh está fora do intervalo suportado. É excluído do cálculo da capacidade e do estado de saúde da bateria.</string>
     <string name="diag_charge_now_inconsistent">O medidor indicou uma carga nula embora o nível da bateria fosse superior a zero. Esta leitura é excluída.</string>
     <string name="diag_field_capacity_level" formatted="false">Nível de capacidade</string>
     <string name="diag_capacity_critical">Crítica</string>

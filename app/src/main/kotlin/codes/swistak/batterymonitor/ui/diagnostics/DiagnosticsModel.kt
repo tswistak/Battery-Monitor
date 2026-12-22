@@ -11,6 +11,7 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.FULL_BATTERY_PERCENT
+import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_UAH
 import codes.swistak.batterymonitor.advancedstats.capacityHealthPercent
 import codes.swistak.batterymonitor.advancedstats.sameCapacitySupply
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsDurationFormatter
@@ -1189,26 +1190,42 @@ internal fun inconsistentCapacities(group: DiagnosticGroup): Boolean {
         capacityHealthPercent(full.rawValue?.toLongOrNull(), design.rawValue?.toLongOrNull()) == null
 }
 
+private val capacityInteger = Regex("[+-]?[0-9]+")
+private val capacityRangeUah = 1L..MAX_BATTERY_CAPACITY_UAH
+
+private fun DiagnosticRow.withCapacityCheck(design: Long? = null): DiagnosticRow {
+    val text = rawValue?.trim().orEmpty()
+    val value = text.toLongOrNull()
+    val message = when {
+        value == null && !capacityInteger.matches(text) -> R.string.diag_capacity_malformed
+
+        value !in capacityRangeUah -> R.string.diag_capacity_out_of_range
+
+        design in capacityRangeUah && capacityHealthPercent(value, design) == null ->
+            R.string.diag_capacity_inconsistent
+
+        else -> 0
+    }
+    return copy(unit = "µAh", validationMessage = message)
+}
+
 private fun List<DiagnosticRow>.withCapacityChecks(): List<DiagnosticRow> {
     val rows = associateBy { it.rawKey }
     val supplies = AdvancedBatteryStatsCollector.batterySupplyNames(rows.mapValues { it.value.rawValue.orEmpty() })
     return map { row ->
         val supply = row.rawKey.substringBefore('/')
         if (supply !in supplies) return@map row
-        val value = row.rawValue?.trim()?.toLongOrNull() ?: return@map row
         fun other(key: String) = rows["$supply/$key"]?.takeUnless { it.retained || row.retained }
             ?.rawValue?.trim()?.toLongOrNull()
 
         when (row.rawKey.substringAfter('/')) {
-            "charge_full" -> {
-                val design = other("charge_full_design")
-                val invalid = design != null && capacityHealthPercent(value, design) == null
-                row.copy(unit = "µAh", validationMessage = if (invalid) R.string.diag_capacity_inconsistent else 0)
-            }
+            "charge_full" -> row.withCapacityCheck(other("charge_full_design"))
 
-            "charge_full_design" -> row.copy(unit = "µAh")
+            "charge_full_design" -> row.withCapacityCheck()
 
-            "charge_now" -> if (value == 0L && other("capacity") in 1L..FULL_BATTERY_PERCENT.toLong()) {
+            "charge_now" -> if (AdvancedBatteryStatsCollector.parseLong(row.rawValue) == 0L &&
+                other("capacity") in 1L..FULL_BATTERY_PERCENT.toLong()
+            ) {
                 row.copy(validationMessage = R.string.diag_charge_now_inconsistent)
             } else row
 

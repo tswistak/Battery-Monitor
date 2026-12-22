@@ -688,6 +688,8 @@
     <string name="diag_profile_capacity">Pojemność nominalna (profil mocy systemu)</string>
     <string name="diag_field_estimated_health" formatted="false">Szacowana kondycja</string>
     <string name="diag_capacity_inconsistent">Zgłoszone pojemności są niespójne. Nie można wiarygodnie oszacować kondycji baterii.</string>
+    <string name="diag_capacity_malformed">Odczyt w µAh nie jest liczbą całkowitą. Ten odczyt jest pomijany przy obliczaniu pojemności i szacowaniu kondycji baterii.</string>
+    <string name="diag_capacity_out_of_range">Odczyt w µAh wykracza poza obsługiwany zakres. Ten odczyt jest pomijany przy obliczaniu pojemności i szacowaniu kondycji baterii.</string>
     <string name="diag_charge_now_inconsistent">Układ pomiarowy wskazał zerowy ładunek, choć poziom naładowania baterii był większy od zera. Ten odczyt został pominięty.</string>
     <string name="diag_field_capacity_level" formatted="false">Poziom pojemności</string>
     <string name="diag_capacity_critical">Krytyczny</string>

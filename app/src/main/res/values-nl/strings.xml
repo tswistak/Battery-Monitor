@@ -678,6 +678,8 @@
     <string name="diag_profile_capacity">Nominale capaciteit (systeemprofiel voor energieverbruik)</string>
     <string name="diag_field_estimated_health" formatted="false">Geschatte gezondheid</string>
     <string name="diag_capacity_inconsistent">De gemelde capaciteiten zijn tegenstrijdig. De batterijgezondheid kan niet betrouwbaar worden geschat.</string>
+    <string name="diag_capacity_malformed">Deze meetwaarde in µAh is geen geheel getal. De waarde telt niet mee bij het berekenen van de capaciteit en de gezondheid van de batterij.</string>
+    <string name="diag_capacity_out_of_range">Deze meetwaarde in µAh valt buiten het ondersteunde bereik. De waarde telt niet mee bij het berekenen van de capaciteit en de gezondheid van de batterij.</string>
     <string name="diag_charge_now_inconsistent">De batterijmeter gaf een lading van nul aan terwijl het batterijniveau boven nul lag. Deze meting wordt buiten beschouwing gelaten.</string>
     <string name="diag_field_capacity_level" formatted="false">Capaciteitsniveau</string>
     <string name="diag_capacity_critical">Kritiek</string>

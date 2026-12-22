@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.monitoring.power
 
 import android.app.Application
 import android.os.Bundle
+import codes.swistak.batterymonitor.diagnostics.DiagnosticsReport
 import codes.swistak.batterymonitor.ui.diagnostics.ComponentMonitorState
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsFormat
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsProjectionCache
@@ -23,7 +24,12 @@ import codes.swistak.batterymonitor.ui.diagnostics.diagnosticReport
 import codes.swistak.batterymonitor.ui.diagnostics.monitorReport
 import codes.swistak.batterymonitor.ui.diagnostics.withDiscovery
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,8 +38,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -65,6 +76,59 @@ class PowerMonitorReaderTest {
     fun providerCancellationReachesCaller() {
         val reader = PowerMonitorReader(35) { _, _ -> throw CancellationException() }
         assertThrows(CancellationException::class.java) { runBlocking { reader.discover() } }
+    }
+
+    @Test
+    fun stalledTransportBoundsAllReadersAndDropsExpiredRequestsUntilBinderReturns() = runBlocking {
+        val entered = CompletableDeferred<Unit>()
+        val release = CountDownLatch(1)
+        val calls = AtomicInteger()
+        val stalled = PowerMonitorReader(35) { _, _ ->
+            calls.incrementAndGet()
+            entered.complete(Unit)
+            check(release.await(10, TimeUnit.SECONDS))
+            PowerMonitorReadResult(PowerMonitorDiscovery(status = PowerMonitorStatus.EMPTY)).toBundle()
+        }
+        val other = PowerMonitorReader(35) { method, retry ->
+            calls.incrementAndGet()
+            assertEquals(POWER_MONITOR_DISCOVER, method)
+            assertTrue(retry)
+            PowerMonitorReadResult(PowerMonitorDiscovery(status = PowerMonitorStatus.AVAILABLE)).toBundle()
+        }
+        withTimeout(8.seconds) {
+            try {
+                val read = async { stalled.readWithStatus() }
+                entered.await()
+                val leaving = async(start = CoroutineStart.UNDISPATCHED) { other.discover() }
+                leaving.cancelAndJoin()
+                val discovery = async { other.discover(retry = true) }
+                assertEquals(PowerMonitorStatus.TIMEOUT, discovery.await().status)
+                assertEquals(PowerMonitorStatus.READ_TIMEOUT, read.await().discovery.status)
+                assertEquals(1, calls.get())
+            } finally {
+                release.countDown()
+            }
+            assertEquals(PowerMonitorStatus.AVAILABLE, other.discover(retry = true).status)
+            assertEquals(2, calls.get())
+        }
+    }
+
+    @Test
+    fun timeoutKeepsPreviousChannelCountsDistinctInBothExports() {
+        val previous = PowerMonitorDiscovery(available = true, typeCounts = mapOf(1 to 2))
+        val state = ComponentMonitorState().withDiscovery(previous)
+            .withDiscovery(PowerMonitorDiscovery(status = PowerMonitorStatus.READ_TIMEOUT))
+        val captured = DiagnosticsReport.capture(
+            RuntimeEnvironment.getApplication(),
+            null,
+            DiagnosticsReport.ShizukuStatus.NOT_RUNNING,
+        ).withPowerMonitorReport(state.monitorReport(100))
+        for (includeRaw in listOf(false, true)) {
+            val report = DiagnosticsReport.create(captured, includeOemRaw = includeRaw)
+            assertTrue("PowerMonitor/status: READ_TIMEOUT" in report)
+            assertTrue("PowerMonitor/previous/returned_count: 2" in report)
+            assertFalse("PowerMonitor/returned_count:" in report)
+        }
     }
 
     @Test
