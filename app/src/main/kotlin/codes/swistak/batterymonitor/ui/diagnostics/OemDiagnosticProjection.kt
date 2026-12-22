@@ -17,13 +17,21 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemScope
 import codes.swistak.batterymonitor.advancedstats.oem.OemSensitivity
 import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
 import codes.swistak.batterymonitor.advancedstats.oem.isComponentEnergyOrPower
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import java.text.NumberFormat
 import java.util.Locale
 
 internal fun rawOemDiagnosticGroups(snapshots: List<AdvancedBatterySnapshot>): List<DiagnosticGroup> {
     val rows = oemReadings(snapshots).filter { it.raw.value != null }.map { reading ->
-        reading.toRow(key = reading.key)
+        val row = reading.toRow(key = reading.key)
+        val excluded = reading.measurements.firstOrNull {
+            it.metric == "charge_now" && it.sensitivity == OemSensitivity.RAW
+        }
+        if (excluded == null) row else row.copy(
+            unit = excluded.unit.symbol.orEmpty(),
+            validationMessage = R.string.diag_charge_now_inconsistent,
+        )
     }
     return if (rows.isEmpty()) emptyList() else listOf(
         DiagnosticGroup(R.string.diag_section_oem_raw, rows, DiagnosticSection.RAW),
@@ -125,6 +133,7 @@ private fun OemReading.toRow(
         value = if (measurement == null) raw.value else formatOemValue(
             measurement,
             checkNotNull(display),
+            preserveGaugeUnits = OnePlusQpnpSource.entries.any { it.id == provider },
         ),
         rawValue = raw.value,
         unit = unit ?: "unknown",
@@ -165,14 +174,18 @@ private fun componentValues(measurements: List<OemMeasurement>): String? =
             "${measurement.metric}$channel = ${measurement.value}$unit"
         }.takeUnless(String::isEmpty)
 
-private fun formatOemValue(measurement: OemMeasurement, display: DiagnosticsFormat): String {
+private fun formatOemValue(
+    measurement: OemMeasurement,
+    display: DiagnosticsFormat,
+    preserveGaugeUnits: Boolean,
+): String {
     val symbol = measurement.unit.symbol
     val number = measurement.value.toBigDecimalOrNull()
     if (number == null || symbol == null || measurement.kind == OemKind.STATE ||
         measurement.sensitivity == OemSensitivity.IDENTIFIER
     ) return measurement.value
     val (value, renderedUnit) = when (measurement.unit) {
-        OemUnit.UAh -> number.movePointLeft(3) to "mAh"
+        OemUnit.UAh -> if (preserveGaugeUnits) number to symbol else number.movePointLeft(3) to "mAh"
 
         OemUnit.UA, OemUnit.MA -> {
             val milliAmps = if (measurement.unit == OemUnit.UA) number.movePointLeft(3) else number
@@ -186,7 +199,7 @@ private fun formatOemValue(measurement: OemMeasurement, display: DiagnosticsForm
             return "$current\u00A0mA"
         }
 
-        OemUnit.UV -> number.movePointLeft(6) to "V"
+        OemUnit.UV -> if (preserveGaugeUnits) number to symbol else number.movePointLeft(6) to "V"
 
         OemUnit.MV -> number.movePointLeft(3) to "V"
 
@@ -397,6 +410,8 @@ private fun oemMetricLabel(metric: String): Int = when (metric) {
     "filtered_soc" -> R.string.diag_oem_field_filtered_soc
 
     "float_voltage_limit" -> R.string.diag_oem_field_float_voltage_limit
+
+    "gauge_charge_error" -> R.string.diag_oem_field_gauge_charge_error
 
     "gauge_coulomb_counter" -> R.string.diag_oem_field_gauge_coulomb_counter
 

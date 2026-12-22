@@ -682,7 +682,10 @@
     <string name="diag_field_design_capacity" formatted="false">Capacitate proiectată</string>
     <string name="diag_profile_capacity">Capacitate nominală (profil energetic al sistemului)</string>
     <string name="diag_field_estimated_health" formatted="false">Stare estimată</string>
-    <string name="diag_capacity_inconsistent">Capacitatea completă raportată o depășește pe cea de proiectare. Nu se poate calcula o estimare fiabilă a sănătății din aceste citiri.</string>
+    <string name="diag_capacity_inconsistent">Capacitățile raportate sunt contradictorii. Starea de sănătate a bateriei nu poate fi estimată în mod fiabil.</string>
+    <string name="diag_capacity_malformed">Valoarea citită în µAh nu este un număr întreg. Aceasta nu este folosită la calcularea capacității și a stării de sănătate a bateriei.</string>
+    <string name="diag_capacity_out_of_range">Valoarea citită în µAh este în afara intervalului acceptat. Aceasta nu este folosită la calcularea capacității și a stării de sănătate a bateriei.</string>
+    <string name="diag_charge_now_inconsistent">Indicatorul a raportat o sarcină nulă, deși nivelul bateriei era peste zero. Această citire este exclusă.</string>
     <string name="diag_field_capacity_level" formatted="false">Nivel de capacitate</string>
     <string name="diag_capacity_critical">Critică</string>
     <string name="diag_capacity_low">Scăzută</string>
@@ -702,9 +705,20 @@
     <string name="diag_charging_too_hot">Prea fierbinte pentru încărcare</string>
 
     <string name="diag_component_energy">Energia componentelor</string>
+    <string name="diag_power_monitor_unsupported">Necesită Android 15 sau o versiune mai nouă</string>
+    <string name="diag_power_monitor_unchecked">Neverificat</string>
+    <string name="diag_power_monitor_running">Se caută canale…</string>
+    <string name="diag_power_monitor_empty">Android nu a returnat niciun canal</string>
+    <string name="diag_power_monitor_filtered">Au fost returnate doar tipuri de canale neacceptate</string>
+    <string name="diag_power_monitor_available">Canale disponibile</string>
+    <string name="diag_power_monitor_timeout">Timpul de căutare a canalelor a expirat</string>
+    <string name="diag_power_monitor_provider_failed">Nu s-a putut contacta furnizorul de date despre energie</string>
+    <string name="diag_power_monitor_platform_failed">Android nu a putut lista canalele</string>
+    <string name="diag_power_monitor_denied">Android a refuzat accesul</string>
+    <string name="diag_power_monitor_read_timeout">Timpul de citire a canalelor a expirat</string>
     <string name="diag_help_component_energy">Fiecare contor arată energia consumată de o linie de alimentare sau de un subsistem de la pornire. Android măsoară direct energia liniilor de alimentare și poate estima energia subsistemelor. Puterea medie se calculează din variația energiei și timpul dintre două eșantioane. Android poate returna un eșantion din memoria cache.\n
     Contoarele dispozitivului iau în calcul atât utilizarea pe baterie, cât și utilizarea cu încărcătorul conectat. Liniile de alimentare și subsistemele se pot suprapune.</string>
-    <string name="diag_component_unavailable">Valorile de energie ale componentelor sunt temporar indisponibile.</string>
+    <string name="diag_component_unavailable">Nu s-au putut citi canalele detectate</string>
     <string name="diag_component_interval">Interval observat: %1$s</string>
     <string name="diag_profile_title">Profil energetic al sistemului</string>
     <string name="diag_help_power_profile">Producătorul dispozitivului furnizează parametri ficși pentru modelarea consumului și caracteristici precum capacitatea nominală a bateriei.</string>
@@ -792,6 +806,7 @@
     <string name="diag_oem_field_ffc_enable">Mod de încărcare completă rapidă activat</string>
     <string name="diag_oem_field_filtered_soc">Stare de încărcare filtrată</string>
     <string name="diag_oem_field_float_voltage_limit">Limită a tensiunii de menținere</string>
+    <string name="diag_oem_field_gauge_charge_error">Eroare de măsurare a sarcinii</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Contor de sarcină al indicatorului de încărcare</string>
     <string name="diag_oem_field_gauge_current">Curentul indicatorului de încărcare</string>
     <string name="diag_oem_field_gauge_delta_charge">Ajustarea sarcinii de către indicatorul de încărcare</string>
@@ -1002,7 +1017,7 @@
     <string name="diag_additional_sources">Surse suplimentare</string>
     <string name="diag_missing_reading">Sursele activate nu au returnat o citire utilizabilă.</string>
     <string name="diag_missing_average">Curentul mediu este o citire a dispozitivului separată de curentul instantaneu. Battery Monitor nu calculează o medie proprie când dispozitivul nu o furnizează.</string>
-    <string name="diag_missing_estimated_health">Această estimare necesită capacități pozitive la încărcare completă și de proiectare pentru aceeași baterie. Capacitatea la încărcare completă nu trebuie să o depășească pe cea de proiectare.</string>
+    <string name="diag_missing_estimated_health">Estimarea necesită valori comparabile pentru capacitatea la încărcare completă și capacitatea de proiectare ale aceleiași baterii.</string>
     <string name="diag_missing_charge_time">Aceasta este estimarea de încărcare raportată de dispozitiv. „Stare actuală” folosește metoda de predicție configurată în Battery Monitor și poate afișa o estimare chiar dacă dispozitivul nu oferă una.</string>
     <string name="diagnostics_predictor_help" formatted="false">Consultă mediile pe termen lung salvate și datele recente de intrare pentru predicție. Ratele recente folosesc schimbările procentului bateriei și arată timpul pentru un punct procentual, metoda selectată, sursa activă de încărcare, punctele și duratele observate și dacă este inclus intervalul neterminat. Ferestrele de cinci minute și cinci puncte folosesc rata activă pe termen lung pentru porțiunile neobservate; nivelurile sărite sunt interpolate. Starea recentă este păstrată în memorie și se resetează când monitorizarea repornește, comută între încărcare și descărcare sau se schimbă sursa de încărcare. Mediile învățate salvate se păstrează după repornire. Aceste date sunt independente de jurnalele istoricului; ștergerea jurnalelor nu resetează estimările.</string>
     <string name="diag_check_failed" formatted="false">Ultima încercare de citire a eșuat</string>

@@ -14,9 +14,12 @@ import codes.swistak.batterymonitor.diagnostics.PowerProfileUnit
 import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorDiscovery
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import java.text.NumberFormat
 import java.util.Locale
+
+internal enum class FinePowerPermission { UNCHECKED, UNDEFINED, NOT_GRANTED, GRANTED }
 
 internal data class ComponentMonitorState(
     val channels: List<PowerMonitorChannel> = emptyList(),
@@ -26,6 +29,8 @@ internal data class ComponentMonitorState(
     val checkedAtMillis: Long = 0,
     val rawBatch: PowerMonitorBatch? = null,
     val rawReadFailed: Boolean = false,
+    val discovery: PowerMonitorDiscovery = PowerMonitorDiscovery(),
+    val finePermission: FinePowerPermission = FinePowerPermission.UNCHECKED,
 )
 
 private const val POWER_MONITOR_SOURCE = "Android Power Monitor"
@@ -103,12 +108,26 @@ internal fun componentMonitorGroups(
     }
 }
 
-internal fun rawComponentMonitorGroups(state: ComponentMonitorState): List<DiagnosticGroup> {
+internal fun rawComponentMonitorGroups(
+    state: ComponentMonitorState,
+    details: Map<String, String> = emptyMap(),
+): List<DiagnosticGroup> {
+    val statusRows = details.map { (key, value) ->
+        DiagnosticRow(
+            label = 0,
+            rawKey = "PowerMonitor/$key",
+            value = value,
+            rawValue = value,
+            unit = if (key.endsWith("_ms")) "ms" else "",
+            source = POWER_MONITOR_SOURCE,
+            observedAtMillis = 0,
+            accessMethod = "Android",
+        )
+    }
     val samples = state.rawBatch?.rawSamples.orEmpty().associateBy { it.channel }
-    if (samples.isEmpty()) return emptyList()
     val channels = state.channels.sortedWith(channelOrder)
     val duplicates = channels.duplicateChannelOrdinals()
-    val rows = channels.flatMap { channel ->
+    val rows = statusRows + channels.flatMap { channel ->
         val sample = samples[channel] ?: return@flatMap emptyList()
         val prefix = "PowerMonitor/${channel.diagnosticKey(duplicates[channel])}"
         val energy = sample.energyMicroJoules.toString()

@@ -687,7 +687,10 @@
     <string name="diag_field_design_capacity" formatted="false">Проектная емкость</string>
     <string name="diag_profile_capacity">Номинальная ёмкость (системный профиль энергопотребления)</string>
     <string name="diag_field_estimated_health" formatted="false">Оценка состояния</string>
-    <string name="diag_capacity_inconsistent">Сообщённая полная ёмкость превышает проектную. По этим данным нельзя надёжно оценить здоровье батареи.</string>
+    <string name="diag_capacity_inconsistent">Полученные значения ёмкости противоречат друг другу. Надёжно оценить здоровье батареи невозможно.</string>
+    <string name="diag_capacity_malformed">Значение в µAh не является целым числом. Оно не учитывается при расчёте ёмкости и оценке здоровья батареи.</string>
+    <string name="diag_capacity_out_of_range">Значение в µAh выходит за пределы допустимого диапазона. Оно не учитывается при расчёте ёмкости и оценке здоровья батареи.</string>
+    <string name="diag_charge_now_inconsistent">Контроллер сообщил о нулевом заряде, хотя уровень заряда батареи был выше нуля. Это показание не учитывается.</string>
     <string name="diag_field_capacity_level" formatted="false">Уровень емкости</string>
     <string name="diag_capacity_critical">Критический</string>
     <string name="diag_capacity_low">Низкий</string>
@@ -707,9 +710,20 @@
     <string name="diag_charging_too_hot">Слишком жарко для зарядки</string>
 
     <string name="diag_component_energy">Энергия компонентов</string>
+    <string name="diag_power_monitor_unsupported">Требуется Android 15 или новее</string>
+    <string name="diag_power_monitor_unchecked">Не проверено</string>
+    <string name="diag_power_monitor_running">Поиск каналов…</string>
+    <string name="diag_power_monitor_empty">Android не вернул ни одного канала</string>
+    <string name="diag_power_monitor_filtered">Android вернул только каналы неподдерживаемых типов</string>
+    <string name="diag_power_monitor_available">Каналы доступны</string>
+    <string name="diag_power_monitor_timeout">Время поиска каналов истекло</string>
+    <string name="diag_power_monitor_provider_failed">Не удалось связаться с поставщиком данных об энергии</string>
+    <string name="diag_power_monitor_platform_failed">Android не смог получить список каналов</string>
+    <string name="diag_power_monitor_denied">Android отказал в доступе</string>
+    <string name="diag_power_monitor_read_timeout">Время чтения каналов истекло</string>
     <string name="diag_help_component_energy">Каждый счётчик показывает, сколько энергии линия питания или подсистема израсходовала с момента запуска устройства. Android измеряет энергию линий питания напрямую, а расход подсистем может оценивать. Средняя мощность рассчитывается по изменению энергии и времени между двумя измерениями. Android может вернуть сохранённое измерение.\n
     Общие счётчики устройства учитывают работу от батареи и при подключённом зарядном устройстве. Показания линий питания и подсистем могут пересекаться.</string>
-    <string name="diag_component_unavailable">Показания энергии компонентов временно недоступны.</string>
+    <string name="diag_component_unavailable">Не удалось считать данные с обнаруженных каналов</string>
     <string name="diag_component_interval">Интервал измерения: %1$s</string>
     <string name="diag_profile_title">Системный профиль энергопотребления</string>
     <string name="diag_help_power_profile">Производитель устройства задаёт постоянные параметры для моделирования энергопотребления и характеристики, например номинальную ёмкость батареи.</string>
@@ -797,6 +811,7 @@
     <string name="diag_oem_field_ffc_enable">Режим быстрого полного заряда включен</string>
     <string name="diag_oem_field_filtered_soc">Отфильтрованный уровень заряда</string>
     <string name="diag_oem_field_float_voltage_limit">Ограничение напряжения поддерживающей зарядки</string>
+    <string name="diag_oem_field_gauge_charge_error">Погрешность измерения заряда контроллером батареи</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Кулоновский счетчик контроллера батареи</string>
     <string name="diag_oem_field_gauge_current">Ток по данным контроллера батареи</string>
     <string name="diag_oem_field_gauge_delta_charge">Поправка заряда контроллера батареи</string>
@@ -1007,7 +1022,7 @@
     <string name="diag_additional_sources">Дополнительные источники</string>
     <string name="diag_missing_reading">Включённые источники не вернули пригодных данных.</string>
     <string name="diag_missing_average">Средний ток — отдельное измерение устройства, отличное от мгновенного тока. Battery Monitor не рассчитывает своё среднее, если устройство его не предоставляет.</string>
-    <string name="diag_missing_estimated_health">Для оценки нужны положительные значения ёмкости при полном заряде и проектной ёмкости одной батареи. Ёмкость при полном заряде не должна превышать проектную.</string>
+    <string name="diag_missing_estimated_health">Для оценки нужны сопоставимые значения ёмкости при полном заряде и проектной ёмкости одной и той же батареи.</string>
     <string name="diag_missing_charge_time">Это оценка зарядки от устройства. «Текущее состояние» использует настроенный метод Battery Monitor и может показывать оценку даже без оценки устройства.</string>
     <string name="diagnostics_predictor_help" formatted="false">Просмотрите сохранённые долгосрочные средние и последние входные данные прогнозирования. Последние скорости используют изменения процента заряда и показывают время на один процентный пункт, выбранный метод, активный источник зарядки, наблюдаемые пункты и длительности, а также учёт незавершённого интервала. В окнах за пять минут и пять пунктов ненаблюдаемые участки используют активную долгосрочную скорость; пропущенные уровни интерполируются. Последние данные хранятся в памяти и сбрасываются при перезапуске мониторинга, переходе между зарядкой и разрядкой или смене источника зарядки. Сохранённые накопленные средние переживают перезапуск. Эти данные не зависят от журналов истории; очистка журналов не сбрасывает оценки.</string>
     <string name="diag_check_failed" formatted="false">Последняя попытка чтения не удалась</string>

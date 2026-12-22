@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.advancedstats.oem.providers
 
+import codes.swistak.batterymonitor.advancedstats.capacityHealthPercent
 import codes.swistak.batterymonitor.advancedstats.oem.OemAvailability
 import codes.swistak.batterymonitor.advancedstats.oem.OemBatteryStatistic
 import codes.swistak.batterymonitor.advancedstats.oem.OemDataSource
@@ -181,13 +182,10 @@ internal object OtherLgSm8150Source : OemDataSource {
     }
 
     private fun lgPercent(raw: List<OemRaw>): Long? {
-        val full = raw.firstOrNull { it.path == "$BMS/charge_full" }?.successValue()?.toIntOrNull()
-            ?: return null
+        val full = raw.firstOrNull { it.path == "$BMS/charge_full" }?.successValue()?.toLongOrNull()
         val design =
-            raw.firstOrNull { it.path == "$BMS/charge_full_design" }?.successValue()?.toIntOrNull()
-                ?: return null
-        if (full <= 0 || design <= 0) return null
-        return (full.toLong() * 100 / design).coerceAtMost(100)
+            raw.firstOrNull { it.path == "$BMS/charge_full_design" }?.successValue()?.toLongOrNull()
+        return capacityHealthPercent(full, design)?.toLong()?.coerceAtMost(100)
     }
 
     private fun lgCondition(age: Long): Int = when {
@@ -325,33 +323,8 @@ internal object OtherSonyToneSource : OemDataSource {
                     OemMeasurement("battery_aging_mode", item.path, it, OemUnit.NONE, OemKind.STATE)
                 }
 
-                "$BMS/capacity_raw" -> value.toIntOrNull()?.takeIf { it in 0..10_000 }?.let {
-                    OemMeasurement(
-                        "gauge_raw_soc",
-                        item.path,
-                        it.toBigDecimal().movePointLeft(2).toPlainString(),
-                        OemUnit.PERCENT,
-                        OemKind.ESTIMATE,
-                    )
-                }
-
-                "$BMS/charge_now_raw" -> value.toIntOrNull()?.takeIf { it != Int.MIN_VALUE }?.let {
-                    OemMeasurement(
-                        "gauge_coulomb_counter",
-                        item.path,
-                        it.toString(),
-                        OemUnit.UAh,
-                        OemKind.COUNTER,
-                    )
-                }
-
-                "$BMS/resistance" -> value.toIntOrNull()?.takeIf { it > 0 }?.let {
-                    OemMeasurement("battery_esr", item.path, it.toString(), OemUnit.MICRO_OHM)
-                }
-
-                "$BMS/voltage_ocv" -> value.toIntOrNull()?.takeIf { it > 0 }?.let {
-                    OemMeasurement("open_circuit_voltage", item.path, it.toString(), OemUnit.UV)
-                }
+                "$BMS/capacity_raw", "$BMS/charge_now_raw", "$BMS/resistance", "$BMS/voltage_ocv" ->
+                    item.qpnpMeasurement()
 
                 "$BATTERY/lrc_enable", "$BATTERY/smart_charging_activation",
                 "$BATTERY/smart_charging_interruption", "$BATTERY/smart_charging_status",

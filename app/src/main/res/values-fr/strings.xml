@@ -682,7 +682,10 @@
     <string name="diag_field_design_capacity" formatted="false">Capacité nominale</string>
     <string name="diag_profile_capacity">Capacité nominale (profil énergétique du système)</string>
     <string name="diag_field_estimated_health" formatted="false">État estimé</string>
-    <string name="diag_capacity_inconsistent">La capacité totale indiquée dépasse la capacité nominale. Ces mesures ne permettent pas de calculer une estimation fiable de la santé.</string>
+    <string name="diag_capacity_inconsistent">Les capacités indiquées sont incohérentes. Impossible d’estimer de façon fiable l’état de santé de la batterie.</string>
+    <string name="diag_capacity_malformed">Cette valeur en µAh n’est pas un nombre entier. Elle est exclue du calcul de la capacité et de l’état de santé de la batterie.</string>
+    <string name="diag_capacity_out_of_range">Cette valeur en µAh est hors de la plage prise en charge. Elle est exclue du calcul de la capacité et de l’état de santé de la batterie.</string>
+    <string name="diag_charge_now_inconsistent">La jauge a indiqué une charge nulle alors que le niveau de la batterie était supérieur à zéro. Cette mesure est exclue.</string>
     <string name="diag_field_capacity_level" formatted="false">Niveau de capacité</string>
     <string name="diag_capacity_critical">Critique</string>
     <string name="diag_capacity_low">Faible</string>
@@ -702,9 +705,20 @@
     <string name="diag_charging_too_hot">Trop chaud pour charger</string>
 
     <string name="diag_component_energy">Énergie des composants</string>
+    <string name="diag_power_monitor_unsupported">Nécessite Android 15 ou une version ultérieure</string>
+    <string name="diag_power_monitor_unchecked">Non vérifié</string>
+    <string name="diag_power_monitor_running">Recherche de canaux…</string>
+    <string name="diag_power_monitor_empty">Android n’a renvoyé aucun canal</string>
+    <string name="diag_power_monitor_filtered">Seuls des types de canaux non pris en charge ont été renvoyés</string>
+    <string name="diag_power_monitor_available">Canaux disponibles</string>
+    <string name="diag_power_monitor_timeout">Délai de recherche des canaux dépassé</string>
+    <string name="diag_power_monitor_provider_failed">Impossible de joindre le fournisseur de mesures d’énergie</string>
+    <string name="diag_power_monitor_platform_failed">Android n’a pas pu répertorier les canaux</string>
+    <string name="diag_power_monitor_denied">Android a refusé l’accès</string>
+    <string name="diag_power_monitor_read_timeout">Délai de lecture des canaux dépassé</string>
     <string name="diag_help_component_energy">Chaque compteur indique l’énergie consommée depuis le démarrage par un rail d’alimentation ou un sous-système. Android mesure directement l’énergie des rails et peut estimer celle des sous-systèmes. La puissance moyenne est calculée à partir de la variation d’énergie et du temps écoulé entre deux relevés. Android peut renvoyer un relevé en cache.\n
     Les compteurs de l’appareil couvrent le fonctionnement sur batterie et sur chargeur. Les rails d’alimentation et les sous-systèmes peuvent se recouper.</string>
-    <string name="diag_component_unavailable">Les relevés d’énergie des composants sont temporairement indisponibles.</string>
+    <string name="diag_component_unavailable">Impossible de lire les canaux détectés</string>
     <string name="diag_component_interval">Intervalle observé : %1$s</string>
     <string name="diag_profile_title">Profil énergétique du système</string>
     <string name="diag_help_power_profile">Le fabricant fournit des paramètres fixes pour modéliser la consommation, ainsi que des caractéristiques telles que la capacité nominale de la batterie.</string>
@@ -792,6 +806,7 @@
     <string name="diag_oem_field_ffc_enable">Mode de charge complète rapide activé</string>
     <string name="diag_oem_field_filtered_soc">État de charge filtré</string>
     <string name="diag_oem_field_float_voltage_limit">Limite de tension de maintien</string>
+    <string name="diag_oem_field_gauge_charge_error">Erreur de mesure de charge de la jauge de batterie</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Compteur de coulombs de la jauge de batterie</string>
     <string name="diag_oem_field_gauge_current">Courant de la jauge de batterie</string>
     <string name="diag_oem_field_gauge_delta_charge">Correction de charge de la jauge de batterie</string>
@@ -1002,7 +1017,7 @@
     <string name="diag_additional_sources">Sources supplémentaires</string>
     <string name="diag_missing_reading">Les sources activées n’ont fourni aucune mesure exploitable.</string>
     <string name="diag_missing_average">Le courant moyen et le courant instantané sont deux mesures distinctes fournies par l’appareil. Battery Monitor ne calcule pas sa propre moyenne si l’appareil n’en fournit pas.</string>
-    <string name="diag_missing_estimated_health">Cette estimation nécessite des capacités à pleine charge et nominale positives provenant de la même batterie. La capacité à pleine charge ne doit pas dépasser la capacité nominale.</string>
+    <string name="diag_missing_estimated_health">Cette estimation nécessite des valeurs comparables pour la capacité à pleine charge et la capacité nominale d’une même batterie.</string>
     <string name="diag_missing_charge_time">Il s’agit de l’estimation de charge fournie par l’appareil. «\u00A0Infos actuelles\u00A0» utilise la méthode de prévision configurée dans Battery Monitor et peut afficher une estimation même si l’appareil n’en fournit pas.</string>
     <string name="diagnostics_predictor_help" formatted="false">Consultez les moyennes à long terme enregistrées et les données récentes utilisées pour les prévisions. Les taux récents utilisent les variations du pourcentage de batterie et indiquent le temps pour un point de pourcentage, la méthode choisie, la source de charge active, les points et durées observés et si l’intervalle inachevé est inclus. Les fenêtres de cinq minutes et de cinq points utilisent le taux à long terme actif pour les parties non observées ; les niveaux sautés sont interpolés. L’état récent reste en mémoire et se réinitialise au redémarrage de la surveillance, au passage entre charge et décharge ou au changement de source de charge. Les moyennes apprises enregistrées sont conservées après un redémarrage. Ces données sont indépendantes des journaux d’historique ; effacer les journaux ne réinitialise pas les estimations.</string>
     <string name="diag_check_failed" formatted="false">La dernière tentative de lecture a échoué</string>

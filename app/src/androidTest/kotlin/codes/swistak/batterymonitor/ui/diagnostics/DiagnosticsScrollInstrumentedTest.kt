@@ -39,7 +39,9 @@ import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorDiscovery
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorSample
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorStatus
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
@@ -54,6 +56,40 @@ import codes.swistak.batterymonitor.testsupport.runOnMain as main
 class DiagnosticsScrollInstrumentedTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private lateinit var activity: ComposeTestActivity
+
+    @Test
+    fun batteryStartsAtTopWhenReadingsArriveAndKeepsManualScrollOnReturn() {
+        var state by mutableStateOf(DiagnosticsState(loading = true))
+        var tab by mutableStateOf(DiagnosticsTab.BATTERY)
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { testActivity ->
+                activity = testActivity
+                activity.setContent {
+                    AppBatteryTheme {
+                        Box(Modifier.height(400.dp)) {
+                            DiagnosticsScreen(state, {}, {}, {}, {}, tab = tab)
+                        }
+                    }
+                }
+            }
+            await { hasList() }
+            assertTop()
+            val basic = snapshot("Android", "basic").apply { chargeCounterUah = 1_000_000L }
+            main { state = DiagnosticsState(basic = basic) }
+            val counters = "${DiagnosticsTab.BATTERY.savedId}:0:${R.string.diag_section_counters}"
+            await { indexOf(counters) >= 0 && !atBottom() }
+            assertTop()
+
+            main { list().config[SemanticsActions.ScrollToIndex].action!!.invoke(2) }
+            await { scroll() > 0f }
+            val before = scroll()
+            main { tab = DiagnosticsTab.OVERVIEW }
+            await { indexOf("operation") >= 0 }
+            main { tab = DiagnosticsTab.BATTERY }
+            await { indexOf(counters) >= 0 && scroll() > 0f }
+            assertEquals(before, scroll(), 0.01f)
+        }
+    }
 
     @Test
     fun staged_raw_groups_keep_entry_at_top_but_preserve_a_readers_position() {
@@ -179,6 +215,49 @@ class DiagnosticsScrollInstrumentedTest {
             instrumentation.waitForIdleSync()
             main { tab = DiagnosticsTab.RAW }
             assertTop()
+        }
+    }
+
+    @Test
+    fun componentStatusStaysOffBatteryAndFallsBackToAppOperationWhenComponentsDisappears() {
+        var tab by mutableStateOf(DiagnosticsTab.BATTERY)
+        var state by mutableStateOf(
+            DiagnosticsState(
+                powerProfileResourcePresent = true,
+                componentMonitor = ComponentMonitorState(
+                    discovery = PowerMonitorDiscovery(status = PowerMonitorStatus.UNSUPPORTED),
+                ),
+            ),
+        )
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { testActivity ->
+                activity = testActivity
+                activity.setContent {
+                    AppBatteryTheme {
+                        DiagnosticsScreen(state, {}, {}, {}, {}, onTab = { tab = it }, tab = tab)
+                    }
+                }
+            }
+            await { hasList() }
+            assertEquals(-1, indexOf("monitor:discovery"))
+            main { tab = DiagnosticsTab.COMPONENTS }
+            val unsupported = instrumentation.targetContext.getString(PowerMonitorStatus.UNSUPPORTED.label)
+            await { indexOf("components:public") >= 0 && unsupported in texts() }
+            main {
+                state = DiagnosticsState(
+                    componentMonitor = ComponentMonitorState().withDiscovery(
+                        PowerMonitorDiscovery(available = true, status = PowerMonitorStatus.EMPTY),
+                    ),
+                )
+            }
+            await { tab == DiagnosticsTab.DEFAULT && hasList() && indexOf("components:public") < 0 }
+            assertEquals(-1, indexOf("monitor:discovery"))
+            main { tab = DiagnosticsTab.OVERVIEW }
+            val status = instrumentation.targetContext.getString(PowerMonitorStatus.EMPTY.label)
+            await { indexOf("monitor:discovery") >= 0 && texts().any { status in it } }
+            main { tab = DiagnosticsTab.RAW }
+            await { indexOf("raw:${R.string.diag_component_energy}:PowerMonitor/status") >= 0 }
+            await { texts().contains(PowerMonitorStatus.EMPTY.name) }
         }
     }
 

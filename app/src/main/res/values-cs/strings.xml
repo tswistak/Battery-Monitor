@@ -688,7 +688,10 @@
     <string name="diag_field_design_capacity" formatted="false">Návrhová kapacita</string>
     <string name="diag_profile_capacity">Jmenovitá kapacita (profil spotřeby systému)</string>
     <string name="diag_field_estimated_health" formatted="false">Odhadované zdraví</string>
-    <string name="diag_capacity_inconsistent">Hlášená plná kapacita překračuje konstrukční kapacitu. Z těchto měření nelze vypočítat spolehlivý odhad zdraví baterie.</string>
+    <string name="diag_capacity_inconsistent">Hlášené kapacity si odporují. Zdraví baterie nelze spolehlivě odhadnout.</string>
+    <string name="diag_capacity_malformed">Hodnota v µAh není celé číslo. Při výpočtu kapacity a zdraví baterie se nezohledňuje.</string>
+    <string name="diag_capacity_out_of_range">Hodnota v µAh je mimo podporovaný rozsah. Při výpočtu kapacity a zdraví baterie se nezohledňuje.</string>
+    <string name="diag_charge_now_inconsistent">Měřič hlásil nulový náboj, přestože úroveň nabití baterie byla vyšší než nula. Tento údaj se nepoužije.</string>
     <string name="diag_field_capacity_level" formatted="false">Úroveň kapacity</string>
     <string name="diag_capacity_critical">Kritická</string>
     <string name="diag_capacity_low">Nízká</string>
@@ -708,9 +711,20 @@
     <string name="diag_charging_too_hot">Příliš horko pro nabíjení</string>
 
     <string name="diag_component_energy">Energie komponent</string>
+    <string name="diag_power_monitor_unsupported">Vyžaduje Android 15 nebo novější</string>
+    <string name="diag_power_monitor_unchecked">Nezkontrolováno</string>
+    <string name="diag_power_monitor_running">Vyhledávání kanálů…</string>
+    <string name="diag_power_monitor_empty">Android nevrátil žádné kanály</string>
+    <string name="diag_power_monitor_filtered">Android vrátil pouze nepodporované typy kanálů</string>
+    <string name="diag_power_monitor_available">Kanály jsou k dispozici</string>
+    <string name="diag_power_monitor_timeout">Vypršel časový limit pro vyhledání kanálů</string>
+    <string name="diag_power_monitor_provider_failed">Nepodařilo se spojit s poskytovatelem údajů o energii</string>
+    <string name="diag_power_monitor_platform_failed">Android nedokázal vypsat kanály</string>
+    <string name="diag_power_monitor_denied">Android odepřel přístup</string>
+    <string name="diag_power_monitor_read_timeout">Vypršel časový limit pro čtení kanálů</string>
     <string name="diag_help_component_energy">Každé počítadlo zobrazuje energii spotřebovanou napájecí větví nebo subsystémem od spuštění zařízení. Android měří energii napájecích větví přímo a energii subsystémů může odhadovat. Průměrný výkon se počítá ze změny energie a času mezi dvěma vzorky. Android může vrátit dříve uložený vzorek.\n
     Počítadla celého zařízení zahrnují provoz na baterii i při připojení k nabíječce. Napájecí větve a subsystémy se mohou překrývat.</string>
-    <string name="diag_component_unavailable">Údaje o energii komponent jsou dočasně nedostupné.</string>
+    <string name="diag_component_unavailable">Nepodařilo se načíst údaje ze zjištěných kanálů</string>
     <string name="diag_component_interval">Interval měření: %1$s</string>
     <string name="diag_profile_title">Profil spotřeby systému</string>
     <string name="diag_help_power_profile">Výrobce zařízení dodává neměnné parametry pro modelování spotřeby a vlastnosti, jako je jmenovitá kapacita baterie.</string>
@@ -798,6 +812,7 @@
     <string name="diag_oem_field_ffc_enable">Rychlé plné nabití zapnuto</string>
     <string name="diag_oem_field_filtered_soc">Filtrovaný stav nabití</string>
     <string name="diag_oem_field_float_voltage_limit">Limit udržovacího napětí</string>
+    <string name="diag_oem_field_gauge_charge_error">Chyba měření náboje měřičem baterie</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Coulombovo počítadlo měřiče baterie</string>
     <string name="diag_oem_field_gauge_current">Proud z měřiče baterie</string>
     <string name="diag_oem_field_gauge_delta_charge">Korekce náboje měřičem baterie</string>
@@ -1008,7 +1023,7 @@
     <string name="diag_additional_sources">Další zdroje</string>
     <string name="diag_missing_reading">Povolené zdroje neposkytly použitelné měření.</string>
     <string name="diag_missing_average">Průměrný proud je samostatné měření zařízení, odlišné od okamžitého proudu. Battery Monitor nepočítá vlastní průměr, pokud jej zařízení neposkytuje.</string>
-    <string name="diag_missing_estimated_health">Tento odhad vyžaduje kladnou kapacitu při plném nabití a konstrukční kapacitu téže baterie. Kapacita při plném nabití nesmí překročit konstrukční kapacitu.</string>
+    <string name="diag_missing_estimated_health">Pro tento odhad jsou potřeba srovnatelné údaje o kapacitě při plném nabití a konstrukční kapacitě téže baterie.</string>
     <string name="diag_missing_charge_time">Toto je odhad nabíjení hlášený zařízením. „Aktuální stav“ používá nastavenou metodu předpovědi aplikace Battery Monitor a může zobrazit odhad i bez odhadu zařízení.</string>
     <string name="diagnostics_predictor_help" formatted="false">Prohlédněte si uložené dlouhodobé průměry a nedávné vstupy předpovědi. Nedávné rychlosti vycházejí ze změn procenta baterie a zobrazují čas na jeden procentní bod, vybranou metodu, aktivní zdroj nabíjení, pozorované body a doby trvání a zahrnutí nedokončeného intervalu. Pětiminutová a pětibodová okna používají pro nepozorované části aktivní dlouhodobou rychlost; přeskočené úrovně se interpolují. Nedávný stav je v paměti a obnoví se při restartu sledování, přechodu mezi nabíjením a vybíjením nebo změně zdroje nabíjení. Uložené naučené průměry přetrvají restart. Tyto údaje jsou nezávislé na historii; vymazání záznamů odhady neobnoví.</string>
     <string name="diag_check_failed" formatted="false">Poslední pokus o čtení selhal</string>

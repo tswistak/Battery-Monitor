@@ -17,9 +17,11 @@ import android.os.Parcel
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.PowerSupplyReadPolicy
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherFairphone5Source
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.diagnostics.appendOemDiagnostics
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import codes.swistak.batterymonitor.ui.diagnostics.rawOemDiagnosticGroups
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -120,6 +122,61 @@ class OemTelemetryTest {
         snapshot.fullChargeUah = 4_100_000L
         OemTelemetry.fillBatteryStatistics(snapshot)
         assertEquals(4_100_000L, snapshot.fullChargeUah)
+    }
+
+        @Test
+    fun contradictoryZeroFromKnownChargeNowDriverOnlyAffectsItsOwnEstimate() {
+        val supply = "qcom-battmgr-bat"
+        val root = "/sys/class/power_supply/$supply"
+        val access = OemReadTransport(
+            object : CommandExecutor {
+                override fun run(command: String) = buildString {
+                    for ((key, value) in mapOf("charge_now" to 0, "charge_counter" to 2415000)) {
+                        appendLine()
+                        appendLine("__BATTERY_MONITOR_OEM_FILE__$root/$key")
+                        appendLine("SUCCESS")
+                        appendLine(value)
+                    }
+                }
+            },
+            OemDevice(brand = "Fairphone", model = "FP5"),
+            { measured },
+        )
+        for (level in listOf("74", "0")) {
+            val snapshot = AdvancedBatterySnapshot().apply {
+                sysfsLabels += "$supply/capacity"
+                sysfsValues += level
+            }
+            OemTelemetry.collect(snapshot, access, listOf(OtherFairphone5Source))
+            val restored = AdvancedBatterySnapshot.fromBundle(snapshot.toBundle())
+            val public = buildString { appendOemDiagnostics(listOf(restored), includeRaw = false) }
+            assertTrue("charge_remaining: 2415000" in public)
+            assertEquals(level == "0", "charge_remaining: 0" in public)
+            val row = rawOemDiagnosticGroups(listOf(restored)).flatMap { it.rows }
+                .single { it.source.endsWith("/charge_now") }
+            assertEquals("0", row.rawValue)
+            assertEquals(level == "74", row.validationMessage != 0)
+        }
+    }
+
+    @Test
+    fun capacityFallbackSkipsUnknownAndOutOfRangeUnitsBeforeConverting() {
+        fun candidate(unit: OemUnit, value: Long) = reading.copy(
+            measurements = listOf(reading.measurements.single().copy(unit = unit, value = value.toString())),
+        )
+        val snapshot = AdvancedBatterySnapshot().apply {
+            oemReadings = listOf(
+                candidate(OemUnit.UNKNOWN, 3766),
+                candidate(OemUnit.MWATT_HOURS, 3766),
+                candidate(OemUnit.MAh, Long.MAX_VALUE),
+                candidate(OemUnit.UAh, Long.MAX_VALUE),
+            )
+        }
+        OemTelemetry.fillBatteryStatistics(snapshot)
+        assertNull(snapshot.reportedFullChargeUah)
+        snapshot.oemReadings += candidate(OemUnit.MAh, 3766)
+        OemTelemetry.fillBatteryStatistics(snapshot)
+        assertEquals(3_766_000L, snapshot.fullChargeUah)
     }
 
     @Test

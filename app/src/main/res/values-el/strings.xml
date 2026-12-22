@@ -677,7 +677,10 @@
     <string name="diag_field_design_capacity" formatted="false">Ονομαστική χωρητικότητα</string>
     <string name="diag_profile_capacity">Ονομαστική χωρητικότητα (προφίλ ισχύος συστήματος)</string>
     <string name="diag_field_estimated_health" formatted="false">Εκτιμώμενη υγεία</string>
-    <string name="diag_capacity_inconsistent">Η αναφερόμενη πλήρης χωρητικότητα υπερβαίνει τη χωρητικότητα σχεδιασμού. Δεν μπορεί να υπολογιστεί αξιόπιστη εκτίμηση υγείας από αυτές τις μετρήσεις.</string>
+    <string name="diag_capacity_inconsistent">Οι αναφερόμενες χωρητικότητες είναι ασύμβατες μεταξύ τους. Δεν μπορεί να εκτιμηθεί αξιόπιστα η υγεία της μπαταρίας.</string>
+    <string name="diag_capacity_malformed">Η ένδειξη σε µAh δεν είναι ακέραιος αριθμός. Δεν λαμβάνεται υπόψη στον υπολογισμό της χωρητικότητας και της υγείας της μπαταρίας.</string>
+    <string name="diag_capacity_out_of_range">Η ένδειξη σε µAh είναι εκτός του υποστηριζόμενου εύρους. Δεν λαμβάνεται υπόψη στον υπολογισμό της χωρητικότητας και της υγείας της μπαταρίας.</string>
+    <string name="diag_charge_now_inconsistent">Ο μετρητής ανέφερε μηδενικό φορτίο ενώ η στάθμη της μπαταρίας ήταν πάνω από το μηδέν. Αυτή η μέτρηση εξαιρείται.</string>
     <string name="diag_field_capacity_level" formatted="false">Επίπεδο χωρητικότητας</string>
     <string name="diag_capacity_critical">Κρίσιμη</string>
     <string name="diag_capacity_low">Χαμηλή</string>
@@ -697,9 +700,20 @@
     <string name="diag_charging_too_hot">Πολύ ζεστή για φόρτιση</string>
 
     <string name="diag_component_energy">Ενέργεια στοιχείων</string>
+    <string name="diag_power_monitor_unsupported">Απαιτείται Android 15 ή νεότερη έκδοση</string>
+    <string name="diag_power_monitor_unchecked">Δεν έγινε έλεγχος</string>
+    <string name="diag_power_monitor_running">Αναζήτηση καναλιών…</string>
+    <string name="diag_power_monitor_empty">Το Android δεν επέστρεψε κανένα κανάλι</string>
+    <string name="diag_power_monitor_filtered">Επιστράφηκαν μόνο μη υποστηριζόμενοι τύποι καναλιών</string>
+    <string name="diag_power_monitor_available">Υπάρχουν διαθέσιμα κανάλια</string>
+    <string name="diag_power_monitor_timeout">Έληξε το χρονικό όριο αναζήτησης καναλιών</string>
+    <string name="diag_power_monitor_provider_failed">Αδυναμία σύνδεσης με τον πάροχο μετρήσεων ενέργειας</string>
+    <string name="diag_power_monitor_platform_failed">Το Android δεν μπόρεσε να εμφανίσει τη λίστα καναλιών</string>
+    <string name="diag_power_monitor_denied">Το Android δεν επέτρεψε την πρόσβαση</string>
+    <string name="diag_power_monitor_read_timeout">Έληξε το χρονικό όριο ανάγνωσης καναλιών</string>
     <string name="diag_help_component_energy">Κάθε μετρητής δείχνει την ενέργεια που κατανάλωσε μια γραμμή τροφοδοσίας ή ένα υποσύστημα μετά την εκκίνηση. Το Android μετρά απευθείας την ενέργεια των γραμμών τροφοδοσίας και μπορεί να εκτιμά την ενέργεια των υποσυστημάτων. Η μέση ισχύς υπολογίζεται από τη μεταβολή της ενέργειας και τον χρόνο μεταξύ δύο δειγμάτων. Το Android μπορεί να επιστρέψει δείγμα από την προσωρινή μνήμη.\n
     Οι μετρητές της συσκευής περιλαμβάνουν τον χρόνο λειτουργίας με την μπαταρία και με συνδεδεμένο φορτιστή. Οι γραμμές τροφοδοσίας και τα υποσυστήματα ενδέχεται να αλληλεπικαλύπτονται.</string>
-    <string name="diag_component_unavailable">Οι ενδείξεις ενέργειας των στοιχείων δεν είναι προσωρινά διαθέσιμες.</string>
+    <string name="diag_component_unavailable">Δεν ήταν δυνατή η ανάγνωση των καναλιών που εντοπίστηκαν</string>
     <string name="diag_component_interval">Διάστημα μέτρησης: %1$s</string>
     <string name="diag_profile_title">Προφίλ ισχύος συστήματος</string>
     <string name="diag_help_power_profile">Ο κατασκευαστής παρέχει σταθερές παραμέτρους για τη μοντελοποίηση της κατανάλωσης και χαρακτηριστικά όπως η ονομαστική χωρητικότητα της μπαταρίας.</string>
@@ -787,6 +801,7 @@
     <string name="diag_oem_field_ffc_enable">Ενεργή λειτουργία ταχείας πλήρους φόρτισης</string>
     <string name="diag_oem_field_filtered_soc">Φιλτραρισμένη στάθμη φόρτισης</string>
     <string name="diag_oem_field_float_voltage_limit">Όριο τάσης συντήρησης</string>
+    <string name="diag_oem_field_gauge_charge_error">Σφάλμα μέτρησης φορτίου</string>
     <string name="diag_oem_field_gauge_coulomb_counter">Καταμέτρηση κουλόμπ από τον μετρητή φορτίου</string>
     <string name="diag_oem_field_gauge_current">Ρεύμα μετρητή φορτίου</string>
     <string name="diag_oem_field_gauge_delta_charge">Διόρθωση φορτίου από τον μετρητή</string>
@@ -997,7 +1012,7 @@
     <string name="diag_additional_sources">Πρόσθετες πηγές</string>
     <string name="diag_missing_reading">Οι ενεργές πηγές δεν επέστρεψαν χρήσιμη μέτρηση.</string>
     <string name="diag_missing_average">Το μέσο ρεύμα είναι ξεχωριστή μέτρηση της συσκευής από το στιγμιαίο ρεύμα. Το Battery Monitor δεν υπολογίζει δικό του μέσο όρο όταν η συσκευή δεν παρέχει κανέναν.</string>
-    <string name="diag_missing_estimated_health">Αυτή η εκτίμηση απαιτεί θετική χωρητικότητα πλήρους φόρτισης και σχεδιασμού από την ίδια μπαταρία. Η χωρητικότητα πλήρους φόρτισης δεν πρέπει να υπερβαίνει τη χωρητικότητα σχεδιασμού.</string>
+    <string name="diag_missing_estimated_health">Για την εκτίμηση χρειάζονται συγκρίσιμες τιμές χωρητικότητας πλήρους φόρτισης και χωρητικότητας σχεδιασμού από την ίδια μπαταρία.</string>
     <string name="diag_missing_charge_time">Αυτή είναι η εκτίμηση φόρτισης που αναφέρει η συσκευή. Η «Τρέχουσα κατάσταση» χρησιμοποιεί τη ρυθμισμένη μέθοδο πρόβλεψης του Battery Monitor και μπορεί να δείχνει εκτίμηση ακόμη και χωρίς εκτίμηση της συσκευής.</string>
     <string name="diagnostics_predictor_help" formatted="false">Ελέγξτε τους αποθηκευμένους μακροπρόθεσμους μέσους όρους και τα πρόσφατα δεδομένα εισόδου της πρόβλεψης. Οι πρόσφατοι ρυθμοί χρησιμοποιούν τις μεταβολές ποσοστού μπαταρίας και δείχνουν τον χρόνο ανά ποσοστιαία μονάδα, την επιλεγμένη μέθοδο, την ενεργή πηγή φόρτισης, τα παρατηρημένα σημεία και τις διάρκειες και αν περιλαμβάνεται το ημιτελές διάστημα. Τα παράθυρα πέντε λεπτών και πέντε μονάδων χρησιμοποιούν τον ενεργό μακροπρόθεσμο ρυθμό για τα μη παρατηρημένα τμήματα· οι στάθμες που παραλείφθηκαν υπολογίζονται με παρεμβολή. Η πρόσφατη κατάσταση διατηρείται στη μνήμη και επαναφέρεται όταν επανεκκινεί η παρακολούθηση, αλλάζει μεταξύ φόρτισης και εκφόρτισης ή αλλάζει η πηγή φόρτισης. Οι αποθηκευμένοι μαθημένοι μέσοι όροι παραμένουν μετά την επανεκκίνηση. Αυτά τα δεδομένα είναι ανεξάρτητα από τις καταγραφές ιστορικού· η εκκαθάριση καταγραφών δεν επαναφέρει τις εκτιμήσεις.</string>
     <string name="diag_check_failed" formatted="false">Η τελευταία προσπάθεια ανάγνωσης απέτυχε</string>
