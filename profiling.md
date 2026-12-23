@@ -4,7 +4,7 @@ Run these commands from the repository root. The `profile` application build and
 
 ## Requirements
 
-Use JDK 21, the Android SDK platform-tools, API 37 compilation platform and Build Tools 37.0.0. Use a physical Android 10/API 29 or newer device for the standard Macrobenchmark workflow below. Root is not required. The application supports API 26 onward, but benchmark and tracing capabilities have their own Android-version requirements. Macrobenchmark rejects emulators for performance measurement; use ordinary instrumented/E2E tests for emulator coverage. See the [Android Macrobenchmark guide](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview).
+Use JDK 21 and the Android SDK platform-tools, compilation platform and Build Tools listed in the [SDK setup instructions](E2E.md#requirements-and-emulator-setup). Macrobenchmark requires a physical device running Android 10/API 29 or newer for the standard workflow below. You can run it without root. The app supports API 26 onward, but individual benchmarks and traces have their own Android requirements. See the [Android Macrobenchmark guide](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview).
 
 Authorize USB debugging, keep the screen awake and unlocked, and use English (United States) UI labels. Keep font/display settings, animations, battery/USB power, thermal conditions and compilation state consistent between comparable runs. Tracing and UI automation must be available on the selected device; an Android version alone does not guarantee every optional metric or transport.
 
@@ -229,7 +229,7 @@ Set `PROFILING_TRACE_PROCESSOR` to an existing native Perfetto `trace_processor_
 
 ### Python formatting and linting
 
-Install the project's pinned Ruff 0.16.6 in a development environment from the repository root.
+Install Ruff in a virtual environment from the repository root.
 
 ```sh
 python3 -m venv .venv

@@ -1,4 +1,4 @@
-required-version = "==0.16.6"
+required-version = "==0.17.8"
 target-version = "py310"
 line-length = 120
 indent-width = 4

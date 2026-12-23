@@ -2,7 +2,11 @@ apply plugin: 'com.android.test'
 
 android {
     namespace = 'codes.swistak.batterymonitor.macrobenchmark'
-    compileSdk 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     targetProjectPath = ':app'
     experimentalProperties['android.experimental.self-instrumenting'] = true
 
