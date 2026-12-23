@@ -1,0 +1,15 @@
+Improved:
+
+- Native support for popular Shizuku forks.
+- App icon.
+- Clearer status for missing component readings.
+- Support for older CPU power profiles.
+- More battery readings on older OnePlus devices.
+- Prepared app package for new Google Play Product Requirements.
+- Updated dependencies.
+
+Fixed:
+
+- Diagnostics could open scrolled to the bottom.
+- Component energy detection could get stuck after a timeout.
+- Incorrect battery health estimates and false zero readings for remaining charge.

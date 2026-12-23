@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 2.2.2
 
 ### Improved
 
@@ -10,6 +10,7 @@
 - Support for older CPU power profiles.
 - More battery readings on OnePlus devices with compatible Qualcomm fuel gauges.
 - Prepared app package for new Google Play Product Requirements (#241).
+- Updated 3rd party dependencies to the latest versions.
 
 ### Fixed
 
