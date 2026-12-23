@@ -55,6 +55,6 @@ Source: https://github.com/FossifyOrg/Documents/tree/1.2.0
 License text: GPL-3.0.txt
 
 Roboto
-The locally bundled Roboto font is from @fontsource-variable/roboto 5.3.0.
+The locally bundled Roboto font is from @fontsource-variable/roboto 5.3.1.
 Copyright 2011 The Roboto Project Authors. It retains SIL Open Font
 License 1.1; the exact upstream notice is included in Roboto-OFL.txt.

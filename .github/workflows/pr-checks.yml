@@ -21,11 +21,11 @@ jobs:
     outputs:
       android: ${{ steps.changes.outputs.android }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - id: changes
@@ -41,19 +41,22 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Verify dependency license versions
         run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:verifyLicenseInventory
@@ -63,7 +66,7 @@ jobs:
 
       - name: Upload build diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-diagnostics
           path: app/build/reports/
@@ -77,20 +80,23 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
         id: android-lint-gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Run Android lint
         run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:lintDebug
@@ -105,7 +111,7 @@ jobs:
 
       - name: Upload lint reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-reports
           path: |
@@ -122,19 +128,22 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Gradle
         id: quality-gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -159,7 +168,7 @@ jobs:
 
       - name: Upload Detekt reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: detekt-reports
           path: tools/code-quality/build/reports/detekt/
@@ -173,18 +182,19 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '^24.22.1'
           cache: npm
           cache-dependency-path: e2e/package-lock.json
 
@@ -192,7 +202,9 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Prepare Robolectric SDKs and run unit tests
         shell: bash
@@ -255,7 +267,7 @@ jobs:
 
       - name: Upload unit test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-test-reports
           path: |
@@ -276,19 +288,22 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Check the emulator unlock transition
         run: bash .github/scripts/wait-for-emulator-home.test.sh
@@ -376,7 +391,7 @@ jobs:
 
       - name: Collect instrumented test reports and failure diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instrumented-test-reports
           path: |
@@ -394,18 +409,19 @@ jobs:
 
     steps:
       - name: Checkout selected revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: '21'
+          problem-matcher: true
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '^24.22.1'
           cache: npm
           cache-dependency-path: e2e/package-lock.json
 
@@ -413,7 +429,9 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: basic
 
       - name: Install APK inspection and signing tools
         run: sdkmanager "build-tools;37.0.0"
@@ -488,7 +506,7 @@ jobs:
 
       - name: Collect E2E reports, timings and failure diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-test-reports
           path: |

@@ -23,7 +23,11 @@ configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
 
 android {
     namespace = 'codes.swistak.batterymonitor.e2ehelper'
-    compileSdk 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     defaultConfig {
         applicationId 'codes.swistak.batterymonitor.e2ehelper'
         minSdk 26

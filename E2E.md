@@ -4,12 +4,12 @@ Run these commands from the repository root. E2E execution is separate from the 
 
 ## Requirements and emulator setup
 
-Use JDK 21, Node.js 22.19+ from the Node 22 release line or Node 24+, npm 10 or newer, `unzip`, and the Android SDK command-line tools. Set `ANDROID_HOME` and put `platform-tools`, `emulator` and the command-line tools' `bin` directory on `PATH`. The project requires the API 37 compilation platform; the commands below use a full AOSP API 35 emulator. Accept SDK licenses with `sdkmanager --licenses`.
+Use JDK 21, `unzip`, the Android SDK command-line tools, and Node.js and npm versions that satisfy `engines` in [e2e/package.json](e2e/package.json). Set `ANDROID_HOME` and put `platform-tools`, `emulator` and the command-line tools' `bin` directory on `PATH`. The commands below install the compilation platform and a full AOSP API 35 emulator. Accept SDK licenses with `sdkmanager --licenses`.
 
-For an Intel/AMD Linux or Intel macOS host:
+On Linux with an Intel or AMD processor, or on an Intel Mac, run these commands.
 
 ```sh
-sdkmanager "platform-tools" "emulator" "platforms;android-37.0" "build-tools;37.0.0" "system-images;android-35;default;x86_64"
+sdkmanager "platform-tools" "emulator" "platforms;android-37.2" "build-tools;37.0.0" "system-images;android-35;default;x86_64"
 avdmanager create avd --name battery-monitor-tests --package "system-images;android-35;default;x86_64" --device pixel_2
 emulator -avd battery-monitor-tests -memory 4096 -cores 2 -wipe-data -no-snapshot -no-boot-anim -noaudio
 ```
@@ -27,7 +27,7 @@ npm ci --prefix e2e
 E2E_ALLOW_WIPE=true npm run e2e --prefix e2e
 ```
 
-`npm ci` installs the locked project dependencies, including Appium 3, WebdriverIO and the Android UiAutomator2 driver. WebdriverIO manages the local Appium server through its Appium service; no global Appium installation or separately started server is needed.
+`npm ci` installs Appium, WebdriverIO and the Android UiAutomator2 driver. WebdriverIO starts the local Appium server automatically. You don't need a global Appium installation.
 
 To run one scenario, use WebdriverIO's standard spec selection:
 
@@ -71,7 +71,7 @@ Each upgrade completes onboarding in 2.2.1 and seeds data through that release's
 
 ## Formatting and linting
 
-Run `npm ci --prefix e2e` to install Biome 2.2.2. It checks E2E TypeScript, JavaScript, and JSON. Fixtures, their manifest, the lockfile, and generated files are excluded.
+Run `npm ci --prefix e2e` to install Biome. It checks E2E TypeScript, JavaScript, and JSON. Fixtures, their manifest, the lockfile, and generated files are excluded.
 
 | Command from the repository root    | Action                                                    |
 |-------------------------------------|-----------------------------------------------------------|

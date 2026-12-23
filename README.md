@@ -123,7 +123,7 @@ Run the JVM quality tools from the repository root with JDK 21 and the existing 
 ./gradlew :app:lintDebug
 ```
 
-Spotless 8.12.0 uses ktlint 1.8.0 and google-java-format 2.0.0 in AOSP mode. Detekt 2.0.0-alpha.7 matches the Gradle 9.9.3, AGP 9.5.3, and Kotlin Gradle plugin 2.4.21 toolchain and runs Compose Rules 0.6.10.
+Spotless uses ktlint for Kotlin and google-java-format in AOSP mode for Java. Detekt runs Compose Rules.
 
 CI checks the app, tests, optional modules, and standalone tools. Android Lint covers Android modules. Spotless checks standalone Java formatting. The quality build is separate from ordinary APK, AAB, and F-Droid builds.
 

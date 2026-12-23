@@ -83,8 +83,8 @@
     },
     {
       "file": "public/notices/Roboto-OFL.txt",
-      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.0.tgz",
-      "package": "@fontsource-variable/roboto@5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.1.tgz",
+      "package": "@fontsource-variable/roboto@5.3.1",
       "license": "OFL-1.1",
       "sha256": "84044c09058803d87a241bd28abb4ce30a433d7db9c27a04da3efad6a0ca539c",
       "bytes": 4512,
@@ -92,8 +92,8 @@
     },
     {
       "file": "node_modules/@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2",
-      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.0.tgz",
-      "package": "@fontsource-variable/roboto@5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.1.tgz",
+      "package": "@fontsource-variable/roboto@5.3.1",
       "license": "OFL-1.1",
       "sha256": "1404ca348bd75ef836f4dd8b6f2cc719458642d1237c368296b2fc652dca47dc",
       "bytes": 43136,
@@ -101,8 +101,8 @@
     },
     {
       "file": "node_modules/@fontsource-variable/roboto/files/roboto-latin-ext-wght-normal.woff2",
-      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.0.tgz",
-      "package": "@fontsource-variable/roboto@5.3.0",
+      "source": "https://registry.npmjs.org/@fontsource-variable/roboto/-/roboto-5.3.1.tgz",
+      "package": "@fontsource-variable/roboto@5.3.1",
       "license": "OFL-1.1",
       "sha256": "cedb374b05a35034cf96db185db4eeb8f8ce49e1a56197673702ff11b5533d6e",
       "bytes": 29392,

@@ -1,6 +1,6 @@
 # Running the website
 
-Use Node.js **24.19.0** (see [`.nvmrc`](.nvmrc)) and npm **10 or newer**.
+Use Node.js from [`.nvmrc`](.nvmrc) and npm as specified in [`package.json`](package.json).
 
 ```sh
 cd website
