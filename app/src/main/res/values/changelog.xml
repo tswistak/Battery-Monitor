@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Level-based battery colors (can be turned off in Settings) in Current State and widgets.\n- OEM-specific data readings.\n- Warn when remaining charge looks incorrect.\n- Added system discharge prediction to Diagnostics.\n- Rewritten triggering auto export to avoid issues on Android 17.\n- Different notification icon for each category.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Native support for popular Shizuku forks.\n- App icon.\n- Clearer status for missing component readings.\n- Support for older CPU power profiles.\n- More battery readings on older OnePlus devices.\n- Prepared app package for new Google Play Product Requirements.\n- Updated dependencies.\n\nFixed:\n\n- Diagnostics could open scrolled to the bottom.\n- Component energy detection could get stuck after a timeout.\n- Incorrect battery health estimates and false zero readings for remaining charge.</string>
 </resources>
