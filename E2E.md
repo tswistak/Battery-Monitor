@@ -51,6 +51,15 @@ Its SHA-256 and size must match `e2e/fixtures.json`. Use `npm run prepare:apks -
 
 ## Obfuscated release and 2.2.1 upgrades
 
+The [Quality checks workflow](.github/workflows/pr-checks.yml) runs the full E2E suite twice in parallel whenever Android checks apply. Both runs must pass. If one fails, the other continues and uploads its own diagnostics.
+
+| CI check                        | Upgrade baseline           | API 35 image                   | Report artifact       |
+|---------------------------------|----------------------------|--------------------------------|-----------------------|
+| Critical E2E regression tests   | 1.7.3 → debug              | AOSP                           | `e2e-test-reports`    |
+| R8 release E2E regression tests | 2.2.1 → obfuscated release | Google APIs without Play Store | `e2e-test-reports-r8` |
+
+Each job prepares its own APKs with a disposable signing key. The release job sets `E2E_RELEASE=true` for both preparation and WebdriverIO. Its report includes `r8.json` and the results of both running and stopped upgrades.
+
 The default run tests the debug build and the 1.7.3 migration. Set `E2E_RELEASE=true` to run the same suite against the non-debuggable release build. This mode pins [2.2.1](https://github.com/tswistak/Battery-Monitor/releases/tag/2.2.1) as the last release before the R8 compliance changes. Both modes use the original 1.7.3 backup files for import tests.
 
 Use a disposable emulator with `su` available to the shell, such as the API 35 Google APIs image without Play Store. Release tests use the installed app's UID to read preferences and SQLite files and to stop the owner process in the recovery test. They never enable debugging on the app. Set `ANDROID_SERIAL` to the emulator's serial.
