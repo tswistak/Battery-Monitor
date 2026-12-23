@@ -27,11 +27,16 @@ import {
     recordInstalledVersion,
     setBattery,
 } from '../support/device.js';
-import { assertCompletedStartupHasNoChangelog, assertUpgradeChangelog, launchApplication } from '../support/ui.js';
+import {
+    assertCompletedStartupHasNoChangelog,
+    assertUpgradeChangelog,
+    launchApplication,
+    launchUpgradeBaseline,
+} from '../support/ui.js';
 
 describe('Released upgrade with explicitly stopped monitoring', function () {
     it('preserves the stop choice and data before launch and after two acknowledged startup restarts', async function () {
-        const { historical, current } = apks();
+        const { current } = apks();
         const historicalRecords = [
             {
                 status: 3,
@@ -53,11 +58,10 @@ describe('Released upgrade with explicitly stopped monitoring', function () {
             },
         ];
 
-        // 1. Seed independent 1.7.3 data and an explicit stop with auto autostart.
+        // 1. Initialize the pinned release in an independent clean application state.
         await cleanScenario();
         await setBattery({ level: 62 });
-        await browser.installApp(historical.path, { allowTestPackages: true, grantPermissions: true });
-        await launchApplication();
+        await launchUpgradeBaseline();
         await helperProbe('Widget', 'bind');
         await helperProbe('Storage', 'seedStopped');
         const capture = await helperProbe('Storage', 'capture');

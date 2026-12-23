@@ -316,6 +316,13 @@ class BatteryPerformanceBenchmark {
         resetFixture()
         context.startActivity(sectionIntent("current"))
         settleLaunch()
+        if (hasPersistentMenu()) {
+            selectSection("history")
+            awaitText("history_charts")
+            selectSection("current")
+            report("accessibility_smoke", Bundle().apply { putBoolean("persistentNavigation", true) })
+            return
+        }
         clickDescription("nav_open_menu")
         awaitDescription("nav_close_menu")
         goBack()
@@ -377,13 +384,17 @@ class BatteryPerformanceBenchmark {
                 selectSection(route)
             }
         }
+        if (hasPersistentMenu()) {
+            awaitText("nav_current")
+            return@frames
+        }
         clickDescription("nav_open_menu")
         awaitDescription("nav_close_menu")
         goBack()
         check(device.wait(Until.gone(By.pkg(TARGET).desc(text("nav_close_menu"))), UI_TIMEOUT)) {
             "Back did not close the navigation drawer"
         }
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
     }
 
     @Test
@@ -391,7 +402,7 @@ class BatteryPerformanceBenchmark {
         listOf("history", "diagnostics", "settings", "alarms", "current").forEach { route ->
             context.startActivity(sectionIntent(route))
         }
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
         startActivityAndWait(sectionIntent("current").putExtra(EXTRA_DETAIL, "measurement:current"))
         awaitText("diag_action_refresh")
         goBack()
@@ -422,7 +433,7 @@ class BatteryPerformanceBenchmark {
         reportVisibleText("current_sources")
         clickText("diag_action_refresh")
         goBack()
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
     }
 
     @Test
@@ -573,7 +584,7 @@ class BatteryPerformanceBenchmark {
         selectSection("current")
         goHome()
         startActivityAndWait(sectionIntent("current"))
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
     }
 
     @Test
@@ -619,7 +630,7 @@ class BatteryPerformanceBenchmark {
                 }
                 clickDescription("cancel")
                 startActivityAndWait(sectionIntent("current"))
-                awaitDescription("nav_open_menu")
+                awaitNavigation()
             }
         } finally {
             host.deleteAppWidgetId(widgetId)
@@ -685,7 +696,7 @@ class BatteryPerformanceBenchmark {
             clickText("cancel")
             report("startup_battery_prompt", Bundle().apply { putBoolean("dismissed", true) })
         }
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
         if (monitoring && waitForMonitoring) {
             val deadline = SystemClock.elapsedRealtime() + LOAD_TIMEOUT
             var servicePid = ""
@@ -780,13 +791,29 @@ class BatteryPerformanceBenchmark {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         .putExtra(EXTRA_SECTION, route)
 
+    private fun awaitNavigation(): UiObject2 {
+        val labels = Pattern.compile(
+            "${Pattern.quote(text("nav_open_menu"))}|${Pattern.quote(text("nav_focus_menu"))}",
+        )
+        return device.wait(Until.findObject(By.pkg(TARGET).desc(labels).enabled(true)), UI_TIMEOUT)
+            ?: error("No interactive navigation control")
+    }
+
+    private fun hasPersistentMenu() = awaitNavigation().contentDescription == text("nav_focus_menu")
+
     private fun selectSection(route: String) {
+        if (hasPersistentMenu()) {
+            clickText("nav_$route")
+            device.waitForIdle(IDLE_TIMEOUT)
+            awaitNavigation()
+            return
+        }
         clickDescription("nav_open_menu")
         clickText("nav_$route", last = true)
         check(device.wait(Until.gone(By.pkg(TARGET).desc(text("nav_close_menu"))), UI_TIMEOUT)) {
             "Navigation drawer did not close"
         }
-        awaitDescription("nav_open_menu")
+        awaitNavigation()
     }
 
     private fun chooseHistoryRange(label: String) {
@@ -855,7 +882,9 @@ class BatteryPerformanceBenchmark {
                 else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
             accessibilityAction(list, action)
         } else {
-            list.setGestureMargin(device.displayWidth / 6)
+            // A tablet list may occupy only one pane of the display.
+            val bounds = list.visibleBounds
+            list.setGestureMargin(minOf(bounds.width(), bounds.height()) / 6)
             list.fling(direction)
         }
         device.waitForIdle(IDLE_TIMEOUT)

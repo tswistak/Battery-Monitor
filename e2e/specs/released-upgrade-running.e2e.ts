@@ -29,11 +29,16 @@ import {
     stageHistoricalFixtures,
     verifyHistoricalMonitoringActive,
 } from '../support/device.js';
-import { assertCompletedStartupHasNoChangelog, assertUpgradeChangelog, launchApplication } from '../support/ui.js';
+import {
+    assertCompletedStartupHasNoChangelog,
+    assertUpgradeChangelog,
+    launchApplication,
+    launchUpgradeBaseline,
+} from '../support/ui.js';
 
 describe('Released upgrade with active monitoring', function () {
     it('preserves user data and widgets, records before Activity launch, and acknowledges the installed changelog', async function () {
-        const { historical, current } = apks();
+        const { current } = apks();
         const historicalRecords = [
             {
                 status: 3,
@@ -55,11 +60,10 @@ describe('Released upgrade with active monitoring', function () {
             },
         ];
 
-        // 1. Initialize the actual 1.7.3 APK in an independent clean application state.
+        // 1. Initialize the pinned release in an independent clean application state.
         await cleanScenario();
         await setBattery({ level: 62 });
-        await browser.installApp(historical.path, { allowTestPackages: true, grantPermissions: true });
-        await launchApplication();
+        await launchUpgradeBaseline();
         await helperProbe('Widget', 'bind');
         await helperProbe('Storage', 'seedRunning');
         await stageHistoricalFixtures();

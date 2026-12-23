@@ -16,7 +16,16 @@
 import { readFileSync } from 'node:fs';
 import { browser, expect } from '@wdio/globals';
 import { XMLParser } from 'fast-xml-parser';
-import { apks, appId, directory, launchApp, readLivePreferences, shell } from './device.js';
+import {
+    apks,
+    appId,
+    directory,
+    helperProbe,
+    launchApp,
+    readLivePreferences,
+    shell,
+    verifyHistoricalMonitoringActive,
+} from './device.js';
 
 const timeout = 20_000;
 const pickerPackages = ['com.google.android.documentsui', 'com.android.documentsui'];
@@ -150,6 +159,20 @@ export async function completeOnboarding({
             timeoutMsg: 'Startup did not finish onboarding and return focus to the real Activity',
         },
     );
+}
+
+export async function launchUpgradeBaseline() {
+    const { historical } = apks();
+    await browser.installApp(historical.path, { allowTestPackages: true, grantPermissions: true });
+    await launchApplication();
+    if (process.env.E2E_RELEASE === 'true') {
+        await completeOnboarding();
+        expect((await readLivePreferences()).last_acknowledged_version_code).toBe(historical.versionCode);
+        // A fresh 2.2.1 install can finish onboarding with monitoring off. Bind live widgets
+        // before each scenario seeds its own explicit monitoring choice.
+        await helperProbe('Storage', 'startForWidgetBinding');
+        await verifyHistoricalMonitoringActive();
+    }
 }
 
 export async function assertCompletedStartupHasNoChangelog() {

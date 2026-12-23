@@ -18,6 +18,17 @@
             android:process=":BIS"
             tools:replace="android:process" />
 
+        <provider
+            android:name=".monitoring.power.PowerMonitorProvider"
+            android:exported="false"
+            android:process=":BIS"
+            tools:replace="android:process" />
+
+        <receiver
+            android:name=".monitoring.notifications.AlarmStopReceiver"
+            android:process=":BIS"
+            tools:replace="android:process" />
+
         <receiver
             android:name=".monitoring.BackgroundServiceWatchdog"
             android:process=":BIS"

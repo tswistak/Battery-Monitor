@@ -137,11 +137,12 @@ internal object ShizukuProfilingProbe {
                     val acquired = reading.fieldMeasurementTimes
                     item.put("selectedFieldSources", JSONObject(reading.fieldSources))
                     item.put("selectedMeasurementTimes", times(reading))
-                    val mapped =
-                        reading.fieldSources.isNotEmpty() && reading.fieldSources.all { (field, source) ->
-                            acquired[field] != null && acquired[field] == snapshot?.sourceReadTimes?.get(
-                                source,
-                            )
+                    val timedSources = reading.fieldSources.filterKeys { it != "status" && it != "plugged" }
+                    val mapped = timedSources.keys == acquired.keys &&
+                        timedSources.all { (field, source) ->
+                            source.startsWith("Shizuku / ") &&
+                                acquired.getValue(field) ==
+                                snapshot?.sourceReadTimes?.get(source.removePrefix("Shizuku / "))
                         }
                     val bounded = acquired.isNotEmpty() && acquired.values.all { time ->
                         time.wallMillis > 0 && time.elapsedMillis?.let {

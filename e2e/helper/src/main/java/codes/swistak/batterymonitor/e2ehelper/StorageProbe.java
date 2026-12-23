@@ -26,6 +26,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import android.os.Parcel;
 import android.os.Process;
 import android.os.SystemClock;
 import android.util.Base64;
@@ -42,6 +43,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -58,7 +60,31 @@ public final class StorageProbe extends Probe {
                 APP.equals(context.getPackageName()),
                 "Storage probe target is not the released application ID");
         waitForIdleSync();
+        // Never substitute fixture code for the historical seed, release actions or verification.
+        boolean release =
+                (context.getApplicationInfo().flags
+                                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)
+                        == 0;
+        if (release) {
+            switch (phase) {
+                case "seedBackupData",
+                        "seedComponentHistory",
+                        "appendComponentHistory",
+                        "settingsDefaults",
+                        "seedPortableSettings",
+                        "stopMonitoring",
+                        "seedEmptyHistory",
+                        "seedSentinelData",
+                        "startMonitoringForAlarm" ->
+                        context = new FixtureContext(context, getContext());
+            }
+        }
         switch (phase) {
+            case "startForWidgetBinding":
+                require(isPreCompliance(context), "Expected the published 2.2.1 baseline");
+                writeDesired(context, true);
+                startService(context);
+                return;
             case "seedRunning":
                 seed(context, true);
                 break;
@@ -72,10 +98,9 @@ public final class StorageProbe extends Probe {
                 capture(context);
                 break;
             case "verifyRunning":
-                verify(context, true);
-                break;
             case "verifyStopped":
-                verify(context, false);
+                verify(context, "verifyRunning".equals(phase));
+                if (release) verifySavedOrder(context);
                 break;
             case "seedBackupData":
                 seedBackupData(context);
@@ -121,7 +146,7 @@ public final class StorageProbe extends Probe {
             default:
                 throw new IllegalArgumentException("Unknown storage phase: " + phase);
         }
-        result.putString("stateJson", snapshot(context).toString());
+        result.putString("stateJson", snapshot(getTargetContext()).toString());
     }
 
     private void requireHistorical(Context context) throws Exception {
@@ -131,37 +156,54 @@ public final class StorageProbe extends Probe {
                 "Historical fixture producer must be actual 1.7.3; was " + actual);
     }
 
+    @SuppressWarnings("deprecation")
+    private boolean isPreCompliance(Context context) throws Exception {
+        // The current E2E build can share the 2.2.1 version name but has a higher code.
+        return context.getPackageManager().getPackageInfo(APP, 0).versionCode == 2002001;
+    }
+
     private void seed(Context context, boolean running) throws Exception {
-        requireHistorical(context);
-        stopService(context);
-        SharedPreferences preferences = context.getSharedPreferences(SETTINGS, 0);
+        boolean beforeCompliance = isPreCompliance(context);
+        if (beforeCompliance) {
+            stopCurrentMonitoring(context);
+        } else {
+            requireHistorical(context);
+            stopService(context);
+        }
+        SharedPreferences.Editor settings = context.getSharedPreferences(SETTINGS, 0).edit();
+        if (beforeCompliance) {
+            settings.putString("temperature_unit", "fahrenheit");
+        } else {
+            settings.putBoolean("convert_to_fahrenheit", true)
+                    .remove("temperature_unit")
+                    .putInt("_applied_settings_migration_version", 3);
+        }
         require(
-                preferences
-                        .edit()
-                        .putBoolean("convert_to_fahrenheit", true)
-                        .remove("temperature_unit")
-                        .putInt("_applied_settings_migration_version", 3)
-                        .putBoolean("enable_logging", true)
+                settings.putBoolean("enable_logging", true)
                         .putString("max_log_age", "-1")
                         .putString("autostart", running ? "always" : "auto")
                         .putString("icon_content", "temperature")
                         .putBoolean("show_icon_unit", true)
                         .commit(),
                 "Historical settings commit failed");
-        require(
-                context.getSharedPreferences("sp_store_main", 0)
-                        .edit()
-                        .putBoolean("first_run", false)
-                        .putBoolean("serviceDesired", running)
-                        .putBoolean("service_desired_migrated_to_sp_main", true)
-                        .commit(),
-                "Main state commit failed");
-        require(
-                context.getSharedPreferences("sp_store", 0)
-                        .edit()
-                        .putBoolean("serviceDesired", running)
-                        .commit(),
-                "Service state commit failed");
+        if (beforeCompliance) {
+            writeDesired(context, running);
+        } else {
+            require(
+                    context.getSharedPreferences("sp_store_main", 0)
+                            .edit()
+                            .putBoolean("first_run", false)
+                            .putBoolean("serviceDesired", running)
+                            .putBoolean("service_desired_migrated_to_sp_main", true)
+                            .commit(),
+                    "Main state commit failed");
+            require(
+                    context.getSharedPreferences("sp_store", 0)
+                            .edit()
+                            .putBoolean("serviceDesired", running)
+                            .commit(),
+                    "Service state commit failed");
+        }
         Object alarms = construct(context, "alarms.AlarmDatabase");
         try {
             Object enabled =
@@ -172,18 +214,36 @@ public final class StorageProbe extends Probe {
                     type(context, "alarms.AlarmRecord")
                             .getConstructor(boolean.class, String.class, String.class)
                             .newInstance(false, "charge_drops", "17");
-            require(
-                    Boolean.TRUE.equals(
-                            invoke(
-                                    alarms,
-                                    "replaceAllAlarms",
+            List<?> records = Arrays.asList(enabled, disabled);
+            Object saved;
+            if (beforeCompliance) {
+                // 2.2.1 retained only the full restore API after shrinking.
+                Class<?> ids = type(context, "alarms.AlarmRestoreChannelIds");
+                Map<?, ?> empty = Collections.emptyMap();
+                saved =
+                        invoke(
+                                alarms,
+                                "replaceAllAlarms",
+                                new Class<?>[] {
                                     List.class,
-                                    Arrays.asList(enabled, disabled))),
-                    "Historical alarm persistence failed");
+                                    Map.class,
+                                    Map.class,
+                                    ids,
+                                    type(context, "alarms.AlarmSnapshot")
+                                },
+                                records,
+                                empty,
+                                empty,
+                                ids.getConstructor(Map.class, Map.class).newInstance(empty, empty),
+                                null);
+            } else {
+                saved = invoke(alarms, "replaceAllAlarms", List.class, records);
+            }
+            require(Boolean.TRUE.equals(saved), "Historical alarm persistence failed");
         } finally {
             invoke(alarms, "close");
         }
-        seedLogs(context);
+        seedLogs(context, beforeCompliance);
         require(
                 context.getSharedPreferences("predictor_sp_store", 0)
                         .edit()
@@ -194,15 +254,106 @@ public final class StorageProbe extends Probe {
                         .putInt("key_predictor_state_version", 2)
                         .commit(),
                 "Predictor state commit failed");
-        report(snapshot(context).toString());
+        if (beforeCompliance) {
+            verify(context, running);
+            saveOrder(context);
+        } else report(snapshot(context).toString());
         // The service uses a separate process, just as in the historical production manifest.
         if (running) startService(context);
     }
 
-    private void seedLogs(Context context) throws Exception {
+    // Exercise the ordering dialog's Serializable item across the actual class-loader change.
+    // The test hands the Parcel between versions on the same emulator and Android version.
+    private void saveOrder(Context context) throws Exception {
+        Object item =
+                type(context, "ui.settings.SettingsOrderItem")
+                        .getConstructor(String.class, String.class, boolean.class)
+                        .newInstance("temperature", "fixture", true);
+        Parcel parcel = Parcel.obtain();
+        try {
+            parcel.writeValue(Collections.singletonList(item));
+            Files.write(new File(context.getFilesDir(), "e2e-order").toPath(), parcel.marshall());
+        } finally {
+            parcel.recycle();
+        }
+    }
+
+    private void verifySavedOrder(Context context) throws Exception {
+        byte[] bytes = Files.readAllBytes(new File(context.getFilesDir(), "e2e-order").toPath());
+        Parcel parcel = Parcel.obtain();
+        try {
+            parcel.unmarshall(bytes, 0, bytes.length);
+            parcel.setDataPosition(0);
+            List<?> items = (List<?>) parcel.readValue(context.getClassLoader());
+            require(items != null && items.size() == 1, "Saved order was lost");
+            Object item = items.get(0);
+            require(
+                    "temperature".equals(savedField(item, "value"))
+                            && "fixture".equals(savedField(item, "label"))
+                            && Boolean.TRUE.equals(savedField(item, "selected")),
+                    "Saved order item changed");
+            result.putBoolean("restoredSavedOrder", true);
+        } finally {
+            parcel.recycle();
+        }
+    }
+
+    private static Object savedField(Object item, String name) throws Exception {
+        java.lang.reflect.Field field = item.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(item);
+    }
+
+    private void seedLogs(Context context, boolean beforeCompliance) throws Exception {
         Object logs = construct(context, "logs.LogDatabase");
         try {
             Class<?> record = type(context, "logs.LogRecord");
+            if (beforeCompliance) {
+                java.lang.reflect.Constructor<?> constructor =
+                        record.getConstructor(
+                                int.class,
+                                Integer.class,
+                                long.class,
+                                Integer.class,
+                                Integer.class,
+                                Long.class,
+                                Long.class,
+                                List.class,
+                                boolean.class,
+                                String.class);
+                List<?> records =
+                        Arrays.asList(
+                                constructor.newInstance(
+                                        3,
+                                        72,
+                                        1700000000000L,
+                                        287,
+                                        4011,
+                                        null,
+                                        null,
+                                        Collections.emptyList(),
+                                        false,
+                                        null),
+                                constructor.newInstance(
+                                        3,
+                                        71,
+                                        1700000060000L,
+                                        291,
+                                        4007,
+                                        null,
+                                        null,
+                                        Collections.emptyList(),
+                                        false,
+                                        null));
+                Class<?> sequence = context.getClassLoader().loadClass("kotlin.sequences.Sequence");
+                Object source =
+                        Proxy.newProxyInstance(
+                                context.getClassLoader(),
+                                new Class<?>[] {sequence},
+                                (proxy, method, args) -> records.iterator());
+                invoke(logs, "replaceAllLogs", sequence, source);
+                return;
+            }
             Object first =
                     record.getConstructor(
                                     int.class,
@@ -231,7 +382,7 @@ public final class StorageProbe extends Probe {
                 context.getSharedPreferences("sp_store_main", 0)
                         .getBoolean("serviceDesired", false);
         stopService(context);
-        seedLogs(context);
+        seedLogs(context, false);
         File directory = new File(context.getExternalFilesDir(null), "e2e-historical");
         require(
                 directory.isDirectory() || directory.mkdirs(),
@@ -683,6 +834,9 @@ public final class StorageProbe extends Probe {
             if (next != previous
                     && next >= start + interval
                     && next <= System.currentTimeMillis() + interval) {
+                // apply() exposes the new schedule in memory first. An empty commit waits for
+                // pending writes before finishing instrumentation terminates the app process.
+                require(settings.edit().commit(), "Pending export preferences failed to persist");
                 return;
             }
             SystemClock.sleep(50);
@@ -813,7 +967,7 @@ public final class StorageProbe extends Probe {
         return samples;
     }
 
-    private void stopCurrentMonitoring(Context context) throws Exception {
+    private void writeDesired(Context context, boolean running) throws Exception {
         require(
                 Boolean.TRUE.equals(
                         invoke(
@@ -821,8 +975,12 @@ public final class StorageProbe extends Probe {
                                 "write",
                                 new Class<?>[] {Context.class, boolean.class},
                                 context,
-                                false)),
-                "Could not persist explicitly stopped monitoring");
+                                running)),
+                "Could not persist monitoring desire " + running);
+    }
+
+    private void stopCurrentMonitoring(Context context) throws Exception {
+        writeDesired(context, false);
         Object watchdog =
                 type(context, "monitoring.BackgroundServiceWatchdog")
                         .getField("Companion")
@@ -855,15 +1013,7 @@ public final class StorageProbe extends Probe {
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         require(notifications != null, "Notification service is unavailable");
         notifications.cancelAll();
-        require(
-                Boolean.TRUE.equals(
-                        invoke(
-                                singleton(context, "monitoring.MonitoringDesiredState"),
-                                "write",
-                                new Class<?>[] {Context.class, boolean.class},
-                                context,
-                                true)),
-                "Could not persist requested monitoring start");
+        writeDesired(context, true);
         startService(context);
     }
 

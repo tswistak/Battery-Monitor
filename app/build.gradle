@@ -152,17 +152,20 @@ android {
         }
 
         release {
-            if (hasReleaseSigning) {
+            if (isE2eBuild) {
+                signingConfig = signingConfigs.e2e
+            } else if (hasReleaseSigning) {
                 signingConfig = signingConfigs.release
             }
 
             minifyEnabled = true
             shrinkResources = true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), rootProject.file('proguard-no-obfuscation')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), rootProject.file('proguard-rules.pro')
         }
         if (isProfilingBuild) {
             profile {
                 initWith release
+                proguardFile rootProject.file('tools/profiling/proguard-rules.pro')
                 applicationIdSuffix '.profile'
                 debuggable false
                 signingConfig = signingConfigs.profile

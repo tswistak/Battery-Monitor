@@ -49,6 +49,26 @@ HISTORICAL_APK=/absolute/path/battery-monitor-1.7.3.apk E2E_ALLOW_WIPE=true npm 
 
 Its SHA-256 and size must match `e2e/fixtures.json`. Use `npm run prepare:apks --prefix e2e` to diagnose download/signing/build preparation separately. SDK Build Tools must include `aapt2` and `apksigner`.
 
+## Obfuscated release and 2.2.1 upgrades
+
+The default run tests the debug build and the 1.7.3 migration. Set `E2E_RELEASE=true` to run the same suite against the non-debuggable release build. This mode pins [2.2.1](https://github.com/tswistak/Battery-Monitor/releases/tag/2.2.1) as the last release before the R8 compliance changes. Both modes use the original 1.7.3 backup files for import tests.
+
+Use a disposable emulator with `su` available to the shell, such as the API 35 Google APIs image without Play Store. Release tests use the installed app's UID to read preferences and SQLite files and to stop the owner process in the recovery test. They never enable debugging on the app. Set `ANDROID_SERIAL` to the emulator's serial.
+
+```sh
+# Full release suite
+E2E_RELEASE=true E2E_ALLOW_WIPE=true npm run e2e --prefix e2e
+
+# Only the running and explicitly stopped upgrades
+E2E_RELEASE=true E2E_ALLOW_WIPE=true npm run e2e --prefix e2e -- \
+  --spec ./specs/released-upgrade-running.e2e.ts \
+  --spec ./specs/released-upgrade-stopped.e2e.ts
+```
+
+For offline use, point `HISTORICAL_APK` at the original 2.2.1 APK. Preparation verifies its pinned size and SHA-256 in `e2e/prepare.ts`, re-signs it and builds the release APK and bundle with the disposable E2E key. These build outputs are for testing only. Preparation checks that R8 enabled shrinking, optimization and obfuscation and that all APK DEX checksums match the bundle's `r8.json`. The report directory contains a copy of that metadata.
+
+Each upgrade completes onboarding in 2.2.1 and seeds data through that release's own code. The tests replace the APK in place, observe history before launching the updated activity and verify widgets, retained data and changelog acknowledgement. They also parcel a settings order item in 2.2.1 and restore it using the updated app's class loader. For other scenarios the helper carries an uninstalled debug APK from the same checkout so fixture setup can use original constructor names and settings definitions. App actions and verification run against the installed release.
+
 ## Formatting and linting
 
 Run `npm ci --prefix e2e` to install Biome 2.2.2. It checks E2E TypeScript, JavaScript, and JSON. Fixtures, their manifest, the lockfile, and generated files are excluded.

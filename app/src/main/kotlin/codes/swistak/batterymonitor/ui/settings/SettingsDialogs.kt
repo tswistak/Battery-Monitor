@@ -62,7 +62,12 @@ import codes.swistak.batterymonitor.ui.theme.BatterySpacing
 import java.io.Serializable
 import java.util.Collections
 
-internal data class SettingsOrderItem(val value: String, val label: String, val selected: Boolean) : Serializable
+internal data class SettingsOrderItem(val value: String, val label: String, val selected: Boolean) : Serializable {
+    private companion object {
+        // Android's computed UID for items saved by the ordering dialog before R8 optimization.
+        private const val serialVersionUID = -4667719251611641299L
+    }
+}
 
 internal sealed interface SettingsDialog {
     data class Choices(
