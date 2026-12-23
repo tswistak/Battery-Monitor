@@ -5,6 +5,7 @@
 ### Improved
 
 - Native support for popular Shizuku forks.
+- App icon is now showing a fuller battery to be less confusing (#244).
 - Clearer status for missing component energy readings.
 - Support for older CPU power profiles.
 - More battery readings on OnePlus devices with compatible Qualcomm fuel gauges.

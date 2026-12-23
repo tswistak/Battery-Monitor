@@ -3,35 +3,43 @@
   "assets": [
     {
       "file": "src/assets/brand/symbol-light.svg",
-      "source": "captures/docs/logo-design/symbol-light.svg",
+      "source": "docs/assets/app-icon.svg",
       "license": "GPL-3.0-or-later",
-      "note": "Approved original Battery Monitor light symbol; copied unchanged.",
-      "sha256": "83ad0d0200f7a9bd46d92a34a86fdb8b8a56d6b598534aa4d40c9dfa71f1fe4f",
-      "bytes": 565
+      "note": "Blue battery symbol for the website header.",
+      "sha256": "9d8ddf950874d48e4cfbb5bb8ca930faef37dbc1597a9a8853ef39ec4ded2683",
+      "bytes": 889
     },
     {
       "file": "src/assets/brand/icon-brand.svg",
-      "source": "captures/docs/logo-design/icon-brand.svg",
+      "source": "docs/assets/app-icon.svg",
       "license": "GPL-3.0-or-later",
-      "note": "Approved contained brand icon; copied unchanged.",
-      "sha256": "d45446732cadb1de5ac29d9042a6735a9bb0c87dffb724af10be0bcabe590ea4",
-      "bytes": 913
+      "note": "Battery Monitor app icon on its blue circle.",
+      "sha256": "aee7d715a14b8b24b2c7036ae4f40060b24e2b6f7cc5d85439db00d313988f44",
+      "bytes": 1245
     },
     {
       "file": "src/assets/brand/logo-master.svg",
-      "source": "captures/docs/logo-design/logo-master.svg",
+      "source": "docs/assets/app-icon.svg",
       "license": "GPL-3.0-or-later",
-      "note": "Authoritative geometry master; copied unchanged.",
-      "sha256": "873b9fc3da0fecb40175f30af376a71d19fde35b5a74a84713fcc4be79a4e16c",
-      "bytes": 567
+      "note": "Black battery symbol on a transparent background.",
+      "sha256": "4a0fc5f4a19bdc5348dba965b4f91f4f13e8cdca2d0b769e1211572f3efafaae",
+      "bytes": 891
     },
     {
       "file": "public/favicon.svg",
-      "source": "captures/docs/logo-design/icon-brand.svg",
+      "source": "docs/assets/app-icon.svg",
       "license": "GPL-3.0-or-later",
-      "note": "Approved brand icon used as favicon without geometry changes.",
-      "sha256": "d45446732cadb1de5ac29d9042a6735a9bb0c87dffb724af10be0bcabe590ea4",
-      "bytes": 913
+      "note": "Battery Monitor app icon used as the favicon.",
+      "sha256": "aee7d715a14b8b24b2c7036ae4f40060b24e2b6f7cc5d85439db00d313988f44",
+      "bytes": 1245
+    },
+    {
+      "file": "public/app-icon.png",
+      "source": "docs/assets/app-icon.svg",
+      "license": "GPL-3.0-or-later",
+      "note": "512 × 512 app icon for link previews and structured data.",
+      "sha256": "d254597247a74f2f7723037078a7ab06b51b4d152160a7edf87968d57c76bce2",
+      "bytes": 14580
     },
     {
       "file": "public/badges/google-play.png",
