@@ -206,15 +206,17 @@ jobs:
         with:
           cache-provider: basic
 
-      - name: Prepare Robolectric SDKs and run unit tests
+      - name: Run unit tests with a fallback for rate-limited Robolectric downloads
         shell: bash
         run: |
           gradle=(./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' "-Dorg.gradle.java.home=$JAVA_HOME")
           log="$(mktemp)"
           trap 'rm -f "$log"' EXIT
-          if ! "${gradle[@]}" :app:prepareRobolectricSdks 2>&1 | tee "$log"; then
-            grep -Fq 'Received status code 429 from server:' "$log" || exit 1
-            echo 'Maven Central rate-limited the Robolectric SDK download. Trying the Google Cloud mirror.'
+          # testDebugUnitTest depends on prepareRobolectricSdks and resolves the native runtime separately.
+          if ! "${gradle[@]}" :app:testDebugUnitTest 2>&1 | tee "$log"; then
+            grep -EA1 "Could not (GET|HEAD) 'https://repo\.maven\.apache\.org/maven2/org/robolectric/" "$log" |
+              grep -F 'Received status code 429 from server:' || exit 1
+            echo 'Maven Central rate-limited Robolectric. Retrying once with the Google Cloud mirror.'
             mirror="$RUNNER_TEMP/robolectric-mirror.init.gradle"
             cat > "$mirror" <<'GRADLE'
           gradle.beforeProject { project ->
@@ -225,14 +227,13 @@ jobs:
                               url = project.uri('https://maven-central.storage-download.googleapis.com/maven2/')
                           }
                       }
-                      filter { includeModule('org.robolectric', 'android-all-instrumented') }
+                      filter { includeGroup('org.robolectric') }
                   }
               }
           }
           GRADLE
-            gradle+=(--init-script "$mirror")
+            "${gradle[@]}" --init-script "$mirror" :app:testDebugUnitTest
           fi
-          "${gradle[@]}" :app:testDebugUnitTest
 
       - name: Summarize JVM tests
         if: always()
@@ -403,7 +404,21 @@ jobs:
   e2e:
     needs: changes
     if: always() && (needs.changes.result != 'success' || needs.changes.outputs.android == 'true')
-    name: Critical E2E regression tests
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: Critical E2E regression tests
+            release: 'false'
+            target: default
+            artifact: e2e-test-reports
+          - check: R8 release E2E regression tests
+            release: 'true'
+            target: google_apis
+            artifact: e2e-test-reports-r8
+    env:
+      E2E_RELEASE: ${{ matrix.release }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
@@ -476,7 +491,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: default
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_2
           ram-size: 4096M
@@ -508,7 +523,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-test-reports
+          name: ${{ matrix.artifact }}
           path: |
             e2e/build/apks.json
             e2e/build/reports/
