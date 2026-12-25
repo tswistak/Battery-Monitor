@@ -66,6 +66,14 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.sha }}
           persist-credentials: false
+      - name: Load the Gradle launcher from the workflow revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: workflow
+          sparse-checkout: .github/scripts/gradle.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -87,7 +95,7 @@ jobs:
           trap 'rm -f "$RELEASE_STORE_FILE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
           unset KEYSTORE_BASE64
-          ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' :app:bundleRelease
+          bash workflow/.github/scripts/gradle.sh :app:bundleRelease
           jarsigner -verify -strict -keystore "$RELEASE_STORE_FILE" -storepass:env RELEASE_STORE_PASSWORD \
             app/build/outputs/bundle/release/app-release.aab "$RELEASE_KEY_ALIAS"
       - name: Transfer the bundle to the publishing job

@@ -59,10 +59,10 @@ jobs:
           cache-provider: basic
 
       - name: Verify dependency license versions
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:verifyLicenseInventory
+        run: bash .github/scripts/gradle.sh :app:verifyLicenseInventory
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleDebug
+        run: bash .github/scripts/gradle.sh :app:assembleDebug
 
       - name: Upload build diagnostics
         if: always()
@@ -99,15 +99,15 @@ jobs:
           cache-provider: basic
 
       - name: Run Android lint
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:lintDebug
+        run: bash .github/scripts/gradle.sh :app:lintDebug
 
       - name: Run profiling Android lint
         if: ${{ !cancelled() && steps.android-lint-gradle.outcome == 'success' }}
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -Pprofiling :app:lintProfile
+        run: bash .github/scripts/gradle.sh -Pprofiling :app:lintProfile
 
       - name: Run E2E helper Android lint
         if: ${{ !cancelled() && steps.android-lint-gradle.outcome == 'success' }}
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -Pe2e :e2eHelper:lintDebug
+        run: bash .github/scripts/gradle.sh -Pe2e :e2eHelper:lintDebug
 
       - name: Upload lint reports
         if: always()
@@ -156,29 +156,7 @@ jobs:
 
       - name: Run Spotless and Detekt (including Compose Rules)
         if: ${{ !cancelled() && steps.quality-gradle.outcome == 'success' }}
-        shell: bash
-        run: |
-          gradle=(./gradlew --no-daemon --max-workers=2 --continue '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' "-Dorg.gradle.java.home=$JAVA_HOME" -p tools/code-quality spotlessCheck detekt)
-          log="$RUNNER_TEMP/quality.log"
-          if ! "${gradle[@]}" 2>&1 | tee "$log"; then
-            grep -EA1 "Could not (GET|HEAD) 'https://repo\.maven\.apache\.org/maven2/" "$log" |
-              grep -F 'Received status code 429 from server:' || exit 1
-            echo 'Maven Central rate-limited the quality build. Retrying once with the Google Cloud mirror.'
-            mirror="$RUNNER_TEMP/quality-mirror.init.gradle"
-            cat > "$mirror" <<'GRADLE'
-          // Plugin markers resolve on the buildscript classpath before any quality task runs.
-          gradle.beforeProject { project ->
-              [project.buildscript.repositories, project.repositories].each { repositories ->
-                  repositories.withType(MavenArtifactRepository).all { repo ->
-                      if (repo.url.host == 'repo.maven.apache.org') {
-                          repo.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
-                      }
-                  }
-              }
-          }
-          GRADLE
-            "${gradle[@]}" --init-script "$mirror"
-          fi
+        run: bash .github/scripts/gradle.sh --continue -p tools/code-quality spotlessCheck detekt
 
       - name: Check Python formatting
         if: ${{ !cancelled() && steps.install-ruff.outcome == 'success' }}
@@ -237,34 +215,11 @@ jobs:
         with:
           cache-provider: basic
 
-      - name: Run unit tests with a fallback for rate-limited Robolectric downloads
-        shell: bash
-        run: |
-          gradle=(./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' "-Dorg.gradle.java.home=$JAVA_HOME")
-          log="$(mktemp)"
-          trap 'rm -f "$log"' EXIT
-          # testDebugUnitTest depends on prepareRobolectricSdks and resolves the native runtime separately.
-          if ! "${gradle[@]}" :app:testDebugUnitTest 2>&1 | tee "$log"; then
-            grep -EA1 "Could not (GET|HEAD) 'https://repo\.maven\.apache\.org/maven2/org/robolectric/" "$log" |
-              grep -F 'Received status code 429 from server:' || exit 1
-            echo 'Maven Central rate-limited Robolectric. Retrying once with the Google Cloud mirror.'
-            mirror="$RUNNER_TEMP/robolectric-mirror.init.gradle"
-            cat > "$mirror" <<'GRADLE'
-          gradle.beforeProject { project ->
-              if (project.path == ':app') {
-                  project.repositories.exclusiveContent {
-                      forRepository {
-                          project.repositories.maven {
-                              url = project.uri('https://maven-central.storage-download.googleapis.com/maven2/')
-                          }
-                      }
-                      filter { includeGroup('org.robolectric') }
-                  }
-              }
-          }
-          GRADLE
-            "${gradle[@]}" --init-script "$mirror" :app:testDebugUnitTest
-          fi
+      - name: Test Maven Central rate limit handling
+        run: bash .github/scripts/gradle.test.sh
+
+      - name: Run unit tests
+        run: bash .github/scripts/gradle.sh :app:testDebugUnitTest
 
       - name: Summarize JVM tests
         if: always()
@@ -341,7 +296,7 @@ jobs:
         run: bash .github/scripts/wait-for-emulator-home.test.sh
 
       - name: Build instrumented APKs and resolve dependencies
-        run: ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:assembleDebug :app:assembleDebugAndroidTest
+        run: bash .github/scripts/gradle.sh :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Enable KVM
         run: |
@@ -393,7 +348,7 @@ jobs:
             }
             trap collect_diagnostics EXIT
             bash .github/scripts/wait-for-emulator-home.sh
-            ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" :app:connectedDebugAndroidTest
+            bash .github/scripts/gradle.sh :app:connectedDebugAndroidTest
         with:
           api-level: ${{ env.ANDROID_EMULATOR_API_LEVEL }}
           target: ${{ env.ANDROID_EMULATOR_TARGET }}
@@ -486,6 +441,8 @@ jobs:
         run: npm ci --prefix e2e
 
       - name: Build and prepare pinned upgrade APKs
+        env:
+          E2E_CI_GRADLE: 'true'
         run: npm run prepare:apks --prefix e2e
 
       - name: Enable KVM

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Invoked by build.py in a disposable checkout, either on the host or in buildserver-trixie.
 set -eo pipefail
+ci=false
+if [[ ${1:-} == --ci ]]; then
+    ci=true
+    shift
+fi
 if [[ $# != 3 || ! $1 =~ ^(github|fdroid|buildserver)$ || ! -d $2 ]]; then
     echo "Use build.py to prepare a disposable release checkout." >&2
     exit 2
@@ -52,6 +57,9 @@ fi
     if [[ $profile != github ]]; then cat ../gradle.properties; fi
     grep -E "classpath '.*:(gradle|kotlin-gradle-plugin):" "$root/build.gradle"
 } > "$out/environment.txt"
+if [[ $ci == true ]]; then
+    gradle=(bash "$root/.github/scripts/gradle.sh" -- "${gradle[@]}")
+fi
 "${gradle[@]}" "${args[@]}" "${tasks[@]}" </dev/null | tee "$root/gradle.log"
 grep -E '^Build (JVM|Gradle|locale):|^BUILD SUCCESSFUL' "$root/gradle.log" >> "$out/environment.txt"
 cd "$root/app/build/outputs"

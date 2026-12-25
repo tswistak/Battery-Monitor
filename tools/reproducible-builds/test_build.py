@@ -49,10 +49,12 @@ class BuildTests(unittest.TestCase):
     def test_signed_build_isolates_credentials(self):
         credentials = {key: "synthetic-secret" for key in build.SIGNING}
         credentials["RELEASE_STORE_FILE"] = str(self.root / "key")
-        with patch.dict(os.environ, credentials):
+        with patch.dict(os.environ, credentials, GITHUB_ACTIONS="true"):
             self.run_build("--signed", "--version", "1.2.3")
-        _, host, checkout = self.calls["github"]
+        host_command, host, checkout = self.calls["github"]
         command, container, second_checkout = self.calls["fdroid"]
+        self.assertIn("--ci", host_command)
+        self.assertIn("--ci", command)
         self.assertNotEqual(checkout, second_checkout)
         self.assertEqual(host["RELEASE_STORE_FILE"], credentials["RELEASE_STORE_FILE"])
         self.assertFalse(set(container).intersection(credentials))
@@ -61,10 +63,12 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn(host["GRADLE_USER_HOME"], str(command))
 
     def test_prerelease_uses_same_tag_in_both_builds(self):
-        self.run_build("--local", "--version", "1.2.3-beta.1")
+        with patch.dict(os.environ, GITHUB_ACTIONS="false"):
+            self.run_build("--local", "--version", "1.2.3-beta.1")
         self.assertEqual(len(self.calls), 2)
         self.assertEqual(len({env["GRADLE_USER_HOME"] for _, env, _ in self.calls.values()}), 2)
         for command, env, _ in self.calls.values():
+            self.assertNotIn("--ci", command)
             self.assertEqual(command[-1], "1.2.3-beta.1")
             self.assertFalse(set(env).intersection(build.SIGNING))
 
@@ -78,11 +82,13 @@ class BuildTests(unittest.TestCase):
                 self.assertFalse(self.calls)
 
     def test_report_does_not_export_raw_log(self):
-        (self.root / "build.log").write_text("> Task :app:packageRelease FAILED\nCould not resolve private-data\n")
+        (self.root / "build.log").write_text(
+            "Maven Central rate-limited Gradle. private-data\n"
+            "> Task :app:packageRelease FAILED\nCould not resolve private-data\n"
+        )
         with contextlib.redirect_stdout(io.StringIO()):
             build.task_report(self.root, 1)
         report = (self.root / "tasks.txt").read_text()
+        self.assertIn("429", report)
         self.assertIn("packageRelease FAILED", report)
         self.assertNotIn("private-data", report)
-
-

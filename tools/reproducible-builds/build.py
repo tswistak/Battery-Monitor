@@ -39,6 +39,9 @@ def task_report(output, status):
         for line in lines
         if re.fullmatch(r"> Task [:\w.-]+(?: [A-Z-]+)?|BUILD (?:FAILED|SUCCESSFUL) in [\dhms .]+", line)
     ]
+    if any(line.startswith("Maven Central rate-limited Gradle.") for line in lines):
+        report.append("Retried Gradle with the Maven Central mirror after HTTP 429")
+        print(f"{output.name}: {report[-1]}", flush=True)
     if status:
         for category in (
             "Could not resolve",
@@ -82,6 +85,8 @@ def build(profile, options, revision, patch):
             )
             if k in os.environ
         }
+        # Both isolated builders receive only this flag, never the runner's environment.
+        ci_flags = ["--ci"] if os.environ.get("GITHUB_ACTIONS") == "true" else []
         if profile == "fdroid" and not options.local:
             # Only this disposable checkout and its empty output directory cross
             # the container boundary. No host Gradle home, signing files or env.
@@ -99,6 +104,7 @@ def build(profile, options, revision, patch):
                 "bash",
                 "-s",
                 "--",
+                *ci_flags,
                 "buildserver",
                 "/out",
                 options.version,
@@ -107,7 +113,7 @@ def build(profile, options, revision, patch):
             env["GRADLE_USER_HOME"] = str(Path(work) / "gradle")
             if profile == "github" and options.signed:
                 env.update({key: os.environ[key] for key in SIGNING})
-            command = ["bash", "-s", "--", profile, output, options.version]
+            command = ["bash", "-s", "--", *ci_flags, profile, output, options.version]
 
         print(f"Building {profile} at {revision}", flush=True)
         with (output / "build.log").open("wb") as log:
