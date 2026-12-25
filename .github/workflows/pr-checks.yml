@@ -30,8 +30,8 @@ jobs:
           node-version: '24'
       - id: changes
         run: node .github/scripts/website-ci.mjs
-      - name: Test Google Play publishing without credentials
-        run: node --test .github/scripts/play-*.test.mjs
+      - name: Test change routing and publishing without credentials
+        run: node --test .github/scripts/play-*.test.mjs .github/scripts/website-deploy-context.test.mjs
 
   build:
     needs: changes
@@ -200,6 +200,15 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Test APK comparison with synthetic fixtures
+        timeout-minutes: 5
+        run: |
+          sdkmanager "build-tools;37.0.0"
+          export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
+          python3 -m venv "$RUNNER_TEMP/repro-env"
+          "$RUNNER_TEMP/repro-env/bin/python" -m pip install -r tools/reproducible-builds/requirements.txt
+          "$RUNNER_TEMP/repro-env/bin/python" -m unittest discover -s tools/reproducible-builds
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6.5.0

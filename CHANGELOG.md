@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Development
+
+- Ensure build reproducibility to avoid issues with F-Droid.
+
 ## 2.2.2
 
 ### Improved
