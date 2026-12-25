@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Ιστορία</string>
     <string name="menu_help" formatted="false">Βοήθεια</string>
 
+    <string name="rating_title">Αξιολογήστε το Battery Monitor</string>
+    <string name="rating_description">Τα σχόλιά σας μας βοηθούν να βελτιώσουμε την εφαρμογή.</string>
+    <string name="rating_dismiss">Όχι, ευχαριστώ</string>
+    <string name="rating_action">Αξιολόγηση στο Google Play</string>
+    <string name="rating_open_failed">Δεν ήταν δυνατό το άνοιγμα της σελίδας της εφαρμογής στο Google Play.</string>
+
     <string name="current_monitor_data">Δεδομένα παρακολούθησης · %1$s</string>
     <string name="current_last_reading">Τελευταία μέτρηση · %1$s</string>
     <string name="current_waiting">Αναμονή δεδομένων παρακολούθησης</string>

@@ -252,7 +252,7 @@ class SideNavigationShellInstrumentedTest {
                             selected = selectedForComposition(),
                             externalNavigationRequest = externalRequest.value,
                             onSelect = { owner -> if (owner != selected.value) onSelect(owner) },
-                        ) { modifier ->
+                        ) { modifier, _ ->
                             Text(
                                 "Navigation content",
                                 modifier.testTag(CONTENT_TAG),

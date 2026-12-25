@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Dějiny</string>
     <string name="menu_help" formatted="false">Nápověda</string>
 
+    <string name="rating_title">Ohodnoťte Battery Monitor</string>
+    <string name="rating_description">Vaše zpětná vazba nám pomáhá aplikaci vylepšovat.</string>
+    <string name="rating_dismiss">Ne, děkuji</string>
+    <string name="rating_action">Ohodnotit na Google Play</string>
+    <string name="rating_open_failed">Nepodařilo se otevřít stránku aplikace na Google Play.</string>
+
     <string name="current_monitor_data">Údaje sledování · %1$s</string>
     <string name="current_last_reading">Poslední měření · %1$s</string>
     <string name="current_waiting">Čekání na údaje sledování</string>

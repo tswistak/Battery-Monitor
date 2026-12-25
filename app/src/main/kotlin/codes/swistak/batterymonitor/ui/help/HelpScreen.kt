@@ -58,10 +58,11 @@ import androidx.compose.ui.unit.dp
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorReader
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.ui.components.ActionLabel
 import codes.swistak.batterymonitor.ui.settings.helpHeadingIcon
 
 @Composable
-fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
+fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicenses: () -> Unit = {}) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val settings = remember(context) {
@@ -163,6 +164,9 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                             }
                         }
                     }
+                    if (section.titleResource ==
+                        R.string.help_cat_version
+                    ) AboutRatingAction(topic, onRate)
                     if (section.titleResource == R.string.help_cat_open_source) {
                         OutlinedButton(
                             onClick = onOpenLicenses,
@@ -189,6 +193,19 @@ fun HelpScreen(topic: String? = null, onOpenLicenses: () -> Unit = {}) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AboutRatingAction(topic: String?, onRate: (() -> Unit)?) {
+    if (topic != null || onRate == null) return
+    OutlinedButton(
+        onClick = onRate,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        ActionLabel(stringResource(R.string.rating_action), R.drawable.ui_external)
     }
 }
 

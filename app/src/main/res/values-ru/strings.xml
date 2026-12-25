@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">История</string>
     <string name="menu_help" formatted="false">Помощь</string>
 
+    <string name="rating_title">Оцените Battery Monitor</string>
+    <string name="rating_description">Ваши отзывы помогают нам улучшать приложение.</string>
+    <string name="rating_dismiss">Нет, спасибо</string>
+    <string name="rating_action">Оценить в Google Play</string>
+    <string name="rating_open_failed">Не удалось открыть страницу приложения в Google Play.</string>
+
     <string name="current_monitor_data">Данные мониторинга · %1$s</string>
     <string name="current_last_reading">Последнее измерение · %1$s</string>
     <string name="current_waiting">Ожидание данных мониторинга</string>

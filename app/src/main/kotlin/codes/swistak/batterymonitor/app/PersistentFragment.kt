@@ -136,6 +136,12 @@ class PersistentFragment : Fragment() {
                     if (!pf.monitoring.onSnapshot(incoming.arg1, incoming.data)) return
                 }
 
+                BatteryInfoService.RemoteConnection.CLIENT_ALARM_TRIGGERED -> {
+                    if (pf.monitoring.accepts(incoming.arg1)) {
+                        (pf.activity as? BatteryInfoActivity)?.onAlarmTriggered()
+                    }
+                }
+
                 BatteryInfoService.RemoteConnection.CLIENT_CURRENT_UPDATED -> {
                     pf.monitoring.onCurrent(incoming.arg1, incoming.data)
                 }

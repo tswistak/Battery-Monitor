@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,6 +67,8 @@ import codes.swistak.batterymonitor.diagnostics.DiagnosticsFragment
 import codes.swistak.batterymonitor.logs.HistoryMetric
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
+import codes.swistak.batterymonitor.rating.RatingViewModel
+import codes.swistak.batterymonitor.rating.openPlayListing
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.settings.SettingsFragment
 import codes.swistak.batterymonitor.settings.temperatureUnit
@@ -90,6 +93,7 @@ import codes.swistak.batterymonitor.ui.navigation.SectionNavigator
 import codes.swistak.batterymonitor.ui.navigation.SectionOwner
 import codes.swistak.batterymonitor.ui.navigation.SectionRegistry
 import codes.swistak.batterymonitor.ui.navigation.SideNavigationShell
+import codes.swistak.batterymonitor.ui.rating.RatingSheet
 import codes.swistak.batterymonitor.ui.settings.SettingsCategory
 
 class BatteryInfoActivity : AppCompatActivity() {
@@ -133,6 +137,9 @@ class BatteryInfoActivity : AppCompatActivity() {
     }
 
     private lateinit var startup: StartupDialogViewModel
+
+    private lateinit var rating: RatingViewModel
+
     private var activeDiagnosticsFragment by mutableStateOf<DiagnosticsFragment?>(null)
     private val notificationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -154,6 +161,7 @@ class BatteryInfoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         startup = ViewModelProvider(this)[StartupDialogViewModel::class.java]
+        rating = ViewModelProvider(this)[RatingViewModel::class.java]
         startup.advance(startupEnvironment())
         val persistent = PersistentFragment.getInstance(supportFragmentManager)
         DisplayStrings.setResources(resources)
@@ -296,7 +304,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                 historyAction = it
                             }
                         },
-                    ) { modifier ->
+                    ) { modifier, drawerClosed ->
                         Box(modifier) {
                             AndroidView(
                                 factory = {
@@ -323,7 +331,12 @@ class BatteryInfoActivity : AppCompatActivity() {
                                             onOpenComponent = { openHelp("licenses:$it") },
                                         )
                                     } else {
-                                        HelpScreen(topic, onOpenLicenses = { openHelp("licenses") })
+                                        HelpScreen(
+                                            topic,
+                                            onRate = if (rating.fromPlay) ::rateFromAbout else null,
+                                        ) {
+                                            openHelp("licenses")
+                                        }
                                     }
                                 }
                             }
@@ -340,6 +353,13 @@ class BatteryInfoActivity : AppCompatActivity() {
                                     onMonitor = { openDiagnosticDetail("monitor") },
                                     requestedMeasurement = currentMeasurement,
                                     onMeasurementHandled = { currentMeasurement = null },
+                                    rating = { allowed ->
+                                        HomeRating(
+                                            drawerClosed,
+                                            allowed && pendingAlarmNavigation == null && alarmState.draft == null,
+                                            monitoringState.availability == MonitoringAvailability.LIVE,
+                                        )
+                                    },
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
@@ -572,12 +592,14 @@ class BatteryInfoActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        rating.resetVisit()
         setIntent(intent)
         routeIntent(intent)
     }
 
     override fun onPostResume() {
         super.onPostResume()
+        rating.foreground()
         if (containerReady) showSection(selected)
         if (::alarms.isInitialized) {
             alarms.setTargetActive(selected == SectionOwner.ALARMS)
@@ -589,15 +611,23 @@ class BatteryInfoActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        // The modal sheet takes window focus itself once presentation begins.
+        if (!hasFocus && ::rating.isInitialized && rating.request?.showing == false) rating.resetVisit()
         if (::startup.isInitialized) {
             startup.onWindowFocusChanged(hasFocus, startupEnvironment())
         }
     }
 
     override fun onPause() {
+        rating.onPause()
         if (::alarms.isInitialized) alarms.setTargetActive(false)
         if (::startup.isInitialized) startup.onLeavingActivity()
         super.onPause()
+    }
+
+    override fun onStop() {
+        if (!isChangingConfigurations && selected == SectionOwner.CURRENT) rating.resetVisit()
+        super.onStop()
     }
 
     private fun continueStartup() {
@@ -677,29 +707,18 @@ class BatteryInfoActivity : AppCompatActivity() {
         showSection(selected)
     }
 
-    fun openSettingsCategory(category: String?, highlight: String? = null) {
-        if (category == null) {
-            performSelectSection(SectionOwner.SETTINGS)
-            return
-        }
-        navigator.openDetail(
-            SectionOwner.SETTINGS,
-            "settings:$category" + (highlight?.let { ":$it" } ?: ""),
-        )
-        selected = navigator.selected
-        detail = navigator.detail
-        showSection(selected)
-    }
+    fun openSettingsCategory(category: String?, highlight: String? = null) =
+        openDetail(SectionOwner.SETTINGS, category?.let { "settings:$it" }, highlight)
 
-    internal fun openHelp(topic: String) {
-        navigator.openDetail(SectionOwner.HELP, "help:$topic")
-        selected = navigator.selected
-        detail = navigator.detail
-        showSection(selected)
-    }
+    internal fun openHelp(topic: String) = openDetail(SectionOwner.HELP, "help:$topic")
 
-    internal fun openDiagnosticDetail(route: String, highlight: String? = null) {
-        navigator.openDetail(SectionOwner.DIAGNOSTICS, route + (highlight?.let { ":$it" } ?: ""))
+    internal fun openDiagnosticDetail(route: String, highlight: String? = null) =
+        openDetail(SectionOwner.DIAGNOSTICS, route, highlight)
+
+    private fun openDetail(owner: SectionOwner, route: String?, highlight: String? = null) {
+        rating.resetVisit()
+        if (route == null) return performSelectSection(owner)
+        navigator.openDetail(owner, if (highlight == null) route else "$route:$highlight")
         selected = navigator.selected
         detail = navigator.detail
         showSection(selected)
@@ -727,6 +746,7 @@ class BatteryInfoActivity : AppCompatActivity() {
     }
 
     private fun performAlarmNavigation(navigation: AlarmEditorNavigation) {
+        val previous = selected
         when (navigation.destination) {
             AlarmEditorDestination.DISMISS -> Unit
 
@@ -745,6 +765,58 @@ class BatteryInfoActivity : AppCompatActivity() {
                 Intent().putExtras(requireNotNull(navigation.intentExtras)),
             )
         }
+        // Only completed user selections and back actions can qualify. Intent routing,
+        // restoration and fragment reattachment do not pass through this gate.
+        val userAction = navigation.destination == AlarmEditorDestination.SECTION ||
+            navigation.destination == AlarmEditorDestination.BACK
+        if (rating.fromPlay && previous != selected && userAction) {
+            rating.userNavigation(previous, selected, readyForRating(previous))
+        }
+    }
+
+    internal fun onAlarmTriggered() = rating.resetVisit()
+
+    private fun rateFromAbout() {
+        if (!rating.openListing { openPlayListing(this) }) {
+            showToast(R.string.rating_open_failed, android.widget.Toast.LENGTH_SHORT)
+        }
+    }
+
+    @Composable
+    private fun HomeRating(drawerClosed: Boolean, allowed: Boolean, monitoringLive: Boolean) {
+        val visit = rating.request ?: return
+        when {
+            !allowed -> LaunchedEffect(visit) { rating.close(visit) }
+
+            visit.showing -> RatingSheet(
+                onPresent = { rating.presented(visit) },
+                onDismiss = { rating.close(visit) },
+                onDecline = rating::decline,
+                onRate = { rating.openListing { openPlayListing(this) } },
+            )
+
+            !monitoringLive -> LaunchedEffect(visit) { rating.close(visit) }
+
+            drawerClosed -> LaunchedEffect(visit) {
+                rating.present(visit, startup.lastUpdateTime) {
+                    selected == SectionOwner.CURRENT && hasWindowFocus() && readyForRating(visit.source)
+                }
+            }
+        }
+    }
+
+    private fun readyForRating(previous: SectionOwner): Boolean {
+        val active = !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        if (!active || startup.blocksContentDialogs || pendingAlarmNavigation != null) return false
+        return when (previous) {
+            SectionOwner.HISTORY -> history.state.value.run { !busy && !error && importError == null }
+            SectionOwner.ALARMS -> alarmEditorClosed()
+            else -> true
+        }
+    }
+
+    private fun alarmEditorClosed() = alarms.state.value.run {
+        draft == null && !busy && !draftConflict && readError == null && error == null && notice == null
     }
 
     private fun performNavigateUp() {

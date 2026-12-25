@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Istoric</string>
     <string name="menu_help" formatted="false">Ajutor</string>
 
+    <string name="rating_title">Evaluează Battery Monitor</string>
+    <string name="rating_description">Părerea ta ne ajută să îmbunătățim aplicația.</string>
+    <string name="rating_dismiss">Nu, mulțumesc</string>
+    <string name="rating_action">Evaluează pe Google Play</string>
+    <string name="rating_open_failed">Nu s-a putut deschide pagina aplicației pe Google Play.</string>
+
     <string name="current_monitor_data">Datele monitorului · %1$s</string>
     <string name="current_last_reading">Ultima citire · %1$s</string>
     <string name="current_waiting">Se așteaptă datele monitorului</string>

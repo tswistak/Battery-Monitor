@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Előzmények</string>
     <string name="menu_help" formatted="false">Súgó</string>
 
+    <string name="rating_title">Értékelje a Battery Monitor alkalmazást</string>
+    <string name="rating_description">Visszajelzése segít az alkalmazás fejlesztésében.</string>
+    <string name="rating_dismiss">Köszönöm, nem</string>
+    <string name="rating_action">Értékelés a Google Playen</string>
+    <string name="rating_open_failed">Nem sikerült megnyitni az alkalmazás oldalát a Google Playen.</string>
+
     <string name="current_monitor_data">Figyelési adatok · %1$s</string>
     <string name="current_last_reading">Utolsó mérés · %1$s</string>
     <string name="current_waiting">Várakozás a figyelési adatokra</string>

@@ -13,6 +13,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,10 +28,13 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.StartupDialogViewModel
 import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
+import codes.swistak.batterymonitor.testsupport.clickSemantics
 import codes.swistak.batterymonitor.testsupport.composeNodes
 import codes.swistak.batterymonitor.ui.navigation.SectionNavigator
 import codes.swistak.batterymonitor.ui.navigation.SectionOwner
+import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -40,6 +45,42 @@ class HelpNavigationInstrumentedTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private lateinit var activity: BatteryInfoActivity
+
+    @Test
+    fun only_main_about_with_a_play_action_allows_repeated_listing_visits() {
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            val topic = mutableStateOf<String?>(null)
+            val onRate = mutableStateOf<(() -> Unit)?>(null)
+            var visits = 0
+            lateinit var host: ComposeTestActivity
+            scenario.onActivity {
+                host = it
+                it.setContent {
+                    AppBatteryTheme { HelpScreen(topic = topic.value, onRate = onRate.value) }
+                }
+            }
+
+            fun findText(label: Int) = composeNodes(host.window.decorView).firstOrNull { node ->
+                node.config.getOrNull(SemanticsProperties.Text)
+                    ?.any { it.text == host.getString(label) } == true
+            }
+
+            await { findText(R.string.help_cat_version) != null }
+            main {
+                assertTrue(findText(R.string.rating_action) == null)
+                onRate.value = { visits++ }
+            }
+            await { findText(R.string.rating_action) != null }
+            main {
+                assertEquals(0, visits)
+                repeat(2) { requireNotNull(findText(R.string.rating_action)).clickSemantics() }
+                assertEquals(2, visits)
+                topic.value = SettingsContract.KEY_NOTIFICATION_SETTINGS
+            }
+            await { findText(R.string.pref_cat_channel_settings) != null }
+            main { assertTrue(findText(R.string.rating_action) == null) }
+        }
+    }
 
     @Test
     fun detail_toolbar_help_and_back_follow_the_destination_including_search_highlights() {

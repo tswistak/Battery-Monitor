@@ -64,6 +64,7 @@ android {
     namespace = "codes.swistak.batterymonitor"
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -79,6 +80,8 @@ android {
     }
 
     defaultConfig {
+        buildConfigField 'String', 'PLAY_APPLICATION_ID', "\"$android.namespace\""
+        buildConfigField 'boolean', 'FAST_RATING_TEST', 'false'
         minSdk 26
         targetSdk 37
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -146,6 +149,9 @@ android {
 
     buildTypes {
         debug {
+            if (!isProfilingBuild && project.findProperty('fastRatingTest') == 'true') {
+                buildConfigField 'boolean', 'FAST_RATING_TEST', 'true'
+            }
             setDefault(true)
             if (isE2eBuild) {
                 signingConfig = signingConfigs.e2e

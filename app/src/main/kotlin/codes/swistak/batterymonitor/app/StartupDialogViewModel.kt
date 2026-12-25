@@ -39,6 +39,8 @@ internal class StartupDialogViewModel(application: Application, private val save
     val versionCode = PackageInfoCompat.getLongVersionCode(installed)
     val versionName: String = installed.versionName.orEmpty()
 
+    val lastUpdateTime: Long = installed.lastUpdateTime
+
     var presentation by mutableStateOf(
         StartupPresentation.valueOf(
             savedState["startup_presentation"] ?: StartupPresentation.NONE.name,

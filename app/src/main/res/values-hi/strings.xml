@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">इतिहास</string>
     <string name="menu_help" formatted="false">मदद</string>
 
+    <string name="rating_title">Battery Monitor को रेटिंग दें</string>
+    <string name="rating_description">आपकी राय से हमें ऐप को बेहतर बनाने में मदद मिलती है।</string>
+    <string name="rating_dismiss">नहीं, धन्यवाद</string>
+    <string name="rating_action">Google Play पर रेटिंग दें</string>
+    <string name="rating_open_failed">Google Play पर ऐप का पेज नहीं खुल सका।</string>
+
     <string name="current_monitor_data">निगरानी डेटा · %1$s</string>
     <string name="current_last_reading">पिछली रीडिंग · %1$s</string>
     <string name="current_waiting">निगरानी डेटा की प्रतीक्षा है</string>

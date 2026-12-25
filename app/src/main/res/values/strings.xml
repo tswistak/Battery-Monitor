@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">History</string>
     <string name="menu_help" formatted="false">Help</string>
 
+    <string name="rating_title">Rate Battery Monitor</string>
+    <string name="rating_description">Your feedback helps improve Battery Monitor.</string>
+    <string name="rating_dismiss">No thanks</string>
+    <string name="rating_action">Rate on Google Play</string>
+    <string name="rating_open_failed">Couldn’t open the Google Play listing.</string>
+
     <string name="current_monitor_data">Monitor data · %1$s</string>
     <string name="current_last_reading">Last reading · %1$s</string>
     <string name="current_waiting">Waiting for monitor data</string>
