@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">紀錄</string>
     <string name="menu_help" formatted="false">說明</string>
 
+    <string name="rating_title">為 Battery Monitor 評分</string>
+    <string name="rating_description">您的意見有助於我們改善 Battery Monitor。</string>
+    <string name="rating_dismiss">不用了，謝謝</string>
+    <string name="rating_action">前往 Google Play 評分</string>
+    <string name="rating_open_failed">無法開啟 Google Play 上的應用程式頁面。</string>
+
     <string name="current_monitor_data">監測資料 · %1$s</string>
     <string name="current_last_reading">上次讀數 · %1$s</string>
     <string name="current_waiting">正在等候監測資料</string>

@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">تاریخچه</string>
     <string name="menu_help" formatted="false">کمک کنید</string>
 
+    <string name="rating_title">به Battery Monitor امتیاز دهید</string>
+    <string name="rating_description">بازخورد شما به بهبود برنامه کمک می‌کند.</string>
+    <string name="rating_dismiss">نه، ممنون</string>
+    <string name="rating_action">امتیاز دادن در Google Play</string>
+    <string name="rating_open_failed">صفحهٔ برنامه در Google Play باز نشد.</string>
+
     <string name="current_monitor_data">داده‌های پایش · %1$s</string>
     <string name="current_last_reading">آخرین خوانش · %1$s</string>
     <string name="current_waiting">در انتظار داده‌های پایش</string>

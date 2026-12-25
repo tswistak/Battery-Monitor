@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">היסטוריה</string>
     <string name="menu_help" formatted="false">עזרה</string>
 
+    <string name="rating_title">דירוג האפליקציה Battery Monitor</string>
+    <string name="rating_description">המשוב שלך עוזר לנו לשפר את האפליקציה.</string>
+    <string name="rating_dismiss">לא, תודה</string>
+    <string name="rating_action">דירוג ב-Google Play</string>
+    <string name="rating_open_failed">לא ניתן לפתוח את דף האפליקציה ב-Google Play.</string>
+
     <string name="current_monitor_data">נתוני ניטור · %1$s</string>
     <string name="current_last_reading">קריאה אחרונה · %1$s</string>
     <string name="current_waiting">ממתין לנתוני ניטור</string>

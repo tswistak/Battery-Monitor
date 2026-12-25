@@ -89,7 +89,7 @@ internal fun SideNavigationShell(
     onUp: () -> Unit = {},
     onSettings: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {},
-    content: @Composable (Modifier) -> Unit,
+    content: @Composable (Modifier, drawerClosed: Boolean) -> Unit,
 ) {
     AppBatteryTheme {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -361,7 +361,9 @@ internal fun SideNavigationShell(
                                         .widthIn(max = minOf(maximumContentWidth, contentWidth))
                                         .fillMaxSize(),
                                 ) {
-                                    content(Modifier.fillMaxSize())
+                                    val unobstructed =
+                                        persistent || (drawerState.isClosed && !drawerState.isAnimationRunning)
+                                    content(Modifier.fillMaxSize(), unobstructed)
                                 }
                             }
                         }

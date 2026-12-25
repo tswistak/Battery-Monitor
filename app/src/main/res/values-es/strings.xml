@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Historial</string>
     <string name="menu_help" formatted="false">Ayuda</string>
 
+    <string name="rating_title">Valora Battery Monitor</string>
+    <string name="rating_description">Tu opinión nos ayuda a mejorar Battery Monitor.</string>
+    <string name="rating_dismiss">No, gracias</string>
+    <string name="rating_action">Valorar en Google Play</string>
+    <string name="rating_open_failed">No se pudo abrir la ficha de la aplicación en Google Play.</string>
+
     <string name="current_monitor_data">Datos del monitor · %1$s</string>
     <string name="current_last_reading">Última lectura · %1$s</string>
     <string name="current_waiting">Esperando datos del monitor</string>

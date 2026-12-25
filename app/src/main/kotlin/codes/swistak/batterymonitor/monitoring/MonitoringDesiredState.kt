@@ -37,6 +37,8 @@ internal object MonitoringDesiredState {
     private const val ENCODED_SIZE = 13
     const val ACTION_CHANGED = "codes.swistak.batterymonitor.MONITORING_DESIRED_CHANGED"
 
+    const val EXTRA_STOPPED_AT = "stopped_at_elapsed"
+
     internal data class Session(val desired: Boolean, val bootCount: Int)
 
     fun read(context: Context): Boolean = resolve(context)
@@ -74,7 +76,7 @@ internal object MonitoringDesiredState {
                 changed = true
                 effective
             }
-            if (changed) notifyChanged(context)
+            if (changed) notifyChanged(context, desired)
             desired
         } catch (error: Exception) {
             Log.w(LOG_TAG, "Unable to reconcile monitoring state", error)
@@ -126,7 +128,7 @@ internal object MonitoringDesiredState {
             }
             mirror(context, value)
         }
-        if (changed) notifyChanged(context)
+        if (changed) notifyChanged(context, desired)
         true
     } catch (error: Exception) {
         Log.e(LOG_TAG, "Unable to save monitoring state", error)
@@ -166,9 +168,12 @@ internal object MonitoringDesiredState {
         }
     }
 
-    private fun notifyChanged(context: Context) {
+    private fun notifyChanged(context: Context, desired: Boolean?) {
         try {
-            context.sendBroadcast(Intent(ACTION_CHANGED).setPackage(context.packageName))
+            val intent = Intent(ACTION_CHANGED).setPackage(context.packageName)
+            // A quick restart can change the stored value before this broadcast reaches a bound service.
+            if (desired == false) intent.putExtra(EXTRA_STOPPED_AT, android.os.SystemClock.elapsedRealtime())
+            context.sendBroadcast(intent)
         } catch (error: RuntimeException) {
             Log.w(LOG_TAG, "Unable to notify monitoring state consumers", error)
         }

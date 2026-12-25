@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Geçmiş</string>
     <string name="menu_help" formatted="false">Yardım</string>
 
+    <string name="rating_title">Battery Monitor uygulamasını değerlendirin</string>
+    <string name="rating_description">Geri bildiriminiz uygulamayı geliştirmemize yardımcı olur.</string>
+    <string name="rating_dismiss">Hayır, teşekkürler</string>
+    <string name="rating_action">Google Play’de değerlendir</string>
+    <string name="rating_open_failed">Uygulamanın Google Play sayfası açılamadı.</string>
+
     <string name="current_monitor_data">İzleme verileri · %1$s</string>
     <string name="current_last_reading">Son ölçüm · %1$s</string>
     <string name="current_waiting">İzleme verileri bekleniyor</string>

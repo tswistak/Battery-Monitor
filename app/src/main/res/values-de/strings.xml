@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Verlauf</string>
     <string name="menu_help" formatted="false">Hilfe</string>
 
+    <string name="rating_title">Battery Monitor bewerten</string>
+    <string name="rating_description">Deine Rückmeldung hilft uns, die App zu verbessern.</string>
+    <string name="rating_dismiss">Nein, danke</string>
+    <string name="rating_action">Bei Google Play bewerten</string>
+    <string name="rating_open_failed">Die App-Seite bei Google Play konnte nicht geöffnet werden.</string>
+
     <string name="current_monitor_data">Überwachungsdaten · %1$s</string>
     <string name="current_last_reading">Letzter Messwert · %1$s</string>
     <string name="current_waiting">Warten auf Überwachungsdaten</string>

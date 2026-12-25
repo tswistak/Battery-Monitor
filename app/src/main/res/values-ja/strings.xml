@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">履歴</string>
     <string name="menu_help" formatted="false">ヘルプ</string>
 
+    <string name="rating_title">Battery Monitor を評価</string>
+    <string name="rating_description">皆様のご意見はアプリの改善に役立ちます。</string>
+    <string name="rating_dismiss">いいえ、結構です</string>
+    <string name="rating_action">Google Play で評価</string>
+    <string name="rating_open_failed">Google Play でアプリのページを開けませんでした。</string>
+
     <string name="current_monitor_data">監視データ · %1$s</string>
     <string name="current_last_reading">前回の測定 · %1$s</string>
     <string name="current_waiting">監視データを待機中</string>

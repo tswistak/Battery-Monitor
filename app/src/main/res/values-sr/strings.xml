@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Istorija</string>
     <string name="menu_help" formatted="false">Pomoć</string>
 
+    <string name="rating_title">Ocenite Battery Monitor</string>
+    <string name="rating_description">Vaše mišljenje nam pomaže da poboljšamo aplikaciju.</string>
+    <string name="rating_dismiss">Ne, hvala</string>
+    <string name="rating_action">Oceni u Google Play prodavnici</string>
+    <string name="rating_open_failed">Nije moguće otvoriti stranicu aplikacije u Google Play prodavnici.</string>
+
     <string name="current_monitor_data">Podaci praćenja · %1$s</string>
     <string name="current_last_reading">Poslednje očitavanje · %1$s</string>
     <string name="current_waiting">Čekanje na podatke praćenja</string>

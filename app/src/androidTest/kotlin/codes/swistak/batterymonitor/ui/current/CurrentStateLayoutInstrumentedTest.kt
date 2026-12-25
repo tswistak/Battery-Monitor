@@ -300,6 +300,18 @@ class CurrentStateLayoutInstrumentedTest {
     private var renderedLayoutGeneration = 0
 
     @Test
+    fun home_list_contains_no_inline_rating_prompt() {
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { activity = it }
+            main { DisplayStrings.setResources(activity.resources) }
+            render(390, 320)
+            await { hasHero() }
+            main { assertTrue(list().config[SemanticsProperties.IndexForKey]("rating") < 0) }
+            assertFalse(hasText(context.getString(R.string.rating_title)))
+        }
+    }
+
+    @Test
     fun current_actions_remain_usable_on_small_wide_large_font_and_rtl_layouts() {
         val scenario = ActivityScenario.launch(ComposeTestActivity::class.java)
         scenario.use { scenario ->

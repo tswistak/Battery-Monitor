@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Historia</string>
     <string name="menu_help" formatted="false">Pomoc</string>
 
+    <string name="rating_title">Oceń Monitor baterii</string>
+    <string name="rating_description">Twoja opinia pomoże ulepszyć Monitor baterii.</string>
+    <string name="rating_dismiss">Nie, dziękuję</string>
+    <string name="rating_action">Oceń w Google Play</string>
+    <string name="rating_open_failed">Nie udało się otworzyć strony aplikacji w Google Play.</string>
+
     <string name="current_monitor_data">Dane monitora · %1$s</string>
     <string name="current_last_reading">Ostatni odczyt · %1$s</string>
     <string name="current_waiting">Oczekiwanie na dane monitora</string>

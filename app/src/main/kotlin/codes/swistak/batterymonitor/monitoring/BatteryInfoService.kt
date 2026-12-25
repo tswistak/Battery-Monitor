@@ -96,6 +96,7 @@ import codes.swistak.batterymonitor.monitoring.presentation.MonitoringConnection
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.toBundle
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
+import codes.swistak.batterymonitor.rating.RatingMonitoring
 import codes.swistak.batterymonitor.settings.ChipContentOrder
 import codes.swistak.batterymonitor.settings.LongDurationFormat
 import codes.swistak.batterymonitor.settings.PrivilegedAccessSettings
@@ -477,6 +478,10 @@ class BatteryInfoService : Service() {
         }
     }
 
+    private val ratingMonitoring by lazy(LazyThreadSafetyMode.NONE) {
+        RatingMonitoring.create(applicationContext, monitoringPersistence)
+    }
+
     private var historySamplingSession = false
     private var historyPowerReceiverRegistered = false
     private val historySampling by lazy {
@@ -498,7 +503,15 @@ class BatteryInfoService : Service() {
         )
     }
     private val historyPowerReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = historySampling.reconcile()
+        override fun onReceive(context: Context, intent: Intent) {
+            historySampling.reconcile()
+            // A bound client can keep the service alive after the user stops monitoring.
+            if (intent.action == MonitoringDesiredState.ACTION_CHANGED &&
+                intent.hasExtra(MonitoringDesiredState.EXTRA_STOPPED_AT)
+            ) {
+                ratingMonitoring?.stop(intent.getLongExtra(MonitoringDesiredState.EXTRA_STOPPED_AT, 0L))
+            }
+        }
     }
     private val runPredictorUpdate = Runnable {
         historySampling.reconcile()
@@ -676,18 +689,22 @@ class BatteryInfoService : Service() {
         historyPowerReceiverRegistered = true
     }
 
-    override fun onTimeout(startId: Int, fgsType: Int) {
-        Log.w(LOG_TAG, "Foreground service timeout reached for type: $fgsType")
+    private fun stopMonitoringSession() {
+        ratingMonitoring?.stop()
         historySamplingSession = false
         historySampling.stop()
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(LOG_TAG, "Foreground service timeout reached for type: $fgsType")
+        stopMonitoringSession()
         stopSelf()
     }
 
     override fun onDestroy() {
+        stopMonitoringSession()
         if (::settings.isInitialized) settings.unregisterOnSharedPreferenceChangeListener(chargeListener)
         mHandler.removeCallbacks(refreshChargeNotification)
-        historySamplingSession = false
-        historySampling.stop()
         if (historyPowerReceiverRegistered) unregisterReceiver(historyPowerReceiver)
         chargingLimitScope.cancel()
         contentResolver.unregisterContentObserver(chargingLimitObserver)
@@ -761,12 +778,12 @@ class BatteryInfoService : Service() {
             return START_NOT_STICKY
         }
         if (!BackgroundServiceWatchdog.isServiceDesired(this)) {
-            historySamplingSession = false
-            historySampling.stop()
+            stopMonitoringSession()
             diagnosticsReceiver?.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        ratingMonitoring?.start()
         historySamplingSession = true
         if (diagnosticsReceiver != null) {
             historySampling.reconcile()
@@ -1028,6 +1045,8 @@ class BatteryInfoService : Service() {
             const val CLIENT_SERVICE_CONNECTED: Int = 0
             const val CLIENT_BATTERY_INFO_UPDATED: Int = 1
             const val CLIENT_CURRENT_UPDATED: Int = 2
+
+            const val CLIENT_ALARM_TRIGGERED: Int = 3
         }
 
         var serviceMessenger: Messenger? = null
@@ -2083,6 +2102,7 @@ class BatteryInfoService : Service() {
         val elapsed = SystemClock.elapsedRealtime()
         val context = applicationContext
         currentWorker.execute { MonitoringHealthStore.record(context, serviceElapsed = elapsed) }
+        ratingMonitoring?.heartbeat(elapsed)
     }
 
     private fun recordHistory(fields: Map<String, Int>, elapsed: Long, source: String?, measured: Long?) {
@@ -2384,6 +2404,12 @@ class BatteryInfoService : Service() {
                 }
             } catch (error: Exception) {
                 Log.e(LOG_TAG, "Could not process alarm notifications", error)
+            }
+        }
+        // Let the foreground UI yield to the alarm without waiting for another battery reading.
+        if (events.isNotEmpty() && ratingMonitoring != null) {
+            clientMessengers?.forEach { (client, registration) ->
+                sendClientMessage(client, RemoteConnection.CLIENT_ALARM_TRIGGERED, generation = registration.generation)
             }
         }
     }

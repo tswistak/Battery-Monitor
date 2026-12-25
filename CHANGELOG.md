@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- Added prompt for rating the app (only for Google Play installs).
+
 ### Improved
 
 - Better detection of charging limits and battery protection on various devices. Thanks to everyone who shared diagnostic reports!

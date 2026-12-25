@@ -199,6 +199,7 @@ internal fun CurrentStateRoute(
     onMonitor: () -> Unit = { onSection(SectionOwner.DIAGNOSTICS) },
     requestedMeasurement: CurrentMeasurement? = null,
     onMeasurementHandled: () -> Unit = {},
+    rating: @Composable (allowed: Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val defaultTemperatureUnit = stringResource(R.string.default_temperature_unit)
@@ -383,6 +384,7 @@ internal fun CurrentStateRoute(
         },
         requestedMeasurement = requestedMeasurement,
         onMeasurementHandled = onMeasurementHandled,
+        rating = rating,
         powerOptimized = !powerUnrestricted,
         trend = trend,
         onNotificationSettings = { NotificationSettingsNavigator.openNotifications(context) },
@@ -426,6 +428,7 @@ internal fun CurrentStateScreen(
     trend: HistoryChartModel? = null,
     requestedMeasurement: CurrentMeasurement? = null,
     onMeasurementHandled: () -> Unit = {},
+    rating: @Composable (allowed: Boolean) -> Unit = {},
 ) {
     val configuration = LocalConfiguration.current
     val resources = LocalResources.current
@@ -1048,6 +1051,10 @@ internal fun CurrentStateScreen(
             }
         }
     }
+    rating(
+        dialogsAllowed && detailSheet == null && requestedMeasurement == null &&
+            model.condition != CurrentCondition.LOW && model.condition != CurrentCondition.DISABLED,
+    )
     if (dialogsAllowed) detailSheet?.let { route ->
         val metric = detailMetrics.firstOrNull { it.measurement.route == route } ?: return@let
         ModalBottomSheet(onDismissRequest = { detailSheet = null }) {

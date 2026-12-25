@@ -29,6 +29,12 @@
     <string name="tab_history" formatted="false">Istorija</string>
     <string name="menu_help" formatted="false">Pagalba</string>
 
+    <string name="rating_title">Įvertinkite „Battery Monitor“</string>
+    <string name="rating_description">Jūsų atsiliepimai padeda mums tobulinti programą.</string>
+    <string name="rating_dismiss">Ne, ačiū</string>
+    <string name="rating_action">Įvertinti „Google Play“ parduotuvėje</string>
+    <string name="rating_open_failed">Nepavyko atverti programos puslapio „Google Play“ parduotuvėje.</string>
+
     <string name="current_monitor_data">Stebėjimo duomenys · %1$s</string>
     <string name="current_last_reading">Paskutinis rodmuo · %1$s</string>
     <string name="current_waiting">Laukiama stebėjimo duomenų</string>
