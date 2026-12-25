@@ -1,0 +1,133 @@
+name: Reproducible builds
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      signed:
+        type: boolean
+        default: false
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+    outputs:
+      artifact:
+        value: ${{ jobs.verify.outputs.artifact }}
+      sha256:
+        value: ${{ jobs.verify.outputs.sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Reproducible builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      artifact: ${{ steps.transfer.outputs.artifact-id }}
+      sha256: ${{ steps.compare.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          problem-matcher: true
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+      - name: Prepare signature verification
+        if: inputs.signed
+        run: |
+          sdkmanager "build-tools;37.0.0"
+          echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/repro-env"
+          "$RUNNER_TEMP/repro-env/bin/python" -m pip install -r tools/reproducible-builds/requirements.txt
+      - name: Build unsigned release and isolated F-Droid rebuild in parallel
+        if: ${{ !inputs.signed }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          args=()
+          if [[ -n "$VERSION" ]]; then args+=(--version "$VERSION"); fi
+          python3 tools/reproducible-builds/build.py "$RUNNER_TEMP/apks" "${args[@]}"
+      - name: Build signed release and isolated F-Droid rebuild in parallel
+        if: inputs.signed
+        env:
+          VERSION: ${{ inputs.version }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.keystore
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = "refs/tags/$VERSION"
+          umask 077
+          trap 'rm -f "$RELEASE_STORE_FILE"' EXIT
+          printf '%s' "${KEYSTORE_BASE64:?Missing Android keystore}" | base64 --decode > "$RELEASE_STORE_FILE"
+          unset KEYSTORE_BASE64
+          python3 tools/reproducible-builds/build.py "$RUNNER_TEMP/apks" --signed --version "$VERSION"
+      - name: Verify the complete APK
+        id: compare
+        env:
+          SIGNED: ${{ inputs.signed }}
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/apks"
+          command=(python3 tools/reproducible-builds/verify.py)
+          if [[ "$SIGNED" == true ]]; then
+            command=("$RUNNER_TEMP/repro-env/bin/python" tools/reproducible-builds/verify.py --signed)
+          fi
+          "${command[@]}" "$dir/github/app.apk" "$dir/fdroid/app.apk" 2>&1 | tee "$dir/comparison.txt"
+          echo "sha256=$(sha256sum "$dir/github/app.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Summarize verification
+        if: always()
+        env:
+          OUTCOME: ${{ steps.compare.outcome }}
+        run: |
+          echo "### Reproducible builds — $OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$RUNNER_TEMP/apks/comparison.txt" ]]; then
+            head -c 4000 "$RUNNER_TEMP/apks/comparison.txt" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Retain the R8 mapping for APK crash reports
+        if: inputs.signed
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-mapping-${{ github.ref_name }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/apks/github/mapping.txt
+      - name: Transfer only the verified signed APK
+        if: inputs.signed
+        id: transfer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-apk-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/apks/github/app.apk
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+      - name: Retain diagnostics without signing material or raw build logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducibility-failure-${{ github.run_attempt }}
+          retention-days: 5
+          path: |
+            ${{ runner.temp }}/apks/comparison.txt
+            ${{ runner.temp }}/apks/*/environment.txt
+            ${{ runner.temp }}/apks/*/mapping.txt
+            ${{ runner.temp }}/apks/*/configuration.txt
+            ${{ runner.temp }}/apks/*/tasks.txt
+            ${{ !inputs.signed && format('{0}/apks/*/app.apk', runner.temp) || '' }}

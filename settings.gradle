@@ -1,3 +1,18 @@
+// R8 9.5.29 can inconsistently strengthen Kotlin Flow continuation parameters.
+// Use the stable compiler with the cast propagation fix until AGP bundles it.
+// https://r8.googlesource.com/r8/+/953faf495b999d7e4e677aa0d62c5818cd3d2602
+pluginManagement {
+    buildscript {
+        repositories {
+            google()
+            mavenCentral()
+        }
+        dependencies {
+            classpath 'com.android.tools:r8:9.6.3'
+        }
+    }
+}
+
 rootProject.name = "Battery-Indicator-Pro"
 include ':app'
 if (providers.gradleProperty('profiling').isPresent()) {

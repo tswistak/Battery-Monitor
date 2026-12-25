@@ -232,10 +232,13 @@ export function buildCurrentApks(root: string, release = false): void {
     const started = performance.now();
     console.log('Building current E2E APKs from the working checkout.');
     try {
+        const gradlew = join(root, 'gradlew');
+        const useCiLauncher = process.env.E2E_CI_GRADLE === 'true';
         const output = command(
             root,
-            join(root, 'gradlew'),
+            useCiLauncher ? 'bash' : gradlew,
             [
+                ...(useCiLauncher ? [join(root, '.github/scripts/gradle.sh'), '--', gradlew] : []),
                 '--max-workers=2',
                 '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g',
                 '-Pe2e',

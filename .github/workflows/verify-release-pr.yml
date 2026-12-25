@@ -18,6 +18,8 @@ jobs:
       startsWith(github.head_ref, 'chore/release-') ||
       startsWith(github.event.pull_request.title, 'chore: release')
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     env:
       PR_TITLE: ${{ github.event.pull_request.title }}
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -196,3 +198,10 @@ jobs:
           fi
 
           echo "CHANGELOG.md adds version $VERSION"
+
+  reproducible-builds:
+    name: Reproducible builds
+    needs: verify-release-pr
+    uses: ./.github/workflows/reproducible-builds.yml
+    with:
+      version: ${{ needs.verify-release-pr.outputs.version }}
