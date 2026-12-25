@@ -156,7 +156,29 @@ jobs:
 
       - name: Run Spotless and Detekt (including Compose Rules)
         if: ${{ !cancelled() && steps.quality-gradle.outcome == 'success' }}
-        run: ./gradlew --no-daemon --max-workers=2 --continue '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' -Dorg.gradle.java.home="$JAVA_HOME" -p tools/code-quality spotlessCheck detekt
+        shell: bash
+        run: |
+          gradle=(./gradlew --no-daemon --max-workers=2 --continue '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' "-Dorg.gradle.java.home=$JAVA_HOME" -p tools/code-quality spotlessCheck detekt)
+          log="$RUNNER_TEMP/quality.log"
+          if ! "${gradle[@]}" 2>&1 | tee "$log"; then
+            grep -EA1 "Could not (GET|HEAD) 'https://repo\.maven\.apache\.org/maven2/" "$log" |
+              grep -F 'Received status code 429 from server:' || exit 1
+            echo 'Maven Central rate-limited the quality build. Retrying once with the Google Cloud mirror.'
+            mirror="$RUNNER_TEMP/quality-mirror.init.gradle"
+            cat > "$mirror" <<'GRADLE'
+          // Plugin markers resolve on the buildscript classpath before any quality task runs.
+          gradle.beforeProject { project ->
+              [project.buildscript.repositories, project.repositories].each { repositories ->
+                  repositories.withType(MavenArtifactRepository).all { repo ->
+                      if (repo.url.host == 'repo.maven.apache.org') {
+                          repo.url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+                      }
+                  }
+              }
+          }
+          GRADLE
+            "${gradle[@]}" --init-script "$mirror"
+          fi
 
       - name: Check Python formatting
         if: ${{ !cancelled() && steps.install-ruff.outcome == 'success' }}
