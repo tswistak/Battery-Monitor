@@ -15,24 +15,39 @@ package codes.swistak.batterymonitor.monitoring.charginglimit
 internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
     override val id: String = "pixel"
 
-    private const val MODE_KEY = "charge_optimization_mode"
-    private const val ADAPTIVE_KEY = "adaptive_charging_enabled"
+    const val MODE_KEY = "charge_optimization_mode"
+    const val ADAPTIVE_KEY = "adaptive_charging_enabled"
     private const val CHARGING_STATE_LONG_LIFE = 4
     private const val CHARGING_STATE_ADAPTIVE = 5
 
     override fun supports(profile: DeviceProfile): Boolean =
-        profile.manufacturer.equals("Google", ignoreCase = true) && !profile.isGoogleEmulator()
+        profile.manufacturer.equals("Google", ignoreCase = true) && !isGoogleEmulator(profile)
 
-    private fun DeviceProfile.isGoogleEmulator(): Boolean = model.startsWith(
-        "sdk_gphone",
-        ignoreCase = true,
-    ) || model.startsWith(
-        "Android SDK built for",
-        ignoreCase = true,
-    ) || device.startsWith("generic", ignoreCase = true) || device.startsWith(
-        "emu",
-        ignoreCase = true,
-    )
+    fun isGoogleEmulator(profile: DeviceProfile): Boolean = profile.model.startsWith("sdk_gphone", ignoreCase = true) ||
+        profile.model.startsWith("Android SDK built for", ignoreCase = true) ||
+        profile.device.startsWith("generic", ignoreCase = true) ||
+        profile.device.startsWith("emu", ignoreCase = true)
+
+    enum class HardwareSignal(val considered: Boolean) {
+        UNAVAILABLE(false),
+        IGNORED_UNPLUGGED(false),
+        UNKNOWN(false),
+        NORMAL(true),
+        LONG_LIFE(true),
+        ADAPTIVE(true),
+    }
+
+    fun hardwareSignal(read: ReadResult<BatteryChargingSnapshot>): HardwareSignal {
+        val snapshot = (read as? ReadResult.Value)?.value ?: return HardwareSignal.UNAVAILABLE
+        return when {
+            snapshot.chargingState == 0 -> HardwareSignal.UNAVAILABLE
+            !snapshot.plugged -> HardwareSignal.IGNORED_UNPLUGGED
+            snapshot.chargingState == CHARGING_STATE_LONG_LIFE -> HardwareSignal.LONG_LIFE
+            snapshot.chargingState == CHARGING_STATE_ADAPTIVE -> HardwareSignal.ADAPTIVE
+            snapshot.chargingState == 1 -> HardwareSignal.NORMAL
+            else -> HardwareSignal.UNKNOWN
+        }
+    }
 
     override fun readState(
         profile: DeviceProfile,
@@ -43,42 +58,25 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
         val batteryRead = battery.read()
         val mode = settings.read(SettingNamespace.SECURE, MODE_KEY)
         val adaptive = settings.read(SettingNamespace.SECURE, ADAPTIVE_KEY)
-        val hardwareState =
-            (batteryRead as? ReadResult.Value)?.value?.takeIf(BatteryChargingSnapshot::plugged)?.chargingState
+        val hardware = hardwareSignal(batteryRead)
 
-        if (hardwareState == CHARGING_STATE_LONG_LIFE) {
+        if (hardware == HardwareSignal.LONG_LIFE) {
             if (mode is ReadResult.Value && mode.value == "0") {
                 return unavailableConflict()
             }
             return ChargingLimitState.Fixed(
                 configuredPercent = 80,
-                evidence = chargingLimitEvidence(
-                    if (mode is ReadResult.Value && mode.value == "1") {
-                        ChargingLimitEvidenceKind.SETTING_AND_HARDWARE
-                    } else {
-                        ChargingLimitEvidenceKind.HARDWARE_STATE
-                    },
-                    batteryRead,
-                    mode,
-                ),
+                evidence = hardwareEvidence(batteryRead, mode),
             )
         }
 
-        if (hardwareState == CHARGING_STATE_ADAPTIVE) {
+        if (hardware == HardwareSignal.ADAPTIVE) {
             if (mode is ReadResult.Value && mode.value == "1") {
                 return unavailableConflict()
             }
             return ChargingLimitState.NoFixedLimit(
                 NoFixedLimitKind.ADAPTIVE,
-                chargingLimitEvidence(
-                    if (adaptive is ReadResult.Value && adaptive.value == "1") {
-                        ChargingLimitEvidenceKind.SETTING_AND_HARDWARE
-                    } else {
-                        ChargingLimitEvidenceKind.HARDWARE_STATE
-                    },
-                    batteryRead,
-                    adaptive,
-                ),
+                hardwareEvidence(batteryRead, adaptive),
             )
         }
 
@@ -99,6 +97,15 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
 
             else -> unavailableSettingRead(id, mode)
         }
+    }
+
+    private fun hardwareEvidence(
+        battery: ReadResult<BatteryChargingSnapshot>,
+        setting: ReadResult<String>,
+    ): ChargingLimitEvidence = if (setting is ReadResult.Value && setting.value == "1") {
+        chargingLimitEvidence(ChargingLimitEvidenceKind.SETTING_AND_HARDWARE, battery, setting)
+    } else {
+        chargingLimitEvidence(ChargingLimitEvidenceKind.HARDWARE_STATE, battery)
     }
 
     private fun readNonFixedMode(mode: ReadResult.Value<String>, adaptive: ReadResult<String>): ChargingLimitState {

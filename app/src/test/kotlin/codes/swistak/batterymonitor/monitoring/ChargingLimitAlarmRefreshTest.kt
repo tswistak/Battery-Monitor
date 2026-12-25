@@ -13,11 +13,18 @@ import androidx.core.content.edit
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_MAX_AGE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitAccess
+import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitDetector
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitEvidenceKind
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitSnapshot
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
+import codes.swistak.batterymonitor.monitoring.charginglimit.DEFAULT_CHARGING_LIMIT_ADAPTERS
+import codes.swistak.batterymonitor.monitoring.charginglimit.DeviceProfile
 import codes.swistak.batterymonitor.monitoring.charginglimit.NoFixedLimitKind
+import codes.swistak.batterymonitor.monitoring.charginglimit.ReadResult
+import codes.swistak.batterymonitor.monitoring.charginglimit.ReadSource
+import codes.swistak.batterymonitor.monitoring.charginglimit.SettingNamespace
 import codes.swistak.batterymonitor.monitoring.charginglimit.chargingLimitEvidence
+import codes.swistak.batterymonitor.monitoring.charginglimit.withRomVersion
 import codes.swistak.batterymonitor.settings.SettingsContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,6 +38,93 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class ChargingLimitAlarmRefreshTest {
+    @Test
+    fun `Nothing refresh clears fixed targets for adaptive and disabled charging`() = with(Session()) {
+        val profile = DeviceProfile("Nothing", "A024", "Metroid", 37).withRomVersion { "5.0" }
+        fun detect(mode: String) = ChargingLimitDetector(
+            profile,
+            settings = { namespace, key ->
+                check(namespace == SettingNamespace.SYSTEM && key == "nt_battery_health")
+                ReadResult.Value(mode, ReadSource.CONTENT_RESOLVER)
+            },
+            battery = { error("Unexpected battery read") },
+            powerSupply = { ReadResult.Absent(ReadSource.APP_FILE) },
+            adapters = DEFAULT_CHARGING_LIMIT_ADAPTERS,
+        ).readState()
+
+        fun refreshMode(mode: String, expectedTarget: Int) {
+            clock += CHARGING_LIMIT_CACHE_MS
+            readResult = detect(mode)
+            refreshLimit()
+            completeRead()
+            assertEquals(expectedTarget, predictionTarget)
+            assertEquals(expectedTarget, displayedTarget)
+        }
+
+        access = access.copy(privileged = false)
+        readResult = detect("3")
+        primeAt(79)
+        refreshMode("1", 100)
+        observe(80)
+        assertTrue(chargingAlarms.isEmpty())
+
+        refreshMode("4", 90)
+        observe(90)
+        observe(90)
+        assertEquals(listOf(90), chargingAlarms)
+
+        refreshMode("0", 100)
+        observe(100)
+        assertEquals(listOf(90), chargingAlarms)
+    }
+
+    @Test
+    fun `charging broadcasts at a managed limit alarm once per crossing`() = with(Session()) {
+        readResult = fixed(80).copy(systemManaged = true)
+        primeAt(79)
+        assertFalse(targetReached)
+        observe(80)
+        assertTrue(targetReached)
+        observe(80)
+        observe(81)
+        assertTrue(targetReached)
+        assertEquals(80, displayedTarget)
+        assertEquals(listOf(80), chargingAlarms)
+
+        observe(80, pluggedIn = false)
+        assertFalse(targetReached)
+        assertEquals(0, displayedTarget)
+        observe(79)
+        observe(80)
+        assertEquals(listOf(80, 80), chargingAlarms)
+
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(80).copy(effectivePercent = 100, systemManaged = true)
+        refreshLimit()
+        completeRead()
+        assertFalse(targetReached)
+        assertEquals(100, displayedTarget)
+        assertEquals(listOf(80, 80), chargingAlarms)
+    }
+
+    @Test
+    fun `adaptive and disabled modes at eighty keep the default estimate without a target alarm`() {
+        for (kind in listOf(NoFixedLimitKind.ADAPTIVE, NoFixedLimitKind.DISABLED)) {
+            with(Session()) {
+                readResult = ChargingLimitState.NoFixedLimit(
+                    kind,
+                    chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING),
+                )
+                observe(79)
+                completeRead()
+                observe(80)
+                assertFalse(targetReached)
+                assertEquals(100, displayedTarget)
+                assertTrue(chargingAlarms.isEmpty())
+            }
+        }
+    }
+
     @Test
     fun `expired OEM limit emits once after its real crossing is confirmed`() = with(Session()) {
         primeAt(79)
@@ -298,6 +392,10 @@ class ChargingLimitAlarmRefreshTest {
         val chargingAlarms = mutableListOf<Int>()
         val dischargingAlarms = mutableListOf<Int>()
         private val info = BatteryInfo()
+
+        val displayedTarget: Int get() = info.effectivePredictionTargetPercent
+        val targetReached: Boolean get() = info.prediction.targetReached
+
         private val predictor = Predictor(app)
         private val evaluator = TargetAlarmEvaluator()
         var updateScheduled = false

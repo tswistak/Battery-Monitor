@@ -563,38 +563,86 @@ class OemChargingProfilesTest {
     }
 
     @Test
-    fun `realme level requires regular alone and a qualified slider`() {
-        val realme = DeviceProfile("realme", "RMX5000", "test", 36, oplusMajor = parseOplusMajor("V16.0.0"))
-        fun read(regular: String, smart: String, level: ReadResult<String>, profile: DeviceProfile = realme) = detect(
-            profile,
-            OplusChargingLimitAdapter,
-            { ns, key ->
-                if (ns == SettingNamespace.SYSTEM && key == "regular_charge_protection_open_power_level") level
-                else oplusSettings(regular, smart).read(ns, key)
-            },
-        )
-        for (percent in 80..100 step 5) assertFixed(percent, read("1", "0", value(percent.toString())))
-        assertNoFixedLimit(NoFixedLimitKind.DISABLED, read("0", "0", value("85")))
-        assertNoFixedLimit(NoFixedLimitKind.ADAPTIVE, read("0", "1", value("85")))
-        assertUnavailable(ChargingLimitUnavailableReason.CONFLICTING_SIGNALS, read("1", "1", value("85")))
-        for (level in listOf(absent(), failed(), value("82"), value("85%"), value("999999999999999"))) {
-            val state = read("1", "0", level)
-            assertTrue((state as ChargingLimitState.Unavailable).protectionEnabled)
-            assertEquals(ResolvedTarget(100, TargetSource.DEFAULT), resolveDetectedChargingTarget(state))
-        }
+    fun `Oplus explicit limits require regular protection alone across models and generations`() {
+        val realme = DeviceProfile("realme", "RMX5000", "test", 36).withRomVersion { "V16.0.0" }
         val ce5 = DeviceProfile("OnePlus", "CPH2719", "OP613BL1", 36, oplusMajor = 16)
-        assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read("1", "0", value("85"), ce5))
-        assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, read("1", "0", absent(), ce5))
-        assertUnavailable(
-            ChargingLimitUnavailableReason.SETTING_ABSENT,
-            detect(
-                realme,
-                OplusChargingLimitAdapter,
-                settings(SettingNamespace.SYSTEM, "regular_charge_protection_switch_state", value("1")),
-            ),
+        val future = DeviceProfile("OPPO", "Future", "future", 99).withRomVersion { "V19.0" }
+        val unidentified = oplusProfile().withRomVersion { "V15.test" }
+        assertEquals(null, unidentified.oplusMajor)
+        for (profile in listOf(realme, ce5, future, unidentified)) {
+            for (percent in 80..100 step 5) {
+                val state = oplusLimit(profile, value(percent.toString()))
+                assertFixed(percent, state)
+                assertEquals(ResolvedTarget(percent, TargetSource.DEVICE), resolveDetectedChargingTarget(state))
+            }
+            assertEnabledUnknown(ChargingLimitUnavailableReason.SETTING_ABSENT, oplusLimit(profile, absent()))
+            assertEnabledUnknown(ChargingLimitUnavailableReason.READ_FAILED, oplusLimit(profile, failed()))
+            for (bad in listOf("82", "+85", "085", "85%", "", "999999999999999")) {
+                assertEnabledUnknown(ChargingLimitUnavailableReason.INVALID_PERCENT, oplusLimit(profile, value(bad)))
+            }
+        }
+        assertNoFixedLimit(NoFixedLimitKind.DISABLED, oplusLimit(realme, value("85"), regular = value("0")))
+        assertNoFixedLimit(
+            NoFixedLimitKind.ADAPTIVE,
+            oplusLimit(ce5, value("85"), regular = value("0"), smart = value("1")),
         )
-        assertEquals(null, parseOplusMajor("V15.test"))
+        assertEnabledUnknown(
+            ChargingLimitUnavailableReason.CONFLICTING_SIGNALS,
+            oplusLimit(future, value("90"), smart = value("1")),
+        )
     }
+
+    @Test
+    fun `Oplus 15 never defaults over failed invalid or contradictory levels`() {
+        val legacy = oplusProfile().withRomVersion { "V15.0.0" }
+        assertFixed(80, oplusLimit(legacy, absent()))
+        assertFixed(80, oplusLimit(legacy, value("80")))
+        assertEnabledUnknown(ChargingLimitUnavailableReason.CONFLICTING_SIGNALS, oplusLimit(legacy, value("85")))
+        assertEnabledUnknown(ChargingLimitUnavailableReason.READ_FAILED, oplusLimit(legacy, failed()))
+        assertEnabledUnknown(ChargingLimitUnavailableReason.INVALID_PERCENT, oplusLimit(legacy, value("85%")))
+    }
+
+    @Test
+    fun `Oplus cannot use a level when either switch is missing unreadable or unknown`() {
+        val profile = oplusProfile().copy(oplusMajor = 15)
+        for ((bad, reason) in listOf(
+            absent() to ChargingLimitUnavailableReason.SETTING_ABSENT,
+            failed() to ChargingLimitUnavailableReason.READ_FAILED,
+            value("2") to ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+            value("true") to ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+        )) {
+            assertEnabledUnknown(reason, oplusLimit(profile, value("80"), smart = bad))
+            assertEnabledUnknown(reason, oplusLimit(profile, value("80"), regular = bad, smart = value("1")))
+            val state = oplusLimit(profile, value("80"), regular = bad)
+            assertUnavailable(reason, state)
+            assertFalse((state as ChargingLimitState.Unavailable).protectionEnabled)
+        }
+        assertUnavailable(
+            ChargingLimitUnavailableReason.READ_FAILED,
+            oplusLimit(profile, value("80"), regular = absent(), smart = failed()),
+        )
+    }
+
+    private fun oplusLimit(
+        profile: DeviceProfile,
+        level: ReadResult<String>,
+        regular: ReadResult<String> = value("1"),
+        smart: ReadResult<String> = value("0"),
+    ) = detect(
+        profile,
+        OplusChargingLimitAdapter,
+        settings(
+            SettingNamespace.SYSTEM,
+            "regular_charge_protection_switch_state",
+            regular,
+            SettingNamespace.SYSTEM,
+            "smart_charge_protection_switch_state",
+            smart,
+            SettingNamespace.SYSTEM,
+            "regular_charge_protection_open_power_level",
+            level,
+        ),
+    )
 
     @Test
     fun `One UI defaults require confirmed absence and a matching generation`() {
@@ -624,6 +672,31 @@ class OemChargingProfilesTest {
         assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read("90000", "4", value("90")))
         assertUnavailable(ChargingLimitUnavailableReason.CONFLICTING_SIGNALS, read("40100", "1", value("90")))
         assertNoFixedLimit(NoFixedLimitKind.DISABLED, read("80000", "0", value("85")))
+        assertNoFixedLimit(NoFixedLimitKind.PAUSE_AT_FULL, read("90000", "3", value("90")))
+        for (rom in listOf("40100", "50100", "80000", "90000", "100000")) {
+            assertEnabledUnknown(ChargingLimitUnavailableReason.READ_FAILED, read(rom, "1", failed()))
+        }
+        for (rom in listOf("90000", "100000")) {
+            assertFixed(95, read(rom, "1", value("95")))
+            assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read(rom, "2", value("95")))
+            assertEnabledUnknown(ChargingLimitUnavailableReason.SETTING_ABSENT, read(rom, "1", absent()))
+        }
+        val implicit = read("80100", "2", absent())
+        assertFixed(80, implicit)
+        assertTrue((implicit as ChargingLimitState.Fixed).systemManaged)
+        assertEnabledUnknown(ChargingLimitUnavailableReason.READ_FAILED, read("80100", "2", failed()))
+        assertUnavailable(
+            ChargingLimitUnavailableReason.SETTING_ABSENT,
+            detect(samsungProfile(), SamsungChargingLimitAdapter),
+        )
+        assertUnavailable(
+            ChargingLimitUnavailableReason.READ_FAILED,
+            detect(
+                samsungProfile(),
+                SamsungChargingLimitAdapter,
+                settings(SettingNamespace.GLOBAL, "protect_battery", failed()),
+            ),
+        )
     }
 
     @Test
@@ -634,46 +707,127 @@ class OemChargingProfilesTest {
     }
 
     @Test
-    fun `model adapters require exact pairs and defer to trusted ROMs`() {
-        val nothing = DeviceProfile("Nothing", "A059P", "Asteroids", 36, hasNothingFeature = true)
-        val lenovo = DeviceProfile("Lenovo", "Lenovo PB-6505M", "PB-6505M", 28)
-        fun read(profile: DeviceProfile, mode: String) = ChargingLimitDetector(
-            profile,
-            settings(
-                SettingNamespace.SYSTEM,
-                "nt_battery_health",
-                value(mode),
-                SettingNamespace.SYSTEM,
-                "battery_protected_charge",
-                value(mode),
-            ),
-            noBattery(),
-            noPowerSupply(),
-            DEFAULT_CHARGING_LIMIT_ADAPTERS,
-        ).readState()
-        assertFixed(70, read(nothing, "2"))
-        assertFixed(80, read(nothing, "3"))
-        assertFixed(60, read(lenovo, "1"))
-        assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read(nothing, "4"))
-        assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read(lenovo, "2"))
-        assertNoFixedLimit(NoFixedLimitKind.DISABLED, read(lenovo, "0"))
-        assertNoFixedLimit(NoFixedLimitKind.DISABLED, read(nothing, "0"))
-        for (profile in listOf(
-            nothing.copy(hasNothingFeature = false),
-            nothing.copy(device = "other"),
-            nothing.copy(model = "A059"),
-            nothing.copy(sdkInt = 37),
-            lenovo.copy(sdkInt = 29),
-            lenovo.copy(model = "PB-6505M"),
-            lenovo.copy(device = "other"),
-        )) {
-            assertUnavailable(ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE, read(profile, "1"))
+    fun `Nothing requires the manufacturer and either OS signal without a model or SDK gate`() {
+        val asteroids = DeviceProfile("Nothing", "A059P", "Asteroids", 36, hasNothingFeature = true)
+        val metroid = DeviceProfile("Nothing", "A024", "Metroid", 37)
+        val future = DeviceProfile("NOTHING", "A999", "Future", 99)
+        val identified = metroid.readRomVersion(false, { error("No privileged access") }) {
+            assertEquals("getprop ro.nothing.version.id", it)
+            "5.0\n"
         }
-        assertUnavailable(
-            ChargingLimitUnavailableReason.SETTING_ABSENT,
-            read(nothing.copy(hasLineageSettingsProvider = true), "2"),
+        assertEquals(identified, identified.withRomVersion { error("Already identified") })
+        assertEquals(asteroids, asteroids.withRomVersion { error("Feature suffices") })
+        for (profile in listOf(asteroids, identified, future.withRomVersion { "10.1" })) {
+            assertNoFixedLimit(NoFixedLimitKind.DISABLED, readMode(profile, value("0")))
+            val adaptive = readMode(profile, value("1"))
+            assertNoFixedLimit(NoFixedLimitKind.ADAPTIVE, adaptive)
+            assertEquals(
+                ChargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, setOf(ReadSource.CONTENT_RESOLVER)),
+                (adaptive as ChargingLimitState.NoFixedLimit).evidence,
+            )
+            assertEquals(ResolvedTarget(100, TargetSource.DEFAULT), resolveDetectedChargingTarget(adaptive))
+            assertFixed(70, readMode(profile, value("2")))
+            assertFixed(80, readMode(profile, value("3")))
+            assertFixed(90, readMode(profile, value("4")))
+            for (mode in listOf("5", "-1", "99", "03", "80", "1.0", " 1", "", "unknown")) {
+                assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, readMode(profile, value(mode)))
+            }
+            assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, readMode(profile, absent()))
+            assertUnavailable(ChargingLimitUnavailableReason.READ_FAILED, readMode(profile, failed()))
+        }
+        for (invalid in listOf(null, "", " ", "unknown", "null", "Permission denied", "5.0\nerror")) {
+            val profile = metroid.withRomVersion { invalid }
+            assertUnavailable(ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE, readMode(profile, value("3")))
+        }
+        val cmf = identified.copy(manufacturer = "CMF", hasNothingFeature = true)
+        assertUnavailable(ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE, readMode(cmf, value("4")))
+    }
+
+    @Test
+    fun `Lenovo recognizes the toggle everywhere but only the Tab V7 confirms sixty percent`() {
+        val lenovo = DeviceProfile("Lenovo", "Lenovo PB-6505M", "PB-6505M", 28)
+        val matchingThreshold = powerSupply("battery/charge_control_end_threshold" to value("60", ReadSource.APP_FILE))
+        for (profile in listOf(lenovo, lenovo.copy(sdkInt = 37))) {
+            val fixed = readMode(profile, value("1"), matchingThreshold)
+            assertFixed(60, fixed)
+            assertEquals(
+                ChargingLimitEvidenceKind.SETTING_AND_HARDWARE,
+                (fixed as ChargingLimitState.Fixed).evidence.kind,
+            )
+            assertNoFixedLimit(NoFixedLimitKind.DISABLED, readMode(profile, value("0")))
+        }
+        for (profile in listOf(
+            lenovo.copy(device = "other"),
+            lenovo.copy(model = "other"),
+            DeviceProfile("LENOVO", "Future", "future", 99),
+        )) {
+            assertEnabledUnknown(ChargingLimitUnavailableReason.UNKNOWN_VALUE, readMode(profile, value("1")))
+            assertEnabledUnknown(
+                ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+                readMode(profile, value("1"), matchingThreshold),
+            )
+            assertNoFixedLimit(NoFixedLimitKind.DISABLED, readMode(profile, value("0")))
+            assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, readMode(profile, value("2")))
+            assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, readMode(profile, absent()))
+            assertUnavailable(ChargingLimitUnavailableReason.READ_FAILED, readMode(profile, failed()))
+        }
+    }
+
+    @Test
+    fun `trusted custom ROMs still override generalized OEM adapters`() {
+        val nothing = DeviceProfile("Nothing", "A024", "Metroid", 37).withRomVersion { "5.0" }
+        val lenovo = DeviceProfile("Lenovo", "Future", "future", 99)
+        for (profile in listOf(nothing, lenovo)) {
+            val mode = if (profile == nothing) "4" else "1"
+            val lineage = readMode(profile.copy(hasLineageSettingsProvider = true), value(mode))
+            assertUnavailable(ChargingLimitUnavailableReason.SETTING_ABSENT, lineage)
+            assertEquals("lineageos", (lineage as ChargingLimitState.Unavailable).adapterId)
+            val graphene = readMode(profile.copy(hasGrapheneOsSystemPackage = true), value(mode))
+            assertNoFixedLimit(NoFixedLimitKind.DISABLED, graphene)
+        }
+    }
+
+    @Test
+    fun `Xiaomi mode exceptions only affect mode two on the identified ROMs`() {
+        fun read(profile: DeviceProfile, mode: String) = detect(
+            profile,
+            XiaomiChargingLimitAdapter,
+            settings(SettingNamespace.SECURE, "security_pc_secure_protect_mode_key", value(mode)),
         )
-        assertNoFixedLimit(NoFixedLimitKind.DISABLED, read(lenovo.copy(hasGrapheneOsSystemPackage = true), "1"))
+        for (brand in listOf("Xiaomi", "Redmi", "POCO")) {
+            val future = xiaomiProfile("marblein", 99).copy(manufacturer = brand).withRomVersion { "4" }
+            assertFixed(80, read(future, "2"))
+            for (profile in listOf(future, future.copy(hyperOsMajor = 2), future.copy(hyperOsMajor = 3))) {
+                assertNoFixedLimit(NoFixedLimitKind.DISABLED, read(profile, "0"))
+                assertNoFixedLimit(NoFixedLimitKind.ADAPTIVE, read(profile, "1"))
+                assertUnavailable(ChargingLimitUnavailableReason.UNKNOWN_VALUE, read(profile, "3"))
+            }
+        }
+    }
+
+    private fun readMode(
+        profile: DeviceProfile,
+        mode: ReadResult<String>,
+        powerSupply: PowerSupplyReader = noPowerSupply(),
+    ) = ChargingLimitDetector(
+        profile,
+        settings(
+            SettingNamespace.SYSTEM,
+            "nt_battery_health",
+            mode,
+            SettingNamespace.SYSTEM,
+            "battery_protected_charge",
+            mode,
+        ),
+        noBattery(),
+        powerSupply,
+        DEFAULT_CHARGING_LIMIT_ADAPTERS,
+    ).readState()
+
+    private fun assertEnabledUnknown(reason: ChargingLimitUnavailableReason, state: ChargingLimitState) {
+        assertUnavailable(reason, state)
+        assertTrue((state as ChargingLimitState.Unavailable).protectionEnabled)
+        assertEquals(ResolvedTarget(100, TargetSource.DEFAULT), resolveDetectedChargingTarget(state))
     }
 }
 

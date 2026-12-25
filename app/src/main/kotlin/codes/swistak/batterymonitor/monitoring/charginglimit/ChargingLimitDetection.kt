@@ -96,7 +96,8 @@ internal data class DeviceProfile(
     val oneUiMajor: Int? = null,
     val oplusMajor: Int? = null,
     val hyperOsMajor: Int? = null,
-    val hasNothingFeature: Boolean = false,
+    val hasNothingFeature: Boolean? = false,
+    val hasNothingVersion: Boolean = false,
 )
 
 internal data class BatteryChargingSnapshot(val plugged: Boolean, val chargingState: Int)
@@ -164,6 +165,9 @@ internal fun unavailableSettingRead(adapterId: String, read: ReadResult<*>): Cha
         )
     }
 
+internal fun DeviceProfile.selectedAdapter(adapters: List<ChargingLimitAdapter>): ChargingLimitAdapter? =
+    adapters.firstOrNull { it.supports(this) }
+
 internal class ChargingLimitDetector(
     private val profile: DeviceProfile,
     private val settings: SettingReader,
@@ -172,10 +176,9 @@ internal class ChargingLimitDetector(
     private val adapters: List<ChargingLimitAdapter>,
 ) {
     fun readState(): ChargingLimitState {
-        val adapter =
-            adapters.firstOrNull { it.supports(profile) } ?: return ChargingLimitState.Unavailable(
-                ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE,
-            )
+        val adapter = profile.selectedAdapter(adapters) ?: return ChargingLimitState.Unavailable(
+            ChargingLimitUnavailableReason.UNSUPPORTED_DEVICE,
+        )
         return try {
             adapter.readState(profile, settings, battery, powerSupply)
                 .corroboratedByStandardThreshold(powerSupply).validated(adapter.id)

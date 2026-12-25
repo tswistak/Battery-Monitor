@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Improved
+
+- Better detection of charging limits and battery protection on various devices. Thanks to everyone who shared diagnostic reports!
+- Charging diagnostics now identify adaptive charging.
+
+### Fixed
+
+- Notifications, Live Updates and widgets now show when the charging target is reached, even if Android still reports charging.
+
 ### Development
 
 - Ensure build reproducibility to avoid issues with F-Droid.

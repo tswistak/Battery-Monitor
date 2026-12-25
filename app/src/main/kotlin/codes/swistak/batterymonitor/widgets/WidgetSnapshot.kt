@@ -13,6 +13,7 @@ import android.util.Log
 import codes.swistak.batterymonitor.logs.HistoryChartModel
 import codes.swistak.batterymonitor.logs.HistoryEvent
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -33,6 +34,32 @@ internal data class WidgetSnapshot(
     val monitoringEnabled: Boolean = true,
 ) {
     fun isStale(now: Long): Boolean = observedAtMillis > now || now - observedAtMillis > 15 * 60_000L
+
+    companion object {
+        private const val MINUTES_PER_DAY = 1440
+        private const val MINUTES_PER_HOUR = 60
+
+        fun fromBatteryInfo(info: BatteryInfo, currentMicroAmps: Long?, observedAtMillis: Long): WidgetSnapshot {
+            val prediction = info.prediction
+            val hasEstimate = prediction.whatHappened != BatteryInfo.Prediction.NONE
+            val predictionMinutes = if (hasEstimate) {
+                val remaining = prediction.lastRTime
+                remaining.days * MINUTES_PER_DAY + remaining.hours * MINUTES_PER_HOUR + remaining.minutes
+            } else null
+            return WidgetSnapshot(
+                info.percent,
+                info.status,
+                info.temperature,
+                info.voltage,
+                currentMicroAmps,
+                info.remainingChargeUah,
+                predictionMinutes,
+                prediction.targetPercent.takeIf { hasEstimate || prediction.targetReached },
+                prediction.targetReached,
+                observedAtMillis,
+            )
+        }
+    }
 }
 
 internal data class WidgetTrendPoint(val time: Long, val value: Double?, val segment: Long)

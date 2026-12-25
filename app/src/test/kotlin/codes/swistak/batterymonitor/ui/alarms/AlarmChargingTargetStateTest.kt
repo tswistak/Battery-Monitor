@@ -106,6 +106,16 @@ class AlarmChargingTargetStateTest {
     }
 
     @Test
+    fun `refreshing an adaptive mode clears the previous fixed alarm target`() {
+        activate()
+        assertEquals(80, targetState.target.value)
+        deviceState = ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, evidence)
+        targetState.refresh(invalidate = true)
+        io.runAll()
+        assertEquals(100, targetState.target.value)
+    }
+
+    @Test
     fun `custom ninety overrides eighty and switching back restores automatic eighty`() {
         activate()
         preferences.put(SettingsContract.KEY_CUSTOM_CHARGING_TARGET, 90)
