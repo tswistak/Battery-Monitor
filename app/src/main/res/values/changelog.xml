@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Native support for popular Shizuku forks.\n- App icon.\n- Clearer status for missing component readings.\n- Support for older CPU power profiles.\n- More battery readings on older OnePlus devices.\n- Prepared app package for new Google Play Product Requirements.\n- Updated dependencies.\n\nFixed:\n\n- Diagnostics could open scrolled to the bottom.\n- Component energy detection could get stuck after a timeout.\n- Incorrect battery health estimates and false zero readings for remaining charge.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">New:\n\n- Added prompt for rating the app (only for Google Play installs).\n\nImproved:\n\n- Better detection of charging limits and battery protection on various devices. Thanks to everyone who shared diagnostic reports!\n- Charging diagnostics now identify adaptive charging.\n\nFixed:\n\n- Notifications, Live Updates and widgets now show when the charging target is reached, even if Android still reports charging.</string>
 </resources>
