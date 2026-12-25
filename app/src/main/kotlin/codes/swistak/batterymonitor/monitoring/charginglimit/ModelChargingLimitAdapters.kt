@@ -12,11 +12,14 @@
 */
 package codes.swistak.batterymonitor.monitoring.charginglimit
 
-internal abstract class ModelChargingLimitAdapter(
+internal abstract class SystemSettingChargingLimitAdapter(
     override val id: String,
     private val key: String,
     private val fixed: Map<String, Int>,
+    private val adaptiveMode: String? = null,
 ) : ChargingLimitAdapter {
+    protected open fun hasKnownTarget(profile: DeviceProfile): Boolean = true
+
     override fun readState(
         profile: DeviceProfile,
         settings: SettingReader,
@@ -29,36 +32,47 @@ internal abstract class ModelChargingLimitAdapter(
         val percent = fixed[mode.value]
         return when {
             mode.value == "0" -> ChargingLimitState.NoFixedLimit(NoFixedLimitKind.DISABLED, evidence)
-            percent != null -> ChargingLimitState.Fixed(percent, evidence = evidence)
-            else -> unavailableSettingRead(id, mode)
+
+            mode.value == adaptiveMode -> ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, evidence)
+
+            percent == null -> unavailableSettingRead(id, mode)
+
+            hasKnownTarget(profile) -> ChargingLimitState.Fixed(percent, evidence = evidence)
+
+            else -> ChargingLimitState.Unavailable(
+                ChargingLimitUnavailableReason.UNKNOWN_VALUE,
+                id,
+                protectionEnabled = true,
+            )
         }
     }
 }
 
-private const val NOTHING_SDK = 36
-private const val LENOVO_SDK = 28
-private val nothingLevels = mapOf("2" to 70, "3" to 80)
+private val nothingLevels = mapOf("2" to 70, "3" to 80, "4" to 90)
 private val lenovoLevels = mapOf("1" to 60)
 
-internal object NothingChargingLimitAdapter : ModelChargingLimitAdapter(
+internal object NothingChargingLimitAdapter : SystemSettingChargingLimitAdapter(
     "nothing",
     "nt_battery_health",
     nothingLevels,
+    adaptiveMode = "1",
 ) {
+    const val VERSION_PROPERTY = "ro.nothing.version.id"
+
     fun systemFeatureFor(manufacturer: String): String? =
         "com.nothing.feature".takeIf { manufacturer.equals("Nothing", ignoreCase = true) }
 
     override fun supports(profile: DeviceProfile) = systemFeatureFor(profile.manufacturer) != null &&
-        profile.sdkInt == NOTHING_SDK && profile.hasNothingFeature &&
-        profile.device.equals("Asteroids", true) && profile.model.equals("A059P", true)
+        (profile.hasNothingFeature == true || profile.hasNothingVersion)
 }
 
-internal object LenovoChargingLimitAdapter : ModelChargingLimitAdapter(
+internal object LenovoChargingLimitAdapter : SystemSettingChargingLimitAdapter(
     "lenovo",
     "battery_protected_charge",
     lenovoLevels,
 ) {
-    override fun supports(profile: DeviceProfile) = profile.manufacturer.equals("Lenovo", true) &&
-        profile.sdkInt == LENOVO_SDK && profile.device.equals("PB-6505M", true) &&
+    override fun supports(profile: DeviceProfile) = profile.manufacturer.equals("Lenovo", true)
+
+    override fun hasKnownTarget(profile: DeviceProfile) = profile.device.equals("PB-6505M", true) &&
         profile.model.equals("Lenovo PB-6505M", true)
 }

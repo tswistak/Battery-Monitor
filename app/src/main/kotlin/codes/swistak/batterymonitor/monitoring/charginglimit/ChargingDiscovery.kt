@@ -13,6 +13,21 @@
 package codes.swistak.batterymonitor.monitoring.charginglimit
 
 internal fun diagnosticSettingKeys(profile: DeviceProfile): List<Pair<SettingNamespace, String>> = buildList {
+    if (profile.hasGrapheneOsSystemPackage) add(SettingNamespace.GLOBAL to "battery_charge_limit")
+    if (profile.hasLineageSettingsProvider) {
+        add(SettingNamespace.LINEAGE_SYSTEM to "charging_control_enabled")
+        add(SettingNamespace.LINEAGE_SYSTEM to "charging_control_mode")
+        add(SettingNamespace.LINEAGE_SYSTEM to "charging_control_charging_limit")
+    }
+    if (PixelChargingLimitAdapter.supports(profile)) {
+        add(SettingNamespace.SECURE to PixelChargingLimitAdapter.MODE_KEY)
+        add(SettingNamespace.SECURE to PixelChargingLimitAdapter.ADAPTIVE_KEY)
+        add(SettingNamespace.GLOBAL to "adaptive_charging_active_state")
+    }
+    addManufacturerSettings(profile)
+}
+
+private fun MutableList<Pair<SettingNamespace, String>>.addManufacturerSettings(profile: DeviceProfile) {
     fun system(vararg keys: String) = keys.forEach { add(SettingNamespace.SYSTEM to it) }
     when (profile.manufacturer.lowercase()) {
         "honor" -> system("UserSmartPeakCap", "asw_ui_state")
@@ -46,6 +61,51 @@ internal fun diagnosticSettingKeys(profile: DeviceProfile): List<Pair<SettingNam
         "xiaomi", "poco", "redmi" -> {
             add(SettingNamespace.SECURE to "security_pc_secure_protect_mode_key")
             if (profile.model == "24069PC21G") system("charging_control_mode", "charging_control_charging_limit")
+        }
+    }
+}
+
+internal fun DeviceProfile.diagnosticAdapterSignals(): Map<String, String> = buildMap {
+    val selected = selectedAdapter(DEFAULT_CHARGING_LIMIT_ADAPTERS)
+    put("selected_adapter", selected?.id ?: "none")
+    put("rom/grapheneos_system_package", hasGrapheneOsSystemPackage.toString())
+    put("rom/trusted_lineage_provider", hasLineageSettingsProvider.toString())
+    for (adapter in DEFAULT_CHARGING_LIMIT_ADAPTERS) {
+        val eligible = adapter.supports(this@diagnosticAdapterSignals)
+        val prefix = "adapter/${adapter.id}"
+        put("$prefix/eligible", eligible.toString())
+        if (eligible) put("$prefix/precedence", if (adapter == selected) "SELECTED" else "LOWER_PRIORITY")
+        when (adapter) {
+            GrapheneOsChargingLimitAdapter, LineageOsChargingLimitAdapter -> continue
+
+            PixelChargingLimitAdapter -> put(
+                "$prefix/manufacturer_match",
+                manufacturer.equals("Google", true).toString(),
+            )
+
+            NothingChargingLimitAdapter -> {
+                val match = NothingChargingLimitAdapter.systemFeatureFor(manufacturer) != null
+                put("$prefix/manufacturer_match", match.toString())
+            }
+
+            else -> put("$prefix/manufacturer_match", eligible.toString())
+        }
+    }
+    putAll(romSignals())
+}
+
+private fun DeviceProfile.romSignals(): Map<String, String> = buildMap {
+    if (manufacturer.equals("Google", true)) {
+        val emulator = PixelChargingLimitAdapter.isGoogleEmulator(this@romSignals)
+        put("adapter/pixel/emulator_excluded", emulator.toString())
+    }
+    oneUiMajor?.let { put("rom/oneui_major", it.toString()) }
+    oplusMajor?.let { put("rom/oplus_major", it.toString()) }
+    hyperOsMajor?.let { put("rom/hyperos_major", it.toString()) }
+    NothingChargingLimitAdapter.systemFeatureFor(manufacturer)?.let { feature ->
+        put("feature/$feature", hasNothingFeature?.toString() ?: "unavailable")
+        if (!NothingChargingLimitAdapter.supports(this@romSignals)) {
+            put("nothing_os", "MISSING_OS_SIGNAL")
         }
     }
 }

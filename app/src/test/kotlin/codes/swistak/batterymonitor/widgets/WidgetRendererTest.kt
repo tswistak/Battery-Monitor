@@ -26,6 +26,40 @@ import java.util.Locale
 
 class WidgetRendererTest {
     @Test
+    fun `reached charging targets survive snapshot updates without a countdown or clamped readings`() {
+        val info = BatteryInfo().apply {
+            percent = 79
+            status = BatteryInfo.STATUS_CHARGING
+            plugged = 1
+            prediction.update(120_000L, 80)
+            prediction.lastRTime.update(120_000L, 0)
+        }
+        fun snapshot() = WidgetSnapshot.fromBatteryInfo(info, 420_000L, 2_000_000L)
+
+        assertEquals(2, snapshot().predictionMinutes)
+        assertEquals(80, snapshot().predictionTarget)
+        assertFalse(snapshot().targetReached)
+
+        info.prediction.markTargetReached(80)
+        for (level in listOf(80, 81)) {
+            info.percent = level
+            val reached = snapshot()
+            assertEquals(level, reached.levelPercent)
+            assertEquals(BatteryInfo.STATUS_CHARGING, reached.status)
+            assertEquals(420_000L, reached.currentMicroAmps)
+            assertTrue(reached.targetReached)
+            assertEquals(80, reached.predictionTarget)
+            assertEquals(null, reached.predictionMinutes)
+            assertEquals(reached, WidgetSnapshotCodec.decode(WidgetSnapshotCodec.encode(reached)))
+        }
+
+        info.prediction.clear()
+        assertFalse(snapshot().targetReached)
+        assertEquals(null, snapshot().predictionTarget)
+        assertEquals(null, snapshot().predictionMinutes)
+    }
+
+    @Test
     fun `status widget labels exact charge and discharge targets as reached and only lower discharge levels as below`() {
         val reached = WidgetSnapshot(
             20, BatteryInfo.STATUS_UNPLUGGED, 320, 4000, -500000, 3000000, 0, 20, true, 2000000L,

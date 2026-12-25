@@ -1452,23 +1452,7 @@ class BatteryInfoService : Service() {
         else thresholdAlarmEvaluator.reset()
 
         updateWidgets(info)
-        val prediction = info!!.prediction
-        val widgetSnapshot = WidgetSnapshot(
-            info!!.percent,
-            info!!.status,
-            info!!.temperature,
-            info!!.voltage,
-            currentMicroAmps,
-            info!!.remainingChargeUah,
-            if (prediction.whatHappened ==
-                BatteryInfo.Prediction.NONE
-            ) null else prediction.lastRTime.days * 1440 +
-                prediction.lastRTime.hours * 60 +
-                prediction.lastRTime.minutes,
-            prediction.targetPercent.takeIf { prediction.whatHappened != BatteryInfo.Prediction.NONE },
-            prediction.targetReached,
-            now,
-        )
+        val widgetSnapshot = WidgetSnapshot.fromBatteryInfo(info!!, currentMicroAmps, now)
         lastWidgetSnapshot = widgetSnapshot
         WidgetUpdateDispatcher.publish(this, widgetSnapshot, force = forceWidgetUpdate)
         forceWidgetUpdate = false
@@ -1720,7 +1704,7 @@ class BatteryInfoService : Service() {
         if (isExpandedNotificationDetailsEnabled()) {
             val detailedVitals = vitalStatsDetailed()
             if (detailedVitals.isNotEmpty()) {
-                nb.setStyle(Notification.BigTextStyle().bigText(detailedVitals))
+                nb.style = Notification.BigTextStyle().bigText(detailedVitals)
             }
         }
 
@@ -1889,7 +1873,7 @@ class BatteryInfoService : Service() {
         val predicted = info!!.prediction.lastRTime
 
         if (info!!.prediction.whatHappened == BatteryInfo.Prediction.NONE) {
-            return DisplayStrings.statuses[info!!.status]
+            return DisplayStrings.statusWithoutEstimate(info!!)
         }
         return RemainingTimeMessage.format(
             res,

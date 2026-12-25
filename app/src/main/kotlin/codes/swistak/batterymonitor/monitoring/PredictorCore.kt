@@ -222,18 +222,24 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
 
     private fun updateExposedPredictions() {
         val info = curInfo!!
-        info.effectivePredictionTargetPercent =
-            targetFor(info, chargingTargetPercent, dischargingTargetPercent)
-        if (!canPredict()) {
-            info.prediction.clear()
-            info.fullRangePrediction.clear()
-        } else {
-            info.prediction.update(
-                predictionAtLeastOneMinute(
-                    prediction(chargingTargetPercent, dischargingTargetPercent),
-                ),
-                targetFor(info, chargingTargetPercent, dischargingTargetPercent),
+        val target = targetFor(info, chargingTargetPercent, dischargingTargetPercent)
+        info.effectivePredictionTargetPercent = target
+        val predictable = canPredict()
+
+        when {
+            isAtDischargingTarget(info) -> info.prediction.markDischargingTargetReached(target)
+
+            isTargetReached(info, target) -> info.prediction.markTargetReached(target)
+
+            !predictable -> info.prediction.clear()
+
+            else -> info.prediction.update(
+                predictionAtLeastOneMinute(prediction(chargingTargetPercent, dischargingTargetPercent)),
+                target,
             )
+        }
+
+        if (predictable) {
             info.fullRangePrediction.update(
                 predictionAtLeastOneMinute(
                     prediction(
@@ -247,17 +253,8 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
                     dischargingTargetPercent = 0,
                 ),
             )
-        }
-
-        val target = targetFor(info, chargingTargetPercent, dischargingTargetPercent)
-        when {
-            isAtDischargingTarget(info) -> {
-                info.prediction.markDischargingTargetReached(target)
-            }
-
-            isTargetReached(info, target) -> {
-                info.prediction.markTargetReached(target)
-            }
+        } else {
+            info.fullRangePrediction.clear()
         }
     }
 

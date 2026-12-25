@@ -33,30 +33,25 @@ internal class AndroidSettingReader(
     private val contentResolver = context.applicationContext.contentResolver
     private val packageManager = context.applicationContext.packageManager
 
-    override fun read(namespace: SettingNamespace, key: String): ReadResult<String> {
+    override fun read(namespace: SettingNamespace, key: String): ReadResult<String> =
+        readWithFallback(namespace, key) { direct ->
+            readSettingWithPrivilegedFallback(direct, privilegedAccessEnabled(), namespace, key, privilegedCommand)
+        }
+
+    internal fun readWithFallback(
+        namespace: SettingNamespace,
+        key: String,
+        fallback: (ReadResult<String>) -> ReadResult<String>,
+    ): ReadResult<String> {
         if (namespace == SettingNamespace.LINEAGE_SYSTEM) {
-            return readTrustedLineageSetting(trustedProvider = {
-                DeviceProfileSignals.lineageProvider(
-                    packageManager,
-                )
-            }, direct = { readDirect(namespace, key) }, privileged = {
-                readSettingWithPrivilegedFallback(
-                    it,
-                    privilegedAccessEnabled(),
-                    namespace,
-                    key,
-                    privilegedCommand,
-                )
-            })
+            return readTrustedLineageSetting(
+                trustedProvider = { DeviceProfileSignals.lineageProvider(packageManager) },
+                direct = { readDirect(namespace, key) },
+                privileged = fallback,
+            )
         }
         val direct = readDirect(namespace, key)
-        return readSettingWithPrivilegedFallback(
-            direct,
-            privilegedAccessEnabled(),
-            namespace,
-            key,
-            privilegedCommand,
-        )
+        return direct as? ReadResult.Value ?: fallback(direct)
     }
 
     private fun readDirect(namespace: SettingNamespace, key: String): ReadResult<String> {
@@ -186,6 +181,9 @@ internal fun parseOplusMajor(raw: String?): Int? = raw?.trim()?.takeIf {
     it.matches(Regex("[Vv]?[1-9][0-9]?(?:[.][0-9]{1,3}){0,3}"))
 }?.trimStart('V', 'v')?.substringBefore('.')?.toIntOrNull()
 
+// Accept version identifiers without pinning a generation. Reject placeholders and shell errors.
+private val NOTHING_VERSION = Regex("[Vv]?[0-9]+(?:[.][0-9]+)*(?:[-_+ ][A-Za-z0-9][A-Za-z0-9._-]*)?")
+
 internal fun DeviceProfile.withRomVersion(read: (String) -> String?): DeviceProfile = when {
     manufacturer.equals("Samsung", true) && oneUiMajor == null ->
         copy(oneUiMajor = parseOneUiMajor(read("ro.build.version.oneui")))
@@ -196,6 +194,12 @@ internal fun DeviceProfile.withRomVersion(read: (String) -> String?): DeviceProf
     XiaomiChargingLimitAdapter.supports(this) && hyperOsMajor == null -> {
         val code = read("ro.mi.os.version.code")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
         copy(hyperOsMajor = code)
+    }
+
+    NothingChargingLimitAdapter.systemFeatureFor(manufacturer) != null &&
+        hasNothingFeature != true && !hasNothingVersion -> {
+        val version = read(NothingChargingLimitAdapter.VERSION_PROPERTY)?.trim()
+        copy(hasNothingVersion = version != null && NOTHING_VERSION.matches(version))
     }
 
     else -> this
@@ -217,9 +221,9 @@ internal object AndroidDeviceProfile {
         val nothingFeature = NothingChargingLimitAdapter.systemFeatureFor(manufacturer)
         return DeviceProfile(
             manufacturer = manufacturer,
-            hasNothingFeature = nothingFeature != null && runCatching {
-                appContext.packageManager.hasSystemFeature(nothingFeature)
-            }.getOrDefault(false),
+            hasNothingFeature = nothingFeature?.let {
+                runCatching { appContext.packageManager.hasSystemFeature(it) }.getOrNull()
+            },
             model = Build.MODEL.orEmpty(),
             device = Build.DEVICE.orEmpty(),
             sdkInt = Build.VERSION.SDK_INT,
@@ -281,12 +285,15 @@ internal class AndroidPowerSupplyReader(
 internal class AndroidBatteryChargingStateReader(context: Context) : BatteryChargingStateReader {
     private val appContext = context.applicationContext
 
-    override fun read(): ReadResult<BatteryChargingSnapshot> {
+    override fun read(): ReadResult<BatteryChargingSnapshot> = read(null)
+
+    internal fun read(onBattery: ((Intent) -> Unit)?): ReadResult<BatteryChargingSnapshot> {
         return try {
             val battery = appContext.registerReceiver(
                 null,
                 IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ) ?: return ReadResult.Failed(ReadFailureReason.NO_DATA, ReadSource.SYSTEM_API)
+            onBattery?.invoke(battery)
             ReadResult.Value(
                 BatteryChargingSnapshot(
                     plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0,

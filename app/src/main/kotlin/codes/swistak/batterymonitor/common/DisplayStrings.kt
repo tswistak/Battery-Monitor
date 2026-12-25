@@ -183,6 +183,15 @@ internal object DisplayStrings {
         return res.configuration.locales[0]
     }
 
+    fun statusWithoutEstimate(info: BatteryInfo, prediction: BatteryInfo.Prediction = info.prediction): String {
+        val fullyCharged = info.status == BatteryInfo.STATUS_FULLY_CHARGED && info.percent == 100
+        return if (prediction.targetReached && !fullyCharged) {
+            res.getString(R.string.current_target_reached, prediction.targetPercent)
+        } else {
+            statuses[info.status]
+        }
+    }
+
     fun timeRemaining(
         info: BatteryInfo,
         longDurationFormat: LongDurationFormat,
@@ -190,7 +199,7 @@ internal object DisplayStrings {
     ): Spanned? {
         if (prediction.whatHappened == BatteryInfo.Prediction.NONE) {
             return fromHtmlLegacy(
-                "<font color=\"#6fc14b\">" + statuses[info.status] + "</font>",
+                "<font color=\"#6fc14b\">" + statusWithoutEstimate(info, prediction) + "</font>",
             )
         } else {
             val predicted = prediction.lastRTime

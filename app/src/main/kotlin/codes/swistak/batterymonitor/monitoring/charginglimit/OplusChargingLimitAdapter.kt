@@ -23,6 +23,10 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
 
     override fun supports(profile: DeviceProfile): Boolean = profile.manufacturer.lowercase() in manufacturers
 
+    private fun ReadResult<String>.switchValue() = (this as? ReadResult.Value)?.value?.takeIf {
+        it == "0" || it == "1"
+    }
+
     override fun readState(
         profile: DeviceProfile,
         settings: SettingReader,
@@ -31,15 +35,18 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
     ): ChargingLimitState {
         val regularRead = settings.read(SettingNamespace.SYSTEM, REGULAR_KEY)
         val smartRead = settings.read(SettingNamespace.SYSTEM, SMART_KEY)
-        if (regularRead is ReadResult.Failed) return unavailableSettingRead(id, regularRead)
-        if (smartRead is ReadResult.Failed) return unavailableSettingRead(id, smartRead)
-
-        if (regularRead !is ReadResult.Value) return unavailableSettingRead(id, regularRead)
-        if (smartRead !is ReadResult.Value) return unavailableSettingRead(id, smartRead)
-        val regular = regularRead.value
-        val smart = smartRead.value
-        if (regular != "0" && regular != "1") return unknownValue(regular)
-        if (smart != "0" && smart != "1") return unknownValue(smart)
+        val regular = regularRead.switchValue()
+        val smart = smartRead.switchValue()
+        val invalid = when {
+            regularRead is ReadResult.Failed -> regularRead
+            smartRead is ReadResult.Failed -> smartRead
+            regular == null -> regularRead
+            smart == null -> smartRead
+            else -> null
+        }
+        if (invalid != null) {
+            return unavailableSettingRead(id, invalid).copy(protectionEnabled = regular == "1" || smart == "1")
+        }
 
         val evidence = chargingLimitEvidence(
             ChargingLimitEvidenceKind.CONFIG_SETTING,
@@ -50,6 +57,7 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
             regular == "1" && smart == "1" -> ChargingLimitState.Unavailable(
                 ChargingLimitUnavailableReason.CONFLICTING_SIGNALS,
                 id,
+                protectionEnabled = true,
             )
 
             regular == "1" -> regularLimit(profile, settings, regularRead, smartRead)
@@ -64,21 +72,18 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
     }
 
     private const val FIXED_ROM = 15
-    private const val ADJUSTABLE_ROM = 16
     private const val FIXED_LIMIT = 80
     private val sliderLevels = setOf("80", "85", "90", "95", "100")
 
     private fun regularLimit(
         profile: DeviceProfile,
         settings: SettingReader,
-        regular: ReadResult.Value<String>,
-        smart: ReadResult.Value<String>,
+        regular: ReadResult<String>,
+        smart: ReadResult<String>,
     ): ChargingLimitState {
         val level = settings.read(SettingNamespace.SYSTEM, LEVEL_KEY)
         val evidence = chargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, regular, smart, level)
         val legacy = profile.oplusMajor == FIXED_ROM
-        val adjustable = profile.oplusMajor == ADJUSTABLE_ROM && profile.manufacturer.equals("realme", true) &&
-            profile.model.equals("RMX5000", true)
         fun unknown(reason: ChargingLimitUnavailableReason) =
             ChargingLimitState.Unavailable(reason, id, LEVEL_KEY, protectionEnabled = true)
         return when {
@@ -92,15 +97,7 @@ internal object OplusChargingLimitAdapter : ChargingLimitAdapter {
                 ChargingLimitUnavailableReason.CONFLICTING_SIGNALS,
             )
 
-            legacy || adjustable -> ChargingLimitState.Fixed(level.value.toInt(), evidence = evidence)
-
-            else -> unknown(ChargingLimitUnavailableReason.UNKNOWN_VALUE)
+            else -> ChargingLimitState.Fixed(level.value.toInt(), evidence = evidence)
         }
     }
-
-    private fun unknownValue(value: String): ChargingLimitState.Unavailable = ChargingLimitState.Unavailable(
-        ChargingLimitUnavailableReason.UNKNOWN_VALUE,
-        id,
-        value,
-    )
 }

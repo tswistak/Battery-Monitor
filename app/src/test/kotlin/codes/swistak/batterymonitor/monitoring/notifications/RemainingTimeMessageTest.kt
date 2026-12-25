@@ -15,8 +15,11 @@ package codes.swistak.batterymonitor.monitoring.notifications
 import android.app.Application
 import android.content.res.Resources
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.common.DisplayStrings
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.settings.LongDurationFormat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -53,6 +56,35 @@ class RemainingTimeMessageTest {
     }
 
     private val resources = RecordingResources(RuntimeEnvironment.getApplication().resources)
+
+    @Test
+    fun `notification and legacy widget show the reached target independently of Android charging status`() {
+        DisplayStrings.setResources(RuntimeEnvironment.getApplication().resources)
+        val info = BatteryInfo().apply {
+            plugged = 1
+            prediction.markTargetReached(80)
+        }
+        for (status in listOf(BatteryInfo.STATUS_CHARGING, BatteryInfo.STATUS_NOT_CHARGING)) {
+            info.status = status
+            for (level in listOf(80, 81)) {
+                info.percent = level
+                val message = DisplayStrings.statusWithoutEstimate(info)
+                assertTrue(message.contains("80"))
+                assertEquals(message, DisplayStrings.timeRemaining(info, LongDurationFormat.DAYS_AND_HOURS).toString())
+                assertEquals(level, info.percent)
+                assertEquals(status, info.status)
+            }
+        }
+
+        info.status = BatteryInfo.STATUS_FULLY_CHARGED
+        info.percent = 100
+        assertEquals(DisplayStrings.statuses[info.status], DisplayStrings.statusWithoutEstimate(info))
+
+        info.prediction.clear()
+        info.status = BatteryInfo.STATUS_CHARGING
+        info.percent = 80
+        assertEquals(DisplayStrings.statuses[info.status], DisplayStrings.statusWithoutEstimate(info))
+    }
 
     private fun message(
         days: Int = 0,

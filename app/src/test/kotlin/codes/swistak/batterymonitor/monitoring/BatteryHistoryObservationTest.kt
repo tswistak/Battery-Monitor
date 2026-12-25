@@ -20,6 +20,27 @@ import org.junit.Test
 
 class BatteryHistoryObservationTest {
     @Test
+    fun `history retains reported charging and actual levels at and above a configured limit`() {
+        for (level in listOf(80, 81)) {
+            val fields = mapOf(
+                "level" to level,
+                "scale" to 100,
+                "plugged" to 1,
+                "status" to BatteryInfo.STATUS_CHARGING,
+            )
+            for (current in listOf(0L, 500_000L)) {
+                val reading = batteryHistoryObservation(fields, 123, current, null, level)
+                assertEquals(level, reading.charge)
+                assertEquals(current, reading.currentMicroAmps)
+                assertArrayEquals(
+                    intArrayOf(BatteryInfo.STATUS_CHARGING, 1, LogDatabase.STATUS_NEW),
+                    LogDatabase.decodeStatus(reading.status),
+                )
+            }
+        }
+    }
+
+    @Test
     fun `unavailable fields never become UI defaults or previous readings`() {
         val reading = batteryHistoryObservation(emptyMap(), 123, null, null, 50)
         assertNull(reading.charge)

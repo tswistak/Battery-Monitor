@@ -9,7 +9,6 @@ package codes.swistak.batterymonitor.monitoring.charginglimit
 
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -125,42 +124,75 @@ internal class ChargingLimitDiagnostics(
             propertyReads[key]?.takeIf { it.succeeded }?.output
         }
         val sectionStatus = sortedMapOf<String, String>()
-        val batteryState = collectBatteryState()
+        sectionStatus.putAll(profile.diagnosticAdapterSignals())
+        val hardware = mutableMapOf<String, ReadResult<String>>()
+        var batteryState = mapOf("status" to "<unavailable>")
+        val battery = batteryReader.read { batteryState = collectBatteryState(it) }
+        val knownSettings = ChargingSettingDiagnostics(
+            profile,
+            privilegedAccessEnabled(),
+            privilegedCommand,
+            settingReader::readWithFallback,
+        )
         if (profile.hasLineageSettingsProvider) collectLineageHealth(sectionStatus)
         return ChargingDiagnosticSnapshot(
             condition = condition,
             capturedAtEpochMillis = System.currentTimeMillis(),
             plugged = batteryState["plugged"]?.toIntOrNull()?.let { it != 0 },
             device = linkedMapOf(
-                "manufacturer" to Build.MANUFACTURER.orEmpty(),
+                "manufacturer" to profile.manufacturer,
                 "brand" to Build.BRAND.orEmpty(),
-                "model" to Build.MODEL.orEmpty(),
-                "device" to Build.DEVICE.orEmpty(),
+                "model" to profile.model,
+                "device" to profile.device,
                 "product" to Build.PRODUCT.orEmpty(),
                 "android_release" to Build.VERSION.RELEASE.orEmpty(),
-                "api" to Build.VERSION.SDK_INT.toString(),
+                "api" to profile.sdkInt.toString(),
             ),
             discoveryAccess = collectDiscoveryAccess(),
             sectionStatus = sectionStatus,
-            settings = collectSettings(sectionStatus, profile),
+            settings = collectSettings(sectionStatus, knownSettings),
             properties = collectProperties(sectionStatus, propertyReads),
             systemPackages = collectSystemPackages(sectionStatus),
-            powerSupplyNodes = collectPowerSupplyNodes(profile, sectionStatus),
+            powerSupplyNodes = collectPowerSupplyNodes(profile, sectionStatus, hardware),
             batteryState = batteryState,
-            adapterStates = DEFAULT_CHARGING_LIMIT_ADAPTERS.associate { adapter ->
-                adapter.id to if (!adapter.supports(profile)) {
-                    "not matched"
-                } else {
-                    ChargingLimitDetector(
-                        profile,
-                        settingReader,
-                        batteryReader,
-                        powerSupplyReader,
-                        listOf(adapter),
-                    ).readState().toDiagnosticText()
-                }
+            adapterStates = collectAdapterStates(profile, knownSettings, battery, sectionStatus) { path ->
+                hardware.getOrPut(path) { powerSupplyReader.read(path) }
             },
         )
+    }
+
+    internal fun collectAdapterStates(
+        profile: DeviceProfile,
+        settings: ChargingSettingDiagnostics,
+        battery: ReadResult<BatteryChargingSnapshot>,
+        status: MutableMap<String, String>,
+        powerSupply: PowerSupplyReader,
+    ): Map<String, String> {
+        return DEFAULT_CHARGING_LIMIT_ADAPTERS.associate { adapter ->
+            if (!adapter.supports(profile)) return@associate adapter.id to "not matched"
+            val prefix = "adapter/${adapter.id}"
+            if (adapter === PixelChargingLimitAdapter) {
+                val signal = PixelChargingLimitAdapter.hardwareSignal(battery)
+                status["$prefix/battery_read"] = battery.statusText()
+                status["$prefix/hardware_status"] = signal.name
+                status["$prefix/hardware_considered"] = signal.considered.toString()
+            }
+            val state = ChargingLimitDetector(
+                profile,
+                SettingReader { namespace, key ->
+                    status["$prefix/settings/${namespace.commandName}/$key"] = "CONSULTED"
+                    settings.read(namespace, key)
+                },
+                BatteryChargingStateReader { battery },
+                PowerSupplyReader { path ->
+                    val result = powerSupply.read(path)
+                    status["$prefix/power_supply/$path"] = result.statusText()
+                    result
+                },
+                listOf(adapter),
+            ).readState()
+            adapter.id to state.toDiagnosticText()
+        }
     }
 
     private fun collectDiscoveryAccess(): Map<String, String> {
@@ -186,7 +218,7 @@ internal class ChargingLimitDiagnostics(
 
     private fun collectSettings(
         sectionStatus: MutableMap<String, String>,
-        profile: DeviceProfile,
+        knownSettings: ChargingSettingDiagnostics,
     ): Map<String, String> {
         val result = sortedMapOf<String, String>()
         SettingNamespace.entries.filter { it != SettingNamespace.LINEAGE_SYSTEM }.forEach { ns ->
@@ -196,7 +228,7 @@ internal class ChargingLimitDiagnostics(
                 val separator = line.indexOf('=')
                 if (separator <= 0) return@forEach
                 val key = line.substring(0, separator).trim()
-                if (!matchesDiscoverySetting(ns, key) || isSensitiveName(key)) {
+                if (!SAFE_SETTING_NAME.matches(key) || !matchesDiscoverySetting(ns, key) || isSensitiveName(key)) {
                     return@forEach
                 }
                 result["${ns.commandName}/$key"] =
@@ -204,20 +236,7 @@ internal class ChargingLimitDiagnostics(
             }
         }
 
-        // Some builds deny listing a namespace but permit reading individual settings.
-        for ((ns, key) in diagnosticSettingKeys(profile)) {
-            val path = "${ns.commandName}/$key"
-            if (path !in result) result[path] = settingReader.read(ns, key).toDiagnosticValue()
-        }
-        val lineageStatuses = linkedSetOf<String>()
-        LINEAGE_KEYS.forEach { key ->
-            val read = settingReader.read(SettingNamespace.LINEAGE_SYSTEM, key)
-            lineageStatuses += read.statusText()
-            if (read !is ReadResult.Absent) {
-                result["lineage_system/$key"] = read.toDiagnosticValue()
-            }
-        }
-        sectionStatus["settings/lineage_system"] = lineageStatuses.joinToString()
+        knownSettings.appendTo(result, sectionStatus)
         return result
     }
 
@@ -243,92 +262,54 @@ internal class ChargingLimitDiagnostics(
             ?.distinct()?.sorted()?.associateWith { "present [${read.source}]" }.orEmpty()
     }
 
-    private fun collectPowerSupplyNodes(
+    internal fun collectPowerSupplyNodes(
         profile: DeviceProfile,
         sectionStatus: MutableMap<String, String>,
+        readings: MutableMap<String, ReadResult<String>>,
+        localRoot: File = File(CHARGING_SUPPLY_ROOT),
     ): Map<String, String> {
-        val relativePaths = linkedSetOf<String>()
-        val supplies = File(POWER_SUPPLY_ROOT).list()
-        val sony = SonyChargingLimitAdapter.supports(profile)
-        val device = OemDevice.current()
-        val reviewedProperties =
-            CHARGING_REPORT_STANDARD_PROPERTIES + if (sony) SONY_CHARGING_LIMIT_PROPERTIES else emptySet()
-        sectionStatus["power_supply/local_discovery"] = when {
-            supplies == null -> "UNREADABLE [APP_FILE]"
-            supplies.size > MAX_SUPPLIES -> "CAPPED [APP_FILE]"
-            else -> "OK [APP_FILE]"
-        }
-        supplies?.asSequence()?.sorted()?.take(MAX_SUPPLIES)?.forEach { supply ->
-            reviewedProperties.forEach { property ->
-                val relative = "$supply/$property"
-                if (isReviewedChargingReportNode(relative, sony, device) && File(
-                        POWER_SUPPLY_ROOT,
-                        relative,
-                    ).isFile
-                ) relativePaths += relative
-            }
-        }
-
-        if (privilegedAccessEnabled()) {
-            val propertyNames = reviewedProperties.joinToString(" -o ") { "-name '$it'" }
-            val discovery = runPrivilegedCommand(
-                "find -L $POWER_SUPPLY_ROOT -mindepth 2 -maxdepth 2 -type f \\( $propertyNames \\)",
-            )
-            sectionStatus["power_supply/privileged_discovery"] = discovery.status
-            discovery.output?.lineSequence()?.take(MAX_POWER_SUPPLY_NODES + 1)
-                ?.forEach { absolute ->
-                    val trimmed = absolute.trim()
-                    if (!trimmed.startsWith("$POWER_SUPPLY_ROOT/")) return@forEach
-                    val relative = trimmed.removePrefix("$POWER_SUPPLY_ROOT/")
-                    if (isReviewedChargingReportNode(
-                            relative,
-                            sony,
-                            device,
-                        )
-                    ) relativePaths += relative
-                }
-        } else {
-            sectionStatus["power_supply/privileged_discovery"] = "NOT_REQUESTED"
-        }
-
-        val selectedPaths = relativePaths.sorted().take(MAX_POWER_SUPPLY_NODES)
-        val directReads = selectedPaths.associateWith(::readPowerSupplyNodeDirect)
+        val discovery = ChargingPowerSupplyDiscovery(
+            SonyChargingLimitAdapter.supports(profile),
+            OemDevice.current(),
+            sectionStatus,
+        )
+        val selectedPaths = discovery.select(localRoot, privilegedCommand.takeIf { privilegedAccessEnabled() })
+        val directReads = selectedPaths.associateWith { readPowerSupplyNodeDirect(File(localRoot, it)) }
         val pathsNeedingPrivilegedRead = directReads.filterValues { it !is ReadResult.Value }.keys
-        val privilegedReads = if (privilegedAccessEnabled()) {
+        val privilegedReads = if (privilegedAccessEnabled() && !Thread.currentThread().isInterrupted) {
             readPowerSupplyNodesInBatches(pathsNeedingPrivilegedRead.toList(), sectionStatus)
         } else {
             emptyMap()
         }
-        sectionStatus["power_supply/selection"] =
-            "selected=${selectedPaths.size}, capped=${relativePaths.size > MAX_POWER_SUPPLY_NODES}"
+        val unreadable = pathsNeedingPrivilegedRead.size - privilegedReads.values.count { it is BulkNodeRead.Value }
+        sectionStatus["power_supply/readable"] = (selectedPaths.size - unreadable).toString()
+        sectionStatus["power_supply/unreadable"] = unreadable.toString()
 
-        return selectedPaths.associateWith { relative ->
-            val direct = directReads.getValue(relative)
-            when {
-                direct is ReadResult.Value -> direct.toDiagnosticValue()
-
-                privilegedReads[relative] is BulkNodeRead.Value -> {
-                    val value = privilegedReads.getValue(relative) as BulkNodeRead.Value
-                    "${redactor.sanitize(value.value)} [${value.source}]"
+        // Only successful individual reads can corroborate an adapter. Discovery supplies paths only.
+        return selectedPaths.associateWith { path ->
+            val direct = directReads.getValue(path)
+            when (val read = privilegedReads[path]) {
+                is BulkNodeRead.Value -> {
+                    readings[path] = ReadResult.Value(read.value.trim(), ReadSource.PRIVILEGED_SHELL)
+                    "${redactor.sanitize(read.value)} [${read.source}]"
                 }
 
-                privilegedReads[relative] is BulkNodeRead.Failed -> {
-                    val failure = privilegedReads.getValue(relative) as BulkNodeRead.Failed
-                    "<failed:COMMAND_FAILED> [${failure.source}]"
-                }
+                is BulkNodeRead.Failed -> "<failed:COMMAND_FAILED> [${read.source}]"
 
-                else -> direct.toDiagnosticValue()
+                null -> {
+                    if (direct is ReadResult.Value) readings[path] = direct
+                    direct.toDiagnosticValue()
+                }
             }
         }
     }
 
-    private fun readPowerSupplyNodeDirect(relativePath: String): ReadResult<String> {
-        val file = File(POWER_SUPPLY_ROOT, relativePath)
+    private fun readPowerSupplyNodeDirect(file: File): ReadResult<String> {
         return try {
             if (!file.isFile) ReadResult.Absent(ReadSource.APP_FILE)
             else {
                 val value = file.readBoundedSysfsText(MAX_POWER_SUPPLY_VALUE_LENGTH)
-                if (value == null) ReadResult.Failed(
+                if (value.isNullOrBlank()) ReadResult.Failed(
                     ReadFailureReason.INVALID_OUTPUT,
                     ReadSource.APP_FILE,
                 )
@@ -351,7 +332,7 @@ internal class ChargingLimitDiagnostics(
         }
         val result = mutableMapOf<String, BulkNodeRead>()
         relativePaths.chunked(POWER_SUPPLY_BATCH_SIZE).forEachIndexed { index, batch ->
-            val absolutePaths = batch.map { "$POWER_SUPPLY_ROOT/$it" }
+            val absolutePaths = batch.map { "$CHARGING_SUPPLY_ROOT/$it" }
             val command = buildPowerSupplyBatchCommand(absolutePaths)
             val read = runPrivilegedCommand(command)
             sectionStatus["power_supply/read_batch_${index + 1}"] = read.status
@@ -359,8 +340,11 @@ internal class ChargingLimitDiagnostics(
             read.output?.lineSequence()?.forEach { line ->
                 val fields = line.split('\t', limit = 3)
                 val relative = absoluteToRelative[fields.firstOrNull()] ?: return@forEach
-                result[relative] = if (fields.getOrNull(1) == "OK" && fields.size == 3) {
-                    BulkNodeRead.Value(fields[2], read.source)
+                val value = fields.getOrNull(2)?.takeIf {
+                    it.isNotBlank() && it.length <= MAX_POWER_SUPPLY_VALUE_LENGTH
+                }
+                result[relative] = if (fields.getOrNull(1) == "OK" && value != null && relative !in result) {
+                    BulkNodeRead.Value(value, read.source)
                 } else {
                     BulkNodeRead.Failed(read.source)
                 }
@@ -382,11 +366,7 @@ internal class ChargingLimitDiagnostics(
         append("else printf 'FAILED\\n'; fi; done")
     }
 
-    private fun collectBatteryState(): Map<String, String> {
-        val battery = appContext.registerReceiver(
-            null,
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-        ) ?: return mapOf("status" to "<unavailable>")
+    private fun collectBatteryState(battery: Intent): Map<String, String> {
         val result = linkedMapOf(
             "level" to battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1).toString(),
             "scale" to battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1).toString(),
@@ -476,7 +456,7 @@ internal class ChargingLimitDiagnostics(
     private fun wrapCommandWithExitStatus(command: String): String =
         $$"{ $$command; }; code=$?; printf '\\n$$COMMAND_EXIT_MARKER%s\\n' \"$code\""
 
-    private fun ReadResult<String>.statusText(): String = when (this) {
+    private fun ReadResult<*>.statusText(): String = when (this) {
         is ReadResult.Value -> "OK [${source.name}]"
         is ReadResult.Absent -> "ABSENT [${source.name}]"
         is ReadResult.Failed -> "${reason.name} [${source?.name ?: "unknown"}]"
@@ -488,7 +468,7 @@ internal class ChargingLimitDiagnostics(
         is ReadResult.Failed -> "<failed:${reason.name}> [${source?.name ?: "unknown"}]"
     }
 
-    private fun ChargingLimitState.toDiagnosticText(): String = when (this) {
+    internal fun ChargingLimitState.toDiagnosticText(): String = when (this) {
         is ChargingLimitState.Fixed ->
             "fixed(configured=$configuredPercent,effective=$effectivePercent,systemManaged=$systemManaged," +
                 "evidence=${evidence.kind},sources=${evidence.sources.sortedBy { it.name }})"
@@ -498,18 +478,15 @@ internal class ChargingLimitDiagnostics(
 
         is ChargingLimitState.Unavailable ->
             "unavailable(reason=$reason,enabled=${if (protectionEnabled) "yes" else "unknown"}," +
-                "detail=${detail?.let(redactor::sanitize) ?: "none"})"
+                "detail=${ReadFailureReason.entries.find { it.name == detail } ?: "none"})"
     }
 
     private fun isSensitiveName(name: String): Boolean = SENSITIVE_NAME.containsMatchIn(name)
 
     companion object {
-        private const val POWER_SUPPLY_ROOT = "/sys/class/power_supply"
-        private const val MAX_SUPPLIES = 32
         private const val MAX_POWER_SUPPLY_VALUE_LENGTH = 512
-
-        private const val MAX_POWER_SUPPLY_NODES = 200
         private const val POWER_SUPPLY_BATCH_SIZE = 25
+
         private const val COMMAND_EXIT_MARKER = "__BATTERY_MONITOR_EXIT_CODE__:"
         private val SETTINGS_DISCOVERY_NAME = Regex(
             "battery|batt|charg|protect|lrc",
@@ -529,11 +506,9 @@ internal class ChargingLimitDiagnostics(
             "battery|batt|charg|protect|health|care|motorola\\.actions|motorola\\.aiservices",
             RegexOption.IGNORE_CASE,
         )
-        private val LINEAGE_KEYS = listOf(
-            "charging_control_enabled",
-            "charging_control_mode",
-            "charging_control_charging_limit",
-        )
+
+        private val SAFE_SETTING_NAME = Regex("[A-Za-z0-9_.-]{1,128}")
+
         private val PROPERTY_KEYS = listOf(
             "ro.lineage.version",
             "ro.build.version.oneui",
@@ -542,7 +517,7 @@ internal class ChargingLimitDiagnostics(
             "ro.build.version.oplusrom",
             "ro.build.version.emui",
             "ro.build.version.magic",
-            "ro.nothing.version.id",
+            NothingChargingLimitAdapter.VERSION_PROPERTY,
             "ro.build.version.asus",
             "ro.build.version.motorola",
         )
@@ -574,7 +549,14 @@ private val CHARGING_REPORT_STANDARD_PROPERTIES = setOf(
     "constant_charge_voltage_max",
 )
 private val SONY_CHARGING_LIMIT_PROPERTIES = setOf("lrc_enable", "lrc_socmax")
-private val SUPPLY_NAME = Regex("[A-Za-z0-9_.-]+")
+
+private val SUPPLY_NAME = Regex("[A-Za-z0-9_.-]{1,255}")
+
+internal fun chargingReportProperties(sony: Boolean): Set<String> = if (sony) {
+    CHARGING_REPORT_STANDARD_PROPERTIES + SONY_CHARGING_LIMIT_PROPERTIES
+} else {
+    CHARGING_REPORT_STANDARD_PROPERTIES
+}
 
 internal fun isReviewedChargingReportNode(relativePath: String, sony: Boolean, device: OemDevice): Boolean {
     val supply = relativePath.substringBefore('/')
@@ -701,6 +683,12 @@ internal object ChargingDiagnosticStore {
     private fun JSONObject.toMap(): Map<String, String> = keys().asSequence().associateWith { getString(it) }
 }
 
+private fun String.toBooleanSignal(): Boolean? = when (this) {
+    "1", "true", "on", "enabled" -> true
+    "0", "false", "off", "disabled" -> false
+    else -> null
+}
+
 internal object ChargingDiagnosticReport {
     private data class CandidateSignal(
         val key: String,
@@ -749,14 +737,18 @@ internal object ChargingDiagnosticReport {
 
     private fun StringBuilder.appendCandidateSignals(snapshots: List<ChargingDiagnosticSnapshot>) {
         val signalsBySnapshot = snapshots.map(::candidateSignals)
+        // Keep missing reads in the observations for validation, but a change of access or
+        // source alone is not a configuration change.
         val changingKeys = signalsBySnapshot.flatMapTo(sortedSetOf()) { it.keys }.filter { key ->
-            signalsBySnapshot.map { it[key] ?: "<absent>" }.distinct().size > 1
+            signalsBySnapshot.mapNotNull { it[key]?.let(::coreValue) }
+                .filter { !it.startsWith("<") || it.startsWith("<redacted:") }
+                .distinct().size > 1
         }
         val candidates = changingKeys.map { key ->
             val values = snapshots.indices.map { index ->
                 snapshots[index].condition to (signalsBySnapshot[index][key] ?: "<absent>")
             }
-            CandidateSignal(key, classifyCandidate(values), values)
+            CandidateSignal(key, classifyCandidate(key, values), values)
         }
         val highConfidence =
             candidates.filter { it.classification in HIGH_CONFIDENCE_CLASSES }.sortedWith(
@@ -789,43 +781,30 @@ internal object ChargingDiagnosticReport {
         snapshot.properties.forEach { (key, value) -> put("properties/$key", value) }
         snapshot.systemPackages.forEach { (key, value) -> put("system_packages/$key", value) }
         snapshot.powerSupplyNodes.forEach { (key, value) -> put("power_supply/$key", value) }
-        snapshot.adapterStates.forEach { (key, value) -> put("adapters/$key", value) }
     }
 
-    private fun classifyCandidate(values: List<Pair<ChargingDiagnosticCondition, String>>): String {
+    private fun classifyCandidate(key: String, values: List<Pair<ChargingDiagnosticCondition, String>>): String {
         val fixedValues = values.mapNotNull { (condition, value) ->
             (condition as? ChargingDiagnosticCondition.Fixed)?.let { it.percent to coreValue(value) }
         }
-        if (fixedValues.map { it.first }
-                .distinct().size >= 2 && fixedValues.all { (percent, value) ->
-                value.toIntOrNull() == percent
-            }
-        ) {
-            return "MATCHES_TARGET_PERCENT"
-        }
+        val fixedPercentages = fixedValues.map { it.first }.distinct()
+        val matchesTargets = fixedValues.all { (percent, value) -> value.toIntOrNull() == percent }
+        if (fixedPercentages.size >= 2 && matchesTargets) return "MATCHES_TARGET_PERCENT"
         val normalizedValues = values.map { (condition, value) ->
             condition to coreValue(value).lowercase()
         }
-        val fixedBooleanValues = normalizedValues.filter {
-            it.first is ChargingDiagnosticCondition.Fixed
-        }.map { it.second }
-        val offBooleanValues = normalizedValues.filter {
-            it.first is ChargingDiagnosticCondition.Off
-        }.map { it.second }
-        val fixedBooleans = fixedBooleanValues.mapNotNull { it.toBooleanSignal() }
-        val offBooleans = offBooleanValues.mapNotNull { it.toBooleanSignal() }
-        if (fixedBooleans.size == fixedBooleanValues.size && fixedBooleans.isNotEmpty() && fixedBooleans.all { it } &&
-            offBooleans.size == offBooleanValues.size &&
-            offBooleans.isNotEmpty() &&
-            offBooleans.none { it }
-        ) {
-            return "BOOLEAN_ENABLE_SIGNAL"
+        if (fixedPercentages.size >= 2 && isEncodedTarget(key, normalizedValues)) {
+            return "ENUM_ENCODED_TARGET"
         }
-
         val allNumeric = normalizedValues.map { it.second.toLongOrNull() }
-        val fixedPercentages = normalizedValues.mapNotNull { (condition, _) ->
-            (condition as? ChargingDiagnosticCondition.Fixed)?.percent
-        }.distinct()
+        val fallback = if (allNumeric.all { it != null }) "NUMERIC_VALUE_CHANGED" else "VALUE_CHANGED"
+        val booleans = normalizedValues.mapNotNull { (condition, value) ->
+            value.toBooleanSignal()?.let { condition to it }
+        }
+        if (booleans.size == values.size) {
+            // Ambiguous switches must not regain high confidence as small numeric enums.
+            return classifyBoolean(key, booleans) ?: fallback
+        }
         val fixedModeValues = normalizedValues.mapNotNull { (condition, value) ->
             value.takeIf { condition is ChargingDiagnosticCondition.Fixed }
         }.distinct()
@@ -842,17 +821,62 @@ internal object ChargingDiagnosticReport {
         if (normalizedValues.all { it.second.startsWith("<redacted:") }) {
             return "REDACTED_VALUE_CHANGED"
         }
-        if (allNumeric.all { it != null }) return "NUMERIC_VALUE_CHANGED"
-        return "VALUE_CHANGED"
+        return fallback
+    }
+
+    private val BOOLEAN_SETTING = Regex(
+        "charg|batt.*(?:mode|switch|enabl|protect|limit)|protect.*batt|lrc|smart.*cap",
+        RegexOption.IGNORE_CASE,
+    )
+    private val BOOLEAN_TELEMETRY = Regex("level|percent|plugged|screen|notification", RegexOption.IGNORE_CASE)
+
+    private fun classifyBoolean(key: String, values: List<Pair<ChargingDiagnosticCondition, Boolean>>): String? {
+        val setting = key.startsWith("settings/") && BOOLEAN_SETTING.containsMatchIn(key)
+        val telemetry = MEASUREMENT.containsMatchIn(key) || BOOLEAN_TELEMETRY.containsMatchIn(key)
+        val hasFixed = values.any { it.first is ChargingDiagnosticCondition.Fixed }
+        val hasOff = values.any { it.first == ChargingDiagnosticCondition.Off }
+        val hasAdaptive = values.any { it.first == ChargingDiagnosticCondition.Adaptive }
+        return when {
+            !setting || telemetry || !hasFixed || !hasOff -> null
+
+            values.all { (condition, enabled) -> enabled == (condition is ChargingDiagnosticCondition.Fixed) } ->
+                "BOOLEAN_ENABLE_SIGNAL"
+
+            hasAdaptive && values.all { (condition, enabled) ->
+                enabled == (condition == ChargingDiagnosticCondition.Adaptive)
+            } -> "BOOLEAN_ADAPTIVE_SIGNAL"
+
+            else -> null
+        }
+    }
+
+    // Only configuration settings can be encoded targets. Even tiny telemetry readings
+    // can coincide with a short sequence of user-selected targets.
+    private val TARGET_SETTING = Regex(
+        "(?:charg|batt).*(?:limit|target|mode|control|protect|health)|protect.*(?:charg|batt)|lrc",
+        RegexOption.IGNORE_CASE,
+    )
+    private val MEASUREMENT = Regex(
+        "count|time|duration|cycle|current|voltage|temp|status|capacity|actual|last|now|rate|usage|statistic|saver",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private fun isEncodedTarget(key: String, values: List<Pair<ChargingDiagnosticCondition, String>>): Boolean {
+        if (!key.startsWith("settings/") || !TARGET_SETTING.containsMatchIn(key) || MEASUREMENT.containsMatchIn(key)) {
+            return false
+        }
+        val mapping = values.toMap()
+        val consistent = values.all { (condition, raw) ->
+            val code = raw.toIntOrNull()
+            code != null && code in -32..32 && code.toString() == raw && mapping[condition] == raw
+        }
+        val distinct = mapping.values.distinct().size == mapping.size
+        val fixed = values.mapNotNull { it.first as? ChargingDiagnosticCondition.Fixed }
+        val corroborated = ChargingDiagnosticCondition.Off in mapping || fixed.distinct().size < fixed.size
+        return consistent && distinct && corroborated
     }
 
     private fun coreValue(value: String): String = value.substringBefore(" [")
-
-    private fun String.toBooleanSignal(): Boolean? = when (this) {
-        "1", "true", "on", "enabled" -> true
-        "0", "false", "off", "disabled" -> false
-        else -> null
-    }
 
     private fun StringBuilder.appendSection(title: String, values: Map<String, String>) {
         appendLine("$title:")
@@ -883,17 +907,14 @@ internal object ChargingDiagnosticReport {
         if (!changeFound) appendLine("  <no changes in exported fields>")
     }
 
-    private val HIGH_CONFIDENCE_CLASSES = setOf(
+    private val HIGH_CONFIDENCE_CLASSES = listOf(
         "MATCHES_TARGET_PERCENT",
+        "ENUM_ENCODED_TARGET",
         "BOOLEAN_ENABLE_SIGNAL",
+        "BOOLEAN_ADAPTIVE_SIGNAL",
         "SMALL_ENUM_SIGNAL",
     )
-    private val CLASSIFICATION_PRIORITY = mapOf(
-        "MATCHES_TARGET_PERCENT" to 0,
-        "BOOLEAN_ENABLE_SIGNAL" to 1,
-        "SMALL_ENUM_SIGNAL" to 2,
-        "REDACTED_VALUE_CHANGED" to 3,
-        "VALUE_CHANGED" to 4,
-        "NUMERIC_VALUE_CHANGED" to 5,
-    )
+    private val CLASSIFICATION_PRIORITY = (
+        HIGH_CONFIDENCE_CLASSES + listOf("REDACTED_VALUE_CHANGED", "VALUE_CHANGED", "NUMERIC_VALUE_CHANGED")
+        ).withIndex().associate { it.value to it.index }
 }

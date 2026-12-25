@@ -29,6 +29,95 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35], application = Application::class)
 class ChargingLimitTransportTest {
     @Test
+    fun `Nothing refresh reuses cached reads and immediately discards a revoked shell result`() {
+        var time = 0L
+        var allowed = true
+        var mode = "3"
+        var settingsReads = 0
+        val provider = DeviceChargingLimitProvider(
+            RuntimeEnvironment.getApplication(),
+            privilegedAccessEnabled = { allowed },
+            privilegedCommand = { command ->
+                when (command) {
+                    "settings get system nt_battery_health" -> {
+                        settingsReads++
+                        mode
+                    }
+
+                    else -> null
+                }
+            },
+            profile = metroid,
+            elapsedRealtime = { time },
+        )
+        fun target() = resolveDetectedChargingTarget(provider.readState())
+        assertEquals(ResolvedTarget(80, TargetSource.DEVICE), target())
+        mode = "4"
+        time += CHARGING_LIMIT_CACHE_MS - 1
+        assertEquals(ResolvedTarget(80, TargetSource.DEVICE), target())
+        assertEquals(1, settingsReads)
+        time++
+        assertEquals(ResolvedTarget(90, TargetSource.DEVICE), target())
+        assertEquals(2, settingsReads)
+
+        for ((value, kind) in listOf("1" to NoFixedLimitKind.ADAPTIVE, "0" to NoFixedLimitKind.DISABLED)) {
+            mode = value
+            time += CHARGING_LIMIT_CACHE_MS
+            val state = provider.readState() as ChargingLimitState.NoFixedLimit
+            assertEquals(kind, state.kind)
+            assertEquals(setOf(ReadSource.PRIVILEGED_SHELL), state.evidence.sources)
+            assertEquals(ResolvedTarget(100, TargetSource.DEFAULT), target())
+        }
+        mode = "2"
+        time += CHARGING_LIMIT_CACHE_MS
+        assertEquals(ResolvedTarget(70, TargetSource.DEVICE), target())
+        allowed = false
+        assertEquals(ResolvedTarget(100, TargetSource.DEFAULT), target())
+        assertEquals(5, settingsReads)
+    }
+
+    private val metroid = DeviceProfile("Nothing", "A024", "Metroid", 37).withRomVersion { "5.0" }
+
+    private fun nothingAdaptive() = ChargingLimitDetector(
+        metroid,
+        settings = { namespace, key ->
+            check(namespace == SettingNamespace.SYSTEM && key == "nt_battery_health")
+            ReadResult.Value("1", ReadSource.CONTENT_RESOLVER)
+        },
+        battery = { error("Unexpected battery read") },
+        powerSupply = { error("Adaptive charging has no fixed threshold") },
+        adapters = DEFAULT_CHARGING_LIMIT_ADAPTERS,
+    ).readState()
+
+    @Test
+    fun `Nothing adaptive mode and feature result survive storage and report export`() {
+        val app = RuntimeEnvironment.getApplication()
+        val adaptive = nothingAdaptive()
+        val diagnostics = ChargingLimitDiagnostics(app, { false })
+        val snapshot = ChargingDiagnosticSnapshot(
+            condition = ChargingDiagnosticCondition.Adaptive,
+            capturedAtEpochMillis = 1,
+            plugged = false,
+            device = mapOf("manufacturer" to metroid.manufacturer),
+            discoveryAccess = emptyMap(),
+            sectionStatus = metroid.diagnosticAdapterSignals(),
+            settings = mapOf("system/nt_battery_health" to "1 [CONTENT_RESOLVER]"),
+            properties = mapOf("ro.nothing.version.id" to "5.0 [APP_SHELL]"),
+            systemPackages = emptyMap(),
+            powerSupplyNodes = emptyMap(),
+            batteryState = emptyMap(),
+            adapterStates = mapOf("nothing" to with(diagnostics) { adaptive.toDiagnosticText() }),
+        )
+        ChargingDiagnosticStore.append(app, snapshot)
+        val report = ChargingDiagnosticReport.create(app, ChargingDiagnosticStore.read(app))
+        assertTrue("feature/com.nothing.feature=false" in report)
+        assertTrue("selected_adapter=nothing" in report)
+        assertTrue("ro.nothing.version.id=5.0 [APP_SHELL]" in report)
+        assertTrue("system/nt_battery_health=1 [CONTENT_RESOLVER]" in report)
+        assertTrue("nothing=no_fixed_limit(kind=ADAPTIVE,evidence=CONFIG_SETTING,sources=[CONTENT_RESOLVER])" in report)
+    }
+
+    @Test
     fun `old contribution storage remains comparable after a new capture`() {
         val app = RuntimeEnvironment.getApplication()
         val preferences = app.getSharedPreferences("charging_limit_diagnostics", Context.MODE_PRIVATE)
@@ -60,8 +149,13 @@ class ChargingLimitTransportTest {
         val states = listOf(
             ChargingLimitState.Fixed(90, evidence = evidence, systemManaged = true),
             ChargingLimitState.Fixed(100, evidence = evidence),
-            ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, evidence),
-            ChargingLimitState.Unavailable(ChargingLimitUnavailableReason.READ_FAILED, "oplus", "denied", true),
+            nothingAdaptive(),
+            ChargingLimitState.Unavailable(
+                ChargingLimitUnavailableReason.READ_FAILED,
+                "oplus",
+                "denied",
+                true,
+            ),
         )
         for (state in states) {
             val result = ChargingLimitContentProvider.fromBundle(state.toBundle())
