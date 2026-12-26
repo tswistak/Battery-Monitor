@@ -41,7 +41,22 @@ internal object GrapheneOsChargingLimitAdapter : ChargingLimitAdapter {
 
             is ReadResult.Absent -> disabled(limit)
 
-            is ReadResult.Failed -> unavailableSettingRead(id, limit)
+            is ReadResult.Failed -> hardwareFallback(profile, battery, limit)
+        }
+    }
+
+    private fun hardwareFallback(
+        profile: DeviceProfile,
+        battery: BatteryChargingStateReader,
+        failure: ReadResult.Failed,
+    ): ChargingLimitState {
+        val unavailable = unavailableSettingRead(id, failure)
+        if (!PixelChargingLimitAdapter.supports(profile)) return unavailable
+
+        val read = battery.read()
+        return when (PixelChargingLimitAdapter.hardwareSignal(read)) {
+            PixelChargingLimitAdapter.HardwareSignal.LONG_LIFE -> PixelChargingLimitAdapter.longLifeLimit(read, failure)
+            else -> unavailable
         }
     }
 

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+### Fixed
+
+- Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.
+
 ## 2.2.3
 
 ### New
