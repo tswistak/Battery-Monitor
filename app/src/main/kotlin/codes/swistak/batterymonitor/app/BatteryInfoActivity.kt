@@ -65,6 +65,7 @@ import codes.swistak.batterymonitor.common.showToast
 import codes.swistak.batterymonitor.diagnostics.BackgroundSettingsNavigator
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsFragment
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.monitoring.BatteryInfoService
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.rating.RatingViewModel
@@ -75,6 +76,7 @@ import codes.swistak.batterymonitor.settings.temperatureUnit
 import codes.swistak.batterymonitor.ui.alarms.AlarmsScreen
 import codes.swistak.batterymonitor.ui.alarms.AlarmsViewModel
 import codes.swistak.batterymonitor.ui.alarms.ThresholdDialog
+import codes.swistak.batterymonitor.ui.analysis.AnalysisRoute
 import codes.swistak.batterymonitor.ui.components.TooltipIconButton
 import codes.swistak.batterymonitor.ui.current.CurrentMeasurement
 import codes.swistak.batterymonitor.ui.current.CurrentStateRoute
@@ -82,6 +84,7 @@ import codes.swistak.batterymonitor.ui.current.CurrentStateViewModel
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsRoute
 import codes.swistak.batterymonitor.ui.diagnostics.DiagnosticsViewModel
 import codes.swistak.batterymonitor.ui.diagnostics.MonitorAction
+import codes.swistak.batterymonitor.ui.help.ANALYSIS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.help.HelpScreen
 import codes.swistak.batterymonitor.ui.help.LicenseScreen
 import codes.swistak.batterymonitor.ui.help.diagnosticDetailHelpTopic
@@ -201,6 +204,10 @@ class BatteryInfoActivity : AppCompatActivity() {
                         }
                     }
                     val sections = rememberSaveableStateHolder()
+                    val analyze: (Long, Long) -> Unit = { start, end ->
+                        sections.removeState("analysis")
+                        openAnalysis(start, end)
+                    }
                     var historyAction by rememberSaveable { mutableStateOf<String?>(null) }
                     val historyState by history.state.collectAsStateWithLifecycle()
                     val alarmState by alarms.state.collectAsStateWithLifecycle()
@@ -239,6 +246,10 @@ class BatteryInfoActivity : AppCompatActivity() {
                                 when {
                                     selected == SectionOwner.ALARMS -> R.string.alarm_settings_subtitle
 
+                                    selected == SectionOwner.ANALYSIS -> R.string.nav_analysis
+
+                                    selected == SectionOwner.HISTORY -> R.string.nav_history
+
                                     selected == SectionOwner.SETTINGS -> SettingsCategory.fromRoute(
                                         it.substringAfter(
                                             "settings:",
@@ -267,12 +278,15 @@ class BatteryInfoActivity : AppCompatActivity() {
                         } else null,
                         actions = {
                             if (selected in setOf(
+                                    SectionOwner.ANALYSIS,
                                     SectionOwner.DIAGNOSTICS,
                                     SectionOwner.ALARMS,
                                     SectionOwner.SETTINGS,
                                 )
                             ) TooltipIconButton(label = getString(R.string.menu_help), onClick = {
                                 val topic = when (selected) {
+                                    SectionOwner.ANALYSIS -> ANALYSIS_HELP_TOPIC
+
                                     SectionOwner.ALARMS -> SettingsContract.KEY_ALARMS_SETTINGS
 
                                     SectionOwner.DIAGNOSTICS -> diagnosticDetailHelpTopic(detail)
@@ -334,6 +348,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                         HelpScreen(
                                             topic,
                                             onRate = if (rating.fromPlay) ::rateFromAbout else null,
+                                            onPrivilegedAccessSettings = ::openPrivilegedAccessSettings,
                                         ) {
                                             openHelp("licenses")
                                         }
@@ -350,6 +365,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                     settings = currentSettings,
                                     onSection = ::selectSection,
                                     onBatteryUsage = ::openBatteryUsage,
+                                    onAnalysis = analyze,
                                     onMonitor = { openDiagnosticDetail("monitor") },
                                     requestedMeasurement = currentMeasurement,
                                     onMeasurementHandled = { currentMeasurement = null },
@@ -371,12 +387,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                         { openDiagnosticDetail("charging-tools") },
                                         persistent.monitoring.state,
                                         monitorActions,
-                                        onPrivilegedAccessSettings = {
-                                            openSettingsCategory(
-                                                SettingsCategory.Advanced.route,
-                                                SettingsContract.KEY_USE_ADB_PERMISSIONS,
-                                            )
-                                        },
+                                        onPrivilegedAccessSettings = ::openPrivilegedAccessSettings,
                                         onRefreshAppOperation = { complete ->
                                             activeDiagnosticsFragment?.refreshAppOperation(complete)
                                         },
@@ -388,11 +399,35 @@ class BatteryInfoActivity : AppCompatActivity() {
                                     )
                                 }
                             }
-                            if (selected == SectionOwner.HISTORY) sections.SaveableStateProvider("history") {
+                            if (selected ==
+                                SectionOwner.ANALYSIS
+                            ) sections.SaveableStateProvider(
+                                if (detail == "statistics") "analysis:settings" else "analysis",
+                            ) {
+                                val bounds = detail?.substringAfter(':')?.split(':')
+                                val start = bounds?.getOrNull(0)?.toLongOrNull() ?: 0L
+                                val end = bounds?.getOrNull(1)?.toLongOrNull() ?: 0L
+                                AnalysisRoute(
+                                    initialRange = if (start in 0..<end) HistoryRangeState(start, end) else null,
+                                    initialLabel = if (detail?.startsWith("summary:") == true) "reset" else null,
+                                    onHistory = { range, app, user ->
+                                        history.openAnalysisRange(range, app, user)
+                                        if (detail?.startsWith("analysis:") == true) {
+                                            performNavigateUp()
+                                        } else {
+                                            openDetail(SectionOwner.HISTORY, "history:analysis")
+                                        }
+                                    },
+                                )
+                            }
+                            if (selected ==
+                                SectionOwner.HISTORY
+                            ) sections.SaveableStateProvider("history") {
                                 HistoryRoute(
                                     history,
                                     requestedAction = historyAction,
                                     onActionHandled = { historyAction = null },
+                                    onAnalyze = { analyze(it.start, it.end) },
                                     onOpenFullscreen = { metric, range, label ->
                                         history.retainExactRange()
                                         startActivity(
@@ -401,6 +436,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                                                 metric,
                                                 range,
                                                 label,
+                                                historyState.activity,
                                             ),
                                         )
                                     },
@@ -700,12 +736,26 @@ class BatteryInfoActivity : AppCompatActivity() {
         leaveAlarmEditor(AlarmEditorNavigation(AlarmEditorDestination.SECTION, section = owner))
     }
 
+    internal fun openAnalysis(start: Long = 0, end: Long = 0) {
+        // Keep only one contextual hop between the two views of the same period.
+        if (detail == "history:analysis") navigator.select(SectionOwner.HISTORY)
+        val route = when (selected) {
+            SectionOwner.HISTORY -> "analysis:$start:$end"
+            SectionOwner.SETTINGS -> "statistics"
+            else -> if (end > start) "summary:$start:$end" else null
+        }
+        openDetail(SectionOwner.ANALYSIS, route)
+    }
+
     private fun performSelectSection(owner: SectionOwner) {
         navigator.select(owner)
         detail = navigator.detail
         selected = navigator.selected
         showSection(selected)
     }
+
+    private fun openPrivilegedAccessSettings() =
+        openSettingsCategory(SettingsCategory.Advanced.route, SettingsContract.KEY_USE_ADB_PERMISSIONS)
 
     fun openSettingsCategory(category: String?, highlight: String? = null) =
         openDetail(SectionOwner.SETTINGS, category?.let { "settings:$it" }, highlight)
@@ -807,8 +857,7 @@ class BatteryInfoActivity : AppCompatActivity() {
 
     private fun readyForRating(previous: SectionOwner): Boolean {
         val active = !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-        if (!active || startup.blocksContentDialogs || pendingAlarmNavigation != null) return false
-        return when (previous) {
+        return !(!active || startup.blocksContentDialogs || pendingAlarmNavigation != null) && when (previous) {
             SectionOwner.HISTORY -> history.state.value.run { !busy && !error && importError == null }
             SectionOwner.ALARMS -> alarmEditorClosed()
             else -> true
@@ -889,6 +938,7 @@ class BatteryInfoActivity : AppCompatActivity() {
         val target = if (owner in setOf(
                 SectionOwner.CURRENT,
                 SectionOwner.HISTORY,
+                SectionOwner.ANALYSIS,
                 SectionOwner.ALARMS,
                 SectionOwner.HELP,
             )
@@ -934,6 +984,7 @@ class BatteryInfoActivity : AppCompatActivity() {
     private fun newFragment(owner: SectionOwner): Fragment = when (owner) {
         SectionOwner.CURRENT -> error("Current State is rendered by Compose")
         SectionOwner.HISTORY -> error("History is rendered by Compose")
+        SectionOwner.ANALYSIS -> error("Analysis is rendered by Compose")
         SectionOwner.ALARMS -> error("Alarms is rendered by Compose")
         SectionOwner.DIAGNOSTICS -> error("Diagnostics is rendered by Compose")
         SectionOwner.SETTINGS -> SettingsFragment()

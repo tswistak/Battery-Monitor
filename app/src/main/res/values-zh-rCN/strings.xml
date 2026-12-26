@@ -1180,6 +1180,7 @@
     <string name="help_licenses_unavailable">无法读取此许可证信息。请返回许可证列表或重新安装应用。</string>
     <string name="help_cat_privacy" formatted="false">隐私</string>
     <string name="help_privacy" formatted="false">Battery Monitor 会在本地处理电池和设备信息，包括设备提供的值，例如电池序列号。它不会传输这些信息，也不会在外部服务器上收集这些信息。\n
+    如果您在“电池分析”中开启记录，Battery Monitor 会保存您使用过哪些应用以及使用时间。最近 30 天的应用活动和耗电量估算值只保存在您的设备上，不会纳入备份。\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">完整隐私政策</a></string>
     <string name="help_cat_no_warranty" formatted="false">免责声明</string>
@@ -1232,4 +1233,168 @@
     <string name="unit_hours">%d小时</string>
     <string name="unit_minutes">%d分</string>
     <string name="unit_seconds" formatted="true">%d秒</string>
+
+    <string name="nav_analysis">电池分析</string>
+    <string name="analysis_on">亮屏</string>
+    <string name="analysis_off">息屏</string>
+    <string name="analysis_session">拔除电源后</string>
+    <string name="analysis_since_reset">重置后</string>
+    <string name="analysis_apps">应用</string>
+    <string name="analysis_system">系统</string>
+    <string name="analysis_live">实时进程</string>
+    <string name="analysis_drop">已消耗电量</string>
+    <string name="analysis_rate">%1$s%%/h</string>
+    <string name="analysis_device">使用电池 · %1$s</string>
+    <string name="analysis_plugged">已排除连接电源的时间 · %1$s</string>
+    <string name="analysis_partial">数据不完整</string>
+    <string name="analysis_missing">请保持监测开启，以便在拔除电源后查看亮屏时间和耗电量。</string>
+    <string name="analysis_more">测量选项</string>
+    <string name="analysis_measure">开始新的测量</string>
+    <string name="analysis_reset">重置统计数据</string>
+    <string name="analysis_reset_detail">要从现在开始重新统计亮屏时间和耗电量吗？上次重置日期将会更新。历史记录和应用活动都会保留。</string>
+
+    <string name="analysis_optin">要记录应用活动吗？</string>
+    <string name="analysis_privacy">应用名称和使用时间可能会透露您的使用习惯。启用后才会开始记录。最近 30 天的活动和预估耗电量仅保存在此设备上，不会发送或导出。您可以在“高级”设置中停止记录或删除数据。</string>
+    <string name="analysis_enable">启用记录</string>
+    <string name="analysis_access">尚未授予使用情况访问权限。授权后，Android 即可提供前台运行时间。屏幕统计数据不需要此权限。</string>
+    <string name="analysis_grant">打开使用情况访问权限设置</string>
+    <string name="analysis_empty">此时段没有应用活动记录。请打开应用后再回到这里，或选择其他时段。</string>
+    <string name="analysis_error">无法加载分析结果，请尝试刷新。</string>
+    <string name="analysis_no_settings">此设备没有对应的设置页面。</string>
+    <string name="analysis_profile">%1$s · 配置文件 %2$d</string>
+
+    <string name="analysis_sort">排序依据</string>
+    <string name="analysis_sort_drain">电池电量下降幅度</string>
+    <string name="analysis_time">前台运行时间</string>
+    <string name="analysis_energy">耗电量</string>
+    <string name="analysis_source">活动 · %1$s</string>
+    <string name="analysis_energy_source">Android 估算值 · %1$s · %2$s</string>
+    <string name="analysis_shared">Android 将这些应用归在同一个 UID 下。耗电量和时间是整组应用的合计值。</string>
+    <string name="analysis_while">使用此应用时的设备耗电量</string>
+    <string name="analysis_estimate">≈ 表示整台设备的电量大约下降了多少，包括后台应用的耗电量。计算时会排除连接电源的时间和分屏使用多个应用的时间。</string>
+    <string name="analysis_drain_hint">≈ 表示应用在前台运行时整台设备的电量降幅。</string>
+    <string name="analysis_fg">前台</string>
+    <string name="analysis_bg">后台</string>
+    <string name="analysis_service">前台服务</string>
+    <string name="analysis_history">在历史记录中显示</string>
+    <string name="analysis_info">应用信息</string>
+    <string name="analysis_no_energy">Android 没有这一时段的耗电量估算值。请尝试选择更长的时段。</string>
+    <string name="analysis_energy_access">查看 Android 估算的耗电量需要 ADB 权限、Shizuku 或 root 权限。请在“高级”设置中检查访问权限。</string>
+    <string name="analysis_energy_waiting">已保存一次读数。获取下一次读数后就会显示耗电量。您也可以稍后刷新此页面。</string>
+    <string name="analysis_energy_invalid">Android 提供的报告不完整，或使用了 Battery Monitor 无法读取的格式。</string>
+    <string name="analysis_energy_reset">Android 已重置耗电量计数器。还需再读取一次数据才能计算耗电量。</string>
+    <string name="analysis_energy_changed">读数来源已更改。Battery Monitor 需要从同一来源再读取一次数据。</string>
+    <string name="analysis_energy_unavailable">无法读取 Android 的耗电报告。支持情况因设备而异。</string>
+    <string name="analysis_total">Android 报告的总耗电量</string>
+    <string name="analysis_unassigned">未归入应用的耗电量</string>
+
+    <string name="analysis_components">系统组件</string>
+    <string name="analysis_component_share">百分比表示各组件的耗电量占 Android 估算的总耗电量的比例。</string>
+    <string name="analysis_overlap">这里按组件列出耗电量，与应用列表中的耗电量相同。请勿将两者相加。</string>
+    <string name="analysis_rails">硬件读数</string>
+    <string name="analysis_rails_note">来自历史记录中各个独立的电力监测器。各通道的测量范围可能重叠。</string>
+
+    <string name="analysis_torch">手电筒</string>
+    <string name="analysis_cell">移动网络</string>
+    <string name="analysis_sensors">传感器</string>
+    <string name="analysis_phone">通话</string>
+    <string name="analysis_doze">环境显示</string>
+    <string name="analysis_idle">空闲</string>
+    <string name="analysis_wake">唤醒锁</string>
+    <string name="analysis_services">系统服务</string>
+
+    <string name="analysis_history_session">最近一次放电</string>
+    <string name="analysis_history_full">上次充满电后</string>
+    <string name="analysis_history_idle">上次息屏时段</string>
+    <string name="analysis_history_measurement">开始测量后</string>
+    <string name="analysis_history_today">今天</string>
+    <string name="analysis_history_boot">上次重启后</string>
+    <string name="analysis_history_no_anchor">暂无记录</string>
+    <string name="analysis_history_start">开始时间</string>
+    <string name="analysis_history_end">直到这一分钟结束</string>
+    <string name="analysis_history_whole_days">以整天为单位</string>
+    <string name="analysis_history_set_times">设置开始和结束时间</string>
+    <string name="analysis_history_activity">活动</string>
+    <string name="analysis_history_hint">点按图表即可查看当时在前台运行的应用。你可以在“电池分析”中开启应用使用记录。</string>
+    <string name="analysis_history_show">显示活动</string>
+    <string name="analysis_history_hide">隐藏活动</string>
+    <string name="analysis_history_analyze">分析此时段</string>
+    <string name="analysis_history_apps">前台应用</string>
+    <string name="analysis_history_no_app">没有应用记录</string>
+    <string name="analysis_history_no_screen">屏幕状态未知</string>
+    <string name="analysis_history_no_data">此时段没有活动记录</string>
+    <string name="analysis_history_unavailable">无法加载活动</string>
+    <string name="analysis_history_highlight">突出显示的应用 · %1$s</string>
+    <string name="analysis_history_pick_apps">突出显示应用</string>
+    <string name="analysis_history_pick_hint">最多可选择 %1$d 个应用。清空选择即可显示所有应用。</string>
+
+    <string name="analysis_cpu_access">无法读取进程数据。请在“高级”设置中启用 Shizuku 或 root，以获取实时读数。通过 ADB 授予 DUMP 和使用情况访问权限后，或许可以获取 Android 最近一次的采样数据。</string>
+    <string name="analysis_cpu_reading">正在测量 CPU 使用率…</string>
+    <string name="analysis_cpu_empty">本次采样期间，系统未报告任何活跃进程。</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">进程 · %1$d</string>
+    <string name="analysis_cpu_total">设备 CPU 使用率</string>
+    <string name="analysis_cpu_pause">暂停</string>
+    <string name="analysis_cpu_resume">继续</string>
+    <string name="analysis_cpu_window">采样时长 · %1$.1f 秒</string>
+    <string name="analysis_cpu_age">Android 采样 · 上次刷新前 %1$d 秒</string>
+    <string name="analysis_cpu_unknown_age">Android 采样 · 采样时间未知</string>
+    <string name="analysis_cpu_scale" formatted="false">进程使用率达到 100% 表示占满一个核心。点按任意一行即可暂停刷新并查看采样详情。</string>
+    <string name="analysis_cpu_split">用户态 %1$s · 内核态 %2$s</string>
+
+    <string name="pref_analysis_summary">亮屏时间和耗电量</string>
+    <string name="analysis_summary_hidden">隐藏</string>
+    <string name="analysis_summary_waiting">尚未记录使用电池的时间</string>
+
+    <string name="pref_app_usage_recording">记录应用使用情况</string>
+    <string name="pref_app_usage_recording_off">已关闭。请打开“电池分析”查看隐私说明并启用记录。</string>
+    <string name="pref_app_usage_recording_on">已开启。点按即可停止记录并保留现有数据。</string>
+    <string name="pref_clear_app_usage">删除应用使用数据</string>
+    <string name="pref_clear_app_usage_summary">从此设备移除已记录的应用活动和预估耗电量。</string>
+    <string name="pref_clear_app_usage_question">要删除 Battery Monitor 保存的所有应用活动和预估耗电量吗？此操作无法撤销。亮屏时间和电池历史记录将保留。如果已启用记录，系统会继续记录。</string>
+    <string name="pref_clear_app_usage_confirm">删除</string>
+    <string name="pref_app_usage_stopped">已停止记录应用使用情况</string>
+    <string name="pref_app_usage_cleared">已删除应用使用数据</string>
+    <string name="pref_app_usage_update_failed">无法更新应用使用数据，请重试。</string>
+
+    <string name="diag_app_usage">应用使用情况</string>
+    <string name="diag_app_usage_on">已启用记录</string>
+    <string name="diag_app_usage_off">已停用记录</string>
+    <string name="diag_usage_access_yes">可直接访问使用情况</string>
+    <string name="diag_usage_access_no">无法直接访问使用情况</string>
+    <string name="diag_app_usage_read">上次通过 %1$s 检查应用活动 · %2$s</string>
+    <string name="diag_app_usage_waiting">尚未成功读取应用活动</string>
+    <string name="diag_app_energy_read">上次读取耗电量 · %1$s</string>
+
+    <string name="help_analysis_summary">请选择“拔除电源后”或“重置后”。连接电源时，第一个选项会显示上次使用电池的时长。如不想在“当前状态”中显示此摘要，请选择“隐藏”。</string>
+    <string name="help_analysis_ranges">断开电源并保持监测开启。选择一个时段，即可比较亮屏和息屏时的耗电速度。此功能无需额外权限。\n
+    如果电量突然下降，请在“历史记录”中选择相应范围，然后点按“分析此时段”来查找原因。</string>
+    <string name="help_analysis_measurement">想知道玩一局游戏会用掉多少电量？开始前点按“开始新的测量”，结束后选择“开始测量后”即可查看结果。\n
+    点按“重置统计数据”后，“重置后”这一时段将从当前时间重新开始计算。两种操作都会保留电池历史记录和应用活动记录。</string>
+    <string name="help_analysis_rates" formatted="false">只要 Android 判断您可以操作设备，这段时间就算作亮屏时间。\n
+    例如，电量从 80% 降至 74% 时，耗电量会显示为 6%（下降了 6 个百分点）。如果这个过程用了两小时，平均每小时耗电 3%。</string>
+    <string name="help_analysis_partial">计算时会排除监测中断和连接电源的时间。如果您断开电源后才开始监测，系统只会显示有记录的那段时间。短横线表示数据不足，暂时无法计算耗电速度。</string>
+    <string name="help_analysis_apps" formatted="false">阅读隐私说明后，点按“启用记录”。如果 Android 提示您授权，请允许访问应用使用情况。使用几个应用后，选择包含这段时间的时段。\n
+    点按“排序依据”，即可按使用时间、电量降幅或耗电量（mAh）比较应用。您所选项目的数值会显示在最前面。\n
+    ≈ 0% 表示使用应用期间没有观察到电量下降。短横线表示数据不足。</string>
+    <string name="help_analysis_foreground">前台运行时间是指应用在屏幕上打开的时间。分屏时，同一段时间可能会同时计入两个应用。\n
+    点按“在历史记录中显示”即可突出显示该应用。在“历史记录”中开启“活动”，然后点按图表上的某个点或打开“事件”，即可查看当时打开了哪个应用、屏幕是否亮着。全屏图表可同时突出显示多个应用。</string>
+    <string name="help_analysis_energy">在部分设备上，Android 会估算各个应用和组件的耗电量，单位为 mAh。多个应用的耗电量有时会合并显示。\n
+    开启记录，然后在“设置”→“高级”中选择 ADB、Shizuku 或 root。Battery Monitor 需要两次可供比较的读数才能算出这段时间的耗电量。您可以在“诊断”→“监测运行”中查看最新读数。</string>
+    <string name="help_analysis_components" formatted="false">例如，如果 Android 估算的总耗电量为 80 mAh，其中屏幕用了 20 mAh，那么屏幕就占了 25%。这个百分比是根据所选时段的总耗电量计算的。\n
+    只有在 Android 提供组件的运行时间时，这里才会显示该时间。多个组件可能同时运行。部分耗电量也可能显示在“应用”中，请勿将两处的总数相加。</string>
+    <string name="help_analysis_rails">您也可以在“历史记录”中查看这些电表的读数。不同电表的测量范围可能重叠，请分别比较各项读数，不要将它们相加。</string>
+    <string name="help_analysis_cpu" formatted="false">如果设备发热，可以在这里查看哪些应用和系统任务正在占用处理器。即使您在上方选择了过去的时段，列表也会显示最新读数。\n
+    顶部的百分比表示整个处理器的使用率。列表中的 100% 表示占满一个核心。应用同时使用多个核心时，使用率可能超过 100%。这些百分比反映处理器的繁忙程度。耗电量请在“应用”中查看。\n
+    点按任意一行即可暂停更新并查看详情。点按“继续”即可恢复列表更新。\n
+    使用 Shizuku 或 root 可以实时读取数据。使用 ADB 权限时，Android 可能只提供较早的读数。请注意查看测量时间。</string>
+    <string name="help_analysis_privacy">记录功能默认关闭。开启后，Battery Monitor 会保存您使用过哪些应用、使用时间以及能获取的耗电量估算值。您可以在此设备上查看最近 30 天的记录。这些记录不会发送到其他地方，也不会纳入备份。\n
+    如需停止记录，请打开“设置”→“高级”，然后点按“记录应用使用情况”。之前的记录会保留。\n
+    如需清除这些记录，请在同一页面选择“删除应用使用数据”。如果记录功能仍然开启，新数据会继续保存。您也可以在 Android 设置中撤销使用情况访问权限。</string>
+    <string name="help_clear_app_usage">此操作会删除已保存的应用活动和耗电量估算值。屏幕使用时间和电池历史记录会保留。如果不想保存新数据，请先停止记录。您也可以在 Android 设置中撤销使用情况访问权限。</string>
+    <string name="help_diag_app_usage">这里的日期和时间表示 Battery Monitor 上次读取应用活动和耗电量的时间。点按“应用使用情况”即可打开“电池分析”。\n
+    如需读取应用活动，请在 Android 中授予使用情况访问权限，或通过 ADB、Shizuku 或 root 授权。</string>
+    <string name="adb_help_package_usage_stats">PACKAGE_USAGE_STATS 是可选权限。在支持的设备上，同时授予该权限和 DUMP 后，Battery Monitor 就能读取 Android 为各个应用估算的耗电量。部分设备不提供这些估算值。\n
+    如果 Android 阻止访问应用使用情况，请在系统设置中允许访问。您还需要在“电池分析”中开启记录。</string>
 </resources>

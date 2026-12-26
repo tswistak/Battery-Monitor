@@ -1210,6 +1210,7 @@
     <string name="help_licenses_unavailable">تعذرت قراءة معلومات الترخيص هذه. ارجع إلى قائمة التراخيص أو أعد تثبيت التطبيق.</string>
     <string name="help_cat_privacy" formatted="false">الخصوصية</string>
     <string name="help_privacy" formatted="false">يعالج Battery Monitor معلومات البطارية والجهاز محليًا، بما في ذلك القيم التي يكشف عنها الجهاز مثل الرقم التسلسلي للبطارية. لا ينقل هذه المعلومات ولا يجمعها على خوادم خارجية.\n
+    إذا فعّلت التسجيل في «تحليل البطارية»، يحفظ Battery Monitor أسماء التطبيقات التي تستخدمها وأوقات استخدامها. يبقى سجلّ النشاط وتقديرات استهلاك الطاقة لآخر 30 يومًا على جهازك ولا تُضمّن هذه البيانات في النسخ الاحتياطية.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">سياسة الخصوصية الكاملة</a></string>
     <string name="help_cat_no_warranty" formatted="false">لا ضمان</string>
@@ -1309,4 +1310,168 @@
     <string name="unit_hours">%dس</string>
     <string name="unit_minutes">%dد</string>
     <string name="unit_seconds" formatted="true">%dث</string>
+
+    <string name="nav_analysis">تحليل البطارية</string>
+    <string name="analysis_on">الشاشة قيد التشغيل</string>
+    <string name="analysis_off">الشاشة مطفأة</string>
+    <string name="analysis_session">منذ فصل الشاحن</string>
+    <string name="analysis_since_reset">منذ إعادة الضبط</string>
+    <string name="analysis_apps">التطبيقات</string>
+    <string name="analysis_system">النظام</string>
+    <string name="analysis_live">العمليات المباشرة</string>
+    <string name="analysis_drop">استهلاك البطارية</string>
+    <string name="analysis_rate">%1$s%%/ساعة</string>
+    <string name="analysis_device">على البطارية · %1$s</string>
+    <string name="analysis_plugged">الوقت المستبعد أثناء الاتصال بالطاقة · %1$s</string>
+    <string name="analysis_partial">بيانات جزئية</string>
+    <string name="analysis_missing">أبقِ المراقبة مفعّلة لمعرفة مدة تشغيل الشاشة ومعدل استنزاف البطارية بعد فصل الشاحن.</string>
+    <string name="analysis_more">خيارات القياس</string>
+    <string name="analysis_measure">بدء قياس جديد</string>
+    <string name="analysis_reset">إعادة ضبط الإحصاءات</string>
+    <string name="analysis_reset_detail">هل تريد بدء حساب وقت الشاشة واستنزاف البطارية من الآن؟ سيحلّ هذا الوقت محل تاريخ إعادة الضبط السابق. سيبقى السجل ونشاط التطبيقات محفوظين.</string>
+
+    <string name="analysis_optin">هل تريد تسجيل نشاط التطبيقات؟</string>
+    <string name="analysis_privacy">يمكن أن تكشف أسماء التطبيقات وأوقات استخدامها عن عاداتك. يبدأ التسجيل عند تفعيله. تبقى بيانات النشاط وتقديرات الطاقة لآخر 30 يومًا على هذا الجهاز ولا تُرسل أو تُصدّر مطلقًا. يمكنك إيقاف التسجيل أو حذف البيانات من الإعدادات المتقدمة.</string>
+    <string name="analysis_enable">تفعيل التسجيل</string>
+    <string name="analysis_access">لم تمنح إذن الوصول إلى بيانات الاستخدام. يمكن لنظام Android توفير مدة تشغيل التطبيقات في المقدمة بعد منح الإذن. تظل إحصاءات الشاشة متاحة بدونه.</string>
+    <string name="analysis_grant">فتح إعدادات الوصول إلى بيانات الاستخدام</string>
+    <string name="analysis_empty">لم يُسجَّل أي نشاط للتطبيقات خلال هذه الفترة. افتح تطبيقًا ثم عُد إلى هنا، أو اختر فترة أخرى.</string>
+    <string name="analysis_error">تعذّر تحميل التحليل. جرّب التحديث.</string>
+    <string name="analysis_no_settings">لا توجد شاشة إعدادات مطابقة على هذا الجهاز.</string>
+    <string name="analysis_profile">%1$s · الملف الشخصي %2$d</string>
+
+    <string name="analysis_sort">ترتيب حسب</string>
+    <string name="analysis_sort_drain">انخفاض بطارية الجهاز</string>
+    <string name="analysis_time">الوقت في المقدمة</string>
+    <string name="analysis_energy">استهلاك الطاقة</string>
+    <string name="analysis_source">النشاط · %1$s</string>
+    <string name="analysis_energy_source">تقديرات Android · %1$s · %2$s</string>
+    <string name="analysis_shared">يُدرج Android هذه التطبيقات تحت معرّف مستخدم واحد (UID). يُعرض استهلاك الطاقة والوقت للمجموعة بأكملها.</string>
+    <string name="analysis_while">استنزاف بطارية الجهاز أثناء فتح هذا التطبيق</string>
+    <string name="analysis_estimate">≈ يبيّن مقدار الانخفاض التقريبي في شحن بطارية الجهاز بأكمله، بما في ذلك استهلاك التطبيقات في الخلفية. لا نحسب الفترات التي كان فيها الجهاز موصولًا بمصدر طاقة أو كانت فيها عدة تطبيقات مفتوحة جنبًا إلى جنب.</string>
+    <string name="analysis_drain_hint">≈ يبيّن مقدار انخفاض شحن بطارية الجهاز بأكمله أثناء وجود التطبيق في المقدمة.</string>
+    <string name="analysis_fg">المقدمة</string>
+    <string name="analysis_bg">الخلفية</string>
+    <string name="analysis_service">خدمات المقدمة</string>
+    <string name="analysis_history">عرض في السجل</string>
+    <string name="analysis_info">معلومات التطبيق</string>
+    <string name="analysis_no_energy">لا تتوفّر تقديرات استهلاك الطاقة من Android لهذه الفترة. جرّب فترة أطول.</string>
+    <string name="analysis_energy_access">تتطلّب تقديرات استهلاك الطاقة من Android أذونات ADB أو Shizuku أو صلاحيات الروت. تحقّق من الوصول في الإعدادات المتقدمة.</string>
+    <string name="analysis_energy_waiting">حُفظت قراءة واحدة. سيظهر استهلاك الطاقة بعد القراءة التالية. يمكنك أيضًا تحديث هذه الشاشة لاحقًا.</string>
+    <string name="analysis_energy_invalid">قدّم Android تقريرًا ناقصًا أو بتنسيق تعذّر على Battery Monitor قراءته.</string>
+    <string name="analysis_energy_reset">أعاد Android ضبط عدّادات الطاقة. نحتاج إلى قراءة أخرى لحساب الاستهلاك.</string>
+    <string name="analysis_energy_changed">تغيّر مصدر القراءات. يحتاج Battery Monitor إلى قراءة أخرى من المصدر نفسه.</string>
+    <string name="analysis_energy_unavailable">تعذّرت قراءة تقرير استهلاك الطاقة من Android. يختلف توفّر التقرير حسب الجهاز.</string>
+    <string name="analysis_total">الإجمالي بحسب Android</string>
+    <string name="analysis_unassigned">غير منسوب إلى التطبيقات</string>
+
+    <string name="analysis_components">مكوّنات النظام</string>
+    <string name="analysis_component_share">تُظهر النسب المئوية حصة كل مكوّن من إجمالي استهلاك الطاقة حسب تقديرات Android.</string>
+    <string name="analysis_overlap">تُظهر هذه القيم الاستهلاك نفسه الوارد في قائمة التطبيقات مصنّفًا حسب المكوّن. لا تجمع إجمالي القائمتين.</string>
+    <string name="analysis_rails">قراءات العتاد</string>
+    <string name="analysis_rails_note">قراءات مستقلة من أجهزة قياس الطاقة في السجل. قد تتداخل القنوات.</string>
+
+    <string name="analysis_torch">المصباح اليدوي</string>
+    <string name="analysis_cell">شبكة الجوّال</string>
+    <string name="analysis_sensors">أجهزة الاستشعار</string>
+    <string name="analysis_phone">المكالمات</string>
+    <string name="analysis_doze">العرض المحيطي</string>
+    <string name="analysis_idle">الخمول</string>
+    <string name="analysis_wake">أقفال التنشيط</string>
+    <string name="analysis_services">خدمات النظام</string>
+
+    <string name="analysis_history_session">آخر فترة تفريغ للبطارية</string>
+    <string name="analysis_history_full">منذ آخر شحن كامل</string>
+    <string name="analysis_history_idle">آخر فترة كانت فيها الشاشة مطفأة</string>
+    <string name="analysis_history_measurement">منذ بدء القياس</string>
+    <string name="analysis_history_today">اليوم</string>
+    <string name="analysis_history_boot">منذ آخر إعادة تشغيل</string>
+    <string name="analysis_history_no_anchor">لا يوجد سجل بعد</string>
+    <string name="analysis_history_start">وقت البدء</string>
+    <string name="analysis_history_end">حتى نهاية هذه الدقيقة</string>
+    <string name="analysis_history_whole_days">استخدام أيام كاملة</string>
+    <string name="analysis_history_set_times">تحديد وقتَي البدء والانتهاء</string>
+    <string name="analysis_history_activity">النشاط</string>
+    <string name="analysis_history_hint">انقر على الرسم البياني لمعرفة التطبيق الذي كان في المقدمة في تلك اللحظة. يمكنك تفعيل تسجيل نشاط التطبيقات في «تحليل البطارية».</string>
+    <string name="analysis_history_show">إظهار النشاط</string>
+    <string name="analysis_history_hide">إخفاء النشاط</string>
+    <string name="analysis_history_analyze">تحليل هذه الفترة</string>
+    <string name="analysis_history_apps">تطبيقات المقدمة</string>
+    <string name="analysis_history_no_app">لم يُسجَّل أي تطبيق</string>
+    <string name="analysis_history_no_screen">حالة الشاشة غير معروفة</string>
+    <string name="analysis_history_no_data">لم يُسجَّل أي نشاط لهذه الفترة</string>
+    <string name="analysis_history_unavailable">تعذّر تحميل النشاط</string>
+    <string name="analysis_history_highlight">التطبيق المميّز · %1$s</string>
+    <string name="analysis_history_pick_apps">تمييز التطبيقات</string>
+    <string name="analysis_history_pick_hint">اختر ما يصل إلى %1$d تطبيقات. ألغِ التحديد لعرض جميع التطبيقات.</string>
+
+    <string name="analysis_cpu_access">قراءات العمليات غير متاحة. فعّل Shizuku أو صلاحيات الروت في الإعدادات المتقدمة للحصول على قراءات مباشرة. قد يوفّر ADB آخر عيّنة من Android عند منح إذن DUMP وإذن الوصول إلى بيانات الاستخدام.</string>
+    <string name="analysis_cpu_reading">جارٍ قياس استخدام المعالج…</string>
+    <string name="analysis_cpu_empty">لم تظهر عمليات نشطة في هذه العيّنة.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">العمليات · %1$d</string>
+    <string name="analysis_cpu_total">استخدام معالج الجهاز</string>
+    <string name="analysis_cpu_pause">إيقاف مؤقت</string>
+    <string name="analysis_cpu_resume">استئناف</string>
+    <string name="analysis_cpu_window">مدة العيّنة · %1$.1f ث</string>
+    <string name="analysis_cpu_age">عيّنة Android · مرّ عليها %1$d ث عند آخر تحديث</string>
+    <string name="analysis_cpu_unknown_age">عيّنة Android · عمرها غير معروف</string>
+    <string name="analysis_cpu_scale" formatted="false">في إحصاءات العمليات، تعني نسبة 100% استخدام نواة واحدة بالكامل. اختر صفًا لإيقاف التحديث مؤقتًا وفحص العيّنة.</string>
+    <string name="analysis_cpu_split">المستخدم %1$s · النواة %2$s</string>
+
+    <string name="pref_analysis_summary">وقت الشاشة واستنزاف البطارية</string>
+    <string name="analysis_summary_hidden">مخفي</string>
+    <string name="analysis_summary_waiting">لم يُسجَّل بعد أي وقت على البطارية</string>
+
+    <string name="pref_app_usage_recording">تسجيل استخدام التطبيقات</string>
+    <string name="pref_app_usage_recording_off">متوقف. افتح «تحليل البطارية» لمراجعة إشعار الخصوصية وتفعيل التسجيل.</string>
+    <string name="pref_app_usage_recording_on">مفعّل. انقر لإيقاف التسجيل والاحتفاظ بالبيانات الحالية.</string>
+    <string name="pref_clear_app_usage">حذف بيانات استخدام التطبيقات</string>
+    <string name="pref_clear_app_usage_summary">إزالة نشاط التطبيقات المسجّل وتقديرات الطاقة من هذا الجهاز.</string>
+    <string name="pref_clear_app_usage_question">هل تريد حذف كل نشاط التطبيقات وتقديرات الطاقة التي حفظها Battery Monitor؟ لا يمكن التراجع عن هذا الإجراء. سيبقى وقت الشاشة وسجل البطارية محفوظين. سيستمر التسجيل إذا كان مفعّلًا.</string>
+    <string name="pref_clear_app_usage_confirm">حذف</string>
+    <string name="pref_app_usage_stopped">توقّف تسجيل استخدام التطبيقات</string>
+    <string name="pref_app_usage_cleared">حُذفت بيانات استخدام التطبيقات</string>
+    <string name="pref_app_usage_update_failed">تعذّر تحديث بيانات استخدام التطبيقات. حاوِل مرة أخرى.</string>
+
+    <string name="diag_app_usage">استخدام التطبيقات</string>
+    <string name="diag_app_usage_on">التسجيل مفعّل</string>
+    <string name="diag_app_usage_off">التسجيل متوقف</string>
+    <string name="diag_usage_access_yes">الوصول المباشر إلى بيانات الاستخدام متاح</string>
+    <string name="diag_usage_access_no">الوصول المباشر إلى بيانات الاستخدام غير متاح</string>
+    <string name="diag_app_usage_read">آخر تحقق من نشاط التطبيقات عبر %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">لم ينجح التحقق من نشاط التطبيقات بعد</string>
+    <string name="diag_app_energy_read">آخر قراءة للطاقة · %1$s</string>
+
+    <string name="help_analysis_summary">اختر «منذ فصل الشاحن» أو «منذ إعادة الضبط». عند توصيل الشاحن، يعرض الخيار الأول آخر فترة عمل فيها الجهاز على البطارية. اختر «مخفي» لإخفاء الملخّص من «الحالة الحالية».</string>
+    <string name="help_analysis_ranges">افصل الشاحن واترك المراقبة مفعّلة. اختر فترة لمقارنة سرعة نفاد شحن البطارية عندما تكون الشاشة مضاءة وعندما تكون مطفأة. لا تحتاج إلى أذونات إضافية.\n
+    لمعرفة سبب انخفاض الشحن فجأة، حدّد فترة في «السجل» واضغط على «تحليل هذه الفترة».</string>
+    <string name="help_analysis_measurement">لمعرفة مقدار انخفاض الشحن أثناء اللعب، اضغط على «بدء قياس جديد» قبل بدء اللعبة. بعد الانتهاء، اختر «منذ بدء القياس» لرؤية النتيجة.\n
+    يبدأ خيار «إعادة ضبط الإحصاءات» فترة «منذ إعادة الضبط» من جديد. يحتفظ الخياران بسجلّ البطارية ونشاط التطبيقات.</string>
+    <string name="help_analysis_rates" formatted="false">نعتبر الشاشة مضاءة عندما يكون Android جاهزًا للاستجابة للمساتك.\n
+    إذا انخفض الشحن من 80% إلى 74%، نعرض استهلاكًا قدره 6% (ست نقاط مئوية). إذا حدث ذلك خلال ساعتين، فالمتوسط 3% في الساعة.</string>
+    <string name="help_analysis_partial">لا نحسب فترات انقطاع المراقبة أو اتصال الجهاز بمصدر طاقة. إذا بدأت المراقبة بعد فصل الشاحن، فلن ترى سوى جزء من الفترة. تعني الشرطة أن البيانات لا تكفي لحساب المعدّل.</string>
+    <string name="help_analysis_apps" formatted="false">اقرأ إشعار الخصوصية ثم اضغط على «تفعيل التسجيل». إذا طلب Android إذن الوصول إلى بيانات استخدام التطبيقات، فاسمح به. استخدم بعض التطبيقات ثم اختر فترة تشمل وقت استخدامها.\n
+    اضغط على «ترتيب حسب» لمقارنة التطبيقات حسب مدة الاستخدام أو انخفاض شحن البطارية أو استهلاك الطاقة بوحدة mAh. تظهر القيمة التي تختارها أولًا.\n
+    ≈ 0% يعني أن شحن البطارية لم ينخفض بشكل ملحوظ أثناء استخدام التطبيق. تعني الشرطة أن البيانات لم تكن كافية.</string>
+    <string name="help_analysis_foreground">الوقت في المقدّمة هو المدّة التي كان فيها التطبيق مفتوحًا على الشاشة. عند تقسيم الشاشة، قد تُحتسب الدقائق نفسها لكلا التطبيقين.\n
+    اضغط على «عرض في السجل» لتمييز التطبيق. في «السجل»، فعّل «النشاط» لمعرفة التطبيق الذي كان مفتوحًا وما إذا كانت الشاشة مضاءة. اضغط على نقطة في الرسم البياني أو افتح «الأحداث». يمكنك تمييز عدة تطبيقات عند عرض الرسم البياني بملء الشاشة.</string>
+    <string name="help_analysis_energy">على بعض الأجهزة، يقدّر Android مقدار الشحن الذي استهلكه كل تطبيق وكل مكوّن بوحدة mAh. وقد يجمع عدة تطبيقات معًا.\n
+    فعّل التسجيل واختر أذونات ADB أو Shizuku أو صلاحيات الروت في «الإعدادات» ← «متقدم». يحتاج Battery Monitor إلى قراءتين يمكن مقارنتهما لحساب الاستهلاك بينهما. راجع آخر قراءة في «التشخيص» ← «تشغيل المراقبة».</string>
+    <string name="help_analysis_components" formatted="false">إذا قدّر Android أن الشاشة استهلكت 20 mAh من إجمالي 80 mAh، فحصتها 25%. تتعلّق هذه النسبة بالطاقة المستهلكة خلال الفترة المحدّدة.\n
+    لا تظهر مدة تشغيل المكوّن إلا إذا وفّرها Android. قد تعمل عدة مكوّنات في الوقت نفسه. قد يظهر بعض استهلاكها أيضًا ضمن «التطبيقات»، لذا لا تجمع الإجماليين.</string>
+    <string name="help_analysis_rails">تظهر هذه العدّادات أيضًا في «السجل». قد يقيس عدّادان استهلاك بعض الأجزاء نفسها، لذا قارن قراءاتهما كلًّا على حدة دون جمعها.</string>
+    <string name="help_analysis_cpu" formatted="false">إذا شعرت بأن جهازك ساخن، فتحقّق من التطبيقات ومهام النظام التي تُشغل المعالج. تعرض القائمة آخر قراءة حتى لو اخترت فترة سابقة في الأعلى.\n
+    تُظهر النسبة في الأعلى مدى انشغال المعالج بأكمله. في القائمة، تعني 100% أن نواة واحدة مشغولة بالكامل. قد يتجاوز التطبيق 100% إذا استخدم عدة أنوية. تعبّر هذه النسب عن استخدام المعالج. يظهر استهلاك البطارية بشكل منفصل ضمن «التطبيقات».\n
+    اضغط على صف لإيقاف التحديث مؤقتًا وعرض التفاصيل. اضغط على «استئناف» لتحديث القائمة من جديد.\n
+    يتيح Shizuku أو الروت عرض القراءات مباشرة. مع أذونات ADB، قد يوفّر Android قراءة قديمة فقط. تحقّق من وقت تسجيلها.</string>
+    <string name="help_analysis_privacy">التسجيل متوقّف تلقائيًا. إذا فعّلته، يحفظ Battery Monitor التطبيقات التي تستخدمها وأوقات استخدامها وأي تقديرات متاحة لاستهلاك الطاقة. يمكنك مراجعة آخر 30 يومًا على هذا الجهاز. لا تُرسل هذه البيانات أبدًا ولا تُضمّن في النسخ الاحتياطية.\n
+    لإيقاف التسجيل، افتح «الإعدادات» ← «متقدم» واضغط على «تسجيل استخدام التطبيقات». ستبقى البيانات السابقة محفوظة.\n
+    لمحوها، اختر «حذف بيانات استخدام التطبيقات» على الشاشة نفسها. إذا ظلّ التسجيل مفعّلًا، فستُحفظ بيانات جديدة. يمكنك أيضًا سحب إذن الوصول إلى بيانات الاستخدام من إعدادات Android.</string>
+    <string name="help_clear_app_usage">يحذف هذا الخيار نشاط التطبيقات المسجّل وتقديرات استهلاك الطاقة. يبقى وقت استخدام الشاشة وسجلّ البطارية متاحين. لمنع تسجيل بيانات جديدة، أوقف التسجيل أولًا. يمكنك أيضًا سحب إذن الوصول إلى بيانات الاستخدام من إعدادات Android.</string>
+    <string name="help_diag_app_usage">تبيّن التواريخ آخر مرة قرأ فيها Battery Monitor بيانات نشاط التطبيقات واستهلاك الطاقة. اضغط على «استخدام التطبيقات» لفتح «تحليل البطارية».\n
+    لقراءة النشاط، يحتاج Battery Monitor إلى إذن الوصول إلى بيانات الاستخدام في Android أو إلى صلاحيات عبر ADB أو Shizuku أو الروت.</string>
+    <string name="adb_help_package_usage_stats">إذن PACKAGE_USAGE_STATS اختياري. عند منحه مع إذن DUMP، قد يتمكّن Battery Monitor من قراءة تقديرات Android لاستهلاك كل تطبيق من شحن البطارية. لا توفّر بعض الأجهزة هذه التقديرات.\n
+    إذا حظر Android الوصول إلى بيانات الاستخدام، فاسمح به في إعدادات النظام. عليك أيضًا تفعيل التسجيل في «تحليل البطارية».</string>
 </resources>

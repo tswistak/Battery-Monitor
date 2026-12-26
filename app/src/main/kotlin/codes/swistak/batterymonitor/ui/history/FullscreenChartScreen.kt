@@ -36,9 +36,13 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -83,6 +87,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -171,8 +176,20 @@ internal fun FullscreenChartScreen(
     onRetry: () -> Unit,
     onBack: () -> Unit,
     onViewportObserved: (HistoryRangeState, Int, Long) -> Unit,
+    activity: HistoryActivityFilter? = null,
+    onActivity: (HistoryActivityFilter?) -> Unit = {},
+    onAnalyze: (HistoryRangeState) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val timeline = rememberHistoryActivity(state.range, activity)
+    var pickingApps by rememberSaveable { mutableStateOf(false) }
+    val canPickApps = timeline != null && timeline.byApp.isNotEmpty()
+    if (pickingApps && timeline != null && applicationDialogsAllowed()) {
+        HistoryAppPicker(timeline, onDismiss = { pickingApps = false }) {
+            pickingApps = false
+            onActivity(it)
+        }
+    }
     val locale = LocalConfiguration.current.locales[0]
     val zone = rememberHistoryTimeZone()
     val settings = remember(context) {
@@ -746,13 +763,47 @@ internal fun FullscreenChartScreen(
                         true,
                     ) { editChart("settings") }
                 }
-                if (!showZoom) Box {
+                Box {
                     ChartIcon(
                         R.drawable.ui_more,
                         R.string.history_chart_more,
                         true,
                     ) { overflowMenu = true }
                     DropdownMenu(overflowMenu, onDismissRequest = { overflowMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.analysis_history_analyze)) },
+                            enabled = lineData != null,
+                            onClick = {
+                                overflowMenu = false
+                                stopNativeMotion()
+                                val viewport = currentNativeViewport() ?: state.viewport
+                                onViewport(viewport, chartWidth)
+                                onAnalyze(viewport)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (activity == null) R.string.analysis_history_show
+                                        else R.string.analysis_history_hide,
+                                    ),
+                                )
+                            },
+                            onClick = {
+                                overflowMenu = false
+                                onActivity(if (activity == null) HistoryActivityFilter() else null)
+                            },
+                        )
+                        if (canPickApps) DropdownMenuItem(
+                            text = { Text(stringResource(R.string.analysis_history_pick_apps)) },
+                            onClick = {
+                                overflowMenu = false
+                                pickingApps = true
+                            },
+                        )
+                        if (showZoom) return@DropdownMenu
+                        HorizontalDivider()
                         if (!showScale) DropdownMenuItem(
                             text = { Text(stringResource(R.string.history_chart_settings)) },
                             onClick = {
@@ -1014,7 +1065,8 @@ internal fun FullscreenChartScreen(
                         (rendererXAxis as FullscreenEventRenderer).updateEvents(
                             eventTimes,
                             timeAxis,
-                            colors.onSurfaceVariant.toArgb(),
+                            colors,
+                            timeline,
                         )
                         notifyDataSetChanged()
                         setVisibleXRangeMinimum(minOf(1f, xAxis.axisMaximum))
@@ -1133,6 +1185,9 @@ internal fun FullscreenChartScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (timeline !=
+                        null
+                    ) HistoryActivityCaption(timeline, key?.let(::readingTime), compact = true)
                 }
                 ChartIcon(
                     R.drawable.ui_forward,
@@ -1142,6 +1197,9 @@ internal fun FullscreenChartScreen(
                     (points.isNotEmpty() && selectedIndex != points.lastIndex) || state.viewport.end < state.range.end,
                 ) {
                     stepSelection(false)
+                }
+                if (canPickApps && chartWidth >= with(LocalDensity.current) { 480.dp.roundToPx() }) {
+                    ChartIcon(R.drawable.ui_layers, R.string.analysis_history_pick_apps, true) { pickingApps = true }
                 }
                 val events = model?.events.orEmpty()
                 if (events.isNotEmpty()) Box {
@@ -1175,6 +1233,64 @@ internal fun FullscreenChartScreen(
             }
         }
     }
+}
+
+@Composable
+private fun HistoryAppPicker(
+    timeline: HistoryActivity,
+    onDismiss: () -> Unit,
+    onApply: (HistoryActivityFilter) -> Unit,
+) {
+    val options = remember(timeline) {
+        timeline.byApp.values.sortedWith(
+            compareBy<HistoryActivity.AppBand> { it !in timeline.highlights }.thenBy { it.name.lowercase() },
+        )
+    }
+    var draft by rememberSaveable { mutableStateOf(timeline.highlights.map { it.id }) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.analysis_history_pick_apps)) },
+        text = {
+            LazyColumn {
+                item {
+                    Text(
+                        if (options.isEmpty()) stringResource(R.string.analysis_history_no_app)
+                        else stringResource(R.string.analysis_history_pick_hint, MAX_HIGHLIGHTED_APPS),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                items(options) { app ->
+                    val index = draft.indexOf(app.id)
+                    val checked = index >= 0
+                    val enabled = checked || draft.size < MAX_HIGHLIGHTED_APPS
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = BatterySpacing.touch)
+                            .toggleable(checked, enabled, Role.Checkbox) {
+                                draft = if (it) draft + app.id else draft - app.id
+                            },
+                        horizontalArrangement = Arrangement.spacedBy(BatterySpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked, onCheckedChange = null, enabled = enabled)
+                        if (checked) Text(
+                            "${index + 1}.",
+                            color = MaterialTheme.colorScheme.appBandColor(index),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Text(app.name, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onApply(HistoryActivityFilter(draft.filter { it in timeline.byApp })) }) {
+                Text(stringResource(R.string.history_component_apply))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 private data class PreparedChartData(
@@ -1227,6 +1343,11 @@ private class FullscreenEventRenderer(private val chart: LineChartView) :
     ) {
     private val position = FloatArray(2)
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private val bandPaint = Paint()
+    private var activity: HistoryActivity? = null
+    private lateinit var palette: androidx.compose.material3.ColorScheme
+
     private val connectedLine = powerLine(ConnectedMarkerDash.value)
     private val disconnectedLine = powerLine(DisconnectedMarkerDash.value)
     private var times: Map<Int, List<Long>> = emptyMap()
@@ -1238,7 +1359,15 @@ private class FullscreenEventRenderer(private val chart: LineChartView) :
         enableDashedLine(dashDp * density, PowerMarkerGap.value * density, 0f)
     }
 
-    fun updateEvents(times: Map<Int, List<Long>>, timeAxis: DetailedHistoryTimeAxis, eventColor: Int) {
+    fun updateEvents(
+        times: Map<Int, List<Long>>,
+        timeAxis: DetailedHistoryTimeAxis,
+        colors: androidx.compose.material3.ColorScheme,
+        activity: HistoryActivity?,
+    ) {
+        this.activity = activity
+        palette = colors
+        val eventColor = colors.onSurfaceVariant.toArgb()
         this.times = times
         this.timeAxis = timeAxis
         connectedLine.lineColor = eventColor
@@ -1246,9 +1375,53 @@ private class FullscreenEventRenderer(private val chart: LineChartView) :
         dotPaint.color = eventColor
     }
 
+    private companion object {
+        const val BAND_ALPHA = 180
+        const val BAND_HEIGHT_DP = 4
+        const val BAND_OFFSET_DP = 6
+    }
+
+    private fun drawActivity(
+        c: NativeCanvas,
+        timeline: HistoryActivity,
+        axis: DetailedHistoryTimeAxis,
+        x: (Long) -> Float,
+    ) {
+        val density = chart.resources.displayMetrics.density
+        val baseline = chart.viewPortHandler.contentRect.bottom
+        val start = axis.time(chart.lowestVisibleX)
+        val end = axis.time(chart.highestVisibleX)
+        fun band(intervals: List<HistoryRangeState>, color: Int, bottom: Float) {
+            bandPaint.color = color
+            bandPaint.alpha = BAND_ALPHA
+            val first = intervals.binarySearch { if (it.end <= start) -1 else 1 }.inv()
+            for (i in first until intervals.size) {
+                val span = intervals[i]
+                if (span.start >= end) break
+                c.drawRect(
+                    x(maxOf(start, span.start)),
+                    bottom - BAND_HEIGHT_DP * density,
+                    x(minOf(end, span.end)),
+                    bottom,
+                    bandPaint,
+                )
+            }
+        }
+        val step = BAND_OFFSET_DP * density
+        val screen = baseline - maxOf(1, timeline.highlights.size) * step
+        band(timeline.off, palette.outlineVariant.toArgb(), screen)
+        band(timeline.on, palette.primary.toArgb(), screen)
+        if (timeline.highlights.isEmpty()) band(timeline.foreground, palette.tertiary.toArgb(), baseline)
+        timeline.highlights.forEachIndexed { index, app ->
+            val bottom = screen + (index + 1) * step
+            band(timeline.foreground, palette.outlineVariant.toArgb(), bottom)
+            band(app.spans, palette.appBandColor(index).toArgb(), bottom)
+        }
+    }
+
     override fun renderLimitLines(c: NativeCanvas) {
         super.renderLimitLines(c)
-        if (times.isEmpty()) return
+        if (times.isEmpty() && activity == null) return
         val axis = timeAxis ?: return
         val transform = transformer ?: return
         val plot = chart.viewPortHandler.contentRect
@@ -1258,18 +1431,20 @@ private class FullscreenEventRenderer(private val chart: LineChartView) :
         val dotSpacing = RebootMarkerSpacing.value * density
         c.withClip(plot) {
             // Read the native transform every frame, including while the viewport is in motion.
+            fun x(time: Long): Float {
+                position[0] = axis.x(time)
+                position[1] = 0f
+                transform.pointValuesToPixel(position)
+                return position[0]
+            }
+            activity?.let { drawActivity(c, it, axis, ::x) }
             forEachHistoryEventMarker(
                 times,
                 plot.left,
                 plot.right,
                 dotRadius,
                 connectedLine.lineWidth * density,
-                screenX = { time ->
-                    position[0] = axis.x(time)
-                    position[1] = 0f
-                    transform.pointValuesToPixel(position)
-                    position[0]
-                },
+                screenX = ::x,
             ) { code, x ->
                 when (code) {
                     HistoryEvent.REBOOT -> forEachRebootDot(

@@ -145,6 +145,10 @@ class SettingsCompatibilityInstrumentedTest {
         val defaults = SettingsBackup.exportToJson(source).getJSONObject("settings")
         assertTrue(defaults.getBoolean(SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL))
         assertEquals(
+            SettingsContract.ANALYSIS_SESSION,
+            defaults.getString(SettingsContract.KEY_ANALYSIS_SUMMARY),
+        )
+        assertEquals(
             SettingsContract.HISTORY_SAMPLING_MODE_STANDARD,
             defaults.getString(SettingsContract.KEY_HISTORY_SAMPLING_MODE),
         )
@@ -182,6 +186,7 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_COLOR_SOURCE to "BatteryBlue",
             SettingsContract.KEY_BRIGHTNESS to "TrueBlack",
             SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL to false,
+            SettingsContract.KEY_ANALYSIS_SUMMARY to SettingsContract.ANALYSIS_SINCE_RESET,
             SettingsContract.KEY_VITAL_SIGNS_CONTENT to setOf(
                 "charge",
                 "current",

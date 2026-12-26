@@ -14,14 +14,26 @@ import org.junit.Test
 
 class SectionNavigatorTest {
     @Test
-    fun `the release registry has six stable destinations and excludes the widgets gallery`() {
+    fun `analysis follows history and unknown routes still open current state`() {
         assertEquals(
-            listOf("current", "history", "alarms", "diagnostics", "settings", "help"),
+            listOf("current", "history", "analysis", "alarms", "diagnostics", "settings", "help"),
             SectionRegistry.destinations.map { it.owner.route },
         )
         assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("widgets"))
-        assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("analysis"))
+        assertEquals(SectionOwner.ANALYSIS, SectionRegistry.owner("analysis"))
         assertEquals(SectionOwner.CURRENT, SectionRegistry.owner("unknown"))
+    }
+
+    @Test
+    fun `analysing a chart and opening help preserves the way back to that chart`() {
+        val navigator = SectionNavigator(SectionOwner.HISTORY)
+        navigator.openDetail(SectionOwner.ANALYSIS, "analysis:10:20")
+        navigator.openDetail(SectionOwner.HELP, "help:analysis_help")
+        assertTrue(navigator.back())
+        assertEquals("analysis:10:20", navigator.detail)
+        assertTrue(navigator.back())
+        assertEquals(SectionOwner.HISTORY, navigator.selected)
+        assertEquals(null, navigator.detail)
     }
 
     @Test

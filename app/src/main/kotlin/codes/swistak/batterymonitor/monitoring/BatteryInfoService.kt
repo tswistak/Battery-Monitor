@@ -502,17 +502,37 @@ class BatteryInfoService : Service() {
             sample = { lock -> update(null, historySampleWakeLock = lock) },
         )
     }
+
+    private val screenUsage by lazy {
+        ScreenUsageRecorder(applicationContext, monitoringPersistence, historyMaintenance)
+    }
     private val historyPowerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            historySampling.reconcile()
-            // A bound client can keep the service alive after the user stops monitoring.
-            if (intent.action == MonitoringDesiredState.ACTION_CHANGED &&
-                intent.hasExtra(MonitoringDesiredState.EXTRA_STOPPED_AT)
-            ) {
-                ratingMonitoring?.stop(intent.getLongExtra(MonitoringDesiredState.EXTRA_STOPPED_AT, 0L))
+            if (intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_SCREEN_OFF) {
+                if (historySamplingSession) {
+                    screenUsage.observe(
+                        runCatching { registerReceiver(null, batteryChanged) }.getOrNull(),
+                        BatteryMeasurementTime.now(),
+                        intent.action == Intent.ACTION_SCREEN_ON,
+                    )
+                }
+                return
             }
+
+            // A bound client can keep the service alive after the user stops monitoring.
+            if (intent.action == MonitoringDesiredState.ACTION_CHANGED) {
+                if (!BackgroundServiceWatchdog.isServiceDesired(context)) {
+                    historySamplingSession = false
+                    screenUsage.stop()
+                }
+                if (intent.hasExtra(MonitoringDesiredState.EXTRA_STOPPED_AT)) {
+                    ratingMonitoring?.stop(intent.getLongExtra(MonitoringDesiredState.EXTRA_STOPPED_AT, 0L))
+                }
+            }
+            historySampling.reconcile()
         }
     }
+
     private val runPredictorUpdate = Runnable {
         historySampling.reconcile()
         update(null)
@@ -678,6 +698,8 @@ class BatteryInfoService : Service() {
             historyPowerReceiver,
             IntentFilter().apply {
                 addAction(MonitoringDesiredState.ACTION_CHANGED)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(BackgroundHistorySampling.ACTION_POWER_ALLOWLIST_CHANGED)
                 addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -693,6 +715,7 @@ class BatteryInfoService : Service() {
         ratingMonitoring?.stop()
         historySamplingSession = false
         historySampling.stop()
+        if (historyPowerReceiverRegistered) screenUsage.stop()
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
@@ -1260,6 +1283,7 @@ class BatteryInfoService : Service() {
             diagnosticsReceiver.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
             return
         }
+        if (historySamplingSession) screenUsage.observe(batteryIntent, acquiredAt)
         pendingBatteryUpdates.addLast(
             PendingBatteryUpdate(
                 batteryIntent?.let(::Intent) ?: Intent(Intent.ACTION_BATTERY_CHANGED),

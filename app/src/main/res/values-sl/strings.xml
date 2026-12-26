@@ -1198,6 +1198,7 @@
     <string name="help_licenses_unavailable">Teh podatkov o licenci ni bilo mogoče prebrati. Vrnite se na seznam licenc ali znova namestite aplikacijo.</string>
     <string name="help_cat_privacy" formatted="false">Zasebnost</string>
     <string name="help_privacy" formatted="false">Battery Monitor lokalno obdeluje informacije o bateriji in napravi, vključno z vrednostmi, ki jih razkriva naprava, kot je serijska številka baterije. Teh informacij ne prenaša in jih ne zbira na zunanjih strežnikih.\n
+    Če v razdelku „Analiza baterije“ vklopite beleženje, Battery Monitor shrani, katere aplikacije uporabljate in kdaj. Podatki o dejavnosti in ocene porabe za zadnjih 30 dni ostanejo v napravi in niso vključeni v varnostne kopije.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Celoten pravilnik o zasebnosti</a></string>
     <string name="help_cat_no_warranty" formatted="false">Brez garancije</string>
@@ -1279,4 +1280,168 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dmin</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="nav_analysis">Analiza baterije</string>
+    <string name="analysis_on">Vklopljen zaslon</string>
+    <string name="analysis_off">Izklopljen zaslon</string>
+    <string name="analysis_session">Od odklopa polnilnika</string>
+    <string name="analysis_since_reset">Od ponastavitve</string>
+    <string name="analysis_apps">Aplikacije</string>
+    <string name="analysis_system">Sistem</string>
+    <string name="analysis_live">Procesi v živo</string>
+    <string name="analysis_drop">Padec napolnjenosti</string>
+    <string name="analysis_rate">%1$s %%/h</string>
+    <string name="analysis_device">Napajanje iz baterije · %1$s</string>
+    <string name="analysis_plugged">Izključeni čas zunanjega napajanja · %1$s</string>
+    <string name="analysis_partial">Delni podatki</string>
+    <string name="analysis_missing">Pustite spremljanje vklopljeno. Po odklopu polnilnika boste videli čas z vklopljenim zaslonom in padec napolnjenosti baterije.</string>
+    <string name="analysis_more">Možnosti merjenja</string>
+    <string name="analysis_measure">Začni novo merjenje</string>
+    <string name="analysis_reset">Ponastavi statistiko</string>
+    <string name="analysis_reset_detail">Naj se čas z vklopljenim zaslonom in padec napolnjenosti od zdaj štejeta znova? To bo nadomestilo prejšnji datum ponastavitve. Zgodovina in zapisi o dejavnosti aplikacij se bodo ohranili.</string>
+
+    <string name="analysis_optin">Želite beležiti dejavnost aplikacij?</string>
+    <string name="analysis_privacy">Imena aplikacij in časi njihove uporabe lahko razkrijejo vaše navade. Beleženje se začne šele ob vklopu. Dejavnost in ocene porabe za zadnjih 30 dni ostanejo v tej napravi. Podatki se nikoli ne pošljejo ali izvozijo. V naprednih nastavitvah lahko ustavite beleženje ali izbrišete podatke.</string>
+    <string name="analysis_enable">Vklopi beleženje</string>
+    <string name="analysis_access">Dostop do podatkov o uporabi ni omogočen. Ko ga dovolite, lahko Android prikaže čas uporabe aplikacij v ospredju. Statistika zaslona deluje tudi brez tega dostopa.</string>
+    <string name="analysis_grant">Odpri dostop do podatkov o uporabi</string>
+    <string name="analysis_empty">V tem obdobju ni zabeležene dejavnosti aplikacij. Odprite aplikacijo in se vrnite sem ali izberite drugo obdobje.</string>
+    <string name="analysis_error">Analize ni bilo mogoče naložiti. Poskusite jo osvežiti.</string>
+    <string name="analysis_no_settings">Ta naprava nima ustreznega zaslona z nastavitvami.</string>
+    <string name="analysis_profile">%1$s · Profil %2$d</string>
+
+    <string name="analysis_sort">Razvrsti po</string>
+    <string name="analysis_sort_drain">Padec napolnjenosti baterije</string>
+    <string name="analysis_time">Čas v ospredju</string>
+    <string name="analysis_energy">Poraba energije</string>
+    <string name="analysis_source">Dejavnost · %1$s</string>
+    <string name="analysis_energy_source">Ocene Androida · %1$s · %2$s</string>
+    <string name="analysis_shared">Android te aplikacije navaja pod skupnim UID. Poraba in čas sta prikazana za celotno skupino.</string>
+    <string name="analysis_while">Padec napolnjenosti naprave med uporabo te aplikacije</string>
+    <string name="analysis_estimate">Znak ≈ kaže, za koliko se je zmanjšala napolnjenost baterije celotne naprave, vključno s porabo aplikacij v ozadju. Čas, ko je polnilnik priključen ali je na zaslonu odprtih več aplikacij druga ob drugi, se ne upošteva.</string>
+    <string name="analysis_drain_hint">≈ prikazuje, za koliko se je zmanjšala napolnjenost baterije naprave, ko je bila aplikacija v ospredju.</string>
+    <string name="analysis_fg">V ospredju</string>
+    <string name="analysis_bg">V ozadju</string>
+    <string name="analysis_service">Storitve v ospredju</string>
+    <string name="analysis_history">Prikaži v zgodovini</string>
+    <string name="analysis_info">Podatki o aplikaciji</string>
+    <string name="analysis_no_energy">Za to obdobje ni Androidovih ocen porabe energije. Izberite daljše obdobje.</string>
+    <string name="analysis_energy_access">Za Androidove ocene porabe potrebujete dovoljenja prek ADB, Shizuku ali korenski dostop. Preverite dostop v naprednih nastavitvah.</string>
+    <string name="analysis_energy_waiting">En odčitek je shranjen. Poraba energije se bo prikazala po naslednjem odčitku. Ta zaslon lahko osvežite tudi pozneje.</string>
+    <string name="analysis_energy_invalid">Android je posredoval nepopolno poročilo ali poročilo v obliki, ki je Battery Monitor ni mogel prebrati.</string>
+    <string name="analysis_energy_reset">Android je ponastavil števce porabe energije. Za izračun porabe je potreben še en odčitek.</string>
+    <string name="analysis_energy_changed">Vir odčitkov se je spremenil. Battery Monitor potrebuje še en odčitek iz istega vira.</string>
+    <string name="analysis_energy_unavailable">Androidovega poročila o porabi energije ni bilo mogoče prebrati. Dostopnost poročila je odvisna od naprave.</string>
+    <string name="analysis_total">Skupaj po podatkih Androida</string>
+    <string name="analysis_unassigned">Ni pripisano aplikacijam</string>
+
+    <string name="analysis_components">Sistemske komponente</string>
+    <string name="analysis_component_share">Odstotki kažejo delež posamezne komponente v skupni porabi energije po oceni Androida.</string>
+    <string name="analysis_overlap">Te vrednosti prikazujejo isto porabo kot seznam aplikacij, razdeljeno po komponentah. Vrednosti iz obeh prikazov ne seštevajte.</string>
+    <string name="analysis_rails">Meritve strojne opreme</string>
+    <string name="analysis_rails_note">Neodvisne meritve porabe strojne opreme iz zgodovine. Kanali se lahko prekrivajo.</string>
+
+    <string name="analysis_torch">Svetilka</string>
+    <string name="analysis_cell">Mobilno omrežje</string>
+    <string name="analysis_sensors">Tipala</string>
+    <string name="analysis_phone">Klici</string>
+    <string name="analysis_doze">Prikaz na nedejavnem zaslonu</string>
+    <string name="analysis_idle">Nedejavnost</string>
+    <string name="analysis_wake">Zaklepi budnosti</string>
+    <string name="analysis_services">Sistemske storitve</string>
+
+    <string name="analysis_history_session">Zadnje obdobje praznjenja</string>
+    <string name="analysis_history_full">Od zadnje polne napolnitve</string>
+    <string name="analysis_history_idle">Zadnje obdobje z izklopljenim zaslonom</string>
+    <string name="analysis_history_measurement">Od začetka merjenja</string>
+    <string name="analysis_history_today">Danes</string>
+    <string name="analysis_history_boot">Od zadnjega vnovičnega zagona</string>
+    <string name="analysis_history_no_anchor">Še brez zapisa</string>
+    <string name="analysis_history_start">Začetni čas</string>
+    <string name="analysis_history_end">Do konca te minute</string>
+    <string name="analysis_history_whole_days">Uporabi cele dneve</string>
+    <string name="analysis_history_set_times">Nastavi začetni in končni čas</string>
+    <string name="analysis_history_activity">Dejavnost</string>
+    <string name="analysis_history_hint">Dotaknite se grafikona, da vidite, katera aplikacija je bila v ospredju. Beleženje dejavnosti aplikacij lahko vklopite v razdelku Analiza baterije.</string>
+    <string name="analysis_history_show">Prikaži dejavnost</string>
+    <string name="analysis_history_hide">Skrij dejavnost</string>
+    <string name="analysis_history_analyze">Analiziraj to obdobje</string>
+    <string name="analysis_history_apps">Aplikacije v ospredju</string>
+    <string name="analysis_history_no_app">Ni zabeležene aplikacije</string>
+    <string name="analysis_history_no_screen">Neznano stanje zaslona</string>
+    <string name="analysis_history_no_data">V tem obdobju ni zabeležene dejavnosti</string>
+    <string name="analysis_history_unavailable">Dejavnosti ni bilo mogoče naložiti</string>
+    <string name="analysis_history_highlight">Označena aplikacija · %1$s</string>
+    <string name="analysis_history_pick_apps">Označi aplikacije</string>
+    <string name="analysis_history_pick_hint">Izberite največ %1$d aplikacije. Za prikaz vseh aplikacij počistite izbor.</string>
+
+    <string name="analysis_cpu_access">Podatki o procesih niso na voljo. Za meritve v živo v naprednih nastavitvah omogočite Shizuku ali korenski dostop. Z dovoljenjem DUMP in dostopom do podatkov o uporabi lahko ADB pridobi zadnji vzorec Androida.</string>
+    <string name="analysis_cpu_reading">Merjenje obremenitve procesorja…</string>
+    <string name="analysis_cpu_empty">V tem vzorcu ni podatkov o aktivnih procesih.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Procesi · %1$d</string>
+    <string name="analysis_cpu_total">Obremenitev procesorja naprave</string>
+    <string name="analysis_cpu_pause">Začasno ustavi</string>
+    <string name="analysis_cpu_resume">Nadaljuj</string>
+    <string name="analysis_cpu_window">Trajanje meritve · %1$.1f s</string>
+    <string name="analysis_cpu_age">Vzorec Androida · ob zadnji osvežitvi star %1$d s</string>
+    <string name="analysis_cpu_unknown_age">Vzorec Androida · starost ni znana</string>
+    <string name="analysis_cpu_scale" formatted="false">Pri procesih 100 % pomeni polno obremenitev enega jedra. Izberite vrstico, da začasno ustavite merjenje in pregledate vzorec.</string>
+    <string name="analysis_cpu_split">Uporabnik %1$s · Jedro %2$s</string>
+
+    <string name="pref_analysis_summary">Čas z vklopljenim zaslonom in padec napolnjenosti</string>
+    <string name="analysis_summary_hidden">Skrito</string>
+    <string name="analysis_summary_waiting">Čas napajanja iz baterije še ni zabeležen</string>
+
+    <string name="pref_app_usage_recording">Beleženje uporabe aplikacij</string>
+    <string name="pref_app_usage_recording_off">Izklopljeno. V razdelku Analiza baterije preberite obvestilo o zasebnosti in vklopite beleženje.</string>
+    <string name="pref_app_usage_recording_on">Vklopljeno. Dotaknite se za ustavitev beleženja. Obstoječi podatki se bodo ohranili.</string>
+    <string name="pref_clear_app_usage">Izbriši podatke o uporabi aplikacij</string>
+    <string name="pref_clear_app_usage_summary">Iz te naprave odstranite zapise o dejavnosti aplikacij in ocene porabe energije.</string>
+    <string name="pref_clear_app_usage_question">Želite izbrisati vse zapise o dejavnosti aplikacij in ocene porabe energije, ki jih je shranila aplikacija Battery Monitor? Tega dejanja ni mogoče razveljaviti. Čas z vklopljenim zaslonom in zgodovina baterije se bosta ohranila. Če je beleženje vklopljeno, se bo nadaljevalo.</string>
+    <string name="pref_clear_app_usage_confirm">Izbriši</string>
+    <string name="pref_app_usage_stopped">Beleženje uporabe aplikacij je ustavljeno</string>
+    <string name="pref_app_usage_cleared">Podatki o uporabi aplikacij so izbrisani</string>
+    <string name="pref_app_usage_update_failed">Podatkov o uporabi aplikacij ni bilo mogoče posodobiti. Poskusite znova.</string>
+
+    <string name="diag_app_usage">Uporaba aplikacij</string>
+    <string name="diag_app_usage_on">Beleženje je vklopljeno</string>
+    <string name="diag_app_usage_off">Beleženje je izklopljeno</string>
+    <string name="diag_usage_access_yes">Neposredni dostop do podatkov o uporabi je na voljo</string>
+    <string name="diag_usage_access_no">Neposredni dostop do podatkov o uporabi ni na voljo</string>
+    <string name="diag_app_usage_read">Zadnje preverjanje dejavnosti aplikacij prek %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Dejavnost aplikacij še ni bila uspešno preverjena</string>
+    <string name="diag_app_energy_read">Zadnji odčitek porabe · %1$s</string>
+
+    <string name="help_analysis_summary">Izberite možnost „Od odklopa polnilnika“ ali „Od ponastavitve“. Ko je polnilnik priključen, prva možnost prikaže zadnje obdobje napajanja iz baterije. Z možnostjo „Skrito“ skrijete povzetek na zaslonu „Trenutno stanje“.</string>
+    <string name="help_analysis_ranges">Odklopite polnilnik in pustite spremljanje vklopljeno. Izberite obdobje in primerjajte, kako hitro se baterija prazni pri vklopljenem in izklopljenem zaslonu. Za to ne potrebujete dodatnih dovoljenj.\n
+    Če vas zanima nenaden padec napolnjenosti, v razdelku „Zgodovina“ izberite časovni razpon in se dotaknite možnosti „Analiziraj to obdobje“.</string>
+    <string name="help_analysis_measurement">Če želite preveriti, koliko se baterija izprazni med igranjem, se pred začetkom igre dotaknite možnosti „Začni novo merjenje“. Po igri izberite „Od začetka merjenja“ za prikaz rezultata.\n
+    Z možnostjo „Ponastavi statistiko“ se obdobje „Od ponastavitve“ začne znova. V obeh primerih se ohranijo zgodovina baterije in zapisi o uporabi aplikacij.</string>
+    <string name="help_analysis_rates" formatted="false">Zaslon šteje kot vklopljen, ko Android zazna, da lahko upravljate napravo.\n
+    Če napolnjenost pade z 80 % na 74 %, se prikaže poraba 6 % (šest odstotnih točk). Če se to zgodi v dveh urah, je povprečna poraba 3 % na uro.</string>
+    <string name="help_analysis_partial">Prekinitve spremljanja in čas s priključenim polnilnikom se ne upoštevajo. Če ste spremljanje vklopili šele po odklopu polnilnika, je prikazan le del obdobja. Pomišljaj pomeni, da ni dovolj podatkov za izračun hitrosti praznjenja.</string>
+    <string name="help_analysis_apps" formatted="false">Preberite obvestilo o zasebnosti in se dotaknite možnosti „Vklopi beleženje“. Če vas Android pozove, dovolite dostop do podatkov o uporabi aplikacij. Uporabite nekaj aplikacij in nato izberite obdobje, ki zajema ta čas.\n
+    Dotaknite se možnosti „Razvrsti po“, da primerjate aplikacije po času uporabe, padcu napolnjenosti ali porabi v mAh. Izbrana vrednost se prikaže prva.\n
+    ≈ 0 % pomeni, da se napolnjenost baterije med uporabo aplikacije ni opazno zmanjšala. Pomišljaj pomeni, da ni bilo dovolj podatkov.</string>
+    <string name="help_analysis_foreground">Čas v ospredju je čas, ko je bila aplikacija odprta na zaslonu. Na deljenem zaslonu se lahko iste minute prištejejo obema aplikacijama.\n
+    Za označitev aplikacije se dotaknite možnosti „Prikaži v zgodovini“. V razdelku „Zgodovina“ vklopite možnost „Dejavnost“. Dotaknite se točke na grafikonu ali odprite zavihek „Dogodki“, da vidite, katera aplikacija je bila odprta in ali je bil zaslon vklopljen. Na celozaslonskem grafikonu lahko označite več aplikacij hkrati.</string>
+    <string name="help_analysis_energy">V nekaterih napravah Android oceni porabo posameznih aplikacij in delov naprave v mAh. Več aplikacij lahko združi v eno skupino.\n
+    Vklopite beleženje in v razdelku „Nastavitve“ → „Napredno“ izberite ADB, Shizuku ali korenski dostop. Battery Monitor potrebuje dva primerljiva odčitka, da izračuna porabo med njima. Zadnji odčitek preverite v razdelku „Diagnostika“ → „Delovanje spremljanja“.</string>
+    <string name="help_analysis_components" formatted="false">Če je po oceni Androida zaslon porabil 20 mAh od skupno 80 mAh, je njegov delež 25 %. Ta odstotek se nanaša na energijo, porabljeno v izbranem obdobju.\n
+    Čas delovanja komponente je prikazan le, če ga Android sporoči. Več komponent lahko deluje hkrati. Del njihove porabe je lahko prikazan tudi v razdelku „Aplikacije“, zato obeh vrednosti ne seštevajte.</string>
+    <string name="help_analysis_rails">Te merilnike najdete tudi v razdelku „Zgodovina“. Dva merilnika lahko spremljata nekatere iste dele naprave, zato njune odčitke primerjajte posamično in jih ne seštevajte.</string>
+    <string name="help_analysis_cpu" formatted="false">Če se naprava segreva, preverite, katere aplikacije in sistemska opravila obremenjujejo procesor. Seznam prikazuje zadnjo meritev, tudi če ste zgoraj izbrali prejšnje obdobje.\n
+    Odstotek na vrhu kaže obremenitev celotnega procesorja. Na seznamu 100 % pomeni polno obremenitev enega jedra. Aplikacija, ki uporablja več jeder, lahko preseže 100 %. Ti odstotki kažejo obremenitev procesorja. Porabo baterije najdete posebej v razdelku „Aplikacije“.\n
+    Dotaknite se vrstice, da začasno ustavite osveževanje in si ogledate podrobnosti. Za nadaljevanje osveževanja se dotaknite možnosti „Nadaljuj“.\n
+    Shizuku ali korenski dostop omogoča sprotne meritve. Z dovoljenji prek ADB lahko Android prikaže le starejšo meritev. Preverite, kdaj je bila opravljena.</string>
+    <string name="help_analysis_privacy">Beleženje je privzeto izklopljeno. Ko ga vklopite, Battery Monitor shrani, katere aplikacije uporabljate in kdaj, ter razpoložljive ocene porabe. V napravi si lahko ogledate podatke za zadnjih 30 dni. Ti zapisi se nikamor ne pošljejo in niso vključeni v varnostne kopije.\n
+    Če želite ustaviti beleženje, odprite „Nastavitve“ → „Napredno“ in se dotaknite možnosti „Beleženje uporabe aplikacij“. Dosedanji zapisi se ohranijo.\n
+    Za izbris na istem zaslonu izberite „Izbriši podatke o uporabi aplikacij“. Če beleženje ostane vklopljeno, se bodo shranjevali novi podatki. Dostop do podatkov o uporabi lahko prekličete tudi v nastavitvah Androida.</string>
+    <string name="help_clear_app_usage">S tem izbrišete shranjene podatke o dejavnosti aplikacij in ocene porabe. Čas z vklopljenim zaslonom in zgodovina baterije ostaneta na voljo. Če ne želite novih zapisov, najprej ustavite beleženje. Dostop do podatkov o uporabi lahko prekličete tudi v nastavitvah Androida.</string>
+    <string name="help_diag_app_usage">Datumi kažejo, kdaj je Battery Monitor nazadnje prebral podatke o dejavnosti aplikacij in porabi energije. Dotaknite se možnosti „Uporaba aplikacij“, da odprete razdelek „Analiza baterije“.\n
+    Za branje podatkov o dejavnosti potrebuje Battery Monitor dostop do podatkov o uporabi v Androidu ali dovoljenje prek ADB, storitve Shizuku ali korenskega dostopa.</string>
+    <string name="adb_help_package_usage_stats">Dovoljenje PACKAGE_USAGE_STATS ni obvezno. Skupaj z dovoljenjem DUMP lahko aplikaciji Battery Monitor omogoči branje Androidovih ocen porabe baterije po aplikacijah. Nekatere naprave teh ocen ne ponujajo.\n
+    Če Android blokira dostop do podatkov o uporabi, ga dovolite v sistemskih nastavitvah. V razdelku „Analiza baterije“ morate še vklopiti beleženje.</string>
 </resources>

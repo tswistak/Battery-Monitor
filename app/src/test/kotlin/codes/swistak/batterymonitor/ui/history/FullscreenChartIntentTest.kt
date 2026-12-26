@@ -46,4 +46,14 @@ class FullscreenChartIntentTest {
         )
         assertEquals("custom", intent.getStringExtra("chart.label"))
     }
+
+    @Test
+    fun activity_restores_hidden_all_and_selected_apps_including_their_profiles() {
+        val saved = android.os.Bundle()
+        val selected = HistoryActivityFilter(listOf("mail" to 10, "chat" to 0, "mail" to 0))
+        for (filter in listOf(selected, HistoryActivityFilter(), null)) {
+            saved.writeActivity(filter)
+            assertEquals(filter, android.os.Bundle(saved).readActivity())
+        }
+    }
 }

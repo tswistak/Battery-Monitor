@@ -1192,6 +1192,7 @@
     <string name="help_licenses_unavailable">Não foi possível ler as informações desta licença. Volte à lista de licenças ou reinstale o aplicativo.</string>
     <string name="help_cat_privacy" formatted="false">Privacidade</string>
     <string name="help_privacy" formatted="false">O Battery Monitor processa localmente informações da bateria e do dispositivo, incluindo valores expostos pelo dispositivo, como o número de série da bateria. Ele não transmite essas informações nem as coleta em servidores externos.\n
+    Se você ativar o registro em “Análise da bateria”, o Battery Monitor salva quais aplicativos você usa e quando. Os dados de uso e as estimativas de consumo dos últimos 30 dias ficam no dispositivo e não são incluídos nos backups.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Política de privacidade completa</a></string>
     <string name="help_cat_no_warranty" formatted="false">Sem Garantia</string>
@@ -1264,4 +1265,168 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="nav_analysis">Análise da bateria</string>
+    <string name="analysis_on">Tela ligada</string>
+    <string name="analysis_off">Tela desligada</string>
+    <string name="analysis_session">Desde a desconexão</string>
+    <string name="analysis_since_reset">Desde a redefinição</string>
+    <string name="analysis_apps">Aplicativos</string>
+    <string name="analysis_system">Sistema</string>
+    <string name="analysis_live">Processos em tempo real</string>
+    <string name="analysis_drop">Bateria consumida</string>
+    <string name="analysis_rate">%1$s%%/h</string>
+    <string name="analysis_device">Usando a bateria · %1$s</string>
+    <string name="analysis_plugged">Tempo na tomada excluído · %1$s</string>
+    <string name="analysis_partial">Dados parciais</string>
+    <string name="analysis_missing">Mantenha o monitoramento ativo para ver o tempo de tela e o consumo de bateria após desconectar o dispositivo da fonte de energia.</string>
+    <string name="analysis_more">Opções de medição</string>
+    <string name="analysis_measure">Iniciar uma nova medição</string>
+    <string name="analysis_reset">Redefinir estatísticas</string>
+    <string name="analysis_reset_detail">Começar a contar o tempo de tela e o consumo a partir de agora? A data da última redefinição será substituída. O histórico e a atividade dos aplicativos serão mantidos.</string>
+
+    <string name="analysis_optin">Registrar a atividade dos aplicativos?</string>
+    <string name="analysis_privacy">Os nomes dos aplicativos e os horários de uso podem revelar seus hábitos. O registro começa quando você o ativa. A atividade e as estimativas de consumo dos últimos 30 dias ficam neste dispositivo e nunca são enviadas nem exportadas. Você pode parar o registro ou excluir os dados em Configurações → Avançado.</string>
+    <string name="analysis_enable">Ativar registro</string>
+    <string name="analysis_access">Falta o acesso aos dados de uso. Quando você conceder o acesso, o Android poderá informar o tempo em primeiro plano. As estatísticas da tela continuam funcionando sem esse acesso.</string>
+    <string name="analysis_grant">Abrir acesso aos dados de uso</string>
+    <string name="analysis_empty">Nenhuma atividade de aplicativos foi registrada neste período. Abra um aplicativo e volte aqui ou escolha outro período.</string>
+    <string name="analysis_error">Não foi possível carregar a análise. Tente atualizar.</string>
+    <string name="analysis_no_settings">Este dispositivo não tem uma tela de configurações correspondente.</string>
+    <string name="analysis_profile">%1$s · Perfil %2$d</string>
+
+    <string name="analysis_sort">Ordenar por</string>
+    <string name="analysis_sort_drain">Queda no nível da bateria</string>
+    <string name="analysis_time">Tempo em primeiro plano</string>
+    <string name="analysis_energy">Consumo de energia</string>
+    <string name="analysis_source">Atividade · %1$s</string>
+    <string name="analysis_energy_source">Estimativas do Android · %1$s · %2$s</string>
+    <string name="analysis_shared">O Android agrupa esses aplicativos em um único UID. O consumo de energia e o tempo são exibidos para o grupo.</string>
+    <string name="analysis_while">Consumo do dispositivo enquanto o aplicativo estava aberto</string>
+    <string name="analysis_estimate">O símbolo ≈ indica quanto o nível da bateria do dispositivo caiu, incluindo o consumo dos aplicativos em segundo plano. Não contamos o tempo em que o dispositivo estava ligado à energia ou havia vários aplicativos abertos lado a lado.</string>
+    <string name="analysis_drain_hint">≈ indica quanto o nível da bateria do dispositivo caiu enquanto o aplicativo estava em primeiro plano.</string>
+    <string name="analysis_fg">Primeiro plano</string>
+    <string name="analysis_bg">Segundo plano</string>
+    <string name="analysis_service">Serviços em primeiro plano</string>
+    <string name="analysis_history">Mostrar no histórico</string>
+    <string name="analysis_info">Informações do aplicativo</string>
+    <string name="analysis_no_energy">Não há estimativas de consumo do Android para este período. Tente um intervalo maior.</string>
+    <string name="analysis_energy_access">As estimativas de consumo do Android exigem permissões ADB, Shizuku ou acesso root. Confira o acesso em Configurações → Avançado.</string>
+    <string name="analysis_energy_waiting">Uma leitura salva. O consumo aparecerá após a próxima leitura. Você também pode atualizar esta tela mais tarde.</string>
+    <string name="analysis_energy_invalid">O Android forneceu um relatório incompleto ou em um formato que o Battery Monitor não conseguiu ler.</string>
+    <string name="analysis_energy_reset">O Android zerou os contadores de energia. É preciso mais uma leitura para calcular o consumo.</string>
+    <string name="analysis_energy_changed">A fonte das leituras mudou. O Battery Monitor precisa de mais uma leitura da mesma fonte.</string>
+    <string name="analysis_energy_unavailable">Não foi possível ler o relatório de consumo do Android. A disponibilidade varia conforme o dispositivo.</string>
+    <string name="analysis_total">Total informado pelo Android</string>
+    <string name="analysis_unassigned">Sem atribuição a aplicativos</string>
+
+    <string name="analysis_components">Componentes do sistema</string>
+    <string name="analysis_component_share">As porcentagens mostram a participação de cada componente no consumo total de energia estimado pelo Android.</string>
+    <string name="analysis_overlap">Esses valores correspondem ao consumo da lista de aplicativos, agrupado por componente. Não some os valores das duas listas.</string>
+    <string name="analysis_rails">Leituras de hardware</string>
+    <string name="analysis_rails_note">Monitores de energia independentes registrados no histórico. Os canais podem se sobrepor.</string>
+
+    <string name="analysis_torch">Lanterna</string>
+    <string name="analysis_cell">Rede móvel</string>
+    <string name="analysis_sensors">Sensores</string>
+    <string name="analysis_phone">Chamadas</string>
+    <string name="analysis_doze">Tela ambiente</string>
+    <string name="analysis_idle">Em repouso</string>
+    <string name="analysis_wake">Bloqueios de suspensão</string>
+    <string name="analysis_services">Serviços do sistema</string>
+
+    <string name="analysis_history_session">Última sessão de descarga</string>
+    <string name="analysis_history_full">Desde a última carga completa</string>
+    <string name="analysis_history_idle">Último período com a tela desligada</string>
+    <string name="analysis_history_measurement">Desde o início da medição</string>
+    <string name="analysis_history_today">Hoje</string>
+    <string name="analysis_history_boot">Desde a última reinicialização</string>
+    <string name="analysis_history_no_anchor">Nenhum registro ainda</string>
+    <string name="analysis_history_start">Hora de início</string>
+    <string name="analysis_history_end">Até o fim deste minuto</string>
+    <string name="analysis_history_whole_days">Usar dias inteiros</string>
+    <string name="analysis_history_set_times">Definir horários de início e término</string>
+    <string name="analysis_history_activity">Atividade</string>
+    <string name="analysis_history_hint">Toque no gráfico para ver qual aplicativo estava em primeiro plano. Você pode ativar o registro da atividade dos aplicativos em “Análise da bateria”.</string>
+    <string name="analysis_history_show">Mostrar atividade</string>
+    <string name="analysis_history_hide">Ocultar atividade</string>
+    <string name="analysis_history_analyze">Analisar este período</string>
+    <string name="analysis_history_apps">Aplicativos em primeiro plano</string>
+    <string name="analysis_history_no_app">Nenhum aplicativo registrado</string>
+    <string name="analysis_history_no_screen">Estado da tela desconhecido</string>
+    <string name="analysis_history_no_data">Nenhuma atividade registrada neste período</string>
+    <string name="analysis_history_unavailable">Não foi possível carregar a atividade</string>
+    <string name="analysis_history_highlight">Aplicativo em destaque · %1$s</string>
+    <string name="analysis_history_pick_apps">Destacar aplicativos</string>
+    <string name="analysis_history_pick_hint">Escolha até %1$d aplicativos. Limpe a seleção para mostrar todos os aplicativos.</string>
+
+    <string name="analysis_cpu_access">As leituras dos processos estão indisponíveis. Ative o Shizuku ou o acesso root em Configurações → Avançado para obter leituras em tempo real. Com as permissões DUMP e de acesso aos dados de uso, o ADB pode disponibilizar a última amostra do Android.</string>
+    <string name="analysis_cpu_reading">Medindo o uso da CPU…</string>
+    <string name="analysis_cpu_empty">Nenhum processo ativo foi detectado nesta amostra.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Processos · %1$d</string>
+    <string name="analysis_cpu_total">Uso da CPU do dispositivo</string>
+    <string name="analysis_cpu_pause">Pausar</string>
+    <string name="analysis_cpu_resume">Retomar</string>
+    <string name="analysis_cpu_window">Duração da amostra · %1$.1f s</string>
+    <string name="analysis_cpu_age">Amostra do Android · %1$d s antes da última atualização</string>
+    <string name="analysis_cpu_unknown_age">Amostra do Android · tempo desde a coleta desconhecido</string>
+    <string name="analysis_cpu_scale" formatted="false">Nos processos, 100% corresponde ao uso total de um núcleo. Selecione uma linha para pausar e examinar a amostra.</string>
+    <string name="analysis_cpu_split">Usuário %1$s · Kernel %2$s</string>
+
+    <string name="pref_analysis_summary">Tempo de tela e consumo de bateria</string>
+    <string name="analysis_summary_hidden">Oculto</string>
+    <string name="analysis_summary_waiting">Ainda não há registros de tempo usando a bateria</string>
+
+    <string name="pref_app_usage_recording">Registro de uso de aplicativos</string>
+    <string name="pref_app_usage_recording_off">Desativado. Abra “Análise da bateria” para ler o aviso de privacidade e ativar o registro.</string>
+    <string name="pref_app_usage_recording_on">Ativado. Toque para parar o registro e manter os dados existentes.</string>
+    <string name="pref_clear_app_usage">Excluir dados de uso de aplicativos</string>
+    <string name="pref_clear_app_usage_summary">Remover deste dispositivo a atividade dos aplicativos e as estimativas de consumo registradas.</string>
+    <string name="pref_clear_app_usage_question">Excluir toda a atividade dos aplicativos e as estimativas de consumo salvas pelo Battery Monitor? Essa ação não pode ser desfeita. O tempo de tela e o histórico da bateria serão mantidos. Se o registro estiver ativo, continuará funcionando.</string>
+    <string name="pref_clear_app_usage_confirm">Excluir</string>
+    <string name="pref_app_usage_stopped">Registro de uso de aplicativos interrompido</string>
+    <string name="pref_app_usage_cleared">Dados de uso de aplicativos excluídos</string>
+    <string name="pref_app_usage_update_failed">Não foi possível atualizar os dados de uso de aplicativos. Tente novamente.</string>
+
+    <string name="diag_app_usage">Uso de aplicativos</string>
+    <string name="diag_app_usage_on">Registro ativado</string>
+    <string name="diag_app_usage_off">Registro desativado</string>
+    <string name="diag_usage_access_yes">Acesso direto aos dados de uso disponível</string>
+    <string name="diag_usage_access_no">Acesso direto aos dados de uso indisponível</string>
+    <string name="diag_app_usage_read">Última verificação da atividade dos aplicativos via %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Ainda não foi possível verificar a atividade dos aplicativos</string>
+    <string name="diag_app_energy_read">Última leitura de energia · %1$s</string>
+
+    <string name="help_analysis_summary">Escolha “Desde a desconexão” ou “Desde a redefinição”. Se o dispositivo estiver conectado a uma fonte de energia, a primeira opção mostra o último período de uso da bateria. Escolha “Oculto” para ocultar o resumo em “Estado atual”.</string>
+    <string name="help_analysis_ranges">Desconecte o dispositivo da fonte de energia e mantenha o monitoramento ativo. Escolha um período para comparar a velocidade com que a bateria descarrega com a tela ligada e desligada. Você não precisa de permissões extras.\n
+    Se o nível da bateria caiu de repente, selecione esse período no “Histórico” e toque em “Analisar este período”.</string>
+    <string name="help_analysis_measurement">Para saber quanto o nível da bateria cai enquanto você joga, toque em “Iniciar uma nova medição” antes de começar. Quando terminar, escolha “Desde o início da medição” para ver o resultado.\n
+    A opção “Redefinir estatísticas” reinicia o período “Desde a redefinição”. As duas opções mantêm o histórico da bateria e a atividade dos aplicativos.</string>
+    <string name="help_analysis_rates" formatted="false">A tela conta como ligada quando o Android está pronto para responder aos seus toques e gestos.\n
+    Se a carga cair de 80% para 74%, mostramos um consumo de 6%. Isso representa uma queda de seis pontos percentuais. Se isso acontecer em duas horas, o consumo médio será de 3% por hora.</string>
+    <string name="help_analysis_partial">Não contamos as pausas no monitoramento nem o tempo em que o dispositivo estava conectado a uma fonte de energia. Se você ativou o monitoramento depois de desconectar o dispositivo, verá apenas parte do período. Um traço indica que não há dados suficientes para calcular o consumo por hora.</string>
+    <string name="help_analysis_apps" formatted="false">Leia o aviso de privacidade e toque em “Ativar registro”. Se o Android pedir permissão, permita o acesso aos dados de uso. Use alguns aplicativos e depois escolha um período que inclua esse tempo.\n
+    Toque em “Ordenar por” para comparar os aplicativos pelo tempo de uso, pela queda no nível da bateria ou pelo consumo em mAh. O valor escolhido aparece primeiro.\n
+    ≈ 0% significa que não foi detectada nenhuma queda no nível da bateria enquanto você usava o aplicativo. Um traço indica que não havia dados suficientes.</string>
+    <string name="help_analysis_foreground">O tempo em primeiro plano indica por quanto tempo um aplicativo ficou aberto na tela. Com a tela dividida, os mesmos minutos podem contar para os dois aplicativos.\n
+    Toque em “Mostrar no histórico” para destacar o aplicativo. No “Histórico”, ative “Atividade”. Toque em um ponto do gráfico ou abra “Eventos” para ver qual aplicativo estava aberto naquele momento e se a tela estava ligada. No gráfico em tela cheia, você pode destacar vários aplicativos.</string>
+    <string name="help_analysis_energy">Em alguns dispositivos, o Android estima o consumo de cada aplicativo e componente em mAh. Ele pode mostrar uma única estimativa para vários aplicativos.\n
+    Ative o registro e escolha ADB, Shizuku ou root em “Configurações” → “Avançado”. O Battery Monitor precisa de duas leituras comparáveis para calcular o consumo entre elas. Confira a última leitura em “Diagnóstico” → “Funcionamento do monitor”.</string>
+    <string name="help_analysis_components" formatted="false">Se o Android estima que a tela consumiu 20 mAh de um total de 80 mAh, a participação dela é de 25%. Essa porcentagem se refere à energia consumida no período escolhido.\n
+    O tempo de funcionamento de cada componente só aparece se o Android informar esse dado. Vários componentes podem funcionar ao mesmo tempo. Parte do consumo também pode aparecer em “Aplicativos”, então não some os dois totais.</string>
+    <string name="help_analysis_rails">Esses medidores também aparecem no “Histórico”. Dois medidores podem cobrir alguns dos mesmos componentes. Compare os valores individualmente, sem somá-los.</string>
+    <string name="help_analysis_cpu" formatted="false">Se o dispositivo estiver quente, veja quais aplicativos e tarefas do sistema estão ocupando o processador. A lista sempre mostra a leitura mais recente, mesmo que você tenha escolhido um período anterior no topo da tela.\n
+    A porcentagem no topo indica o uso do processador inteiro. Na lista, 100% significa que um núcleo está totalmente ocupado. Um aplicativo que usa vários núcleos pode passar de 100%. Essas porcentagens se referem ao uso do processador. Confira o consumo de bateria em “Aplicativos”.\n
+    Toque em uma linha para pausar as atualizações e ver os detalhes. Toque em “Retomar” para voltar a atualizar a lista.\n
+    Com Shizuku ou root, você pode ver leituras em tempo real. Com permissões ADB, o Android pode fornecer apenas uma leitura antiga. Confira quando ela foi feita.</string>
+    <string name="help_analysis_privacy">O registro fica desativado por padrão. Se você o ativar, o Battery Monitor salva quais aplicativos você usa, quando os usa e as estimativas de consumo disponíveis. Você pode consultar os últimos 30 dias neste dispositivo. Esses dados nunca são enviados nem incluídos nos backups.\n
+    Para parar o registro, abra “Configurações” → “Avançado” e toque em “Registro de uso de aplicativos”. Os dados já salvos são mantidos.\n
+    Para apagá-los, escolha “Excluir dados de uso de aplicativos” na mesma tela. Se o registro continuar ativo, novos dados serão salvos. Você também pode revogar o acesso aos dados de uso nas configurações do Android.</string>
+    <string name="help_clear_app_usage">Esta opção apaga a atividade registrada dos aplicativos e as estimativas de consumo. O tempo de tela e o histórico da bateria continuam disponíveis. Para evitar que novos dados sejam salvos, pare o registro primeiro. Você também pode revogar o acesso aos dados de uso nas configurações do Android.</string>
+    <string name="help_diag_app_usage">As datas indicam quando o Battery Monitor consultou pela última vez a atividade dos aplicativos e o consumo de energia. Toque em “Uso de aplicativos” para abrir “Análise da bateria”.\n
+    Para consultar a atividade dos aplicativos, o Battery Monitor precisa de acesso aos dados de uso no Android ou de permissão via ADB, Shizuku ou root.</string>
+    <string name="adb_help_package_usage_stats">A permissão PACKAGE_USAGE_STATS é opcional. Junto com DUMP, ela pode permitir que o Battery Monitor leia as estimativas do Android sobre o consumo de bateria de cada aplicativo. Alguns dispositivos não fornecem essas estimativas.\n
+    Se o Android bloquear o acesso aos dados de uso, permita o acesso nas configurações do sistema. Você também precisa ativar o registro em “Análise da bateria”.</string>
 </resources>

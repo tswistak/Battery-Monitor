@@ -53,6 +53,15 @@ Readings depend on the device and the data Android makes available. Android-repo
 - CSV/JSON export and import, with choices to add imported history or replace existing history
 - CSV/JSON export for a selected range, everything, or logs since the last manual export, including append to a compatible existing file; automatic CSV/JSON exports to a chosen folder, as new files or appended to an existing file
 
+### Battery Analysis
+
+- Compare screen-on and screen-off time and battery loss per hour. Time on external power is excluded. Reset long-term totals or start a separate measurement without clearing history.
+- Turn on Activity in History to see screen state and recorded foreground apps at each observation, on the chart and in Events. Highlight up to three apps on the full-screen chart.
+- Sort apps by foreground time, Android’s energy estimate in mAh, or the approximate battery drop (≈ %) while each app was in the foreground. The drop includes background work across the device.
+- On supported devices, compare Android estimates for apps and system components. The same energy can appear in both views. Hardware monitors report separate measurements in mWh.
+- Check running processes and CPU use with Shizuku or root. With ADB permissions, some devices expose Android’s latest sample instead.
+
+
 ### Main Notification
 
 - Persistent battery information with configurable content and expanded details
@@ -93,6 +102,8 @@ Requires Android 8.0/API 26 or newer. Optional readings, manufacturer-specific c
 ## Privacy
 
 Battery and device information is processed locally. Device-provided fields can include identifiers such as a battery serial number, where available. Battery Monitor does not send monitoring data to external servers. Files you export or share may contain device information.
+
+App activity recording is off by default, even with privileged access. If enabled, app identifiers, foreground times and available energy estimates stay in private storage. The last 30 days are available for analysis. You can stop recording and delete these records in **Settings → Advanced**. App activity and consent are excluded from exports and backups. Live CPU samples are not saved.
 
 ## Project Background
 

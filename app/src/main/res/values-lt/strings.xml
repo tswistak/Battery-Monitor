@@ -1198,6 +1198,7 @@
     <string name="help_licenses_unavailable">Nepavyko perskaityti šios licencijos informacijos. Grįžkite į licencijų sąrašą arba iš naujo įdiekite programą.</string>
     <string name="help_cat_privacy" formatted="false">Privatumas</string>
     <string name="help_privacy" formatted="false">Battery Monitor vietoje apdoroja baterijos ir įrenginio informaciją, įskaitant įrenginio pateikiamas reikšmes, pvz., baterijos serijos numerį. Jis neperduoda šios informacijos ir nerenka jos išoriniuose serveriuose.\n
+    Jei skiltyje „Akumuliatoriaus analizė“ įjungsite registravimą, „Battery Monitor“ išsaugos duomenis apie tai, kokias programas ir kada naudojate. Pastarųjų 30 dienų veiklos duomenys ir apytikslės energijos sąnaudos lieka įrenginyje ir neįtraukiami į atsargines kopijas.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Visa privatumo politika</a></string>
     <string name="help_cat_no_warranty" formatted="false">Nėra garantijų</string>
@@ -1279,4 +1280,168 @@
     <string name="unit_hours">%dval.</string>
     <string name="unit_minutes">%dmin.</string>
     <string name="unit_seconds" formatted="true">%dsek.</string>
+
+    <string name="nav_analysis">Akumuliatoriaus analizė</string>
+    <string name="analysis_on">Ekranas įjungtas</string>
+    <string name="analysis_off">Ekranas išjungtas</string>
+    <string name="analysis_session">Nuo atjungimo nuo įkroviklio</string>
+    <string name="analysis_since_reset">Nuo nustatymo iš naujo</string>
+    <string name="analysis_apps">Programos</string>
+    <string name="analysis_system">Sistema</string>
+    <string name="analysis_live">Procesai realiuoju laiku</string>
+    <string name="analysis_drop">Sunaudota įkrovos</string>
+    <string name="analysis_rate">%1$s%%/val.</string>
+    <string name="analysis_device">Naudojant akumuliatorių · %1$s</string>
+    <string name="analysis_plugged">Neįskaičiuotas laikas prijungus maitinimą · %1$s</string>
+    <string name="analysis_partial">Daliniai duomenys</string>
+    <string name="analysis_missing">Palikite stebėjimą įjungtą, kad atjungę įkroviklį matytumėte ekrano veikimo laiką ir įkrovos sąnaudas.</string>
+    <string name="analysis_more">Matavimo parinktys</string>
+    <string name="analysis_measure">Pradėti naują matavimą</string>
+    <string name="analysis_reset">Nustatyti statistiką iš naujo</string>
+    <string name="analysis_reset_detail">Skaičiuoti ekrano veikimo laiką ir įkrovos sąnaudas nuo dabar? Ankstesnė statistikos nustatymo iš naujo data bus pakeista. Istorija ir programų veiklos duomenys išliks.</string>
+
+    <string name="analysis_optin">Registruoti programų veiklą?</string>
+    <string name="analysis_privacy">Programų pavadinimai ir naudojimo laikas gali atskleisti jūsų įpročius. Veikla pradedama registruoti įjungus šią funkciją. Pastarųjų 30 dienų veiklos duomenys ir energijos sąnaudų įverčiai saugomi tik šiame įrenginyje. Jie niekur nesiunčiami ir neeksportuojami. Registravimą galite sustabdyti arba duomenis pašalinti išplėstiniuose nustatymuose.</string>
+    <string name="analysis_enable">Įjungti registravimą</string>
+    <string name="analysis_access">Nėra prieigos prie naudojimo duomenų. Suteikus prieigą, „Android“ galės pateikti programų veikimo pirmajame plane laiką. Ekrano statistika veikia ir be šio leidimo.</string>
+    <string name="analysis_grant">Atverti prieigą prie naudojimo duomenų</string>
+    <string name="analysis_empty">Šiuo laikotarpiu programų veikla neužregistruota. Atverkite programą ir grįžkite čia arba pasirinkite kitą laikotarpį.</string>
+    <string name="analysis_error">Nepavyko įkelti analizės. Pabandykite atnaujinti duomenis.</string>
+    <string name="analysis_no_settings">Šiame įrenginyje nėra atitinkamo nustatymų ekrano.</string>
+    <string name="analysis_profile">%1$s · Profilis %2$d</string>
+
+    <string name="analysis_sort">Rikiuoti pagal</string>
+    <string name="analysis_sort_drain">Akumuliatoriaus įkrovos sumažėjimas</string>
+    <string name="analysis_time">Laikas pirmajame plane</string>
+    <string name="analysis_energy">Energijos sąnaudos</string>
+    <string name="analysis_source">Veikla · %1$s</string>
+    <string name="analysis_energy_source">„Android“ įverčiai · %1$s · %2$s</string>
+    <string name="analysis_shared">„Android“ šioms programoms priskiria tą patį UID. Energijos sąnaudos ir laikas rodomi visai grupei.</string>
+    <string name="analysis_while">Įrenginio įkrovos sąnaudos, kol programa buvo atverta</string>
+    <string name="analysis_estimate">Ženklas ≈ rodo, kiek apytiksliai sumažėjo viso įrenginio akumuliatoriaus įkrova. Įskaičiuojamos ir fone veikiančių programų sąnaudos. Praleidžiame laiką, kai įrenginys buvo prijungtas prie maitinimo šaltinio arba ekrane greta buvo atvertos kelios programos.</string>
+    <string name="analysis_drain_hint">≈ rodo, kiek sumažėjo įrenginio akumuliatoriaus įkrova, kol programa veikė pirmajame plane.</string>
+    <string name="analysis_fg">Pirmajame plane</string>
+    <string name="analysis_bg">Fone</string>
+    <string name="analysis_service">Pirmojo plano paslaugos</string>
+    <string name="analysis_history">Rodyti istorijoje</string>
+    <string name="analysis_info">Programos informacija</string>
+    <string name="analysis_no_energy">Šio laikotarpio „Android“ energijos sąnaudų įverčių nėra. Pasirinkite ilgesnį laikotarpį.</string>
+    <string name="analysis_energy_access">Norint matyti „Android“ energijos sąnaudų įverčius, reikia per ADB suteiktų leidimų, „Shizuku“ arba „root“ prieigos. Patikrinkite prieigą išplėstiniuose nustatymuose.</string>
+    <string name="analysis_energy_waiting">Išsaugotas vienas rodmuo. Gavus kitą rodmenį bus parodytos energijos sąnaudos. Šį ekraną taip pat galite atnaujinti vėliau.</string>
+    <string name="analysis_energy_invalid">„Android“ ataskaita neišsami arba „Battery Monitor“ nepavyko perskaityti jos formato.</string>
+    <string name="analysis_energy_reset">„Android“ nustatė energijos sąnaudų skaitiklius iš naujo. Sąnaudoms apskaičiuoti reikia dar vieno rodmens.</string>
+    <string name="analysis_energy_changed">Pasikeitė rodmenų šaltinis. Programai „Battery Monitor“ reikia dar vieno rodmens iš to paties šaltinio.</string>
+    <string name="analysis_energy_unavailable">Nepavyko nuskaityti „Android“ energijos sąnaudų ataskaitos. Jos prieinamumas priklauso nuo įrenginio.</string>
+    <string name="analysis_total">Iš viso „Android“ duomenimis</string>
+    <string name="analysis_unassigned">Nepriskirta programoms</string>
+
+    <string name="analysis_components">Sistemos komponentai</string>
+    <string name="analysis_component_share">Procentai rodo, kokia „Android“ įvertintų bendrų energijos sąnaudų dalis tenka kiekvienam komponentui.</string>
+    <string name="analysis_overlap">Čia tos pačios energijos sąnaudos kaip programų sąraše sugrupuotos pagal komponentus. Šių dviejų rodinių verčių sudėti negalima.</string>
+    <string name="analysis_rails">Aparatinės įrangos rodmenys</string>
+    <string name="analysis_rails_note">Nepriklausomų galios matuoklių rodmenys iš istorijos. Kanalai gali persidengti.</string>
+
+    <string name="analysis_torch">Žibintuvėlis</string>
+    <string name="analysis_cell">Mobiliojo ryšio tinklas</string>
+    <string name="analysis_sensors">Jutikliai</string>
+    <string name="analysis_phone">Skambučiai</string>
+    <string name="analysis_doze">Aplinkos ekranas</string>
+    <string name="analysis_idle">Neveika</string>
+    <string name="analysis_wake">Miego režimo blokavimas</string>
+    <string name="analysis_services">Sistemos paslaugos</string>
+
+    <string name="analysis_history_session">Paskutinis išsikrovimo laikotarpis</string>
+    <string name="analysis_history_full">Nuo paskutinio visiško įkrovimo</string>
+    <string name="analysis_history_idle">Paskutinis laikotarpis išjungus ekraną</string>
+    <string name="analysis_history_measurement">Nuo matavimo pradžios</string>
+    <string name="analysis_history_today">Šiandien</string>
+    <string name="analysis_history_boot">Nuo paskutinio paleidimo iš naujo</string>
+    <string name="analysis_history_no_anchor">Įrašų dar nėra</string>
+    <string name="analysis_history_start">Pradžios laikas</string>
+    <string name="analysis_history_end">Iki šios minutės pabaigos</string>
+    <string name="analysis_history_whole_days">Naudoti visas dienas</string>
+    <string name="analysis_history_set_times">Nustatyti pradžios ir pabaigos laiką</string>
+    <string name="analysis_history_activity">Veikla</string>
+    <string name="analysis_history_hint">Palieskite diagramą, kad pamatytumėte, kuri programa veikė pirmajame plane. Programų veiklos registravimą galite įjungti skiltyje „Akumuliatoriaus analizė“.</string>
+    <string name="analysis_history_show">Rodyti veiklą</string>
+    <string name="analysis_history_hide">Slėpti veiklą</string>
+    <string name="analysis_history_analyze">Analizuoti šį laikotarpį</string>
+    <string name="analysis_history_apps">Programos pirmajame plane</string>
+    <string name="analysis_history_no_app">Neužregistruota nė viena programa</string>
+    <string name="analysis_history_no_screen">Ekrano būsena nežinoma</string>
+    <string name="analysis_history_no_data">Šiuo laikotarpiu veikla neužregistruota</string>
+    <string name="analysis_history_unavailable">Nepavyko įkelti veiklos duomenų</string>
+    <string name="analysis_history_highlight">Paryškinta programa · %1$s</string>
+    <string name="analysis_history_pick_apps">Paryškinti programas</string>
+    <string name="analysis_history_pick_hint">Pasirinkite ne daugiau kaip %1$d programas. Jei norite matyti visas programas, panaikinkite pasirinkimą.</string>
+
+    <string name="analysis_cpu_access">Procesų rodmenys nepasiekiami. Jei norite juos matyti realiuoju laiku, išplėstiniuose nustatymuose įjunkite „Shizuku“ arba „root“. Suteikus DUMP leidimą ir prieigą prie naudojimo duomenų per ADB, gali būti pasiekiamas naujausias „Android“ matavimas.</string>
+    <string name="analysis_cpu_reading">Matuojama procesoriaus apkrova…</string>
+    <string name="analysis_cpu_empty">Matuojant neužfiksuota aktyvių procesų.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Procesai · %1$d</string>
+    <string name="analysis_cpu_total">Įrenginio procesoriaus apkrova</string>
+    <string name="analysis_cpu_pause">Pristabdyti</string>
+    <string name="analysis_cpu_resume">Tęsti</string>
+    <string name="analysis_cpu_window">Matavimo trukmė · %1$.1f sek.</string>
+    <string name="analysis_cpu_age">„Android“ matavimas · atliktas likus %1$d sek. iki paskutinio atnaujinimo</string>
+    <string name="analysis_cpu_unknown_age">„Android“ matavimas · laikas nežinomas</string>
+    <string name="analysis_cpu_scale" formatted="false">Procesams 100% reiškia, kad visiškai apkrautas vienas branduolys. Pasirinkite eilutę, kad pristabdytumėte naujinimą ir peržiūrėtumėte matavimo duomenis.</string>
+    <string name="analysis_cpu_split">Naudotojas %1$s · Branduolys %2$s</string>
+
+    <string name="pref_analysis_summary">Ekrano veikimo laikas ir įkrovos sąnaudos</string>
+    <string name="analysis_summary_hidden">Paslėpta</string>
+    <string name="analysis_summary_waiting">Veikimo naudojant akumuliatorių laikas dar neužregistruotas</string>
+
+    <string name="pref_app_usage_recording">Programų naudojimo registravimas</string>
+    <string name="pref_app_usage_recording_off">Išjungta. Atverkite skiltį „Akumuliatoriaus analizė“, perskaitykite privatumo pranešimą ir įjunkite registravimą.</string>
+    <string name="pref_app_usage_recording_on">Įjungta. Palieskite norėdami sustabdyti registravimą ir išsaugoti turimus duomenis.</string>
+    <string name="pref_clear_app_usage">Pašalinti programų naudojimo duomenis</string>
+    <string name="pref_clear_app_usage_summary">Pašalinti iš šio įrenginio užregistruotą programų veiklą ir energijos sąnaudų įverčius.</string>
+    <string name="pref_clear_app_usage_question">Pašalinti visus „Battery Monitor“ išsaugotus programų veiklos duomenis ir energijos sąnaudų įverčius? Šio veiksmo atšaukti negalima. Ekrano veikimo laikas ir akumuliatoriaus istorija išliks. Jei registravimas įjungtas, jis bus tęsiamas.</string>
+    <string name="pref_clear_app_usage_confirm">Pašalinti</string>
+    <string name="pref_app_usage_stopped">Programų naudojimo registravimas sustabdytas</string>
+    <string name="pref_app_usage_cleared">Programų naudojimo duomenys pašalinti</string>
+    <string name="pref_app_usage_update_failed">Nepavyko atnaujinti programų naudojimo duomenų. Bandykite dar kartą.</string>
+
+    <string name="diag_app_usage">Programų naudojimas</string>
+    <string name="diag_app_usage_on">Registravimas įjungtas</string>
+    <string name="diag_app_usage_off">Registravimas išjungtas</string>
+    <string name="diag_usage_access_yes">Yra tiesioginė prieiga prie naudojimo duomenų</string>
+    <string name="diag_usage_access_no">Nėra tiesioginės prieigos prie naudojimo duomenų</string>
+    <string name="diag_app_usage_read">Paskutinė programų veiklos patikra per %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Programų veiklos dar nepavyko patikrinti</string>
+    <string name="diag_app_energy_read">Paskutinis energijos sąnaudų rodmuo · %1$s</string>
+
+    <string name="help_analysis_summary">Pasirinkite „Nuo atjungimo nuo įkroviklio“ arba „Nuo nustatymo iš naujo“. Kai prijungtas įkroviklis, pasirinkus pirmąją parinktį rodomas paskutinis laikotarpis, kai įrenginys veikė naudodamas akumuliatorių. Pasirinkę „Paslėpta“, paslėpsite suvestinę ekrane „Dabartinė būsena“.</string>
+    <string name="help_analysis_ranges">Atjunkite įrenginį nuo įkroviklio ir palikite stebėjimą įjungtą. Pasirinkite laikotarpį ir palyginkite, kaip greitai senka akumuliatorius, kai ekranas įjungtas ir kai išjungtas. Papildomų leidimų tam nereikia.\n
+    Jei įkrova staiga sumažėjo, skiltyje „Istorija“ pažymėkite tą laikotarpį ir palieskite „Analizuoti šį laikotarpį“.</string>
+    <string name="help_analysis_measurement">Jei norite sužinoti, kiek įkrovos sunaudosite žaisdami, prieš žaidimą palieskite „Pradėti naują matavimą“. Baigę žaisti pasirinkite „Nuo matavimo pradžios“, kad pamatytumėte rezultatą.\n
+    Palietus „Nustatyti statistiką iš naujo“, laikotarpis „Nuo nustatymo iš naujo“ pradedamas skaičiuoti iš naujo. Abiem atvejais akumuliatoriaus istorija ir programų veiklos duomenys išlieka.</string>
+    <string name="help_analysis_rates" formatted="false">Ekranas laikomas įjungtu, kai „Android“ gali reaguoti į jūsų veiksmus.\n
+    Jei įkrova sumažėja nuo 80% iki 74%, rodome, kad sunaudota 6% (šeši procentiniai punktai). Jei tiek įkrovos sunaudota per dvi valandas, vidurkis yra 3% per valandą.</string>
+    <string name="help_analysis_partial">Praleidžiame stebėjimo pertraukas ir laiką, kai įrenginys buvo prijungtas prie maitinimo šaltinio. Jei stebėjimą įjungėte jau atjungę įkroviklį, matysite tik dalį laikotarpio. Brūkšnys reiškia, kad dar per mažai duomenų apskaičiuoti, kaip greitai senka akumuliatorius.</string>
+    <string name="help_analysis_apps" formatted="false">Perskaitykite privatumo pranešimą ir palieskite „Įjungti registravimą“. Jei „Android“ paprašys, leiskite pasiekti programų naudojimo duomenis. Pasinaudokite keliomis programomis, tada pasirinkite laikotarpį, kuriuo jas naudojote.\n
+    Palieskite „Rikiuoti pagal“, kad palygintumėte programas pagal naudojimo laiką, įkrovos sumažėjimą arba energijos sąnaudas mAh. Pasirinkta reikšmė rodoma pirma.\n
+    ≈ 0% reiškia, kad naudojantis programa akumuliatoriaus įkrova pastebimai nesumažėjo. Brūkšnys reiškia, kad nepakako duomenų.</string>
+    <string name="help_analysis_foreground">Veikimo priekiniame plane laikas rodo, kiek laiko programa buvo atverta ekrane. Padalijus ekraną, tos pačios minutės gali būti įskaičiuotos abiem programoms.\n
+    Kad paryškintumėte programą, palieskite „Rodyti istorijoje“. Skiltyje „Istorija“ įjunkite parinktį „Veikla“. Palieskite diagramos tašką arba atverkite kortelę „Įvykiai“, kad pamatytumėte, kuri programa buvo atverta ir ar ekranas buvo įjungtas. Viso ekrano diagramoje galite paryškinti kelias programas.</string>
+    <string name="help_analysis_energy">Kai kuriuose įrenginiuose „Android“ apskaičiuoja, kiek maždaug įkrovos sunaudojo kiekviena programa ir įrenginio dalis. Rezultatai rodomi mAh. Kartais kelių programų sąnaudos pateikiamos kartu.\n
+    Įjunkite registravimą ir skiltyje „Nustatymai“ → „Išplėstiniai“ pasirinkite ADB, „Shizuku“ arba „root“ prieigą. Kad apskaičiuotų sąnaudas tarp dviejų matavimų, „Battery Monitor“ turi gauti du palyginamus rodmenis. Paskutinį rodmenį rasite skiltyje „Diagnostika“ → „Stebėjimo veikimas“.</string>
+    <string name="help_analysis_components" formatted="false">Jei „Android“ vertinimu ekranas sunaudojo 20 mAh iš visų 80 mAh, jo dalis yra 25%. Tai per pasirinktą laikotarpį sunaudotos energijos dalis.\n
+    Komponento veikimo laiką matysite tik tada, jei jį pateiks „Android“. Keli komponentai gali veikti vienu metu. Dalis jų sąnaudų gali būti rodoma ir kortelėje „Programos“, todėl abiejų sumų nesudėkite.</string>
+    <string name="help_analysis_rails">Šiuos matuoklius rasite ir skiltyje „Istorija“. Du matuokliai gali apimti tas pačias įrenginio dalis, todėl jų rodmenis lyginkite atskirai ir nesudėkite.</string>
+    <string name="help_analysis_cpu" formatted="false">Jei įrenginys kaista, patikrinkite, kurios programos ir sistemos užduotys apkrauna procesorių. Sąraše rodomas naujausias matavimas, net jei viršuje pasirinkote ankstesnį laikotarpį.\n
+    Viršuje rodomas procentas nurodo viso procesoriaus apkrovą. Sąraše 100% reiškia, kad vienas branduolys visiškai apkrautas. Jei programa naudoja kelis branduolius, rodmuo gali viršyti 100%. Šie procentai rodo procesoriaus apkrovą. Akumuliatoriaus sąnaudas rasite atskirai kortelėje „Programos“.\n
+    Palieskite eilutę, kad pristabdytumėte naujinimą ir peržiūrėtumėte išsamią informaciją. Jei norite vėl naujinti sąrašą, palieskite „Tęsti“.\n
+    Su „Shizuku“ arba „root“ prieiga rodmenis matysite realiuoju laiku. Turint ADB leidimus, „Android“ kartais pateikia tik senesnį rodmenį. Patikrinkite, kada jis užfiksuotas.</string>
+    <string name="help_analysis_privacy">Pagal numatytuosius nustatymus registravimas išjungtas. Jei jį įjungsite, „Battery Monitor“ išsaugos duomenis apie tai, kokias programas ir kada naudojate, taip pat apytiksles energijos sąnaudas, jei jos žinomos. Šiame įrenginyje galite peržiūrėti pastarųjų 30 dienų duomenis. Jie niekur nesiunčiami ir neįtraukiami į atsargines kopijas.\n
+    Norėdami sustabdyti registravimą, atverkite „Nustatymai“ → „Išplėstiniai“ ir palieskite „Programų naudojimo registravimas“. Ankstesni įrašai išliks.\n
+    Norėdami juos ištrinti, tame pačiame ekrane pasirinkite „Pašalinti programų naudojimo duomenis“. Jei registravimas liks įjungtas, bus išsaugomi nauji duomenys. „Android“ nustatymuose taip pat galite atšaukti prieigą prie naudojimo duomenų.</string>
+    <string name="help_clear_app_usage">Bus ištrinti išsaugoti programų veiklos duomenys ir apytikslės energijos sąnaudos. Ekrano naudojimo laikas ir akumuliatoriaus istorija išliks. Jei nenorite naujų įrašų, pirmiausia sustabdykite registravimą. „Android“ nustatymuose taip pat galite atšaukti prieigą prie naudojimo duomenų.</string>
+    <string name="help_diag_app_usage">Datos ir laikas rodo, kada „Battery Monitor“ paskutinį kartą gavo duomenis apie programų veiklą ir energijos sąnaudas. Palieskite „Programų naudojimas“, kad atvertumėte skiltį „Akumuliatoriaus analizė“.\n
+    Kad galėtų gauti veiklos duomenis, „Battery Monitor“ reikia prieigos prie naudojimo duomenų sistemoje „Android“ arba leidimo per ADB, „Shizuku“ ar „root“.</string>
+    <string name="adb_help_package_usage_stats">Leidimas PACKAGE_USAGE_STATS neprivalomas. Kartu su DUMP jis gali leisti „Battery Monitor“ gauti „Android“ apskaičiuotas apytiksles kiekvienos programos akumuliatoriaus sąnaudas. Kai kurie įrenginiai šių duomenų neteikia.\n
+    Jei „Android“ blokuoja prieigą prie naudojimo duomenų, suteikite ją sistemos nustatymuose. Taip pat reikia įjungti registravimą skiltyje „Akumuliatoriaus analizė“.</string>
 </resources>

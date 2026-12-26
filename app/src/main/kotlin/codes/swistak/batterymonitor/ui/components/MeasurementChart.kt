@@ -116,6 +116,8 @@ internal fun historyUnit(metric: HistorySelection, fahrenheit: Boolean): String 
     is HistoryComponentSeries -> metric.quantity.unit
 }
 
+private const val DATE_ONLY_AXIS_THRESHOLD_MILLIS = 48 * 3_600_000L
+
 internal fun historyAxisFormatter(
     span: Long,
     locale: Locale,
@@ -125,9 +127,15 @@ internal fun historyAxisFormatter(
     val day = 24 * 3_600_000L
     val formatter = when {
         span >= 730 * day -> DateTimeFormatter.ofPattern("uuuu", locale)
+
         span >= 90 * day -> DateTimeFormatter.ofPattern("LLL uuuu", locale)
-        span > 2 * day && !compact -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+
+        span > DATE_ONLY_AXIS_THRESHOLD_MILLIS && !compact -> DateTimeFormatter.ofLocalizedDate(
+            FormatStyle.SHORT,
+        )
+
         span <= 3_600_000L -> DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM)
+
         else -> DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     }
     return formatter.withLocale(locale).withZone(zone)
@@ -218,6 +226,7 @@ internal fun MeasurementChart(
     linksToEvents: Boolean = false,
     zone: ZoneId = ZoneId.systemDefault(),
     fixedPercentageScale: Boolean = false,
+    activity: (@Composable (Long?) -> Unit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val series = model.series.getValue(metric)
@@ -327,7 +336,12 @@ internal fun MeasurementChart(
                         if (it ==
                             points.lastOrNull()
                         ) R.string.history_last_reading else R.string.history_selected_reading,
-                        axisFormatter.format(Instant.ofEpochMilli(it.sampleTime)),
+                        if (activity != null &&
+                            model.range.end - model.range.start >
+                            DATE_ONLY_AXIS_THRESHOLD_MILLIS
+                        ) {
+                            time(it.sampleTime)
+                        } else axisFormatter.format(Instant.ofEpochMilli(it.sampleTime)),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -528,6 +542,7 @@ internal fun MeasurementChart(
                         }
                     }
                 }
+                activity?.invoke(selected?.sampleTime)
             }
         }
         if (!compact) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -537,8 +552,9 @@ internal fun MeasurementChart(
                 Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val hint = if (activity != null) " " + stringResource(R.string.analysis_history_hint) else ""
             Text(
-                stringResource(R.string.history_observations),
+                stringResource(R.string.history_observations) + hint,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

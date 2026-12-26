@@ -57,6 +57,7 @@ class HelpContentTest {
                     val prefix = "adb shell pm $verb --user 10 $appId "
                     assertTrue("${prefix}android.permission.BATTERY_STATS" in commands)
                     assertTrue("${prefix}android.permission.DUMP" in commands)
+                    assertTrue("${prefix}android.permission.PACKAGE_USAGE_STATS" in commands)
                     assertEquals(expected, "$prefix$FINE_POWER_MONITOR_PERMISSION" in commands)
                 }
             }
@@ -89,6 +90,13 @@ class HelpContentTest {
             )
             assertTrue(R.string.adb_help_fine_power_monitors !in componentText)
             assertTrue(components.all { it.adbCommands("test.package", 0).isEmpty() })
+            val analysis = helpSections(ANALYSIS_HELP_TOPIC, sdkInt, null, availability)
+            assertTrue(analysis.flatMap { it.paragraphs }.all { it.adbCommands("test.package", 0).isEmpty() })
+            val system = analysis.single { it.titleResource == R.string.analysis_system }
+            assertEquals(
+                sdkInt >= 35 && hasMonitors,
+                system.paragraphs.any { it.textResource == R.string.help_analysis_rails },
+            )
             val adbText =
                 sections.single { it.titleResource == R.string.diagnostics_adb }.paragraphs.map { it.textResource }
             assertEquals(

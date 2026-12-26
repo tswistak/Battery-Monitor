@@ -22,6 +22,7 @@ internal object SectionRegistry {
     val destinations = listOf(
         SectionDestination(SectionOwner.CURRENT, R.string.nav_current, SectionGroup.BATTERY),
         SectionDestination(SectionOwner.HISTORY, R.string.nav_history, SectionGroup.BATTERY),
+        SectionDestination(SectionOwner.ANALYSIS, R.string.nav_analysis, SectionGroup.BATTERY),
         SectionDestination(SectionOwner.ALARMS, R.string.nav_alarms, SectionGroup.BATTERY),
         SectionDestination(SectionOwner.DIAGNOSTICS, R.string.nav_diagnostics, SectionGroup.TOOLS),
         SectionDestination(SectionOwner.SETTINGS, R.string.nav_settings, SectionGroup.TOOLS),

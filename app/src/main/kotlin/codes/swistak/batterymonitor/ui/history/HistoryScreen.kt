@@ -219,16 +219,37 @@ internal fun HistoryActionsMenu(enabled: Boolean, onAction: (String) -> Unit) {
 }
 
 @Composable
+private fun HistoryActivityChip(active: Boolean, onChange: (HistoryActivityFilter?) -> Unit) {
+    FilterChip(
+        selected = active,
+        onClick = { onChange(if (active) null else HistoryActivityFilter()) },
+        shape = RoundedCornerShape(11.dp),
+        label = { Text(stringResource(R.string.analysis_history_activity)) },
+    )
+}
+
+@Composable
+private fun eventActivity(activity: HistoryActivity?, time: Long): String? {
+    if (activity == null) return null
+    val screen = activity.screenLabel(time)
+    val apps = remember(activity, time) { activity.namesAt(time) }
+    return if (apps == null && screen == R.string.analysis_history_no_screen) null
+    else listOfNotNull(stringResource(screen), apps).joinToString(" · ")
+}
+
+@Composable
 internal fun HistoryRoute(
     viewModel: HistoryViewModel,
     requestedAction: String?,
     onActionHandled: () -> Unit,
     onOpenFullscreen: (HistorySelection, codes.swistak.batterymonitor.logs.HistoryRangeState, String) -> Unit,
     modifier: Modifier = Modifier,
+    onAnalyze: (codes.swistak.batterymonitor.logs.HistoryRangeState) -> Unit = {},
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val activity = rememberHistoryActivity(state.range, state.activity)
     HistoryChangeEffect(onActivated = viewModel::resume, onChanged = viewModel::historyChanged)
     val zone = rememberHistoryTimeZone()
     val today = LocalDate.now(zone)
@@ -502,7 +523,21 @@ internal fun HistoryRoute(
                                 currentMultiplier = currentMultiplier,
                                 linksToEvents = twoPane,
                                 zone = zone,
+                                activity = if (activity == null) null else { time ->
+                                    HistoryActivityStrip(activity, chart.range, time)
+                                },
                             )
+                            FlowRow(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HistoryActivityChip(state.activity != null, viewModel::activity)
+                                TextButton(onClick = {
+                                    viewModel.retainExactRange()
+                                    onAnalyze(chart.range)
+                                }) { Text(stringResource(R.string.analysis_history_analyze)) }
+                            }
                         } else if (state.loading) Spacer(Modifier.height(280.dp))
                         else Box(
                             Modifier
@@ -610,9 +645,10 @@ internal fun HistoryRoute(
         }
         val events: LazyListScope.() -> Unit = {
             item {
-                Row(
+                FlowRow(
                     Modifier.padding(bottom = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     FilterChip(
                         selected = state.filters.size == historyFilterKeys.size,
@@ -654,6 +690,7 @@ internal fun HistoryRoute(
                             Modifier.size(16.dp),
                         )
                     }
+                    HistoryActivityChip(state.activity != null, viewModel::activity)
                 }
                 if (!state.loading && !state.error && state.page.isEmpty()) Text(stringResource(R.string.logs_empty))
             }
@@ -824,6 +861,15 @@ internal fun HistoryRoute(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                eventActivity(activity, record.time)?.let {
+                                    Text(
+                                        it,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = secondary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                                 if (entry.componentCount > 0) {
                                     Text(
                                         pluralStringResource(
@@ -1326,6 +1372,7 @@ internal fun HistoryRoute(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(timestampFormat.format(Instant.ofEpochMilli(detail.record.time)))
+                    eventActivity(activity, detail.record.time)?.let { Text(it) }
                     HistoryMetric.entries.forEach { metric ->
                         if (metric == HistoryMetric.POWER && metric.value(detail.record) == null) return@forEach
                         Text(

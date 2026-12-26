@@ -25,9 +25,11 @@ Keep battery information visible in a persistent notification and choose which d
 
 Get notified when the battery becomes fully charged, rises above or drops below a level you choose, or reaches a high or low temperature. Alarms for health problems reported by Android are also available.
 
-<b>📊 History and export</b>
+<b>📊 Battery history and analysis</b>
 
-Review charging and discharging over time with interactive charts and a filterable event history. Select a time range or compare two measurements on a fullscreen chart. Export history as CSV or JSON for further analysis, with automatic exports available too.
+Compare how fast your battery drains with the screen on and off. Turn on app activity recording to see how long you used each app and how much the battery level dropped during that time.
+
+Choose a time range, explore interactive charts and filter events. Compare two readings in full screen. Export history to CSV or JSON manually or automatically.
 
 <b>🧩 Widgets</b>
 

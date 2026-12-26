@@ -42,6 +42,14 @@ internal data class LogRecord @JvmOverloads constructor(
 
 internal data class HistoryPowerMonitorChannel(val channel: PowerMonitorChannel, val hasAveragePower: Boolean)
 
+internal data class MonitorEnergy(
+    val channel: PowerMonitorChannel,
+    val energyMwh: Double,
+    val start: Long,
+    val end: Long,
+    val coveredMillis: Long,
+)
+
 internal data class HistoryPowerMonitorSample(
     val parent: HistoryKey,
     val observation: PowerMonitorObservation,
@@ -371,6 +379,38 @@ internal class LogDatabase(context: Context?) {
                                 cursor.getString(2),
                             ),
                             cursor.getInt(3) != 0,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    fun powerMonitorEnergy(range: HistoryRangeState): List<MonitorEnergy> {
+        val microJoulesPerMwh = 3_600_000.0
+        openDBs()
+        val database = rdb ?: return emptyList()
+        return database.rawQuery(
+            """SELECT monitor_type, monitor_name, discriminator, TOTAL(interval_uj),
+                      MIN(source_time_ms - interval_ms), MAX(source_time_ms), SUM(interval_ms)
+               FROM $POWER_MONITORS_TABLE
+               WHERE captured_by_sampler = 1 AND source_time_ms > ? AND source_time_ms <= ?
+                 AND interval_ms > 0 AND interval_uj >= 0
+                 AND source_time_ms - interval_ms >= CAST(? AS INTEGER)
+               GROUP BY monitor_type, monitor_name, discriminator
+               HAVING SUM(interval_ms) <= MAX(source_time_ms) - MIN(source_time_ms - interval_ms)
+               ORDER BY monitor_type, TOTAL(interval_uj) DESC, monitor_name""",
+            arrayOf(range.start.toString(), range.end.toString(), range.start.toString()),
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(
+                        MonitorEnergy(
+                            PowerMonitorChannel(cursor.getInt(0), cursor.getString(1), cursor.getString(2)),
+                            cursor.getDouble(3) / microJoulesPerMwh,
+                            cursor.getLong(4),
+                            cursor.getLong(5),
+                            cursor.getLong(6),
                         ),
                     )
                 }

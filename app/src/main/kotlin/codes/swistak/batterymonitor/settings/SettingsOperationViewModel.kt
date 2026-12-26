@@ -43,6 +43,8 @@ internal enum class SettingsOperationAction {
     ReadGeneralBackup,
     ImportGeneralBackup,
     ResetSettings,
+    StopAppUsage,
+    ClearAppUsage,
 }
 
 internal data class AlarmRestorePreview(val backup: AlarmBackupImportPreview, val alarmChannelsMayChange: Boolean)

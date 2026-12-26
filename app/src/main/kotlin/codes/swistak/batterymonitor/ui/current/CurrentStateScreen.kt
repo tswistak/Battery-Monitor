@@ -141,6 +141,7 @@ internal data class CurrentPreferences(
     val privilegedAccess: PrivilegedAccessSettings = PrivilegedAccessSettings(),
     val chargeEvidence: ChargeSession? = null,
     val colorBatteryByLevel: Boolean = SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL,
+    val analysisSummary: String = SettingsContract.ANALYSIS_SESSION,
 )
 
 private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String) = CurrentPreferences(
@@ -151,6 +152,7 @@ private fun SharedPreferences.currentPreferences(defaultTemperatureUnit: String)
         }
     },
     showRemainingCharge = getBoolean(SettingsContract.KEY_SHOW_REMAINING_CHARGE, true),
+    analysisSummary = getString(SettingsContract.KEY_ANALYSIS_SUMMARY, null) ?: SettingsContract.ANALYSIS_SESSION,
     colorBatteryByLevel = getBoolean(
         SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
         SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL,
@@ -199,6 +201,7 @@ internal fun CurrentStateRoute(
     onMonitor: () -> Unit = { onSection(SectionOwner.DIAGNOSTICS) },
     requestedMeasurement: CurrentMeasurement? = null,
     onMeasurementHandled: () -> Unit = {},
+    onAnalysis: (Long, Long) -> Unit = { _, _ -> onSection(SectionOwner.ANALYSIS) },
     rating: @Composable (allowed: Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -384,6 +387,7 @@ internal fun CurrentStateRoute(
         },
         requestedMeasurement = requestedMeasurement,
         onMeasurementHandled = onMeasurementHandled,
+        onAnalysis = onAnalysis,
         rating = rating,
         powerOptimized = !powerUnrestricted,
         trend = trend,
@@ -428,6 +432,7 @@ internal fun CurrentStateScreen(
     trend: HistoryChartModel? = null,
     requestedMeasurement: CurrentMeasurement? = null,
     onMeasurementHandled: () -> Unit = {},
+    onAnalysis: (Long, Long) -> Unit = { _, _ -> onSection(SectionOwner.ANALYSIS) },
     rating: @Composable (allowed: Boolean) -> Unit = {},
 ) {
     val configuration = LocalConfiguration.current
@@ -822,6 +827,14 @@ internal fun CurrentStateScreen(
                 expanded = expanded,
             )
         }
+        val analysisSummary: @Composable () -> Unit = {
+            AnalysisSummary(
+                sinceReset = preferences.analysisSummary == SettingsContract.ANALYSIS_SINCE_RESET,
+                statusTime = snapshot?.lastStatusTimeMillis,
+                expanded = expanded,
+                onAnalysis = onAnalysis,
+            )
+        }
         val trendHistory: @Composable () -> Unit = {
             if (preferences.loggingEnabled && trend != null && trend.count > 0) {
                 OutlinedCard(
@@ -911,6 +924,7 @@ internal fun CurrentStateScreen(
             Column(columnModifier, verticalArrangement = Arrangement.spacedBy(gap)) {
                 measurementGrid()
                 trendHistory()
+                if (preferences.analysisSummary != SettingsContract.ANALYSIS_HIDDEN) analysisSummary()
                 if (expanded) OutlinedCard(
                     onClick = { onSection(SectionOwner.DIAGNOSTICS) },
                     shape = RoundedCornerShape(22.dp),
@@ -1046,6 +1060,9 @@ internal fun CurrentStateScreen(
                 }
                 item(key = "measurement_grid") { measurementGrid() }
                 item(key = "trend_history") { trendHistory() }
+                if (preferences.analysisSummary != SettingsContract.ANALYSIS_HIDDEN) {
+                    item(key = "analysis_summary") { analysisSummary() }
+                }
                 item(key = "alarms") { alarmsAction() }
                 item(key = "system_usage") { systemUsage() }
             }

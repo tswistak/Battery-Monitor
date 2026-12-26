@@ -161,6 +161,7 @@ class SettingCatalogTest {
             "diagnostics_service",
             "diagnostics_database",
             "diagnostics_adb",
+            "diagnostics_app_usage",
             "diagnostics_root",
             "diagnostics_shizuku",
             "diagnostics_export",

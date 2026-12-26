@@ -16,6 +16,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.analysis.ScreenUsage
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter
 import codes.swistak.batterymonitor.devicebackup.DeviceDataBackup
 import codes.swistak.batterymonitor.devicebackup.DeviceDataType
@@ -49,6 +50,7 @@ import kotlinx.coroutines.withContext
 import java.io.EOFException
 import java.io.File
 import java.io.IOException
+import java.time.ZoneId
 
 internal data class HistoryUiState(
     val range: HistoryRangeState = HistoryRangeState.lastHours(24),
@@ -72,6 +74,7 @@ internal data class HistoryUiState(
     val includeAnchor: Boolean = false,
     val eventToReveal: Long? = null,
     val revision: Long = 0,
+    val activity: HistoryActivityFilter? = null,
 )
 
 internal class HistoryViewModel(application: Application, private val now: () -> Long) : AndroidViewModel(application) {
@@ -129,7 +132,7 @@ internal class HistoryViewModel(application: Application, private val now: () ->
                 val activated = activationKeepsRange != null
                 val keepRange = retainExactRange || activationKeepsRange == true
                 activationKeepsRange = null
-                val rolling = current.rangeLabel in setOf("24h", "72h", "7d") && !keepRange
+                val rolling = !keepRange && current.rangeLabel in rollingHistoryRanges
                 val gapChanged =
                     current.chart != null && appliedChartGapMillis != repository.chartGapMillis
                 if (changes.affectsRange || gapChanged ||
@@ -201,6 +204,7 @@ internal class HistoryViewModel(application: Application, private val now: () ->
         mutable.value = mutable.value.copy(
             range = range,
             rangeLabel = bundle.getString("label", "custom"),
+            activity = bundle.readActivity(),
             tab = if (bundle.getString("tab") == "logs") "logs" else "charts",
             metric = savedHistorySelection(bundle.getString("series"))
                 ?: HistoryMetric.entries.getOrElse(bundle.getInt("metric")) { HistoryMetric.LEVEL },
@@ -235,6 +239,7 @@ internal class HistoryViewModel(application: Application, private val now: () ->
         putLong("start", value.range.start)
         putLong("end", value.range.end)
         putString("label", value.rangeLabel)
+        writeActivity(value.activity)
         putString("tab", value.tab)
         putString("series", value.metric.savedName())
         putBoolean("ascending", value.ascending)
@@ -277,11 +282,9 @@ internal class HistoryViewModel(application: Application, private val now: () ->
             forceChart && anchor == null && scrollIndex > 0 && current.page.isNotEmpty()
         val requestAnchor = if (retainPage) current.page.first().key else anchor
         val requestIncludesAnchor = includeAnchor || retainPage
-        val range = if (forceChart && !keepRange) when (current.rangeLabel) {
-            "24h" -> HistoryRangeState.lastHours(24, now())
-            "72h" -> HistoryRangeState.lastHours(72, now())
-            "7d" -> HistoryRangeState.lastHours(168, now())
-            else -> current.range
+        val updateRange = forceChart && !keepRange
+        val range = if (updateRange) {
+            analysisRange(current.rangeLabel, null, now(), ZoneId.systemDefault()) ?: current.range
         } else current.range
         val selectedKey = retainedSelection?.takeIf { it.id == current.selectedPointId }
             ?: current.chart?.series?.get(current.metric)?.points?.firstOrNull {
@@ -299,6 +302,15 @@ internal class HistoryViewModel(application: Application, private val now: () ->
         queryJob = viewModelScope.launch {
             try {
                 val revision = repository.historyChanges(null, null).revision
+                if (updateRange && value.rangeLabel in analysisPresets) {
+                    val time = now()
+                    val anchors = withContext(Dispatchers.IO) {
+                        runCatching { ScreenUsage.anchors(getApplication(), time) }.getOrNull()
+                    }
+                    val next = analysisRange(value.rangeLabel, anchors, time, ZoneId.systemDefault())
+                    value = if (next != null) value.copy(range = next) else value.copy(rangeLabel = "custom")
+                    mutable.value = mutable.value.copy(range = value.range, rangeLabel = value.rangeLabel)
+                }
                 if (value.rangeLabel == "all") {
                     val retainedRange = repository.historyRange() ?: HistoryRangeState(0, 1)
                     value = value.copy(
@@ -414,6 +426,22 @@ internal class HistoryViewModel(application: Application, private val now: () ->
         if (hours !in setOf(24, 72, 168)) return
         mutable.value = mutable.value.copy(tab = "charts", metric = metric)
         range(HistoryRangeState.lastHours(hours, now()), if (hours == 168) "7d" else "${hours}h")
+    }
+
+    fun activity(filter: HistoryActivityFilter?) {
+        mutable.value = mutable.value.copy(activity = filter)
+    }
+
+    fun openAnalysisRange(range: HistoryRangeState, packageName: String?, userId: Int? = null) {
+        val current = mutable.value
+        val filter = HistoryActivityFilter(packageName, userId)
+        if (current.range == range && current.chart != null) {
+            mutable.value = current.copy(tab = "charts", activity = filter)
+            retainExactRange()
+            return
+        }
+        mutable.value = current.copy(tab = "charts", metric = HistoryMetric.LEVEL, activity = filter)
+        this.range(range, "custom")
     }
 
     fun range(range: HistoryRangeState, label: String) {

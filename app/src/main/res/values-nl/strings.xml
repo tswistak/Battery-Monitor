@@ -1186,6 +1186,7 @@
     <string name="help_licenses_unavailable">Deze licentiegegevens konden niet worden gelezen. Ga terug naar de licentielijst of installeer de app opnieuw.</string>
     <string name="help_cat_privacy" formatted="false">Privacy</string>
     <string name="help_privacy" formatted="false">Battery Monitor verwerkt batterij- en apparaatinformatie lokaal, waaronder waarden die door het apparaat worden verstrekt, zoals het serienummer van de batterij. Deze informatie wordt niet verzonden of op externe servers verzameld.\n
+    Als je in “Batterijanalyse” het vastleggen inschakelt, bewaart Battery Monitor welke apps je wanneer gebruikt. De gebruiksgegevens en verbruiksschattingen van de laatste 30 dagen blijven op je apparaat en komen niet in back-ups terecht.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Volledig privacybeleid</a></string>
     <string name="help_cat_no_warranty" formatted="false">Geen garantie</string>
@@ -1249,4 +1250,168 @@
     <string name="unit_hours">%du</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="nav_analysis">Batterijanalyse</string>
+    <string name="analysis_on">Scherm aan</string>
+    <string name="analysis_off">Scherm uit</string>
+    <string name="analysis_session">Sinds loskoppelen</string>
+    <string name="analysis_since_reset">Sinds het resetten</string>
+    <string name="analysis_apps">Apps</string>
+    <string name="analysis_system">Systeem</string>
+    <string name="analysis_live">Liveprocessen</string>
+    <string name="analysis_drop">Batterijverbruik</string>
+    <string name="analysis_rate">%1$s%%/u</string>
+    <string name="analysis_device">Op batterij · %1$s</string>
+    <string name="analysis_plugged">Uitgesloten tijd op netvoeding · %1$s</string>
+    <string name="analysis_partial">Onvolledige gegevens</string>
+    <string name="analysis_missing">Laat de bewaking aan om na het loskoppelen de schermtijd en het batterijverbruik te zien.</string>
+    <string name="analysis_more">Meetopties</string>
+    <string name="analysis_measure">Nieuwe meting starten</string>
+    <string name="analysis_reset">Statistieken resetten</string>
+    <string name="analysis_reset_detail">De schermtijd en het verbruik vanaf nu opnieuw bijhouden? Dit vervangt de vorige resetdatum. De geschiedenis en app-activiteit blijven bewaard.</string>
+
+    <string name="analysis_optin">App-activiteit vastleggen?</string>
+    <string name="analysis_privacy">Appnamen en gebruikstijden kunnen je gewoonten onthullen. Het vastleggen begint zodra je het inschakelt. Activiteit en verbruiksschattingen van de laatste 30 dagen blijven op dit apparaat en worden nooit verzonden of geëxporteerd. In de geavanceerde instellingen kun je het vastleggen stoppen of de gegevens verwijderen.</string>
+    <string name="analysis_enable">Vastleggen inschakelen</string>
+    <string name="analysis_access">Toegang tot gebruiksgegevens ontbreekt. Geef toestemming zodat Android de tijd op de voorgrond kan doorgeven. Schermstatistieken werken ook zonder deze toegang.</string>
+    <string name="analysis_grant">Toegang tot gebruiksgegevens openen</string>
+    <string name="analysis_empty">Geen app-activiteit vastgelegd in deze periode. Open een app en kom terug of kies een andere periode.</string>
+    <string name="analysis_error">Kan de analyse niet laden. Probeer te vernieuwen.</string>
+    <string name="analysis_no_settings">Dit apparaat heeft geen bijbehorend instellingenscherm.</string>
+    <string name="analysis_profile">%1$s · Profiel %2$d</string>
+
+    <string name="analysis_sort">Sorteren op</string>
+    <string name="analysis_sort_drain">Daling van het batterijniveau</string>
+    <string name="analysis_time">Tijd op de voorgrond</string>
+    <string name="analysis_energy">Energieverbruik</string>
+    <string name="analysis_source">Activiteit · %1$s</string>
+    <string name="analysis_energy_source">Schattingen van Android · %1$s · %2$s</string>
+    <string name="analysis_shared">Android meldt deze apps onder één UID. Het verbruik en de tijd gelden voor de hele groep.</string>
+    <string name="analysis_while">Batterijverbruik van het apparaat terwijl deze app open was</string>
+    <string name="analysis_estimate">≈ geeft aan hoeveel het batterijpercentage van je hele apparaat naar schatting is gedaald. Ook apps op de achtergrond tellen mee. We slaan periodes over waarin je apparaat aan de stroom lag of meerdere apps naast elkaar openstonden.</string>
+    <string name="analysis_drain_hint">≈ geeft aan hoeveel het batterijniveau van het apparaat daalde terwijl de app op de voorgrond stond.</string>
+    <string name="analysis_fg">Voorgrond</string>
+    <string name="analysis_bg">Achtergrond</string>
+    <string name="analysis_service">Voorgrondservices</string>
+    <string name="analysis_history">Tonen in geschiedenis</string>
+    <string name="analysis_info">App-info</string>
+    <string name="analysis_no_energy">Android heeft geen verbruiksschattingen voor deze periode. Kies een langere periode.</string>
+    <string name="analysis_energy_access">Voor verbruiksschattingen van Android zijn ADB-machtigingen, Shizuku of roottoegang nodig. Controleer de toegang in de geavanceerde instellingen.</string>
+    <string name="analysis_energy_waiting">Er is één meting opgeslagen. Na de volgende meting zie je het energieverbruik. Je kunt dit scherm ook later vernieuwen.</string>
+    <string name="analysis_energy_invalid">Het rapport van Android was onvolledig of had een indeling die Battery Monitor niet kon lezen.</string>
+    <string name="analysis_energy_reset">Android heeft de verbruikstellers op nul gezet. Er is nog één meting nodig om het verbruik te berekenen.</string>
+    <string name="analysis_energy_changed">De metingen komen nu uit een andere bron. Battery Monitor heeft nog één meting uit dezelfde bron nodig.</string>
+    <string name="analysis_energy_unavailable">Het verbruiksrapport van Android kon niet worden gelezen. De beschikbaarheid verschilt per apparaat.</string>
+    <string name="analysis_total">Totaal gemeld door Android</string>
+    <string name="analysis_unassigned">Niet aan apps toegeschreven</string>
+
+    <string name="analysis_components">Systeemonderdelen</string>
+    <string name="analysis_component_share">De percentages laten zien welk deel van het totale energieverbruik volgens Android voor rekening van elk onderdeel komt.</string>
+    <string name="analysis_overlap">Deze waarden tonen hetzelfde verbruik als de applijst, uitgesplitst per onderdeel. Tel de twee overzichten niet bij elkaar op.</string>
+    <string name="analysis_rails">Hardwaremetingen</string>
+    <string name="analysis_rails_note">Onafhankelijke energiemetingen uit de geschiedenis. De meetkanalen kunnen elkaar overlappen.</string>
+
+    <string name="analysis_torch">Zaklamp</string>
+    <string name="analysis_cell">Mobiel netwerk</string>
+    <string name="analysis_sensors">Sensoren</string>
+    <string name="analysis_phone">Gesprekken</string>
+    <string name="analysis_doze">Omgevingsdisplay</string>
+    <string name="analysis_idle">Inactief</string>
+    <string name="analysis_wake">Wake locks</string>
+    <string name="analysis_services">Systeemservices</string>
+
+    <string name="analysis_history_session">Laatste ontlaadsessie</string>
+    <string name="analysis_history_full">Sinds de laatste volledige lading</string>
+    <string name="analysis_history_idle">Laatste periode met het scherm uit</string>
+    <string name="analysis_history_measurement">Sinds het begin van de meting</string>
+    <string name="analysis_history_today">Vandaag</string>
+    <string name="analysis_history_boot">Sinds de laatste herstart</string>
+    <string name="analysis_history_no_anchor">Nog geen gegevens</string>
+    <string name="analysis_history_start">Begintijd</string>
+    <string name="analysis_history_end">Tot en met het einde van deze minuut</string>
+    <string name="analysis_history_whole_days">Hele dagen gebruiken</string>
+    <string name="analysis_history_set_times">Begin- en eindtijd instellen</string>
+    <string name="analysis_history_activity">Activiteit</string>
+    <string name="analysis_history_hint">Tik op de grafiek om te zien welke app op de voorgrond stond. In Batterijanalyse kun je het vastleggen van app-activiteit inschakelen.</string>
+    <string name="analysis_history_show">Activiteit tonen</string>
+    <string name="analysis_history_hide">Activiteit verbergen</string>
+    <string name="analysis_history_analyze">Deze periode analyseren</string>
+    <string name="analysis_history_apps">Apps op de voorgrond</string>
+    <string name="analysis_history_no_app">Geen app vastgelegd</string>
+    <string name="analysis_history_no_screen">Schermstatus onbekend</string>
+    <string name="analysis_history_no_data">Geen activiteit vastgelegd in deze periode</string>
+    <string name="analysis_history_unavailable">Kan de activiteit niet laden</string>
+    <string name="analysis_history_highlight">Gemarkeerde app · %1$s</string>
+    <string name="analysis_history_pick_apps">Apps markeren</string>
+    <string name="analysis_history_pick_hint">Kies maximaal %1$d apps. Wis de selectie om alle apps te tonen.</string>
+
+    <string name="analysis_cpu_access">Procesmetingen zijn niet beschikbaar. Schakel Shizuku of root in de geavanceerde instellingen in voor livemetingen. Met het recht DUMP en toegang tot gebruiksgegevens via ADB is de laatste meting van Android mogelijk beschikbaar.</string>
+    <string name="analysis_cpu_reading">CPU-gebruik meten…</string>
+    <string name="analysis_cpu_empty">Tijdens deze meting zijn geen actieve processen gemeld.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Processen · %1$d</string>
+    <string name="analysis_cpu_total">CPU-gebruik van het apparaat</string>
+    <string name="analysis_cpu_pause">Pauzeren</string>
+    <string name="analysis_cpu_resume">Hervatten</string>
+    <string name="analysis_cpu_window">Meetduur · %1$.1f s</string>
+    <string name="analysis_cpu_age">Android-meting · %1$d s oud bij de laatste vernieuwing</string>
+    <string name="analysis_cpu_unknown_age">Android-meting · leeftijd onbekend</string>
+    <string name="analysis_cpu_scale" formatted="false">Bij processen betekent 100% dat één kern volledig wordt benut. Kies een rij om de updates te pauzeren en de meting te bekijken.</string>
+    <string name="analysis_cpu_split">Gebruiker %1$s · Kernel %2$s</string>
+
+    <string name="pref_analysis_summary">Schermtijd en batterijverbruik</string>
+    <string name="analysis_summary_hidden">Verborgen</string>
+    <string name="analysis_summary_waiting">Nog geen tijd op batterij vastgelegd</string>
+
+    <string name="pref_app_usage_recording">App-gebruik vastleggen</string>
+    <string name="pref_app_usage_recording_off">Uit. Open Batterijanalyse om de privacyinformatie te lezen en het vastleggen in te schakelen.</string>
+    <string name="pref_app_usage_recording_on">Aan. Tik om het vastleggen te stoppen en de bestaande gegevens te bewaren.</string>
+    <string name="pref_clear_app_usage">Gegevens over app-gebruik verwijderen</string>
+    <string name="pref_clear_app_usage_summary">Verwijder de vastgelegde app-activiteit en verbruiksschattingen van dit apparaat.</string>
+    <string name="pref_clear_app_usage_question">Alle app-activiteit en verbruiksschattingen verwijderen die Battery Monitor heeft opgeslagen? Dit kan niet ongedaan worden gemaakt. Schermtijd en batterijgeschiedenis blijven bewaard. Als het vastleggen aanstaat, gaat het door.</string>
+    <string name="pref_clear_app_usage_confirm">Verwijderen</string>
+    <string name="pref_app_usage_stopped">Vastleggen van app-gebruik gestopt</string>
+    <string name="pref_app_usage_cleared">Gegevens over app-gebruik verwijderd</string>
+    <string name="pref_app_usage_update_failed">Kan de gegevens over app-gebruik niet bijwerken. Probeer het opnieuw.</string>
+
+    <string name="diag_app_usage">App-gebruik</string>
+    <string name="diag_app_usage_on">Vastleggen ingeschakeld</string>
+    <string name="diag_app_usage_off">Vastleggen uitgeschakeld</string>
+    <string name="diag_usage_access_yes">Directe toegang tot gebruiksgegevens beschikbaar</string>
+    <string name="diag_usage_access_no">Geen directe toegang tot gebruiksgegevens</string>
+    <string name="diag_app_usage_read">Laatste controle van app-activiteit via %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">App-activiteit nog niet met succes gecontroleerd</string>
+    <string name="diag_app_energy_read">Laatste energiemeting · %1$s</string>
+
+    <string name="help_analysis_summary">Kies “Sinds loskoppelen” of “Sinds het resetten”. Als het apparaat op netvoeding is aangesloten, toont de eerste optie de laatste periode op batterijstroom. Kies “Verborgen” om het overzicht op het scherm “Huidige status” te verbergen.</string>
+    <string name="help_analysis_ranges">Haal je apparaat van de lader en laat de bewaking aan. Kies een periode om te vergelijken hoe snel de batterij leegloopt met het scherm aan en uit. Daar heb je geen extra rechten voor nodig.\n
+    Daalde het batterijpercentage plotseling? Kies die periode in “Geschiedenis” en tik op “Deze periode analyseren”.</string>
+    <string name="help_analysis_measurement">Wil je weten hoeveel het batterijpercentage daalt tijdens het gamen? Tik voor je begint op “Nieuwe meting starten”. Kies na het spelen “Sinds het begin van de meting” om het resultaat te zien.\n
+    Met “Statistieken resetten” laat je de periode “Sinds het resetten” opnieuw beginnen. Bij beide opties blijven je batterijgeschiedenis en je app-activiteit bewaard.</string>
+    <string name="help_analysis_rates" formatted="false">Het scherm telt als ingeschakeld zodra Android op je invoer kan reageren.\n
+    Als de batterij van 80% naar 74% gaat, tonen we een verbruik van 6%. Dat is een daling van zes procentpunten. Gebeurt dit in twee uur, dan is het gemiddelde 3% per uur.</string>
+    <string name="help_analysis_partial">We slaan onderbrekingen in de bewaking over, net als de tijd dat je apparaat aan de stroom lag. Heb je de bewaking pas na het loskoppelen ingeschakeld, dan zie je maar een deel van de periode. Een streepje betekent dat er te weinig gegevens zijn om het verbruik per uur te berekenen.</string>
+    <string name="help_analysis_apps" formatted="false">Lees de privacyinformatie en tik op “Vastleggen inschakelen”. Geef toegang tot de gebruiksgegevens als Android daarom vraagt. Gebruik een paar apps en kies daarna een periode waarin je die apps hebt gebruikt.\n
+    Tik op “Sorteren op” om apps te vergelijken op gebruiksduur, daling van het batterijpercentage of verbruik in mAh. De gekozen waarde staat vooraan.\n
+    ≈ 0% betekent dat het batterijpercentage niet zichtbaar is gedaald terwijl je de app gebruikte. Een streepje betekent dat er te weinig gegevens waren.</string>
+    <string name="help_analysis_foreground">De tijd op de voorgrond geeft aan hoelang een app op je scherm openstond. Bij een gesplitst scherm kunnen dezelfde minuten voor beide apps meetellen.\n
+    Tik op “Tonen in geschiedenis” om de app te markeren. Schakel in “Geschiedenis” de optie “Activiteit” in. Tik op een punt in de grafiek of open “Gebeurtenissen” om te zien welke app toen openstond en of het scherm aan was. Als de grafiek het hele scherm vult, kun je meerdere apps markeren.</string>
+    <string name="help_analysis_energy">Op sommige apparaten schat Android het batterijverbruik per app en onderdeel in mAh. Soms geeft Android één schatting voor meerdere apps samen.\n
+    Schakel het vastleggen in en kies ADB, Shizuku of root onder “Instellingen” → “Geavanceerd”. Battery Monitor heeft twee vergelijkbare metingen nodig om het verbruik ertussen te berekenen. De laatste meting vind je onder “Diagnostiek” → “Werking van de bewaking”.</string>
+    <string name="help_analysis_components" formatted="false">Als het scherm volgens Android 20 mAh van de in totaal 80 mAh heeft verbruikt, is het aandeel van het scherm 25%. Dit percentage gaat over het energieverbruik in de gekozen periode.\n
+    Je ziet alleen hoelang een onderdeel actief was als Android dat doorgeeft. Meerdere onderdelen kunnen tegelijk actief zijn. Een deel van hun verbruik kan ook onder “Apps” staan. Tel de twee totalen daarom niet bij elkaar op.</string>
+    <string name="help_analysis_rails">Deze meters staan ook in “Geschiedenis”. Twee meters kunnen deels dezelfde onderdelen meten. Vergelijk de waarden daarom afzonderlijk en tel ze niet bij elkaar op.</string>
+    <string name="help_analysis_cpu" formatted="false">Voelt je apparaat heet aan? Hier zie je welke apps en systeemtaken de processor bezighouden. De lijst toont altijd de laatste meting, ook als je bovenaan een eerdere periode hebt gekozen.\n
+    Het percentage bovenaan laat zien hoe zwaar de hele processor belast is. In de lijst betekent 100% dat één kern volledig bezet is. Een app die meerdere kernen gebruikt, kan boven de 100% uitkomen. Deze percentages gaan over de processorbelasting. Het batterijverbruik staat onder “Apps”.\n
+    Tik op een rij om de updates te pauzeren en de details te bekijken. Tik op “Hervatten” om de lijst weer te laten bijwerken.\n
+    Met Shizuku of root zie je live metingen. Met ADB-rechten geeft Android soms alleen een oudere meting door. Kijk dan wanneer die is gedaan.</string>
+    <string name="help_analysis_privacy">Het vastleggen staat standaard uit. Als je het inschakelt, bewaart Battery Monitor welke apps je wanneer gebruikt en de beschikbare schattingen van het verbruik. Je kunt op dit apparaat de laatste 30 dagen bekijken. Deze gegevens worden nooit verzonden of in back-ups opgenomen.\n
+    Ga naar “Instellingen” → “Geavanceerd” en tik op “App-gebruik vastleggen” om te stoppen. De bestaande gegevens blijven bewaard.\n
+    Kies op hetzelfde scherm “Gegevens over app-gebruik verwijderen” om ze te wissen. Als het vastleggen aan blijft staan, worden er weer nieuwe gegevens opgeslagen. Je kunt de toegang tot gebruiksgegevens ook intrekken in de Android-instellingen.</string>
+    <string name="help_clear_app_usage">Hiermee verwijder je de vastgelegde app-activiteit en de verbruiksschattingen. Je schermtijd en batterijgeschiedenis blijven beschikbaar. Stop eerst met vastleggen als je geen nieuwe gegevens wilt bewaren. Je kunt de toegang tot gebruiksgegevens ook intrekken in de Android-instellingen.</string>
+    <string name="help_diag_app_usage">De tijdstippen geven aan wanneer Battery Monitor voor het laatst de app-activiteit en het energieverbruik heeft uitgelezen. Tik op “App-gebruik” om “Batterijanalyse” te openen.\n
+    Om app-activiteit te lezen heeft Battery Monitor toegang tot gebruiksgegevens in Android nodig of toestemming via ADB, Shizuku of root.</string>
+    <string name="adb_help_package_usage_stats">PACKAGE_USAGE_STATS is optioneel. Samen met DUMP kan deze toestemming Battery Monitor toegang geven tot de schattingen van Android voor het batterijverbruik per app. Sommige apparaten geven die schattingen niet door.\n
+    Blokkeert Android de toegang tot gebruiksgegevens? Geef dan toegang in de systeeminstellingen. Schakel ook het vastleggen in bij “Batterijanalyse”.</string>
 </resources>
