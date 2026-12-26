@@ -22,6 +22,7 @@ internal object Version5SettingsImporter : SettingsImporter {
     override val schema: Map<String, Class<*>> = buildMap {
         putAll(Version4SettingsImporter.schema)
         put(SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL, Boolean::class.java)
+        put(SettingsContract.KEY_ANALYSIS_SUMMARY, String::class.java)
         remove(SettingsContract.KEY_USE_PRIVILEGED_ACCESS)
         PrivilegedAccessSettings.keys.forEach { put(it, Boolean::class.java) }
     }

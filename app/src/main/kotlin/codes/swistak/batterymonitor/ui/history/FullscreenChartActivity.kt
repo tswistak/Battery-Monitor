@@ -16,10 +16,29 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -30,6 +49,7 @@ import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.logs.HistorySelection
 import codes.swistak.batterymonitor.logs.savedHistorySelection
 import codes.swistak.batterymonitor.logs.savedName
+import codes.swistak.batterymonitor.ui.analysis.AnalysisRoute
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 
 internal data class FullscreenChartRequest(val metric: HistorySelection, val range: HistoryRangeState)
@@ -67,27 +87,60 @@ class FullscreenChartActivity : AppCompatActivity() {
             intent.getStringExtra(EXTRA_LABEL) ?: "custom",
             savedInstanceState?.getBundle("chart_state"),
         )
-        setContent {
-            AppBatteryTheme {
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                HistoryChangeEffect(viewModel::historyChanged, viewModel::historyChanged)
-                state?.let {
-                    FullscreenChartScreen(
-                        state = it,
-                        onMetric = viewModel::metric,
-                        onComparison = viewModel::comparison,
-                        onRange = viewModel::range,
-                        onViewport = viewModel::viewport,
-                        onScale = viewModel::scale,
-                        onStyle = viewModel::style,
-                        onValueScale = viewModel::valueScale,
-                        onSelect = viewModel::select,
-                        onRetry = viewModel::refresh,
-                        onBack = ::finish,
-                        onViewportObserved = viewModel::observeViewport,
+        setContent { AppBatteryTheme { ChartContent() } }
+    }
+
+    @Composable
+    private fun ChartContent() {
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        HistoryChangeEffect(viewModel::historyChanged, viewModel::historyChanged)
+        var activity by rememberSaveable { mutableStateOf(intent.extras ?: Bundle()) }
+        var start by rememberSaveable { mutableLongStateOf(0) }
+        var end by rememberSaveable { mutableLongStateOf(0) }
+        fun showActivity(filter: HistoryActivityFilter?) {
+            activity = Bundle().apply { writeActivity(filter) }
+        }
+        if (start < end) {
+            BackHandler { end = 0 }
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(Modifier.safeDrawingPadding()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { end = 0 }) {
+                            Icon(painterResource(R.drawable.ui_back), stringResource(R.string.nav_up))
+                        }
+                        Text(stringResource(R.string.nav_analysis), style = MaterialTheme.typography.titleLarge)
+                    }
+                    AnalysisRoute(
+                        initialRange = HistoryRangeState(start, end),
+                        onHistory = { range, app, user ->
+                            if (range.start != start || range.end != end) viewModel.range(range, "custom")
+                            showActivity(HistoryActivityFilter(app, user))
+                            end = 0
+                        },
                     )
                 }
             }
+        } else state?.let {
+            FullscreenChartScreen(
+                state = it,
+                onMetric = viewModel::metric,
+                onComparison = viewModel::comparison,
+                onRange = viewModel::range,
+                onViewport = viewModel::viewport,
+                onScale = viewModel::scale,
+                onStyle = viewModel::style,
+                onValueScale = viewModel::valueScale,
+                onSelect = viewModel::select,
+                onRetry = viewModel::refresh,
+                onBack = ::finish,
+                onViewportObserved = viewModel::observeViewport,
+                activity = activity.readActivity(),
+                onActivity = ::showActivity,
+                onAnalyze = { range ->
+                    start = range.start
+                    end = range.end
+                },
+            )
         }
     }
 
@@ -114,11 +167,17 @@ class FullscreenChartActivity : AppCompatActivity() {
         private const val EXTRA_END = "chart.end"
         private const val EXTRA_LABEL = "chart.label"
 
-        internal fun intent(context: Context, metric: HistorySelection, range: HistoryRangeState, label: String) =
-            Intent(context, FullscreenChartActivity::class.java).putExtra(
-                EXTRA_METRIC,
-                metric.savedName(),
-            ).putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
-                .putExtra(EXTRA_LABEL, label)
+        internal fun intent(
+            context: Context,
+            metric: HistorySelection,
+            range: HistoryRangeState,
+            label: String,
+            activity: HistoryActivityFilter? = null,
+        ) = Intent(context, FullscreenChartActivity::class.java).putExtra(
+            EXTRA_METRIC,
+            metric.savedName(),
+        ).putExtra(EXTRA_START, range.start).putExtra(EXTRA_END, range.end)
+            .putExtra(EXTRA_LABEL, label)
+            .putExtras(Bundle().apply { writeActivity(activity) })
     }
 }

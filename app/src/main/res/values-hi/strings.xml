@@ -1186,6 +1186,7 @@
     <string name="help_licenses_unavailable">यह लाइसेंस जानकारी नहीं पढ़ी जा सकी। लाइसेंस सूची पर लौटें या ऐप फिर इंस्टॉल करें।</string>
     <string name="help_cat_privacy" formatted="false">गोपनीयता</string>
     <string name="help_privacy" formatted="false">Battery Monitor बैटरी और डिवाइस की जानकारी को स्थानीय रूप से संसाधित करता है, जिसमें डिवाइस द्वारा उपलब्ध कराए गए मान, जैसे बैटरी का सीरियल नंबर, शामिल हैं। यह इस जानकारी को प्रसारित नहीं करता है और न ही इसे बाहरी सर्वरों पर एकत्र करता है।\n
+    अगर आप “बैटरी का विश्लेषण” में रिकॉर्डिंग चालू करते हैं, तो Battery Monitor सेव करता है कि आपने कौन से ऐप कब इस्तेमाल किए। पिछले 30 दिनों की ऐप गतिविधि और बैटरी की खपत के अनुमान सिर्फ़ आपके डिवाइस पर रहते हैं और बैकअप में शामिल नहीं होते।\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">पूरी गोपनीयता नीति</a></string>
     <string name="help_cat_no_warranty" formatted="false">कोई वारंटी नहीं</string>
@@ -1249,4 +1250,168 @@
     <string name="unit_hours">%dघं</string>
     <string name="unit_minutes">%dमि</string>
     <string name="unit_seconds" formatted="true">%dसे</string>
+
+    <string name="nav_analysis">बैटरी का विश्लेषण</string>
+    <string name="analysis_on">स्क्रीन चालू</string>
+    <string name="analysis_off">स्क्रीन बंद</string>
+    <string name="analysis_session">चार्जर हटाने के बाद से</string>
+    <string name="analysis_since_reset">रीसेट करने के बाद से</string>
+    <string name="analysis_apps">ऐप्लिकेशन</string>
+    <string name="analysis_system">सिस्टम</string>
+    <string name="analysis_live">चल रही प्रोसेस</string>
+    <string name="analysis_drop">बैटरी की खपत</string>
+    <string name="analysis_rate">%1$s%%/घं</string>
+    <string name="analysis_device">बैटरी पर · %1$s</string>
+    <string name="analysis_plugged">बाहरी पावर पर बिताया गया समय शामिल नहीं है · %1$s</string>
+    <string name="analysis_partial">अधूरा डेटा</string>
+    <string name="analysis_missing">चार्जर हटाने के बाद स्क्रीन टाइम और बैटरी की खपत देखने के लिए निगरानी चालू रखें।</string>
+    <string name="analysis_more">माप के विकल्प</string>
+    <string name="analysis_measure">नया माप शुरू करें</string>
+    <string name="analysis_reset">आँकड़े रीसेट करें</string>
+    <string name="analysis_reset_detail">क्या स्क्रीन टाइम और बैटरी की खपत की गिनती अभी से शुरू करें? इससे पिछली बार रीसेट करने की तारीख बदल जाएगी। इतिहास और ऐप की गतिविधि के रिकॉर्ड बने रहेंगे।</string>
+
+    <string name="analysis_optin">क्या ऐप की गतिविधि रिकॉर्ड करें?</string>
+    <string name="analysis_privacy">ऐप के नाम और उनके इस्तेमाल के समय से आपकी आदतों का पता चल सकता है। रिकॉर्डिंग तभी शुरू होती है जब आप इसे चालू करते हैं। पिछले 30 दिनों की गतिविधि और ऊर्जा की खपत के अनुमान इसी डिवाइस पर रहते हैं। इन्हें कभी भेजा या एक्सपोर्ट नहीं किया जाता। आप उन्नत सेटिंग में रिकॉर्डिंग रोक सकते हैं या डेटा मिटा सकते हैं।</string>
+    <string name="analysis_enable">रिकॉर्डिंग चालू करें</string>
+    <string name="analysis_access">इस्तेमाल के डेटा का ऐक्सेस नहीं है। ऐक्सेस देने के बाद Android बता सकता है कि ऐप कितनी देर फ़ोरग्राउंड में रहे। इस ऐक्सेस के बिना भी स्क्रीन के आँकड़े मिलते रहेंगे।</string>
+    <string name="analysis_grant">इस्तेमाल के डेटा की ऐक्सेस सेटिंग खोलें</string>
+    <string name="analysis_empty">इस अवधि में किसी ऐप की गतिविधि रिकॉर्ड नहीं हुई। कोई ऐप खोलकर यहाँ वापस आएँ या दूसरी अवधि चुनें।</string>
+    <string name="analysis_error">विश्लेषण लोड नहीं हो सका। रीफ़्रेश करके देखें।</string>
+    <string name="analysis_no_settings">इस डिवाइस पर संबंधित सेटिंग की स्क्रीन उपलब्ध नहीं है।</string>
+    <string name="analysis_profile">%1$s · प्रोफ़ाइल %2$d</string>
+
+    <string name="analysis_sort">क्रम से लगाएँ</string>
+    <string name="analysis_sort_drain">बैटरी के स्तर में गिरावट</string>
+    <string name="analysis_time">फ़ोरग्राउंड में बिताया समय</string>
+    <string name="analysis_energy">ऊर्जा की खपत</string>
+    <string name="analysis_source">गतिविधि · %1$s</string>
+    <string name="analysis_energy_source">Android के अनुमान · %1$s · %2$s</string>
+    <string name="analysis_shared">Android इन ऐप का डेटा एक ही UID के तहत देता है। ऊर्जा की खपत और समय पूरे समूह के लिए दिखाए जाते हैं।</string>
+    <string name="analysis_while">यह ऐप खुला रहने के दौरान डिवाइस की बैटरी की खपत</string>
+    <string name="analysis_estimate">≈ दिखाता है कि पूरे डिवाइस की बैटरी का स्तर लगभग कितना घटा। इसमें बैकग्राउंड में चल रहे ऐप की खपत भी शामिल है। चार्जर लगे रहने और एक साथ कई ऐप को स्प्लिट स्क्रीन में इस्तेमाल करने का समय नहीं गिना जाता।</string>
+    <string name="analysis_drain_hint">≈ दिखाता है कि ऐप के फ़ोरग्राउंड में रहने के दौरान पूरे डिवाइस की बैटरी का स्तर कितना घटा।</string>
+    <string name="analysis_fg">फ़ोरग्राउंड</string>
+    <string name="analysis_bg">बैकग्राउंड</string>
+    <string name="analysis_service">फ़ोरग्राउंड सेवाएँ</string>
+    <string name="analysis_history">इतिहास में दिखाएँ</string>
+    <string name="analysis_info">ऐप की जानकारी</string>
+    <string name="analysis_no_energy">इस अवधि के लिए Android ने ऊर्जा की खपत का अनुमान नहीं दिया है। ज़्यादा लंबी अवधि चुनकर देखें।</string>
+    <string name="analysis_energy_access">Android के ऊर्जा खपत के अनुमान देखने के लिए ADB की अनुमतियाँ, Shizuku या रूट ऐक्सेस चाहिए। उन्नत सेटिंग में ऐक्सेस जाँचें।</string>
+    <string name="analysis_energy_waiting">एक रीडिंग सेव हो गई है। अगली रीडिंग मिलने पर बैटरी की खपत दिखेगी। आप थोड़ी देर बाद इस स्क्रीन को रीफ़्रेश भी कर सकते हैं।</string>
+    <string name="analysis_energy_invalid">Android ने अधूरी रिपोर्ट दी या रिपोर्ट ऐसे फ़ॉर्मैट में थी जिसे Battery Monitor पढ़ नहीं सका।</string>
+    <string name="analysis_energy_reset">Android ने बैटरी की खपत के काउंटर रीसेट कर दिए हैं। खपत का हिसाब लगाने के लिए एक और रीडिंग चाहिए।</string>
+    <string name="analysis_energy_changed">रीडिंग का स्रोत बदल गया है। Battery Monitor को उसी स्रोत से एक और रीडिंग चाहिए।</string>
+    <string name="analysis_energy_unavailable">Android की ऊर्जा खपत की रिपोर्ट नहीं पढ़ी जा सकी। यह रिपोर्ट सभी डिवाइस पर उपलब्ध नहीं होती।</string>
+    <string name="analysis_total">Android के मुताबिक कुल खपत</string>
+    <string name="analysis_unassigned">किसी ऐप से नहीं जोड़ी गई खपत</string>
+
+    <string name="analysis_components">सिस्टम के घटक</string>
+    <string name="analysis_component_share">यह प्रतिशत दिखाता है कि Android के अनुमान के मुताबिक कुल खपत में हर घटक का कितना हिस्सा है।</string>
+    <string name="analysis_overlap">ये आँकड़े ऐप की सूची वाली खपत को ही अलग-अलग घटकों के हिसाब से दिखाते हैं। दोनों जगह की खपत को आपस में न जोड़ें।</string>
+    <string name="analysis_rails">हार्डवेयर की रीडिंग</string>
+    <string name="analysis_rails_note">इतिहास में दर्ज अलग-अलग पावर मॉनिटर की रीडिंग। एक ही खपत कई चैनलों में शामिल हो सकती है।</string>
+
+    <string name="analysis_torch">फ़्लैशलाइट</string>
+    <string name="analysis_cell">मोबाइल नेटवर्क</string>
+    <string name="analysis_sensors">सेंसर</string>
+    <string name="analysis_phone">कॉल</string>
+    <string name="analysis_doze">ऐंबियंट डिसप्ले</string>
+    <string name="analysis_idle">निष्क्रिय</string>
+    <string name="analysis_wake">वेक लॉक</string>
+    <string name="analysis_services">सिस्टम सेवाएँ</string>
+
+    <string name="analysis_history_session">बैटरी पर चलने की पिछली अवधि</string>
+    <string name="analysis_history_full">पिछली बार पूरा चार्ज होने के बाद से</string>
+    <string name="analysis_history_idle">पिछली बार स्क्रीन बंद रहने की अवधि</string>
+    <string name="analysis_history_measurement">माप शुरू होने के बाद से</string>
+    <string name="analysis_history_today">आज</string>
+    <string name="analysis_history_boot">पिछली बार रीस्टार्ट करने के बाद से</string>
+    <string name="analysis_history_no_anchor">अभी कोई रिकॉर्ड नहीं है</string>
+    <string name="analysis_history_start">शुरू होने का समय</string>
+    <string name="analysis_history_end">इस मिनट के अंत तक</string>
+    <string name="analysis_history_whole_days">पूरे दिन शामिल करें</string>
+    <string name="analysis_history_set_times">शुरू और खत्म होने का समय सेट करें</string>
+    <string name="analysis_history_activity">गतिविधि</string>
+    <string name="analysis_history_hint">चार्ट पर टैप करके देखें कि उस समय कौन सा ऐप फ़ोरग्राउंड में था। आप “बैटरी का विश्लेषण” में ऐप के इस्तेमाल की रिकॉर्डिंग चालू कर सकते हैं।</string>
+    <string name="analysis_history_show">गतिविधि दिखाएँ</string>
+    <string name="analysis_history_hide">गतिविधि छिपाएँ</string>
+    <string name="analysis_history_analyze">इस अवधि का विश्लेषण करें</string>
+    <string name="analysis_history_apps">फ़ोरग्राउंड में चल रहे ऐप</string>
+    <string name="analysis_history_no_app">कोई ऐप रिकॉर्ड नहीं हुआ</string>
+    <string name="analysis_history_no_screen">स्क्रीन की स्थिति अज्ञात है</string>
+    <string name="analysis_history_no_data">इस अवधि में कोई गतिविधि रिकॉर्ड नहीं हुई</string>
+    <string name="analysis_history_unavailable">गतिविधि लोड नहीं हो सकी</string>
+    <string name="analysis_history_highlight">हाइलाइट किया गया ऐप · %1$s</string>
+    <string name="analysis_history_pick_apps">ऐप हाइलाइट करें</string>
+    <string name="analysis_history_pick_hint">ज़्यादा से ज़्यादा %1$d ऐप चुनें। सभी ऐप देखने के लिए चयन हटाएँ।</string>
+
+    <string name="analysis_cpu_access">प्रोसेस की रीडिंग उपलब्ध नहीं हैं। लाइव रीडिंग के लिए उन्नत सेटिंग में Shizuku या रूट ऐक्सेस चालू करें। ADB से DUMP और इस्तेमाल के डेटा का ऐक्सेस देने पर Android का सबसे हाल का सैंपल मिल सकता है।</string>
+    <string name="analysis_cpu_reading">CPU का इस्तेमाल मापा जा रहा है…</string>
+    <string name="analysis_cpu_empty">इस सैंपल में किसी सक्रिय प्रोसेस की जानकारी नहीं मिली।</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">प्रोसेस · %1$d</string>
+    <string name="analysis_cpu_total">डिवाइस के CPU का इस्तेमाल</string>
+    <string name="analysis_cpu_pause">रोकें</string>
+    <string name="analysis_cpu_resume">फिर शुरू करें</string>
+    <string name="analysis_cpu_window">सैंपल की अवधि · %1$.1f से.</string>
+    <string name="analysis_cpu_age">Android का सैंपल · पिछली बार रीफ़्रेश करने पर %1$d सेकंड पुराना था</string>
+    <string name="analysis_cpu_unknown_age">Android का सैंपल · पता नहीं कितना पुराना है</string>
+    <string name="analysis_cpu_scale" formatted="false">प्रोसेस के लिए 100% का मतलब है कि एक कोर का पूरा इस्तेमाल हो रहा है। माप रोककर सैंपल की जाँच करने के लिए कोई पंक्ति चुनें।</string>
+    <string name="analysis_cpu_split">उपयोगकर्ता %1$s · कर्नेल %2$s</string>
+
+    <string name="pref_analysis_summary">स्क्रीन टाइम और बैटरी की खपत</string>
+    <string name="analysis_summary_hidden">छिपा हुआ</string>
+    <string name="analysis_summary_waiting">बैटरी पर चलने का समय अभी रिकॉर्ड नहीं हुआ है</string>
+
+    <string name="pref_app_usage_recording">ऐप के इस्तेमाल की रिकॉर्डिंग</string>
+    <string name="pref_app_usage_recording_off">बंद है। निजता से जुड़ी जानकारी पढ़ने और रिकॉर्डिंग चालू करने के लिए “बैटरी का विश्लेषण” खोलें।</string>
+    <string name="pref_app_usage_recording_on">चालू है। मौजूदा डेटा बनाए रखते हुए रिकॉर्डिंग रोकने के लिए टैप करें।</string>
+    <string name="pref_clear_app_usage">ऐप के इस्तेमाल का डेटा मिटाएँ</string>
+    <string name="pref_clear_app_usage_summary">इस डिवाइस से ऐप की रिकॉर्ड की गई गतिविधि और ऊर्जा की खपत के अनुमान हटाएँ।</string>
+    <string name="pref_clear_app_usage_question">क्या Battery Monitor में सेव की गई ऐप की सभी गतिविधियाँ और ऊर्जा की खपत के अनुमान मिटाएँ? इसे पहले जैसा नहीं किया जा सकता। स्क्रीन टाइम और बैटरी का इतिहास बना रहेगा। अगर रिकॉर्डिंग चालू है, तो वह जारी रहेगी।</string>
+    <string name="pref_clear_app_usage_confirm">मिटाएँ</string>
+    <string name="pref_app_usage_stopped">ऐप के इस्तेमाल की रिकॉर्डिंग रोक दी गई</string>
+    <string name="pref_app_usage_cleared">ऐप के इस्तेमाल का डेटा मिटा दिया गया</string>
+    <string name="pref_app_usage_update_failed">ऐप के इस्तेमाल का डेटा अपडेट नहीं हो सका। फिर से कोशिश करें।</string>
+
+    <string name="diag_app_usage">ऐप का इस्तेमाल</string>
+    <string name="diag_app_usage_on">रिकॉर्डिंग चालू है</string>
+    <string name="diag_app_usage_off">रिकॉर्डिंग बंद है</string>
+    <string name="diag_usage_access_yes">इस्तेमाल के डेटा का सीधा ऐक्सेस उपलब्ध है</string>
+    <string name="diag_usage_access_no">इस्तेमाल के डेटा का सीधा ऐक्सेस उपलब्ध नहीं है</string>
+    <string name="diag_app_usage_read">ऐप की गतिविधि की पिछली जाँच · %1$s के ज़रिए · %2$s</string>
+    <string name="diag_app_usage_waiting">ऐप की गतिविधि की अब तक कोई जाँच सफल नहीं हुई</string>
+    <string name="diag_app_energy_read">ऊर्जा की पिछली रीडिंग · %1$s</string>
+
+    <string name="help_analysis_summary">“चार्जर हटाने के बाद से” या “रीसेट करने के बाद से” चुनें। चार्जर लगा होने पर पहला विकल्प वह पिछली अवधि दिखाता है जिसमें डिवाइस बैटरी पर चला था। “वर्तमान स्थिति” से सारांश छिपाने के लिए “छिपा हुआ” चुनें।</string>
+    <string name="help_analysis_ranges">चार्जर हटाएँ और निगरानी चालू रखें। कोई अवधि चुनकर देखें कि स्क्रीन चालू और बंद रहने पर बैटरी कितनी तेज़ी से घटती है। इसके लिए अलग से कोई अनुमति नहीं चाहिए।\n
+    अगर बैटरी अचानक घटी है, तो वजह जानने के लिए “इतिहास” में वह अवधि चुनें और “इस अवधि का विश्लेषण करें” पर टैप करें।</string>
+    <string name="help_analysis_measurement">गेम खेलने के दौरान बैटरी कितनी घटती है, यह जानने के लिए खेल शुरू करने से पहले “नया माप शुरू करें” पर टैप करें। खेल के बाद नतीजा देखने के लिए “माप शुरू होने के बाद से” चुनें।\n
+    “आँकड़े रीसेट करें” पर टैप करने से “रीसेट करने के बाद से” वाली अवधि फिर से शुरू होती है। दोनों ही मामलों में बैटरी का इतिहास और ऐप की गतिविधि के रिकॉर्ड बने रहते हैं।</string>
+    <string name="help_analysis_rates" formatted="false">जब Android के मुताबिक डिवाइस इस्तेमाल के लिए तैयार होता है, तो स्क्रीन को चालू माना जाता है।\n
+    मिसाल के लिए, अगर बैटरी 80% से घटकर 74% हो गई, तो खपत 6% (छह प्रतिशत अंक) दिखाई जाती है। अगर ऐसा दो घंटे में हुआ, तो औसत खपत हर घंटे 3% रही।</string>
+    <string name="help_analysis_partial">निगरानी बंद रहने और चार्जर लगे रहने का समय नहीं गिना जाता। अगर आपने चार्जर हटाने के बाद निगरानी शुरू की, तो अवधि का सिर्फ़ वही हिस्सा दिखेगा जो रिकॉर्ड हुआ है। डैश का मतलब है कि खपत की दर निकालने के लिए अभी पर्याप्त जानकारी नहीं है।</string>
+    <string name="help_analysis_apps" formatted="false">निजता से जुड़ी सूचना पढ़ें और फिर “रिकॉर्डिंग चालू करें” पर टैप करें। अगर Android आपसे अनुमति माँगे, तो ऐप के इस्तेमाल के डेटा का ऐक्सेस दें। कुछ ऐप इस्तेमाल करें और फिर ऐसी अवधि चुनें जिसमें वह समय शामिल हो।\n
+    “क्रम से लगाएँ” पर टैप करके आप इस्तेमाल के समय, बैटरी के स्तर में गिरावट या mAh में खपत के हिसाब से ऐप की तुलना कर सकते हैं। आप जो आँकड़ा चुनेंगे, वह सबसे पहले दिखेगा।\n
+    ≈ 0% का मतलब है कि ऐप इस्तेमाल करते समय बैटरी के स्तर में कोई गिरावट नहीं दिखी। डैश का मतलब है कि पर्याप्त डेटा नहीं था।</string>
+    <string name="help_analysis_foreground">फ़ोरग्राउंड में बिताया समय वह समय है जब ऐप आपकी स्क्रीन पर खुला था। स्प्लिट स्क्रीन में एक ही समय दोनों ऐप के लिए गिना जा सकता है।\n
+    ऐप को हाइलाइट करने के लिए “इतिहास में दिखाएँ” पर टैप करें। “इतिहास” में “गतिविधि” चालू करें। चार्ट पर किसी बिंदु पर टैप करें या “घटनाएँ” खोलें। आप देख सकेंगे कि उस समय कौन सा ऐप खुला था और स्क्रीन चालू थी या नहीं। फ़ुल स्क्रीन चार्ट पर एक साथ कई ऐप हाइलाइट कर सकते हैं।</string>
+    <string name="help_analysis_energy">कुछ डिवाइस पर Android अनुमान लगाता है कि हर ऐप और डिवाइस के हर हिस्से ने कितनी बैटरी खर्च की। यह खपत mAh में दिखाई जाती है। कई ऐप की खपत एक साथ भी दिखाई जा सकती है।\n
+    रिकॉर्डिंग चालू करें और “सेटिंग” → “उन्नत” में ADB, Shizuku या रूट चुनें। किसी अवधि की खपत निकालने के लिए Battery Monitor को दो ऐसी रीडिंग चाहिए जिनकी तुलना की जा सके। सबसे हाल की रीडिंग “निदान” → “निगरानी संचालन” में देखें।</string>
+    <string name="help_analysis_components" formatted="false">मिसाल के लिए, अगर Android के अनुमान के मुताबिक कुल 80 mAh में से स्क्रीन ने 20 mAh खर्च किए, तो उसका हिस्सा 25% है। यह प्रतिशत चुनी गई अवधि की कुल खपत के हिसाब से निकाला जाता है।\n
+    कोई घटक कितनी देर चला, यह तभी दिखता है जब Android यह जानकारी देता है। कई घटक एक साथ चल सकते हैं। उनकी कुछ खपत “ऐप्लिकेशन” में भी दिख सकती है, इसलिए दोनों जगह की कुल खपत को आपस में न जोड़ें।</string>
+    <string name="help_analysis_rails">इन मीटर की रीडिंग “इतिहास” में भी दिखती हैं। दो मीटर डिवाइस के एक ही हिस्से की खपत माप सकते हैं, इसलिए रीडिंग जोड़ने के बजाय उनकी अलग-अलग तुलना करें।</string>
+    <string name="help_analysis_cpu" formatted="false">अगर डिवाइस गर्म लग रहा है, तो देखें कि कौन से ऐप और सिस्टम के कौन से काम प्रोसेसर को व्यस्त रख रहे हैं। ऊपर पिछली कोई अवधि चुनने पर भी सूची में सबसे हाल की रीडिंग दिखती है।\n
+    ऊपर दिख रहा प्रतिशत बताता है कि पूरा प्रोसेसर कितना व्यस्त है। सूची में 100% का मतलब है कि एक कोर पूरी तरह व्यस्त है। अगर कोई ऐप कई कोर इस्तेमाल करता है, तो उसका आँकड़ा 100% से ज़्यादा हो सकता है। ये प्रतिशत प्रोसेसर के इस्तेमाल के हैं। बैटरी की खपत “ऐप्लिकेशन” में अलग से दिखती है।\n
+    अपडेट रोकने और जानकारी देखने के लिए किसी पंक्ति पर टैप करें। सूची फिर से अपडेट करने के लिए “फिर शुरू करें” पर टैप करें।\n
+    Shizuku या रूट से आप लाइव रीडिंग देख सकते हैं। ADB की अनुमतियाँ होने पर भी हो सकता है कि Android सिर्फ़ पुरानी रीडिंग दे। जाँच लें कि रीडिंग कब ली गई थी।</string>
+    <string name="help_analysis_privacy">डिफ़ॉल्ट रूप से रिकॉर्डिंग बंद रहती है। इसे चालू करने पर Battery Monitor सेव करता है कि आपने कौन से ऐप कब इस्तेमाल किए। बैटरी की खपत के अनुमान उपलब्ध हों, तो वे भी सेव होते हैं। आप इसी डिवाइस पर पिछले 30 दिनों के रिकॉर्ड देख सकते हैं। ये रिकॉर्ड कहीं भेजे नहीं जाते और बैकअप में शामिल नहीं होते।\n
+    रिकॉर्डिंग रोकने के लिए “सेटिंग” → “उन्नत” खोलें और “ऐप के इस्तेमाल की रिकॉर्डिंग” पर टैप करें। पुराने रिकॉर्ड बने रहेंगे।\n
+    उन्हें मिटाने के लिए उसी स्क्रीन पर “ऐप के इस्तेमाल का डेटा मिटाएँ” चुनें। अगर रिकॉर्डिंग चालू है, तो नया डेटा सेव होता रहेगा। आप Android की सेटिंग में इस्तेमाल के डेटा का ऐक्सेस वापस भी ले सकते हैं।</string>
+    <string name="help_clear_app_usage">इससे ऐप की गतिविधि के सेव किए गए रिकॉर्ड और बैटरी की खपत के अनुमान मिट जाते हैं। स्क्रीन टाइम और बैटरी का इतिहास बने रहते हैं। अगर आप नए रिकॉर्ड सेव नहीं करना चाहते, तो पहले रिकॉर्डिंग रोकें। आप Android की सेटिंग में इस्तेमाल के डेटा का ऐक्सेस वापस भी ले सकते हैं।</string>
+    <string name="help_diag_app_usage">तारीख और समय से पता चलता है कि Battery Monitor ने आखिरी बार ऐप की गतिविधि और बैटरी की खपत का डेटा कब पढ़ा था। “बैटरी का विश्लेषण” खोलने के लिए “ऐप का इस्तेमाल” पर टैप करें।\n
+    ऐप की गतिविधि पढ़ने के लिए Battery Monitor को Android में इस्तेमाल के डेटा का ऐक्सेस या ADB, Shizuku या रूट के ज़रिए अनुमति चाहिए।</string>
+    <string name="adb_help_package_usage_stats">PACKAGE_USAGE_STATS की अनुमति वैकल्पिक है। DUMP के साथ यह अनुमति मिलने पर Battery Monitor हर ऐप की बैटरी खपत के लिए Android के अनुमान पढ़ सकता है। कुछ डिवाइस ये अनुमान नहीं देते।\n
+    अगर Android इस्तेमाल के डेटा का ऐक्सेस रोकता है, तो सिस्टम सेटिंग में इसकी अनुमति दें। आपको “बैटरी का विश्लेषण” में रिकॉर्डिंग भी चालू करनी होगी।</string>
 </resources>

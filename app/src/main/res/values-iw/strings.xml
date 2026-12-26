@@ -1192,6 +1192,7 @@
     <string name="help_licenses_unavailable">לא ניתן לקרוא את פרטי הרישיון. יש לחזור לרשימת הרישיונות או להתקין את האפליקציה מחדש.</string>
     <string name="help_cat_privacy" formatted="false">פרטיות</string>
     <string name="help_privacy" formatted="false">Battery Monitor מעבד מקומית מידע על הסוללה והמכשיר, כולל ערכים שהמכשיר חושף, כגון המספר הסידורי של הסוללה. הוא אינו מעביר מידע זה ואינו אוסף אותו בשרתים חיצוניים.\n
+    אם תפעילו את התיעוד ב״ניתוח הסוללה״, Battery Monitor ישמור מידע על האפליקציות שבהן אתם משתמשים ועל זמני השימוש בהן. נתוני הפעילות והערכות צריכת האנרגיה של 30 הימים האחרונים נשארים במכשיר ואינם נכללים בגיבויים.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">מדיניות הפרטיות המלאה</a></string>
     <string name="help_cat_no_warranty" formatted="false">אין אחריות</string>
@@ -1264,4 +1265,168 @@
     <string name="unit_hours">%dש</string>
     <string name="unit_minutes">%dד</string>
     <string name="unit_seconds" formatted="true">%dשנ׳</string>
+
+    <string name="nav_analysis">ניתוח הסוללה</string>
+    <string name="analysis_on">מסך דולק</string>
+    <string name="analysis_off">מסך כבוי</string>
+    <string name="analysis_session">מאז ניתוק המטען</string>
+    <string name="analysis_since_reset">מאז האיפוס</string>
+    <string name="analysis_apps">אפליקציות</string>
+    <string name="analysis_system">מערכת</string>
+    <string name="analysis_live">תהליכים בזמן אמת</string>
+    <string name="analysis_drop">צריכת סוללה</string>
+    <string name="analysis_rate">%1$s%% לשעה</string>
+    <string name="analysis_device">עבודה על סוללה · %1$s</string>
+    <string name="analysis_plugged">זמן בחיבור לחשמל שלא נכלל בחישוב · %1$s</string>
+    <string name="analysis_partial">נתונים חלקיים</string>
+    <string name="analysis_missing">השאירו את הניטור פעיל כדי לראות את זמן המסך ואת קצב התרוקנות הסוללה אחרי ניתוק המטען.</string>
+    <string name="analysis_more">אפשרויות מדידה</string>
+    <string name="analysis_measure">התחלת מדידה חדשה</string>
+    <string name="analysis_reset">איפוס הסטטיסטיקה</string>
+    <string name="analysis_reset_detail">להתחיל לספור את זמן המסך ואת התרוקנות הסוללה מעכשיו? מועד האיפוס הקודם יוחלף. ההיסטוריה ונתוני הפעילות של האפליקציות יישמרו.</string>
+
+    <string name="analysis_optin">לתעד פעילות של אפליקציות?</string>
+    <string name="analysis_privacy">שמות האפליקציות וזמני השימוש בהן עשויים לחשוף את ההרגלים שלכם. התיעוד מתחיל ברגע שמפעילים אותו. נתוני הפעילות ואומדני צריכת האנרגיה מ־30 הימים האחרונים נשארים במכשיר הזה ולעולם לא נשלחים או מיוצאים. אפשר להפסיק את התיעוד או למחוק את הנתונים בהגדרות המתקדמות.</string>
+    <string name="analysis_enable">הפעלת התיעוד</string>
+    <string name="analysis_access">אין הרשאת גישה לנתוני שימוש. אחרי שתעניקו גישה, Android יוכל לספק נתונים על משך הפעילות בחזית. נתוני המסך זמינים גם ללא ההרשאה.</string>
+    <string name="analysis_grant">פתיחת הגדרות הגישה לנתוני שימוש</string>
+    <string name="analysis_empty">לא תועדה פעילות של אפליקציות בתקופה הזו. פתחו אפליקציה וחזרו לכאן, או בחרו תקופה אחרת.</string>
+    <string name="analysis_error">טעינת הניתוח נכשלה. נסו לרענן.</string>
+    <string name="analysis_no_settings">אין במכשיר הזה מסך הגדרות מתאים.</string>
+    <string name="analysis_profile">%1$s · פרופיל %2$d</string>
+
+    <string name="analysis_sort">מיון לפי</string>
+    <string name="analysis_sort_drain">ירידה ברמת הסוללה</string>
+    <string name="analysis_time">זמן בחזית</string>
+    <string name="analysis_energy">צריכת אנרגיה</string>
+    <string name="analysis_source">פעילות · %1$s</string>
+    <string name="analysis_energy_source">אומדני Android · %1$s · %2$s</string>
+    <string name="analysis_shared">ב־Android האפליקציות האלה מדווחות תחת מזהה משתמש משותף (UID). צריכת האנרגיה והזמן מוצגים לכל הקבוצה.</string>
+    <string name="analysis_while">התרוקנות סוללת המכשיר בזמן שהאפליקציה הייתה פתוחה</string>
+    <string name="analysis_estimate">הסימן ≈ מציין בכמה ירדה רמת הסוללה של המכשיר כולו בקירוב, כולל צריכת האפליקציות שפעלו ברקע. בחישוב לא נכלל הזמן שבו המכשיר היה מחובר לחשמל או שבו כמה אפליקציות היו פתוחות זו לצד זו.</string>
+    <string name="analysis_drain_hint">≈ מציין בכמה ירדה רמת הסוללה של המכשיר כולו כשהאפליקציה הייתה בחזית.</string>
+    <string name="analysis_fg">חזית</string>
+    <string name="analysis_bg">רקע</string>
+    <string name="analysis_service">שירותים בחזית</string>
+    <string name="analysis_history">הצגה בהיסטוריה</string>
+    <string name="analysis_info">פרטי האפליקציה</string>
+    <string name="analysis_no_energy">אין אומדני צריכת אנרגיה של Android לתקופה הזו. נסו לבחור טווח ארוך יותר.</string>
+    <string name="analysis_energy_access">כדי לראות אומדני צריכת אנרגיה של Android נדרשות הרשאות ADB, גישה דרך Shizuku או הרשאות root. בדקו את הגישה בהגדרות המתקדמות.</string>
+    <string name="analysis_energy_waiting">נשמרה קריאה אחת. צריכת האנרגיה תוצג אחרי הקריאה הבאה. אפשר גם לרענן את המסך הזה מאוחר יותר.</string>
+    <string name="analysis_energy_invalid">הדוח שהתקבל מ־Android היה חלקי או בפורמט ש־Battery Monitor לא הצליח לקרוא.</string>
+    <string name="analysis_energy_reset">מערכת Android איפסה את מוני האנרגיה. כדי לחשב את הצריכה נדרשת עוד קריאה אחת.</string>
+    <string name="analysis_energy_changed">מקור הקריאות השתנה. Battery Monitor זקוק לעוד קריאה אחת מאותו מקור.</string>
+    <string name="analysis_energy_unavailable">לא ניתן לקרוא את דוח צריכת האנרגיה של Android. זמינות הדוח תלויה במכשיר.</string>
+    <string name="analysis_total">סך הצריכה לפי Android</string>
+    <string name="analysis_unassigned">צריכה שלא שויכה לאפליקציות</string>
+
+    <string name="analysis_components">רכיבי מערכת</string>
+    <string name="analysis_component_share">האחוזים מראים את חלקו של כל רכיב בצריכת האנרגיה הכוללת לפי ההערכה של Android.</string>
+    <string name="analysis_overlap">אלה נתוני הצריכה שמופיעים ברשימת האפליקציות, בחלוקה לרכיבים. אין לחבר את הסכומים משתי הרשימות.</string>
+    <string name="analysis_rails">קריאות חומרה</string>
+    <string name="analysis_rails_note">קריאות עצמאיות של מדי הספק מההיסטוריה. ייתכן שיש חפיפה בין הערוצים.</string>
+
+    <string name="analysis_torch">פנס</string>
+    <string name="analysis_cell">רשת סלולרית</string>
+    <string name="analysis_sensors">חיישנים</string>
+    <string name="analysis_phone">שיחות</string>
+    <string name="analysis_doze">תצוגה סביבתית</string>
+    <string name="analysis_idle">מצב סרק</string>
+    <string name="analysis_wake">נעילות למניעת שינה</string>
+    <string name="analysis_services">שירותי מערכת</string>
+
+    <string name="analysis_history_session">תקופת הפריקה האחרונה</string>
+    <string name="analysis_history_full">מאז הטעינה המלאה האחרונה</string>
+    <string name="analysis_history_idle">הפעם האחרונה שהמסך היה כבוי</string>
+    <string name="analysis_history_measurement">מאז תחילת המדידה</string>
+    <string name="analysis_history_today">היום</string>
+    <string name="analysis_history_boot">מאז ההפעלה מחדש האחרונה</string>
+    <string name="analysis_history_no_anchor">עדיין אין תיעוד</string>
+    <string name="analysis_history_start">שעת התחלה</string>
+    <string name="analysis_history_end">עד סוף הדקה הזו</string>
+    <string name="analysis_history_whole_days">שימוש בימים שלמים</string>
+    <string name="analysis_history_set_times">הגדרת שעת התחלה ושעת סיום</string>
+    <string name="analysis_history_activity">פעילות</string>
+    <string name="analysis_history_hint">הקישו על התרשים כדי לראות איזו אפליקציה הייתה בחזית באותו רגע. אפשר להפעיל את תיעוד השימוש באפליקציות ב״ניתוח הסוללה״.</string>
+    <string name="analysis_history_show">הצגת פעילות</string>
+    <string name="analysis_history_hide">הסתרת פעילות</string>
+    <string name="analysis_history_analyze">ניתוח התקופה הזו</string>
+    <string name="analysis_history_apps">אפליקציות בחזית</string>
+    <string name="analysis_history_no_app">לא תועדה אפליקציה</string>
+    <string name="analysis_history_no_screen">מצב המסך לא ידוע</string>
+    <string name="analysis_history_no_data">לא תועדה פעילות בתקופה הזו</string>
+    <string name="analysis_history_unavailable">טעינת הפעילות נכשלה</string>
+    <string name="analysis_history_highlight">אפליקציה מודגשת · %1$s</string>
+    <string name="analysis_history_pick_apps">הדגשת אפליקציות</string>
+    <string name="analysis_history_pick_hint">בחרו עד %1$d אפליקציות. בטלו את הבחירה כדי להציג את כולן.</string>
+
+    <string name="analysis_cpu_access">נתוני התהליכים אינם זמינים. לקריאות בזמן אמת, הפעילו את Shizuku או הרשאות root בהגדרות המתקדמות. ייתכן שבעזרת ADB עם הרשאת DUMP וגישה לנתוני שימוש תוכלו לקבל את הדגימה האחרונה של Android.</string>
+    <string name="analysis_cpu_reading">מודדים את השימוש במעבד…</string>
+    <string name="analysis_cpu_empty">לא דווח על תהליכים פעילים בדגימה הזו.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">תהליכים · %1$d</string>
+    <string name="analysis_cpu_total">שימוש במעבד המכשיר</string>
+    <string name="analysis_cpu_pause">השהיה</string>
+    <string name="analysis_cpu_resume">המשך</string>
+    <string name="analysis_cpu_window">משך הדגימה · %1$.1f שנ׳</string>
+    <string name="analysis_cpu_age">דגימת Android · ברענון האחרון עברו %1$d שנ׳ מהדגימה</string>
+    <string name="analysis_cpu_unknown_age">דגימת Android · מועד הדגימה לא ידוע</string>
+    <string name="analysis_cpu_scale" formatted="false">בנתוני התהליכים, 100% מציינים ניצול מלא של ליבה אחת. בחרו שורה כדי להשהות את העדכון ולבחון את הדגימה.</string>
+    <string name="analysis_cpu_split">משתמש %1$s · ליבת המערכת %2$s</string>
+
+    <string name="pref_analysis_summary">זמן מסך והתרוקנות הסוללה</string>
+    <string name="analysis_summary_hidden">מוסתר</string>
+    <string name="analysis_summary_waiting">עדיין לא תועד זמן עבודה על סוללה</string>
+
+    <string name="pref_app_usage_recording">תיעוד השימוש באפליקציות</string>
+    <string name="pref_app_usage_recording_off">כבוי. פתחו את ״ניתוח הסוללה״ כדי לעיין בהודעת הפרטיות ולהפעיל את התיעוד.</string>
+    <string name="pref_app_usage_recording_on">פעיל. הקישו כדי להפסיק את התיעוד ולשמור על הנתונים הקיימים.</string>
+    <string name="pref_clear_app_usage">מחיקת נתוני שימוש באפליקציות</string>
+    <string name="pref_clear_app_usage_summary">הסרת נתוני הפעילות של האפליקציות ואומדני צריכת האנרגיה שתועדו במכשיר הזה.</string>
+    <string name="pref_clear_app_usage_question">למחוק את כל נתוני הפעילות של האפליקציות ואומדני צריכת האנרגיה שנשמרו ב־Battery Monitor? אי אפשר לבטל את הפעולה. זמן המסך והיסטוריית הסוללה יישמרו. אם התיעוד פעיל, הוא יימשך.</string>
+    <string name="pref_clear_app_usage_confirm">מחיקה</string>
+    <string name="pref_app_usage_stopped">תיעוד השימוש באפליקציות הופסק</string>
+    <string name="pref_app_usage_cleared">נתוני השימוש באפליקציות נמחקו</string>
+    <string name="pref_app_usage_update_failed">עדכון נתוני השימוש באפליקציות נכשל. נסו שוב.</string>
+
+    <string name="diag_app_usage">שימוש באפליקציות</string>
+    <string name="diag_app_usage_on">התיעוד פעיל</string>
+    <string name="diag_app_usage_off">התיעוד כבוי</string>
+    <string name="diag_usage_access_yes">יש גישה ישירה לנתוני שימוש</string>
+    <string name="diag_usage_access_no">אין גישה ישירה לנתוני שימוש</string>
+    <string name="diag_app_usage_read">בדיקת הפעילות האחרונה של האפליקציות דרך %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">עדיין לא הושלמה בהצלחה בדיקת פעילות של אפליקציות</string>
+    <string name="diag_app_energy_read">קריאת האנרגיה האחרונה · %1$s</string>
+
+    <string name="help_analysis_summary">בחרו ״מאז ניתוק המטען״ או ״מאז האיפוס״. כשהמכשיר מחובר לחשמל, האפשרות הראשונה מציגה את התקופה האחרונה שבה הוא פעל על סוללה. כדי להסתיר את הסיכום ב״מצב נוכחי״, בחרו ״מוסתר״.</string>
+    <string name="help_analysis_ranges">נתקו את המכשיר מהחשמל והשאירו את הניטור פעיל. בחרו תקופה כדי להשוות בין קצב התרוקנות הסוללה כשהמסך דולק לקצב ההתרוקנות כשהוא כבוי. אין צורך בהרשאות נוספות.\n
+    כדי לבדוק ירידה פתאומית ברמת הסוללה, בחרו טווח זמן ב״היסטוריה״ והקישו על ״ניתוח התקופה הזו״.</string>
+    <string name="help_analysis_measurement">כדי לבדוק בכמה יורדת רמת הסוללה בזמן משחק, הקישו על ״התחלת מדידה חדשה״ לפני שתתחילו לשחק. בסיום בחרו ״מאז תחילת המדידה״ כדי לראות את התוצאה.\n
+    האפשרות ״איפוס הסטטיסטיקה״ מתחילה מחדש את התקופה ״מאז האיפוס״. בשתי האפשרויות נשמרים היסטוריית הסוללה ותיעוד פעילות האפליקציות.</string>
+    <string name="help_analysis_rates" formatted="false">המסך נחשב לדולק כש־Android מוכן להגיב לפעולות שלכם.\n
+    אם רמת הסוללה יורדת מ־80% ל־74%, מוצגת צריכה של 6% (שש נקודות אחוז). אם הירידה נמשכה שעתיים, הצריכה הממוצעת היא 3% לשעה.</string>
+    <string name="help_analysis_partial">החישוב לא כולל הפסקות בניטור ואת הזמן שבו המכשיר היה מחובר לחשמל. אם התחלתם לנטר אחרי ניתוק המטען, תראו רק חלק מהתקופה. מקף מציין שאין מספיק נתונים לחישוב קצב ההתרוקנות.</string>
+    <string name="help_analysis_apps" formatted="false">קראו את הודעת הפרטיות ואז הקישו על ״הפעלת התיעוד״. אם Android מבקש זאת, אפשרו גישה לנתוני השימוש באפליקציות. השתמשו בכמה אפליקציות ואז בחרו תקופה שכוללת את זמן השימוש בהן.\n
+    הקישו על ״מיון לפי״ כדי להשוות בין אפליקציות לפי משך השימוש, הירידה ברמת הסוללה או צריכת האנרגיה במיליאמפר־שעה (mAh). הערך שבחרתם מופיע ראשון.\n
+    ≈ 0% מציין שלא נרשמה ירידה ניכרת ברמת הסוללה בזמן השימוש באפליקציה. מקף מציין שלא היו מספיק נתונים.</string>
+    <string name="help_analysis_foreground">זמן בחזית הוא משך הזמן שבו האפליקציה הייתה פתוחה על המסך. במסך מפוצל אותן דקות עשויות להיספר עבור שתי האפליקציות.\n
+    הקישו על ״הצגה בהיסטוריה״ כדי להדגיש את האפליקציה. ב״היסטוריה״ הפעילו את ״פעילות״ כדי לראות איזו אפליקציה הייתה פתוחה ואם המסך היה דולק. הקישו על נקודה בתרשים או פתחו את ״אירועים״. בתרשים במסך מלא אפשר להדגיש כמה אפליקציות.</string>
+    <string name="help_analysis_energy">בחלק מהמכשירים, Android מעריך את צריכת הסוללה של כל אפליקציה ורכיב במיליאמפר־שעה (mAh). לפעמים הצריכה של כמה אפליקציות מוצגת יחד.\n
+    הפעילו את התיעוד ובחרו בהרשאות ADB, ב־Shizuku או בגישת root ב״הגדרות״ ← ״מתקדם״. כדי לחשב את הצריכה בין שתי קריאות, Battery Monitor צריך להיות מסוגל להשוות ביניהן. בדקו את הקריאה האחרונה ב״אבחון״ ← ״פעולת הניטור״.</string>
+    <string name="help_analysis_components" formatted="false">אם לפי ההערכה של Android המסך צרך 20 mAh מתוך 80 mAh בסך הכול, חלקו הוא 25%. האחוז הזה מתייחס לאנרגיה שנצרכה בתקופה שבחרתם.\n
+    משך הפעולה של רכיב מוצג רק אם Android מדווח עליו. כמה רכיבים יכולים לפעול בו־זמנית. חלק מהצריכה שלהם עשוי להופיע גם ב״אפליקציות״, לכן אל תחברו את שני הסכומים.</string>
+    <string name="help_analysis_rails">המונים האלה מופיעים גם ב״היסטוריה״. שני מונים עשויים למדוד את הצריכה של חלק מאותם רכיבים. השוו את הקריאות בנפרד ואל תחברו אותן.</string>
+    <string name="help_analysis_cpu" formatted="false">אם המכשיר מתחמם, בדקו אילו אפליקציות ומשימות מערכת מעסיקות את המעבד. הרשימה מציגה את הקריאה האחרונה גם אם בחרתם למעלה תקופה מוקדמת יותר.\n
+    האחוז בראש המסך מציין את העומס על המעבד כולו. ברשימה, 100% מציינים ניצול מלא של ליבה אחת. אפליקציה שמשתמשת בכמה ליבות יכולה לעבור את ה־100%. האחוזים האלה מתארים את העומס על המעבד. צריכת הסוללה מוצגת בנפרד ב״אפליקציות״.\n
+    הקישו על שורה כדי להשהות את העדכונים ולראות פרטים. הקישו על ״המשך״ כדי לחדש את עדכון הרשימה.\n
+    עם Shizuku או גישת root אפשר לראות קריאות בזמן אמת. עם הרשאות ADB ייתכן ש־Android יספק רק קריאה ישנה יותר. בדקו מתי היא נרשמה.</string>
+    <string name="help_analysis_privacy">התיעוד כבוי כברירת מחדל. אם תפעילו אותו, Battery Monitor ישמור מידע על האפליקציות שבהן אתם משתמשים, על זמני השימוש בהן ועל צריכת האנרגיה המשוערת, אם היא זמינה. תוכלו לעיין בנתוני 30 הימים האחרונים במכשיר הזה. הנתונים האלה לעולם לא נשלחים ולא נכללים בגיבויים.\n
+    כדי להפסיק את התיעוד, פתחו את ״הגדרות״ ← ״מתקדם״ והקישו על ״תיעוד השימוש באפליקציות״. הנתונים הקיימים יישמרו.\n
+    כדי למחוק אותם, בחרו ״מחיקת נתוני שימוש באפליקציות״ באותו מסך. אם התיעוד יישאר פעיל, יישמרו נתונים חדשים. אפשר גם לבטל את הגישה לנתוני השימוש בהגדרות Android.</string>
+    <string name="help_clear_app_usage">הפעולה מוחקת את תיעוד פעילות האפליקציות ואת הערכות צריכת האנרגיה. נתוני זמן המסך והיסטוריית הסוללה נשמרים. כדי למנוע שמירה של נתונים חדשים, הפסיקו תחילה את התיעוד. אפשר גם לבטל את הגישה לנתוני השימוש בהגדרות Android.</string>
+    <string name="help_diag_app_usage">התאריכים מראים מתי Battery Monitor קרא לאחרונה את נתוני פעילות האפליקציות וצריכת האנרגיה. הקישו על ״שימוש באפליקציות״ כדי לפתוח את ״ניתוח הסוללה״.\n
+    כדי לקרוא את נתוני הפעילות, Battery Monitor זקוק לגישה לנתוני השימוש ב־Android או להרשאה דרך ADB,‏ Shizuku או root.</string>
+    <string name="adb_help_package_usage_stats">ההרשאה PACKAGE_USAGE_STATS אינה חובה. יחד עם DUMP היא עשויה לאפשר ל־Battery Monitor לקרוא את ההערכות של Android לגבי צריכת הסוללה של כל אפליקציה. חלק מהמכשירים אינם מספקים הערכות כאלה.\n
+    אם Android חוסם את הגישה לנתוני השימוש, אפשרו אותה בהגדרות המערכת. עדיין צריך להפעיל את התיעוד ב״ניתוח הסוללה״.</string>
 </resources>

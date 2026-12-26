@@ -53,6 +53,7 @@ import codes.swistak.batterymonitor.ui.settings.settingIcon
 
 internal class MonitorAction(val title: Int, summary: String = "", enabled: Boolean = true) {
     var summary by mutableStateOf(summary)
+    var sourceStatus by mutableStateOf<String?>(null)
     var isEnabled by mutableStateOf(enabled)
     var isVisible by mutableStateOf(true)
     var checked by mutableStateOf<Boolean?>(null)
@@ -170,6 +171,20 @@ internal fun MonitorOperationScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = supporting,
                                     )
+                                    action.sourceStatus?.let { status ->
+                                        Surface(
+                                            modifier = Modifier.padding(top = 6.dp),
+                                            shape = MaterialTheme.shapes.small,
+                                            color = colors.secondaryContainer,
+                                            contentColor = colors.onSecondaryContainer,
+                                        ) {
+                                            Text(
+                                                status,
+                                                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                style = MaterialTheme.typography.labelMedium,
+                                            )
+                                        }
+                                    }
                                     if (!action.isVisible) Text(
                                         stringResource(R.string.diag_value_not_available),
                                         style = MaterialTheme.typography.bodySmall,

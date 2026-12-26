@@ -1192,6 +1192,7 @@
     <string name="help_licenses_unavailable">Informațiile acestei licențe nu au putut fi citite. Revino la lista de licențe sau reinstalează aplicația.</string>
     <string name="help_cat_privacy" formatted="false">Confidențialitate</string>
     <string name="help_privacy" formatted="false">Battery Monitor procesează local informații despre baterie și dispozitiv, inclusiv valori expuse de dispozitiv, precum numărul de serie al bateriei. Nu transmite aceste informații și nu le colectează pe servere externe.\n
+    Dacă activezi înregistrarea în „Analiza bateriei”, Battery Monitor salvează ce aplicații folosești și când. Activitatea și estimările de consum din ultimele 30 de zile rămân pe dispozitiv și sunt excluse din copiile de siguranță.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Politica de confidențialitate completă</a></string>
     <string name="help_cat_no_warranty" formatted="false">Nu se ofera garantie</string>
@@ -1264,4 +1265,168 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="nav_analysis">Analiza bateriei</string>
+    <string name="analysis_on">Ecran aprins</string>
+    <string name="analysis_off">Ecran stins</string>
+    <string name="analysis_session">De la deconectare</string>
+    <string name="analysis_since_reset">De la resetare</string>
+    <string name="analysis_apps">Aplicații</string>
+    <string name="analysis_system">Sistem</string>
+    <string name="analysis_live">Procese în timp real</string>
+    <string name="analysis_drop">Baterie consumată</string>
+    <string name="analysis_rate">%1$s%%/h</string>
+    <string name="analysis_device">Pe baterie · %1$s</string>
+    <string name="analysis_plugged">Timp exclus la alimentare externă · %1$s</string>
+    <string name="analysis_partial">Date parțiale</string>
+    <string name="analysis_missing">Lasă monitorizarea activă pentru a vedea timpul de utilizare a ecranului și consumul bateriei după deconectare.</string>
+    <string name="analysis_more">Opțiuni de măsurare</string>
+    <string name="analysis_measure">Începe o măsurare nouă</string>
+    <string name="analysis_reset">Resetează statisticile</string>
+    <string name="analysis_reset_detail">Începi să măsori de acum timpul de utilizare a ecranului și consumul? Această dată o va înlocui pe cea a resetării anterioare. Istoricul și activitatea aplicațiilor se vor păstra.</string>
+
+    <string name="analysis_optin">Înregistrezi activitatea aplicațiilor?</string>
+    <string name="analysis_privacy">Numele aplicațiilor și orele de utilizare îți pot dezvălui obiceiurile. Înregistrarea începe la activare. Activitatea și estimările consumului din ultimele 30 de zile rămân pe acest dispozitiv și nu sunt niciodată trimise sau exportate. Poți opri înregistrarea sau șterge datele în setările avansate.</string>
+    <string name="analysis_enable">Activează înregistrarea</string>
+    <string name="analysis_access">Lipsește accesul la datele de utilizare. După ce îl acorzi, Android poate indica timpul petrecut în prim-plan. Statisticile ecranului funcționează și fără acest acces.</string>
+    <string name="analysis_grant">Deschide accesul la datele de utilizare</string>
+    <string name="analysis_empty">Nu s-a înregistrat nicio activitate a aplicațiilor în această perioadă. Deschide o aplicație și revino aici sau alege altă perioadă.</string>
+    <string name="analysis_error">Nu s-a putut încărca analiza. Încearcă să reîmprospătezi datele.</string>
+    <string name="analysis_no_settings">Acest dispozitiv nu are un ecran de setări corespunzător.</string>
+    <string name="analysis_profile">%1$s · Profil %2$d</string>
+
+    <string name="analysis_sort">Sortare după</string>
+    <string name="analysis_sort_drain">Scăderea nivelului bateriei</string>
+    <string name="analysis_time">Timp în prim-plan</string>
+    <string name="analysis_energy">Consum de energie</string>
+    <string name="analysis_source">Activitate · %1$s</string>
+    <string name="analysis_energy_source">Estimări Android · %1$s · %2$s</string>
+    <string name="analysis_shared">Android raportează aceste aplicații sub același UID. Consumul și timpul sunt afișate pentru întregul grup.</string>
+    <string name="analysis_while">Consumul dispozitivului cât timp aplicația a fost deschisă</string>
+    <string name="analysis_estimate">≈ arată cât a scăzut nivelul bateriei pentru întregul dispozitiv, inclusiv din cauza aplicațiilor care rulează în fundal. Excludem perioadele în care dispozitivul era conectat la alimentare sau mai multe aplicații erau deschise pe ecranul împărțit.</string>
+    <string name="analysis_drain_hint">≈ arată scăderea nivelului bateriei dispozitivului cât timp aplicația a fost în prim-plan.</string>
+    <string name="analysis_fg">În prim-plan</string>
+    <string name="analysis_bg">În fundal</string>
+    <string name="analysis_service">Servicii în prim-plan</string>
+    <string name="analysis_history">Afișează în istoric</string>
+    <string name="analysis_info">Informații despre aplicație</string>
+    <string name="analysis_no_energy">Android nu oferă estimări de consum pentru această perioadă. Încearcă un interval mai lung.</string>
+    <string name="analysis_energy_access">Estimările de consum oferite de Android necesită permisiuni ADB, Shizuku sau acces root. Verifică accesul în setările avansate.</string>
+    <string name="analysis_energy_waiting">O citire a fost salvată. Consumul va apărea după următoarea citire. Poți și să reîmprospătezi acest ecran mai târziu.</string>
+    <string name="analysis_energy_invalid">Android a furnizat un raport incomplet sau într-un format pe care Battery Monitor nu l-a putut citi.</string>
+    <string name="analysis_energy_reset">Android a resetat contoarele de energie. Mai este nevoie de o citire pentru a calcula consumul.</string>
+    <string name="analysis_energy_changed">Sursa citirilor s-a schimbat. Battery Monitor mai are nevoie de o citire din aceeași sursă.</string>
+    <string name="analysis_energy_unavailable">Nu s-a putut citi raportul de consum furnizat de Android. Disponibilitatea acestuia depinde de dispozitiv.</string>
+    <string name="analysis_total">Total raportat de Android</string>
+    <string name="analysis_unassigned">Consum neatribuit aplicațiilor</string>
+
+    <string name="analysis_components">Componente de sistem</string>
+    <string name="analysis_component_share">Procentele arată ce parte din consumul total estimat de Android îi revine fiecărei componente.</string>
+    <string name="analysis_overlap">Aceste valori reprezintă același consum ca în lista de aplicații, grupat pe componente. Nu aduna cele două totaluri.</string>
+    <string name="analysis_rails">Citiri hardware</string>
+    <string name="analysis_rails_note">Măsurători independente de consum din istoric. Canalele se pot suprapune.</string>
+
+    <string name="analysis_torch">Lanternă</string>
+    <string name="analysis_cell">Rețea mobilă</string>
+    <string name="analysis_sensors">Senzori</string>
+    <string name="analysis_phone">Apeluri</string>
+    <string name="analysis_doze">Afișaj ambiental</string>
+    <string name="analysis_idle">Inactivitate</string>
+    <string name="analysis_wake">Blocări ale suspendării</string>
+    <string name="analysis_services">Servicii de sistem</string>
+
+    <string name="analysis_history_session">Ultima sesiune de descărcare</string>
+    <string name="analysis_history_full">De la ultima încărcare completă</string>
+    <string name="analysis_history_idle">Ultima perioadă cu ecranul stins</string>
+    <string name="analysis_history_measurement">De la începutul măsurării</string>
+    <string name="analysis_history_today">Azi</string>
+    <string name="analysis_history_boot">De la ultima repornire</string>
+    <string name="analysis_history_no_anchor">Nicio înregistrare încă</string>
+    <string name="analysis_history_start">Ora de început</string>
+    <string name="analysis_history_end">Până la sfârșitul acestui minut</string>
+    <string name="analysis_history_whole_days">Folosește zile întregi</string>
+    <string name="analysis_history_set_times">Setează orele de început și de sfârșit</string>
+    <string name="analysis_history_activity">Activitate</string>
+    <string name="analysis_history_hint">Atinge graficul pentru a vedea ce aplicație era în prim-plan. Poți activa înregistrarea activității aplicațiilor în „Analiza bateriei”.</string>
+    <string name="analysis_history_show">Afișează activitatea</string>
+    <string name="analysis_history_hide">Ascunde activitatea</string>
+    <string name="analysis_history_analyze">Analizează această perioadă</string>
+    <string name="analysis_history_apps">Aplicații în prim-plan</string>
+    <string name="analysis_history_no_app">Nicio aplicație înregistrată</string>
+    <string name="analysis_history_no_screen">Stare necunoscută a ecranului</string>
+    <string name="analysis_history_no_data">Nicio activitate înregistrată în această perioadă</string>
+    <string name="analysis_history_unavailable">Nu s-a putut încărca activitatea</string>
+    <string name="analysis_history_highlight">Aplicație evidențiată · %1$s</string>
+    <string name="analysis_history_pick_apps">Evidențiază aplicații</string>
+    <string name="analysis_history_pick_hint">Alege până la %1$d aplicații. Golește selecția pentru a afișa toate aplicațiile.</string>
+
+    <string name="analysis_cpu_access">Datele despre procese nu sunt disponibile. Activează Shizuku sau root în setările avansate pentru citiri în timp real. Cu permisiunea DUMP și acces la datele de utilizare, ADB poate furniza cel mai recent eșantion Android.</string>
+    <string name="analysis_cpu_reading">Se măsoară utilizarea procesorului…</string>
+    <string name="analysis_cpu_empty">Nu s-au raportat procese active în timpul eșantionării.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Procese · %1$d</string>
+    <string name="analysis_cpu_total">Utilizarea procesorului dispozitivului</string>
+    <string name="analysis_cpu_pause">Pauză</string>
+    <string name="analysis_cpu_resume">Reia</string>
+    <string name="analysis_cpu_window">Durata eșantionului · %1$.1f s</string>
+    <string name="analysis_cpu_age">Eșantion Android · prelevat cu %1$d s înainte de ultima actualizare</string>
+    <string name="analysis_cpu_unknown_age">Eșantion Android · vechime necunoscută</string>
+    <string name="analysis_cpu_scale" formatted="false">Pentru procese, 100% înseamnă utilizarea completă a unui nucleu. Selectează un rând pentru a pune pe pauză și a examina eșantionul.</string>
+    <string name="analysis_cpu_split">Utilizator %1$s · Kernel %2$s</string>
+
+    <string name="pref_analysis_summary">Timp de utilizare a ecranului și consumul bateriei</string>
+    <string name="analysis_summary_hidden">Ascuns</string>
+    <string name="analysis_summary_waiting">Nu s-a înregistrat încă timp de funcționare pe baterie</string>
+
+    <string name="pref_app_usage_recording">Înregistrarea utilizării aplicațiilor</string>
+    <string name="pref_app_usage_recording_off">Dezactivată. Deschide „Analiza bateriei” pentru a citi nota de confidențialitate și a activa înregistrarea.</string>
+    <string name="pref_app_usage_recording_on">Activată. Atinge pentru a opri înregistrarea și a păstra datele existente.</string>
+    <string name="pref_clear_app_usage">Șterge datele de utilizare a aplicațiilor</string>
+    <string name="pref_clear_app_usage_summary">Elimină de pe acest dispozitiv activitatea înregistrată a aplicațiilor și estimările consumului.</string>
+    <string name="pref_clear_app_usage_question">Ștergi toată activitatea aplicațiilor și estimările consumului salvate de Battery Monitor? Acțiunea este ireversibilă. Timpul de utilizare a ecranului și istoricul bateriei se vor păstra. Dacă înregistrarea este activă, aceasta va continua.</string>
+    <string name="pref_clear_app_usage_confirm">Șterge</string>
+    <string name="pref_app_usage_stopped">Înregistrarea utilizării aplicațiilor a fost oprită</string>
+    <string name="pref_app_usage_cleared">Datele de utilizare a aplicațiilor au fost șterse</string>
+    <string name="pref_app_usage_update_failed">Nu s-au putut actualiza datele de utilizare a aplicațiilor. Încearcă din nou.</string>
+
+    <string name="diag_app_usage">Utilizarea aplicațiilor</string>
+    <string name="diag_app_usage_on">Înregistrare activată</string>
+    <string name="diag_app_usage_off">Înregistrare dezactivată</string>
+    <string name="diag_usage_access_yes">Acces direct la datele de utilizare disponibil</string>
+    <string name="diag_usage_access_no">Acces direct la datele de utilizare indisponibil</string>
+    <string name="diag_app_usage_read">Ultima verificare a activității aplicațiilor prin %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Încă nu s-a putut verifica activitatea aplicațiilor</string>
+    <string name="diag_app_energy_read">Ultima citire a consumului · %1$s</string>
+
+    <string name="help_analysis_summary">Alege „De la deconectare” sau „De la resetare”. Când dispozitivul este conectat la alimentare, prima opțiune arată ultima perioadă de funcționare pe baterie. Alege „Ascuns” pentru a ascunde rezumatul din „Stare actuală”.</string>
+    <string name="help_analysis_ranges">Deconectează dispozitivul de la alimentare și lasă monitorizarea activă. Alege o perioadă pentru a compara cât de repede se descarcă bateria cu ecranul aprins și cu ecranul stins. Nu ai nevoie de permisiuni suplimentare.\n
+    Pentru a verifica o scădere bruscă, selectează un interval în „Istoric” și atinge „Analizează această perioadă”.</string>
+    <string name="help_analysis_measurement">Ca să vezi câtă baterie consumi în timpul unui joc, atinge „Începe o măsurare nouă” înainte de a începe să te joci. După ce termini, alege „De la începutul măsurării” pentru a vedea rezultatul.\n
+    „Resetează statisticile” pornește de la zero calculul pentru perioada „De la resetare”. Ambele opțiuni păstrează istoricul bateriei și activitatea aplicațiilor.</string>
+    <string name="help_analysis_rates" formatted="false">Ecranul este considerat aprins când Android este gata să răspundă la comenzile tale.\n
+    Dacă nivelul bateriei scade de la 80% la 74%, afișăm un consum de 6% (șase puncte procentuale). În două ore, asta înseamnă în medie 3% pe oră.</string>
+    <string name="help_analysis_partial">Excludem întreruperile monitorizării și timpul cât dispozitivul a fost conectat la alimentare. Dacă ai pornit monitorizarea după deconectare, vezi doar o parte din perioadă. O liniuță înseamnă că nu sunt suficiente date pentru a calcula viteza de descărcare.</string>
+    <string name="help_analysis_apps" formatted="false">Citește nota de confidențialitate, apoi atinge „Activează înregistrarea”. Dacă Android îți cere, permite accesul la datele de utilizare. Folosește câteva aplicații, apoi alege o perioadă care include timpul în care le-ai folosit.\n
+    Atinge „Sortare după” pentru a compara aplicațiile după durata de utilizare, scăderea nivelului bateriei sau consumul în mAh. Valoarea aleasă apare prima.\n
+    ≈ 0% înseamnă că nu s-a observat nicio scădere a nivelului bateriei cât timp ai folosit aplicația. O liniuță arată că datele au fost insuficiente.</string>
+    <string name="help_analysis_foreground">Timpul în prim-plan arată cât timp a fost deschisă o aplicație pe ecran. Pe ecranul împărțit, aceleași minute pot fi luate în calcul pentru ambele aplicații.\n
+    Atinge „Afișează în istoric” pentru a evidenția aplicația. În „Istoric”, activează „Activitate” pentru a vedea ce aplicație era deschisă și dacă ecranul era aprins. Atinge un punct de pe grafic sau deschide „Evenimente”. Pe graficul afișat pe tot ecranul poți evidenția mai multe aplicații simultan.</string>
+    <string name="help_analysis_energy">Pe unele dispozitive, Android estimează în mAh consumul fiecărei aplicații și al fiecărei componente. Poate grupa mai multe aplicații.\n
+    Activează înregistrarea și alege ADB, Shizuku sau accesul root în „Setări” → „Avansat”. Battery Monitor are nevoie de două citiri comparabile pentru a calcula consumul dintre ele. Verifică ultima citire în „Diagnosticare” → „Funcționarea monitorului”.</string>
+    <string name="help_analysis_components" formatted="false">Dacă Android estimează că ecranul a consumat 20 mAh dintr-un total de 80 mAh, partea lui este de 25%. Acest procent se referă la energia consumată în perioada aleasă.\n
+    Durata de funcționare a unei componente apare doar dacă Android o raportează. Mai multe componente pot funcționa în același timp. O parte din consumul lor poate apărea și în „Aplicații”, așa că nu aduna cele două totaluri.</string>
+    <string name="help_analysis_rails">Acești contori apar și în „Istoric”. Doi contori pot măsura consumul unora dintre aceleași componente. Compară valorile separat, fără să le aduni.</string>
+    <string name="help_analysis_cpu" formatted="false">Dacă dispozitivul se încălzește, verifică ce aplicații și sarcini de sistem solicită procesorul. Lista arată cea mai recentă citire, chiar dacă ai ales mai sus o perioadă anterioară.\n
+    Procentul de sus arată cât de ocupat este întregul procesor. În listă, 100% înseamnă că un nucleu este folosit la capacitate maximă. O aplicație care folosește mai multe nuclee poate depăși 100%. Aceste procente arată cât de solicitat este procesorul. Consumul bateriei apare separat în „Aplicații”.\n
+    Atinge un rând pentru a întrerupe actualizările și a vedea detaliile. Atinge „Reia” pentru a relua actualizarea listei.\n
+    Cu Shizuku sau acces root poți vedea citirile în timp real. Cu permisiuni ADB, este posibil ca Android să ofere doar o citire mai veche. Verifică momentul în care a fost făcută.</string>
+    <string name="help_analysis_privacy">Înregistrarea este dezactivată implicit. Dacă o activezi, Battery Monitor salvează ce aplicații folosești, când le folosești și estimările de consum disponibile. Pe acest dispozitiv poți consulta datele din ultimele 30 de zile. Aceste date nu sunt trimise niciodată și nu sunt incluse în copiile de siguranță.\n
+    Pentru a opri înregistrarea, deschide „Setări” → „Avansat” și atinge „Înregistrarea utilizării aplicațiilor”. Datele deja salvate se păstrează.\n
+    Pentru a le șterge, alege „Șterge datele de utilizare a aplicațiilor” pe același ecran. Dacă înregistrarea rămâne activă, se vor salva date noi. Poți și să retragi accesul la datele de utilizare din setările Android.</string>
+    <string name="help_clear_app_usage">Se vor șterge activitatea aplicațiilor și estimările de consum salvate. Timpul de utilizare a ecranului și istoricul bateriei rămân disponibile. Pentru a evita salvarea de date noi, oprește mai întâi înregistrarea. Poți și să retragi accesul la datele de utilizare din setările Android.</string>
+    <string name="help_diag_app_usage">Datele indică momentul în care Battery Monitor a citit ultima dată activitatea aplicațiilor și consumul de energie. Atinge „Utilizarea aplicațiilor” pentru a deschide „Analiza bateriei”.\n
+    Pentru a citi activitatea, Battery Monitor are nevoie de acces la datele de utilizare din Android sau de permisiune prin ADB, Shizuku ori root.</string>
+    <string name="adb_help_package_usage_stats">Permisiunea PACKAGE_USAGE_STATS este opțională. Împreună cu DUMP, îi poate permite aplicației Battery Monitor să citească estimările Android privind consumul bateriei pentru fiecare aplicație. Unele dispozitive nu oferă aceste estimări.\n
+    Dacă Android blochează accesul la datele de utilizare, permite-l în setările sistemului. Trebuie să activezi și înregistrarea în „Analiza bateriei”.</string>
 </resources>

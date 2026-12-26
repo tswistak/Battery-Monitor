@@ -1180,6 +1180,7 @@
     <string name="help_licenses_unavailable">このライセンス情報を読み込めませんでした。ライセンス一覧に戻るか、アプリを再インストールしてください。</string>
     <string name="help_cat_privacy" formatted="false">プライバシー</string>
     <string name="help_privacy" formatted="false">Battery Monitor は、バッテリーのシリアル番号など、端末が公開する値を含むバッテリーおよび端末の情報を端末内で処理します。この情報を送信したり、外部サーバーで収集したりすることはありません。\n
+    「バッテリー分析」で記録をオンにすると、Battery Monitor はいつどのアプリを使ったかを記録します。直近 30 日間の使用状況とバッテリー消費量の推定値は端末内だけに保存され、バックアップには含まれません。\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">プライバシーポリシー全文</a></string>
     <string name="help_cat_no_warranty" formatted="false">無保証</string>
@@ -1234,4 +1235,168 @@
     <string name="unit_hours">%d時間</string>
     <string name="unit_minutes">%d分</string>
     <string name="unit_seconds" formatted="true">%d秒</string>
+
+    <string name="nav_analysis">バッテリー分析</string>
+    <string name="analysis_on">画面オン</string>
+    <string name="analysis_off">画面オフ</string>
+    <string name="analysis_session">電源を外してから</string>
+    <string name="analysis_since_reset">リセット後</string>
+    <string name="analysis_apps">アプリ</string>
+    <string name="analysis_system">システム</string>
+    <string name="analysis_live">実行中のプロセス</string>
+    <string name="analysis_drop">バッテリー消費量</string>
+    <string name="analysis_rate">%1$s%%/h</string>
+    <string name="analysis_device">バッテリー駆動 · %1$s</string>
+    <string name="analysis_plugged">電源接続中の時間を除外 · %1$s</string>
+    <string name="analysis_partial">一部のデータのみ</string>
+    <string name="analysis_missing">監視をオンにしておくと、電源を外した後の画面点灯時間とバッテリー消費量を確認できます。</string>
+    <string name="analysis_more">測定オプション</string>
+    <string name="analysis_measure">新しい測定を開始</string>
+    <string name="analysis_reset">統計をリセット</string>
+    <string name="analysis_reset_detail">画面点灯時間とバッテリー消費量の集計を今からやり直しますか？前回のリセット日時が更新されます。履歴とアプリのアクティビティは残ります。</string>
+
+    <string name="analysis_optin">アプリのアクティビティを記録しますか？</string>
+    <string name="analysis_privacy">アプリ名と使用時間から生活習慣がわかる場合があります。記録は有効にした時点から始まります。直近 30 日間のアクティビティと推定消費量はこのデバイスにのみ保存され、送信もエクスポートもされません。「詳細設定」で記録の停止やデータの削除ができます。</string>
+    <string name="analysis_enable">記録を有効にする</string>
+    <string name="analysis_access">使用状況へのアクセスが許可されていません。許可すると Android からフォアグラウンド時間を取得できます。画面の統計にはこの権限は不要です。</string>
+    <string name="analysis_grant">使用状況へのアクセス設定を開く</string>
+    <string name="analysis_empty">この期間のアプリのアクティビティは記録されていません。アプリを開いてからここに戻るか、別の期間を選んでください。</string>
+    <string name="analysis_error">分析結果を読み込めませんでした。更新してみてください。</string>
+    <string name="analysis_no_settings">このデバイスには該当する設定画面がありません。</string>
+    <string name="analysis_profile">%1$s · プロファイル %2$d</string>
+
+    <string name="analysis_sort">並べ替え</string>
+    <string name="analysis_sort_drain">バッテリー残量の減少</string>
+    <string name="analysis_time">フォアグラウンド時間</string>
+    <string name="analysis_energy">消費電力量</string>
+    <string name="analysis_source">アクティビティ · %1$s</string>
+    <string name="analysis_energy_source">Android の推定値 · %1$s · %2$s</string>
+    <string name="analysis_shared">これらのアプリは Android 上で同じ UID を共有しています。消費量と時間はグループ全体の合計です。</string>
+    <string name="analysis_while">このアプリの使用中のバッテリー消費量</string>
+    <string name="analysis_estimate">≈ は、バックグラウンドで動くアプリも含め、端末全体でバッテリーがどれだけ減ったかの目安です。電源につないでいた時間と、画面を分割して複数のアプリを使った時間は除きます。</string>
+    <string name="analysis_drain_hint">≈ は、アプリがフォアグラウンドにある間にデバイス全体で減ったバッテリー残量の目安です。</string>
+    <string name="analysis_fg">フォアグラウンド</string>
+    <string name="analysis_bg">バックグラウンド</string>
+    <string name="analysis_service">フォアグラウンド サービス</string>
+    <string name="analysis_history">履歴に表示</string>
+    <string name="analysis_info">アプリ情報</string>
+    <string name="analysis_no_energy">この期間の Android の推定消費量はありません。期間を広げてみてください。</string>
+    <string name="analysis_energy_access">Android の推定消費量を表示するには、ADB 権限、Shizuku、root のいずれかが必要です。「詳細設定」でアクセス権を確認してください。</string>
+    <string name="analysis_energy_waiting">1 回分の測定値を保存しました。次の測定後にバッテリー消費量が表示されます。しばらくしてからこの画面を更新することもできます。</string>
+    <string name="analysis_energy_invalid">Android のレポートに一部のデータが欠けているか、Battery Monitor が読み取れない形式です。</string>
+    <string name="analysis_energy_reset">Android がバッテリー消費量のカウンターをリセットしました。消費量を計算するには、あと 1 回の測定が必要です。</string>
+    <string name="analysis_energy_changed">測定値の取得元が変わりました。Battery Monitor が同じ取得元からもう 1 回測定値を読み取る必要があります。</string>
+    <string name="analysis_energy_unavailable">Android の消費電力レポートを読み取れませんでした。対応状況はデバイスによって異なります。</string>
+    <string name="analysis_total">Android が報告した合計</string>
+    <string name="analysis_unassigned">アプリに割り当てられていない消費量</string>
+
+    <string name="analysis_components">システム コンポーネント</string>
+    <string name="analysis_component_share">各コンポーネントの消費量が、Android の推定した総消費量に占める割合を示します。</string>
+    <string name="analysis_overlap">アプリ一覧と同じ消費量をコンポーネント別に表示しています。両方の数値を合算しないでください。</string>
+    <string name="analysis_rails">ハードウェアの測定値</string>
+    <string name="analysis_rails_note">履歴に記録された個別の電力モニターの測定値です。チャンネル間で測定範囲が重なる場合があります。</string>
+
+    <string name="analysis_torch">ライト</string>
+    <string name="analysis_cell">モバイル ネットワーク</string>
+    <string name="analysis_sensors">センサー</string>
+    <string name="analysis_phone">通話</string>
+    <string name="analysis_doze">アンビエント表示</string>
+    <string name="analysis_idle">アイドル</string>
+    <string name="analysis_wake">ウェイクロック</string>
+    <string name="analysis_services">システム サービス</string>
+
+    <string name="analysis_history_session">直近の放電期間</string>
+    <string name="analysis_history_full">前回のフル充電から</string>
+    <string name="analysis_history_idle">直近の画面オフ期間</string>
+    <string name="analysis_history_measurement">測定開始から</string>
+    <string name="analysis_history_today">今日</string>
+    <string name="analysis_history_boot">前回の再起動から</string>
+    <string name="analysis_history_no_anchor">まだ記録がありません</string>
+    <string name="analysis_history_start">開始時刻</string>
+    <string name="analysis_history_end">指定した分の終わりまで</string>
+    <string name="analysis_history_whole_days">日単位で指定</string>
+    <string name="analysis_history_set_times">開始時刻と終了時刻を設定</string>
+    <string name="analysis_history_activity">アクティビティ</string>
+    <string name="analysis_history_hint">グラフをタップすると、その時点でフォアグラウンドにあったアプリを確認できます。アプリの使用記録は「バッテリー分析」で有効にできます。</string>
+    <string name="analysis_history_show">アクティビティを表示</string>
+    <string name="analysis_history_hide">アクティビティを非表示</string>
+    <string name="analysis_history_analyze">この期間を分析</string>
+    <string name="analysis_history_apps">フォアグラウンド アプリ</string>
+    <string name="analysis_history_no_app">アプリの記録なし</string>
+    <string name="analysis_history_no_screen">画面の状態が不明です</string>
+    <string name="analysis_history_no_data">この期間のアクティビティの記録はありません</string>
+    <string name="analysis_history_unavailable">アクティビティを読み込めませんでした</string>
+    <string name="analysis_history_highlight">強調表示中のアプリ · %1$s</string>
+    <string name="analysis_history_pick_apps">アプリを強調表示</string>
+    <string name="analysis_history_pick_hint">アプリは %1$d 個まで選べます。選択をすべて解除すると、すべてのアプリが表示されます。</string>
+
+    <string name="analysis_cpu_access">プロセスの情報を取得できません。リアルタイムで測定するには、「詳細設定」で Shizuku または root を有効にしてください。ADB で DUMP 権限と使用状況へのアクセスを許可すると、Android の最新のサンプルを取得できる場合があります。</string>
+    <string name="analysis_cpu_reading">CPU 使用率を測定中…</string>
+    <string name="analysis_cpu_empty">今回のサンプルでは、アクティブなプロセスは報告されませんでした。</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">プロセス · %1$d</string>
+    <string name="analysis_cpu_total">デバイスの CPU 使用率</string>
+    <string name="analysis_cpu_pause">一時停止</string>
+    <string name="analysis_cpu_resume">再開</string>
+    <string name="analysis_cpu_window">測定時間 · %1$.1f 秒</string>
+    <string name="analysis_cpu_age">Android のサンプル · 最終更新の %1$d 秒前</string>
+    <string name="analysis_cpu_unknown_age">Android のサンプル · 取得時刻不明</string>
+    <string name="analysis_cpu_scale" formatted="false">プロセスの 100% は、CPU 1 コアをすべて使用していることを示します。行を選択すると更新を一時停止してサンプルの詳細を確認できます。</string>
+    <string name="analysis_cpu_split">ユーザー %1$s · カーネル %2$s</string>
+
+    <string name="pref_analysis_summary">画面点灯時間とバッテリー消費量</string>
+    <string name="analysis_summary_hidden">非表示</string>
+    <string name="analysis_summary_waiting">バッテリー駆動時間はまだ記録されていません</string>
+
+    <string name="pref_app_usage_recording">アプリ使用状況の記録</string>
+    <string name="pref_app_usage_recording_off">オフです。「バッテリー分析」でプライバシーに関する説明を確認し、記録を有効にできます。</string>
+    <string name="pref_app_usage_recording_on">オンです。タップすると、保存済みのデータを残して記録を停止します。</string>
+    <string name="pref_clear_app_usage">アプリの使用状況データを削除</string>
+    <string name="pref_clear_app_usage_summary">記録済みのアプリのアクティビティと推定消費量をこのデバイスから削除します。</string>
+    <string name="pref_clear_app_usage_question">Battery Monitor が保存したすべてのアプリのアクティビティと推定消費量を削除しますか？この操作は元に戻せません。画面点灯時間とバッテリー履歴は残ります。記録が有効な場合は、削除後も記録が続きます。</string>
+    <string name="pref_clear_app_usage_confirm">削除</string>
+    <string name="pref_app_usage_stopped">アプリ使用状況の記録を停止しました</string>
+    <string name="pref_app_usage_cleared">アプリの使用状況データを削除しました</string>
+    <string name="pref_app_usage_update_failed">アプリの使用状況データを更新できませんでした。もう一度お試しください。</string>
+
+    <string name="diag_app_usage">アプリの使用状況</string>
+    <string name="diag_app_usage_on">記録は有効です</string>
+    <string name="diag_app_usage_off">記録は無効です</string>
+    <string name="diag_usage_access_yes">使用状況に直接アクセスできます</string>
+    <string name="diag_usage_access_no">使用状況に直接アクセスできません</string>
+    <string name="diag_app_usage_read">前回のアプリのアクティビティ確認（%1$s 経由） · %2$s</string>
+    <string name="diag_app_usage_waiting">まだアプリのアクティビティを取得できていません</string>
+    <string name="diag_app_energy_read">消費量の最終取得 · %1$s</string>
+
+    <string name="help_analysis_summary">「電源を外してから」または「リセット後」を選べます。電源接続中に「電源を外してから」を選ぶと、前回バッテリーで動作していた時間が表示されます。「現在の状態」からこの概要を隠すには「非表示」を選びます。</string>
+    <string name="help_analysis_ranges">監視をオンにしたまま電源を外し、期間を選ぶと、画面がついているときと消えているときでバッテリーの減り方を比べられます。追加の権限は必要ありません。\n
+    バッテリーが急に減った原因を調べるには、「履歴」で範囲を選び、「この期間を分析」をタップします。</string>
+    <string name="help_analysis_measurement">ゲーム中にバッテリーがどれだけ減るかを調べるには、遊ぶ前に「新しい測定を開始」をタップします。遊び終わったら「測定開始から」を選ぶと結果を確認できます。\n
+    「統計をリセット」をタップすると、その時点から「リセット後」の集計が始まります。どちらの操作でも、バッテリーの履歴とアプリの使用記録は残ります。</string>
+    <string name="help_analysis_rates" formatted="false">Android が端末を操作できる状態だと判断している間は、画面がついている時間として数えます。\n
+    たとえば、バッテリー残量が 80% から 74% に減ると、消費量は 6%（6 パーセントポイント）と表示されます。2 時間でこれだけ減った場合、1 時間あたりの平均は 3% です。</string>
+    <string name="help_analysis_partial">監視が中断した時間と電源につないでいた時間は除きます。電源を外した後に監視を始めた場合は、記録できた期間だけが表示されます。「—」は、バッテリーが減る速さを計算するためのデータがまだ足りないことを示します。</string>
+    <string name="help_analysis_apps" formatted="false">プライバシーに関する説明を読み、「記録を有効にする」をタップします。Android から求められたら、アプリの使用状況へのアクセスを許可します。いくつかのアプリを使った後、その時間を含む期間を選びます。\n
+    「並べ替え」をタップすると、使用時間、バッテリー残量の減少幅、消費量（mAh）でアプリを比べられます。選んだ項目の値が先頭に表示されます。\n
+    「≈ 0%」は、アプリの使用中にバッテリー残量の低下が確認できなかったことを示します。「—」はデータが足りなかったことを示します。</string>
+    <string name="help_analysis_foreground">フォアグラウンド時間は、アプリを画面に表示していた時間です。画面を分割して使うと、同じ時間が両方のアプリに加算されることがあります。\n
+    「履歴に表示」をタップすると、そのアプリが強調表示されます。「履歴」で「アクティビティ」をオンにし、グラフの点をタップするか「イベント」を開くと、その時点で開いていたアプリと画面のオン・オフを確認できます。全画面のグラフでは複数のアプリを同時に強調表示できます。</string>
+    <string name="help_analysis_energy">一部の端末では、Android がアプリや部品ごとのバッテリー消費量を mAh 単位で推定します。複数のアプリがまとめて表示されることもあります。\n
+    記録をオンにし、「設定」→「詳細設定」で ADB、Shizuku、root のいずれかを選びます。Battery Monitor は、比較できる測定値が 2 回分そろうと、その間の消費量を計算します。最新の測定値は「診断」→「監視の動作」で確認できます。</string>
+    <string name="help_analysis_components" formatted="false">たとえば、Android の推定で総消費量 80 mAh のうち画面が 20 mAh を使った場合、画面の割合は 25% です。これは、選択した期間の総消費量に対する割合です。\n
+    各コンポーネントの動作時間は、Android から取得できた場合だけ表示されます。複数のコンポーネントが同時に動作することもあります。消費量の一部は「アプリ」にも表示されるため、両方の合計を足さないでください。</string>
+    <string name="help_analysis_rails">これらの計測値は「履歴」にも表示されます。複数の計器が同じ部品の消費量を測っていることがあるため、値を足さずに個別に比べてください。</string>
+    <string name="help_analysis_cpu" formatted="false">端末が熱くなったら、どのアプリやシステムの処理が CPU を使っているか確認してみてください。上で過去の期間を選んでいても、一覧には最新の測定結果が表示されます。\n
+    上部の数値は CPU 全体の使用率です。一覧の 100% は、1 つのコアをフルに使っている状態を示します。複数のコアを使うアプリは 100% を超えることがあります。ここでの割合は CPU の使用率です。バッテリー消費量は「アプリ」で確認できます。\n
+    行をタップすると更新が止まり、詳細が表示されます。「再開」をタップすると一覧の更新が再開します。\n
+    Shizuku または root を使うと、リアルタイムで測定できます。ADB の権限では、Android から過去の測定結果しか取得できない場合があります。測定時刻を確認してください。</string>
+    <string name="help_analysis_privacy">初期設定では記録はオフです。オンにすると、Battery Monitor はいつどのアプリを使ったかを記録し、取得できた場合はバッテリー消費量の推定値も保存します。この端末で直近 30 日分を確認できます。記録は送信されず、バックアップにも含まれません。\n
+    記録を止めるには、「設定」→「詳細設定」で「アプリ使用状況の記録」をタップします。これまでの記録は残ります。\n
+    記録を消すには、同じ画面で「アプリの使用状況データを削除」を選びます。記録がオンのままなら、新しいデータが引き続き保存されます。Android の設定で使用状況へのアクセスを取り消すこともできます。</string>
+    <string name="help_clear_app_usage">保存済みのアプリの使用記録とバッテリー消費量の推定値を削除します。画面の点灯時間とバッテリーの履歴は残ります。新しいデータを保存したくない場合は、先に記録を止めてください。Android の設定で使用状況へのアクセスを取り消すこともできます。</string>
+    <string name="help_diag_app_usage">日時は、Battery Monitor がアプリの使用状況とバッテリー消費量を最後に読み取った時点を示します。「アプリの使用状況」をタップすると「バッテリー分析」が開きます。\n
+    使用状況を読み取るには、Android で使用状況へのアクセスを許可するか、ADB、Shizuku、root のいずれかで権限を付与してください。</string>
+    <string name="adb_help_package_usage_stats">PACKAGE_USAGE_STATS は任意の権限です。DUMP と併せて付与すると、Battery Monitor は Android が推定したアプリごとのバッテリー消費量を読み取れる場合があります。端末によっては推定値が提供されません。\n
+    Android が使用状況へのアクセスをブロックしている場合は、システム設定で許可してください。「バッテリー分析」で記録をオンにする必要もあります。</string>
 </resources>

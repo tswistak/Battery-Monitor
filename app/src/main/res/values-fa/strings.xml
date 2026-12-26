@@ -1186,6 +1186,7 @@
     <string name="help_licenses_unavailable">خواندن اطلاعات این مجوز ممکن نشد. به فهرست مجوزها برگردید یا برنامه را دوباره نصب کنید.</string>
     <string name="help_cat_privacy" formatted="false">حریم خصوصی</string>
     <string name="help_privacy" formatted="false">Battery Monitor اطلاعات باتری و دستگاه را به‌صورت محلی پردازش می‌کند، از جمله مقادیری که دستگاه در اختیار می‌گذارد مانند شماره سریال باتری. این اطلاعات را منتقل نمی‌کند و در سرورهای خارجی نیز جمع‌آوری نمی‌کند.\n
+    اگر ثبت را در «تحلیل باتری» فعال کنید، Battery Monitor ثبت می‌کند که از کدام برنامه‌ها و چه زمانی استفاده می‌کنید. فعالیت برنامه‌ها و برآورد مصرف انرژی در ۳۰ روز گذشته فقط در دستگاه شما ذخیره می‌شود و در نسخهٔ پشتیبان قرار نمی‌گیرد.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">سیاست کامل حریم خصوصی</a></string>
     <string name="help_cat_no_warranty" formatted="false">بدون گارانتی</string>
@@ -1249,4 +1250,168 @@
     <string name="unit_hours">%dس</string>
     <string name="unit_minutes">%dد</string>
     <string name="unit_seconds" formatted="true">%dث</string>
+
+    <string name="nav_analysis">تحلیل باتری</string>
+    <string name="analysis_on">صفحه روشن</string>
+    <string name="analysis_off">صفحه خاموش</string>
+    <string name="analysis_session">از زمان جدا کردن شارژر</string>
+    <string name="analysis_since_reset">از زمان بازنشانی</string>
+    <string name="analysis_apps">برنامه‌ها</string>
+    <string name="analysis_system">سیستم</string>
+    <string name="analysis_live">پردازش‌های زنده</string>
+    <string name="analysis_drop">مصرف باتری</string>
+    <string name="analysis_rate">%1$s%%/ساعت</string>
+    <string name="analysis_device">با باتری · %1$s</string>
+    <string name="analysis_plugged">زمان حذف‌شده هنگام اتصال به برق · %1$s</string>
+    <string name="analysis_partial">داده‌های ناقص</string>
+    <string name="analysis_missing">برای دیدن زمان روشن بودن صفحه و میزان تخلیهٔ باتری پس از جدا کردن شارژر، پایش را روشن نگه دارید.</string>
+    <string name="analysis_more">گزینه‌های اندازه‌گیری</string>
+    <string name="analysis_measure">شروع اندازه‌گیری جدید</string>
+    <string name="analysis_reset">بازنشانی آمار</string>
+    <string name="analysis_reset_detail">محاسبهٔ زمان صفحه و تخلیهٔ باتری از همین لحظه شروع شود؟ زمان فعلی جایگزین تاریخ بازنشانی قبلی می‌شود. تاریخچه و فعالیت برنامه‌ها حفظ می‌شوند.</string>
+
+    <string name="analysis_optin">فعالیت برنامه‌ها ثبت شود؟</string>
+    <string name="analysis_privacy">نام برنامه‌ها و زمان استفاده از آن‌ها می‌تواند عادت‌های شما را آشکار کند. ثبت از زمان فعال‌سازی شروع می‌شود. اطلاعات فعالیت و برآوردهای مصرف انرژی ۳۰ روز گذشته روی همین دستگاه می‌مانند و هرگز ارسال نمی‌شوند یا در خروجی قرار نمی‌گیرند. در تنظیمات پیشرفته می‌توانید ثبت را متوقف یا داده‌ها را حذف کنید.</string>
+    <string name="analysis_enable">فعال کردن ثبت</string>
+    <string name="analysis_access">دسترسی به آمار استفاده داده نشده است. با دادن این مجوز، Android می‌تواند مدت فعالیت برنامه‌ها در پیش‌زمینه را نشان دهد. آمار صفحه بدون این مجوز هم در دسترس است.</string>
+    <string name="analysis_grant">باز کردن تنظیمات دسترسی به آمار استفاده</string>
+    <string name="analysis_empty">در این بازه فعالیتی از برنامه‌ها ثبت نشده است. برنامه‌ای را باز کنید و سپس به اینجا برگردید یا بازهٔ دیگری انتخاب کنید.</string>
+    <string name="analysis_error">تحلیل بارگیری نشد. صفحه را بازخوانی کنید.</string>
+    <string name="analysis_no_settings">صفحهٔ تنظیمات مربوط در این دستگاه وجود ندارد.</string>
+    <string name="analysis_profile">%1$s · نمایهٔ %2$d</string>
+
+    <string name="analysis_sort">مرتب‌سازی بر اساس</string>
+    <string name="analysis_sort_drain">کاهش شارژ باتری دستگاه</string>
+    <string name="analysis_time">زمان در پیش‌زمینه</string>
+    <string name="analysis_energy">مصرف انرژی</string>
+    <string name="analysis_source">فعالیت · %1$s</string>
+    <string name="analysis_energy_source">برآوردهای Android · %1$s · %2$s</string>
+    <string name="analysis_shared">Android این برنامه‌ها را با یک شناسهٔ کاربری مشترک (UID) گزارش می‌کند. مصرف انرژی و زمان برای کل گروه نمایش داده می‌شود.</string>
+    <string name="analysis_while">تخلیهٔ باتری دستگاه هنگام باز بودن این برنامه</string>
+    <string name="analysis_estimate">≈ نشان می‌دهد شارژ باتری کل دستگاه تقریباً چقدر کم شده است. مصرف برنامه‌های پس‌زمینه هم در این مقدار حساب می‌شود. زمانی که دستگاه به برق وصل بوده یا چند برنامه کنار هم باز بوده‌اند، در محاسبه نمی‌آید.</string>
+    <string name="analysis_drain_hint">≈ نشان می‌دهد وقتی برنامه در پیش‌زمینه بوده، شارژ باتری کل دستگاه چقدر کم شده است.</string>
+    <string name="analysis_fg">پیش‌زمینه</string>
+    <string name="analysis_bg">پس‌زمینه</string>
+    <string name="analysis_service">سرویس‌های پیش‌زمینه</string>
+    <string name="analysis_history">نمایش در تاریخچه</string>
+    <string name="analysis_info">اطلاعات برنامه</string>
+    <string name="analysis_no_energy">برآورد مصرف انرژی Android برای این بازه موجود نیست. بازهٔ طولانی‌تری را امتحان کنید.</string>
+    <string name="analysis_energy_access">برای دیدن برآورد مصرف انرژی Android به مجوزهای ADB،‏ Shizuku یا دسترسی روت نیاز دارید. دسترسی را در تنظیمات پیشرفته بررسی کنید.</string>
+    <string name="analysis_energy_waiting">نتیجهٔ یک اندازه‌گیری ذخیره شد. مصرف انرژی پس از اندازه‌گیری بعدی نمایش داده می‌شود. می‌توانید کمی بعد این صفحه را هم تازه‌سازی کنید.</string>
+    <string name="analysis_energy_invalid">گزارش Android ناقص بود یا قالبی داشت که Battery Monitor نتوانست آن را بخواند.</string>
+    <string name="analysis_energy_reset">Android شمارنده‌های انرژی را بازنشانی کرد. برای محاسبهٔ مصرف، یک اندازه‌گیری دیگر لازم است.</string>
+    <string name="analysis_energy_changed">منبع داده‌ها تغییر کرد. Battery Monitor به یک اندازه‌گیری دیگر از همین منبع نیاز دارد.</string>
+    <string name="analysis_energy_unavailable">خواندن گزارش مصرف انرژی Android ممکن نشد. دسترسی به گزارش به دستگاه بستگی دارد.</string>
+    <string name="analysis_total">مجموع گزارش‌شده توسط Android</string>
+    <string name="analysis_unassigned">بدون انتساب به برنامه‌ها</string>
+
+    <string name="analysis_components">اجزای سیستم</string>
+    <string name="analysis_component_share">درصدها سهم هر جزء را از کل مصرف انرژی بر اساس برآورد Android نشان می‌دهند.</string>
+    <string name="analysis_overlap">این مقادیر همان مصرف فهرست برنامه‌ها را به تفکیک اجزا نشان می‌دهند. مجموع دو فهرست را با هم جمع نکنید.</string>
+    <string name="analysis_rails">خوانش‌های سخت‌افزاری</string>
+    <string name="analysis_rails_note">خوانش‌های مستقل پایشگرهای توان در تاریخچه. ممکن است کانال‌ها هم‌پوشانی داشته باشند.</string>
+
+    <string name="analysis_torch">چراغ‌قوه</string>
+    <string name="analysis_cell">شبکهٔ تلفن همراه</string>
+    <string name="analysis_sensors">حسگرها</string>
+    <string name="analysis_phone">تماس‌ها</string>
+    <string name="analysis_doze">نمایشگر محیطی</string>
+    <string name="analysis_idle">حالت بیکار</string>
+    <string name="analysis_wake">قفل‌های بیدارباش</string>
+    <string name="analysis_services">سرویس‌های سیستم</string>
+
+    <string name="analysis_history_session">آخرین دورهٔ تخلیهٔ باتری</string>
+    <string name="analysis_history_full">از آخرین شارژ کامل</string>
+    <string name="analysis_history_idle">آخرین دورهٔ خاموشی صفحه</string>
+    <string name="analysis_history_measurement">از شروع اندازه‌گیری</string>
+    <string name="analysis_history_today">امروز</string>
+    <string name="analysis_history_boot">از آخرین راه‌اندازی مجدد</string>
+    <string name="analysis_history_no_anchor">هنوز چیزی ثبت نشده است</string>
+    <string name="analysis_history_start">زمان شروع</string>
+    <string name="analysis_history_end">تا پایان این دقیقه</string>
+    <string name="analysis_history_whole_days">انتخاب روزهای کامل</string>
+    <string name="analysis_history_set_times">تنظیم زمان شروع و پایان</string>
+    <string name="analysis_history_activity">فعالیت</string>
+    <string name="analysis_history_hint">روی نمودار بزنید تا ببینید در آن لحظه کدام برنامه در پیش‌زمینه بوده است. می‌توانید ثبت فعالیت برنامه‌ها را در «تحلیل باتری» فعال کنید.</string>
+    <string name="analysis_history_show">نمایش فعالیت</string>
+    <string name="analysis_history_hide">پنهان کردن فعالیت</string>
+    <string name="analysis_history_analyze">تحلیل این بازه</string>
+    <string name="analysis_history_apps">برنامه‌های پیش‌زمینه</string>
+    <string name="analysis_history_no_app">برنامه‌ای ثبت نشده است</string>
+    <string name="analysis_history_no_screen">وضعیت صفحه نامشخص است</string>
+    <string name="analysis_history_no_data">در این بازه فعالیتی ثبت نشده است</string>
+    <string name="analysis_history_unavailable">فعالیت بارگیری نشد</string>
+    <string name="analysis_history_highlight">برنامهٔ برجسته‌شده · %1$s</string>
+    <string name="analysis_history_pick_apps">برجسته کردن برنامه‌ها</string>
+    <string name="analysis_history_pick_hint">حداکثر %1$d برنامه انتخاب کنید. برای نمایش همهٔ برنامه‌ها، انتخاب‌ها را پاک کنید.</string>
+
+    <string name="analysis_cpu_access">اطلاعات پردازش‌ها در دسترس نیست. برای خوانش زنده، در تنظیمات پیشرفته Shizuku یا دسترسی روت را فعال کنید. با مجوز DUMP و دسترسی به آمار استفاده از طریق ADB ممکن است آخرین نمونهٔ Android در دسترس باشد.</string>
+    <string name="analysis_cpu_reading">در حال اندازه‌گیری مصرف پردازنده…</string>
+    <string name="analysis_cpu_empty">در این نمونه هیچ پردازش فعالی گزارش نشد.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">پردازش‌ها · %1$d</string>
+    <string name="analysis_cpu_total">مصرف پردازندهٔ دستگاه</string>
+    <string name="analysis_cpu_pause">مکث</string>
+    <string name="analysis_cpu_resume">ادامه</string>
+    <string name="analysis_cpu_window">مدت نمونه‌گیری · %1$.1f ثانیه</string>
+    <string name="analysis_cpu_age">نمونهٔ Android · هنگام آخرین بازخوانی %1$d ثانیه از ثبت آن گذشته بود</string>
+    <string name="analysis_cpu_unknown_age">نمونهٔ Android · زمان ثبت نامشخص</string>
+    <string name="analysis_cpu_scale" formatted="false">برای پردازش‌ها، 100% به معنای استفادهٔ کامل از یک هسته است. برای توقف موقت و بررسی نمونه، ردیفی را انتخاب کنید.</string>
+    <string name="analysis_cpu_split">کاربر %1$s · هستهٔ سیستم‌عامل %2$s</string>
+
+    <string name="pref_analysis_summary">زمان صفحه و تخلیهٔ باتری</string>
+    <string name="analysis_summary_hidden">پنهان</string>
+    <string name="analysis_summary_waiting">هنوز زمانی برای کار با باتری ثبت نشده است</string>
+
+    <string name="pref_app_usage_recording">ثبت استفاده از برنامه‌ها</string>
+    <string name="pref_app_usage_recording_off">خاموش است. برای بررسی حریم خصوصی و فعال کردن ثبت، «تحلیل باتری» را باز کنید.</string>
+    <string name="pref_app_usage_recording_on">روشن است. برای توقف ثبت و حفظ داده‌های فعلی ضربه بزنید.</string>
+    <string name="pref_clear_app_usage">حذف داده‌های استفاده از برنامه‌ها</string>
+    <string name="pref_clear_app_usage_summary">فعالیت ثبت‌شدهٔ برنامه‌ها و برآوردهای مصرف انرژی از این دستگاه حذف می‌شوند.</string>
+    <string name="pref_clear_app_usage_question">همهٔ فعالیت‌های برنامه‌ها و برآوردهای مصرف انرژی ذخیره‌شده توسط Battery Monitor حذف شوند؟ این کار برگشت‌پذیر نیست. زمان صفحه و تاریخچهٔ باتری حفظ می‌شوند. اگر ثبت فعال باشد، ادامه می‌یابد.</string>
+    <string name="pref_clear_app_usage_confirm">حذف</string>
+    <string name="pref_app_usage_stopped">ثبت استفاده از برنامه‌ها متوقف شد</string>
+    <string name="pref_app_usage_cleared">داده‌های استفاده از برنامه‌ها حذف شد</string>
+    <string name="pref_app_usage_update_failed">داده‌های استفاده از برنامه‌ها به‌روز نشد. دوباره تلاش کنید.</string>
+
+    <string name="diag_app_usage">استفاده از برنامه‌ها</string>
+    <string name="diag_app_usage_on">ثبت فعال است</string>
+    <string name="diag_app_usage_off">ثبت غیرفعال است</string>
+    <string name="diag_usage_access_yes">دسترسی مستقیم به آمار استفاده برقرار است</string>
+    <string name="diag_usage_access_no">دسترسی مستقیم به آمار استفاده برقرار نیست</string>
+    <string name="diag_app_usage_read">آخرین بررسی فعالیت برنامه‌ها از طریق %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">هنوز هیچ بررسی موفقی از فعالیت برنامه‌ها انجام نشده است</string>
+    <string name="diag_app_energy_read">آخرین خوانش انرژی · %1$s</string>
+
+    <string name="help_analysis_summary">«از زمان جدا کردن شارژر» یا «از زمان بازنشانی» را انتخاب کنید. هنگام اتصال به برق، گزینهٔ اول آخرین دورهٔ کار با باتری را نشان می‌دهد. برای پنهان کردن خلاصه در «وضعیت فعلی»، «پنهان» را انتخاب کنید.</string>
+    <string name="help_analysis_ranges">شارژر را جدا کنید و پایش را روشن بگذارید. بازه‌ای را انتخاب کنید تا سرعت کم شدن شارژ باتری را هنگام روشن و خاموش بودن صفحه مقایسه کنید. برای این کار به مجوز دیگری نیاز ندارید.\n
+    برای بررسی افت ناگهانی شارژ، در «تاریخچه» بازه‌ای را انتخاب کنید و روی «تحلیل این بازه» بزنید.</string>
+    <string name="help_analysis_measurement">برای اینکه ببینید هنگام بازی چقدر از شارژتان کم می‌شود، پیش از بازی روی «شروع اندازه‌گیری جدید» بزنید. بعد از بازی، «از شروع اندازه‌گیری» را انتخاب کنید تا نتیجه را ببینید.\n
+    با «بازنشانی آمار»، بازهٔ «از زمان بازنشانی» از نو شروع می‌شود. هر دو گزینه تاریخچهٔ باتری و فعالیت برنامه‌ها را نگه می‌دارند.</string>
+    <string name="help_analysis_rates" formatted="false">وقتی Android آمادهٔ دریافت فرمان‌های شماست، صفحه روشن حساب می‌شود.\n
+    اگر شارژ باتری از 80% به 74% برسد، مصرف را 6% (شش واحد درصد) نشان می‌دهیم. اگر این افت دو ساعت طول بکشد، میانگین مصرف 3% در ساعت است.</string>
+    <string name="help_analysis_partial">مدت اتصال به برق و وقفه‌های پایش را حساب نمی‌کنیم. اگر پایش را مدتی بعد از جدا کردن شارژر شروع کرده باشید، فقط بخشی از بازه نمایش داده می‌شود. خط تیره یعنی برای محاسبهٔ سرعت افت شارژ اطلاعات کافی نداریم.</string>
+    <string name="help_analysis_apps" formatted="false">اطلاعیهٔ حریم خصوصی را بخوانید و سپس روی «فعال کردن ثبت» بزنید. اگر Android درخواست کرد، اجازهٔ دسترسی به آمار استفاده از برنامه‌ها را بدهید. از چند برنامه استفاده کنید و بعد بازه‌ای را انتخاب کنید که آن زمان را در بر بگیرد.\n
+    برای مقایسهٔ برنامه‌ها از نظر مدت استفاده، افت شارژ یا مصرف انرژی بر حسب میلی‌آمپرساعت (mAh)، روی «مرتب‌سازی بر اساس» بزنید. مقداری که انتخاب می‌کنید اول نمایش داده می‌شود.\n
+    ≈ 0% یعنی هنگام استفاده از برنامه، افت محسوسی در شارژ باتری دیده نشد. خط تیره یعنی دادهٔ کافی وجود نداشت.</string>
+    <string name="help_analysis_foreground">مدت حضور در پیش‌زمینه یعنی مدت زمانی که برنامه روی صفحه باز بوده است. در حالت تقسیم صفحه، ممکن است همان چند دقیقه برای هر دو برنامه حساب شود.\n
+    برای برجسته کردن برنامه روی «نمایش در تاریخچه» بزنید. در «تاریخچه»، «فعالیت» را روشن کنید تا ببینید کدام برنامه باز بوده و آیا صفحه روشن بوده است. روی نقطه‌ای از نمودار بزنید یا «رویدادها» را باز کنید. در نمودار تمام‌صفحه می‌توانید چند برنامه را برجسته کنید.</string>
+    <string name="help_analysis_energy">در بعضی دستگاه‌ها، Android مصرف باتری هر برنامه و هر قطعه را بر حسب میلی‌آمپرساعت (mAh) برآورد می‌کند. ممکن است مصرف چند برنامه را با هم نشان دهد.\n
+    ثبت را فعال کنید و در «تنظیمات» ← «پیشرفته» یکی از گزینه‌های ADB،‏ Shizuku یا دسترسی روت را انتخاب کنید. Battery Monitor برای محاسبهٔ مصرف بین دو اندازه‌گیری باید بتواند نتایج آن‌ها را با هم مقایسه کند. آخرین اندازه‌گیری را در «عیب‌یابی» ← «عملکرد پایشگر» ببینید.</string>
+    <string name="help_analysis_components" formatted="false">اگر طبق برآورد Android مصرف صفحه 20 mAh و مصرف کل دستگاه 80 mAh باشد، سهم صفحه 25% است. این درصد به انرژی مصرف‌شده در بازهٔ انتخابی مربوط است.\n
+    مدت کار هر جزء فقط وقتی نمایش داده می‌شود که Android آن را گزارش کند. چند جزء می‌توانند هم‌زمان کار کنند. بخشی از مصرف آن‌ها ممکن است در «برنامه‌ها» هم دیده شود، پس دو مقدار کل را با هم جمع نکنید.</string>
+    <string name="help_analysis_rails">این سنجشگرها در «تاریخچه» هم دیده می‌شوند. ممکن است دو سنجشگر مصرف بعضی از قطعات یکسان را اندازه بگیرند. اعداد را جداگانه مقایسه کنید و با هم جمع نکنید.</string>
+    <string name="help_analysis_cpu" formatted="false">اگر دستگاهتان داغ شده است، ببینید کدام برنامه‌ها و کارهای سیستم پردازنده را مشغول کرده‌اند. فهرست آخرین اندازه‌گیری را نشان می‌دهد، حتی اگر در بالای صفحه بازه‌ای قدیمی‌تر را انتخاب کرده باشید.\n
+    درصد بالای صفحه نشان می‌دهد کل پردازنده چقدر مشغول است. در فهرست، 100% یعنی یک هسته کاملاً مشغول است. مصرف پردازندهٔ برنامه‌ای که از چند هسته استفاده می‌کند ممکن است از 100% بیشتر شود. این درصدها میزان استفاده از پردازنده را نشان می‌دهند. مصرف باتری را جداگانه در «برنامه‌ها» ببینید.\n
+    برای توقف موقت به‌روزرسانی و دیدن جزئیات، روی یک ردیف بزنید. برای به‌روزرسانی دوبارهٔ فهرست، روی «ادامه» بزنید.\n
+    با Shizuku یا دسترسی روت می‌توانید اندازه‌گیری‌ها را به‌صورت زنده ببینید. با مجوزهای ADB ممکن است Android فقط یک اندازه‌گیری قدیمی را در اختیارتان بگذارد. زمان آن را بررسی کنید.</string>
+    <string name="help_analysis_privacy">ثبت به‌طور پیش‌فرض خاموش است. اگر آن را فعال کنید، Battery Monitor ثبت می‌کند که از کدام برنامه‌ها و چه زمانی استفاده می‌کنید و برآوردهای موجود مصرف انرژی را هم ذخیره می‌کند. می‌توانید اطلاعات ۳۰ روز گذشته را در همین دستگاه ببینید. این اطلاعات هرگز ارسال نمی‌شوند و در نسخهٔ پشتیبان قرار نمی‌گیرند.\n
+    برای توقف ثبت، به «تنظیمات» ← «پیشرفته» بروید و روی «ثبت استفاده از برنامه‌ها» بزنید. سوابق قبلی باقی می‌مانند.\n
+    برای پاک کردن سوابق، در همان صفحه «حذف داده‌های استفاده از برنامه‌ها» را انتخاب کنید. اگر ثبت روشن بماند، داده‌های جدید ذخیره می‌شوند. همچنین می‌توانید دسترسی به آمار استفاده را در تنظیمات Android لغو کنید.</string>
+    <string name="help_clear_app_usage">این گزینه فعالیت ثبت‌شدهٔ برنامه‌ها و برآوردهای مصرف انرژی را پاک می‌کند. زمان استفاده از صفحه و تاریخچهٔ باتری باقی می‌مانند. اگر نمی‌خواهید داده‌های جدیدی ذخیره شوند، ابتدا ثبت را متوقف کنید. همچنین می‌توانید دسترسی به آمار استفاده را در تنظیمات Android لغو کنید.</string>
+    <string name="help_diag_app_usage">تاریخ‌ها نشان می‌دهند Battery Monitor آخرین بار چه زمانی اطلاعات فعالیت برنامه‌ها و مصرف انرژی را خوانده است. برای باز کردن «تحلیل باتری»، روی «استفاده از برنامه‌ها» بزنید.\n
+    برای خواندن فعالیت برنامه‌ها، Battery Monitor به دسترسی به آمار استفاده در Android یا مجوز از طریق ADB،‏ Shizuku یا روت نیاز دارد.</string>
+    <string name="adb_help_package_usage_stats">مجوز PACKAGE_USAGE_STATS اختیاری است. همراه با مجوز DUMP، ممکن است به Battery Monitor امکان دهد برآورد Android از مصرف باتری هر برنامه را بخواند. بعضی دستگاه‌ها این برآوردها را ارائه نمی‌کنند.\n
+    اگر Android دسترسی به آمار استفاده را مسدود کرده است، آن را در تنظیمات سیستم مجاز کنید. باید ثبت را در «تحلیل باتری» هم فعال کنید.</string>
 </resources>

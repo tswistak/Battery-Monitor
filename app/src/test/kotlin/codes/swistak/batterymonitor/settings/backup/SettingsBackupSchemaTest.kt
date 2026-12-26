@@ -41,6 +41,8 @@ class SettingsBackupSchemaTest {
             SettingsContract.KEY_IMPORT_DEVICE_DATA,
             SettingsContract.KEY_IMPORT_LOGS_CSV,
             SettingsContract.KEY_RESET_DEFAULT_SETTINGS,
+            SettingsContract.KEY_APP_USAGE_RECORDING,
+            SettingsContract.KEY_CLEAR_APP_USAGE,
         )
         val encodedSettings = setOf(
             SettingsContract.KEY_CHIP_CONTENT,
@@ -82,6 +84,20 @@ class SettingsBackupSchemaTest {
             SettingsBackupCodec.vitalSignsOrderByBackupKey.keys) {
             assertEquals(key, Int::class.java, Version5SettingsImporter.schema[key])
         }
+    }
+
+    @Test
+    fun `summary period is portable and app recording is local only`() {
+        val schema = Version5SettingsImporter.schema
+        val key = SettingsContract.KEY_ANALYSIS_SUMMARY
+        for (period in listOf("session", "reset", "hidden")) {
+            SettingsBackupValidation.validate(mapOf(key to period), schema)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SettingsBackupValidation.validate(mapOf(key to "unknown"), schema)
+        }
+        assertFalse(SettingsContract.KEY_APP_USAGE_RECORDING in schema)
+        assertFalse(SettingsContract.KEY_CLEAR_APP_USAGE in schema)
     }
 
     @Test

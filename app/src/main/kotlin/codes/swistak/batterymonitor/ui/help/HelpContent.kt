@@ -42,6 +42,8 @@ internal const val MONITORING_HELP_TOPIC = "monitoring_help"
 internal const val CHARGING_TOOLS_HELP_TOPIC = "charging_tools_help"
 internal const val ADB_PERMISSIONS_HELP_TOPIC = "adb_permissions_help"
 
+internal const val ANALYSIS_HELP_TOPIC = "analysis_help"
+
 internal data class PowerMonitorHelp(val componentEnergy: Boolean = false, val fine: Boolean = false)
 
 internal suspend fun powerMonitorHelp(
@@ -60,14 +62,16 @@ internal suspend fun powerMonitorHelp(
 }
 
 private fun adbPermissionsHelp(showFinePowerMonitors: Boolean): HelpSection {
-    val permissions = AdbBatteryPermission.entries.map {
-        it.permissionName
-    } + listOfNotNull(FINE_POWER_MONITOR_PERMISSION.takeIf { showFinePowerMonitors })
+    val permissions = AdbBatteryPermission.entries.map { it.permissionName } + listOfNotNull(
+        android.Manifest.permission.PACKAGE_USAGE_STATS,
+        FINE_POWER_MONITOR_PERMISSION.takeIf { showFinePowerMonitors },
+    )
     return HelpSection(
         R.string.diagnostics_adb,
         listOfNotNull(
             HelpParagraph(R.string.adb_help_battery_stats),
             HelpParagraph(R.string.adb_help_dump),
+            HelpParagraph(R.string.adb_help_package_usage_stats),
             HelpParagraph(R.string.adb_help_fine_power_monitors).takeIf { showFinePowerMonitors },
             HelpParagraph(
                 R.string.adb_help_grant,
@@ -292,6 +296,12 @@ internal fun helpSections(
                         controlKey = SettingsContract.KEY_COLOR_BATTERY_BY_LEVEL,
                     ),
                     HelpParagraph(R.string.settings_color_battery_by_level_help),
+                    HelpParagraph(
+                        R.string.pref_analysis_summary,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_ANALYSIS_SUMMARY,
+                    ),
+                    HelpParagraph(R.string.help_analysis_summary),
                 ),
             ),
             HelpSection(
@@ -423,6 +433,62 @@ internal fun helpSections(
 
         ADB_PERMISSIONS_HELP_TOPIC -> listOf(adbPermissionsHelp)
 
+        ANALYSIS_HELP_TOPIC -> listOf(
+            HelpSection(
+                R.string.nav_analysis,
+                listOf(
+                    HelpParagraph(R.string.help_analysis_ranges),
+                    HelpParagraph(R.string.analysis_more, subheading = true),
+                    HelpParagraph(R.string.help_analysis_measurement),
+                ),
+                iconResource = R.drawable.ui_analysis,
+            ),
+            HelpSection(
+                R.string.pref_analysis_summary,
+                listOf(
+                    HelpParagraph(R.string.help_analysis_rates),
+                    HelpParagraph(R.string.analysis_partial, subheading = true),
+                    HelpParagraph(R.string.help_analysis_partial),
+                ),
+                iconResource = R.drawable.ui_clock,
+            ),
+            HelpSection(
+                R.string.analysis_apps,
+                listOf(
+                    HelpParagraph(R.string.help_analysis_apps),
+                    HelpParagraph(R.string.analysis_time, subheading = true),
+                    HelpParagraph(R.string.help_analysis_foreground),
+                    HelpParagraph(R.string.analysis_while, subheading = true),
+                    HelpParagraph(R.string.analysis_estimate),
+                ),
+                iconResource = R.drawable.ui_visibility,
+            ),
+            HelpSection(
+                R.string.analysis_system,
+                listOfNotNull(
+                    HelpParagraph(R.string.help_analysis_components),
+                    HelpParagraph(R.string.analysis_rails, subheading = true).takeIf { monitorHelp.componentEnergy },
+                    HelpParagraph(R.string.help_analysis_rails).takeIf { monitorHelp.componentEnergy },
+                ),
+                iconResource = R.drawable.ui_layers,
+            ),
+            HelpSection(
+                R.string.analysis_live,
+                listOf(HelpParagraph(R.string.help_analysis_cpu)),
+                iconResource = R.drawable.ui_current,
+            ),
+            HelpSection(
+                R.string.help_cat_privacy,
+                listOf(HelpParagraph(R.string.help_analysis_privacy)),
+                iconResource = R.drawable.ui_shield,
+            ),
+            HelpSection(
+                R.string.pref_cat_privileged_access,
+                listOf(HelpParagraph(R.string.help_analysis_energy)),
+                iconResource = R.drawable.ui_shield,
+            ),
+        )
+
         SettingsContract.KEY_ADVANCED_SETTINGS -> listOf(
             HelpSection(
                 R.string.pref_cat_privileged_access,
@@ -449,6 +515,24 @@ internal fun helpSections(
                 ),
             ),
             adbPermissionsHelp,
+            HelpSection(
+                R.string.nav_analysis,
+                listOf(
+                    HelpParagraph(
+                        R.string.pref_app_usage_recording,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_APP_USAGE_RECORDING,
+                    ),
+                    HelpParagraph(R.string.analysis_privacy),
+                    HelpParagraph(
+                        R.string.pref_clear_app_usage,
+                        subheading = true,
+                        controlKey = SettingsContract.KEY_CLEAR_APP_USAGE,
+                    ),
+                    HelpParagraph(R.string.help_clear_app_usage),
+                ),
+                iconResource = R.drawable.ui_analysis,
+            ),
             HelpSection(
                 R.string.pref_cat_logging,
                 listOf(
@@ -599,6 +683,12 @@ internal fun helpSections(
                         controlKey = "diagnostics_live_updates",
                     ) else null,
                     if (chipVisible) HelpParagraph(R.string.settings_live_update_help) else null,
+                    HelpParagraph(
+                        R.string.diag_app_usage,
+                        subheading = true,
+                        controlKey = "diagnostics_app_usage",
+                    ),
+                    HelpParagraph(R.string.help_diag_app_usage),
                     HelpParagraph(
                         R.string.diagnostics_root,
                         subheading = true,

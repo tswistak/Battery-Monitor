@@ -62,7 +62,12 @@ import codes.swistak.batterymonitor.ui.components.ActionLabel
 import codes.swistak.batterymonitor.ui.settings.helpHeadingIcon
 
 @Composable
-fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicenses: () -> Unit = {}) {
+fun HelpScreen(
+    topic: String? = null,
+    onRate: (() -> Unit)? = null,
+    onPrivilegedAccessSettings: (() -> Unit)? = null,
+    onOpenLicenses: () -> Unit = {},
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val settings = remember(context) {
@@ -86,7 +91,7 @@ fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicens
         helpSections(topic, Build.VERSION.SDK_INT, chargingTargetMode, monitorHelp)
     }
     val hasAdbHelp = sections.any { it.titleResource == R.string.diagnostics_adb }
-    val explainsComponents = topic == SettingsContract.KEY_ADVANCED_INFO_HELP
+    val explainsComponents = topic == SettingsContract.KEY_ADVANCED_INFO_HELP || topic == ANALYSIS_HELP_TOPIC
     LaunchedEffect(context, topic, hasAdbHelp) {
         if (hasAdbHelp || explainsComponents) {
             monitorHelp = powerMonitorHelp(
@@ -164,9 +169,7 @@ fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicens
                             }
                         }
                     }
-                    if (section.titleResource ==
-                        R.string.help_cat_version
-                    ) AboutRatingAction(topic, onRate)
+                    HelpAction(section, topic, onRate, onPrivilegedAccessSettings)
                     if (section.titleResource == R.string.help_cat_open_source) {
                         OutlinedButton(
                             onClick = onOpenLicenses,
@@ -197,15 +200,26 @@ fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicens
 }
 
 @Composable
-private fun AboutRatingAction(topic: String?, onRate: (() -> Unit)?) {
-    if (topic != null || onRate == null) return
+private fun HelpAction(
+    section: HelpSection,
+    topic: String?,
+    onRate: (() -> Unit)?,
+    onPrivilegedAccessSettings: (() -> Unit)?,
+) {
+    val advanced = topic == ANALYSIS_HELP_TOPIC && section.titleResource == R.string.pref_cat_privileged_access
+    val action = when {
+        advanced -> onPrivilegedAccessSettings
+        topic == null && section.titleResource == R.string.help_cat_version -> onRate
+        else -> null
+    } ?: return
     OutlinedButton(
-        onClick = onRate,
+        onClick = action,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        ActionLabel(stringResource(R.string.rating_action), R.drawable.ui_external)
+        if (advanced) ActionLabel(stringResource(R.string.advanced_settings), R.drawable.ui_settings)
+        else ActionLabel(stringResource(R.string.rating_action), R.drawable.ui_external)
     }
 }
 

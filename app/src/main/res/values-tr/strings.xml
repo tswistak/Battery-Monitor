@@ -1186,6 +1186,7 @@
     <string name="help_licenses_unavailable">Bu lisans bilgileri okunamadı. Lütfen lisans listesine dönün veya uygulamayı yeniden yükleyin.</string>
     <string name="help_cat_privacy" formatted="false">Gizlilik</string>
     <string name="help_privacy" formatted="false">Battery Monitor, pil seri numarası gibi cihazın sunduğu değerler de dahil olmak üzere pil ve cihaz bilgilerini yerel olarak işler. Bu bilgileri iletmez veya harici sunucularda toplamaz.\n
+    “Pil analizi” bölümünde kaydı açarsanız Battery Monitor hangi uygulamaları ne zaman kullandığınızı kaydeder. Son 30 güne ait etkinlikler ve enerji tüketimi tahminleri cihazınızda kalır ve yedeklere dahil edilmez.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Gizlilik politikasının tamamı</a></string>
     <string name="help_cat_no_warranty" formatted="false">Garanti Yok</string>
@@ -1247,4 +1248,168 @@
     <string name="unit_hours">%dsa</string>
     <string name="unit_minutes">%ddk</string>
     <string name="unit_seconds" formatted="true">%dsn</string>
+
+    <string name="nav_analysis">Pil analizi</string>
+    <string name="analysis_on">Ekran açık</string>
+    <string name="analysis_off">Ekran kapalı</string>
+    <string name="analysis_session">Şarjdan çıkarıldığından beri</string>
+    <string name="analysis_since_reset">Sıfırlamadan beri</string>
+    <string name="analysis_apps">Uygulamalar</string>
+    <string name="analysis_system">Sistem</string>
+    <string name="analysis_live">Anlık işlemler</string>
+    <string name="analysis_drop">Pil tüketimi</string>
+    <string name="analysis_rate">%1$s%%/sa</string>
+    <string name="analysis_device">Pilde · %1$s</string>
+    <string name="analysis_plugged">Harici güçte geçen süre hariç · %1$s</string>
+    <string name="analysis_partial">Eksik veriler</string>
+    <string name="analysis_missing">Cihazı şarjdan çıkardıktan sonra ekran süresini ve pil tüketimini görmek için izlemeyi açık bırakın.</string>
+    <string name="analysis_more">Ölçüm seçenekleri</string>
+    <string name="analysis_measure">Yeni ölçüm başlat</string>
+    <string name="analysis_reset">İstatistikleri sıfırla</string>
+    <string name="analysis_reset_detail">Ekran süresi ve pil tüketimi şu andan itibaren sayılsın mı? Önceki sıfırlama tarihi değiştirilecek. Geçmiş ve uygulama etkinlikleri korunacak.</string>
+
+    <string name="analysis_optin">Uygulama etkinliği kaydedilsin mi?</string>
+    <string name="analysis_privacy">Uygulama adları ve kullanım süreleri alışkanlıklarınızı açığa çıkarabilir. Kayıt, siz etkinleştirdiğinizde başlar. Son 30 güne ait etkinlikler ve enerji tüketimi tahminleri bu cihazda kalır, hiçbir zaman gönderilmez veya dışa aktarılmaz. Gelişmiş ayarlarda kaydı durdurabilir veya verileri silebilirsiniz.</string>
+    <string name="analysis_enable">Kaydı etkinleştir</string>
+    <string name="analysis_access">Kullanım erişimi yok. Erişim izni verdiğinizde Android ön planda geçen süreyi bildirebilir. Ekran istatistikleri bu izin olmadan da çalışır.</string>
+    <string name="analysis_grant">Kullanım erişimini aç</string>
+    <string name="analysis_empty">Bu dönemde uygulama etkinliği kaydedilmedi. Bir uygulama açıp buraya dönün veya başka bir dönem seçin.</string>
+    <string name="analysis_error">Analiz yüklenemedi. Yenilemeyi deneyin.</string>
+    <string name="analysis_no_settings">Bu cihazda ilgili ayar ekranı yok.</string>
+    <string name="analysis_profile">%1$s · Profil %2$d</string>
+
+    <string name="analysis_sort">Sıralama ölçütü</string>
+    <string name="analysis_sort_drain">Pil seviyesindeki düşüş</string>
+    <string name="analysis_time">Ön planda geçen süre</string>
+    <string name="analysis_energy">Enerji tüketimi</string>
+    <string name="analysis_source">Etkinlik · %1$s</string>
+    <string name="analysis_energy_source">Android tahminleri · %1$s · %2$s</string>
+    <string name="analysis_shared">Android bu uygulamaları tek bir UID altında bildiriyor. Enerji tüketimi ve süre grup için gösteriliyor.</string>
+    <string name="analysis_while">Bu uygulama açıkken cihazın pil tüketimi</string>
+    <string name="analysis_estimate">≈ işareti, arka planda çalışan uygulamaların tüketimi de dahil olmak üzere cihazın pil seviyesinin yaklaşık ne kadar düştüğünü gösterir. Cihazın bir güç kaynağına bağlı olduğu veya birden fazla uygulamanın yan yana açık olduğu süreler hesaba katılmaz.</string>
+    <string name="analysis_drain_hint">≈ uygulama ön plandayken cihazın pil seviyesinin ne kadar düştüğünü gösterir.</string>
+    <string name="analysis_fg">Ön plan</string>
+    <string name="analysis_bg">Arka plan</string>
+    <string name="analysis_service">Ön plan hizmetleri</string>
+    <string name="analysis_history">Geçmişte göster</string>
+    <string name="analysis_info">Uygulama bilgileri</string>
+    <string name="analysis_no_energy">Bu dönem için Android enerji tüketimi tahmini yok. Daha uzun bir dönem seçmeyi deneyin.</string>
+    <string name="analysis_energy_access">Android enerji tüketimi tahminleri için ADB izinleri, Shizuku veya root erişimi gerekir. Gelişmiş ayarlarda erişimi kontrol edin.</string>
+    <string name="analysis_energy_waiting">Bir ölçüm kaydedildi. Enerji tüketimi bir sonraki ölçümden sonra görünecek. Bu ekranı daha sonra da yenileyebilirsiniz.</string>
+    <string name="analysis_energy_invalid">Android’in gönderdiği rapor eksikti veya Battery Monitor uygulamasının okuyamadığı bir biçimdeydi.</string>
+    <string name="analysis_energy_reset">Android enerji sayaçlarını sıfırladı. Tüketimi hesaplamak için bir ölçüm daha gerekiyor.</string>
+    <string name="analysis_energy_changed">Ölçümlerin kaynağı değişti. Battery Monitor aynı kaynaktan bir ölçüme daha ihtiyaç duyuyor.</string>
+    <string name="analysis_energy_unavailable">Android enerji tüketimi raporu okunamadı. Raporun kullanılabilirliği cihaza göre değişir.</string>
+    <string name="analysis_total">Android tarafından bildirilen toplam</string>
+    <string name="analysis_unassigned">Uygulamalara atfedilmeyen</string>
+
+    <string name="analysis_components">Sistem bileşenleri</string>
+    <string name="analysis_component_share">Yüzdeler, her bileşenin Android’in tahmin ettiği toplam enerji tüketimindeki payını gösterir.</string>
+    <string name="analysis_overlap">Bu değerler uygulama listesindeki tüketimin bileşenlere göre dağılımını gösterir. İki görünümdeki değerleri birbirine eklemeyin.</string>
+    <string name="analysis_rails">Donanım ölçümleri</string>
+    <string name="analysis_rails_note">Geçmişe kaydedilen bağımsız güç ölçümleri. Kanallar örtüşebilir.</string>
+
+    <string name="analysis_torch">El feneri</string>
+    <string name="analysis_cell">Mobil ağ</string>
+    <string name="analysis_sensors">Sensörler</string>
+    <string name="analysis_phone">Aramalar</string>
+    <string name="analysis_doze">Ortam ekranı</string>
+    <string name="analysis_idle">Boşta</string>
+    <string name="analysis_wake">Uyanık tutma kilitleri</string>
+    <string name="analysis_services">Sistem hizmetleri</string>
+
+    <string name="analysis_history_session">Son pil kullanımı oturumu</string>
+    <string name="analysis_history_full">Son tam şarjdan beri</string>
+    <string name="analysis_history_idle">Ekranın kapalı olduğu son dönem</string>
+    <string name="analysis_history_measurement">Ölçüm başladığından beri</string>
+    <string name="analysis_history_today">Bugün</string>
+    <string name="analysis_history_boot">Son yeniden başlatmadan beri</string>
+    <string name="analysis_history_no_anchor">Henüz kayıt yok</string>
+    <string name="analysis_history_start">Başlangıç saati</string>
+    <string name="analysis_history_end">Bu dakikanın sonuna kadar</string>
+    <string name="analysis_history_whole_days">Tam günleri kullan</string>
+    <string name="analysis_history_set_times">Başlangıç ve bitiş saatlerini ayarla</string>
+    <string name="analysis_history_activity">Etkinlik</string>
+    <string name="analysis_history_hint">O anda hangi uygulamanın ön planda olduğunu görmek için grafiğe dokunun. Uygulama kullanımını kaydetme özelliğini “Pil analizi” bölümünde açabilirsiniz.</string>
+    <string name="analysis_history_show">Etkinliği göster</string>
+    <string name="analysis_history_hide">Etkinliği gizle</string>
+    <string name="analysis_history_analyze">Bu dönemi analiz et</string>
+    <string name="analysis_history_apps">Ön plandaki uygulamalar</string>
+    <string name="analysis_history_no_app">Uygulama kaydedilmedi</string>
+    <string name="analysis_history_no_screen">Ekran durumu bilinmiyor</string>
+    <string name="analysis_history_no_data">Bu dönem için etkinlik kaydedilmedi</string>
+    <string name="analysis_history_unavailable">Etkinlik yüklenemedi</string>
+    <string name="analysis_history_highlight">Vurgulanan uygulama · %1$s</string>
+    <string name="analysis_history_pick_apps">Uygulamaları vurgula</string>
+    <string name="analysis_history_pick_hint">En fazla %1$d uygulama seçin. Tüm uygulamaları göstermek için seçimi temizleyin.</string>
+
+    <string name="analysis_cpu_access">İşlem ölçümleri kullanılamıyor. Anlık ölçümler için Gelişmiş ayarlarda Shizuku veya root erişimini etkinleştirin. ADB ile DUMP ve kullanım erişimi izinleri verildiğinde Android en son örneği sağlayabilir.</string>
+    <string name="analysis_cpu_reading">CPU kullanımı ölçülüyor…</string>
+    <string name="analysis_cpu_empty">Bu örnekte etkin işlem bildirilmedi.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">İşlemler · %1$d</string>
+    <string name="analysis_cpu_total">Cihazın CPU kullanımı</string>
+    <string name="analysis_cpu_pause">Duraklat</string>
+    <string name="analysis_cpu_resume">Sürdür</string>
+    <string name="analysis_cpu_window">Örnekleme süresi · %1$.1f sn</string>
+    <string name="analysis_cpu_age">Android örneği · Son yenilemede %1$d sn önce alınmıştı</string>
+    <string name="analysis_cpu_unknown_age">Android örneği · Alınma zamanı bilinmiyor</string>
+    <string name="analysis_cpu_scale" formatted="false">İşlemler için %100, bir çekirdeğin tamamen kullanıldığı anlamına gelir. Örneklemeyi duraklatıp örneği incelemek için bir satır seçin.</string>
+    <string name="analysis_cpu_split">Kullanıcı %1$s · Çekirdek %2$s</string>
+
+    <string name="pref_analysis_summary">Ekran süresi ve pil tüketimi</string>
+    <string name="analysis_summary_hidden">Gizli</string>
+    <string name="analysis_summary_waiting">Henüz pilde geçen süre kaydedilmedi</string>
+
+    <string name="pref_app_usage_recording">Uygulama kullanımını kaydetme</string>
+    <string name="pref_app_usage_recording_off">Kapalı. Gizlilik bilgilerini incelemek ve kaydı etkinleştirmek için Pil analizi bölümünü açın.</string>
+    <string name="pref_app_usage_recording_on">Açık. Kaydı durdurmak ve mevcut verileri korumak için dokunun.</string>
+    <string name="pref_clear_app_usage">Uygulama kullanım verilerini sil</string>
+    <string name="pref_clear_app_usage_summary">Kaydedilen uygulama etkinliklerini ve enerji tüketimi tahminlerini bu cihazdan kaldırın.</string>
+    <string name="pref_clear_app_usage_question">Battery Monitor tarafından kaydedilen tüm uygulama etkinlikleri ve enerji tüketimi tahminleri silinsin mi? Bu işlem geri alınamaz. Ekran süresi ve pil geçmişi korunacak. Kayıt açıksa devam edecek.</string>
+    <string name="pref_clear_app_usage_confirm">Sil</string>
+    <string name="pref_app_usage_stopped">Uygulama kullanımı kaydı durduruldu</string>
+    <string name="pref_app_usage_cleared">Uygulama kullanım verileri silindi</string>
+    <string name="pref_app_usage_update_failed">Uygulama kullanım verileri güncellenemedi. Tekrar deneyin.</string>
+
+    <string name="diag_app_usage">Uygulama kullanımı</string>
+    <string name="diag_app_usage_on">Kayıt açık</string>
+    <string name="diag_app_usage_off">Kayıt kapalı</string>
+    <string name="diag_usage_access_yes">Doğrudan kullanım erişimi var</string>
+    <string name="diag_usage_access_no">Doğrudan kullanım erişimi yok</string>
+    <string name="diag_app_usage_read">Son uygulama etkinliği kontrolü · %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Henüz başarılı bir uygulama etkinliği kontrolü yok</string>
+    <string name="diag_app_energy_read">Son enerji ölçümü · %1$s</string>
+
+    <string name="help_analysis_summary">“Şarjdan çıkarıldığından beri” veya “Sıfırlamadan beri” seçeneğini belirleyin. Cihaz şarja bağlıyken ilk seçenek, cihazın en son pille çalıştığı süreyi gösterir. Özeti “Geçerli durum” ekranında gizlemek için “Gizli” seçeneğini belirleyin.</string>
+    <string name="help_analysis_ranges">Cihazı şarjdan çıkarın ve izlemeyi açık bırakın. Ekran açıkken ve kapalıyken pilin ne kadar hızlı tükendiğini karşılaştırmak için bir dönem seçin. Bunun için ek izin gerekmez.\n
+    Pil seviyesindeki ani bir düşüşü incelemek için “Geçmiş” bölümünde bir zaman aralığı seçin ve “Bu dönemi analiz et” seçeneğine dokunun.</string>
+    <string name="help_analysis_measurement">Oyun sırasında pil seviyesinin ne kadar düştüğünü görmek için oyuna başlamadan önce “Yeni ölçüm başlat” seçeneğine dokunun. Oyundan sonra sonucu görmek için “Ölçüm başladığından beri” seçeneğini belirleyin.\n
+    “İstatistikleri sıfırla” seçeneği, “Sıfırlamadan beri” dönemini yeniden başlatır. Her iki seçenekte de pil geçmişi ve uygulama etkinlikleri korunur.</string>
+    <string name="help_analysis_rates" formatted="false">Android, işlemlerinize yanıt vermeye hazır olduğunda ekran açık sayılır.\n
+    Pil seviyesi %80’den %74’e düşerse tüketim %6 (altı yüzde puanı) olarak gösterilir. Bu düşüş iki saatte gerçekleşirse ortalama tüketim saatte %3 olur.</string>
+    <string name="help_analysis_partial">İzlemedeki kesintiler ve cihazın güç kaynağına bağlı olduğu süreler hesaba katılmaz. İzlemeyi cihazı şarjdan çıkardıktan sonra başlattıysanız dönemin yalnızca bir kısmını görürsünüz. Kısa çizgi, tüketim hızını hesaplamak için yeterli veri olmadığını gösterir.</string>
+    <string name="help_analysis_apps" formatted="false">Gizlilik bildirimini okuyun ve ardından “Kaydı etkinleştir” seçeneğine dokunun. Android isterse uygulama kullanım verilerine erişim izni verin. Birkaç uygulama kullanın, ardından bu süreyi içeren bir dönem seçin.\n
+    Uygulamaları kullanım süresine, pil seviyesindeki düşüşe veya mAh cinsinden enerji tüketimine göre karşılaştırmak için “Sıralama ölçütü” seçeneğine dokunun. Seçtiğiniz değer ilk sırada görünür.\n
+    ≈ %0, uygulamayı kullanırken pil seviyesinde belirgin bir düşüş olmadığını gösterir. Kısa çizgi, yeterli veri olmadığı anlamına gelir.</string>
+    <string name="help_analysis_foreground">Ön planda geçen süre, uygulamanın ekranınızda açık kaldığı süredir. Bölünmüş ekranda aynı dakikalar her iki uygulama için de sayılabilir.\n
+    Uygulamayı vurgulamak için “Geçmişte göster” seçeneğine dokunun. Hangi uygulamanın açık olduğunu ve ekranın açık olup olmadığını görmek için “Geçmiş” bölümünde “Etkinlik” seçeneğini açın. Grafikte bir noktaya dokunun veya “Olaylar” sekmesini açın. Tam ekran grafikte birden fazla uygulamayı vurgulayabilirsiniz.</string>
+    <string name="help_analysis_energy">Bazı cihazlarda Android, her uygulamanın ve bileşenin pil tüketimini mAh cinsinden tahmin eder. Birkaç uygulamanın tüketimini birlikte gösterebilir.\n
+    Kaydı açın ve “Ayarlar” → “Gelişmiş” bölümünde ADB izinlerini, Shizuku veya root erişimini seçin. Battery Monitor, iki ölçüm arasındaki tüketimi hesaplamak için bu ölçümleri karşılaştırabilmelidir. Son ölçümü “Tanılama” → “İzlemenin çalışması” bölümünde kontrol edin.</string>
+    <string name="help_analysis_components" formatted="false">Android toplam tüketimi 80 mAh, ekranın tüketimini de 20 mAh olarak tahmin ederse ekranın payı %25 olur. Bu yüzde, seçilen dönemde tüketilen enerjiye göre hesaplanır.\n
+    Bir bileşenin çalışma süresi yalnızca Android bu bilgiyi sağladığında görünür. Birden fazla bileşen aynı anda çalışabilir. Tüketimlerinin bir kısmı “Uygulamalar” bölümünde de görünebilir. Bu yüzden iki toplamı birbirine eklemeyin.</string>
+    <string name="help_analysis_rails">Bu sayaçları “Geçmiş” bölümünde de görebilirsiniz. Birden fazla sayaç aynı parçanın enerji tüketimini ölçebilir. Bu yüzden değerleri karşılaştırın ancak toplamayın.</string>
+    <string name="help_analysis_cpu" formatted="false">Cihazınız ısınıyorsa hangi uygulamaların ve sistem görevlerinin işlemciyi meşgul ettiğine bakın. Yukarıda daha eski bir dönem seçmiş olsanız bile listede son ölçüm gösterilir.\n
+    Üstteki yüzde, işlemcinin tamamının ne kadar meşgul olduğunu gösterir. Listede %100, bir çekirdeğin tam kapasiteyle çalıştığı anlamına gelir. Birden fazla çekirdek kullanan bir uygulama %100’ü aşabilir. Bu yüzdeler işlemci yükünü gösterir. Pil tüketimi “Uygulamalar” bölümünde ayrıca gösterilir.\n
+    Güncellemeleri duraklatıp ayrıntıları görmek için bir satıra dokunun. Listeyi yeniden güncellemek için “Sürdür” seçeneğine dokunun.\n
+    Shizuku veya root erişimiyle anlık ölçümleri görebilirsiniz. ADB izinleriyle Android yalnızca eski bir ölçümü paylaşabilir. Ölçümün ne zaman yapıldığını kontrol edin.</string>
+    <string name="help_analysis_privacy">Kayıt varsayılan olarak kapalıdır. Kaydı açarsanız Battery Monitor hangi uygulamaları ne zaman kullandığınızı ve varsa enerji tüketimi tahminlerini kaydeder. Bu cihazda son 30 günün verilerini inceleyebilirsiniz. Bu kayıtlar hiçbir zaman gönderilmez ve yedeklere dahil edilmez.\n
+    Kaydı durdurmak için “Ayarlar” → “Gelişmiş” bölümünü açıp “Uygulama kullanımını kaydetme” seçeneğine dokunun. Mevcut kayıtlar korunur.\n
+    Kayıtları silmek için aynı ekranda “Uygulama kullanım verilerini sil” seçeneğini belirleyin. Kayıt açık kalırsa yeni veriler kaydedilir. Android ayarlarından kullanım verilerine erişim iznini de geri alabilirsiniz.</string>
+    <string name="help_clear_app_usage">Bu işlem, kayıtlı uygulama etkinliklerini ve enerji tüketimi tahminlerini siler. Ekran süresi ve pil geçmişi korunur. Yeni kayıt oluşmasını önlemek için önce kaydı durdurun. Android ayarlarından kullanım verilerine erişim iznini de geri alabilirsiniz.</string>
+    <string name="help_diag_app_usage">Tarihler, Battery Monitor uygulamasının etkinlik ve enerji tüketimi verilerini en son ne zaman okuduğunu gösterir. “Pil analizi” bölümünü açmak için “Uygulama kullanımı” seçeneğine dokunun.\n
+    Battery Monitor, uygulama etkinliklerini okumak için Android’de kullanım verilerine erişim iznine veya ADB, Shizuku ya da root üzerinden erişime ihtiyaç duyar.</string>
+    <string name="adb_help_package_usage_stats">PACKAGE_USAGE_STATS izni isteğe bağlıdır. DUMP ile birlikte verildiğinde Battery Monitor, Android’in her uygulama için tahmin ettiği pil tüketimini okuyabilir. Bazı cihazlar bu tahminleri sunmaz.\n
+    Android kullanım verilerine erişimi engelliyorsa sistem ayarlarından erişime izin verin. Ayrıca “Pil analizi” bölümünde kaydı açmanız gerekir.</string>
 </resources>

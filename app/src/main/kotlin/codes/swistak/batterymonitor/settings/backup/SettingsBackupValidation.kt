@@ -17,6 +17,11 @@ import codes.swistak.batterymonitor.settings.SettingsContract
 internal object SettingsBackupValidation {
     private val choices = mapOf(
         SettingsContract.KEY_AUTOSTART to setOf("auto", "always", "never"),
+        SettingsContract.KEY_ANALYSIS_SUMMARY to setOf(
+            SettingsContract.ANALYSIS_SESSION,
+            SettingsContract.ANALYSIS_SINCE_RESET,
+            SettingsContract.ANALYSIS_HIDDEN,
+        ),
         SettingsContract.KEY_ICON_CONTENT to setOf("percentage", "temperature"),
         SettingsContract.KEY_CHIP_CONTENT to (SettingsContract.ALL_CHIP_CONTENT + "switching").toSet(),
         SettingsContract.KEY_LIVE_UPDATE_DISPLAY to setOf("always", "charging", "never"),

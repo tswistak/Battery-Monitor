@@ -1198,6 +1198,7 @@
     <string name="help_licenses_unavailable">Tieto licenčné informácie sa nepodarilo prečítať. Vráťte sa na zoznam licencií alebo aplikáciu preinštalujte.</string>
     <string name="help_cat_privacy" formatted="false">Ochrana osobných údajov</string>
     <string name="help_privacy" formatted="false">Battery Monitor spracúva informácie o batérii a zariadení lokálne, vrátane hodnôt sprístupnených zariadením, napríklad sériového čísla batérie. Tieto informácie neprenáša ani ich nezhromažďuje na externých serveroch.\n
+    Ak v časti „Analýza batérie“ zapnete záznam, Battery Monitor uloží, ktoré aplikácie používate a kedy. Údaje o používaní a odhady spotreby za posledných 30 dní zostávajú v zariadení a nezahŕňajú sa do záloh.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Úplné zásady ochrany osobných údajov</a></string>
     <string name="help_cat_no_warranty" formatted="false">Bez záruky</string>
@@ -1279,4 +1280,168 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dmin</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="nav_analysis">Analýza batérie</string>
+    <string name="analysis_on">Zapnutá obrazovka</string>
+    <string name="analysis_off">Vypnutá obrazovka</string>
+    <string name="analysis_session">Od odpojenia nabíjačky</string>
+    <string name="analysis_since_reset">Od vynulovania</string>
+    <string name="analysis_apps">Aplikácie</string>
+    <string name="analysis_system">Systém</string>
+    <string name="analysis_live">Procesy v reálnom čase</string>
+    <string name="analysis_drop">Úbytok nabitia</string>
+    <string name="analysis_rate">%1$s %%/h</string>
+    <string name="analysis_device">Prevádzka na batériu · %1$s</string>
+    <string name="analysis_plugged">Nezapočítaný čas na externom napájaní · %1$s</string>
+    <string name="analysis_partial">Neúplné údaje</string>
+    <string name="analysis_missing">Nechajte monitorovanie zapnuté. Po odpojení nabíjačky uvidíte čas so zapnutou obrazovkou a úbytok nabitia.</string>
+    <string name="analysis_more">Možnosti merania</string>
+    <string name="analysis_measure">Spustiť nové meranie</string>
+    <string name="analysis_reset">Vynulovať štatistiky</string>
+    <string name="analysis_reset_detail">Začať merať čas so zapnutou obrazovkou a úbytok nabitia odteraz? Nahradí sa predchádzajúci dátum vynulovania. História a záznamy o aktivite aplikácií sa zachovajú.</string>
+
+    <string name="analysis_optin">Zaznamenávať aktivitu aplikácií?</string>
+    <string name="analysis_privacy">Názvy aplikácií a časy ich používania môžu prezradiť vaše zvyky. Záznam sa začne až po zapnutí. Aktivita a odhady spotreby za posledných 30 dní zostávajú v tomto zariadení. Nikdy sa neodosielajú ani neexportujú. V rozšírených nastaveniach môžete záznam zastaviť alebo údaje odstrániť.</string>
+    <string name="analysis_enable">Zapnúť záznam</string>
+    <string name="analysis_access">Chýba prístup k údajom o používaní. Po povolení prístupu môže Android poskytnúť čas používania aplikácií v popredí. Štatistiky obrazovky fungujú aj bez neho.</string>
+    <string name="analysis_grant">Otvoriť prístup k údajom o používaní</string>
+    <string name="analysis_empty">V tomto období nie je zaznamenaná žiadna aktivita aplikácií. Otvorte nejakú aplikáciu a vráťte sa sem alebo vyberte iné obdobie.</string>
+    <string name="analysis_error">Analýzu sa nepodarilo načítať. Skúste ju obnoviť.</string>
+    <string name="analysis_no_settings">Toto zariadenie nemá príslušnú obrazovku nastavení.</string>
+    <string name="analysis_profile">%1$s · Profil %2$d</string>
+
+    <string name="analysis_sort">Zoradiť podľa</string>
+    <string name="analysis_sort_drain">Pokles úrovne batérie</string>
+    <string name="analysis_time">Čas v popredí</string>
+    <string name="analysis_energy">Spotreba energie</string>
+    <string name="analysis_source">Aktivita · %1$s</string>
+    <string name="analysis_energy_source">Odhady Androidu · %1$s · %2$s</string>
+    <string name="analysis_shared">Android uvádza tieto aplikácie pod jedným UID. Spotreba a čas sa zobrazujú za celú skupinu.</string>
+    <string name="analysis_while">Úbytok nabitia zariadenia pri otvorenej aplikácii</string>
+    <string name="analysis_estimate">Symbol ≈ ukazuje, o koľko kleslo nabitie batérie celého zariadenia vrátane spotreby aplikácií na pozadí. Čas s pripojenou nabíjačkou alebo s viacerými aplikáciami otvorenými vedľa seba sa nezapočítava.</string>
+    <string name="analysis_drain_hint">≈ ukazuje, o koľko kleslo nabitie batérie zariadenia, keď bola aplikácia v popredí.</string>
+    <string name="analysis_fg">V popredí</string>
+    <string name="analysis_bg">Na pozadí</string>
+    <string name="analysis_service">Služby v popredí</string>
+    <string name="analysis_history">Zobraziť v histórii</string>
+    <string name="analysis_info">Informácie o aplikácii</string>
+    <string name="analysis_no_energy">Pre toto obdobie nie sú k dispozícii odhady spotreby z Androidu. Vyberte dlhšie obdobie.</string>
+    <string name="analysis_energy_access">Odhady spotreby z Androidu vyžadujú povolenia cez ADB, Shizuku alebo root. Skontrolujte prístup v rozšírených nastaveniach.</string>
+    <string name="analysis_energy_waiting">Jeden odpočet je uložený. Po ďalšom odpočte sa zobrazí spotreba energie. Túto obrazovku môžete aj neskôr obnoviť.</string>
+    <string name="analysis_energy_invalid">Android poskytol neúplný prehľad alebo prehľad vo formáte, ktorý Battery Monitor nedokázal prečítať.</string>
+    <string name="analysis_energy_reset">Android vynuloval počítadlá spotreby energie. Na výpočet spotreby je potrebný ešte jeden odpočet.</string>
+    <string name="analysis_energy_changed">Zdroj odpočtov sa zmenil. Battery Monitor potrebuje ešte jeden odpočet z rovnakého zdroja.</string>
+    <string name="analysis_energy_unavailable">Nepodarilo sa načítať prehľad spotreby energie z Androidu. Jeho dostupnosť závisí od zariadenia.</string>
+    <string name="analysis_total">Spolu podľa Androidu</string>
+    <string name="analysis_unassigned">Nepriradené aplikáciám</string>
+
+    <string name="analysis_components">Súčasti systému</string>
+    <string name="analysis_component_share">Percentá ukazujú, aký podiel má každá súčasť na celkovej spotrebe energie podľa odhadu Androidu.</string>
+    <string name="analysis_overlap">Tieto hodnoty zobrazujú rovnakú spotrebu ako zoznam aplikácií, rozdelenú podľa súčastí. Oba prehľady nemožno sčítať.</string>
+    <string name="analysis_rails">Hardvérové merania</string>
+    <string name="analysis_rails_note">Nezávislé hardvérové merania spotreby z histórie. Kanály sa môžu prekrývať.</string>
+
+    <string name="analysis_torch">Svietidlo</string>
+    <string name="analysis_cell">Mobilná sieť</string>
+    <string name="analysis_sensors">Snímače</string>
+    <string name="analysis_phone">Hovory</string>
+    <string name="analysis_doze">Ambientný displej</string>
+    <string name="analysis_idle">Nečinnosť</string>
+    <string name="analysis_wake">Zámky brániace uspaniu</string>
+    <string name="analysis_services">Systémové služby</string>
+
+    <string name="analysis_history_session">Posledné obdobie vybíjania</string>
+    <string name="analysis_history_full">Od posledného úplného nabitia</string>
+    <string name="analysis_history_idle">Posledné obdobie s vypnutou obrazovkou</string>
+    <string name="analysis_history_measurement">Od začiatku merania</string>
+    <string name="analysis_history_today">Dnes</string>
+    <string name="analysis_history_boot">Od posledného reštartu</string>
+    <string name="analysis_history_no_anchor">Zatiaľ bez záznamu</string>
+    <string name="analysis_history_start">Čas začiatku</string>
+    <string name="analysis_history_end">Do konca tejto minúty</string>
+    <string name="analysis_history_whole_days">Použiť celé dni</string>
+    <string name="analysis_history_set_times">Nastaviť čas začiatku a konca</string>
+    <string name="analysis_history_activity">Aktivita</string>
+    <string name="analysis_history_hint">Klepnutím na graf zistíte, ktorá aplikácia bola v popredí. Záznam aktivity aplikácií môžete zapnúť v časti Analýza batérie.</string>
+    <string name="analysis_history_show">Zobraziť aktivitu</string>
+    <string name="analysis_history_hide">Skryť aktivitu</string>
+    <string name="analysis_history_analyze">Analyzovať toto obdobie</string>
+    <string name="analysis_history_apps">Aplikácie v popredí</string>
+    <string name="analysis_history_no_app">Žiadna zaznamenaná aplikácia</string>
+    <string name="analysis_history_no_screen">Neznámy stav obrazovky</string>
+    <string name="analysis_history_no_data">V tomto období nie je zaznamenaná žiadna aktivita</string>
+    <string name="analysis_history_unavailable">Aktivitu sa nepodarilo načítať</string>
+    <string name="analysis_history_highlight">Zvýraznená aplikácia · %1$s</string>
+    <string name="analysis_history_pick_apps">Zvýrazniť aplikácie</string>
+    <string name="analysis_history_pick_hint">Vyberte najviac %1$d aplikácie. Zrušením výberu zobrazíte všetky aplikácie.</string>
+
+    <string name="analysis_cpu_access">Údaje o procesoch nie sú dostupné. Na meranie v reálnom čase povoľte v rozšírených nastaveniach Shizuku alebo root. S povolením DUMP a prístupom k údajom o používaní môže ADB získať poslednú vzorku z Androidu.</string>
+    <string name="analysis_cpu_reading">Meranie využitia procesora…</string>
+    <string name="analysis_cpu_empty">V tejto vzorke nie sú uvedené žiadne aktívne procesy.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Procesy · %1$d</string>
+    <string name="analysis_cpu_total">Využitie procesora zariadenia</string>
+    <string name="analysis_cpu_pause">Pozastaviť</string>
+    <string name="analysis_cpu_resume">Pokračovať</string>
+    <string name="analysis_cpu_window">Dĺžka merania · %1$.1f s</string>
+    <string name="analysis_cpu_age">Vzorka z Androidu · pri poslednej aktualizácii stará %1$d s</string>
+    <string name="analysis_cpu_unknown_age">Vzorka z Androidu · neznámy vek</string>
+    <string name="analysis_cpu_scale" formatted="false">Pri procesoch znamená 100 % plné vyťaženie jedného jadra. Výberom riadka pozastavíte meranie a môžete si vzorku prezrieť.</string>
+    <string name="analysis_cpu_split">Používateľ %1$s · Jadro %2$s</string>
+
+    <string name="pref_analysis_summary">Čas so zapnutou obrazovkou a úbytok nabitia</string>
+    <string name="analysis_summary_hidden">Skryté</string>
+    <string name="analysis_summary_waiting">Zatiaľ nie je zaznamenaná žiadna prevádzka na batériu</string>
+
+    <string name="pref_app_usage_recording">Záznam používania aplikácií</string>
+    <string name="pref_app_usage_recording_off">Vypnuté. V časti Analýza batérie si prečítajte informácie o súkromí a zapnite záznam.</string>
+    <string name="pref_app_usage_recording_on">Zapnuté. Ťuknutím zastavíte záznam a ponecháte doterajšie údaje.</string>
+    <string name="pref_clear_app_usage">Odstrániť údaje o používaní aplikácií</string>
+    <string name="pref_clear_app_usage_summary">Odstrániť z tohto zariadenia záznamy o aktivite aplikácií a odhady spotreby energie.</string>
+    <string name="pref_clear_app_usage_question">Odstrániť všetky záznamy o aktivite aplikácií a odhady spotreby energie uložené aplikáciou Battery Monitor? Túto akciu nemožno vrátiť späť. Čas so zapnutou obrazovkou a história batérie sa zachovajú. Ak je záznam zapnutý, bude pokračovať.</string>
+    <string name="pref_clear_app_usage_confirm">Odstrániť</string>
+    <string name="pref_app_usage_stopped">Záznam používania aplikácií sa zastavil</string>
+    <string name="pref_app_usage_cleared">Údaje o používaní aplikácií sa odstránili</string>
+    <string name="pref_app_usage_update_failed">Údaje o používaní aplikácií sa nepodarilo aktualizovať. Skúste to znova.</string>
+
+    <string name="diag_app_usage">Používanie aplikácií</string>
+    <string name="diag_app_usage_on">Záznam zapnutý</string>
+    <string name="diag_app_usage_off">Záznam vypnutý</string>
+    <string name="diag_usage_access_yes">Priamy prístup k údajom o používaní je dostupný</string>
+    <string name="diag_usage_access_no">Priamy prístup k údajom o používaní nie je dostupný</string>
+    <string name="diag_app_usage_read">Posledná kontrola aktivity aplikácií cez %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Zatiaľ neprebehla úspešná kontrola aktivity aplikácií</string>
+    <string name="diag_app_energy_read">Posledný odpočet spotreby · %1$s</string>
+
+    <string name="help_analysis_summary">Vyberte možnosť „Od odpojenia nabíjačky“ alebo „Od vynulovania“. Pri pripojenej nabíjačke sa pri prvej možnosti zobrazí posledné obdobie prevádzky na batériu. Výberom možnosti „Skryté“ skryjete prehľad na obrazovke „Aktuálny stav“.</string>
+    <string name="help_analysis_ranges">Odpojte nabíjačku a nechajte monitorovanie zapnuté. Vyberte obdobie a porovnajte, ako rýchlo sa batéria vybíja pri zapnutej a vypnutej obrazovke. Ďalšie povolenia na to nepotrebujete.\n
+    Ak vás zaujíma náhly pokles nabitia, vyberte v časti „História“ časový úsek a ťuknite na „Analyzovať toto obdobie“.</string>
+    <string name="help_analysis_measurement">Ak chcete zistiť, o koľko sa batéria vybije pri hraní, pred spustením hry ťuknite na „Spustiť nové meranie“. Po hre zobrazíte výsledok výberom možnosti „Od začiatku merania“.\n
+    Výberom možnosti „Vynulovať štatistiky“ sa obdobie „Od vynulovania“ začne odznova. V oboch prípadoch sa história batérie aj záznamy o používaní aplikácií zachovajú.</string>
+    <string name="help_analysis_rates" formatted="false">Obrazovka sa počíta ako zapnutá, keď je podľa Androidu zariadenie pripravené na ovládanie.\n
+    Keď nabitie klesne z 80 % na 74 %, zobrazí sa spotreba 6 % (šesť percentuálnych bodov). Za dve hodiny je to v priemere 3 % za hodinu.</string>
+    <string name="help_analysis_partial">Prestávky v monitorovaní a čas s pripojenou nabíjačkou sa nezapočítavajú. Ak ste monitorovanie zapli až po odpojení nabíjačky, uvidíte len časť obdobia. Pomlčka znamená, že na výpočet rýchlosti vybíjania chýbajú údaje.</string>
+    <string name="help_analysis_apps" formatted="false">Prečítajte si informácie o súkromí a potom ťuknite na „Zapnúť záznam“. Ak vás Android vyzve, povoľte prístup k údajom o používaní aplikácií. Použite niekoľko aplikácií a potom vyberte obdobie, ktoré tento čas zahŕňa.\n
+    Ťuknutím na „Zoradiť podľa“ porovnáte aplikácie podľa času používania, poklesu nabitia alebo spotreby v mAh. Vybraná hodnota sa zobrazí ako prvá.\n
+    ≈ 0 % znamená, že počas používania aplikácie nabitie batérie viditeľne nekleslo. Pomlčka znamená, že nebolo dosť údajov.</string>
+    <string name="help_analysis_foreground">Čas v popredí je čas, počas ktorého bola aplikácia otvorená na obrazovke. Na rozdelenej obrazovke sa rovnaké minúty môžu započítať obom aplikáciám.\n
+    Ťuknutím na „Zobraziť v histórii“ aplikáciu zvýrazníte. V časti „História“ zapnite možnosť „Aktivita“. Ťuknite na bod v grafe alebo otvorte kartu „Udalosti“ a uvidíte, ktorá aplikácia bola otvorená a či bola obrazovka zapnutá. V grafe na celú obrazovku môžete zvýrazniť viacero aplikácií naraz.</string>
+    <string name="help_analysis_energy">Na niektorých zariadeniach Android odhaduje spotrebu jednotlivých aplikácií a súčastí zariadenia v mAh. Viaceré aplikácie môže zlúčiť do jednej skupiny.\n
+    Zapnite záznam a v časti „Nastavenia“ → „Rozšírené“ vyberte ADB, Shizuku alebo root. Battery Monitor potrebuje dva porovnateľné odpočty, aby vypočítal spotrebu medzi nimi. Posledný odpočet nájdete v časti „Diagnostika“ → „Prevádzka monitorovania“.</string>
+    <string name="help_analysis_components" formatted="false">Ak podľa odhadu Androidu spotrebovala obrazovka 20 mAh z celkových 80 mAh, jej podiel je 25 %. Toto percento sa vzťahuje na spotrebu energie za vybrané obdobie.\n
+    Čas prevádzky súčasti uvidíte, len ak ho Android uvádza. Viaceré súčasti môžu pracovať naraz. Časť ich spotreby sa môže zobraziť aj v časti „Aplikácie“, preto obe hodnoty nesčítavajte.</string>
+    <string name="help_analysis_rails">Tieto merače nájdete aj v časti „História“. Dva merače môžu sledovať niektoré rovnaké súčasti. Ich údaje preto porovnávajte jednotlivo a nesčítavajte ich.</string>
+    <string name="help_analysis_cpu" formatted="false">Ak sa zariadenie zahrieva, pozrite sa, ktoré aplikácie a systémové úlohy zaťažujú procesor. Zoznam ukazuje posledné meranie, aj keď ste hore vybrali skoršie obdobie.\n
+    Percento hore udáva zaťaženie celého procesora. V zozname znamená 100 % plné vyťaženie jedného jadra. Aplikácia využívajúca viac jadier môže prekročiť 100 %. Tieto percentá udávajú zaťaženie procesora. Spotrebu batérie nájdete osobitne v časti „Aplikácie“.\n
+    Ťuknutím na riadok pozastavíte aktualizácie a zobrazíte podrobnosti. Aktualizácie zoznamu obnovíte ťuknutím na „Pokračovať“.\n
+    Shizuku alebo root umožňujú meranie v reálnom čase. S povoleniami cez ADB môže Android poskytnúť len staršie meranie. Skontrolujte, kedy prebehlo.</string>
+    <string name="help_analysis_privacy">Záznam je predvolene vypnutý. Keď ho zapnete, Battery Monitor ukladá, ktoré aplikácie používate a kedy, a tiež dostupné odhady spotreby. V zariadení si môžete pozrieť údaje za posledných 30 dní. Tieto záznamy sa nikam neodosielajú ani sa nezahŕňajú do záloh.\n
+    Záznam zastavíte v časti „Nastavenia“ → „Rozšírené“ ťuknutím na „Záznam používania aplikácií“. Doterajšie záznamy zostanú uložené.\n
+    Ak ich chcete odstrániť, na tej istej obrazovke vyberte „Odstrániť údaje o používaní aplikácií“. Ak záznam zostane zapnutý, budú sa ukladať nové údaje. Prístup k údajom o používaní môžete odobrať aj v nastaveniach Androidu.</string>
+    <string name="help_clear_app_usage">Odstránia sa uložené údaje o používaní aplikácií a odhady spotreby. Čas so zapnutou obrazovkou a história batérie zostanú dostupné. Ak nechcete ukladať nové údaje, najskôr zastavte záznam. Prístup k údajom o používaní môžete odobrať aj v nastaveniach Androidu.</string>
+    <string name="help_diag_app_usage">Dátumy a časy ukazujú, kedy Battery Monitor naposledy načítal aktivitu aplikácií a spotrebu energie. Ťuknutím na „Používanie aplikácií“ otvoríte časť „Analýza batérie“.\n
+    Na čítanie aktivity potrebuje Battery Monitor prístup k údajom o používaní v Androide alebo povolenie cez ADB, Shizuku či root.</string>
+    <string name="adb_help_package_usage_stats">Povolenie PACKAGE_USAGE_STATS je voliteľné. Spolu s DUMP môže aplikácii Battery Monitor umožniť čítať odhady spotreby jednotlivých aplikácií z Androidu. Niektoré zariadenia tieto odhady neposkytujú.\n
+    Ak Android blokuje prístup k údajom o používaní, povoľte ho v nastaveniach systému. V časti „Analýza batérie“ ešte musíte zapnúť záznam.</string>
 </resources>

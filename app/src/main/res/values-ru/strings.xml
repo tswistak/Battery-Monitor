@@ -1198,6 +1198,7 @@
     <string name="help_licenses_unavailable">Не удалось прочитать сведения о лицензии. Вернитесь к списку лицензий или переустановите приложение.</string>
     <string name="help_cat_privacy" formatted="false">Конфиденциальность</string>
     <string name="help_privacy" formatted="false">Battery Monitor обрабатывает информацию об аккумуляторе и устройстве локально, включая значения, предоставляемые устройством, такие как серийный номер аккумулятора. Он не передает эту информацию и не собирает ее на внешних серверах.\n
+    Если включить запись в разделе «Анализ расхода заряда», Battery Monitor будет сохранять сведения о том, какими приложениями вы пользуетесь и когда. Данные об активности и оценки расхода заряда за последние 30 дней остаются на устройстве и не попадают в резервные копии.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Полная политика конфиденциальности</a></string>
     <string name="help_cat_no_warranty" formatted="false">Отказ от гарантий</string>
@@ -1279,4 +1280,168 @@
     <string name="unit_hours">%dч</string>
     <string name="unit_minutes">%dм</string>
     <string name="unit_seconds" formatted="true">%dс</string>
+
+    <string name="nav_analysis">Анализ расхода заряда</string>
+    <string name="analysis_on">Экран включён</string>
+    <string name="analysis_off">Экран выключен</string>
+    <string name="analysis_session">С момента отключения питания</string>
+    <string name="analysis_since_reset">После сброса</string>
+    <string name="analysis_apps">Приложения</string>
+    <string name="analysis_system">Система</string>
+    <string name="analysis_live">Процессы в реальном времени</string>
+    <string name="analysis_drop">Израсходовано заряда</string>
+    <string name="analysis_rate">%1$s%%/ч</string>
+    <string name="analysis_device">От аккумулятора · %1$s</string>
+    <string name="analysis_plugged">Исключено время от сети · %1$s</string>
+    <string name="analysis_partial">Неполные данные</string>
+    <string name="analysis_missing">Оставьте мониторинг включённым, чтобы после отключения питания увидеть время работы экрана и расход заряда.</string>
+    <string name="analysis_more">Параметры измерения</string>
+    <string name="analysis_measure">Начать новое измерение</string>
+    <string name="analysis_reset">Сбросить статистику</string>
+    <string name="analysis_reset_detail">Считать время работы экрана и расход заряда с этого момента? Дата последнего сброса изменится. История и данные об активности приложений сохранятся.</string>
+
+    <string name="analysis_optin">Записывать активность приложений?</string>
+    <string name="analysis_privacy">Названия приложений и время их использования могут раскрыть ваши привычки. Запись начнётся после включения. Данные об активности и оценки энергопотребления за последние 30 дней хранятся только на этом устройстве. Они никуда не отправляются и не экспортируются. Остановить запись или удалить данные можно в разделе настроек «Расширенные».</string>
+    <string name="analysis_enable">Включить запись</string>
+    <string name="analysis_access">Нет доступа к статистике использования. Предоставьте доступ, чтобы Android мог сообщать время работы приложений на переднем плане. Статистика экрана доступна и без этого разрешения.</string>
+    <string name="analysis_grant">Открыть настройки доступа</string>
+    <string name="analysis_empty">За этот период активность приложений не записана. Откройте приложение и вернитесь сюда или выберите другой период.</string>
+    <string name="analysis_error">Не удалось загрузить результаты анализа. Попробуйте обновить данные.</string>
+    <string name="analysis_no_settings">На этом устройстве нет соответствующего экрана настроек.</string>
+    <string name="analysis_profile">%1$s · Профиль %2$d</string>
+
+    <string name="analysis_sort">Сортировка</string>
+    <string name="analysis_sort_drain">Снижение уровня заряда</string>
+    <string name="analysis_time">Время на переднем плане</string>
+    <string name="analysis_energy">Энергопотребление</string>
+    <string name="analysis_source">Активность · %1$s</string>
+    <string name="analysis_energy_source">Оценки Android · %1$s · %2$s</string>
+    <string name="analysis_shared">Android объединяет эти приложения под одним UID. Энергопотребление и время показаны для всей группы.</string>
+    <string name="analysis_while">Расход заряда устройства, пока приложение было открыто</string>
+    <string name="analysis_estimate">Знак ≈ показывает, насколько примерно снизился заряд всего устройства с учётом работы приложений в фоне. Мы пропускаем периоды, когда устройство было подключено к питанию или на экране было открыто несколько приложений одновременно.</string>
+    <string name="analysis_drain_hint">≈ показывает, насколько снизился заряд батареи устройства, пока приложение было на переднем плане.</string>
+    <string name="analysis_fg">На переднем плане</string>
+    <string name="analysis_bg">В фоне</string>
+    <string name="analysis_service">Службы переднего плана</string>
+    <string name="analysis_history">Показать в истории</string>
+    <string name="analysis_info">О приложении</string>
+    <string name="analysis_no_energy">За этот период нет оценок энергопотребления Android. Выберите более длительный период.</string>
+    <string name="analysis_energy_access">Для оценок энергопотребления Android нужны разрешения ADB, Shizuku или root. Проверьте доступ в разделе настроек «Расширенные».</string>
+    <string name="analysis_energy_waiting">Сохранено одно показание. Расход энергии появится после следующего замера. Вы также можете обновить этот экран позже.</string>
+    <string name="analysis_energy_invalid">Отчёт Android неполный или приложение Battery Monitor не смогло распознать его формат.</string>
+    <string name="analysis_energy_reset">Android сбросил счётчики энергопотребления. Для расчёта расхода нужно ещё одно показание.</string>
+    <string name="analysis_energy_changed">Источник показаний изменился. Приложению Battery Monitor нужно ещё одно показание из того же источника.</string>
+    <string name="analysis_energy_unavailable">Не удалось прочитать отчёт Android об энергопотреблении. Доступность отчёта зависит от устройства.</string>
+    <string name="analysis_total">Всего по данным Android</string>
+    <string name="analysis_unassigned">Не отнесено к приложениям</string>
+
+    <string name="analysis_components">Компоненты системы</string>
+    <string name="analysis_component_share">Проценты показывают долю каждого компонента в общем расходе энергии по оценке Android.</string>
+    <string name="analysis_overlap">Здесь тот же расход энергии, что и в списке приложений, распределён по компонентам. Складывать эти значения с расходом приложений нельзя.</string>
+    <string name="analysis_rails">Показания оборудования</string>
+    <string name="analysis_rails_note">Показания независимых измерителей мощности из истории. Каналы могут пересекаться.</string>
+
+    <string name="analysis_torch">Фонарик</string>
+    <string name="analysis_cell">Мобильная сеть</string>
+    <string name="analysis_sensors">Датчики</string>
+    <string name="analysis_phone">Вызовы</string>
+    <string name="analysis_doze">Экран в режиме ожидания</string>
+    <string name="analysis_idle">Простой</string>
+    <string name="analysis_wake">Блокировки спящего режима</string>
+    <string name="analysis_services">Системные службы</string>
+
+    <string name="analysis_history_session">Последний период работы от аккумулятора</string>
+    <string name="analysis_history_full">С последней полной зарядки</string>
+    <string name="analysis_history_idle">Последний период с выключенным экраном</string>
+    <string name="analysis_history_measurement">С начала измерения</string>
+    <string name="analysis_history_today">Сегодня</string>
+    <string name="analysis_history_boot">С последней перезагрузки</string>
+    <string name="analysis_history_no_anchor">Записей пока нет</string>
+    <string name="analysis_history_start">Время начала</string>
+    <string name="analysis_history_end">До конца этой минуты</string>
+    <string name="analysis_history_whole_days">Выбирать целые дни</string>
+    <string name="analysis_history_set_times">Указать время начала и окончания</string>
+    <string name="analysis_history_activity">Активность</string>
+    <string name="analysis_history_hint">Нажмите на график, чтобы узнать, какое приложение было на переднем плане. Запись активности приложений можно включить в разделе «Анализ расхода заряда».</string>
+    <string name="analysis_history_show">Показать активность</string>
+    <string name="analysis_history_hide">Скрыть активность</string>
+    <string name="analysis_history_analyze">Проанализировать этот период</string>
+    <string name="analysis_history_apps">Приложения на переднем плане</string>
+    <string name="analysis_history_no_app">Нет записей о приложениях</string>
+    <string name="analysis_history_no_screen">Состояние экрана неизвестно</string>
+    <string name="analysis_history_no_data">За этот период активность не записана</string>
+    <string name="analysis_history_unavailable">Не удалось загрузить данные об активности</string>
+    <string name="analysis_history_highlight">Выделено приложение · %1$s</string>
+    <string name="analysis_history_pick_apps">Выделить приложения</string>
+    <string name="analysis_history_pick_hint">Выберите не более %1$d приложений. Чтобы показать все приложения, снимите выделение.</string>
+
+    <string name="analysis_cpu_access">Данные о процессах недоступны. Чтобы видеть их в реальном времени, включите Shizuku или root в разделе настроек «Расширенные». При наличии разрешений DUMP и доступа к статистике использования через ADB могут быть доступны последние данные Android.</string>
+    <string name="analysis_cpu_reading">Измерение загрузки ЦП…</string>
+    <string name="analysis_cpu_empty">Во время измерения активные процессы не обнаружены.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Процессы · %1$d</string>
+    <string name="analysis_cpu_total">Загрузка ЦП устройства</string>
+    <string name="analysis_cpu_pause">Приостановить</string>
+    <string name="analysis_cpu_resume">Продолжить</string>
+    <string name="analysis_cpu_window">Длительность измерения · %1$.1f с</string>
+    <string name="analysis_cpu_age">Данные Android · получены за %1$d с до последнего обновления</string>
+    <string name="analysis_cpu_unknown_age">Данные Android · давность неизвестна</string>
+    <string name="analysis_cpu_scale" formatted="false">Для процессов 100% означает полную загрузку одного ядра. Выберите строку, чтобы приостановить обновление и изучить данные.</string>
+    <string name="analysis_cpu_split">Пользователь %1$s · Ядро %2$s</string>
+
+    <string name="pref_analysis_summary">Время работы экрана и расход заряда</string>
+    <string name="analysis_summary_hidden">Скрыто</string>
+    <string name="analysis_summary_waiting">Время работы от аккумулятора ещё не записано</string>
+
+    <string name="pref_app_usage_recording">Запись данных об использовании приложений</string>
+    <string name="pref_app_usage_recording_off">Выключено. Откройте «Анализ расхода заряда», чтобы ознакомиться с условиями конфиденциальности и включить запись.</string>
+    <string name="pref_app_usage_recording_on">Включено. Нажмите, чтобы остановить запись и сохранить имеющиеся данные.</string>
+    <string name="pref_clear_app_usage">Удалить данные об использовании приложений</string>
+    <string name="pref_clear_app_usage_summary">Удалить с устройства записи об активности приложений и оценки энергопотребления.</string>
+    <string name="pref_clear_app_usage_question">Удалить все данные об активности приложений и оценки энергопотребления, сохранённые в Battery Monitor? Отменить это действие нельзя. Время работы экрана и история аккумулятора сохранятся. Если запись включена, она продолжится.</string>
+    <string name="pref_clear_app_usage_confirm">Удалить</string>
+    <string name="pref_app_usage_stopped">Запись данных об использовании приложений остановлена</string>
+    <string name="pref_app_usage_cleared">Данные об использовании приложений удалены</string>
+    <string name="pref_app_usage_update_failed">Не удалось обновить данные об использовании приложений. Повторите попытку.</string>
+
+    <string name="diag_app_usage">Использование приложений</string>
+    <string name="diag_app_usage_on">Запись включена</string>
+    <string name="diag_app_usage_off">Запись выключена</string>
+    <string name="diag_usage_access_yes">Есть прямой доступ к статистике использования</string>
+    <string name="diag_usage_access_no">Нет прямого доступа к статистике использования</string>
+    <string name="diag_app_usage_read">Последняя проверка активности приложений через %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Успешных проверок активности приложений пока нет</string>
+    <string name="diag_app_energy_read">Последнее измерение энергопотребления · %1$s</string>
+
+    <string name="help_analysis_summary">Выберите «С момента отключения питания» или «После сброса». При подключённом питании первый вариант показывает последний период работы от аккумулятора. Выберите «Скрыто», чтобы скрыть сводку на экране «Текущее состояние».</string>
+    <string name="help_analysis_ranges">Отключите устройство от питания и оставьте мониторинг включённым. Выберите период и сравните, как быстро разряжается аккумулятор при включённом и выключенном экране. Дополнительные разрешения для этого не нужны.\n
+    Если заряд резко упал, выделите этот промежуток в разделе «История» и нажмите «Проанализировать этот период».</string>
+    <string name="help_analysis_measurement">Чтобы узнать, сколько заряда уйдёт за время игры, перед игрой нажмите «Начать новое измерение». После игры выберите «С начала измерения», чтобы увидеть результат.\n
+    Кнопка «Сбросить статистику» начинает отсчёт периода «После сброса» заново. В обоих случаях история заряда и данные об использовании приложений сохраняются.</string>
+    <string name="help_analysis_rates" formatted="false">Экран считается включённым, когда Android готов реагировать на ваши действия.\n
+    Если заряд снизился с 80% до 74%, мы показываем расход 6% (шесть процентных пунктов). Если это произошло за два часа, средний расход составил 3% в час.</string>
+    <string name="help_analysis_partial">Мы пропускаем перерывы в мониторинге и время работы от внешнего питания. Если вы включили мониторинг уже после отключения питания, вы увидите только часть периода. Прочерк означает, что данных для расчёта скорости разрядки пока недостаточно.</string>
+    <string name="help_analysis_apps" formatted="false">Прочитайте уведомление о конфиденциальности и нажмите «Включить запись». Если Android запросит доступ к статистике использования приложений, разрешите его. Поработайте с несколькими приложениями, затем выберите период, в который вы ими пользовались.\n
+    Нажмите «Сортировка», чтобы сравнить приложения по времени использования, снижению уровня заряда или расходу в мА·ч. Выбранное значение отображается первым.\n
+    ≈ 0% означает, что во время работы с приложением уровень заряда заметно не снизился. Прочерк означает, что данных недостаточно.</string>
+    <string name="help_analysis_foreground">Время на переднем плане показывает, как долго приложение было открыто на экране. В режиме разделённого экрана одни и те же минуты могут учитываться у обоих приложений.\n
+    Нажмите «Показать в истории», чтобы выделить приложение. В разделе «История» включите «Активность». Нажмите на точку графика или откройте вкладку «События», чтобы узнать, какое приложение было открыто и был ли включён экран. На полноэкранном графике можно выделить сразу несколько приложений.</string>
+    <string name="help_analysis_energy">На некоторых устройствах Android оценивает в мА·ч, сколько заряда израсходовали отдельные приложения и компоненты устройства. Для нескольких приложений система может дать общую оценку.\n
+    Включите запись и выберите ADB, Shizuku или root в разделе «Настройки» → «Расширенные». Чтобы рассчитать расход за промежуток времени, Battery Monitor нужны два показания, которые можно сравнить. Последнее показание можно проверить в разделе «Диагностика» → «Работа мониторинга».</string>
+    <string name="help_analysis_components" formatted="false">Если, по оценке Android, на экран ушло 20 мА·ч из 80 мА·ч, его доля составляет 25%. Это доля от всей энергии, израсходованной за выбранный период.\n
+    Время работы компонента отображается, только если его сообщает Android. Несколько компонентов могут работать одновременно. Часть их расхода может отображаться и на вкладке «Приложения», поэтому не складывайте оба итога.</string>
+    <string name="help_analysis_rails">Эти счётчики также есть в разделе «История». Два счётчика могут учитывать расход одних и тех же компонентов. Поэтому сравнивайте их показания по отдельности и не складывайте их.</string>
+    <string name="help_analysis_cpu" formatted="false">Если устройство нагревается, проверьте, какие приложения и системные задачи загружают процессор. Список показывает последние данные, даже если вверху выбран более ранний период.\n
+    Процент вверху показывает загрузку всего процессора. В списке 100% означает полную загрузку одного ядра. Если приложение использует несколько ядер, значение может превышать 100%. Эти проценты показывают загрузку процессора. Расход заряда указан отдельно на вкладке «Приложения».\n
+    Нажмите на строку, чтобы приостановить обновление и посмотреть подробности. Чтобы список снова обновлялся, нажмите «Продолжить».\n
+    С Shizuku или root доступны показания в реальном времени. С разрешениями ADB система Android иногда предоставляет только старые данные. Проверьте время измерения.</string>
+    <string name="help_analysis_privacy">По умолчанию запись выключена. Если её включить, Battery Monitor будет сохранять сведения о том, какими приложениями вы пользуетесь и когда, а также доступные оценки расхода заряда. На этом устройстве можно посмотреть данные за последние 30 дней. Эти записи никуда не отправляются и не попадают в резервные копии.\n
+    Чтобы остановить запись, откройте «Настройки» → «Расширенные» и нажмите «Запись данных об использовании приложений». Прежние записи сохранятся.\n
+    Чтобы стереть их, на том же экране выберите «Удалить данные об использовании приложений». Если запись останется включённой, новые данные будут сохраняться. В настройках Android также можно отозвать доступ к статистике использования.</string>
+    <string name="help_clear_app_usage">Будут удалены сохранённые данные об использовании приложений и оценки расхода заряда. Время работы экрана и история заряда останутся доступны. Если не хотите сохранять новые данные, сначала остановите запись. В настройках Android также можно отозвать доступ к статистике использования.</string>
+    <string name="help_diag_app_usage">Даты и время показывают, когда Battery Monitor в последний раз получил данные об использовании приложений и расходе заряда. Нажмите «Использование приложений», чтобы открыть раздел «Анализ расхода заряда».\n
+    Чтобы получать данные об активности приложений, Battery Monitor нужен доступ к статистике использования в Android или разрешение через ADB, Shizuku или root.</string>
+    <string name="adb_help_package_usage_stats">Разрешение PACKAGE_USAGE_STATS необязательно. Вместе с DUMP оно может дать Battery Monitor доступ к оценкам расхода заряда по приложениям, которые рассчитывает Android. На некоторых устройствах таких оценок нет.\n
+    Если Android блокирует доступ к статистике использования, разрешите его в системных настройках. Запись нужно отдельно включить в разделе «Анализ расхода заряда».</string>
 </resources>

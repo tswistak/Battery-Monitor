@@ -36,13 +36,15 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val HISTORY_CHANGE_DEBOUNCE_MS = 120L
 
 @Composable
-internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit) {
+internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit, additionalAction: String? = null) {
     val context = LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val activated = rememberUpdatedState(onActivated)
     val changed = rememberUpdatedState(onChanged)
     val scope = rememberCoroutineScope()
-    DisposableEffect(context, lifecycle) {
+    DisposableEffect(context, lifecycle, additionalAction) {
+        val filter = IntentFilter(LogDatabase.ACTION_HISTORY_CHANGED)
+        additionalAction?.let(filter::addAction)
         var registered = false
         var pending: Job? = null
         val settings =
@@ -61,10 +63,8 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
         }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != LogDatabase.ACTION_HISTORY_CHANGED || !registered ||
-                    !lifecycle.currentState.isAtLeast(
-                        Lifecycle.State.STARTED,
-                    )
+                if (!registered || !filter.hasAction(intent?.action) ||
+                    !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
                 ) return
                 scheduleChange()
             }
@@ -75,7 +75,7 @@ internal fun HistoryChangeEffect(onActivated: () -> Unit, onChanged: () -> Unit)
             ContextCompat.registerReceiver(
                 context,
                 receiver,
-                IntentFilter(LogDatabase.ACTION_HISTORY_CHANGED),
+                filter,
                 ContextCompat.RECEIVER_NOT_EXPORTED,
             )
             settings.registerOnSharedPreferenceChangeListener(settingsListener)

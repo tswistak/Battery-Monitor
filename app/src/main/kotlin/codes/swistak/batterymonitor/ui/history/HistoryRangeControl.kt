@@ -7,6 +7,7 @@
 */
 package codes.swistak.batterymonitor.ui.history
 
+import android.os.SystemClock
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,16 +36,20 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,10 +61,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.analysis.ScreenAnchors
+import codes.swistak.batterymonitor.analysis.ScreenUsage
 import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.ui.components.applicationDialogsAllowed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -87,10 +97,23 @@ internal fun historyDraftRange(
     month: String,
     year: String,
     zone: ZoneId,
+    firstMinute: Int? = null,
+    lastMinute: Int? = null,
 ): HistoryRangeDraft {
     if (mode != "month" && mode != "year") return HistoryRangeDraft(
         range = runCatching {
-            HistoryRangeState.days(LocalDate.parse(first), LocalDate.parse(last), zone)
+            val start = LocalDate.parse(first)
+            val end = LocalDate.parse(last)
+            if (firstMinute == null && lastMinute == null) HistoryRangeState.days(start, end, zone)
+            else {
+                fun minute(date: LocalDate, value: Int) = date.atTime(minuteOfDay(value))
+                    .let { local -> local.atZone(zone).also { require(it.toLocalDateTime() == local) } }
+                HistoryRangeState(
+                    minute(start, requireNotNull(firstMinute)).toInstant().toEpochMilli(),
+                    minute(end, requireNotNull(lastMinute)).withLaterOffsetAtOverlap()
+                        .plusMinutes(1).toInstant().toEpochMilli(),
+                )
+            }
         }.getOrNull(),
     )
 
@@ -117,12 +140,95 @@ internal fun historyCalendarRangeTitle(range: HistoryRangeState, label: String, 
         .format(start)
 }
 
+internal val analysisPresets = mapOf(
+    "session" to R.string.analysis_history_session,
+    "full" to R.string.analysis_history_full,
+    "idle" to R.string.analysis_history_idle,
+    "measurement" to R.string.analysis_history_measurement,
+    "reset" to R.string.analysis_since_reset,
+)
+
+private const val MINUTES_PER_HOUR = 60
+private const val LAST_MINUTE = 24 * MINUTES_PER_HOUR - 1
+private const val HOURS_PER_WEEK = 7 * 24
+private val hourRanges = setOf("1h", "6h", "24h", "72h", "7d")
+internal val rollingHistoryRanges = hourRanges + analysisPresets.keys + setOf("today", "boot")
+
+private fun minuteOfDay(minutes: Int) = LocalTime.of(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+
+private fun ScreenAnchors.startFor(label: String) = when (label) {
+    "session" -> sessionStart
+    "full" -> full
+    "idle" -> idleStart
+    "measurement" -> measurement
+    "reset" -> reset
+    else -> null
+}
+
+internal fun analysisRange(label: String, anchors: ScreenAnchors?, now: Long, zone: ZoneId): HistoryRangeState? {
+    if (label in hourRanges) {
+        val hours = if (label == "7d") HOURS_PER_WEEK else label.dropLast(1).toInt()
+        return HistoryRangeState.lastHours(hours, now)
+    }
+    val start = when (label) {
+        "boot" -> (now - SystemClock.elapsedRealtime()).coerceAtLeast(0)
+
+        "today" -> Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            .atStartOfDay(zone).toInstant().toEpochMilli()
+
+        else -> anchors?.startFor(label)
+    }
+    val end = when (label) {
+        "session" -> anchors?.sessionEnd
+        "idle" -> anchors?.idleEnd
+        else -> null
+    } ?: (now + 1)
+    return if (start != null && start in 0..<end) HistoryRangeState(start, end) else null
+}
+
+@Composable
+internal fun HistoryRangeControl(
+    range: HistoryRangeState,
+    rangeLabel: String,
+    onRange: (HistoryRangeState, String) -> Unit,
+    zone: ZoneId,
+    compact: Boolean = false,
+    analysis: Boolean = false,
+) = HistoryRangeControl(
+    HistoryUiState(range = range, rangeLabel = rangeLabel),
+    onRange,
+    zone,
+    compact,
+    analysis,
+)
+
+@Composable
+private fun HistoryTimeDialog(start: Boolean, minutes: Int, onDone: (Int?) -> Unit) {
+    val initial = minuteOfDay(minutes)
+    val time = rememberTimePickerState(initial.hour, initial.minute, DateFormat.is24HourFormat(LocalContext.current))
+    val title = if (start) R.string.analysis_history_start else R.string.analysis_history_end
+    AlertDialog(
+        onDismissRequest = { onDone(null) },
+        title = { Text(stringResource(title)) },
+        text = { TimeInput(time, Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton = {
+            TextButton(onClick = { onDone(time.hour * MINUTES_PER_HOUR + time.minute) }) {
+                Text(stringResource(R.string.okay))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onDone(null) }) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
 @Composable
 internal fun HistoryRangeControl(
     state: HistoryUiState,
     onRange: (HistoryRangeState, String) -> Unit,
     zone: ZoneId,
     compact: Boolean = false,
+    analysis: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
@@ -147,7 +253,16 @@ internal fun HistoryRangeControl(
     }
     var month by rememberSaveable { mutableStateOf(LocalDate.now(zone).monthValue.toString()) }
     var year by rememberSaveable { mutableStateOf(LocalDate.now(zone).year.toString()) }
+    var firstMinute by rememberSaveable { mutableStateOf<Int?>(null) }
+    var lastMinute by rememberSaveable { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
     val title = when (state.rangeLabel) {
+        in analysisPresets -> stringResource(analysisPresets.getValue(state.rangeLabel))
+
+        "today" -> stringResource(R.string.analysis_history_today)
+
+        "boot" -> stringResource(R.string.analysis_history_boot)
+
         "1h" -> stringResource(R.string.history_chart_1h)
 
         "6h" -> stringResource(R.string.history_chart_6h)
@@ -176,6 +291,12 @@ internal fun HistoryRangeControl(
             last = Instant.ofEpochMilli(state.range.end - 1).atZone(zone).toLocalDate().toString()
             month = start.monthValue.toString()
             year = start.year.toString()
+            val timed = state.rangeLabel == "custom" &&
+                state.range != historyDraftRange("custom", first, last, "", "", zone).range
+            fun minute(at: Long) =
+                Instant.ofEpochMilli(at).atZone(zone).toLocalTime().toSecondOfDay() / MINUTES_PER_HOUR
+            firstMinute = if (timed) minute(state.range.start) else null
+            lastMinute = if (timed) minute(state.range.end - 1) else null
             mode = "choose"
         },
         modifier = Modifier.fillMaxWidth(),
@@ -233,6 +354,13 @@ internal fun HistoryRangeControl(
     }
     if (mode == "choose" && dialogsAllowed) {
         var handled by remember { mutableStateOf(false) }
+        val now = remember { System.currentTimeMillis() }
+        val anchors by produceState<ScreenAnchors?>(null) {
+            value = withContext(Dispatchers.IO) {
+                runCatching { ScreenUsage.anchors(context.applicationContext, now) }.getOrNull()
+            }
+        }
+        fun available(key: String) = key !in analysisPresets || analysisRange(key, anchors, now, zone) != null
         AlertDialog(onDismissRequest = {
             if (!handled && mode == "choose") {
                 handled = true
@@ -245,49 +373,57 @@ internal fun HistoryRangeControl(
                     .selectableGroup(),
             ) {
                 val options = buildList {
-                    if (compact) {
+                    if (analysis) addAll(analysisPresets.toList())
+                    if (compact || analysis) {
                         add("1h" to R.string.history_chart_1h)
                         add("6h" to R.string.history_chart_6h)
                     }
                     add("24h" to R.string.history_last_24h)
+                    add("72h" to R.string.history_last_3d)
                     add("7d" to R.string.history_last_7d)
+                    add("today" to R.string.analysis_history_today)
+                    add("custom" to R.string.history_custom_range)
+                    add("boot" to R.string.analysis_history_boot)
+                    if (!analysis) addAll(analysisPresets.toList())
                     add("month" to R.string.history_month)
                     add("year" to R.string.history_year)
-                    add("all" to R.string.history_all_history)
-                    add("custom" to R.string.history_custom_range)
+                    if (!analysis) add("all" to R.string.history_all_history)
                 }
                 options.forEach { (value, label) ->
+                    val enabled = available(value)
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .selectable(selection == value, role = Role.RadioButton) {
+                            .selectable(selection == value, enabled = enabled, role = Role.RadioButton) {
                                 selection = value
                             }
                             .padding(horizontal = 8.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selection == value, onClick = null)
-                        Text(stringResource(label), Modifier.weight(1f))
+                        RadioButton(selection == value, onClick = null, enabled = enabled)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(label))
+                            if (!enabled) Text(
+                                stringResource(R.string.analysis_history_no_anchor),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
         }, confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = available(selection), onClick = {
                 if (!handled && mode == "choose") {
                     handled = true
                     when (selection) {
                         "custom", "month", "year" -> mode = selection
 
                         else -> {
-                            val range = when (selection) {
-                                "1h" -> HistoryRangeState.lastHours(1)
-                                "6h" -> HistoryRangeState.lastHours(6)
-                                "24h" -> HistoryRangeState.lastHours(24)
-                                "7d" -> HistoryRangeState.lastHours(168)
-                                else -> state.range
-                            }
+                            val range =
+                                analysisRange(selection, anchors, System.currentTimeMillis(), zone) ?: state.range
                             mode = null
                             onRange(range, selection)
                         }
@@ -350,14 +486,26 @@ internal fun HistoryRangeControl(
             DatePicker(pickerState, modifier = Modifier.verticalScroll(rememberScrollState()))
         }
     }
+    if (mode in setOf("startTime", "endTime") && dialogsAllowed) {
+        val isStart = mode == "startTime"
+        val minutes = (if (isStart) firstMinute else lastMinute) ?: 0
+        HistoryTimeDialog(isStart, minutes) { chosen ->
+            if (chosen != null) {
+                if (isStart) firstMinute = chosen else lastMinute = chosen
+            }
+            mode = "custom"
+        }
+    }
     if (mode in setOf("custom", "month", "year")) {
         val editorMode = mode!!
         var handled by remember(editorMode) { mutableStateOf(false) }
-        val draft = historyDraftRange(editorMode, first, last, month, year, zone)
+
+        fun selectedRange() = historyDraftRange(editorMode, first, last, month, year, zone, firstMinute, lastMinute)
+        val draft = selectedRange()
         val range = draft.range
         val confirm: () -> Unit = {
             if (!handled && mode == editorMode) {
-                historyDraftRange(editorMode, first, last, month, year, zone).range?.let { valid ->
+                selectedRange().range?.let { valid ->
                     handled = true
                     mode = null
                     onRange(valid, editorMode)
@@ -405,10 +553,29 @@ internal fun HistoryRangeControl(
                                 ),
                             )
                         }
-                        Text(
-                            stringResource(R.string.history_calendar_days),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        if (firstMinute != null && lastMinute != null) {
+                            val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+                            fun formatted(minute: Int) = timeFormat.format(minuteOfDay(minute))
+                            TextButton(onClick = { mode = "startTime" }) {
+                                Text(stringResource(R.string.history_from, formatted(firstMinute!!)))
+                            }
+                            TextButton(onClick = { mode = "endTime" }) {
+                                Text(stringResource(R.string.history_through, formatted(lastMinute!!)))
+                            }
+                            TextButton(onClick = {
+                                firstMinute = null
+                                lastMinute = null
+                            }) { Text(stringResource(R.string.analysis_history_whole_days)) }
+                        } else {
+                            TextButton(onClick = {
+                                firstMinute = 0
+                                lastMinute = LAST_MINUTE
+                            }) { Text(stringResource(R.string.analysis_history_set_times)) }
+                            Text(
+                                stringResource(R.string.history_calendar_days),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         if (range == null) Text(
                             stringResource(R.string.history_invalid_range),
                             color = MaterialTheme.colorScheme.error,

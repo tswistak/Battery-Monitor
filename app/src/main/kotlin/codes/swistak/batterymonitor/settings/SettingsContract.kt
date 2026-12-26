@@ -166,6 +166,14 @@ internal object SettingsContract {
     const val KEY_BRIGHTNESS: String = "ui_brightness"
 
     const val KEY_COLOR_BATTERY_BY_LEVEL = "ui_color_battery_by_level"
+
+    const val KEY_ANALYSIS_SUMMARY = "ui_analysis_summary"
+    const val ANALYSIS_SESSION = "session"
+    const val ANALYSIS_SINCE_RESET = "reset"
+    const val ANALYSIS_HIDDEN = "hidden"
+    const val KEY_APP_USAGE_RECORDING = "app_usage_recording"
+    const val KEY_CLEAR_APP_USAGE = "clear_app_usage"
+
     const val DEFAULT_COLOR_BATTERY_BY_LEVEL = true
 
     const val LEGACY_KEY_ENABLE_CURRENT = "enable_current_hack"

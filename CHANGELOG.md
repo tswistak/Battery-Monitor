@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### New
+
+- Battery analysis screen (#4).
+- Live CPU usage by process (#231).
+- App usage on the full-screen History chart.
+
 ### Fixed
 
 - Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.

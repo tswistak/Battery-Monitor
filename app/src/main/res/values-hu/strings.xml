@@ -1186,6 +1186,7 @@
     <string name="help_licenses_unavailable">A licencadatok nem olvashatók. Térjen vissza a licenclistához, vagy telepítse újra az alkalmazást.</string>
     <string name="help_cat_privacy" formatted="false">Adatvédelem</string>
     <string name="help_privacy" formatted="false">A Battery Monitor helyileg dolgozza fel az akkumulátor- és eszközinformációkat, beleértve az eszköz által elérhetővé tett értékeket, például az akkumulátor sorozatszámát. Ezeket az információkat nem továbbítja és nem gyűjti külső szervereken.\n
+    Ha az „Akkumulátorelemzés” képernyőn bekapcsolja a rögzítést, a Battery Monitor menti, hogy mikor melyik alkalmazást használja. Az elmúlt 30 nap használati adatai és fogyasztási becslései az eszközön maradnak, és nem kerülnek bele a biztonsági mentésekbe.\n
     \n
     <a href="https://batterymonitor.swistak.codes/privacy/">Teljes adatvédelmi tájékoztató</a></string>
     <string name="help_cat_no_warranty" formatted="false">Nincs garancia</string>
@@ -1249,4 +1250,168 @@
     <string name="unit_hours">%dóra</string>
     <string name="unit_minutes">%dperc</string>
     <string name="unit_seconds" formatted="true">%dmp</string>
+
+    <string name="nav_analysis">Akkumulátorelemzés</string>
+    <string name="analysis_on">Bekapcsolt képernyő</string>
+    <string name="analysis_off">Kikapcsolt képernyő</string>
+    <string name="analysis_session">A töltő leválasztása óta</string>
+    <string name="analysis_since_reset">A nullázás óta</string>
+    <string name="analysis_apps">Alkalmazások</string>
+    <string name="analysis_system">Rendszer</string>
+    <string name="analysis_live">Élő folyamatlista</string>
+    <string name="analysis_drop">Töltöttségcsökkenés</string>
+    <string name="analysis_rate">%1$s%%/óra</string>
+    <string name="analysis_device">Akkumulátorról · %1$s</string>
+    <string name="analysis_plugged">Kihagyott idő külső áramforráson · %1$s</string>
+    <string name="analysis_partial">Hiányos adatok</string>
+    <string name="analysis_missing">Hagyja bekapcsolva a figyelést, hogy a töltő leválasztása után lássa a képernyőidőt és a merülést.</string>
+    <string name="analysis_more">Mérési lehetőségek</string>
+    <string name="analysis_measure">Új mérés indítása</string>
+    <string name="analysis_reset">Statisztikák nullázása</string>
+    <string name="analysis_reset_detail">Mostantól számolja a képernyőidőt és a merülést? Ez felülírja az előző nullázás dátumát. Az előzmények és az alkalmazástevékenységek megmaradnak.</string>
+
+    <string name="analysis_optin">Rögzíti az alkalmazások tevékenységét?</string>
+    <string name="analysis_privacy">Az alkalmazások neve és használati ideje felfedheti szokásait. A rögzítés a bekapcsoláskor indul. Az elmúlt 30 nap tevékenységadatai és fogyasztási becslései az eszközön maradnak. Az alkalmazás soha nem küldi el és nem exportálja őket. A Speciális beállításokban leállíthatja a rögzítést vagy törölheti az adatokat.</string>
+    <string name="analysis_enable">Rögzítés bekapcsolása</string>
+    <string name="analysis_access">Nincs hozzáférés a használati adatokhoz. Az engedély megadása után az Android jelzi az előtérben töltött időt. A képernyőstatisztikák enélkül is működnek.</string>
+    <string name="analysis_grant">Használati adatok engedélyezése</string>
+    <string name="analysis_empty">Ebben az időszakban nincs rögzített alkalmazástevékenység. Nyisson meg egy alkalmazást, majd térjen vissza ide, vagy válasszon másik időszakot.</string>
+    <string name="analysis_error">Nem sikerült betölteni az elemzést. Próbálja meg frissíteni.</string>
+    <string name="analysis_no_settings">Ezen az eszközön nincs megfelelő beállítási képernyő.</string>
+    <string name="analysis_profile">%1$s · %2$d. profil</string>
+
+    <string name="analysis_sort">Rendezés</string>
+    <string name="analysis_sort_drain">Akkumulátorszint csökkenése</string>
+    <string name="analysis_time">Előtérben töltött idő</string>
+    <string name="analysis_energy">Energiafogyasztás</string>
+    <string name="analysis_source">Tevékenység · %1$s</string>
+    <string name="analysis_energy_source">Az Android becslései · %1$s · %2$s</string>
+    <string name="analysis_shared">Az Android ezeket az alkalmazásokat közös UID alatt tartja nyilván. A fogyasztás és az idő az egész csoportra vonatkozik.</string>
+    <string name="analysis_while">Az eszköz merülése az alkalmazás használata közben</string>
+    <string name="analysis_estimate">A ≈ jel azt mutatja, hogy körülbelül mennyit merült az eszköz akkumulátora. Ebbe a háttérben futó alkalmazások fogyasztása is beleszámít. Kihagyjuk azokat az időszakokat, amikor az eszköz töltőn volt, vagy több alkalmazás volt megnyitva egymás mellett.</string>
+    <string name="analysis_drain_hint">≈ Ennyivel csökkent az eszköz töltöttsége, amíg az alkalmazás az előtérben volt.</string>
+    <string name="analysis_fg">Előtér</string>
+    <string name="analysis_bg">Háttér</string>
+    <string name="analysis_service">Előtérben futó szolgáltatások</string>
+    <string name="analysis_history">Megjelenítés az előzményekben</string>
+    <string name="analysis_info">Alkalmazásinformációk</string>
+    <string name="analysis_no_energy">Erre az időszakra nincs fogyasztási becslés az Androidtól. Válasszon hosszabb időszakot.</string>
+    <string name="analysis_energy_access">Az Android fogyasztási becsléseihez ADB-engedélyek, Shizuku vagy root-hozzáférés szükséges. Ellenőrizze a hozzáférést a Speciális beállításokban.</string>
+    <string name="analysis_energy_waiting">Egy mérés eredményét már mentettük. A fogyasztás a következő mérés után jelenik meg. Ezt a képernyőt később is frissítheti.</string>
+    <string name="analysis_energy_invalid">Az Android jelentése hiányos volt, vagy a Battery Monitor nem tudta értelmezni a formátumát.</string>
+    <string name="analysis_energy_reset">Az Android lenullázta a fogyasztásmérőket. A fogyasztás kiszámításához még egy mérés szükséges.</string>
+    <string name="analysis_energy_changed">Megváltozott a mérési adatok forrása. A Battery Monitornak még egy mérésre van szüksége ugyanebből a forrásból.</string>
+    <string name="analysis_energy_unavailable">Nem sikerült beolvasni az Android energiafogyasztási jelentését. A jelentés elérhetősége eszközfüggő.</string>
+    <string name="analysis_total">Az Android által jelzett összes fogyasztás</string>
+    <string name="analysis_unassigned">Alkalmazásokhoz nem rendelt fogyasztás</string>
+
+    <string name="analysis_components">Rendszerösszetevők</string>
+    <string name="analysis_component_share">A százalékok azt mutatják, hogy az egyes összetevőkre mekkora rész jut az Android által becsült teljes fogyasztásból.</string>
+    <string name="analysis_overlap">Ezek az értékek az alkalmazáslistában szereplő fogyasztást mutatják összetevők szerint. A két nézet értékeit ne adja össze.</string>
+    <string name="analysis_rails">Hardveres mérések</string>
+    <string name="analysis_rails_note">Az előzményekben rögzített független fogyasztásmérők adatai. A csatornák átfedhetik egymást.</string>
+
+    <string name="analysis_torch">Zseblámpa</string>
+    <string name="analysis_cell">Mobilhálózat</string>
+    <string name="analysis_sensors">Érzékelők</string>
+    <string name="analysis_phone">Hívások</string>
+    <string name="analysis_doze">Környezeti kijelző</string>
+    <string name="analysis_idle">Üresjárat</string>
+    <string name="analysis_wake">Ébren tartási zárolások</string>
+    <string name="analysis_services">Rendszerszolgáltatások</string>
+
+    <string name="analysis_history_session">Legutóbbi merülési időszak</string>
+    <string name="analysis_history_full">A legutóbbi teljes feltöltés óta</string>
+    <string name="analysis_history_idle">Legutóbbi kikapcsolt képernyős időszak</string>
+    <string name="analysis_history_measurement">A mérés kezdete óta</string>
+    <string name="analysis_history_today">Ma</string>
+    <string name="analysis_history_boot">A legutóbbi újraindítás óta</string>
+    <string name="analysis_history_no_anchor">Még nincs bejegyzés</string>
+    <string name="analysis_history_start">Kezdés időpontja</string>
+    <string name="analysis_history_end">A perc végéig</string>
+    <string name="analysis_history_whole_days">Egész napok használata</string>
+    <string name="analysis_history_set_times">Kezdési és befejezési idő beállítása</string>
+    <string name="analysis_history_activity">Tevékenység</string>
+    <string name="analysis_history_hint">A grafikonra koppintva megnézheti, melyik alkalmazás volt az előtérben. Az alkalmazáshasználat rögzítését az Akkumulátorelemzés részben kapcsolhatja be.</string>
+    <string name="analysis_history_show">Tevékenység megjelenítése</string>
+    <string name="analysis_history_hide">Tevékenység elrejtése</string>
+    <string name="analysis_history_analyze">Időszak elemzése</string>
+    <string name="analysis_history_apps">Előtérben lévő alkalmazások</string>
+    <string name="analysis_history_no_app">Nincs rögzített alkalmazás</string>
+    <string name="analysis_history_no_screen">Ismeretlen képernyőállapot</string>
+    <string name="analysis_history_no_data">Ebben az időszakban nincs rögzített tevékenység</string>
+    <string name="analysis_history_unavailable">Nem sikerült betölteni a tevékenységadatokat</string>
+    <string name="analysis_history_highlight">Kiemelt alkalmazás · %1$s</string>
+    <string name="analysis_history_pick_apps">Alkalmazások kiemelése</string>
+    <string name="analysis_history_pick_hint">Legfeljebb %1$d alkalmazást választhat ki. Az összes alkalmazás megjelenítéséhez törölje a kijelölést.</string>
+
+    <string name="analysis_cpu_access">A folyamatok mérési adatai nem érhetők el. Élő adatokhoz engedélyezze a Shizuku- vagy a root-hozzáférést a Speciális beállításokban. Az ADB-n keresztül megadott DUMP engedéllyel és a használati adatokhoz való hozzáféréssel elérhető lehet az Android legutóbbi mintája.</string>
+    <string name="analysis_cpu_reading">CPU-használat mérése…</string>
+    <string name="analysis_cpu_empty">A rendszer nem jelzett aktív folyamatot a mintavétel alatt.</string>
+    <string name="analysis_cpu_pid">PID %1$s</string>
+    <string name="analysis_cpu_uid">UID %1$s</string>
+    <string name="analysis_cpu_count">Folyamatok · %1$d</string>
+    <string name="analysis_cpu_total">Az eszköz CPU-használata</string>
+    <string name="analysis_cpu_pause">Szünet</string>
+    <string name="analysis_cpu_resume">Folytatás</string>
+    <string name="analysis_cpu_window">Mintavétel időtartama · %1$.1f mp</string>
+    <string name="analysis_cpu_age">Android-minta · A legutóbbi frissítéskor %1$d mp volt a kora</string>
+    <string name="analysis_cpu_unknown_age">Android-minta · Ismeretlen korú</string>
+    <string name="analysis_cpu_scale" formatted="false">A folyamatoknál a 100% egy processzormag teljes kihasználtságát jelenti. A mintavétel szüneteltetéséhez és a minta vizsgálatához válasszon ki egy sort.</string>
+    <string name="analysis_cpu_split">Felhasználói mód %1$s · Rendszermag %2$s</string>
+
+    <string name="pref_analysis_summary">Képernyőidő és merülés</string>
+    <string name="analysis_summary_hidden">Rejtett</string>
+    <string name="analysis_summary_waiting">Még nincs rögzített akkumulátoros üzemidő</string>
+
+    <string name="pref_app_usage_recording">Alkalmazáshasználat rögzítése</string>
+    <string name="pref_app_usage_recording_off">Kikapcsolva. Az adatvédelmi tájékoztató megtekintéséhez és a rögzítés bekapcsolásához nyissa meg az Akkumulátorelemzés nézetet.</string>
+    <string name="pref_app_usage_recording_on">Bekapcsolva. Koppintson ide a rögzítés leállításához a meglévő adatok megőrzésével.</string>
+    <string name="pref_clear_app_usage">Alkalmazáshasználati adatok törlése</string>
+    <string name="pref_clear_app_usage_summary">A rögzített alkalmazástevékenységek és fogyasztási becslések eltávolítása az eszközről.</string>
+    <string name="pref_clear_app_usage_question">Törli a Battery Monitor által mentett összes alkalmazástevékenységet és fogyasztási becslést? Ez a művelet nem vonható vissza. A képernyőidő és az akkumulátor előzményei megmaradnak. Ha a rögzítés be van kapcsolva, folytatódik.</string>
+    <string name="pref_clear_app_usage_confirm">Törlés</string>
+    <string name="pref_app_usage_stopped">Az alkalmazáshasználat rögzítése leállt</string>
+    <string name="pref_app_usage_cleared">Az alkalmazáshasználati adatok törölve</string>
+    <string name="pref_app_usage_update_failed">Nem sikerült frissíteni az alkalmazáshasználati adatokat. Próbálja újra.</string>
+
+    <string name="diag_app_usage">Alkalmazáshasználat</string>
+    <string name="diag_app_usage_on">Rögzítés bekapcsolva</string>
+    <string name="diag_app_usage_off">Rögzítés kikapcsolva</string>
+    <string name="diag_usage_access_yes">A használati adatok közvetlenül elérhetők</string>
+    <string name="diag_usage_access_no">A használati adatok közvetlenül nem érhetők el</string>
+    <string name="diag_app_usage_read">Alkalmazástevékenység legutóbbi ellenőrzése · %1$s · %2$s</string>
+    <string name="diag_app_usage_waiting">Még nem sikerült ellenőrizni az alkalmazástevékenységet</string>
+    <string name="diag_app_energy_read">Legutóbbi fogyasztásmérés · %1$s</string>
+
+    <string name="help_analysis_summary">Válassza „A töltő leválasztása óta” vagy „A nullázás óta” lehetőséget. Ha az eszköz töltőn van, az első lehetőség a legutóbbi merülési időszakot mutatja. A „Rejtett” lehetőséggel elrejtheti az összegzést a „Jelenlegi állapot” képernyőn.</string>
+    <string name="help_analysis_ranges">Válassza le a töltőt, és hagyja bekapcsolva a figyelést. Válasszon egy időszakot, és hasonlítsa össze, milyen gyorsan merül az akkumulátor be- és kikapcsolt képernyővel. Ehhez nem kell külön engedély.\n
+    Ha hirtelen esett a töltöttség, jelölje ki az érintett időszakot az „Előzmények” részben, majd koppintson az „Időszak elemzése” gombra.</string>
+    <string name="help_analysis_measurement">Ha kíváncsi rá, mennyit merül az akkumulátor játék közben, kezdés előtt koppintson az „Új mérés indítása” lehetőségre. A játék után válassza „A mérés kezdete óta” időszakot az eredmény megtekintéséhez.\n
+    A „Statisztikák nullázása” újraindítja „A nullázás óta” időszakot. Az akkumulátor előzményei és az alkalmazáshasználati adatok mindkét esetben megmaradnak.</string>
+    <string name="help_analysis_rates" formatted="false">A képernyőt akkor tekintjük bekapcsoltnak, amikor az Android már fogadja az érintéseket és más műveleteket.\n
+    Ha a töltöttség 80%-ról 74%-ra csökken, a kijelzett fogyasztás 6% (hat százalékpont). Ha ez két óra alatt történik, az akkumulátor óránként átlagosan 3%-ot merül.</string>
+    <string name="help_analysis_partial">Kihagyjuk a figyelés szüneteit és a töltőn töltött időt. Ha csak a töltő leválasztása után indította el a figyelést, az időszaknak csak egy része látható. A gondolatjel azt jelenti, hogy még nincs elég adat a merülés ütemének kiszámításához.</string>
+    <string name="help_analysis_apps" formatted="false">Olvassa el az adatvédelmi tájékoztatót, majd koppintson a „Rögzítés bekapcsolása” gombra. Ha az Android kéri, engedélyezze a hozzáférést a használati adatokhoz. Használjon néhány alkalmazást, majd válasszon olyan időszakot, amelybe ez a használat beleesik.\n
+    A „Rendezés” gombra koppintva a használati idő, a töltöttség csökkenése vagy a mAh-ban mért fogyasztás alapján hasonlíthatja össze az alkalmazásokat. A kiválasztott érték jelenik meg elsőként.\n
+    A ≈ 0% azt jelenti, hogy az alkalmazás használata közben nem volt észlelhető a töltöttség csökkenése. A gondolatjel azt jelzi, hogy nem volt elég adat.</string>
+    <string name="help_analysis_foreground">Az előtérben töltött idő azt mutatja, meddig volt nyitva az alkalmazás a képernyőn. Osztott képernyőn ugyanazok a percek mindkét alkalmazásnál beleszámíthatnak.\n
+    Az alkalmazás kiemeléséhez koppintson a „Megjelenítés az előzményekben” gombra. Az „Előzmények” részben kapcsolja be a „Tevékenység” lehetőséget. Koppintson a grafikon egyik pontjára, vagy nyissa meg az „Események” lapot, hogy lássa, melyik alkalmazás volt nyitva, és be volt-e kapcsolva a képernyő. A teljes képernyős grafikonon egyszerre több alkalmazást is kiemelhet.</string>
+    <string name="help_analysis_energy">Egyes eszközökön az Android megbecsüli, hogy az egyes alkalmazások és alkatrészek mennyit fogyasztottak mAh-ban. Előfordulhat, hogy több alkalmazás fogyasztását együtt adja meg.\n
+    Kapcsolja be a rögzítést, majd a „Beállítások” → „Speciális” menüben válassza az ADB-, a Shizuku- vagy a root-hozzáférést. A Battery Monitor két összehasonlítható mérésből számítja ki a köztük eltelt idő fogyasztását. A legutóbbi mérést a „Diagnosztika” → „Figyelés működése” részben ellenőrizheti.</string>
+    <string name="help_analysis_components" formatted="false">Ha az Android becslése szerint a képernyő a teljes 80 mAh-ból 20 mAh-t használt el, akkor a fogyasztás 25%-a jutott rá. Ez a százalék a kiválasztott időszakban felhasznált energiára vonatkozik.\n
+    Az összetevők működési ideje csak akkor látható, ha az Android megadja. Egyszerre több összetevő is működhet. Fogyasztásuk egy része az „Alkalmazások” lapon is megjelenhet, ezért ne adja össze a két végösszeget.</string>
+    <string name="help_analysis_rails">Ezek a mérők az „Előzmények” részben is megjelennek. Két mérő részben ugyanazoknak az alkatrészeknek a fogyasztását is mérheti. Ezért egyenként hasonlítsa össze az értékeket, ne adja össze őket.</string>
+    <string name="help_analysis_cpu" formatted="false">Ha az eszköz melegszik, itt megnézheti, mely alkalmazások és rendszerfeladatok terhelik a processzort. A lista a legutóbbi mérést mutatja akkor is, ha fent egy korábbi időszakot választott.\n
+    A felső százalékérték a teljes processzor terhelését mutatja. A listában a 100% egy processzormag teljes terhelését jelenti. Ha egy alkalmazás több magot használ, az érték 100% fölé is mehet. Ezek a százalékok a processzor terhelésére vonatkoznak. Az akkumulátor fogyasztását az „Alkalmazások” lapon láthatja.\n
+    A frissítés szüneteltetéséhez és a részletek megtekintéséhez koppintson egy sorra. A „Folytatás” gombbal újraindíthatja a frissítést.\n
+    Shizuku- vagy root-hozzáféréssel élő adatokat láthat. ADB-engedélyekkel előfordulhat, hogy az Android csak egy régebbi mérést ad át. Ellenőrizze, mikor készült.</string>
+    <string name="help_analysis_privacy">A rögzítés alapértelmezés szerint ki van kapcsolva. Ha bekapcsolja, a Battery Monitor menti, hogy mikor melyik alkalmazást használja, valamint az elérhető fogyasztási becsléseket. Ezen az eszközön az elmúlt 30 nap adatait tekintheti meg. Az alkalmazás ezeket az adatokat soha nem küldi el, és nem teszi bele a biztonsági mentésekbe.\n
+    A rögzítés leállításához a „Beállítások” → „Speciális” menüben koppintson az „Alkalmazáshasználat rögzítése” elemre. A korábbi adatok megmaradnak.\n
+    A törlésükhöz ugyanitt válassza az „Alkalmazáshasználati adatok törlése” lehetőséget. Ha a rögzítés bekapcsolva marad, az alkalmazás új adatokat ment. A használati adatokhoz való hozzáférést az Android beállításaiban is visszavonhatja.</string>
+    <string name="help_clear_app_usage">Ezzel törli a mentett alkalmazáshasználati adatokat és fogyasztási becsléseket. A képernyőidő és az akkumulátor előzményei megmaradnak. Ha nem szeretne új adatokat menteni, előbb állítsa le a rögzítést. A használati adatokhoz való hozzáférést az Android beállításaiban is visszavonhatja.</string>
+    <string name="help_diag_app_usage">Az időpontok azt mutatják, hogy a Battery Monitor mikor olvasta ki utoljára az alkalmazáshasználati és fogyasztási adatokat. Az „Akkumulátorelemzés” megnyitásához koppintson az „Alkalmazáshasználat” elemre.\n
+    Az alkalmazáshasználati adatok olvasásához engedélyezze a hozzáférést az Androidban, vagy adjon engedélyt ADB-n, Shizukun vagy root-hozzáférésen keresztül.</string>
+    <string name="adb_help_package_usage_stats">A PACKAGE_USAGE_STATS engedély nem kötelező. A DUMP engedéllyel együtt lehetővé teheti, hogy a Battery Monitor kiolvassa az Android becsléseit az egyes alkalmazások fogyasztásáról. Egyes eszközök nem adnak ilyen becsléseket.\n
+    Ha az Android letiltja a hozzáférést a használati adatokhoz, engedélyezze a rendszerbeállításokban. A rögzítést ettől még külön be kell kapcsolnia az „Akkumulátorelemzés” képernyőn.</string>
 </resources>

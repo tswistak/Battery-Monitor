@@ -130,6 +130,15 @@ internal object SettingsDefinitions {
                         summary = R.string.settings_color_battery_by_level_summary,
                         control = SettingsControl.Toggle(SettingsContract.DEFAULT_COLOR_BATTERY_BY_LEVEL),
                     ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_ANALYSIS_SUMMARY,
+                        title = R.string.pref_analysis_summary,
+                        control = SettingsControl.Choice(
+                            entries = R.array.analysis_summary_entries,
+                            entryValues = R.array.analysis_summary_values,
+                            defaultValue = SettingsTextDefault.Literal(SettingsContract.ANALYSIS_SESSION),
+                        ),
+                    ),
                 ),
             ),
             SettingsGroup(
@@ -367,6 +376,21 @@ internal object SettingsDefinitions {
                         title = R.string.pref_use_root,
                         summary = R.string.pref_use_root_summary,
                         control = SettingsControl.Toggle(false),
+                    ),
+                ),
+            ),
+            SettingsGroup(
+                title = R.string.nav_analysis,
+                preferences = listOf(
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_APP_USAGE_RECORDING,
+                        title = R.string.pref_app_usage_recording,
+                        summary = R.string.pref_app_usage_recording_off,
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_CLEAR_APP_USAGE,
+                        title = R.string.pref_clear_app_usage,
+                        summary = R.string.pref_clear_app_usage_summary,
                     ),
                 ),
             ),

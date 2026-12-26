@@ -59,6 +59,7 @@ import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
 import codes.swistak.batterymonitor.monitoring.presentation.PredictionSnapshot
 import codes.swistak.batterymonitor.settings.LongDurationFormat
+import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.testsupport.ComposeTestActivity
 import codes.swistak.batterymonitor.testsupport.awaitCondition
 import codes.swistak.batterymonitor.testsupport.composeWindowNodes
@@ -370,12 +371,23 @@ class CurrentStateLayoutInstrumentedTest {
             await { hasText(context.getString(R.string.history_level_24h)) }
             click(context.getString(R.string.nav_history))
             main { assertEquals(SectionOwner.HISTORY, selectedSection) }
+            scrollTo("analysis_summary")
+            await { hasText(context.getString(R.string.nav_analysis)) }
+            click(context.getString(R.string.nav_analysis))
+            main { assertEquals(SectionOwner.ANALYSIS, selectedSection) }
             scrollTo("system_usage")
             await { hasText(context.getString(R.string.current_system_usage)) }
             click(context.getString(R.string.current_system_usage))
             main { assertEquals(1, batteryUsageRequests) }
 
-            render(390, 280, fontScale = 2f, direction = LayoutDirection.Rtl)
+            render(
+                390,
+                280,
+                fontScale = 2f,
+                direction = LayoutDirection.Rtl,
+                summary = SettingsContract.ANALYSIS_HIDDEN,
+            )
+            main { assertEquals(-1, list().config[SemanticsProperties.IndexForKey]("analysis_summary")) }
             scrollTo("measurement_grid")
             await { hasText(labels.first()) }
             main {
@@ -406,6 +418,7 @@ class CurrentStateLayoutInstrumentedTest {
         height: Int,
         fontScale: Float = 1f,
         direction: LayoutDirection = LayoutDirection.Ltr,
+        summary: String = SettingsContract.ANALYSIS_SESSION,
         monitorOverride: () -> MonitoringUiState? = { null },
     ) {
         val generation = ++requestedLayoutGeneration
@@ -450,6 +463,7 @@ class CurrentStateLayoutInstrumentedTest {
             longDurationFormat = LongDurationFormat.DAYS_AND_HOURS,
             predictionMethod = "-3",
             loggingEnabled = true,
+            analysisSummary = summary,
         )
         val trend = HistoryChartModel(
             HistoryRangeState(0, 3600000),

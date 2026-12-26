@@ -56,10 +56,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.lifecycleScope
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
+import codes.swistak.batterymonitor.analysis.AnalysisEnergy
+import codes.swistak.batterymonitor.analysis.AppUsage
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.PersistentFragment
 import codes.swistak.batterymonitor.common.NotificationSettingsNavigator
@@ -89,7 +92,9 @@ import codes.swistak.batterymonitor.ui.help.ADB_PERMISSIONS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.help.CHARGING_TOOLS_HELP_TOPIC
 import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 import java.text.DateFormat
@@ -103,6 +108,8 @@ class DiagnosticsFragment :
     SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         private const val KEY_ADB = "diagnostics_adb"
+
+        private const val KEY_APP_USAGE = "diagnostics_app_usage"
 
         internal val OVERVIEW_KEYS = listOf(
             "diagnostics_service",
@@ -213,6 +220,7 @@ class DiagnosticsFragment :
             "diagnostics_notifications" to MonitorAction(R.string.diagnostics_notifications),
             "diagnostics_live_updates" to MonitorAction(R.string.live_updates_notif_chan_name),
             KEY_ADB to MonitorAction(R.string.diagnostics_adb),
+            KEY_APP_USAGE to MonitorAction(R.string.diag_app_usage),
             "diagnostics_root" to MonitorAction(R.string.diagnostics_root),
             "diagnostics_shizuku" to MonitorAction(R.string.diagnostics_shizuku),
             "diagnostics_service" to MonitorAction(R.string.diagnostics_service),
@@ -286,6 +294,7 @@ class DiagnosticsFragment :
                             "diagnostics_notifications",
                             "diagnostics_live_updates",
                             KEY_ADB,
+                            KEY_APP_USAGE,
                             "diagnostics_root",
                             "diagnostics_shizuku",
                         ),
@@ -631,6 +640,9 @@ class DiagnosticsFragment :
         action(KEY_ADB)?.onClick = {
             (activity as? BatteryInfoActivity)?.openHelp(ADB_PERMISSIONS_HELP_TOPIC)
         }
+        action(KEY_APP_USAGE)?.onClick = {
+            (activity as? BatteryInfoActivity)?.openAnalysis()
+        }
         action(KEY_SHIZUKU)?.onClick = {
             requestOrOpenShizuku()
         }
@@ -693,13 +705,15 @@ class DiagnosticsFragment :
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val checkedAtMillis = System.currentTimeMillis()
-        val adbGrants = AdbBatteryPermission.granted(context)
+        val permissions = AdbBatteryPermission.entries.map { it.permissionName } +
+            android.Manifest.permission.PACKAGE_USAGE_STATS
         action(KEY_ADB)?.summary = checkedSummary(
-            AdbBatteryPermission.entries.joinToString("\n") { permission ->
+            permissions.joinToString("\n") { permission ->
                 getString(
-                    if (permission in adbGrants) R.string.diagnostics_adb_granted
-                    else R.string.diagnostics_adb_not_granted,
-                    permission.name,
+                    if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+                        R.string.diagnostics_adb_granted
+                    } else R.string.diagnostics_adb_not_granted,
+                    permission.substringAfterLast('.'),
                 )
             },
             checkedAtMillis,
@@ -733,6 +747,7 @@ class DiagnosticsFragment :
         }
 
         if (!actionsOnly) {
+            if (isResumed && arguments?.getBoolean("charging") != true) refreshAppUsage(context)
             action(KEY_ROOT)?.summary = when {
                 checkingRoot -> getString(R.string.diagnostics_checking)
                 rootAvailable == true -> getString(R.string.yes)
@@ -756,6 +771,54 @@ class DiagnosticsFragment :
         if (!actionsOnly) {
             refreshChargingDiagnosticsSummary()
         }
+    }
+
+    private fun refreshAppUsage(context: Context) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val (status, energy) = withContext(Dispatchers.IO) {
+                val usage = AppUsage.status(context)
+                usage to
+                    if (usage?.authorized(context) ==
+                        true
+                    ) AnalysisEnergy.status(context, usage.epoch) else null
+            }
+            val formatter = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            val enabled = status != null && status.epoch > 0
+            val action = action(KEY_APP_USAGE) ?: return@launch
+            action.sourceStatus = if (enabled) energyCoverage(energy) else null
+            action.summary = buildList {
+                add(getString(if (enabled) R.string.diag_app_usage_on else R.string.diag_app_usage_off))
+                val direct = AppUsage.hasUsagePermission(context)
+                add(getString(if (direct) R.string.diag_usage_access_yes else R.string.diag_usage_access_no))
+                if (status?.source != null && status.latest > 0) {
+                    add(getString(R.string.diag_app_usage_read, status.source, formatter.format(Date(status.latest))))
+                } else if (enabled) add(getString(R.string.diag_app_usage_waiting))
+                if (energy != null) addEnergySummary(energy, formatter)
+            }.joinToString("\n")
+        }
+    }
+
+    private fun MutableList<String>.addEnergySummary(energy: AnalysisEnergy.Status, formatter: DateFormat) {
+        energy.lastSuccess?.let { add(getString(R.string.diag_app_energy_read, formatter.format(Date(it)))) }
+        if (energy.issue != null) {
+            val reason = getString(energy.issue.message)
+            add(if (energy.time == energy.lastSuccess) reason else checkedSummary(reason, energy.time))
+        } else if (energy.estimate == null) {
+            add(getString(R.string.analysis_energy_waiting))
+        }
+    }
+
+    private fun energyCoverage(reading: AnalysisEnergy.Status?): String {
+        if (reading?.estimate == null) {
+            val status = if (reading == null || reading.lastSuccess != reading.time) {
+                R.string.diag_value_not_available
+            } else R.string.charge_unknown
+            return getString(R.string.analysis_energy) + " · " + getString(status)
+        }
+        val coverage = if (reading.hasBothBreakdowns) {
+            getString(R.string.analysis_apps) + " + " + getString(R.string.analysis_system)
+        } else getString(R.string.analysis_partial)
+        return getString(R.string.analysis_energy_source, reading.estimate.source, coverage)
     }
 
     internal fun refreshAppOperation(onComplete: () -> Unit) {

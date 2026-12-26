@@ -25,9 +25,11 @@ Przechowuj informacje o baterii widoczne w stałym powiadomieniu i wybierz, któ
 
 Bądź powiadamiany(-a), gdy bateria zostanie w pełni naładowana, jej naładowanie wzrośnie lub spadnie poniżej wybranego przez Ciebie poziomu bądź osiągnie wysoką lub niską temperaturę. Alarmy dla problemów z kondycją zgłoszone przez Androida są również dostępne.
 
-<b>📊 Historia i eksport</b>
+<b>📊 Historia i analiza baterii</b>
 
-Przeglądaj procesy ładowanie i rozładowywanie na przestrzeni czasu z interaktywnym wykresem i filtrowaną historią zdarzeń. Wybierz zakres czasu lub porównaj dwa pomiary na pełnoekranowym wykresie. Eksportuj historię w formacie CSV lub JSON do dalszej analizy; dostępny jest też eksport automatyczny.
+Porównaj tempo rozładowania baterii przy włączonym i wyłączonym ekranie. Po włączeniu zapisywania użycia aplikacji sprawdzisz też, ile czasu spędzasz w każdej z nich i jak w tym czasie spada poziom baterii.
+
+Wybierz okres, przeglądaj wykresy i filtruj zdarzenia. Na pełnym ekranie porównasz dwa pomiary. Historię możesz eksportować do CSV lub JSON ręcznie albo automatycznie.
 
 <b>🧩 Widżety</b>
 

@@ -367,4 +367,15 @@
     </string-array>
 
     <string name="default_temperature_unit" translatable="false">celsius</string>
+
+    <string-array name="analysis_summary_values" translatable="false">
+        <item>session</item>
+        <item>reset</item>
+        <item>hidden</item>
+    </string-array>
+    <string-array name="analysis_summary_entries" translatable="false">
+        <item>@string/analysis_session</item>
+        <item>@string/analysis_since_reset</item>
+        <item>@string/analysis_summary_hidden</item>
+    </string-array>
 </resources>

@@ -170,6 +170,7 @@ private fun MenuItem(
         val drawable = when (section.id) {
             "current" -> R.drawable.ui_battery
             "history" -> R.drawable.ui_history
+            "analysis" -> R.drawable.ui_analysis
             "alarms" -> R.drawable.ui_bell
             "diagnostics" -> R.drawable.ui_current
             "settings" -> R.drawable.ui_settings

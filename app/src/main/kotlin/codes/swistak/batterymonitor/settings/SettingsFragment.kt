@@ -55,6 +55,7 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.alarms.AlarmDatabase
 import codes.swistak.batterymonitor.alarms.backup.AlarmBackup
 import codes.swistak.batterymonitor.alarms.backup.AlarmBackupImportPreview
+import codes.swistak.batterymonitor.analysis.AppUsage
 import codes.swistak.batterymonitor.app.BatteryInfoActivity
 import codes.swistak.batterymonitor.app.PersistentFragment
 import codes.swistak.batterymonitor.common.NotificationSettingsNavigator
@@ -294,6 +295,9 @@ class SettingsFragment :
     }
 
     private lateinit var applicationContext: Context
+
+    private var appUsageEnabled = false
+
     private var timeEstimateJob: Job? = null
 
     @Volatile
@@ -795,6 +799,13 @@ class SettingsFragment :
         }
         maybeDetectBatteryCurrentMultiplier()
         refreshSettingsRows()
+        if (isResumed) lifecycleScope.launch {
+            val enabled = withContext(Dispatchers.IO) { AppUsage.enabled(applicationContext) }
+            if (isResumed && appUsageEnabled != enabled) {
+                appUsageEnabled = enabled
+                refreshSettingsRows()
+            }
+        }
     }
 
     private fun refreshSettingsRows() {
@@ -805,11 +816,36 @@ class SettingsFragment :
             notificationAvailability,
             chargingTargetSummary,
             autoLogExportSummary(),
+            appUsageEnabled = appUsageEnabled,
         )
     }
 
     private fun activateAction(key: String) {
         when (key) {
+            SettingsContract.KEY_APP_USAGE_RECORDING -> {
+                if (appUsageEnabled) {
+                    fileOperation(SettingsOperationAction.StopAppUsage, R.string.pref_app_usage_update_failed) {
+                        check(AppUsage.setEnabled(it, false))
+                    }
+                } else {
+                    (activity as? BatteryInfoActivity)?.openAnalysis()
+                }
+            }
+
+            SettingsContract.KEY_CLEAR_APP_USAGE -> {
+                dialog = SettingsDialog.Confirm(
+                    message = getString(R.string.pref_clear_app_usage_question),
+                    title = getString(R.string.pref_clear_app_usage),
+                    confirmLabel = R.string.pref_clear_app_usage_confirm,
+                    onConfirm = {
+                        fileOperation(SettingsOperationAction.ClearAppUsage, R.string.pref_app_usage_update_failed) {
+                            check(AppUsage.clear(it))
+                        }
+                    },
+                )
+                rememberPreferenceDialog(key)
+            }
+
             SettingsContract.KEY_RESET_DEFAULT_SETTINGS -> {
                 dialog = SettingsDialog.Confirm(
                     message = getString(R.string.settings_reset_question),
@@ -1326,6 +1362,15 @@ class SettingsFragment :
         try {
             outcome.result.fold(onSuccess = { value ->
                 when (outcome.action) {
+                    SettingsOperationAction.StopAppUsage, SettingsOperationAction.ClearAppUsage -> {
+                        if (outcome.action == SettingsOperationAction.StopAppUsage) appUsageEnabled = false
+                        refreshSettingsRows()
+                        requireContext().showToast(
+                            if (outcome.action == SettingsOperationAction.StopAppUsage) R.string.pref_app_usage_stopped
+                            else R.string.pref_app_usage_cleared,
+                        )
+                    }
+
                     SettingsOperationAction.ReadSettings -> {
                         @Suppress("UNCHECKED_CAST")
                         val preview =
@@ -2134,6 +2179,7 @@ class SettingsFragment :
                     )
                 }
                 DebugLogCollector.sync(context, false)
+                if (AppUsage.enabled(context)) check(AppUsage.setEnabled(context, false))
                 PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
                 AutoLogExportScheduler.cancel(context)
                 oldDirectory?.let { directory ->

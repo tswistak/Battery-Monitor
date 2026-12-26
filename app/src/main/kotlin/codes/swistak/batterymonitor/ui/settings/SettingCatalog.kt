@@ -140,6 +140,7 @@ internal object SettingCatalog {
         DiagnosticEntry("diagnostics_service", R.string.diagnostics_service),
         DiagnosticEntry("diagnostics_database", R.string.diagnostics_database),
         DiagnosticEntry("diagnostics_adb", R.string.diagnostics_adb),
+        DiagnosticEntry("diagnostics_app_usage", R.string.diag_app_usage),
         DiagnosticEntry("diagnostics_root", R.string.diagnostics_root),
         DiagnosticEntry("diagnostics_shizuku", R.string.diagnostics_shizuku),
         DiagnosticEntry(
@@ -232,6 +233,7 @@ internal object SettingCatalog {
         notification: NotificationAvailability,
         chargingTargetSummary: String? = null,
         autoExportSummary: String? = null,
+        appUsageEnabled: Boolean = false,
     ): List<SettingDescriptor> = buildList {
         val text: (Int) -> String = resources::getString
         val logging = values[SettingsContract.KEY_ENABLE_LOGGING] as? Boolean ?: true
@@ -268,6 +270,10 @@ internal object SettingCatalog {
                             Locale.getDefault().displayLanguage
 
                         SettingsContract.KEY_AUTO_LOG_EXPORT -> autoExportSummary
+
+                        SettingsContract.KEY_APP_USAGE_RECORDING -> if (appUsageEnabled) {
+                            text(R.string.pref_app_usage_recording_on)
+                        } else null
 
                         SettingsContract.KEY_CHARGING_TARGET_MODE -> chargingTargetSummary
 
