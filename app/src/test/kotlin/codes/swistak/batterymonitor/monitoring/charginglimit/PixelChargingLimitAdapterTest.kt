@@ -183,25 +183,28 @@ class PixelChargingLimitAdapterTest {
     private fun assertUnavailable(reason: ChargingLimitUnavailableReason, state: ChargingLimitState) {
         assertEquals(reason, (state as ChargingLimitState.Unavailable).reason)
     }
+}
 
-    private class BatteryContext : ContextWrapper(RuntimeEnvironment.getApplication()) {
-        private var sticky: Intent? = null
+internal class BatteryContext : ContextWrapper(RuntimeEnvironment.getApplication()) {
+    private var sticky: Intent? = null
+    var reads = 0
+        private set
 
-        override fun getApplicationContext(): Context = this
+    override fun getApplicationContext(): Context = this
 
-        override fun registerReceiver(receiver: BroadcastReceiver?, filter: IntentFilter): Intent? {
-            check(receiver == null && filter.hasAction(Intent.ACTION_BATTERY_CHANGED))
-            return sticky
-        }
+    override fun registerReceiver(receiver: BroadcastReceiver?, filter: IntentFilter): Intent? {
+        check(receiver == null && filter.hasAction(Intent.ACTION_BATTERY_CHANGED))
+        reads++
+        return sticky
+    }
 
-        fun broadcast(plugged: Boolean, chargingStatus: Int, level: Int = 80) {
-            sticky = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
-                putExtra(BatteryManager.EXTRA_LEVEL, level)
-                putExtra(BatteryManager.EXTRA_SCALE, 100)
-                putExtra(BatteryManager.EXTRA_PLUGGED, if (plugged) 1 else 0)
-                putExtra(BatteryManager.EXTRA_STATUS, if (plugged) 2 else 3)
-                putExtra(BatteryManager.EXTRA_CHARGING_STATUS, chargingStatus)
-            }
+    fun broadcast(plugged: Boolean, chargingStatus: Int, level: Int = 80, status: Int = if (plugged) 2 else 3) {
+        sticky = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
+            putExtra(BatteryManager.EXTRA_LEVEL, level)
+            putExtra(BatteryManager.EXTRA_SCALE, 100)
+            putExtra(BatteryManager.EXTRA_PLUGGED, if (plugged) 1 else 0)
+            putExtra(BatteryManager.EXTRA_STATUS, status)
+            putExtra(BatteryManager.EXTRA_CHARGING_STATUS, chargingStatus)
         }
     }
 }

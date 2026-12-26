@@ -64,10 +64,7 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
             if (mode is ReadResult.Value && mode.value == "0") {
                 return unavailableConflict()
             }
-            return ChargingLimitState.Fixed(
-                configuredPercent = 80,
-                evidence = hardwareEvidence(batteryRead, mode),
-            )
+            return longLifeLimit(batteryRead, mode)
         }
 
         if (hardware == HardwareSignal.ADAPTIVE) {
@@ -98,6 +95,14 @@ internal object PixelChargingLimitAdapter : ChargingLimitAdapter {
             else -> unavailableSettingRead(id, mode)
         }
     }
+
+    fun longLifeLimit(
+        battery: ReadResult<BatteryChargingSnapshot>,
+        setting: ReadResult<String>,
+    ): ChargingLimitState.Fixed = ChargingLimitState.Fixed(
+        configuredPercent = 80,
+        evidence = hardwareEvidence(battery, setting),
+    )
 
     private fun hardwareEvidence(
         battery: ReadResult<BatteryChargingSnapshot>,

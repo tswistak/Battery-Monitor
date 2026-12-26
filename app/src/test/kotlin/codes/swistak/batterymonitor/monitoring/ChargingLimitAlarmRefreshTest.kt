@@ -10,6 +10,7 @@ package codes.swistak.batterymonitor.monitoring
 import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
+import codes.swistak.batterymonitor.monitoring.charginglimit.BatteryChargingSnapshot
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_MAX_AGE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitAccess
@@ -20,6 +21,7 @@ import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitState
 import codes.swistak.batterymonitor.monitoring.charginglimit.DEFAULT_CHARGING_LIMIT_ADAPTERS
 import codes.swistak.batterymonitor.monitoring.charginglimit.DeviceProfile
 import codes.swistak.batterymonitor.monitoring.charginglimit.NoFixedLimitKind
+import codes.swistak.batterymonitor.monitoring.charginglimit.ReadFailureReason
 import codes.swistak.batterymonitor.monitoring.charginglimit.ReadResult
 import codes.swistak.batterymonitor.monitoring.charginglimit.ReadSource
 import codes.swistak.batterymonitor.monitoring.charginglimit.SettingNamespace
@@ -38,6 +40,46 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class ChargingLimitAlarmRefreshTest {
+    @Test
+    fun `GrapheneOS long life confirms a crossing once and normal clears the target`() = with(Session()) {
+        fun detect(chargingState: Int) = ChargingLimitDetector(
+            DeviceProfile("Google", "Pixel 9 Pro XL", "komodo", 37, hasGrapheneOsSystemPackage = true),
+            settings = { namespace, key ->
+                check(namespace == SettingNamespace.GLOBAL && key == "battery_charge_limit")
+                ReadResult.Failed(ReadFailureReason.ACCESS_DENIED, ReadSource.CONTENT_RESOLVER)
+            },
+            battery = { ReadResult.Value(BatteryChargingSnapshot(true, chargingState), ReadSource.SYSTEM_API) },
+            powerSupply = { ReadResult.Absent(ReadSource.APP_FILE) },
+            adapters = DEFAULT_CHARGING_LIMIT_ADAPTERS,
+        ).readState()
+
+        access = access.copy(privileged = false)
+        readResult = detect(1)
+        observe(79)
+        completeRead()
+        assertEquals(100, predictionTarget)
+
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = detect(4)
+        observe(80)
+        assertTrue(chargingAlarms.isEmpty())
+        completeRead()
+        assertEquals(80, predictionTarget)
+        assertEquals(80, displayedTarget)
+        assertTrue(targetReached)
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
+
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = detect(1)
+        observe(80)
+        completeRead()
+        assertEquals(100, predictionTarget)
+        assertEquals(100, displayedTarget)
+        assertFalse(targetReached)
+        assertEquals(listOf(80), chargingAlarms)
+    }
+
     @Test
     fun `Nothing refresh clears fixed targets for adaptive and disabled charging`() = with(Session()) {
         val profile = DeviceProfile("Nothing", "A024", "Metroid", 37).withRomVersion { "5.0" }

@@ -139,13 +139,78 @@ class ChargingSettingDiagnosticsTest {
         assertTrace("system/nt_battery_health", "result=OK", "value=4")
     }
 
+    private val graphene =
+        DeviceProfile("Google", "Pixel 9 Pro XL", "komodo", 37, hasGrapheneOsSystemPackage = true)
+    private val limit = "global/battery_charge_limit"
+
+    @Test
+    fun `GrapheneOS diagnostics preserve access denial alongside hardware detection`() {
+        val result = detect(reader(profile = graphene), plugged = true, code = 4, profile = graphene)
+        assertEquals("SELECTED", status["adapter/grapheneos/precedence"])
+        assertEquals("LOWER_PRIORITY", status["adapter/pixel/precedence"])
+        assertEquals("CONSULTED", status["adapter/grapheneos/settings/$limit"])
+        assertFalse("adapter/grapheneos/settings/$mode" in status)
+        assertFalse("adapter/grapheneos/settings/$adaptive" in status)
+        assertTrace(limit, "content_resolver=ACCESS_DENIED", "privileged=NOT_REQUESTED", "reason=ACCESS_DENIED")
+        assertEquals(1, queries.count { it == limit })
+        assertEquals("true", status["adapter/grapheneos/hardware_eligible"])
+        assertEquals("OK [SYSTEM_API]", status["adapter/grapheneos/battery_read"])
+        assertEquals("true", status["adapter/grapheneos/hardware_fallback_attempted"])
+        assertEquals("LONG_LIFE", status["adapter/grapheneos/hardware_status"])
+        assertEquals("true", status["adapter/grapheneos/hardware_considered"])
+        assertEquals("true", status["adapter/grapheneos/hardware_fallback_used"])
+        assertEquals(
+            "fixed(configured=80,effective=80,systemManaged=false,evidence=HARDWARE_STATE,sources=[SYSTEM_API])",
+            result,
+        )
+    }
+
+    @Test
+    fun `GrapheneOS diagnostics distinguish inconclusive and unplugged signals`() {
+        val normal = detect(reader(profile = graphene), plugged = true, code = 1, profile = graphene)
+        assertTrue("reason=READ_FAILED" in normal && "detail=ACCESS_DENIED" in normal)
+        assertEquals("true", status["adapter/grapheneos/hardware_fallback_attempted"])
+        assertEquals("NORMAL", status["adapter/grapheneos/hardware_status"])
+        assertEquals("true", status["adapter/grapheneos/hardware_considered"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_used"])
+
+        val unplugged = detect(reader(profile = graphene), plugged = false, code = 4, profile = graphene)
+        assertEquals(normal, unplugged)
+        assertEquals("true", status["adapter/grapheneos/hardware_fallback_attempted"])
+        assertEquals("IGNORED_UNPLUGGED", status["adapter/grapheneos/hardware_status"])
+        assertEquals("false", status["adapter/grapheneos/hardware_considered"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_used"])
+    }
+
+    @Test
+    fun `GrapheneOS diagnostics distinguish readable configuration from unsupported hardware`() {
+        val configured = reader(mapOf(limit to direct("0")), profile = graphene)
+        val result = detect(configured, plugged = true, code = 4, profile = graphene)
+        assertTrue("kind=DISABLED,evidence=CONFIG_SETTING" in result)
+        assertEquals("true", status["adapter/grapheneos/hardware_eligible"])
+        assertEquals("NOT_REQUESTED", status["adapter/grapheneos/battery_read"])
+        assertEquals("false", status["adapter/grapheneos/hardware_considered"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_attempted"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_used"])
+        assertHardware("LONG_LIFE", true)
+
+        val emulator = graphene.copy(device = "generic")
+        val failed = detect(reader(profile = emulator), plugged = true, code = 4, profile = emulator)
+        assertTrue("detail=ACCESS_DENIED" in failed)
+        assertEquals("false", status["adapter/grapheneos/hardware_eligible"])
+        assertEquals("NOT_REQUESTED", status["adapter/grapheneos/battery_read"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_attempted"])
+        assertEquals("false", status["adapter/grapheneos/hardware_fallback_used"])
+    }
+
     private fun direct(value: String) = ReadResult.Value(value, ReadSource.CONTENT_RESOLVER)
 
     private fun reader(
         reads: Map<String, ReadResult<String>> = emptyMap(),
+        profile: DeviceProfile = pixel,
         command: ((String) -> CommandResult?)? = null,
     ) = ChargingSettingDiagnostics(
-        pixel,
+        profile,
         command != null,
         command ?: {
             error("unexpected command")
@@ -154,18 +219,24 @@ class ChargingSettingDiagnosticsTest {
         val path = "${ns.commandName}/$key"
         queries.add(path)
         val first = reads[path] ?: denied
-        if (first is ReadResult.Value) first else fallback(first)
+        first as? ReadResult.Value ?: fallback(first)
     }
 
-    private fun detect(reader: ChargingSettingDiagnostics, plugged: Boolean, code: Int): String {
+    private fun detect(
+        reader: ChargingSettingDiagnostics,
+        plugged: Boolean,
+        code: Int,
+        profile: DeviceProfile = pixel,
+    ): String {
+        status.putAll(profile.diagnosticAdapterSignals())
         reader.appendTo(settings, status)
         val diagnostics = ChargingLimitDiagnostics(RuntimeEnvironment.getApplication(), { false })
         return diagnostics.collectAdapterStates(
-            pixel,
+            profile,
             reader,
             ReadResult.Value(BatteryChargingSnapshot(plugged, code), ReadSource.SYSTEM_API),
             status,
-        ) { ReadResult.Absent(ReadSource.APP_FILE) }.getValue("pixel")
+        ) { ReadResult.Absent(ReadSource.APP_FILE) }.getValue(status.getValue("selected_adapter"))
     }
 
     private fun assertHardware(signal: String, considered: Boolean) {

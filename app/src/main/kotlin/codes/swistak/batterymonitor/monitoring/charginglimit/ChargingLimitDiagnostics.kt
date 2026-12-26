@@ -171,26 +171,37 @@ internal class ChargingLimitDiagnostics(
         return DEFAULT_CHARGING_LIMIT_ADAPTERS.associate { adapter ->
             if (!adapter.supports(profile)) return@associate adapter.id to "not matched"
             val prefix = "adapter/${adapter.id}"
-            if (adapter === PixelChargingLimitAdapter) {
-                val signal = PixelChargingLimitAdapter.hardwareSignal(battery)
-                status["$prefix/battery_read"] = battery.statusText()
-                status["$prefix/hardware_status"] = signal.name
-                status["$prefix/hardware_considered"] = signal.considered.toString()
-            }
+            var batteryConsulted = false
             val state = ChargingLimitDetector(
                 profile,
-                SettingReader { namespace, key ->
+                { namespace, key ->
                     status["$prefix/settings/${namespace.commandName}/$key"] = "CONSULTED"
                     settings.read(namespace, key)
                 },
-                BatteryChargingStateReader { battery },
-                PowerSupplyReader { path ->
+                {
+                    batteryConsulted = true
+                    battery
+                },
+                { path ->
                     val result = powerSupply.read(path)
                     status["$prefix/power_supply/$path"] = result.statusText()
                     result
                 },
                 listOf(adapter),
             ).readState()
+            if (adapter === PixelChargingLimitAdapter || adapter === GrapheneOsChargingLimitAdapter) {
+                val signal = if (batteryConsulted) PixelChargingLimitAdapter.hardwareSignal(battery) else null
+                status["$prefix/battery_read"] = if (batteryConsulted) battery.statusText() else "NOT_REQUESTED"
+                status["$prefix/hardware_status"] = signal?.name ?: "NOT_REQUESTED"
+                status["$prefix/hardware_considered"] = (signal?.considered == true).toString()
+            }
+            if (adapter === GrapheneOsChargingLimitAdapter) {
+                val used = state is ChargingLimitState.Fixed &&
+                    state.evidence.kind == ChargingLimitEvidenceKind.HARDWARE_STATE
+                status["$prefix/hardware_eligible"] = PixelChargingLimitAdapter.supports(profile).toString()
+                status["$prefix/hardware_fallback_attempted"] = batteryConsulted.toString()
+                status["$prefix/hardware_fallback_used"] = used.toString()
+            }
             adapter.id to state.toDiagnosticText()
         }
     }
