@@ -1,0 +1,9 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Battery Monitor" />
+    <inspection_tool class="CustomComponentDestructuringMigration" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="DestructingShortFormNameMismatch" enabled="false" level="WARNING" enabled_by_default="false" />
+    <inspection_tool class="DestructuringDeclaration" enabled="false" level="WEAK WARNING" enabled_by_default="false" />
+    <inspection_tool class="TaskProblemsInspection" enabled="true" level="WARNING" enabled_by_default="true" />
+  </profile>
+</component>

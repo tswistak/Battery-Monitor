@@ -36,9 +36,20 @@ detekt {
     source.setFrom([])
 }
 
+def ideFile = providers.gradleProperty('spotlessIdeHook').map { file(it) }.orNull
+def ideCheck = tasks.register('detektIde', Detekt) {
+    failOnSeverity.set(dev.detekt.gradle.extensions.FailOnSeverity.Never)
+}
+
 kotlinSourceGroups.each { group, sources ->
     def suffix = group.capitalize()
     def baselineFile = new File(qualityDir, "detekt/${group}.xml")
+    if (ideFile && sources.contains(ideFile)) {
+        ideCheck.configure {
+            setSource(ideFile)
+            baseline.set(baselineFile)
+        }
+    }
     def analyze = tasks.register("detekt${suffix}", Detekt) {
         setSource(sources)
         baseline.set(baselineFile)

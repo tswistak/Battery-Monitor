@@ -39,6 +39,15 @@ See the [E2E guide](E2E.md#formatting-and-linting) for Biome and the [profiling 
 
 ## Detekt
 
+To see Detekt findings on save in Android Studio, use the **Battery Monitor** project inspection profile and update the **Kotlin** watcher above. Keep the Java watcher unchanged.
+
+- Set **Arguments** to `-p tools/code-quality spotlessApply "-PspotlessIdeHook=$FilePath$" detektIde --rerun --console=plain --continue`.
+- Add an **Output filter** named `Detekt` with the expression `[ewi]: .*:$LINE$:$COLUMN$ $MESSAGE$`.
+
+The watcher formats the saved file first, then checks it with the same Detekt configuration, Compose rules and source group baseline as CI. **File Watcher Problems** shows findings in the editor. The profile disables Kotlin destructuring suggestions that can exceed Detekt’s entry limit or introduce syntax the pinned ktlint version rejects.
+
+Run `./gradlew --continue -p tools/code-quality spotlessCheck detekt` for the full CI check, including files you haven't edited.
+
 Fix new findings at their source. To update a baseline after a rule or source change, format the sources, review the Detekt reports, run `./gradlew -p tools/code-quality detektBaseline`, and review the XML diff.
 
 For optional type-aware analysis of the debug app, run both commands from the repository root.
