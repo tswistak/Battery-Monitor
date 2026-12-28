@@ -104,8 +104,15 @@ internal object WidgetRenderer {
                 System.currentTimeMillis(),
             )
         }
-        val status =
-            currentReading?.let { operatingStatusLabel(it.status) }?.let(context::getString)
+        val predictionFits = !compact || heightDp >= 140
+        val restriction = currentReading?.chargingRestriction
+        val status = when {
+            currentReading == null -> null
+            restriction != null -> DisplayStrings.restrictionLabel(restriction)
+            !currentReading.deviceLimitReached -> operatingStatusLabel(currentReading.status)?.let(context::getString)
+            predictionFits -> null
+            else -> context.getString(R.string.current_target_reached, currentReading.predictionTarget)
+        }
         val titleWidthDp = widthDp - 2 * paddingDp - 32 - 24
         val title = when (family) {
             WidgetFamily.STATUS -> status?.takeIf { compact }
@@ -240,7 +247,7 @@ internal object WidgetRenderer {
                     ),
                 )
                 val prediction = when {
-                    currentReading == null -> null
+                    currentReading == null || restriction != null -> null
 
                     currentReading.targetReached && currentReading.predictionTarget != null -> context.getString(
                         targetReachedLabel(currentReading),
@@ -264,7 +271,7 @@ internal object WidgetRenderer {
                 body.setTextViewText(R.id.widget_prediction, prediction.orEmpty())
                 body.setViewVisibility(
                     R.id.widget_prediction,
-                    if (prediction == null || (compact && heightDp < 140)) View.GONE else View.VISIBLE,
+                    if (prediction == null || !predictionFits) View.GONE else View.VISIBLE,
                 )
                 val extra = when (config.statusExtra) {
                     WidgetStatusExtra.NONE -> null
@@ -316,7 +323,7 @@ internal object WidgetRenderer {
                 val statusHeightDp =
                     if (!compact && status != null) widgetLineHeightDp(context, 12f) else 0
                 val extraHeightDp = if (extra != null) widgetLineHeightDp(context, 13f) else 0
-                val showPrediction = prediction != null && (!compact || heightDp >= 140)
+                val showPrediction = prediction != null && predictionFits
                 val predictionLines =
                     if (bodyHeightDp >= statusHeightDp + extraHeightDp + 2 * widgetLineHeightDp(
                             context,

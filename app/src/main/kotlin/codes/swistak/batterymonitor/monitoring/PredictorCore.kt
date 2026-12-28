@@ -70,7 +70,9 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
 
     private var curInfo: BatteryInfo? = null
     private var lastLevel = 0
-    private var lastStatus = -1
+
+    private var rateStatus = BatteryInfo.STATUS_UNKNOWN
+
     private var lastPlugged = 0
     private var lastPrediction: Long = 0
     private var lastRecentAverage = 0.0
@@ -78,6 +80,8 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
     private var now: Long = 0
     private var usePartial = false
     private var initial = false
+
+    private var holdStartedAt: Long? = null
 
     var curChargingStatus: Int = 0
 
@@ -97,7 +101,8 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
 
         predictionType = type
 
-        if (curInfo == null) return
+        // The service reuses BatteryInfo and may already have loaded the next sample.
+        if (curInfo?.percent != lastLevel) return
 
         if (!canPredict()) {
             lastPrediction = 0
@@ -127,24 +132,51 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
         this.dischargingTargetPercent = newDischargingTarget
     }
 
-    fun update(info: BatteryInfo, whenUpdated: Long) {
+    /** Returns whether the active rate can be saved for this sample. */
+    fun update(info: BatteryInfo, whenUpdated: Long): Boolean {
         curInfo = info
         now = whenUpdated
 
-        if (info.status == BatteryInfo.STATUS_UNKNOWN) {
+        if (!info.hasValidLevel || info.status == BatteryInfo.STATUS_UNKNOWN) {
+            curInfo = null
+            holdStartedAt = null
+            rateStatus = BatteryInfo.STATUS_UNKNOWN
+            info.effectivePredictionTargetPercent = 0
             info.prediction.clear()
             info.fullRangePrediction.clear()
-            return
+            return false
         }
 
-        updatePredictionState(info)
+        val holding = info.reachedDeviceLimit != null
+        val checking = info.chargingTargetPending && !info.chargingRestricted &&
+            connectedChargingState(info.plugged, info.status)
+        val sameLimitSession = info.plugged == lastPlugged && (holding || checking)
+        val continuing = holdStartedAt != null && sameLimitSession && info.percent == lastLevel
+        if (!continuing) updateRate(info, holding, sameLimitSession)
         updateExposedPredictions()
+        return !continuing && canPredict()
     }
 
-    private fun updatePredictionState(info: BatteryInfo) {
+    private fun updateRate(info: BatteryInfo, holding: Boolean, sameLimitSession: Boolean) {
+        // The last real charging point can arrive in the first NOT_CHARGING broadcast.
+        // Only the rate calculation uses the previous direction. A release always starts a new window.
+        val previous = if (holdStartedAt == null) rateStatus else BatteryInfo.STATUS_UNKNOWN
+        holdStartedAt = null
+        val justPaused = previous == BatteryInfo.STATUS_CHARGING && info.status == BatteryInfo.STATUS_NOT_CHARGING
+        val finalPoint = sameLimitSession && justPaused && info.percent >= lastLevel
+        rateStatus = if (finalPoint) previous else info.status
+        updatePredictionState(info, previous)
+        if (holding || finalPoint) {
+            holdStartedAt = now
+            usePartial = false
+        }
+    }
+
+    private fun updatePredictionState(info: BatteryInfo, previous: Int) {
         if (!canPredict()) {
             lastPrediction = 0
-            setLastsWithoutPrediction()
+            lastLevel = info.percent
+            lastPlugged = info.plugged
             return
         }
 
@@ -154,20 +186,14 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
             lastPrediction = now + MIN_PREDICTION
         }
 
-        if (info.status != lastStatus || info.plugged != lastPlugged ||
-            info.status == BatteryInfo.STATUS_FULLY_CHARGED ||
-            (info.status == BatteryInfo.STATUS_CHARGING && info.percent < tsHead) ||
-            (
-                isDischarging(
-                    info.status,
-                ) && info.percent > tsHead
-                )
-        ) {
+        val charging = rateStatus == BatteryInfo.STATUS_CHARGING
+        fun movedBackwards(reference: Int) = if (charging) info.percent < reference else info.percent > reference
+        if (rateStatus != previous || info.plugged != lastPlugged || movedBackwards(tsHead)) {
             initial = true
             usePartial = false
 
             tsHead = info.percent
-            dirInc = if (info.status == BatteryInfo.STATUS_CHARGING) -1 else 1
+            dirInc = if (charging) -1 else 1
 
             timestamps[info.percent] = now
 
@@ -175,9 +201,7 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
             return
         }
 
-        if ((info.status == BatteryInfo.STATUS_CHARGING && info.percent < lastLevel) ||
-            (info.status != BatteryInfo.STATUS_CHARGING && info.percent > lastLevel)
-        ) {
+        if (movedBackwards(lastLevel)) {
             usePartial = false
             timestamps[info.percent] = now
             finishPredictionStateUpdate()
@@ -226,6 +250,12 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
         info.effectivePredictionTargetPercent = target
         val predictable = canPredict()
 
+        if (holdStartedAt != null && info.chargingTargetPending) {
+            info.prediction.clear()
+            info.fullRangePrediction.clear()
+            return
+        }
+
         when {
             isAtDischargingTarget(info) -> info.prediction.markDischargingTargetReached(target)
 
@@ -240,19 +270,9 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
         }
 
         if (predictable) {
-            info.fullRangePrediction.update(
-                predictionAtLeastOneMinute(
-                    prediction(
-                        chargingTargetPercent = 100,
-                        dischargingTargetPercent = 0,
-                    ),
-                ),
-                targetFor(
-                    info = info,
-                    chargingTargetPercent = 100,
-                    dischargingTargetPercent = 0,
-                ),
-            )
+            val full = prediction(chargingTargetPercent = 100, dischargingTargetPercent = 0)
+            info.fullRangePrediction.update(predictionAtLeastOneMinute(full), targetFor(info, 100, 0))
+            if (holdStartedAt != null) info.fullRangePrediction.whatHappened = BatteryInfo.Prediction.UNTIL_CHARGED
         } else {
             info.fullRangePrediction.clear()
         }
@@ -273,13 +293,14 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
             sessionMsPerPoint = recentAverageBySession(),
             longTermMsPerPoint = longTermAverage,
             observedPoints = abs(tsHead - info.percent),
-            observationDurationMillis = now - timestamps[tsHead],
-            currentLevelDurationMillis = now - timestamps[info.percent],
+            observationDurationMillis = (holdStartedAt ?: now) - timestamps[tsHead],
+            currentLevelDurationMillis = (holdStartedAt ?: now) - timestamps[info.percent],
             usesPartial = usePartial,
         )
     }
 
     private fun shouldUsePartial(): Boolean {
+        if (holdStartedAt != null) return false
         if (usePartial) return true
 
         val msDiff = (now - timestamps[lastLevel]).toDouble()
@@ -310,7 +331,7 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
     private fun predictionAtLeastOneMinute(prediction: Long): Long = maxOf(prediction, now + MIN_PREDICTION)
 
     private fun prediction(chargingTargetPercent: Int, dischargingTargetPercent: Int): Long {
-        return when (curInfo!!.status) {
+        return when (rateStatus) {
             BatteryInfo.STATUS_CHARGING -> whenCharged(chargingTargetPercent)
 
             BatteryInfo.STATUS_DISCHARGING, BatteryInfo.STATUS_UNPLUGGED -> whenDrained(
@@ -340,7 +361,7 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
 
     private fun whenCharged(chargingTargetPercent: Int): Long {
         var level = curInfo!!.percent
-        var from = timestamps[curInfo!!.percent]
+        var from = if (holdStartedAt != null) now else timestamps[curInfo!!.percent]
 
         if (usePartial) {
             level -= dirInc
@@ -385,20 +406,11 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
 
     private fun setLasts() {
         lastLevel = curInfo!!.percent
-        lastStatus = curInfo!!.status
         lastPlugged = curInfo!!.plugged
         lastRecentAverage = recentAverage()
     }
 
-    private fun setLastsWithoutPrediction() {
-        lastLevel = curInfo!!.percent
-        lastStatus = curInfo!!.status
-        lastPlugged = curInfo!!.plugged
-    }
-
-    private fun canPredict(): Boolean {
-        return curInfo!!.status == BatteryInfo.STATUS_CHARGING || isDischarging(curInfo!!.status)
-    }
+    private fun canPredict(): Boolean = rateStatus == BatteryInfo.STATUS_CHARGING || isDischarging(rateStatus)
 
     private fun recentAverage(): Double {
         return if (predictionType > 100) recentAverageByTime(predictionType.toDouble())
@@ -501,7 +513,7 @@ internal class PredictorCore(avgDischarge: Float, avgRechargeAc: Float, avgRecha
     }
 
     private fun chargingStatusForCurInfo(): Int {
-        return if (curInfo!!.status == BatteryInfo.STATUS_CHARGING) {
+        return if (rateStatus == BatteryInfo.STATUS_CHARGING) {
             when (curInfo!!.plugged) {
                 BatteryInfo.PLUGGED_USB -> RECHARGE_USB
                 BatteryInfo.PLUGGED_WIRELESS -> RECHARGE_WL

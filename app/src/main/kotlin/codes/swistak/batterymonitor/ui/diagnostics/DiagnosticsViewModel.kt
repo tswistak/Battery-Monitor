@@ -27,6 +27,7 @@ import codes.swistak.batterymonitor.advancedstats.AdbBatteryPermission
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.AdvancedStatsUserService
+import codes.swistak.batterymonitor.advancedstats.oem.OemAvailability
 import codes.swistak.batterymonitor.common.RootExecutor
 import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileCache
 import codes.swistak.batterymonitor.diagnostics.SystemPowerProfileSnapshot
@@ -49,6 +50,21 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 import kotlin.time.Duration.Companion.milliseconds
+
+private fun AdvancedBatterySnapshot?.expireChargingReadings(): AdvancedBatterySnapshot? {
+    if (this == null ||
+        oemReadings.none { it.chargingDiagnostic && it.latestAvailability == OemAvailability.SUCCESS }
+    ) {
+        return this
+    }
+    return AdvancedBatterySnapshot.fromBundle(toBundle()).apply {
+        oemReadings = oemReadings.map {
+            if (it.chargingDiagnostic && it.latestAvailability == OemAvailability.SUCCESS) {
+                it.copy(latestAvailability = OemAvailability.STALE, measurements = emptyList())
+            } else it
+        }
+    }
+}
 
 internal data class DiagnosticsState(
     val basic: AdvancedBatterySnapshot? = null,
@@ -108,14 +124,18 @@ internal data class DiagnosticsState(
                 else -> settledStatus()
             },
             privilegedEnabled = access.enabled,
-            advanced = shell,
+            advanced = shell.expireChargingReadings(),
+            appRaw = appRaw.expireChargingReadings(),
             stale = shell != null && (stale || statsVisible),
             adbGrants = grants,
-            adb = adb.takeIf { grants.isNotEmpty() && grants == adbGrants },
+            adb = adb.takeIf { grants.isNotEmpty() && grants == adbGrants }.expireChargingReadings(),
         )
     }
 
     fun withoutPendingLoad(): DiagnosticsState = copy(
+        advanced = advanced.expireChargingReadings(),
+        appRaw = appRaw.expireChargingReadings(),
+        adb = adb.expireChargingReadings(),
         status = settledStatus(),
         loading = false,
         rawLoading = false,
@@ -193,6 +213,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
     private val accessListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key in PrivilegedAccessSettings.keys) {
             loadGeneration++
+            cancelRaw()
             cancelActiveConnection()
             loadState = LoadState.IDLE
             refreshStats()
@@ -224,6 +245,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
                             loadState != LoadState.IDLE
                         ) status else statusWithoutShellAccess(),
                         stale = true,
+                        advanced = advanced.expireChargingReadings(),
                     )
                 }
             }
@@ -275,8 +297,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
             Shizuku.removeBinderDeadListener(binderDeadListener)
             Shizuku.removeRequestPermissionResultListener(permissionListener)
             loadGeneration++
-            rawGeneration++
-            rawWorker?.interrupt()
+            cancelRaw()
             cancelActiveConnection()
             loadState = LoadState.IDLE
             publish { withoutPendingLoad() }
@@ -295,8 +316,7 @@ internal class DiagnosticsViewModel(application: Application, private val profil
             if (active && state.value.appRaw == null && !state.value.rawLoading) refreshRaw()
             if (!wasStatsVisible && active) refreshStats()
         } else {
-            rawGeneration++
-            rawWorker?.interrupt()
+            cancelRaw()
             if (loadState != LoadState.IDLE) {
                 if (loadState != LoadState.READING_ANDROID) {
                     loadGeneration++
@@ -304,8 +324,6 @@ internal class DiagnosticsViewModel(application: Application, private val profil
                     loadState = LoadState.IDLE
                 }
                 publish { withoutPendingLoad().copy(loading = loadState == LoadState.READING_ANDROID) }
-            } else {
-                publish { copy(rawLoading = false) }
             }
         }
     }
@@ -389,10 +407,17 @@ internal class DiagnosticsViewModel(application: Application, private val profil
     private fun canLoadPrivileged(generation: Int): Boolean =
         state.value.allowsPrivilegedCollection(active, statsVisible) && generation == loadGeneration
 
+    private fun cancelRaw() {
+        rawGeneration++
+        rawWorker?.interrupt()
+        rawWorker = null
+        if (state.value.rawLoading) publish { copy(rawLoading = false) }
+    }
+
     private fun refreshRaw(explicitRefresh: Boolean = false) {
         if (!active || state.value.rawLoading) return
         val generation = ++rawGeneration
-        publish { copy(rawLoading = true, rawStatus = 0) }
+        publish { copy(rawLoading = true, rawStatus = 0, appRaw = appRaw.expireChargingReadings()) }
         val deadline = android.os.SystemClock.elapsedRealtime() + 45_000
         rawWorker = Thread {
             val raw = runCatching {

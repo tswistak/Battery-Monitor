@@ -8,6 +8,8 @@
 package codes.swistak.batterymonitor.monitoring.charginglimit
 
 import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.advancedstats.oem.providers.GoogleBmsCharging
+import codes.swistak.batterymonitor.advancedstats.oem.providers.hasPixelBattery
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
 import java.io.File
 import java.util.concurrent.TimeoutException
@@ -27,6 +29,21 @@ internal class ChargingPowerSupplyDiscovery(
     private val status: MutableMap<String, String>,
 ) {
     private val properties = chargingReportProperties(sony)
+
+    private val googlePaths = if (device.hasPixelBattery()) {
+        (GoogleBmsCharging.markers + GoogleBmsCharging.fields).mapTo(mutableSetOf()) { "battery/$it" }
+    } else emptySet()
+    private val shellGoogleEntries = mutableSetOf<String>()
+    var googleReads: List<String> = emptyList()
+        private set
+    var googleBackend: PrivilegedAccess.Backend? = null
+        private set
+
+    private fun selectGoogle(entries: Set<String>, backend: PrivilegedAccess.Backend?) {
+        if (entries.isEmpty() || !GoogleBmsCharging.recognized(device, entries)) return
+        googleBackend = backend
+        googleReads = GoogleBmsCharging.fields.intersect(entries).map { "battery/$it" }
+    }
 
     private val privilegedPaths = linkedSetOf<String>()
     private var rejected = 0
@@ -53,6 +70,7 @@ internal class ChargingPowerSupplyDiscovery(
 
         val discovered = local + privilegedPaths
         val selected = discovered.sorted().take(MAX_NODES)
+        googleReads = googleReads.take(MAX_NODES - selected.size)
         val selectionCapped = discovered.size > MAX_NODES
         status["power_supply/local_discovered"] = local.size.toString()
         status["power_supply/privileged_discovered"] = privilegedPaths.size.toString()
@@ -67,6 +85,10 @@ internal class ChargingPowerSupplyDiscovery(
     }
 
     private fun localPaths(root: File, supplies: List<String>): Set<String> = buildSet {
+        if ("battery" in supplies && googlePaths.isNotEmpty()) {
+            val entries = googlePaths.filter { File(root, it).isFile }.mapTo(mutableSetOf()) { it.substringAfter('/') }
+            selectGoogle(entries, null)
+        }
         for (supply in supplies) {
             for (property in properties) {
                 val path = "$supply/$property"
@@ -91,11 +113,13 @@ internal class ChargingPowerSupplyDiscovery(
             result == null -> failure(status["power_supply/privileged_failure"] ?: "COMMAND_FAILED")
             else -> parse(result.output)
         }
+        if (outcome == "OK" && result != null) selectGoogle(shellGoogleEntries, result.backend)
         return "$outcome [$backend]"
     }
 
     private fun findCommand(): String {
-        val names = properties.joinToString(" -o ") { "-name '$it'" }
+        val names = (properties.map { "-name '$it'" } + googlePaths.map { "-path '$CHARGING_SUPPLY_ROOT/$it'" })
+            .joinToString(" -o ")
         return $$"""
             printf '$$START\n'
             {
@@ -132,9 +156,16 @@ internal class ChargingPowerSupplyDiscovery(
         text.splitToSequence('\n').filter { it.isNotEmpty() }.forEach { path ->
             val relative = path.removePrefix(prefix)
             when {
+                relative != path && relative in googlePaths -> shellGoogleEntries.add(
+                    relative.substringAfter('/'),
+                )
+
                 relative == path || !isReviewedChargingReportNode(relative, sony, device) -> rejected++
+
                 relative in privilegedPaths -> Unit
+
                 privilegedPaths.size < MAX_NODES -> privilegedPaths.add(relative)
+
                 else -> capped = true
             }
         }

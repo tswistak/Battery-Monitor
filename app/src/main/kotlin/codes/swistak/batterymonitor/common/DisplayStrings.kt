@@ -19,6 +19,7 @@ import android.text.Html
 import android.text.Spanned
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.ChargingRestriction
 import codes.swistak.batterymonitor.settings.LongDurationFormat
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -183,12 +184,21 @@ internal object DisplayStrings {
         return res.configuration.locales[0]
     }
 
+    fun restrictionLabel(reason: ChargingRestriction): String = when (reason) {
+        is ChargingRestriction.Health -> healths[reason.code]
+        ChargingRestriction.TooCold -> res.getString(R.string.diag_charging_too_cold)
+        ChargingRestriction.TooHot -> res.getString(R.string.diag_charging_too_hot)
+    }
+
     fun statusWithoutEstimate(info: BatteryInfo, prediction: BatteryInfo.Prediction = info.prediction): String {
-        val fullyCharged = info.status == BatteryInfo.STATUS_FULLY_CHARGED && info.percent == 100
-        return if (prediction.targetReached && !fullyCharged) {
-            res.getString(R.string.current_target_reached, prediction.targetPercent)
-        } else {
-            statuses[info.status]
+        val fullyCharged = info.status == BatteryInfo.STATUS_FULLY_CHARGED && info.percent == BatteryInfo.FULL_PERCENT
+        val restriction = info.chargingRestriction
+        val reached = if (prediction === info.prediction) info.presentedReachedTarget
+        else prediction.targetPercent.takeIf { prediction.targetReached }
+        return when {
+            restriction != null -> restrictionLabel(restriction)
+            reached != null && !fullyCharged -> res.getString(R.string.current_target_reached, reached)
+            else -> statuses[info.status]
         }
     }
 
@@ -197,7 +207,7 @@ internal object DisplayStrings {
         longDurationFormat: LongDurationFormat,
         prediction: BatteryInfo.Prediction = info.prediction,
     ): Spanned? {
-        if (prediction.whatHappened == BatteryInfo.Prediction.NONE) {
+        if (prediction.whatHappened == BatteryInfo.Prediction.NONE || info.chargingRestricted) {
             return fromHtmlLegacy(
                 "<font color=\"#6fc14b\">" + statusWithoutEstimate(info, prediction) + "</font>",
             )

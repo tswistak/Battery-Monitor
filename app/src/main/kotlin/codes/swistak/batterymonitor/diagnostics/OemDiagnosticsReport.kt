@@ -61,7 +61,9 @@ internal fun StringBuilder.appendOemReadings(
             it.attempt?.elapsedMillis ?: Long.MIN_VALUE
         }.thenByDescending { it.attempt?.wallMillis ?: Long.MIN_VALUE },
     ).distinctBy(OemReading::key)
-        .filter { !includeRaw || it.hasReading || it.provider.startsWith("diagnostics.") }.sortedWith(
+        .filter {
+            !includeRaw || it.hasReading || it.chargingDiagnostic || it.provider.startsWith("diagnostics.")
+        }.sortedWith(
             compareBy(OemReading::provider, OemReading::schema, { it.raw.path }, { it.backend }),
         )
     if (readings.isEmpty()) {
@@ -85,7 +87,7 @@ internal fun StringBuilder.appendOemReadings(
         appendLine()
         for (measurement in reading.measurements) {
             val public = reading.isPublicInterpretation(measurement)
-            if (!includeRaw && !public) continue
+            if (!public && (!includeRaw || reading.chargingDiagnostic)) continue
             if (!includeInterpreted && public && measurement.isComponentEnergyOrPower) continue
             if (includeInterpreted || measurement.scope in setOf(
                     OemScope.RAIL,
@@ -95,7 +97,7 @@ internal fun StringBuilder.appendOemReadings(
                 appendMeasurement(measurement)
             }
         }
-        if (includeRaw) reading.raw.value?.let { raw ->
+        if (includeRaw && !reading.chargingDiagnostic) reading.raw.value?.let { raw ->
             appendLine("  Raw (${reading.raw.sensitivity.name.lowercase(Locale.ROOT)}):")
             raw.lineSequence().forEach { appendLine("    $it") }
         }

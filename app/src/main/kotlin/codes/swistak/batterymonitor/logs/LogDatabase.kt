@@ -22,6 +22,7 @@ import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.core.database.sqlite.transaction
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
@@ -528,21 +529,31 @@ internal class LogDatabase(context: Context?) {
         val record = entry.record
         val status = decodeStatus(record.status)
         if (status[2] == STATUS_SAMPLE) return null
-        val previous = when {
-            status[0] == 5 || (status[0] == 0 && status[2] == 0) -> 2
-            status[0] == 2 && status[2] == 0 -> 0
-            else -> return null
+        val previous = when (historyEventCode(record.status)) {
+            HistoryEvent.DISCONNECTED -> HistoryEvent.CONNECTED
+            HistoryEvent.CONNECTED -> HistoryEvent.DISCONNECTED
+            else -> if (status[0] == BatteryInfo.STATUS_FULLY_CHARGED) HistoryEvent.CONNECTED else return null
         }
         openDBs()
+        val preceding = "time <= ? AND (time < ? OR _id < ?)"
+        val key = arrayOf(record.time.toString(), record.time.toString(), entry.id.toString())
         return checkNotNull(rdb).rawQuery(
-            "SELECT time FROM logs WHERE (time < ? OR (time = ? AND _id < ?)) AND status >= 0 AND status < 100 AND status % 10 = ? ORDER BY time DESC, _id DESC LIMIT 1",
-            arrayOf(
-                record.time.toString(),
-                record.time.toString(),
-                entry.id.toString(),
-                previous.toString(),
-            ),
-        ).use { if (it.moveToFirst()) record.time - it.getLong(0) else null }
+            """SELECT time, status FROM logs WHERE $preceding AND status < 100
+               AND time >= COALESCE((SELECT time FROM logs WHERE $preceding
+                   AND status IN (0, $STATUS_BOOT_COMPLETED) ORDER BY time DESC, _id DESC LIMIT 1), 0)
+               ORDER BY time DESC, _id DESC""",
+            key + key,
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            do {
+                val time = cursor.getLong(0)
+                val code = cursor.getInt(1)
+                val before = if (cursor.moveToNext()) cursor.getInt(1) else null
+                val event = historyEventCode(code, before)
+                if (event != null) return@use (record.time - time).takeIf { event == previous }
+            } while (before != null)
+            null
+        }
     }
 
     fun <T> readLogRecords(block: (Sequence<LogRecord>) -> T): T = readExportRecords(null, null, null) { records ->
@@ -749,11 +760,12 @@ internal class LogDatabase(context: Context?) {
         var insertedPowerEvent = false
         val result = writeWithRetry("Logging battery observation") { _, database ->
             database.transaction {
-                val age = sampler.statusAge(latestBatteryStatus(), observation, elapsed, newStatus)
+                val previous = latestBatteryStatus()
+                val age = sampler.statusAge(previous, observation, elapsed, newStatus)
                 if (age == null) LogResult.Duplicate else {
                     val decoded = decodeStatus(observation.status)
                     val status = encodeStatus(decoded[0], decoded[1], age)
-                    insertedPowerEvent = age == STATUS_NEW && historyEventCode(status) != null
+                    insertedPowerEvent = age == STATUS_NEW && historyEventCode(status, previous?.status) != null
                     insertRecord(observation, status, capturedBySampler = true)
                     val times = observation.affectedHistoryTimes()
                     recordHistoryChange(times.first, times.last)

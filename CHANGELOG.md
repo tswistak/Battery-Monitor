@@ -5,6 +5,7 @@
 ### Fixed
 
 - Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.
+- The charging status no longer flickers at the device’s charging limit.
 
 ## 2.2.3
 

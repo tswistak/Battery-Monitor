@@ -18,6 +18,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemSensitivity
 import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
 import codes.swistak.batterymonitor.advancedstats.oem.isComponentEnergyOrPower
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.PixelBatterySource
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import java.text.NumberFormat
 import java.util.Locale
@@ -119,7 +120,7 @@ private fun OemReading.toRow(
     measurement: OemMeasurement? = null,
     display: DiagnosticsFormat? = null,
 ): DiagnosticRow {
-    val label = measurement?.let { oemMetricLabel(it.metric) } ?: 0
+    val label = measurement?.let { oemMetricLabel(it.metric, provider) } ?: 0
     val unit = measurement?.unit?.symbol
     val timestamp = measurement?.sourceTimestampMillis ?: raw.sourceTimestampMillis
     val sourceClock =
@@ -136,6 +137,7 @@ private fun OemReading.toRow(
             preserveGaugeUnits = OnePlusQpnpSource.entries.any { it.id == provider },
         ),
         rawValue = raw.value,
+        valueLabel = measurement?.let { chargingValueLabel(it, provider) } ?: 0,
         unit = unit ?: "unknown",
         source = measurement?.path ?: raw.path,
         observedAtMillis = raw.time?.wallMillis ?: 0,
@@ -229,7 +231,104 @@ private val wholeBatteryCurrents = setOf(
     "sc27xx_average_current",
 )
 
-private fun oemMetricLabel(metric: String): Int = when (metric) {
+private val googleStateLabels = mapOf(
+    "NORMAL" to R.string.normal,
+    "COLD" to R.string.diag_charging_too_cold,
+    "HOT" to R.string.diag_charging_too_hot,
+    "LONG_LIFE" to R.string.diag_charge_long_life,
+    "ADAPTIVE" to R.string.charging_diagnostics_condition_adaptive,
+)
+
+private val googlePolicyLabels = mapOf(
+    "DEFAULT" to R.string.diag_policy_default,
+    "ADAPTIVE_AON" to R.string.diag_google_adaptive_aon,
+    "ADAPTIVE_AC" to R.string.diag_policy_adaptive_ac,
+    "LONG_LIFE" to R.string.diag_charge_long_life,
+    "FORCE_FULL" to R.string.diag_google_force_full,
+)
+
+private val googleStageLabels = mapOf(
+    "Active" to R.string.diag_google_stage_active,
+    "Done" to R.string.diag_google_stage_done,
+    "Inactive" to R.string.diag_google_inactive,
+    "Disabled" to R.string.diag_google_stage_disabled,
+    "Enabled" to R.string.diag_google_stage_enabled,
+)
+
+private val qpnpProtectionLabels = mapOf(
+    "0" to R.string.diag_qpnp_no_reason,
+    "1" to R.string.diag_qpnp_input_overvoltage,
+    "2" to R.string.diag_qpnp_presence,
+    "3" to R.string.diag_qpnp_timeout,
+    "4" to R.string.diag_qpnp_battery_overvoltage,
+    "5" to R.string.diag_qpnp_hot,
+    "6" to R.string.diag_qpnp_cold,
+    "7" to R.string.diag_qpnp_slightly_cold,
+    "9" to R.string.diag_qpnp_warm,
+)
+
+private fun chargingValueLabel(measurement: OemMeasurement, provider: String): Int {
+    val value = measurement.value
+    return when (measurement.metric) {
+        "google_charging_state" if provider == PixelBatterySource.id -> googleStateLabels[value]
+
+        "google_charging_policy" if provider == PixelBatterySource.id -> googlePolicyLabels[value]
+
+        "google_charge_to_limit" if provider == PixelBatterySource.id && value == "0" -> R.string.diag_google_inactive
+
+        "charge_stage" if provider == PixelBatterySource.id -> googleStageLabels[value]
+
+        "qpnp_protection_reason" -> qpnpProtectionLabels[value]
+
+        "samsung_full_capacity_enable", "samsung_soc_recharge", "samsung_full_capacity_event",
+        "qpnp_battery_user_allowed", "qpnp_input_user_allowed", "qpnp_aicl_complete",
+        -> when (value) {
+            "true", "1" -> R.string.yes
+            "false", "0" -> R.string.diag_no
+            else -> 0
+        }
+
+        else -> 0
+    } ?: 0
+}
+
+private fun oemMetricLabel(metric: String, provider: String): Int = when (metric) {
+    "google_charging_state" -> R.string.diag_google_charging_state
+
+    "google_charging_policy" -> R.string.diag_google_charging_policy
+
+    "google_charging_speed" -> R.string.diag_google_charging_speed
+
+    "google_charge_to_limit" -> R.string.diag_google_charge_to_limit
+
+    "charge_limit" if provider == PixelBatterySource.id -> R.string.diag_google_charge_limit
+
+    "samsung_protect_battery_mode" -> R.string.diag_samsung_protect_battery_mode
+
+    "samsung_maximum_protection_threshold" -> R.string.diag_samsung_maximum_protection_threshold
+
+    "samsung_protection_threshold" -> R.string.diag_samsung_protection_threshold
+
+    "samsung_full_capacity_enable" -> R.string.diag_samsung_full_capacity_enable
+
+    "samsung_full_capacity_threshold" -> R.string.diag_samsung_full_capacity_threshold
+
+    "samsung_soc_recharge" -> R.string.diag_samsung_soc_recharge
+
+    "samsung_full_capacity_event" -> R.string.diag_samsung_full_capacity_event
+
+    "qpnp_battery_user_allowed" -> R.string.diag_qpnp_battery_user_allowed
+
+    "qpnp_input_user_allowed" -> R.string.diag_qpnp_input_user_allowed
+
+    "qpnp_aicl_complete" -> R.string.diag_qpnp_aicl_complete
+
+    "qpnp_aicl_limit" -> R.string.diag_qpnp_aicl_limit
+
+    "qpnp_thermal_level" -> R.string.diag_qpnp_thermal_level
+
+    "qpnp_protection_reason" -> R.string.diag_qpnp_protection_reason
+
     "battery_temperature", "log_battery_temperature", "temperature" -> R.string.current_temperature
 
     "battery_voltage", "log_battery_voltage", "voltage", "voltage_now" -> R.string.current_voltage

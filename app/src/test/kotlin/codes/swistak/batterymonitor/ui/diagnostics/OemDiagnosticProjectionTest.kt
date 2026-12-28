@@ -17,6 +17,7 @@ import codes.swistak.batterymonitor.advancedstats.oem.OemReading
 import codes.swistak.batterymonitor.advancedstats.oem.OemScope
 import codes.swistak.batterymonitor.advancedstats.oem.OemSensitivity
 import codes.swistak.batterymonitor.advancedstats.oem.OemUnit
+import codes.swistak.batterymonitor.advancedstats.oem.providers.GoogleBmsCharging
 import codes.swistak.batterymonitor.diagnostics.appendOemReadings
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 import org.junit.Assert.assertEquals
@@ -27,6 +28,105 @@ import java.util.Locale
 
 class OemDiagnosticProjectionTest {
     private val format = DiagnosticsFormat(2, false, Locale.US)
+
+    @Test
+    fun `Google CSI and policy localize code five separately and retain its raw origin`() {
+        val data = snapshot(googleReading("charging_state", "5"), googleReading("charging_policy", "5"))
+        val rows = interpretedOemDiagnosticGroups(listOf(data), format).single().rows
+        val state = rows.single { it.source.endsWith("/charging_state") }
+        val vote = rows.single { it.source.endsWith("/charging_policy") }
+        assertTrue(state.label != 0 && vote.label != 0 && state.label != vote.label)
+        assertTrue(state.valueLabel != 0 && vote.valueLabel != 0 && state.valueLabel != vote.valueLabel)
+        assertEquals("ADAPTIVE", state.oem?.normalizedValue)
+        assertEquals("FORCE_FULL", vote.oem?.normalizedValue)
+        for (row in listOf(state, vote)) {
+            assertEquals("5", row.rawValue)
+            assertEquals(row.valueLabel.toString(), formattedDiagnosticValue(row, Int::toString))
+        }
+        assertEquals(0, chargingRow("google_charging_policy", "ADAPTIVE").valueLabel)
+        assertEquals(0, chargingRow("google_charging_state", "FORCE_FULL").valueLabel)
+        assertEquals(0, chargingRow("google_charging_policy", "FORCE_FULL", provider = "other").valueLabel)
+    }
+
+    @Test
+    fun `Google adaptive threshold is distinct from a device cap and relative speed preserves zero`() {
+        val adaptive = chargingRow("charge_limit", "80", OemUnit.PERCENT)
+        val other = chargingRow("charge_limit", "80", OemUnit.PERCENT, provider = "another.provider")
+        assertTrue(adaptive.label != 0 && adaptive.label != other.label)
+        assertEquals("80%", adaptive.value)
+        assertTrue(chargingRow("charge_stage", "Active").valueLabel != 0)
+        val speed = chargingRow("google_charging_speed", "0", OemUnit.PERCENT)
+        assertTrue(speed.label != 0)
+        assertEquals("0%", formattedDiagnosticValue(speed, Int::toString))
+        val inactive = chargingRow("google_charge_to_limit", "0", OemUnit.PERCENT)
+        assertTrue(inactive.valueLabel != 0)
+        assertEquals("0", inactive.rawValue)
+    }
+
+    @Test
+    fun `retained policy is kept in Raw without claiming a current override`() {
+        val stale = googleReading("charging_policy", "5").copy(
+            retained = true,
+            latestAvailability = OemAvailability.FAILED,
+        )
+        val snapshots = listOf(snapshot(stale))
+        assertTrue(interpretedOemDiagnosticGroups(snapshots, format).isEmpty())
+        val raw = rawOemDiagnosticGroups(snapshots).single().rows.single()
+        assertTrue(raw.retained && raw.checkFailed)
+        assertEquals("5", raw.rawValue)
+    }
+
+    @Test
+    fun `charging reports only export approved normalized fields even when Raw is included`() {
+        val known = googleReading("charging_state", "5")
+        val unknown = reading("pixel.google_battery", "/sys/class/power_supply/battery/charging_policy").copy(
+            raw = OemRaw("/sys/class/power_supply/battery/charging_policy", "unrecognized input"),
+        )
+        val snapshots = listOf(snapshot(known, unknown))
+        val raw = rawOemDiagnosticGroups(snapshots)
+        assertTrue(raw.single().rows.any { it.rawValue == "unrecognized input" })
+        val groups = interpretedOemDiagnosticGroups(snapshots, format) + raw
+        val report = diagnosticReport(groups, Int::toString, includeRaw = true)
+        assertTrue(report.contains("normalized=ADAPTIVE"))
+        assertFalse(report.contains("unrecognized input"))
+        assertFalse(report.contains("raw=5"))
+    }
+
+    @Test
+    fun `driver flags and protection reasons remain distinct from version specific modes`() {
+        val qpnp = "oneplus.qpnp_smbcharger"
+        val permitted = chargingRow("qpnp_battery_user_allowed", "1", provider = qpnp)
+        val hot = chargingRow("qpnp_protection_reason", "5", provider = qpnp)
+        assertTrue(permitted.valueLabel != 0 && hot.valueLabel != 0 && permitted.valueLabel != hot.valueLabel)
+        assertEquals(0, chargingRow("qpnp_protection_reason", "8", provider = qpnp).valueLabel)
+        val samsung = "samsung.battery_protection"
+        val mode = chargingRow("samsung_protect_battery_mode", "2", provider = samsung)
+        assertTrue(mode.label != 0)
+        assertEquals(0, mode.valueLabel)
+        assertEquals("2", mode.value)
+        val maximum = chargingRow("samsung_maximum_protection_threshold", "90", OemUnit.PERCENT, samsung)
+        val default = chargingRow("samsung_protection_threshold", "85", OemUnit.PERCENT, samsung)
+        assertTrue(maximum.label != 0 && default.label != 0 && maximum.label != default.label)
+    }
+
+    private fun googleReading(field: String, raw: String): OemReading {
+        val path = "/sys/class/power_supply/battery/$field"
+        val measurement = checkNotNull(GoogleBmsCharging.measurement(path, raw))
+        val reading = reading("pixel.google_battery", path, measurement)
+        return reading.copy(raw = reading.raw.copy(value = raw))
+    }
+
+    private fun chargingRow(
+        name: String,
+        value: String,
+        unit: OemUnit = OemUnit.NONE,
+        provider: String = "pixel.google_battery",
+    ): DiagnosticRow {
+        val path = "/sys/class/power_supply/battery/${name.removePrefix("google_")}"
+        val reading = reading(provider, path, metric(name, path, value, unit, OemScope.CHARGER))
+        val data = snapshot(reading.copy(raw = reading.raw.copy(value = value)))
+        return interpretedOemDiagnosticGroups(listOf(data), format).single().rows.single()
+    }
 
     @Test
     fun `Samsung equivalent discharge cycles use the localized label and Shizuku source name`() {

@@ -1,0 +1,204 @@
+/*
+    Copyright (c) 2026 Tomasz Świstak <tomasz@swistak.codes>
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+*/
+package codes.swistak.batterymonitor.logs
+
+import android.app.Application
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.batteryHistoryObservation
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = Application::class)
+class HistoryConnectionTest {
+    private var widgetChanges = 0
+    private var historyChanges = 0
+    private val context = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
+        override fun getApplicationContext(): Context = this
+
+        override fun sendBroadcast(intent: Intent) {
+            when (intent.action) {
+                WidgetSettingsReceiver.ACTION_HISTORY_CHANGED -> widgetChanges++
+                LogDatabase.ACTION_HISTORY_CHANGED -> historyChanges++
+            }
+        }
+    }
+    private val database = LogDatabase(context)
+    private var sampler = BatteryHistorySampler()
+    private var previousStatus: Int? = null
+    private val range = HistoryRangeState(0, 900_000)
+
+    @After
+    fun close() = database.close()
+
+    private fun observe(seconds: Long, status: Int, current: Long?, level: Int = 80, plugged: Int = 1) {
+        val fields = mapOf("level" to level, "scale" to 100, "plugged" to plugged, "status" to status)
+        val time = seconds * 1000
+        val observation = batteryHistoryObservation(fields, time, current, null, level)
+        val changed = previousStatus != observation.status
+        previousStatus = observation.status
+        assertEquals(LogResult.Inserted, database.logObservation(observation, time, sampler, true, changed))
+        assertEquals(LogResult.Duplicate, database.logObservation(observation, time, sampler, true))
+    }
+
+    private fun rows() = database.readExportRecords(null, null, null) { it.toList() }
+
+    private fun assertMarkers(records: List<HistoryRecord>, expected: List<Pair<Long, Int>>) {
+        val chart = historyChart(range, records.asSequence())
+        val metric = HistoryMetric.LEVEL
+        val detail = detailedHistoryCharts(range, range, listOf(metric), 300, records.asSequence()).getValue(metric)
+        assertEquals(expected, chart.events.map { it.first to it.code })
+        assertEquals(expected, detail.events.map { it.key.time to it.code })
+    }
+
+    @Test
+    fun rawPausesAndResumesDoNotRestartThePhysicalSession() {
+        observe(0, BatteryInfo.STATUS_CHARGING, 320_000, level = 79)
+        observe(120, BatteryInfo.STATUS_CHARGING, 7_500)
+        observe(180, BatteryInfo.STATUS_NOT_CHARGING, -6_000)
+        sampler = BatteryHistorySampler(sampler.lastRecordedElapsed)
+        observe(360, BatteryInfo.STATUS_CHARGING, 6_562)
+        observe(480, BatteryInfo.STATUS_NOT_CHARGING, 0)
+        observe(600, BatteryInfo.STATUS_CHARGING, null)
+        assertEquals(1, widgetChanges)
+        observe(720, BatteryInfo.STATUS_DISCHARGING, -90_000, plugged = 0)
+        observe(780, BatteryInfo.STATUS_NOT_CHARGING, 0)
+        assertEquals(3, widgetChanges)
+
+        val records = rows()
+        assertEquals(records.size, historyChanges)
+        assertEquals(listOf(2, 2, 4, 2, 4, 2, 0, 4), records.map { LogDatabase.decodeStatus(it.record.status)[0] })
+        assertEquals(
+            listOf(320_000L, 7_500L, -6_000L, 6_562L, 0L, null, -90_000L, 0L),
+            records.map { it.record.currentMicroAmps },
+        )
+        assertEquals(720_000L, database.historyDuration(records[6]))
+        for (index in listOf(3, 5)) {
+            assertEquals("charging", historyFilterKey(records[index].record.status))
+            assertNull(database.historyDuration(records[index]))
+        }
+        assertMarkers(
+            records,
+            listOf(
+                0L to HistoryEvent.CONNECTED,
+                720_000L to HistoryEvent.DISCONNECTED,
+                780_000L to HistoryEvent.CONNECTED,
+            ),
+        )
+    }
+
+    @Test
+    fun reconnectingWhilePausedStartsANewDurationEvenIfChargingNeverResumes() {
+        observe(0, BatteryInfo.STATUS_CHARGING, null)
+        observe(60, BatteryInfo.STATUS_DISCHARGING, null, plugged = 0)
+        observe(90, BatteryInfo.STATUS_NOT_CHARGING, null)
+        observe(180, BatteryInfo.STATUS_DISCHARGING, null, plugged = 0)
+        val records = rows()
+        assertEquals(90_000L, database.historyDuration(records.last()))
+        assertMarkers(records.drop(2), listOf(180_000L to HistoryEvent.DISCONNECTED))
+
+        // A zoomed viewport can still see the preceding unplug inside its retained range.
+        assertDetailedMarkers(90_000, listOf(90_000L to HistoryEvent.CONNECTED, 180_000L to HistoryEvent.DISCONNECTED))
+    }
+
+    @Test
+    fun connectingWhenFullStartsTheDurationBeforeChargingResumes() =
+        assertConnectionBeforeCharging(BatteryInfo.STATUS_FULLY_CHARGED)
+
+    @Test
+    fun connectingWhileDischargingStartsTheDurationBeforeChargingResumes() =
+        assertConnectionBeforeCharging(BatteryInfo.STATUS_DISCHARGING)
+
+    private fun assertConnectionBeforeCharging(firstStatus: Int) {
+        observe(0, BatteryInfo.STATUS_DISCHARGING, null, level = 100, plugged = 0)
+        observe(30, firstStatus, null, level = 100)
+        observe(60, BatteryInfo.STATUS_NOT_CHARGING, null, level = 99)
+        observe(90, BatteryInfo.STATUS_CHARGING, null, level = 99)
+        observe(150, BatteryInfo.STATUS_DISCHARGING, null, level = 99, plugged = 0)
+        val records = rows()
+        val expected = listOf(30_000L to HistoryEvent.CONNECTED, 150_000L to HistoryEvent.DISCONNECTED)
+        assertEquals(120_000L, database.historyDuration(records.last()))
+        assertMarkers(records, listOf(0L to HistoryEvent.DISCONNECTED) + expected)
+        assertDetailedMarkers(30_000, expected)
+        // Legacy rows recorded a charging resume as NEW even without an intervening unplug.
+        val resume = LogDatabase.encodeStatus(BatteryInfo.STATUS_CHARGING, 1, LogDatabase.STATUS_NEW)
+        assertNull(historyEventCode(resume, records[1].record.status))
+    }
+
+    private fun assertDetailedMarkers(start: Long, expected: List<Pair<Long, Int>>) {
+        val component = HistoryComponentSeries(
+            PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "CPU"),
+            HistoryComponentQuantity.AVERAGE_POWER,
+        )
+        val charts = runBlocking {
+            LogsRepository(context).detailedCharts(
+                range,
+                listOf(HistoryMetric.LEVEL, component),
+                HistoryRangeState(start, range.end),
+                pixelWidth = 300,
+            )
+        }
+        for (chart in charts.values) {
+            assertEquals(expected, chart.events.map { it.key.time to it.code })
+        }
+    }
+
+    @Test
+    fun chargingAndFullDurationsUseTheLastPhysicalBoundaryEvenWithTiedTimes() {
+        observe(0, BatteryInfo.STATUS_DISCHARGING, null, plugged = 0)
+        observe(30, BatteryInfo.STATUS_CHARGING, null, level = 99)
+        observe(90, BatteryInfo.STATUS_FULLY_CHARGED, null, level = 100)
+        observe(90, BatteryInfo.STATUS_DISCHARGING, null, level = 100, plugged = 0)
+        assertEquals(listOf(null, 30_000L, 60_000L, 60_000L), rows().map(database::historyDuration))
+    }
+
+    @Test
+    fun sourceChangesAreRecordedWithoutNewConnectionsAndDurationsNeverCrossBoot() {
+        observe(0, BatteryInfo.STATUS_CHARGING, null)
+        observe(1, BatteryInfo.STATUS_CHARGING, null, plugged = BatteryInfo.PLUGGED_USB)
+        observe(2, BatteryInfo.STATUS_CHARGING, null, plugged = BatteryInfo.PLUGGED_UNKNOWN)
+        observe(3, BatteryInfo.STATUS_CHARGING, null)
+        val connected = rows()
+        assertEquals(listOf(1, 2, 3, 1), connected.map { LogDatabase.decodeStatus(it.record.status)[1] })
+        assertMarkers(connected, listOf(0L to HistoryEvent.CONNECTED))
+        database.logBoot(4_000)
+        observe(5, BatteryInfo.STATUS_DISCHARGING, null, plugged = 0)
+        assertNull(database.historyDuration(rows().last()))
+    }
+
+    @Test
+    fun legacyResumeRowsRemainIntactWithoutSplittingChartOrDuration() {
+        val statuses = listOf(12, 14, 12, 0)
+        database.addLogs(
+            statuses.asSequence().mapIndexed { index, status ->
+                LogRecord(status, 80, index * 60_000L, null, null)
+            },
+        )
+        val records = rows()
+        assertEquals(statuses, records.map { it.record.status })
+        assertMarkers(records, listOf(0L to HistoryEvent.CONNECTED, 180_000L to HistoryEvent.DISCONNECTED))
+        assertEquals(180_000L, database.historyDuration(records.last()))
+    }
+}

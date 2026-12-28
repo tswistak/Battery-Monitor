@@ -8,11 +8,16 @@
 package codes.swistak.batterymonitor.monitoring.presentation
 
 import android.os.Bundle
+import codes.swistak.batterymonitor.monitoring.AndroidChargingProfile
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import codes.swistak.batterymonitor.monitoring.ChargingRestriction
 import codes.swistak.batterymonitor.monitoring.Predictor
 import codes.swistak.batterymonitor.monitoring.PredictorRecentState
 import codes.swistak.batterymonitor.monitoring.PredictorStoredState
+import codes.swistak.batterymonitor.monitoring.chargingRestriction
+import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
+import codes.swistak.batterymonitor.monitoring.reachedDeviceLimit
 
 internal data class PredictionSnapshot(
     val direction: Int,
@@ -43,7 +48,20 @@ internal data class MonitoringSnapshot(
     val fieldSources: Map<String, String> = emptyMap(),
     val fieldMeasurementTimes: Map<String, BatteryMeasurementTime> = emptyMap(),
     val effectivePredictionTargetPercent: Int = configuredPrediction.targetPercent,
+    val resolvedChargingTarget: ResolvedTarget? = null,
+    val chargingTargetPending: Boolean = false,
+    val connectionStartElapsedMillis: Long? = null,
+    val connectionStartPercent: Int? = null,
+    val connectionObservedOnly: Boolean = false,
+    val lastStatusElapsedMillis: Long? = null,
+    val chargingProfile: AndroidChargingProfile = AndroidChargingProfile.UNKNOWN,
 ) {
+    val chargingRestriction: ChargingRestriction?
+        get() = chargingRestriction(plugged, status, health, chargingProfile)
+    val reachedDeviceLimit: Int?
+        get() = reachedDeviceLimit(resolvedChargingTarget, levelPercent, plugged, status, chargingRestriction)
+            ?.takeIf { !chargingTargetPending && observedAtMillis > 0 && it == effectivePredictionTargetPercent }
+
     companion object {
         const val FIELD_PREDICTOR_DATA = "monitoring_predictor_data"
 
@@ -113,6 +131,13 @@ internal data class MonitoringSnapshot(
                 configuredPrediction = info.prediction.toSnapshot(),
                 fullRangePrediction = info.fullRangePrediction.toSnapshot(),
                 effectivePredictionTargetPercent = info.effectivePredictionTargetPercent,
+                resolvedChargingTarget = info.resolvedChargingTarget,
+                chargingTargetPending = info.chargingTargetPending,
+                connectionStartElapsedMillis = info.connection?.elapsedMillis,
+                connectionStartPercent = info.connection?.percent,
+                connectionObservedOnly = info.connection?.observedOnly == true,
+                lastStatusElapsedMillis = info.lastStatusElapsedMillis,
+                chargingProfile = info.chargingProfile,
                 observedAtMillis = bundle.getLong(MonitoringConnection.FIELD_OBSERVED_AT),
                 predictorData = predictorData,
                 recentPredictorData = bundle.getBundle(FIELD_RECENT_PREDICTOR_DATA)

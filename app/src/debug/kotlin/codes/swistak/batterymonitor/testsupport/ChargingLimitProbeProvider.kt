@@ -24,9 +24,17 @@ import android.os.Process
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
 import codes.swistak.batterymonitor.monitoring.charginglimit.resolveDetectedChargingTarget
 
+private const val MAIN_QUEUE_TIMEOUT_SECONDS = 5L
+
 internal class ChargingLimitProbeProvider : ContentProvider() {
     override fun onCreate() = true
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        if (method == "awaitMonitorMain") {
+            val drained = java.util.concurrent.CountDownLatch(1)
+            android.os.Handler(android.os.Looper.getMainLooper()).post { drained.countDown() }
+            check(drained.await(MAIN_QUEUE_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS))
+            return Bundle.EMPTY
+        }
         require(method == "read")
         val target =
             resolveDetectedChargingTarget(ChargingLimitContentProvider.read(requireNotNull(context)))

@@ -103,8 +103,10 @@ internal fun detailedComponentChart(
 ): DetailedHistoryChartModel {
     val reducer = DetailedHistoryReducer(range, viewport, series, pixelWidth, null)
     points.forEach { reducer.addPoint(it, null) }
+    var previousStatus: Int? = null
     for (event in events) {
-        historyEventCode(event.record.status)?.let { reducer.addEvent(event.key, it) }
+        historyEventCode(event.record.status, previousStatus)?.let { reducer.addEvent(event.key, it) }
+        previousStatus = event.record.status
     }
     return reducer.model()
 }
@@ -189,6 +191,9 @@ private class DetailedHistoryReducer(
     private var maximum: Double? = null
     private var segment = 0L
     private var previous: HistoryPoint? = null
+
+    private var previousStatus: Int? = null
+
     fun add(entry: HistoryRecord) {
         val record = entry.record
         val value = historyObservationValue(metric as HistoryMetric, record)
@@ -204,7 +209,8 @@ private class DetailedHistoryReducer(
                 gapThresholdMillis,
             )
         ) segment++
-        addPoint(HistoryPoint(entry.key, value, segment), historyEventCode(record.status))
+        addPoint(HistoryPoint(entry.key, value, segment), historyEventCode(record.status, previousStatus))
+        previousStatus = record.status
     }
 
     private fun bucketIndex(time: Long): Int =

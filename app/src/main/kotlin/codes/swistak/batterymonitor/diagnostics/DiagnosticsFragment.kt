@@ -498,9 +498,8 @@ class DiagnosticsFragment :
         LaunchedEffect(state, revision) {
             if (state.monitorReport != null) return@LaunchedEffect
             val appContext = requireContext().applicationContext
-            val current =
-                ViewModelProvider(requireActivity())[DiagnosticsViewModel::class.java].state.value
-            val appResult = current.appRaw?.let { Result.success(it) } ?: withTimeoutOrNull(
+            val diagnostics = ViewModelProvider(requireActivity())[DiagnosticsViewModel::class.java].state
+            val appResult = diagnostics.value.appRaw?.let { Result.success(it) } ?: withTimeoutOrNull(
                 REPORT_OEM_TIMEOUT_MS.milliseconds,
             ) {
                 runInterruptible(Dispatchers.IO) {
@@ -511,6 +510,7 @@ class DiagnosticsFragment :
                     }
                 }
             }
+            val current = diagnostics.value
             val access = PrivilegedAccessSettings.read(settingsPreferences)
             val shizuku = shizukuReportStatus()
             val root = rootAvailable
@@ -554,7 +554,12 @@ class DiagnosticsFragment :
                         appContext,
                         root,
                         shizuku,
-                        listOfNotNull(current.basic, appResult?.getOrNull(), adb, advanced),
+                        listOfNotNull(
+                            current.basic,
+                            current.appRaw ?: appResult?.getOrNull(),
+                            adb,
+                            advanced,
+                        ),
                         limitations,
                     ).withPowerMonitorReport(monitors)
                 }

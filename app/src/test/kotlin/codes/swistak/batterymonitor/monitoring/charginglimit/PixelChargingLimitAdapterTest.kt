@@ -33,39 +33,75 @@ class PixelChargingLimitAdapterTest {
         setOf(ReadSource.SYSTEM_API, ReadSource.PRIVILEGED_SHELL),
     )
 
-    @Test
-    fun `Pixel 7a report A has no usable hardware signal while unplugged and settings fail`() {
-        // The report did not disclose the failure category. Simulate failed reads in each labeled mode.
-        val failed = ReadResult.Failed(ReadFailureReason.EXCEPTION, ReadSource.CONTENT_RESOLVER)
-        for (condition in listOf(
-            ChargingDiagnosticCondition.Off,
-            ChargingDiagnosticCondition.Fixed(80),
-            ChargingDiagnosticCondition.Adaptive,
-        )) {
-            context.broadcast(plugged = false, chargingStatus = 1, level = 20)
-            assertEquals(HardwareSignal.IGNORED_UNPLUGGED, signal())
-            val state = detect(failed, failed) as ChargingLimitState.Unavailable
-            assertEquals(condition.reportLabel, ChargingLimitUnavailableReason.READ_FAILED, state.reason)
-        }
-    }
+    private data class Sample(val plugged: Boolean, val level: Int, val profile: Int, val signal: HardwareSignal)
+
+    private val unplugged69 = Sample(false, 69, 1, HardwareSignal.IGNORED_UNPLUGGED)
+    private val unplugged20 = Sample(false, 20, 1, HardwareSignal.IGNORED_UNPLUGGED)
+    private val longLife = Sample(true, 80, 4, HardwareSignal.LONG_LIFE)
+    private val adaptive = Sample(true, 80, 5, HardwareSignal.ADAPTIVE)
+    private val normal = Sample(true, 80, 1, HardwareSignal.NORMAL)
+    private val config = ChargingLimitEvidence(
+        ChargingLimitEvidenceKind.CONFIG_SETTING,
+        setOf(ReadSource.PRIVILEGED_SHELL),
+    )
+    private val disabled = ChargingLimitState.NoFixedLimit(NoFixedLimitKind.DISABLED, config)
+
+    // Both settings failed in P2 and P4. The failure category is simulated.
+    private val failed = ReadResult.Failed(ReadFailureReason.EXCEPTION, ReadSource.CONTENT_RESOLVER)
+    private val unavailable = ChargingLimitState.Unavailable(
+        ChargingLimitUnavailableReason.READ_FAILED,
+        "pixel",
+        failed.reason.name,
+    )
 
     @Test
-    fun `Pixel 7a report B distinguishes fixed adaptive and disabled while status stays charging at eighty`() {
-        context.broadcast(plugged = true, chargingStatus = 4)
-        assertEquals(HardwareSignal.LONG_LIFE, signal())
-        assertEquals(ChargingLimitState.Fixed(80, evidence = combined), detect(shell("1"), shell("0")))
+    fun `P1_1 disabled`() = verify(unplugged69, shell("0"), shell("0"), disabled)
 
-        context.broadcast(plugged = true, chargingStatus = 5)
-        assertEquals(HardwareSignal.ADAPTIVE, signal())
-        assertEquals(
-            ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, combined),
-            detect(shell("0"), shell("1")),
-        )
+    @Test
+    fun `P1_2 fixed`() = verify(unplugged69, shell("1"), shell("0"), ChargingLimitState.Fixed(80, 80, config))
 
-        context.broadcast(plugged = true, chargingStatus = 1)
-        assertEquals(HardwareSignal.NORMAL, signal())
-        val config = ChargingLimitEvidence(ChargingLimitEvidenceKind.CONFIG_SETTING, setOf(ReadSource.PRIVILEGED_SHELL))
-        assertEquals(ChargingLimitState.NoFixedLimit(NoFixedLimitKind.DISABLED, config), detect(shell("0"), shell("0")))
+    @Test
+    fun `P1_3 adaptive`() =
+        verify(unplugged69, shell("0"), shell("1"), ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, config))
+
+    @Test
+    fun `P2_1 disabled`() = verify(unplugged20, failed, failed, unavailable)
+
+    @Test
+    fun `P2_2 fixed`() = verify(unplugged20, failed, failed, unavailable)
+
+    @Test
+    fun `P2_3 adaptive`() = verify(unplugged20, failed, failed, unavailable)
+
+    @Test
+    fun `P3_1 fixed`() = verify(longLife, shell("1"), shell("0"), ChargingLimitState.Fixed(80, 80, combined))
+
+    @Test
+    fun `P3_2 adaptive`() =
+        verify(adaptive, shell("0"), shell("1"), ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, combined))
+
+    @Test
+    fun `P3_3 disabled`() = verify(normal, shell("0"), shell("0"), disabled)
+
+    @Test
+    fun `P4_1 fixed`() = verify(longLife, failed, failed, ChargingLimitState.Fixed(80, 80, hardware))
+
+    @Test
+    fun `P4_2 adaptive`() =
+        verify(adaptive, failed, failed, ChargingLimitState.NoFixedLimit(NoFixedLimitKind.ADAPTIVE, hardware))
+
+    @Test
+    fun `P4_3 disabled`() = verify(normal, failed, failed, unavailable)
+
+    private fun verify(
+        sample: Sample,
+        mode: ReadResult<String>,
+        adaptiveSetting: ReadResult<String>,
+        expected: ChargingLimitState,
+    ) {
+        context.broadcast(sample.plugged, sample.profile, sample.level)
+        assertEquals(sample.signal, signal())
+        assertEquals(expected, detect(mode, adaptiveSetting))
     }
 
     @Test
@@ -198,11 +234,20 @@ internal class BatteryContext : ContextWrapper(RuntimeEnvironment.getApplication
         return sticky
     }
 
-    fun broadcast(plugged: Boolean, chargingStatus: Int, level: Int = 80, status: Int = if (plugged) 2 else 3) {
+    fun broadcast(
+        plugged: Boolean,
+        chargingStatus: Int,
+        level: Int = 80,
+        status: Int = if (plugged) {
+            BatteryManager.BATTERY_STATUS_CHARGING
+        } else {
+            BatteryManager.BATTERY_STATUS_DISCHARGING
+        },
+    ) {
         sticky = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
             putExtra(BatteryManager.EXTRA_LEVEL, level)
             putExtra(BatteryManager.EXTRA_SCALE, 100)
-            putExtra(BatteryManager.EXTRA_PLUGGED, if (plugged) 1 else 0)
+            putExtra(BatteryManager.EXTRA_PLUGGED, if (plugged) BatteryManager.BATTERY_PLUGGED_AC else 0)
             putExtra(BatteryManager.EXTRA_STATUS, status)
             putExtra(BatteryManager.EXTRA_CHARGING_STATUS, chargingStatus)
         }

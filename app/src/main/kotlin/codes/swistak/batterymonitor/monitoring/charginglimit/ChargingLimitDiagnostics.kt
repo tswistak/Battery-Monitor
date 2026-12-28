@@ -14,7 +14,10 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import codes.swistak.batterymonitor.advancedstats.PowerSupplyReadPolicy
+import codes.swistak.batterymonitor.advancedstats.oem.OemAvailability
 import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
+import codes.swistak.batterymonitor.advancedstats.oem.OemRaw
+import codes.swistak.batterymonitor.advancedstats.oem.providers.GoogleBmsCharging
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
 import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.privileged.PrivilegedAccess
@@ -98,9 +101,9 @@ internal class ChargingLimitDiagnostics(
 
     private data class ShellCommandRead(val output: String?, val exitCode: Int)
 
-    private sealed interface BulkNodeRead {
-        data class Value(val value: String, val source: String) : BulkNodeRead
-        data class Failed(val source: String) : BulkNodeRead
+    private sealed class BulkNodeRead(val source: String, val sampledAt: Instant) {
+        class Value(val value: String, source: String, at: Instant) : BulkNodeRead(source, at)
+        class Failed(source: String, at: Instant) : BulkNodeRead(source, at)
     }
 
     private val appContext = context.applicationContext
@@ -287,12 +290,14 @@ internal class ChargingLimitDiagnostics(
         val selectedPaths = discovery.select(localRoot, privilegedCommand.takeIf { privilegedAccessEnabled() })
         val directReads = selectedPaths.associateWith { readPowerSupplyNodeDirect(File(localRoot, it)) }
         val pathsNeedingPrivilegedRead = directReads.filterValues { it !is ReadResult.Value }.keys
+        val googleBatch = if (discovery.googleBackend != null) discovery.googleReads else emptyList()
         val privilegedReads = if (privilegedAccessEnabled() && !Thread.currentThread().isInterrupted) {
-            readPowerSupplyNodesInBatches(pathsNeedingPrivilegedRead.toList(), sectionStatus)
+            readPowerSupplyNodesInBatches(googleBatch + pathsNeedingPrivilegedRead, sectionStatus)
         } else {
             emptyMap()
         }
-        val unreadable = pathsNeedingPrivilegedRead.size - privilegedReads.values.count { it is BulkNodeRead.Value }
+        collectGoogleContext(discovery, localRoot, privilegedReads, sectionStatus)
+        val unreadable = pathsNeedingPrivilegedRead.count { privilegedReads[it] !is BulkNodeRead.Value }
         sectionStatus["power_supply/readable"] = (selectedPaths.size - unreadable).toString()
         sectionStatus["power_supply/unreadable"] = unreadable.toString()
 
@@ -313,6 +318,50 @@ internal class ChargingLimitDiagnostics(
                 }
             }
         }
+    }
+
+    private fun collectGoogleContext(
+        discovery: ChargingPowerSupplyDiscovery,
+        root: File,
+        reads: Map<String, BulkNodeRead>,
+        status: MutableMap<String, String>,
+    ) {
+        val backend = discovery.googleBackend
+        for (relative in discovery.googleReads) {
+            val path = "$CHARGING_SUPPLY_ROOT/$relative"
+            val shell = reads[relative]
+            val changed = shell is BulkNodeRead.Value && shell.source != backend?.name
+            val reading = when {
+                backend == null -> googleLocalRead(path, File(root, relative))
+                changed || shell !is BulkNodeRead.Value -> OemRaw(path, availability = OemAvailability.FAILED)
+                else -> OemRaw(path, shell.value)
+            }
+            val checked = GoogleBmsCharging.classify(reading)
+            val result = checked.value?.takeIf { checked.availability == OemAvailability.SUCCESS }
+                ?.let { GoogleBmsCharging.measurement(path, it) }
+            status["google_bms/${relative.substringAfter('/')}"] = buildString {
+                append("source=$path sampled_at=${shell?.sampledAt ?: Instant.now()}")
+                append(" access=${shell?.source ?: backend?.name ?: "APP_FILE"} availability=${checked.availability}")
+                if (result != null) append(" ${result.metric}=${result.value}${result.unit.symbol.orEmpty()}")
+                if (changed) append(" reason=ACCESS_CHANGED")
+                result?.note?.let { append(" reason=$it") }
+            }
+        }
+    }
+
+    private fun googleLocalRead(path: String, file: File): OemRaw = when (val read = readPowerSupplyNodeDirect(file)) {
+        is ReadResult.Value -> OemRaw(path, read.value)
+
+        is ReadResult.Absent -> OemRaw(path, availability = OemAvailability.MISSING)
+
+        is ReadResult.Failed -> OemRaw(
+            path,
+            availability = when (read.reason) {
+                ReadFailureReason.ACCESS_DENIED -> OemAvailability.INACCESSIBLE
+                ReadFailureReason.INVALID_OUTPUT -> OemAvailability.MALFORMED
+                else -> OemAvailability.FAILED
+            },
+        )
     }
 
     private fun readPowerSupplyNodeDirect(file: File): ReadResult<String> {
@@ -346,6 +395,8 @@ internal class ChargingLimitDiagnostics(
             val absolutePaths = batch.map { "$CHARGING_SUPPLY_ROOT/$it" }
             val command = buildPowerSupplyBatchCommand(absolutePaths)
             val read = runPrivilegedCommand(command)
+            val sampledAt = Instant.now()
+            val failed = BulkNodeRead.Failed(read.source, sampledAt)
             sectionStatus["power_supply/read_batch_${index + 1}"] = read.status
             val absoluteToRelative = absolutePaths.zip(batch).toMap()
             read.output?.lineSequence()?.forEach { line ->
@@ -355,13 +406,13 @@ internal class ChargingLimitDiagnostics(
                     it.isNotBlank() && it.length <= MAX_POWER_SUPPLY_VALUE_LENGTH
                 }
                 result[relative] = if (fields.getOrNull(1) == "OK" && value != null && relative !in result) {
-                    BulkNodeRead.Value(value, read.source)
+                    BulkNodeRead.Value(value, read.source, sampledAt)
                 } else {
-                    BulkNodeRead.Failed(read.source)
+                    failed
                 }
             }
             batch.forEach { relative ->
-                result.putIfAbsent(relative, BulkNodeRead.Failed(read.source))
+                result.putIfAbsent(relative, failed)
             }
         }
         return result

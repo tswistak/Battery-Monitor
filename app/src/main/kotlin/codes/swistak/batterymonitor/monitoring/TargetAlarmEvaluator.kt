@@ -31,7 +31,7 @@ internal data class TargetAlarmUpdate(
         info.percent,
         info.plugged,
         targets.charging.percent.takeUnless {
-            limit.state == null && limit.pendingRead != null && targets.charging.source != TargetSource.CUSTOM
+            limit.state == null && targets.charging.source != TargetSource.CUSTOM
         },
         targets.discharging.percent,
         limit.takeUnless { targets.charging.source == TargetSource.CUSTOM },

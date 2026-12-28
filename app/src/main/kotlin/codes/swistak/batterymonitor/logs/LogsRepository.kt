@@ -79,15 +79,15 @@ internal class LogsRepository(context: Context) {
         database {
             buildMap {
                 val batteryMetrics = metrics.filterIsInstance<HistoryMetric>()
+                val before = if (viewport.start > range.start) readHistory(
+                    historyQuery(
+                        HistoryRangeState(range.start, viewport.start),
+                        ascending = false,
+                        limit = 1,
+                    ),
+                ) { it.firstOrNull() } else null
+                coroutine.ensureActive()
                 if (batteryMetrics.isNotEmpty()) {
-                    val before = if (viewport.start > range.start) readHistory(
-                        historyQuery(
-                            HistoryRangeState(range.start, viewport.start),
-                            ascending = false,
-                            limit = 1,
-                        ),
-                    ) { it.firstOrNull() } else null
-                    coroutine.ensureActive()
                     val after = if (viewport.end < range.end) readHistory(
                         historyQuery(HistoryRangeState(viewport.end, range.end), limit = 1),
                     ) { it.firstOrNull() } else null
@@ -112,7 +112,14 @@ internal class LogsRepository(context: Context) {
                 for (series in metrics.filterIsInstance<HistoryComponentSeries>()) {
                     val eventQuery = historyQuery(
                         viewport,
-                        setOf("plugged_in", "unplugged", "boot_completed"),
+                        setOf(
+                            "plugged_in",
+                            "unplugged",
+                            "boot_completed",
+                            "not_charging",
+                            "fully_charged",
+                            "unknown",
+                        ),
                     )
                     val chart = readPowerMonitorSeries(range, series.channel, viewport) { samples ->
                         readHistory(eventQuery) { events ->
@@ -126,7 +133,10 @@ internal class LogsRepository(context: Context) {
                                     samples.onEach { coroutine.ensureActive() },
                                     gapThresholdMillis,
                                 ),
-                                events.onEach { coroutine.ensureActive() },
+                                sequence {
+                                    before?.let { yield(it) }
+                                    yieldAll(events)
+                                }.onEach { coroutine.ensureActive() },
                             )
                         }
                     }

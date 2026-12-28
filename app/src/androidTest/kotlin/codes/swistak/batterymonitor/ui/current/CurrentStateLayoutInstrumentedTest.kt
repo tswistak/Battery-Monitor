@@ -54,6 +54,8 @@ import codes.swistak.batterymonitor.logs.HistoryPoint
 import codes.swistak.batterymonitor.logs.HistoryRangeState
 import codes.swistak.batterymonitor.logs.HistorySeries
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
+import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
@@ -73,6 +75,54 @@ import kotlin.math.roundToInt
 import codes.swistak.batterymonitor.testsupport.runOnMain as main
 
 class CurrentStateLayoutInstrumentedTest {
+
+    @Test
+    fun device_limit_keeps_the_spoken_status_and_user_selected_full_range_during_pauses() {
+        var reading by mutableStateOf(
+            MonitoringSnapshot(
+                levelPercent = 80,
+                status = BatteryInfo.STATUS_CHARGING,
+                health = BatteryInfo.HEALTH_GOOD,
+                plugged = BatteryInfo.PLUGGED_USB,
+                temperatureTenthsCelsius = 270,
+                voltageMillivolts = 4120,
+                remainingChargeMicroampHours = null,
+                lastStatus = BatteryInfo.STATUS_CHARGING,
+                lastPercent = -1,
+                lastStatusTimeMillis = 0,
+                configuredPrediction = PredictionSnapshot(BatteryInfo.Prediction.NONE, 80, true, 0, 0, 0),
+                fullRangePrediction = PredictionSnapshot(BatteryInfo.Prediction.UNTIL_CHARGED, 100, false, 0, 0, 40),
+                observedAtMillis = 2000,
+                resolvedChargingTarget = ResolvedTarget(80, TargetSource.DEVICE),
+            ),
+        )
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { activity = it }
+            main { DisplayStrings.setResources(activity.resources) }
+            render(390, 950) { MonitoringUiState(MonitoringAvailability.LIVE, reading) }
+            val reached = context.getString(R.string.current_target_reached, 80)
+            val full = context.getString(R.string.current_show_to_target, 100)
+            val configured = context.getString(R.string.current_show_to_target, 80)
+            await { hasHero(80, reached) && hasText(reached) && hasText(full) }
+            click(full)
+            val untilFull = context.getString(R.string.activity_until_target, 100)
+            for (status in listOf(BatteryInfo.STATUS_NOT_CHARGING, BatteryInfo.STATUS_CHARGING)) {
+                main { reading = reading.copy(status = status) }
+                instrumentation.waitForIdleSync()
+                await {
+                    var showsEstimate = false
+                    main {
+                        showsEstimate = nodes().any { node ->
+                            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.endsWith(untilFull) } == true
+                        }
+                    }
+                    showsEstimate && hasHero(80, reached) && hasText(configured)
+                }
+            }
+            click(configured)
+            await { hasHero(80, reached) && hasText(reached) && hasText(full) }
+        }
+    }
 
     @Test
     fun overview_percentage_points_keep_their_physical_height_as_samples_arrive() {
@@ -230,6 +280,18 @@ class CurrentStateLayoutInstrumentedTest {
                 await { hasText(paused100) }
                 assertFalse(hasText(reachedText))
                 assertFalse(hasText(context.getString(R.string.current_show_to_target, 0)))
+                main {
+                    val details = nodes().first { node ->
+                        node.config.getOrNull(SemanticsProperties.ContentDescription)
+                            ?.contains(context.getString(R.string.time_remaining)) == true &&
+                            node.config.contains(SemanticsActions.OnClick)
+                    }
+                    assertTrue(details.config[SemanticsActions.OnClick].action?.invoke() == true)
+                }
+                val selected = context.getString(R.string.current_prediction_target, 100)
+                await { hasText(selected, focusedOnly = true) }
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                await { !hasText(selected) }
                 main { availability = MonitoringAvailability.STALE }
                 await { hasText("— ${context.getString(R.string.current_prediction_target, 100)}") }
                 main { available = false }
@@ -551,12 +613,12 @@ class CurrentStateLayoutInstrumentedTest {
         return found
     }
 
-    private fun hasHero(): Boolean {
+    private fun hasHero(percent: Int = 72, status: String = ""): Boolean {
         var found = false
         main {
             found = nodes().any {
                 it.config.getOrNull(SemanticsProperties.ContentDescription)
-                    ?.any { description -> description.startsWith("72%") } == true
+                    ?.any { description -> description.startsWith("$percent%") && status in description } == true
             }
         }
         return found

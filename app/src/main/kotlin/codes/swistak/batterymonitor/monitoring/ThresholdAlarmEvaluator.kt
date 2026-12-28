@@ -51,7 +51,7 @@ internal class ThresholdAlarmEvaluator {
 
 internal class AlarmRecoveryState(
     battery: BatteryInfo,
-    private val chargingTarget: Int,
+    private val chargingTarget: Int?,
     private val dischargingTarget: Int,
     private val dismissLowBatteryOnRecovery: Boolean,
 ) {
@@ -68,7 +68,9 @@ internal class AlarmRecoveryState(
 
         "charge_drops" -> dismissLowBatteryOnRecovery && value != null && value in 0..100 && percent > value
 
-        "charging_limit_met" -> !plugged || value != chargingTarget || (repeating && percent < chargingTarget)
+        "charging_limit_met" ->
+            !plugged || value == null || (chargingTarget != null && value != chargingTarget) ||
+                (repeating && percent < value)
 
         "discharging_limit_met" ->
             plugged || value != dischargingTarget ||

@@ -11,10 +11,14 @@ import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatteryStatsCollector
 import codes.swistak.batterymonitor.advancedstats.FULL_BATTERY_PERCENT
+import codes.swistak.batterymonitor.advancedstats.FrameworkChargingPolicy
 import codes.swistak.batterymonitor.advancedstats.MAX_BATTERY_CAPACITY_UAH
 import codes.swistak.batterymonitor.advancedstats.capacityHealthPercent
+import codes.swistak.batterymonitor.advancedstats.oem.isChargingDiagnostic
 import codes.swistak.batterymonitor.advancedstats.sameCapacitySupply
 import codes.swistak.batterymonitor.diagnostics.DiagnosticsDurationFormatter
+import codes.swistak.batterymonitor.monitoring.AndroidBatteryStatus
+import codes.swistak.batterymonitor.monitoring.AndroidChargingProfile
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
@@ -1103,12 +1107,21 @@ private fun chargingPolicyLabel(snapshot: AdvancedBatterySnapshot): Int {
             else -> 0
         }
     }
-    return when (value) {
-        "default" -> R.string.diag_policy_default
-        "adaptive_aon" -> R.string.diag_policy_fixed_target
-        "adaptive_ac" -> R.string.diag_policy_adaptive_ac
-        "adaptive_longlife" -> R.string.diag_charge_long_life
-        else -> 0
+    return when (FrameworkChargingPolicy.entries.firstOrNull { it.token == value }) {
+        FrameworkChargingPolicy.DEFAULT -> R.string.diag_policy_default
+
+        FrameworkChargingPolicy.ADAPTIVE_AON -> R.string.diag_policy_fixed_target
+
+        FrameworkChargingPolicy.ADAPTIVE_AC -> R.string.diag_policy_adaptive_ac
+
+        FrameworkChargingPolicy.ADAPTIVE_LONGLIFE -> R.string.diag_charge_long_life
+
+        FrameworkChargingPolicy.FORCE_FULL_CHARGE ->
+            if (snapshot.fieldSources["charging_policy"] == "BatteryManager / BATTERY_PROPERTY_CHARGING_POLICY") {
+                R.string.diag_google_force_full
+            } else 0
+
+        null -> 0
     }
 }
 
@@ -1119,13 +1132,13 @@ private fun chargingStateLabel(snapshot: AdvancedBatterySnapshot): Int {
             "dumpsys battery / status",
         )
     ) {
-        return when (value) {
-            "1" -> R.string.status_unknown
-            "2" -> R.string.status_charging
-            "3" -> R.string.status_discharging
-            "4" -> R.string.status_not_charging
-            "5" -> R.string.status_fully_charged
-            else -> 0
+        return when (value?.toIntOrNull()?.let(AndroidBatteryStatus::fromCode)) {
+            AndroidBatteryStatus.UNKNOWN -> R.string.status_unknown
+            AndroidBatteryStatus.CHARGING -> R.string.status_charging
+            AndroidBatteryStatus.DISCHARGING -> R.string.status_discharging
+            AndroidBatteryStatus.NOT_CHARGING -> R.string.status_not_charging
+            AndroidBatteryStatus.FULL -> R.string.status_fully_charged
+            null -> 0
         }
     }
     if (snapshot.fieldSources["charging_state"] in setOf(
@@ -1133,14 +1146,21 @@ private fun chargingStateLabel(snapshot: AdvancedBatterySnapshot): Int {
             "ACTION_BATTERY_CHANGED / android.os.extra.CHARGING_STATUS",
         )
     ) {
-        return when (value) {
-            "0" -> R.string.status_unknown
-            "1" -> R.string.normal
-            "2" -> R.string.diag_charging_too_cold
-            "3" -> R.string.diag_charging_too_hot
-            "4" -> R.string.diag_charge_long_life
-            "5" -> R.string.charging_diagnostics_condition_adaptive
-            else -> 0
+        val code = value?.toIntOrNull() ?: return 0
+        return when (AndroidChargingProfile.fromCode(code)) {
+            AndroidChargingProfile.UNKNOWN -> if (code == AndroidChargingProfile.UNKNOWN.code) {
+                R.string.status_unknown
+            } else 0
+
+            AndroidChargingProfile.NORMAL -> R.string.normal
+
+            AndroidChargingProfile.TOO_COLD -> R.string.diag_charging_too_cold
+
+            AndroidChargingProfile.TOO_HOT -> R.string.diag_charging_too_hot
+
+            AndroidChargingProfile.LONG_LIFE -> R.string.diag_charge_long_life
+
+            AndroidChargingProfile.ADAPTIVE -> R.string.charging_diagnostics_condition_adaptive
         }
     }
     return when (value) {
@@ -1281,7 +1301,8 @@ private fun rawRows(
 }
 
 private fun DiagnosticRow.includeInReport(section: DiagnosticSection, includeRaw: Boolean): Boolean {
-    if (includeRaw) return true
+    // Only the approved normalized projection of these vendor fields may leave the device.
+    if (includeRaw) return !isRaw || oem == null || !isChargingDiagnostic(oem.provider, source)
     if (isRaw || section == DiagnosticSection.RAW || label == R.string.diag_battery_technology) return false
     if (oem != null && oem.sensitivity != "public") return false
     return section == DiagnosticSection.PREDICTOR || value != null || valueLabel != 0

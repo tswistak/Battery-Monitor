@@ -13,7 +13,13 @@
 package codes.swistak.batterymonitor.advancedstats.oem
 
 import android.os.Build
+import codes.swistak.batterymonitor.advancedstats.oem.providers.GoogleBmsCharging
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpChargerSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OplusConfigfsSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.PixelBatterySource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.SamsungProtectionSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.SamsungSm8550Source
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
 
 internal data class OemDevice(
@@ -60,6 +66,8 @@ internal interface OemDataSource {
 internal const val BMS_DRIVER = "/sys/class/power_supply/bms/device/uevent"
 
 internal interface OemReadAccess {
+    val manualBatteryEntries: Set<String>? get() = null
+
     val bmsDriver: OemRaw?
         get() {
             val raw = files(listOf(BMS_DRIVER), multiline = true).singleOrNull() ?: return null
@@ -195,6 +203,15 @@ internal data class OemMeasurement(
     val sourceClock: OemClock = OemClock.WALL,
 )
 
+private val chargingProviders =
+    setOf(SamsungProtectionSource.id, SamsungSm8550Source().id, OnePlusQpnpChargerSource().id)
+
+internal fun isChargingDiagnostic(provider: String, path: String): Boolean = when (provider) {
+    PixelBatterySource.id -> path in GoogleBmsCharging.paths
+    OplusConfigfsSource.id -> path == "/sys/class/oplus_chg/battery/charge_technology"
+    else -> provider in chargingProviders
+}
+
 internal data class OemReading(
     val provider: String,
     val schema: String,
@@ -210,18 +227,26 @@ internal data class OemReading(
 
     val hasReading: Boolean get() = raw.value != null || measurements.isNotEmpty()
 
+    val chargingDiagnostic: Boolean get() = isChargingDiagnostic(provider, raw.path)
+
+    private val current: Boolean
+        get() = !retained && latestAvailability == OemAvailability.SUCCESS &&
+            raw.availability == OemAvailability.SUCCESS
+
     fun isPublicInterpretation(measurement: OemMeasurement): Boolean =
         measurement.sensitivity == OemSensitivity.PUBLIC && raw.sensitivity != OemSensitivity.IDENTIFIER &&
-            measurement.unit != OemUnit.UNKNOWN
+            measurement.unit != OemUnit.UNKNOWN && (!chargingDiagnostic || current)
 
     // Include unsuccessful reads when an earlier compatible sample can be retained.
     fun retaining(previous: OemReading?): OemReading {
-        if (previous?.raw?.value == null || previous.raw.path.startsWith("logcat / ") ||
-            previous.raw.availability != OemAvailability.SUCCESS
+        if (previous?.raw?.value == null ||
+            previous.raw.path.startsWith("logcat / ") || previous.raw.availability != OemAvailability.SUCCESS
         ) return this
         // Keep the legacy gauge's startup values as evidence, even after an earlier good sample.
         val canRetain = latestAvailability == OemAvailability.FAILED ||
             (latestAvailability == OemAvailability.NOT_READY && provider != OnePlusQpnpSource.LEGACY.id)
-        return if (canRetain) copy(raw = previous.raw, measurements = previous.measurements, retained = true) else this
+        return if (canRetain && !chargingDiagnostic) {
+            copy(raw = previous.raw, measurements = previous.measurements, retained = true)
+        } else this
     }
 }

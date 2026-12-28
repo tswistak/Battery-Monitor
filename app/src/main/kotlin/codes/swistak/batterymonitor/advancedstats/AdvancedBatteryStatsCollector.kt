@@ -18,15 +18,20 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.provider.Settings
 import codes.swistak.batterymonitor.advancedstats.oem.DiagnosticProbe
 import codes.swistak.batterymonitor.advancedstats.oem.KernelContextSource
 import codes.swistak.batterymonitor.advancedstats.oem.OemDevice
 import codes.swistak.batterymonitor.advancedstats.oem.OemReadTransport
 import codes.swistak.batterymonitor.advancedstats.oem.OemTelemetry
 import codes.swistak.batterymonitor.advancedstats.oem.ServiceDiagnosticsSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpChargerSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OnePlusQpnpSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OnyxFrontlightSource
 import codes.swistak.batterymonitor.advancedstats.oem.providers.OtherLenovoSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.SamsungProtectionSource
+import codes.swistak.batterymonitor.advancedstats.oem.providers.SamsungSm8550Source
+import codes.swistak.batterymonitor.advancedstats.oem.providers.hasPixelBattery
 import codes.swistak.batterymonitor.common.CommandExecutor
 import codes.swistak.batterymonitor.common.PrivilegedShellExecutor
 import codes.swistak.batterymonitor.common.getIntPropertyCompat
@@ -306,11 +311,9 @@ internal object AdvancedBatteryStatsCollector {
         snapshot.accessMethod = accessMethod
         snapshot.remoteUid = remoteUid
         val dumpTime = now()
-        val batteryDump = if (readServiceDump) {
-            val rawDump = executor.runRaw("dumpsys battery")
-            recordServiceCheck(snapshot, "dumpsys battery", dumpTime, rawDump == null)
-            parseDump(rawDump)
-        } else mutableMapOf()
+        val rawDump = if (readServiceDump) executor.runRaw("dumpsys battery") else null
+        if (readServiceDump) recordServiceCheck(snapshot, "dumpsys battery", dumpTime, rawDump == null)
+        val batteryDump = parseDump(rawDump)
 
         fun property(key: String, valid: (Long) -> Boolean = { true }): Long? =
             commandProperty(snapshot, executor, key, now, valid)
@@ -326,8 +329,11 @@ internal object AdvancedBatteryStatsCollector {
             readBatteryManager(snapshot)
         }
         collectServiceFields(snapshot, batteryDump, dumpTime)
-        collectSysfsFields(snapshot, executor, now, device)
-        collectOem(snapshot, executor, context, now, device, batteryDump, dumpTime, installedApk, explicitRefresh)
+        val entries = collectSysfsFields(snapshot, executor, now, device, explicitRefresh)
+        collectOem(
+            snapshot, executor, context, now, device, batteryDump, dumpTime, installedApk, explicitRefresh,
+            rawDump = rawDump, manualBatteryEntries = entries.takeIf { explicitRefresh },
+        )
         projectCollectedFields(snapshot, batteryDump)
         OemTelemetry.fillBatteryStatistics(snapshot)
 
@@ -352,7 +358,8 @@ internal object AdvancedBatteryStatsCollector {
         }
         if (AdbBatteryPermission.DUMP in grants) {
             val readTime = now()
-            val fields = parseDump(executor.runRaw("dumpsys battery"))
+            val rawDump = executor.runRaw("dumpsys battery")
+            val fields = parseDump(rawDump)
             if (fields.isEmpty()) {
                 snapshot.recordCheck("dumpsys battery", emptyList(), readTime, true)
                 collectPowerServiceFields(snapshot, executor, now)
@@ -366,6 +373,7 @@ internal object AdvancedBatteryStatsCollector {
                 collectOem(
                     snapshot, null, context, now, OemDevice.current(), fields, readTime,
                     explicitRefresh = explicitRefresh,
+                    rawDump = rawDump,
                     adbCapacity = { readAdbCapacity(context, executor) },
                 )
                 OemTelemetry.fillBatteryStatistics(snapshot)
@@ -771,6 +779,8 @@ internal object AdvancedBatteryStatsCollector {
         dumpTime: BatteryMeasurementTime,
         installedApk: String? = null,
         explicitRefresh: Boolean = false,
+        rawDump: String?,
+        manualBatteryEntries: Set<String>? = null,
         adbCapacity: (() -> String?)? = null,
     ) {
         val shell = snapshot.remoteUid in setOf(0, 2000) && snapshot.accessMethod in setOf(
@@ -783,12 +793,14 @@ internal object AdvancedBatteryStatsCollector {
             shell -> DiagnosticProbe.entries.toSet()
             else -> setOf(DiagnosticProbe.PROPERTIES, DiagnosticProbe.GESTURES)
         }
+        val samsung = explicitRefresh && SamsungProtectionSource.matches(device)
         val transport = OemReadTransport(
             executor,
             device,
             now,
-            batteryDump,
+            if (samsung) batteryDump + SamsungProtectionSource.dumpFields(rawDump) else batteryDump,
             dumpTime,
+            manualBatteryEntries = manualBatteryEntries,
             intent = {
                 context?.takeIf { snapshot.accessMethod == "App UID" }?.let {
                     runCatching {
@@ -808,9 +820,23 @@ internal object AdvancedBatteryStatsCollector {
             },
         )
         val additional = if (explicitRefresh) {
-            listOf(ServiceDiagnosticsSource, OnyxFrontlightSource, KernelContextSource)
+            listOf(
+                SamsungProtectionSource,
+                SamsungSm8550Source(),
+                OnePlusQpnpChargerSource(),
+                ServiceDiagnosticsSource,
+                OnyxFrontlightSource,
+                KernelContextSource,
+            )
         } else emptyList()
         OemTelemetry.collect(snapshot, transport, frameworkOnly = executor == null, additional = additional)
+        if (samsung && context != null && transport.active) {
+            snapshot.oemReadings = snapshot.oemReadings.map { row ->
+                SamsungProtectionSource.compareSettings(row) { key ->
+                    runCatching { Settings.Global.getString(context.contentResolver, key) }.getOrNull()
+                }
+            }
+        }
     }
 
     private fun parseDump(dump: String?): MutableMap<String, String> {
@@ -1088,6 +1114,8 @@ internal object AdvancedBatteryStatsCollector {
         readTime: BatteryMeasurementTime,
     ) {
         batteryDump.forEach { (key, value) ->
+            // The dedicated projection accepts only normalized scalars, never free-form service text.
+            if (SamsungProtectionSource.fields.any { key.startsWith(it) }) return@forEach
             addLabeledValue(
                 snapshot.serviceLabels,
                 snapshot.serviceValues,
@@ -1106,13 +1134,19 @@ internal object AdvancedBatteryStatsCollector {
         executor: CommandExecutor,
         now: () -> BatteryMeasurementTime,
         device: OemDevice,
-    ) {
+        explicitRefresh: Boolean,
+    ): Set<String> {
+        var batteryEntries = emptySet<String>()
+        val properties = if (device.hasPixelBattery() && !explicitRefresh) {
+            PowerSupplyReadPolicy.diagnosticProperties - "time_to_full_now"
+        } else PowerSupplyReadPolicy.diagnosticProperties
         for (dir in discoverSysfsDirs(executor)) {
-            if (!executor.isValid) return
+            if (!executor.isValid) break
             val supply = dir.substringAfterLast('/')
             val entries = splitLines(executor.run("ls $dir 2>/dev/null")).map(String::trim).toSet()
-            for (entry in PowerSupplyReadPolicy.diagnosticProperties) {
-                if (!executor.isValid) return
+            if (supply == "battery") batteryEntries = entries
+            for (entry in properties) {
+                if (!executor.isValid) return emptySet()
                 if (entry !in entries || !PowerSupplyReadPolicy.allows(
                         supply,
                         entry,
@@ -1137,6 +1171,7 @@ internal object AdvancedBatteryStatsCollector {
                 }
             }
         }
+        return batteryEntries
     }
 
     private fun splitLines(value: String?): MutableList<String> {
@@ -1195,18 +1230,20 @@ internal object AdvancedBatteryStatsCollector {
         return cleaned.ifEmpty { null }
     }
 
-    private fun formatChargingPolicy(value: Int?): String? {
-        if (value == null) return null
+    private fun formatChargingPolicy(value: Int): String =
+        FrameworkChargingPolicy.entries.firstOrNull { it.code == value }?.token ?: value.toString()
+}
 
-        return when (value) {
-            1 -> "default"
-            2 -> "adaptive_aon"
-            3 -> "adaptive_ac"
-            4 -> "adaptive_longlife"
-            5 -> "force_full_charge"
-            else -> value.toString()
-        }
-    }
+private const val POLICY_ADAPTIVE_AC = 3
+private const val POLICY_LONG_LIFE = 4
+private const val POLICY_FORCE_FULL = 5
+
+internal enum class FrameworkChargingPolicy(val code: Int, val token: String) {
+    DEFAULT(1, "default"),
+    ADAPTIVE_AON(2, "adaptive_aon"),
+    ADAPTIVE_AC(POLICY_ADAPTIVE_AC, "adaptive_ac"),
+    ADAPTIVE_LONGLIFE(POLICY_LONG_LIFE, "adaptive_longlife"),
+    FORCE_FULL_CHARGE(POLICY_FORCE_FULL, "force_full_charge"),
 }
 
 internal object AndroidCycleCount {

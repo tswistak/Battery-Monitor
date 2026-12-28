@@ -179,7 +179,8 @@ internal object OplusConfigfsSource : OemDataSource {
                             columns[8].toString(),
                             OemUnit.MA,
                             scope = OemScope.PACK,
-                            note = "Gauge sign. Legacy tuples report average current. The driver may retain a sample during fast charging.",
+                            note = "Gauge sign. Legacy tuples report average current. " +
+                                "The driver may retain a sample during fast charging.",
                         ),
                     )
                 }
@@ -236,7 +237,14 @@ internal object OplusConfigfsSource : OemDataSource {
                 },
             )
 
-            "$BATTERY/charge_technology", "$BATTERY/voocchg_ing", "$BATTERY/ppschg_ing", "$BATTERY/battery_notify_code",
+            "$BATTERY/charge_technology" -> numeric(
+                unit = OemUnit.NONE,
+                kind = OemKind.METADATA,
+                scope = OemScope.CHARGER,
+                note = "Reviewed OnePlus drivers report the VOOC project ID here. The session protocol is separate.",
+            )
+
+            "$BATTERY/voocchg_ing", "$BATTERY/ppschg_ing", "$BATTERY/battery_notify_code",
             "$BATTERY/slow_chg_en", "$COMMON/slow_chg_en", "$COMMON/protocol_type",
             -> numeric(
                 unit = OemUnit.NONE,

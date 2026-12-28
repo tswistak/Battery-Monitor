@@ -88,11 +88,10 @@ internal class Predictor(context: Context) {
     fun update(info: BatteryInfo, chargingLimit: ChargingLimitState?): ResolvedPredictionTargets {
         val chargingTarget = targetResolver.resolveChargingTarget(chargingLimit)
         val dischargingTarget = targetResolver.resolveDischargingTarget()
+        info.resolvedChargingTarget = chargingTarget
         pc.setTargets(chargingTarget.percent, dischargingTarget.percent)
-        val now = SystemClock.elapsedRealtime()
-        pc.update(info, now)
-
-        if (info.status == BatteryInfo.STATUS_CHARGING || PredictorCore.isDischarging(info.status)) {
+        val observed = pc.update(info, SystemClock.elapsedRealtime())
+        if (observed) {
             editor.putFloat(
                 KEY_AVERAGE[pc.curChargingStatus],
                 pc.longTermAverage.toFloat(),
