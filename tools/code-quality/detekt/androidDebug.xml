@@ -188,7 +188,7 @@
     <ID>CyclomaticComplexMethod:SystemPowerProfile.kt:internal fun parsePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
     <ID>CyclomaticComplexMethod:TargetAlarmEvaluator.kt:TargetAlarmEvaluator$private fun evaluateCharging: Boolean</ID>
     <ID>CyclomaticComplexMethod:ThresholdAlarmEvaluator.kt:AlarmRecoveryState$fun shouldDismiss: Boolean</ID>
-    <ID>CyclomaticComplexMethod:WidgetConfigurationActivity.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun WidgetConfigurationScreen</ID>
+    <ID>CyclomaticComplexMethod:WidgetConfigurationActivity.kt:@Composable private fun WidgetConfigurationScreen</ID>
     <ID>CyclomaticComplexMethod:WidgetRenderer.kt:WidgetRenderer$fun render: RemoteViews</ID>
     <ID>CyclomaticComplexMethod:WidgetSnapshot.kt:WidgetSnapshotCodec$fun decode: WidgetSnapshot?</ID>
     <ID>CyclomaticComplexMethod:WidgetTrendChart.kt:WidgetTrendChart$@Synchronized fun bitmap: Bitmap</ID>
@@ -365,7 +365,7 @@
     <ID>LongMethod:StartupDialogs.kt:@Composable internal fun StartupDialogs</ID>
     <ID>LongMethod:SystemPowerProfile.kt:@SuppressLint("PrivateApi", "SoonBlockedPrivateApi", "BlockedPrivateApi") internal fun readEffectivePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
     <ID>LongMethod:SystemPowerProfile.kt:internal fun parsePowerProfile: List&lt;PowerProfileRawValue&gt;</ID>
-    <ID>LongMethod:WidgetConfigurationActivity.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun WidgetConfigurationScreen</ID>
+    <ID>LongMethod:WidgetConfigurationActivity.kt:@Composable private fun WidgetConfigurationScreen</ID>
     <ID>LongMethod:WidgetConfigurationActivity.kt:WidgetConfigurationActivity$override fun onCreate</ID>
     <ID>LongMethod:WidgetRenderer.kt:WidgetRenderer$fun render: RemoteViews</ID>
     <ID>LongMethod:WidgetTrendChart.kt:WidgetTrendChart$@Synchronized fun bitmap: Bitmap</ID>
@@ -431,7 +431,7 @@
     <ID>LongParameterList:SettingsScreen.kt:@Composable internal fun SettingsScreen</ID>
     <ID>LongParameterList:SideMenuContent.kt:@Composable fun SideMenuContent</ID>
     <ID>LongParameterList:SideNavigationShell.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SideNavigationShell</ID>
-    <ID>LongParameterList:WidgetConfigurationActivity.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun WidgetConfigurationScreen</ID>
+    <ID>LongParameterList:WidgetConfigurationActivity.kt:@Composable private fun WidgetConfigurationScreen</ID>
     <ID>LongParameterList:WidgetContentSizing.kt:internal fun fitWidgetText: Float</ID>
     <ID>LongParameterList:WidgetRenderer.kt:WidgetRenderer$fun preview: RemoteViews</ID>
     <ID>LongParameterList:WidgetRenderer.kt:WidgetRenderer$fun render: RemoteViews</ID>
