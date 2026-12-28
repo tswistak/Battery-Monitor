@@ -12,6 +12,7 @@
 */
 package codes.swistak.batterymonitor.logs
 
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBaseline
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorBatch
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
@@ -28,16 +29,25 @@ internal class BatteryHistorySampler(lastRecordedElapsed: Long? = null) {
     fun statusAge(previous: LogRecord?, observation: LogRecord, elapsed: Long, newStatus: Boolean = false): Int? {
         val before = previous?.let { LogDatabase.decodeStatus(it.status) }
         val current = LogDatabase.decodeStatus(observation.status)
+        val changed = before == null || before[0] != current[0] || before[1] != current[1]
+        val levelChanged = previous?.charge != observation.charge
         return when {
-            before == null || before[0] != current[0] || before[1] != current[1] -> LogDatabase.STATUS_NEW
+            changed || (newStatus && levelChanged) -> eventAge(before, current)
 
-            previous.charge != observation.charge -> if (newStatus) LogDatabase.STATUS_NEW else LogDatabase.STATUS_OLD
+            levelChanged -> LogDatabase.STATUS_OLD
 
             lastRecordedElapsed == null ||
                 elapsed - lastRecordedElapsed!! !in 0..<HISTORY_SAMPLE_INTERVAL_MS -> LogDatabase.STATUS_SAMPLE
 
             else -> null
         }
+    }
+
+    // NEW + CHARGING is the legacy physical connection event. A resume is still an immediate charging row.
+    private fun eventAge(before: IntArray?, current: IntArray): Int {
+        if (current[0] != BatteryInfo.STATUS_CHARGING) return LogDatabase.STATUS_NEW
+        val started = before == null || before[1] == BatteryInfo.PLUGGED_UNPLUGGED
+        return if (started && BatteryInfo.isConnected(current[1])) LogDatabase.STATUS_NEW else LogDatabase.STATUS_OLD
     }
 
     fun inserted(elapsed: Long) {

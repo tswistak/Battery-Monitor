@@ -294,6 +294,8 @@ class PixelSourcesTest {
         private val values: Map<String, String>,
         private val names: Map<String, List<String>> = emptyMap(),
     ) : OemReadAccess {
+        override val manualBatteryEntries = values.keys.map { it.substringAfterLast('/') }.toSet()
+
         val requested = mutableListOf<String>()
         override fun files(paths: List<String>, multiline: Boolean): List<OemRaw> = paths.map {
             requested += it

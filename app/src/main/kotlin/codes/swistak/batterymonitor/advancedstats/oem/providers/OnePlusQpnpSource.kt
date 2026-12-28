@@ -43,7 +43,7 @@ internal enum class OnePlusQpnpSource(override val id: String) : OemDataSource {
 
         private val signedPaths = setOf("$BMS/charge_now_raw", "$BMS/charge_now_error")
 
-        private fun hasFallback(device: OemDevice) = device.model.equals("ONE A2003", true) ||
+        internal fun hasOnePlus2Identifier(device: OemDevice) = device.model.equals("ONE A2003", true) ||
             listOf(device.device, device.product).any { it.equals("OnePlus2", true) }
 
         private fun detect(access: OemReadAccess): OnePlusQpnpSource? {
@@ -51,13 +51,13 @@ internal enum class OnePlusQpnpSource(override val id: String) : OemDataSource {
             return when (access.bmsDriver?.value?.substringAfter('=')) {
                 QPNP_FG -> LEGACY
                 "qcom,fg-gen3" -> GEN3
-                null -> LEGACY.takeIf { hasFallback(access.device) }
+                null -> LEGACY.takeIf { hasOnePlus2Identifier(access.device) }
                 else -> null
             }
         }
 
         fun skipIdentifiers(access: OemReadAccess) =
-            detect(access) != null || (access.device.isBrand("OnePlus") && hasFallback(access.device))
+            detect(access) != null || (access.device.isBrand("OnePlus") && hasOnePlus2Identifier(access.device))
     }
 
     private val paths get() = if (this == GEN3) sharedPaths else legacyPaths

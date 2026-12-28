@@ -8,6 +8,7 @@
 package codes.swistak.batterymonitor.logs
 
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
+import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -94,11 +95,29 @@ internal fun historyFilterKey(code: Int): String? {
 
 internal fun historyExclusiveEnd(time: Long): Long = if (time == Long.MAX_VALUE) time else time + 1
 
-internal fun historyEventCode(status: Int): Int? = when (historyFilterKey(status)) {
-    "plugged_in" -> HistoryEvent.CONNECTED
-    "unplugged" -> HistoryEvent.DISCONNECTED
-    "boot_completed" -> HistoryEvent.REBOOT
-    else -> null
+internal fun historyEventCode(status: Int, previousStatus: Int? = null): Int? {
+    val (current, source, age) = LogDatabase.decodeStatus(status)
+    if (age != LogDatabase.STATUS_NEW) return null
+    val before = previousStatus?.let { LogDatabase.decodeStatus(it) }
+    return when (current) {
+        LogDatabase.STATUS_BOOT_COMPLETED -> HistoryEvent.REBOOT
+
+        BatteryInfo.STATUS_UNPLUGGED -> HistoryEvent.DISCONNECTED
+
+        // Older versions also stored a NEW charging row when charging resumed on the same connection.
+        BatteryInfo.STATUS_CHARGING -> {
+            val resumed = before != null &&
+                before[0] in BatteryInfo.STATUS_DISCHARGING..BatteryInfo.STATUS_FULLY_CHARGED &&
+                BatteryInfo.isConnected(before[1]) && BatteryInfo.isConnected(source)
+            if (resumed) null else HistoryEvent.CONNECTED
+        }
+
+        // A known power source after an unplug starts a session even before charging begins.
+        else -> HistoryEvent.CONNECTED.takeIf {
+            before?.get(0) == BatteryInfo.STATUS_UNPLUGGED && before[1] == BatteryInfo.PLUGGED_UNPLUGGED &&
+                BatteryInfo.isConnected(source)
+        }
+    }
 }
 
 internal fun historyObservationValue(metric: HistoryMetric, record: LogRecord): Double? {
@@ -234,6 +253,7 @@ internal fun historyChart(
     var count = 0L
     var chargeWarning = false
     var previousTime: Long? = null
+    var previousStatus: Int? = null
     for (entry in records) {
         val record = entry.record
         if (!range.contains(record.time)) continue
@@ -242,7 +262,8 @@ internal fun historyChart(
         count++
         if (record.chargeWarning && record.remainingChargeMicroampHours != null) chargeWarning = true
         val bucket = bucketIndex(record.time)
-        val eventCode = historyEventCode(record.status)
+        val eventCode = historyEventCode(record.status, previousStatus)
+        previousStatus = record.status
         val event = HistoryEvent.indexFor(eventCode)
         val key = entry.key
         for ((metric, metricBuckets) in buckets) {

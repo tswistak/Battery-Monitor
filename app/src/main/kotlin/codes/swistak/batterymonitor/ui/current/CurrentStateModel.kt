@@ -8,6 +8,7 @@
 package codes.swistak.batterymonitor.ui.current
 
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
@@ -37,6 +38,7 @@ internal enum class CurrentCondition {
     CHARGING,
     DISCHARGING,
     FULL,
+    RESTRICTED,
     PAUSED,
     TARGET_REACHED,
     BELOW_TARGET,
@@ -76,7 +78,50 @@ internal data class CurrentStateModel(
     val notificationsDisabled: Boolean,
     val targetPercent: Int? = prediction?.targetPercent,
     val alternativeTargetPercent: Int? = null,
-)
+) {
+    val unavailable: Boolean
+        get() = condition == CurrentCondition.STALE || condition == CurrentCondition.DISABLED ||
+            condition == CurrentCondition.WAITING
+
+    val reachedDeviceLimit: Int?
+        get() = if (condition == CurrentCondition.TARGET_REACHED) snapshot?.reachedDeviceLimit else null
+
+    val showChargingIndicator: Boolean
+        get() = !unavailable && condition != CurrentCondition.RESTRICTED &&
+            snapshot?.status == BatteryInfo.STATUS_CHARGING && reachedDeviceLimit == null
+
+    fun duration(wallMillis: Long, elapsedMillis: Long): CurrentDuration? {
+        val reading = snapshot
+        if (unavailable || reading == null || reading.levelPercent !in 0..FULL_PERCENT) return null
+        val connectedAt = reading.connectionStartElapsedMillis?.takeIf { it in 0..elapsedMillis }
+        val connectedPercent = reading.connectionStartPercent?.takeIf { it in 0..FULL_PERCENT }
+        return if (BatteryInfo.isConnected(reading.plugged) && connectedAt != null && connectedPercent != null) {
+            val kind = if (reading.connectionObservedOnly) {
+                CurrentDurationKind.OBSERVED
+            } else CurrentDurationKind.CONNECTED
+            CurrentDuration(kind, connectedPercent, elapsedMillis - connectedAt)
+        } else reading.statusDuration(wallMillis, elapsedMillis)
+    }
+}
+
+private fun MonitoringSnapshot.statusDuration(wallMillis: Long, elapsedMillis: Long): CurrentDuration? {
+    val start = lastStatusElapsedMillis ?: lastStatusTimeMillis.takeIf { it > 0 }
+    val now = if (lastStatusElapsedMillis != null) elapsedMillis else wallMillis
+    if (lastPercent !in 0..FULL_PERCENT || start == null || start !in 0..now) return null
+    val unplugged = plugged == BatteryInfo.PLUGGED_UNPLUGGED &&
+        (lastStatus == BatteryInfo.STATUS_UNPLUGGED || lastStatus == BatteryInfo.STATUS_DISCHARGING)
+    val kind = if (unplugged) CurrentDurationKind.UNPLUGGED else CurrentDurationKind.STATUS
+    return CurrentDuration(kind, lastPercent, now - start)
+}
+
+internal enum class CurrentDurationKind { CONNECTED, OBSERVED, UNPLUGGED, STATUS }
+
+private const val FULL_PERCENT = 100
+private const val MILLIS_PER_MINUTE = 60_000L
+
+internal data class CurrentDuration(val kind: CurrentDurationKind, val startPercent: Int, val millis: Long) {
+    val minutes: Int get() = (millis / MILLIS_PER_MINUTE).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+}
 
 internal fun MonitoringSnapshot.predictionSelectionContext(): Pair<Boolean, Int>? {
     if (levelPercent == null) return null
@@ -91,6 +136,7 @@ internal fun MonitoringSnapshot.predictionSelectionContext(): Pair<Boolean, Int>
 
         else -> return null
     }
+    if (charging && chargingTargetPending) return null
     val target = effectivePredictionTargetPercent
     if ((charging && target !in 1..100) || (!charging && target !in 0..99)) return null
     return charging to target
@@ -104,7 +150,11 @@ internal fun currentStateModel(
 ): CurrentStateModel {
     val snapshot = state.snapshot
     val measured = snapshot?.takeIf { it.levelPercent != null }
-    val configured = measured?.configuredPrediction
+    val configured = measured?.configuredPrediction?.takeUnless {
+        val deviceCharging = it.direction != BatteryInfo.Prediction.UNTIL_DRAINED &&
+            measured.resolvedChargingTarget?.source == TargetSource.DEVICE
+        deviceCharging && it.targetReached && measured.reachedDeviceLimit == null
+    }
     val fullRange = measured?.fullRangePrediction
     val context = snapshot?.predictionSelectionContext()
     val configuredTarget = context?.second
@@ -124,9 +174,13 @@ internal fun currentStateModel(
 
         state.availability == MonitoringAvailability.STALE -> CurrentCondition.STALE
 
-        snapshot == null -> CurrentCondition.WAITING
+        snapshot == null || state.availability == MonitoringAvailability.WAITING -> CurrentCondition.WAITING
 
         snapshot.status == BatteryInfo.STATUS_FULLY_CHARGED -> CurrentCondition.FULL
+
+        snapshot.chargingRestriction != null -> CurrentCondition.RESTRICTED
+
+        snapshot.reachedDeviceLimit != null -> CurrentCondition.TARGET_REACHED
 
         snapshot.status == BatteryInfo.STATUS_NOT_CHARGING -> CurrentCondition.PAUSED
 

@@ -72,6 +72,8 @@ class AlarmNotificationsInstrumentedTest {
         await("The real monitor must stop before posting synthetic alarms") {
             services.getRunningServices(Int.MAX_VALUE).none { it.service == service }
         }
+        val probe = android.net.Uri.parse("content://${context.packageName}.charging-limit-probe")
+        requireNotNull(context.contentResolver.call(probe, "awaitMonitorMain", null, null))
         if (Build.VERSION.SDK_INT >= 33 && !manager.areNotificationsEnabled()) {
             instrumentation.uiAutomation.grantRuntimePermission(
                 context.packageName,
@@ -105,71 +107,73 @@ class AlarmNotificationsInstrumentedTest {
     }
 
     @Test
-    fun repeatAndOnceCanCoexistAndStopTargetsOnlyTheSelectedEvent() {
-        postBoth()
-        val once = requireNotNull(active(shared))
-        val first = requireNotNull(active(dedicated))
-        for ((posted, message) in listOf(once to sharedMessage, first to customMessage)) {
-            val extras = posted.notification.extras
-            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-            val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
-            assertEquals(context.getString(R.string.alarm_notification_title), title)
-            assertEquals(message, text)
-            assertNotEquals(title, text)
-        }
-        assertEquals(Notification.CATEGORY_ALARM, first.notification.category)
-        assertTrue(once.notification.category != Notification.CATEGORY_ALARM)
-        assertFalse(once.notification.flags and Notification.FLAG_INSISTENT != 0)
-        assertTrue(once.notification.actions.isNullOrEmpty())
-        assertTrue(first.notification.flags and Notification.FLAG_INSISTENT != 0)
-        val oldStop = first.notification.actions.single().actionIntent
+    fun repeatAndOnceCanCoexistAndStopTargetsOnlyTheSelectedEvent() =
+        NotificationChannels.withAlarmChannelLock(context) {
+            postBoth()
+            val once = requireNotNull(active(shared))
+            val first = requireNotNull(active(dedicated))
+            for ((posted, message) in listOf(once to sharedMessage, first to customMessage)) {
+                val extras = posted.notification.extras
+                val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+                val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                assertEquals(context.getString(R.string.alarm_notification_title), title)
+                assertEquals(message, text)
+                assertNotEquals(title, text)
+            }
+            assertEquals(Notification.CATEGORY_ALARM, first.notification.category)
+            assertTrue(once.notification.category != Notification.CATEGORY_ALARM)
+            assertFalse(once.notification.flags and Notification.FLAG_INSISTENT != 0)
+            assertTrue(once.notification.actions.isNullOrEmpty())
+            assertTrue(first.notification.flags and Notification.FLAG_INSISTENT != 0)
+            val oldStop = first.notification.actions.single().actionIntent
 
-        manager.cancel(first.tag, first.id)
-        await("The first event should clear before the threshold is crossed again") {
-            active(dedicated) == null
+            manager.cancel(first.tag, first.id)
+            await("The first event should clear before the threshold is crossed again") {
+                active(dedicated) == null
+            }
+            AlarmNotifications.post(context, snapshot, type, "New event", null, customId, 15)
+            await("The next event should be posted") { active(dedicated) != null }
+            val latest = requireNotNull(active(dedicated))
+            assertEquals(first.key, latest.key)
+            assertTrue(oldStop != latest.notification.actions.single().actionIntent)
+            sendStop(oldStop)
+            assertEquals(latest.key, active(dedicated)?.key)
+            sendStop(latest.notification.actions.single().actionIntent)
+            await("Stop should dismiss only the selected threshold") { active(dedicated) == null }
+            assertEquals(once.key, active(shared)?.key)
         }
-        AlarmNotifications.post(context, snapshot, type, "New event", null, customId, 15)
-        await("The next event should be posted") { active(dedicated) != null }
-        val latest = requireNotNull(active(dedicated))
-        assertEquals(first.key, latest.key)
-        assertTrue(oldStop != latest.notification.actions.single().actionIntent)
-        sendStop(oldStop)
-        assertEquals(latest.key, active(dedicated)?.key)
-        sendStop(latest.notification.actions.single().actionIntent)
-        await("Stop should dismiss only the selected threshold") { active(dedicated) == null }
-        assertEquals(once.key, active(shared)?.key)
-    }
 
     @Test
-    fun configurationChangesCancelOnlyNotificationsForAffectedThresholds() {
-        postBoth()
-        val disabled = snapshot.copy(
-            rules = listOf(
-                snapshot.rules[0].copy(enabled = false),
-                snapshot.rules[1],
-            ),
-        )
-        AlarmNotifications.reconcileConfiguration(context, disabled)
-        await("Disabling the shared threshold should remove its notification") { active(shared) == null }
-        assertTrue(active(dedicated) != null)
+    fun configurationChangesCancelOnlyNotificationsForAffectedThresholds() =
+        NotificationChannels.withAlarmChannelLock(context) {
+            postBoth()
+            val disabled = snapshot.copy(
+                rules = listOf(
+                    snapshot.rules[0].copy(enabled = false),
+                    snapshot.rules[1],
+                ),
+            )
+            AlarmNotifications.reconcileConfiguration(context, disabled)
+            await("Disabling the shared threshold should remove its notification") { active(shared) == null }
+            assertTrue(active(dedicated) != null)
 
-        AlarmNotifications.reconcileConfiguration(
-            context,
-            disabled.copy(rules = listOf(disabled.rules[0])),
-        )
-        await("Deleting the custom threshold should remove its notification") { active(dedicated) == null }
+            AlarmNotifications.reconcileConfiguration(
+                context,
+                disabled.copy(rules = listOf(disabled.rules[0])),
+            )
+            await("Deleting the custom threshold should remove its notification") { active(dedicated) == null }
 
-        postBoth()
-        val edited = snapshot.copy(
-            rules = listOf(
-                snapshot.rules[0],
-                snapshot.rules[1].copy(threshold = "17"),
-            ),
-        )
-        AlarmNotifications.reconcileConfiguration(context, edited)
-        await("Editing the custom threshold should remove the old event") { active(dedicated) == null }
-        assertTrue(active(shared) != null)
-    }
+            postBoth()
+            val edited = snapshot.copy(
+                rules = listOf(
+                    snapshot.rules[0],
+                    snapshot.rules[1].copy(threshold = "17"),
+                ),
+            )
+            AlarmNotifications.reconcileConfiguration(context, edited)
+            await("Editing the custom threshold should remove the old event") { active(dedicated) == null }
+            assertTrue(active(shared) != null)
+        }
 
     private fun postBoth() {
         AlarmNotifications.post(context, snapshot, type, sharedMessage, null, inheritedId, 20)

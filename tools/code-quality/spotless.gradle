@@ -18,7 +18,6 @@ spotless {
                 'app/src/androidTest/kotlin/codes/swistak/batterymonitor/app/StartupDialogsInstrumentedTest.kt',
                 'app/src/androidTest/kotlin/codes/swistak/batterymonitor/settings/SettingsBackupDialogStateInstrumentedTest.kt',
                 'app/src/androidTest/kotlin/codes/swistak/batterymonitor/ui/history/FullscreenChartStateInstrumentedTest.kt',
-                'app/src/main/kotlin/codes/swistak/batterymonitor/advancedstats/oem/providers/OplusSources.kt',
                 'app/src/test/kotlin/codes/swistak/batterymonitor/advancedstats/oem/OemTelemetryTest.kt',
                 'app/src/test/kotlin/codes/swistak/batterymonitor/devicebackup/CsvLogImporterTest.kt',
         ].each { sourcePath ->

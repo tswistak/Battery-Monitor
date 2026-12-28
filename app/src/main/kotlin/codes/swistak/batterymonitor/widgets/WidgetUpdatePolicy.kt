@@ -14,7 +14,10 @@ internal class WidgetUpdatePolicy {
     fun shouldPublish(snapshot: WidgetSnapshot, elapsedMillis: Long, force: Boolean = false): Boolean {
         val old = previous
         val important =
-            old == null || old.levelPercent != snapshot.levelPercent || old.status != snapshot.status ||
+            old == null || old.levelPercent != snapshot.levelPercent || old.plugged != snapshot.plugged ||
+                old.deviceLimitReached != snapshot.deviceLimitReached ||
+                old.chargingRestriction != snapshot.chargingRestriction ||
+                (old.status != snapshot.status && !snapshot.sameDeviceLimitHold(old)) ||
                 old.predictionTarget != snapshot.predictionTarget ||
                 old.targetReached != snapshot.targetReached ||
                 old.monitoringEnabled != snapshot.monitoringEnabled

@@ -13,7 +13,13 @@ import android.util.Log
 import codes.swistak.batterymonitor.logs.HistoryChartModel
 import codes.swistak.batterymonitor.logs.HistoryEvent
 import codes.swistak.batterymonitor.logs.HistoryMetric
+import codes.swistak.batterymonitor.monitoring.AndroidChargingProfile
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.ChargingRestriction
+import codes.swistak.batterymonitor.monitoring.chargingRestriction
+import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
+import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
+import codes.swistak.batterymonitor.monitoring.reachedDeviceLimit
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -32,8 +38,20 @@ internal data class WidgetSnapshot(
     val targetReached: Boolean,
     val observedAtMillis: Long,
     val monitoringEnabled: Boolean = true,
+    val plugged: Int = BatteryInfo.PLUGGED_UNKNOWN,
+    val health: Int = BatteryInfo.HEALTH_UNKNOWN,
+    val deviceLimitReached: Boolean = false,
+    val chargingProfile: AndroidChargingProfile = AndroidChargingProfile.UNKNOWN,
 ) {
     fun isStale(now: Long): Boolean = observedAtMillis > now || now - observedAtMillis > 15 * 60_000L
+
+    val chargingRestriction: ChargingRestriction?
+        get() = chargingRestriction(plugged, status, health, chargingProfile)
+
+    fun sameDeviceLimitHold(previous: WidgetSnapshot?): Boolean =
+        deviceLimitReached && previous?.deviceLimitReached == true && monitoringEnabled &&
+            previous.monitoringEnabled && previous.plugged == plugged &&
+            previous.levelPercent == levelPercent && previous.predictionTarget == predictionTarget
 
     companion object {
         private const val MINUTES_PER_DAY = 1440
@@ -41,7 +59,9 @@ internal data class WidgetSnapshot(
 
         fun fromBatteryInfo(info: BatteryInfo, currentMicroAmps: Long?, observedAtMillis: Long): WidgetSnapshot {
             val prediction = info.prediction
-            val hasEstimate = prediction.whatHappened != BatteryInfo.Prediction.NONE
+            val reached = info.presentedReachedTarget
+            val hasEstimate = reached == null && !info.chargingRestricted &&
+                prediction.whatHappened != BatteryInfo.Prediction.NONE
             val predictionMinutes = if (hasEstimate) {
                 val remaining = prediction.lastRTime
                 remaining.days * MINUTES_PER_DAY + remaining.hours * MINUTES_PER_HOUR + remaining.minutes
@@ -54,9 +74,13 @@ internal data class WidgetSnapshot(
                 currentMicroAmps,
                 info.remainingChargeUah,
                 predictionMinutes,
-                prediction.targetPercent.takeIf { hasEstimate || prediction.targetReached },
-                prediction.targetReached,
+                reached ?: prediction.targetPercent.takeIf { hasEstimate },
+                reached != null,
                 observedAtMillis,
+                plugged = info.plugged,
+                health = info.health,
+                deviceLimitReached = info.reachedDeviceLimit != null,
+                chargingProfile = info.chargingProfile,
             )
         }
     }
@@ -91,7 +115,15 @@ internal data class WidgetTrend(
 }
 
 internal object WidgetSnapshotCodec {
-    private const val VERSION = 1
+    private const val PROFILE_VERSION = 3
+    private const val VERSION = PROFILE_VERSION
+
+    private fun WidgetSnapshot.hasValidLimit(): Boolean {
+        if (!deviceLimitReached) return true
+        val target = predictionTarget?.let { ResolvedTarget(it, TargetSource.DEVICE) }
+        return targetReached && predictionMinutes == null &&
+            reachedDeviceLimit(target, levelPercent, plugged, status, chargingRestriction) != null
+    }
 
     fun encode(snapshot: WidgetSnapshot): ByteArray = ByteArrayOutputStream().also { bytes ->
         DataOutputStream(bytes).use { out ->
@@ -113,13 +145,18 @@ internal object WidgetSnapshotCodec {
                 out.writeBoolean(targetReached)
                 out.writeLong(observedAtMillis)
                 out.writeBoolean(monitoringEnabled)
+                out.writeInt(plugged)
+                out.writeInt(health)
+                out.writeBoolean(deviceLimitReached)
+                out.writeInt(chargingProfile.code)
             }
         }
     }.toByteArray()
 
     fun decode(bytes: ByteArray): WidgetSnapshot? = try {
         if (bytes.size > 128) null else DataInputStream(ByteArrayInputStream(bytes)).use { input ->
-            if (input.readInt() != VERSION) return null
+            val version = input.readInt()
+            if (version !in 1..VERSION) return null
             WidgetSnapshot(
                 input.readInt(),
                 input.readInt(),
@@ -132,8 +169,15 @@ internal object WidgetSnapshotCodec {
                 input.readBoolean(),
                 input.readLong(),
                 input.readBoolean(),
+                plugged = if (version >= 2) input.readInt() else BatteryInfo.PLUGGED_UNKNOWN,
+                health = if (version >= 2) input.readInt() else BatteryInfo.HEALTH_UNKNOWN,
+                deviceLimitReached = version >= 2 && input.readBoolean(),
+                chargingProfile = if (version >= PROFILE_VERSION) {
+                    AndroidChargingProfile.fromCode(input.readInt())
+                } else AndroidChargingProfile.UNKNOWN,
             ).takeIf {
                 input.available() == 0 && it.levelPercent in 0..100 && it.observedAtMillis > 0 &&
+                    it.hasValidLimit() &&
                     (it.predictionMinutes == null || it.predictionMinutes >= 0) &&
                     (it.predictionTarget == null || it.predictionTarget in 0..100)
             }

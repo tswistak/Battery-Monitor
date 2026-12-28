@@ -29,7 +29,9 @@ internal data class ChargingLimitReading(
     val generation: Long,
     val pendingRead: Long?,
     val completedRead: Long?,
-)
+) {
+    val awaitingResult: Boolean get() = state == null && pendingRead != null
+}
 
 internal class ChargingLimitSnapshot(
     private val worker: Executor,

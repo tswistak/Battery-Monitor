@@ -14,12 +14,15 @@
 package codes.swistak.batterymonitor.monitoring
 
 import android.content.Intent
-import android.content.SharedPreferences
+import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
+import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
+import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -41,6 +44,18 @@ internal class BatteryInfo(
         const val PLUGGED_UNKNOWN: Int = 3
         const val PLUGGED_WIRELESS: Int = 4
         const val PLUGGED_MAX: Int = PLUGGED_WIRELESS
+
+        const val FULL_PERCENT = 100
+
+        fun isConnected(plugged: Int): Boolean =
+            plugged == BatteryManager.BATTERY_PLUGGED_AC || plugged == PLUGGED_USB || plugged == PLUGGED_WIRELESS
+
+        private const val FIELD_TARGET_SOURCE = "charging_target_source"
+        private const val FIELD_CHARGING_TARGET = "charging_target_percent"
+        private const val FIELD_TARGET_PENDING = "charging_target_pending"
+        private const val FIELD_CHARGING_PROFILE = "android_charging_profile"
+        internal const val KEY_STATUS_ELAPSED = "last_status_elapsed"
+
         const val HEALTH_UNKNOWN: Int = 1
         const val HEALTH_GOOD: Int = 2
         const val HEALTH_COLD: Int = 7
@@ -143,6 +158,50 @@ internal class BatteryInfo(
 
     var effectivePredictionTargetPercent: Int = 0
 
+    var resolvedChargingTarget: ResolvedTarget? = null
+    var chargingTargetPending = false
+    var connection: PowerConnection? = null
+    var lastStatusElapsedMillis: Long? = null
+    var hasValidLevel = true
+        private set
+    var chargingProfile = AndroidChargingProfile.UNKNOWN
+        private set
+    val chargingRestriction: ChargingRestriction?
+        get() = chargingRestriction(plugged, status, health, chargingProfile)
+    val chargingRestricted: Boolean get() = chargingRestriction != null
+
+    fun continuesHold(intent: Intent): Boolean {
+        if (reachedDeviceLimit == null || intent.getIntExtra(EXTRA_PLUGGED, PLUGGED_UNKNOWN) != plugged) return false
+        val level = intent.getIntExtra(EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(EXTRA_SCALE, 0)
+        val unchanged = scale > 0 && level in 0..scale && level.toLong() * FULL_PERCENT / scale == percent.toLong()
+        val nextStatus = intent.getIntExtra(EXTRA_STATUS, STATUS_UNKNOWN)
+        val nextHealth = intent.getIntExtra(EXTRA_HEALTH, HEALTH_UNKNOWN)
+        return unchanged && reachedDeviceLimit(
+            resolvedChargingTarget,
+            percent,
+            plugged,
+            nextStatus,
+            chargingRestriction(plugged, nextStatus, nextHealth, intent.profile()),
+        ) != null
+    }
+
+    val reachedDeviceLimit: Int?
+        get() = reachedDeviceLimit(
+            resolvedChargingTarget,
+            percent.takeIf { hasValidLevel },
+            plugged,
+            status,
+            chargingRestriction,
+        )
+    val presentedReachedTarget: Int?
+        get() = reachedDeviceLimit ?: prediction.targetPercent.takeIf {
+            hasValidLevel && !chargingRestricted && prediction.targetReached && (
+                prediction.whatHappened == Prediction.UNTIL_DRAINED ||
+                    resolvedChargingTarget?.source != TargetSource.DEVICE
+                )
+        }
+
     internal class Prediction(private val batteryInfo: BatteryInfo) {
         companion object {
             const val NONE: Int = 0
@@ -236,6 +295,7 @@ internal class BatteryInfo(
         val scale = intent.getIntExtra(EXTRA_SCALE, 100)
 
         status = intent.getIntExtra(EXTRA_STATUS, STATUS_UNKNOWN)
+        chargingProfile = intent.profile()
         health = intent.getIntExtra(EXTRA_HEALTH, HEALTH_UNKNOWN)
         plugged = intent.getIntExtra(EXTRA_PLUGGED, PLUGGED_UNKNOWN)
         temperature = intent.getIntExtra(EXTRA_TEMPERATURE, 0)
@@ -247,6 +307,7 @@ internal class BatteryInfo(
             if (scale > 0) (level.toLong() * 100 / scale).coerceIn(0, 100).toInt() else percent
         val hasReportedLevel =
             intent.hasExtra(EXTRA_LEVEL) && intent.hasExtra(EXTRA_SCALE) && scale > 0 && level in 0..scale
+        hasValidLevel = hasReportedLevel
         // The Kirin 980 BCI exposes accumulated coulomb charge in charge_counter.
         percent = if (hasReportedLevel && !isHuaweiKirin980Battery) {
             attemptOnePercentHack(reportedPercent, chargeCounterFile)
@@ -271,17 +332,26 @@ internal class BatteryInfo(
         }
     }
 
-    fun load(sp: SharedPreferences) {
-        lastStatus = sp.getInt(KEY_LAST_STATUS, status)
-        lastPlugged = sp.getInt(KEY_LAST_PLUGGED, plugged)
-        lastStatusCtm = sp.getLong(KEY_LAST_STATUS_CTM, System.currentTimeMillis())
-        lastPercent = sp.getInt(KEY_LAST_PERCENT, percent)
+    fun restoreStatus(values: Map<String, *>, elapsed: Long) {
+        val start = values[KEY_STATUS_ELAPSED] as? Long ?: -1L
+        val wall = values[KEY_LAST_STATUS_CTM] as? Long ?: 0L
+        val previous = values[KEY_LAST_STATUS] as? Int ?: -1
+        val source = values[KEY_LAST_PLUGGED] as? Int ?: -1
+        val level = values[KEY_LAST_PERCENT] as? Int ?: -1
+        val validTime = start in 0..elapsed && wall > 0
+        val validStatus = previous in 0..STATUS_MAX && source in 0..PLUGGED_MAX
+        if (!validTime || !validStatus || level !in 0..FULL_PERCENT) return
+        lastStatusElapsedMillis = start
+        lastStatusCtm = wall
+        lastStatus = previous
+        lastPlugged = source
+        lastPercent = level
     }
 
     fun toBundle(missingFields: Set<String> = emptySet()): Bundle {
         val bundle = Bundle()
 
-        if (EXTRA_LEVEL !in missingFields) bundle.putInt(FIELD_PERCENT, percent)
+        if (hasValidLevel && EXTRA_LEVEL !in missingFields) bundle.putInt(FIELD_PERCENT, percent)
         if (EXTRA_TEMPERATURE !in missingFields) bundle.putInt(FIELD_TEMPERATURE, temperature)
         bundle.putInt(FIELD_STATUS, status)
         bundle.putInt(FIELD_HEALTH, health)
@@ -292,6 +362,14 @@ internal class BatteryInfo(
         bundle.putInt(FIELD_LAST_PERCENT, lastPercent)
 
         bundle.putLong(FIELD_LAST_STATUS_CTM, lastStatusCtm)
+        resolvedChargingTarget?.let {
+            bundle.putString(FIELD_TARGET_SOURCE, it.source.name)
+            bundle.putInt(FIELD_CHARGING_TARGET, it.percent)
+        }
+        bundle.putBoolean(FIELD_TARGET_PENDING, chargingTargetPending)
+        bundle.putInt(FIELD_CHARGING_PROFILE, chargingProfile.code)
+        lastStatusElapsedMillis?.let { bundle.putLong(KEY_STATUS_ELAPSED, it) }
+        connection?.writeTo(bundle)
 
         bundle.putInt(FIELD_PREDICTION_DAYS, prediction.lastRTime.days)
         bundle.putInt(FIELD_PREDICTION_HOURS, prediction.lastRTime.hours)
@@ -333,6 +411,18 @@ internal class BatteryInfo(
         return bundle
     }
 
+    private fun loadSession(bundle: Bundle) {
+        hasValidLevel = bundle.containsKey(FIELD_PERCENT) && percent in 0..FULL_PERCENT
+        chargingTargetPending = bundle.getBoolean(FIELD_TARGET_PENDING)
+        chargingProfile = AndroidChargingProfile.fromCode(bundle.getInt(FIELD_CHARGING_PROFILE))
+        val source = bundle.getString(FIELD_TARGET_SOURCE)
+        val target = bundle.getInt(FIELD_CHARGING_TARGET)
+        resolvedChargingTarget = TargetSource.entries.firstOrNull { it.name == source }
+            ?.takeIf { target in 1..FULL_PERCENT && !chargingTargetPending }?.let { ResolvedTarget(target, it) }
+        lastStatusElapsedMillis = bundle.getLong(KEY_STATUS_ELAPSED, -1L).takeIf { it >= 0L }
+        connection = PowerConnection.fromBundle(bundle)?.takeIf { isConnected(plugged) }
+    }
+
     fun loadBundle(bundle: Bundle) {
         fieldMeasurementTimes =
             BatteryMeasurementTime.readMap(bundle.getBundle("field_measurement_times"))
@@ -350,6 +440,7 @@ internal class BatteryInfo(
         lastPercent = bundle.getInt(FIELD_LAST_PERCENT)
 
         lastStatusCtm = bundle.getLong(FIELD_LAST_STATUS_CTM)
+        loadSession(bundle)
 
         prediction.lastRTime.days = bundle.getInt(FIELD_PREDICTION_DAYS)
         prediction.lastRTime.hours = bundle.getInt(FIELD_PREDICTION_HOURS)
@@ -420,7 +511,12 @@ internal fun readVoltageField(accessor: BundleFieldAccessor): Int? {
     }
 }
 
-internal val BATTERY_READING_FIELDS = listOf(
+private fun Intent.profile(): AndroidChargingProfile =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        AndroidChargingProfile.fromCode(getIntExtra(BatteryManager.EXTRA_CHARGING_STATUS, 0))
+    } else AndroidChargingProfile.UNKNOWN
+
+internal val BATTERY_READING_FIELDS = listOfNotNull(
     "level",
     "scale",
     "status",
@@ -428,6 +524,7 @@ internal val BATTERY_READING_FIELDS = listOf(
     "plugged",
     "temperature",
     "voltage",
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) BatteryManager.EXTRA_CHARGING_STATUS else null,
 )
 
 internal fun missingBatteryFields(fields: Map<String, Int>): Set<String> = buildSet {

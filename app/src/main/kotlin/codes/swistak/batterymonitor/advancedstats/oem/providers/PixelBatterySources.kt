@@ -57,9 +57,7 @@ internal object PixelBatterySource : OemDataSource {
         "charge_full_estimate",
         "charge_stats",
         "charge_details",
-        "charge_deadline",
-        "charge_stage",
-        "charge_limit",
+        // Charging fields are collected together below.
         "ttf_stats",
         "ttf_details",
         "swelling_data",
@@ -73,7 +71,15 @@ internal object PixelBatterySource : OemDataSource {
     // status and present getters can start learning or model reload, so avoid both as probes.
     private val gaugeFields = listOf("act_impedance", "charge_counter", "cycle_count")
     private val resistances = setOf("resistance", "resistance_avg", "act_impedance")
-    private val stageNames = setOf("Inactive", "Disabled", "Enabled", "Active", "Done")
+
+    private fun chargingFields(access: OemReadAccess): List<String> {
+        val entries = access.manualBatteryEntries ?: return listOf("charge_stage", "charge_limit")
+        val fields = if (GoogleBmsCharging.recognized(access.device, entries)) {
+            GoogleBmsCharging.fields.filter { it in entries }
+        } else listOf("charge_stage", "charge_limit")
+        return fields + "charge_deadline"
+    }
+
     private val swellingRow = Regex("""(-?\d+)/(\d+)\s+(\d+)\s+(\d+)""")
     private val metricsFields = setOf("power_metrics_current", "power_metrics_power")
     private val sessionSummary = Regex(
@@ -83,7 +89,7 @@ internal object PixelBatterySource : OemDataSource {
     override fun matches(device: OemDevice) = device.hasPixelBattery()
 
     override fun collect(access: OemReadAccess): List<OemRaw> = access.files(
-        batteryFields.map { "$BATTERY/$it" } + gaugeFields.map { "$GAUGE/$it" } +
+        (chargingFields(access) + batteryFields).map { "$BATTERY/$it" } + gaugeFields.map { "$GAUGE/$it" } +
             if (access.device.matchesHardware("oriole", "raven", "bluejay")) {
                 listOf("$GAUGE/time_to_empty_avg")
             } else emptyList(),
@@ -105,6 +111,7 @@ internal object PixelBatterySource : OemDataSource {
     }
 
     private fun classify(reading: OemRaw): OemRaw {
+        if (reading.path in GoogleBmsCharging.paths) return GoogleBmsCharging.classify(reading)
         val value = reading.value?.trim() ?: return reading
         if (reading.availability != OemAvailability.SUCCESS) return reading
         val metric = reading.path.substringAfterLast('/')
@@ -114,9 +121,6 @@ internal object PixelBatterySource : OemDataSource {
             in metricsFields if value == "Not enough data." -> OemAvailability.NOT_READY
             in metricsFields if number == null -> OemAvailability.MALFORMED
             in resistances -> resistanceAvailability(number)
-            "charge_limit" if number == -1L -> OemAvailability.NOT_READY
-            "charge_deadline" if number != null && number < 0 -> OemAvailability.NOT_READY
-            "charge_stage" if value !in stageNames -> OemAvailability.MALFORMED
             "swelling_data" if !hasSwellingHeader(value) -> OemAvailability.MALFORMED
             else -> OemAvailability.SUCCESS
         }
@@ -159,34 +163,7 @@ internal object PixelBatterySource : OemDataSource {
                 OemKind.ESTIMATE,
             )
 
-            path == "$BATTERY/charge_stage" && value in stageNames -> OemMeasurement(
-                field,
-                path,
-                value,
-                OemUnit.NONE,
-                OemKind.STATE,
-                OemScope.CHARGER,
-            )
-
-            path == "$BATTERY/charge_limit" && number in 0L..100L -> OemMeasurement(
-                field,
-                path,
-                value,
-                OemUnit.PERCENT,
-                OemKind.LIMIT,
-                OemScope.CHARGER,
-                note = "Adaptive charging's always-on SOC threshold.",
-            )
-
-            path == "$BATTERY/charge_deadline" && number != null && number >= 0 -> OemMeasurement(
-                field,
-                path,
-                value,
-                OemUnit.SECONDS,
-                OemKind.ESTIMATE,
-                OemScope.CHARGER,
-                note = "Time remaining. Zero also denotes an expired or inactive session.",
-            )
+            path in GoogleBmsCharging.paths -> GoogleBmsCharging.measurement(path, value)
 
             path.startsWith(
                 "$BATTERY/power_metrics_",

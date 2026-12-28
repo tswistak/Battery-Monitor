@@ -9,7 +9,10 @@ package codes.swistak.batterymonitor.monitoring
 
 import android.app.Application
 import android.content.Context
+import android.os.BatteryManager
 import androidx.core.content.edit
+import codes.swistak.batterymonitor.alarms.AlarmRule
+import codes.swistak.batterymonitor.alarms.projectAlarms
 import codes.swistak.batterymonitor.monitoring.charginglimit.BatteryChargingSnapshot
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_MAX_AGE_MS
@@ -40,6 +43,86 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class ChargingLimitAlarmRefreshTest {
+    @Test
+    fun `a completion too old to use is not evidence that the charging alarm recovered`() = with(acSession()) {
+        primeAt(79)
+        observe(80)
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        observe(80)
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        completeRead()
+        assertEquals(100, predictionTarget)
+        assertChargingAlarmsActive()
+        clock += CHARGING_LIMIT_CACHE_MS
+        observe(80)
+        completeRead()
+        assertChargingAlarmsActive()
+        assertEquals(listOf(80), chargingAlarms)
+    }
+
+    @Test
+    fun `a pending refresh at the limit is not recovery from either charging alarm`() = with(acSession()) {
+        primeAt(79)
+        observe(80)
+        assertEquals(listOf(80), chargingAlarms)
+        assertEquals(1, risingAlarms)
+
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        observe(80, status = BatteryInfo.STATUS_NOT_CHARGING)
+        assertEquals(100, predictionTarget)
+        assertChargingAlarmsActive()
+        observe(80)
+        assertChargingAlarmsActive()
+        completeRead()
+        assertChargingAlarmsActive()
+        assertEquals(listOf(80), chargingAlarms)
+        assertEquals(1, risingAlarms)
+
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        observe(79, status = BatteryInfo.STATUS_NOT_CHARGING)
+        for (type in listOf("charging_limit_met", "charge_rises")) {
+            assertTrue(recovery.shouldDismiss(type, 80, repeating = true))
+            assertFalse(recovery.shouldDismiss(type, 80, repeating = false))
+        }
+        observe(80)
+        assertEquals(2, risingAlarms)
+        assertEquals(listOf(80), chargingAlarms)
+        completeRead()
+        assertEquals(listOf(80, 80), chargingAlarms)
+    }
+
+    @Test
+    fun `recreation during a hold keeps existing alarms without new crossings`() = with(acSession()) {
+        observe(80, status = BatteryInfo.STATUS_NOT_CHARGING)
+        assertChargingAlarmsActive()
+        completeRead()
+        repeat(2) {
+            observe(80)
+            assertChargingAlarmsActive()
+            observe(80, status = BatteryInfo.STATUS_NOT_CHARGING)
+            assertChargingAlarmsActive()
+        }
+        clock += CHARGING_LIMIT_MAX_AGE_MS
+        observe(80, pluggedIn = false)
+        for (type in listOf("charging_limit_met", "charge_rises")) {
+            assertTrue(recovery.shouldDismiss(type, 80, repeating = true))
+            assertTrue(recovery.shouldDismiss(type, 80, repeating = false))
+        }
+        observe(80, status = BatteryInfo.STATUS_NOT_CHARGING)
+        completeRead()
+        assertTrue(chargingAlarms.isEmpty())
+        assertEquals(0, risingAlarms)
+
+        clock += CHARGING_LIMIT_CACHE_MS
+        readResult = fixed(90)
+        observe(80)
+        completeRead()
+        for (repeating in listOf(false, true)) {
+            assertTrue(recovery.shouldDismiss("charging_limit_met", 80, repeating))
+            assertFalse(recovery.shouldDismiss("charge_rises", 80, repeating))
+        }
+    }
+
     @Test
     fun `GrapheneOS long life confirms a crossing once and normal clears the target`() = with(Session()) {
         fun detect(chargingState: Int) = ChargingLimitDetector(
@@ -421,7 +504,9 @@ class ChargingLimitAlarmRefreshTest {
         assertTrue(chargingAlarms.isEmpty())
     }
 
-    private class Session {
+    private fun acSession() = Session(BatteryManager.BATTERY_PLUGGED_AC)
+
+    private class Session(private val powerSource: Int = BatteryInfo.PLUGGED_USB) {
         private val app = RuntimeEnvironment.getApplication()
         val preferences =
             app.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)!!
@@ -440,6 +525,20 @@ class ChargingLimitAlarmRefreshTest {
 
         private val predictor = Predictor(app)
         private val evaluator = TargetAlarmEvaluator()
+
+        private val thresholds = ThresholdAlarmEvaluator()
+        private val risingRules = projectAlarms(listOf(AlarmRule(1, true, "charge_rises", "80")))
+            .types.flatMap { it.alarms }
+        var risingAlarms = 0
+        lateinit var recovery: AlarmRecoveryState
+
+        fun assertChargingAlarmsActive() {
+            for (type in listOf("charging_limit_met", "charge_rises")) {
+                assertFalse(recovery.shouldDismiss(type, 80, repeating = false))
+                assertFalse(recovery.shouldDismiss(type, 80, repeating = true))
+            }
+        }
+
         var updateScheduled = false
             private set
         private val snapshot = ChargingLimitSnapshot(
@@ -467,11 +566,14 @@ class ChargingLimitAlarmRefreshTest {
             assertTrue(chargingAlarms.isEmpty())
         }
 
-        fun observe(percent: Int, pluggedIn: Boolean = true) {
+        fun observe(
+            percent: Int,
+            pluggedIn: Boolean = true,
+            status: Int = if (pluggedIn) BatteryInfo.STATUS_CHARGING else BatteryInfo.STATUS_UNPLUGGED,
+        ) {
             info.percent = percent
-            info.plugged = if (pluggedIn) BatteryInfo.PLUGGED_USB else BatteryInfo.PLUGGED_UNPLUGGED
-            info.status =
-                if (pluggedIn) BatteryInfo.STATUS_CHARGING else BatteryInfo.STATUS_UNPLUGGED
+            info.plugged = if (pluggedIn) powerSource else BatteryInfo.PLUGGED_UNPLUGGED
+            info.status = status
             updateTargets()
         }
 
@@ -493,7 +595,10 @@ class ChargingLimitAlarmRefreshTest {
             val reading = snapshot.refresh()
             val targets = predictor.update(info, reading.state)
             predictionTarget = targets.charging.percent
-            val alarms = evaluator.evaluate(TargetAlarmUpdate(info, targets, reading))
+            val update = TargetAlarmUpdate(info, targets, reading)
+            val alarms = evaluator.evaluate(update)
+            recovery = AlarmRecoveryState(info, update.chargingTarget, update.dischargingTarget, false)
+            risingAlarms += thresholds.evaluate(info.percent, info.temperature, risingRules).size
             if (alarms.chargingLimitReached) chargingAlarms.add(targets.charging.percent)
             if (alarms.dischargingLimitReached) dischargingAlarms.add(targets.discharging.percent)
         }

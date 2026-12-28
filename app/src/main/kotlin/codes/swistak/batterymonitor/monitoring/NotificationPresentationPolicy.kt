@@ -12,6 +12,27 @@
 */
 package codes.swistak.batterymonitor.monitoring
 
+import codes.swistak.batterymonitor.widgets.WidgetSnapshot
+
+internal val BatteryInfo.chargingOrFull: Boolean
+    get() = status == BatteryInfo.STATUS_CHARGING || status == BatteryInfo.STATUS_FULLY_CHARGED ||
+        reachedDeviceLimit != null
+
+internal fun BatteryInfo.showChargingIndicator(enabled: Boolean, includeFull: Boolean = false): Boolean =
+    enabled && reachedDeviceLimit == null && !chargingRestricted &&
+        (status == BatteryInfo.STATUS_CHARGING || (includeFull && status == BatteryInfo.STATUS_FULLY_CHARGED))
+
+internal data class LimitNotification(val sample: WidgetSnapshot, val statusMinutes: Int, val live: Boolean) {
+    fun equivalentTo(previous: LimitNotification?): Boolean =
+        previous != null && sample.sameDeviceLimitHold(previous.sample) &&
+            live == previous.live && statusMinutes == previous.statusMinutes &&
+            sample.health == previous.sample.health &&
+            sample.temperatureTenthsCelsius == previous.sample.temperatureTenthsCelsius &&
+            sample.voltageMillivolts == previous.sample.voltageMillivolts &&
+            sample.currentMicroAmps == previous.sample.currentMicroAmps &&
+            sample.remainingChargeMicroampHours == previous.sample.remainingChargeMicroampHours
+}
+
 internal fun shouldRequestLiveUpdate(
     supported: Boolean,
     enabledInSystem: Boolean,

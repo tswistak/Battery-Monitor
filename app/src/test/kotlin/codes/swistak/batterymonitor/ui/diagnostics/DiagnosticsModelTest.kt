@@ -1504,6 +1504,29 @@ class DiagnosticsModelTest {
     }
 
     @Test
+    fun `Android status and profile code five are independent of any vendor vote`() {
+        val snapshot = acquiredSnapshot {
+            chargingState = "5"
+            chargingPolicy = "5"
+            fieldSources["charging_state"] = "ACTION_BATTERY_CHANGED / status"
+            fieldSources["charging_policy"] = "dumpsys battery / Charging policy"
+        }
+        fun row(key: String) = normalizedDiagnosticGroups(snapshot, 1).flatMap { it.rows }.single { it.rawKey == key }
+
+        val status = row("charging_state")
+        snapshot.fieldSources["charging_state"] = "ACTION_BATTERY_CHANGED / android.os.extra.CHARGING_STATUS"
+        val profile = row("charging_state")
+        assertTrue(status.valueLabel != 0 && profile.valueLabel != 0 && status.valueLabel != profile.valueLabel)
+        assertEquals(0, row("charging_policy").valueLabel)
+        assertEquals("5", row("charging_policy").rawValue)
+        snapshot.fieldSources["charging_policy"] = "BatteryManager / BATTERY_PROPERTY_CHARGING_POLICY"
+        snapshot.chargingPolicy = "force_full_charge"
+        val framework = row("charging_policy")
+        assertTrue(framework.valueLabel != 0 && framework.valueLabel != profile.valueLabel)
+        assertEquals("force_full_charge", framework.rawValue)
+    }
+
+    @Test
     fun `charging enums are localized using their original source schema`() {
         val snapshot = acquiredSnapshot {
             chargingState = "2"

@@ -73,8 +73,10 @@ import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageReso
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageSource
 import codes.swistak.batterymonitor.monitoring.charge.ChargeMonitor
 import codes.swistak.batterymonitor.monitoring.charge.includeVital
+import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitAccess
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitContentProvider
+import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitReading
 import codes.swistak.batterymonitor.monitoring.charginglimit.ChargingLimitSnapshot
 import codes.swistak.batterymonitor.monitoring.charginglimit.DeviceProfileSignals
 import codes.swistak.batterymonitor.monitoring.notifications.AlarmNotifications
@@ -124,6 +126,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -358,6 +361,10 @@ class BatteryInfoService : Service() {
     private var forceWidgetUpdate = true
     private var lastWidgetSnapshot: WidgetSnapshot? = null
 
+    private var sessions: BatterySessions? = BatterySessions()
+    private var observedElapsedMillis = 0L
+    private var lastLimitNotification: LimitNotification? = null
+
     private var info: BatteryInfo? = null
     private val monitoringProcessId = UUID.randomUUID().toString()
     private var monitoringSequence = 0L
@@ -412,12 +419,25 @@ class BatteryInfoService : Service() {
 
     private lateinit var remainingChargeReader: RemainingChargeReader
 
-    private data class PendingBatteryUpdate(
+    internal inner class PendingBatteryUpdate(
         val intent: Intent,
         val acquiredAt: BatteryMeasurementTime,
         val diagnosticsReceiver: ResultReceiver? = null,
         val historySampleWakeLock: PowerManager.WakeLock? = null,
-    )
+    ) {
+        // A bound service may outlive an explicit stop and restart.
+        private val session = sessions
+
+        fun currentLimit(): ChargingLimitReading? {
+            if (session == null || session !== sessions || destroyed) return null
+            return try {
+                chargingLimit.refresh()
+            } catch (error: RejectedExecutionException) {
+                Log.e(LOG_TAG, "Could not refresh the charging limit", error)
+                null
+            }
+        }
+    }
 
     private val pendingBatteryUpdates = java.util.ArrayDeque<PendingBatteryUpdate>()
 
@@ -461,7 +481,7 @@ class BatteryInfoService : Service() {
         read = {
             ChargingLimitContentProvider.read(applicationContext)
         },
-        onTargetChanged = { update(null) },
+        onTargetChanged = ::onLimitUpdated,
     )
     private val chargingLimitObserver = object : ContentObserver(mHandler) {
         override fun onChange(selfChange: Boolean) {
@@ -510,6 +530,7 @@ class BatteryInfoService : Service() {
                 intent.hasExtra(MonitoringDesiredState.EXTRA_STOPPED_AT)
             ) {
                 ratingMonitoring?.stop(intent.getLongExtra(MonitoringDesiredState.EXTRA_STOPPED_AT, 0L))
+                stopBatterySession()
             }
         }
     }
@@ -734,6 +755,7 @@ class BatteryInfoService : Service() {
         mHandler.removeCallbacks(runChipSwitch)
         mHandler.removeCallbacks(runPredictorUpdate)
         if (mNotificationManager != null) mNotificationManager!!.cancelAll()
+        if (::spService.isInitialized && !BackgroundServiceWatchdog.isServiceDesired(this)) stopBatterySession()
         if (currentInfoPendingIntent != null && widgetIds.isNotEmpty()) {
             if (BackgroundServiceWatchdog.isServiceDesired(this)) updateWidgets(null)
             else LegacyWidgetRenderer.renderStopped(this, widgetIds.toIntArray())
@@ -751,6 +773,8 @@ class BatteryInfoService : Service() {
 
     private fun stopAcquisition() {
         synchronized(this) { destroyed = true }
+        deferredUpdate?.let { mHandler.removeCallbacks(it) }
+        deferredUpdate = null
         PrivilegedAccess.setEnabled(PrivilegedAccessSettings())
         mHandler.removeCallbacks(currentTick)
         currentAcquisition.close()
@@ -783,6 +807,7 @@ class BatteryInfoService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        if (sessions == null) sessions = BatterySessions()
         ratingMonitoring?.start()
         historySamplingSession = true
         if (diagnosticsReceiver != null) {
@@ -800,6 +825,8 @@ class BatteryInfoService : Service() {
         configureBatteryCurrent()
         configureChipContent()
         updateChipSwitcher(false)
+        // An explicit start can be a legacy widget provider requesting its first render.
+        forceWidgetUpdate = true
         update(null)
         return START_STICKY
     }
@@ -1077,6 +1104,7 @@ class BatteryInfoService : Service() {
     }
 
     private fun reloadSettings(settingsSnapshot: Bundle?) {
+        forceWidgetUpdate = true
         alarmSettingsGeneration++
         thresholdAlarmEvaluator.reset()
         loadSettingsFiles()
@@ -1238,8 +1266,12 @@ class BatteryInfoService : Service() {
             mergeBatteryFieldSources(fields, fallback, voltageSource),
             mergeBatteryFieldMeasurementTimes(fields, fallback, times),
         )
-        info!!.load(spService)
         return merged
+    }
+
+    private fun stopBatterySession() {
+        sessions?.stop(spService)
+        sessions = null
     }
 
     private fun update(
@@ -1247,14 +1279,18 @@ class BatteryInfoService : Service() {
         diagnosticsReceiver: ResultReceiver? = null,
         historySampleWakeLock: PowerManager.WakeLock? = null,
     ) {
+        if (sessions == null) {
+            diagnosticsReceiver?.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
+            historySampleWakeLock?.release()
+            return
+        }
         val acquiredAt = BatteryMeasurementTime.now()
         val batteryIntent = try {
             intent ?: registerReceiver(null, batteryChanged)
         } catch (error: RuntimeException) {
             if (diagnosticsReceiver == null) throw error
             Log.e(LOG_TAG, "Diagnostic battery acquisition failed", error)
-            diagnosticsReceiver.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
-            return
+            null
         }
         if (diagnosticsReceiver != null && batteryIntent == null) {
             diagnosticsReceiver.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
@@ -1268,8 +1304,37 @@ class BatteryInfoService : Service() {
                 historySampleWakeLock,
             ),
         )
-        processNextBatteryUpdate()
+        if (deferredUpdate != null && !canAwaitLimit(pendingBatteryUpdates.last)) onLimitUpdated()
+        else processNextBatteryUpdate()
     }
+
+    private var deferredUpdate: Runnable? = null
+
+    private fun onLimitUpdated() {
+        val deferred = deferredUpdate ?: return update(null)
+        mHandler.removeCallbacks(deferred)
+        deferred.run()
+    }
+
+    // Check at delivery because the limit can expire while the battery fields are being acquired.
+    // Equivalent broadcasts share one deadline. A different sample releases the queue immediately.
+    internal fun postBatteryUpdate(pending: PendingBatteryUpdate, deliver: (ChargingLimitReading?) -> Unit) {
+        mHandler.post {
+            val limit = pending.currentLimit()
+            if (limit?.awaitingResult == true &&
+                canAwaitLimit(pending) && pendingBatteryUpdates.all(::canAwaitLimit)
+            ) {
+                deferredUpdate = Runnable {
+                    deferredUpdate = null
+                    deliver(pending.currentLimit())
+                }.also { mHandler.postDelayed(it, CHARGING_LIMIT_CACHE_MS) }
+            } else deliver(limit)
+        }
+    }
+
+    private fun canAwaitLimit(next: PendingBatteryUpdate): Boolean =
+        next.diagnosticsReceiver == null && next.historySampleWakeLock == null &&
+            info?.continuesHold(next.intent) == true
 
     private fun processNextBatteryUpdate() {
         if (destroyed || resolvingBatteryUpdate || pendingBatteryUpdates.isEmpty()) return
@@ -1338,8 +1403,6 @@ class BatteryInfoService : Service() {
         remainingCharge: Long?,
         currentAlarmSnapshot: () -> AlarmSnapshot?,
     ) {
-        val observedAt = pending.acquiredAt.wallMillis
-        val observedElapsed = pending.acquiredAt.elapsedMillis ?: SystemClock.elapsedRealtime()
         currentAcquisition.read(wantsAverageCurrent()) { direct ->
             if (destroyed) {
                 pending.diagnosticsReceiver?.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
@@ -1355,14 +1418,14 @@ class BatteryInfoService : Service() {
                     (direct.now == null && PrivilegedAccess.isShellEnabled())
             val revision = PrivilegedAccess.accessRevision
             val complete: (PrivilegedBatteryReading?) -> Unit = { reading ->
-                mHandler.post {
+                postBatteryUpdate(pending) { limit ->
                     try {
-                        if (destroyed) {
+                        if (limit == null) {
                             pending.diagnosticsReceiver?.send(
                                 DIAGNOSTICS_RESULT_FAILED,
                                 Bundle.EMPTY,
                             )
-                            return@post
+                            return@postBatteryUpdate
                         }
                         val allowed =
                             PrivilegedAccess.isMonitoringEnabled() && revision == PrivilegedAccess.accessRevision
@@ -1377,8 +1440,8 @@ class BatteryInfoService : Service() {
                             fallback,
                             direct.now?.microAmps,
                             remainingCharge,
-                            observedAt,
-                            observedElapsed,
+                            pending.acquiredAt,
+                            limit,
                             voltageSource,
                             times,
                             currentAlarmSnapshot(),
@@ -1422,18 +1485,21 @@ class BatteryInfoService : Service() {
         fallback: PrivilegedBatteryReading?,
         rawCurrent: Long?,
         remainingCharge: Long?,
-        observedAt: Long,
-        observedElapsed: Long,
+        acquiredAt: BatteryMeasurementTime,
+        limitReading: ChargingLimitReading,
         voltageSource: String?,
         times: Map<String, BatteryMeasurementTime>,
         alarmSnapshot: AlarmSnapshot?,
     ) {
         currentMicroAmps = rawCurrent ?: fallback?.currentNowUa
-        now = observedAt
+        now = acquiredAt.wallMillis
+        val observedElapsed = acquiredAt.elapsedMillis ?: SystemClock.elapsedRealtime()
         spsEditor = spService.edit()
         updatedLasts = false
 
         val resolvedFields = applyBatteryFields(fields, fallback, voltageSource, times)
+        observedElapsedMillis = observedElapsed
+        sessions!!.observe(info!!, observedElapsed, historyBootCount, spService, spsEditor!!)
         info!!.remainingChargeUah = remainingCharge ?: fallback?.remainingChargeUah
         val remainingChargeSource = if (remainingCharge != null) {
             "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER"
@@ -1454,24 +1520,31 @@ class BatteryInfoService : Service() {
                 DisplayStrings.defaultPredictionType,
             )!!,
         )
-        val limitReading = chargingLimit.refresh()
+        info!!.chargingTargetPending = limitReading.awaitingResult
         val resolvedTargets = predictor!!.update(info!!, limitReading.state)
-        val targetAlarmResult = targetAlarmEvaluator.evaluate(
-            TargetAlarmUpdate(info!!, resolvedTargets, limitReading),
-        )
+        val targetUpdate = TargetAlarmUpdate(info!!, resolvedTargets, limitReading)
+        val targetAlarmResult = targetAlarmEvaluator.evaluate(targetUpdate)
         info!!.prediction.updateRelativeTime()
         info!!.fullRangePrediction.updateRelativeTime()
 
-        if (statusHasChanged()) handleUpdateWithChangedStatus()
+        val widgetSnapshot = WidgetSnapshot.fromBatteryInfo(info!!, currentMicroAmps, now)
+        val sameHold = widgetSnapshot.sameDeviceLimitHold(lastWidgetSnapshot)
+        if (statusHasChanged()) handleUpdateWithChangedStatus(sameHold)
         else handleUpdateWithSameStatus()
 
-        startForegroundWithRetry()
+        val notification = if (widgetSnapshot.deviceLimitReached) {
+            LimitNotification(widgetSnapshot, statusMinutes(), shouldRequestLiveUpdateChip())
+        } else null
+        if (forceWidgetUpdate || !mainNotificationForegroundStarted ||
+            notification?.equivalentTo(lastLimitNotification) != true
+        ) {
+            lastLimitNotification = if (startForegroundWithRetry()) notification else null
+        }
 
-        if (alarmSnapshot != null) handleAlarms(targetAlarmResult, resolvedTargets, alarmSnapshot)
+        if (alarmSnapshot != null) handleAlarms(targetAlarmResult, targetUpdate, alarmSnapshot)
         else thresholdAlarmEvaluator.reset()
 
-        updateWidgets(info)
-        val widgetSnapshot = WidgetSnapshot.fromBatteryInfo(info!!, currentMicroAmps, now)
+        if (forceWidgetUpdate || !sameHold) updateWidgets(info)
         lastWidgetSnapshot = widgetSnapshot
         WidgetUpdateDispatcher.publish(this, widgetSnapshot, force = forceWidgetUpdate)
         forceWidgetUpdate = false
@@ -1529,7 +1602,9 @@ class BatteryInfoService : Service() {
         }
     }
 
-    private fun startForegroundWithRetry() {
+    private fun startForegroundWithRetry(): Boolean {
+        lastLimitNotification = null
+        var posted = true
         var requestLiveUpdate = shouldRequestLiveUpdateChip()
         var mainNotification = prepareNotification(requestLiveUpdate)
 
@@ -1554,11 +1629,13 @@ class BatteryInfoService : Service() {
                 }
             } catch (retryError: RuntimeException) {
                 Log.e(LOG_TAG, "Unable to enter foreground mode", retryError)
+                posted = false
             }
         }
 
         updateCompanionMainNotification(requestLiveUpdate)
         updateChipSwitcher(requestLiveUpdate && mainNotificationForegroundStarted)
+        return posted
     }
 
     private fun startForegroundWithNotification(notification: Notification) {
@@ -1616,7 +1693,9 @@ class BatteryInfoService : Service() {
                             .also { batteryBitmap = it }
                     rv.setImageViewBitmap(R.id.battery_level_view, bitmap)
 
-                    if (info.prediction.whatHappened == BatteryInfo.Prediction.NONE) {
+                    if (info.prediction.whatHappened == BatteryInfo.Prediction.NONE ||
+                        info.chargingRestricted
+                    ) {
                         rv.setTextViewText(
                             R.id.fully_charged,
                             DisplayStrings.timeRemaining(info, longDurationFormat()),
@@ -1648,11 +1727,13 @@ class BatteryInfoService : Service() {
     private fun syncSpsEditor() {
         spsEditor!!.apply()
 
+        info!!.lastPlugged = info!!.plugged
         if (updatedLasts) {
             info!!.lastStatusCtm = now
+            info!!.lastStatusElapsedMillis = observedElapsedMillis
             info!!.lastStatus = info!!.status
-            info!!.lastPercent = info!!.percent
-            info!!.lastPlugged = info!!.plugged
+            info!!.lastPercent = if (info!!.hasValidLevel) info!!.percent else -1
+            updatedLasts = false
         }
     }
 
@@ -1838,9 +1919,6 @@ class BatteryInfoService : Service() {
         return LIVE_UPDATE_MODE_CHARGING
     }
 
-    private val isChargingOrFull: Boolean
-        get() = info!!.status == BatteryInfo.STATUS_CHARGING || info!!.status == BatteryInfo.STATUS_FULLY_CHARGED
-
     private fun shouldRequestLiveUpdateChip(): Boolean {
         if (!supportsLiveUpdates()) return false
         val manager = mNotificationManager ?: return false
@@ -1856,7 +1934,7 @@ class BatteryInfoService : Service() {
                     this,
                 ),
             mode = liveUpdateMode(),
-            chargingOrFull = isChargingOrFull,
+            chargingOrFull = info!!.chargingOrFull,
         )
     }
 
@@ -1868,10 +1946,10 @@ class BatteryInfoService : Service() {
     }
 
     private fun shouldShowChipChargingIndicator(): Boolean {
-        return settings.getBoolean(
-            SettingsContract.KEY_CHIP_INDICATE_CHARGING,
-            true,
-        ) && (info!!.status == BatteryInfo.STATUS_CHARGING || info!!.status == BatteryInfo.STATUS_FULLY_CHARGED)
+        return info!!.showChargingIndicator(
+            settings.getBoolean(SettingsContract.KEY_CHIP_INDICATE_CHARGING, true),
+            includeFull = true,
+        )
     }
 
     private fun lineFor(key: String): String {
@@ -1891,7 +1969,7 @@ class BatteryInfoService : Service() {
     private fun predictionLine(expanded: Boolean = false): String {
         val predicted = info!!.prediction.lastRTime
 
-        if (info!!.prediction.whatHappened == BatteryInfo.Prediction.NONE) {
+        if (info!!.prediction.whatHappened == BatteryInfo.Prediction.NONE || info!!.chargingRestricted) {
             return DisplayStrings.statusWithoutEstimate(info!!)
         }
         return RemainingTimeMessage.format(
@@ -1964,7 +2042,7 @@ class BatteryInfoService : Service() {
                 }
 
                 SettingsContract.VITAL_SIGN_STATUS_DURATION -> {
-                    val durationMinutes = ((now - info!!.lastStatusCtm) / (60 * 1000)).toInt()
+                    val durationMinutes = statusMinutes()
                     DurationFormatter.formatShort(
                         res,
                         durationMinutes,
@@ -1996,15 +2074,33 @@ class BatteryInfoService : Service() {
         )
     }
 
+    private fun statusDurationMillis(): Long {
+        val battery = info!!
+        if (updatedLasts) return 0L
+        val start = battery.lastStatusElapsedMillis
+        return if (start != null) (observedElapsedMillis - start).coerceAtLeast(0L)
+        else (now - battery.lastStatusCtm).coerceAtLeast(0L)
+    }
+
+    private fun statusMinutes(): Int =
+        (statusDurationMillis() / (60 * 1000)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+
     private fun statusDurationLine(): String {
-        val statusDuration = now - info!!.lastStatusCtm
+        val statusDuration = statusDurationMillis()
+        if (info!!.reachedDeviceLimit != null) {
+            return getString(
+                R.string.pref_expanded_notification_format,
+                getString(R.string.time_since_status_change),
+                DurationFormatter.formatShort(res, statusMinutes(), longDurationFormat()),
+            )
+        }
         val statusDurationHours = ((statusDuration + (1000 * 60 * 30)) / (1000 * 60 * 60)).toInt()
         val status = DisplayStrings.statuses[info!!.status]
         return if (statusDuration < 1000 * 60 * 60) {
             getString(
                 R.string.notification_status_since,
                 status,
-                DisplayStrings.formatTime(this, Date(info!!.lastStatusCtm)),
+                DisplayStrings.formatTime(this, Date(now - statusDuration)),
             )
         } else {
             DurationFormatter.formatNotificationStatusDuration(
@@ -2027,8 +2123,7 @@ class BatteryInfoService : Service() {
         val showUnit = settings.getBoolean(SettingsContract.KEY_SHOW_ICON_UNIT, true)
         val clampedValue = max(0, min(maxIconContentValue(content), iconContentValue(content)))
 
-        var prefix =
-            if (info!!.status == BatteryInfo.STATUS_CHARGING && indicateCharging) "charging" else "plain"
+        var prefix = if (info!!.showChargingIndicator(indicateCharging)) "charging" else "plain"
         val defaultResId = R.drawable.plain000
 
         if (showUnit) {
@@ -2061,38 +2156,45 @@ class BatteryInfoService : Service() {
         return resId
     }
 
-    private fun statusHasChanged(): Boolean {
-        val previousCharge = spService.getInt(KEY_PREVIOUS_CHARGE, 100)
+    private fun unpluggedLevelReset(): Boolean = info!!.plugged == BatteryInfo.PLUGGED_UNPLUGGED &&
+        info!!.hasValidLevel && info!!.percent > spService.getInt(KEY_PREVIOUS_CHARGE, 100) + 20
 
-        return (
-            info!!.lastStatus != info!!.status || info!!.lastStatusCtm >= now ||
-                info!!.lastPlugged != info!!.plugged ||
-                (info!!.plugged == BatteryInfo.PLUGGED_UNPLUGGED && info!!.percent > previousCharge + 20)
-            )
-    }
+    private fun statusHasChanged(): Boolean =
+        info!!.lastStatus != info!!.status || info!!.lastStatusElapsedMillis == null ||
+            info!!.lastPlugged != info!!.plugged || unpluggedLevelReset()
 
-    private fun handleUpdateWithChangedStatus() {
-        if (SettingsContract.VITAL_SIGN_CURRENT in vitalSignsContent ||
-            SettingsContract.VITAL_SIGN_POWER in vitalSignsContent ||
-            (SettingsContract.CHIP_CONTENT_POWER in chipContent && shouldRequestLiveUpdateChip())
-        ) {
+    private fun handleUpdateWithChangedStatus(sameHold: Boolean) {
+        val currentVisible = SettingsContract.VITAL_SIGN_CURRENT in vitalSignsContent ||
+            SettingsContract.VITAL_SIGN_POWER in vitalSignsContent
+        val powerChip = SettingsContract.CHIP_CONTENT_POWER in chipContent
+        val refreshPower = powerChip && shouldRequestLiveUpdateChip()
+        if (!sameHold && (currentVisible || refreshPower)) {
+            mHandler.removeCallbacks(runRenotify)
             mHandler.postDelayed(runRenotify, 1000)
             mHandler.postDelayed(runRenotify, 3000)
             mHandler.postDelayed(runRenotify, 9000)
             mHandler.postDelayed(runRenotify, 27000)
         }
 
-        updatedLasts = true
-        spsEditor!!.putLong(BatteryInfo.KEY_LAST_STATUS_CTM, now)
-        spsEditor!!.putInt(BatteryInfo.KEY_LAST_STATUS, info!!.status)
-        spsEditor!!.putInt(BatteryInfo.KEY_LAST_PERCENT, info!!.percent)
+        updatedLasts = info!!.lastStatusElapsedMillis == null || info!!.lastStatus != info!!.status
+        if (updatedLasts) {
+            spsEditor!!.putLong(BatteryInfo.KEY_LAST_STATUS_CTM, now)
+            spsEditor!!.putLong(BatteryInfo.KEY_STATUS_ELAPSED, observedElapsedMillis)
+            spsEditor!!.putInt(BatteryInfo.KEY_LAST_STATUS, info!!.status)
+            spsEditor!!.putInt(BatteryInfo.KEY_LAST_PERCENT, if (info!!.hasValidLevel) info!!.percent else -1)
+        }
         spsEditor!!.putInt(BatteryInfo.KEY_LAST_PLUGGED, info!!.plugged)
         spsEditor!!.putInt(KEY_PREVIOUS_CHARGE, info!!.percent)
         spsEditor!!.putInt(KEY_PREVIOUS_TEMP, info!!.temperature)
     }
 
     private fun handleUpdateWithSameStatus() {
-        if (info!!.percent % 10 == 0) {
+        if (info!!.percent % 10 == 0 &&
+            (
+                spService.getInt(KEY_PREVIOUS_CHARGE, -1) != info!!.percent ||
+                    spService.getInt(KEY_PREVIOUS_TEMP, -1) != info!!.temperature
+                )
+        ) {
             spsEditor!!.putInt(KEY_PREVIOUS_CHARGE, info!!.percent)
             spsEditor!!.putInt(KEY_PREVIOUS_TEMP, info!!.temperature)
         }
@@ -2119,7 +2221,8 @@ class BatteryInfoService : Service() {
             info!!.remainingChargeUah,
             info!!.percent,
         )
-        val newStatus = statusHasChanged() && info!!.lastStatusCtm <= now
+        // The sampler compares the previous row. Initializing a timer is not a new battery event.
+        val newStatus = unpluggedLevelReset() && info!!.lastStatusCtm <= now
         val maxAge = settings.getString(
             SettingsContract.KEY_MAX_LOG_AGE,
             DisplayStrings.defaultMaxLogAge,
@@ -2273,7 +2376,7 @@ class BatteryInfoService : Service() {
 
     private fun handleAlarms(
         targetAlarmResult: TargetAlarmResult,
-        resolvedTargets: ResolvedPredictionTargets,
+        update: TargetAlarmUpdate,
         snapshot: AlarmSnapshot,
     ) {
         val battery = checkNotNull(info)
@@ -2281,8 +2384,8 @@ class BatteryInfoService : Service() {
         val types = projection.types.associateBy { it.definition.type }
         fun enabled(type: String) = types[type]?.alarms?.any(LogicalAlarm::enabled) == true
 
-        val chargingTarget = resolvedTargets.charging.percent
-        val dischargingTarget = resolvedTargets.discharging.percent
+        val chargingTarget = update.chargingTarget
+        val dischargingTarget = update.dischargingTarget
         val dismissLowBatteryOnRecovery = settings.getBoolean(
             SettingsContract.KEY_DISMISS_LOW_BATTERY_ON_RECOVERY,
             false,

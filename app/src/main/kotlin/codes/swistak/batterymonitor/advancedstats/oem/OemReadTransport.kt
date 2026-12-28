@@ -61,6 +61,7 @@ internal class OemReadTransport(
     private val readLenovoBattery: () -> List<OemRaw> = { emptyList() },
     private val probes: Set<DiagnosticProbe> = emptySet(),
     private val adbCapacity: (() -> String?)? = null,
+    override val manualBatteryEntries: Set<String>? = null,
 ) : OemReadAccess {
     private val stopAt = System.nanoTime() + TimeUnit.SECONDS.toNanos(25)
     private val batteryIntent by lazy(intent)

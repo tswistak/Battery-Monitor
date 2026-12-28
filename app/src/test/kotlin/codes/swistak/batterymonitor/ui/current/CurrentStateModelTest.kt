@@ -8,6 +8,8 @@
 package codes.swistak.batterymonitor.ui.current
 
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
+import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
+import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailability
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
@@ -18,6 +20,94 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CurrentStateModelTest {
+    @Test
+    fun `a retained prediction cannot report a target reached while waiting for fresh data`() {
+        val reading = snapshot(
+            status = BatteryInfo.STATUS_CHARGING,
+            level = 80,
+            configured = prediction(BatteryInfo.Prediction.NONE, 80, true),
+        ).copy(plugged = BatteryInfo.PLUGGED_USB)
+        val waiting = MonitoringUiState(MonitoringAvailability.WAITING, reading)
+        assertEquals(CurrentCondition.WAITING, currentStateModel(waiting).condition)
+    }
+
+    @Test
+    fun `automatic device limit and charging indicator are independent of ETA and raw pause`() {
+        val held = snapshot(
+            status = BatteryInfo.STATUS_CHARGING,
+            level = 91,
+            configured = prediction(BatteryInfo.Prediction.NONE, 90),
+            fullRange = prediction(BatteryInfo.Prediction.UNTIL_CHARGED, 100),
+        ).copy(plugged = BatteryInfo.PLUGGED_USB, resolvedChargingTarget = ResolvedTarget(90, TargetSource.DEVICE))
+        val paused = held.copy(status = BatteryInfo.STATUS_NOT_CHARGING)
+        for (reading in listOf(held, paused)) {
+            val configured = currentStateModel(live(reading))
+            assertEquals(CurrentCondition.TARGET_REACHED, configured.condition)
+            assertFalse(configured.showChargingIndicator)
+            assertEquals(90, configured.reachedDeviceLimit)
+            assertEquals(90, configured.targetPercent)
+            val alternative = currentStateModel(live(reading), showingFullRange = true)
+            assertEquals(CurrentCondition.TARGET_REACHED, alternative.condition)
+            assertEquals(100, alternative.targetPercent)
+            assertTrue(alternative.showingFullRange)
+            assertFalse(alternative.showChargingIndicator)
+            assertEquals(reading.fullRangePrediction, alternative.prediction)
+            assertEquals(true to 90, reading.predictionSelectionContext())
+            val refreshed = reading.copy(chargingTargetPending = true, effectivePredictionTargetPercent = 100)
+            assertEquals(null, refreshed.predictionSelectionContext())
+            assertEquals(null, currentStateModel(live(reading), monitoringEnabled = false).reachedDeviceLimit)
+            assertEquals(
+                null,
+                currentStateModel(MonitoringUiState(MonitoringAvailability.STALE, reading)).reachedDeviceLimit,
+            )
+            val cold = currentStateModel(live(reading.copy(health = BatteryInfo.HEALTH_COLD)))
+            assertEquals(CurrentCondition.RESTRICTED, cold.condition)
+            assertFalse(cold.showChargingIndicator)
+        }
+        val below = paused.copy(levelPercent = 89)
+        assertEquals(CurrentCondition.PAUSED, currentStateModel(live(below)).condition)
+        assertTrue(currentStateModel(live(below.copy(status = BatteryInfo.STATUS_CHARGING))).showChargingIndicator)
+        val custom = held.copy(
+            resolvedChargingTarget = ResolvedTarget(90, TargetSource.CUSTOM),
+            configuredPrediction = prediction(BatteryInfo.Prediction.NONE, 90, true),
+        )
+        val charging = currentStateModel(live(custom))
+        assertEquals(CurrentCondition.TARGET_REACHED, charging.condition)
+        assertTrue(charging.showChargingIndicator)
+        assertEquals(null, charging.reachedDeviceLimit)
+        val manualPause = custom.copy(status = BatteryInfo.STATUS_NOT_CHARGING)
+        assertEquals(CurrentCondition.PAUSED, currentStateModel(live(manualPause)).condition)
+    }
+
+    @Test
+    fun `duration never combines one event's time with another event's level`() {
+        val reading = snapshot(BatteryInfo.STATUS_CHARGING, 80).copy(
+            plugged = BatteryInfo.PLUGGED_USB,
+            lastStatusElapsedMillis = 540_000L,
+            lastStatusTimeMillis = 100_000L,
+            lastPercent = 80,
+            connectionStartElapsedMillis = 60_000L,
+            connectionStartPercent = 79,
+        )
+        fun duration(sample: MonitoringSnapshot) = currentStateModel(live(sample)).duration(1L, 600_000L)
+        val connected = CurrentDuration(CurrentDurationKind.CONNECTED, 79, 540_000L)
+        assertEquals(connected, duration(reading))
+        assertEquals(9, connected.minutes)
+        val paused = reading.copy(status = BatteryInfo.STATUS_NOT_CHARGING, lastStatusElapsedMillis = 600_000L)
+        assertEquals(connected, duration(paused))
+        assertEquals(
+            connected.copy(kind = CurrentDurationKind.OBSERVED),
+            duration(paused.copy(connectionObservedOnly = true)),
+        )
+        val status = CurrentDuration(CurrentDurationKind.STATUS, 80, 60_000L)
+        assertEquals(status, duration(reading.copy(connectionStartElapsedMillis = 710_000L)))
+        assertEquals(status, duration(reading.copy(connectionStartPercent = null)))
+        assertEquals(status, duration(reading.copy(plugged = BatteryInfo.PLUGGED_UNKNOWN)))
+        val legacy = reading.copy(connectionStartElapsedMillis = null, lastStatusElapsedMillis = null)
+        assertEquals(null, duration(legacy))
+        assertEquals(status, currentStateModel(live(legacy)).duration(160_000L, 600_000L))
+    }
+
     @Test
     fun `paused charging target is independent of a cleared ETA and survives resuming`() {
         val reached = prediction(BatteryInfo.Prediction.NONE, 80, true).copy(hours = 0, minutes = 0)

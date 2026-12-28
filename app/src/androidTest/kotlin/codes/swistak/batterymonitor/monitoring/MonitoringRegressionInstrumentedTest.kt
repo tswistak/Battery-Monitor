@@ -182,6 +182,21 @@ class MonitoringRegressionInstrumentedTest {
     }
 
     @Test
+    fun first_observation_after_restart_does_not_duplicate_a_disconnect_when_the_level_changed() {
+        val fields = mapOf("scale" to 100, "plugged" to 0, "status" to 3)
+        val info = field("info") as BatteryInfo
+        instrumentation.runOnMainSync {
+            enqueueHistory(fields + ("level" to 47), 500L)
+            set("now", 2_000L)
+            info.percent = 46
+            enqueueHistory(fields + ("level" to 46), 1_500L)
+        }
+        BatteryInfoService.monitoringPersistence.submit {}.get(5, TimeUnit.SECONDS)
+        val statuses = database.readLogRecords { rows -> rows.map { LogDatabase.decodeStatus(it.status)[2] }.toList() }
+        assertEquals(listOf(LogDatabase.STATUS_NEW, LogDatabase.STATUS_OLD), statuses)
+    }
+
+    @Test
     fun service_history_path_enqueues_in_order_while_storage_is_busy() {
         val fields = mapOf(
             "level" to 47,
@@ -356,6 +371,50 @@ class MonitoringRegressionInstrumentedTest {
     }
 
     @Test
+    @SdkSuppress(minSdkVersion = 36)
+    fun device_limit_keeps_main_companion_and_live_chip_stable_while_showing_the_raw_status_duration() {
+        val prepare = BatteryInfoService::class.java.getDeclaredMethod(
+            "prepareNotification",
+            Boolean::class.javaPrimitiveType,
+        ).apply { isAccessible = true }
+        val battery = field("info") as BatteryInfo
+        battery.percent = 80
+        battery.plugged = BatteryInfo.PLUGGED_USB
+        battery.resolvedChargingTarget = ResolvedTarget(80, TargetSource.DEVICE)
+        battery.prediction.markTargetReached(80)
+        assertTrue(
+            settings.edit().putString(SettingsContract.KEY_TOP_LINE, "remaining")
+                .putString(SettingsContract.KEY_BOTTOM_LINE, "since")
+                .putBoolean(SettingsContract.KEY_CHIP_INDICATE_CHARGING, true)
+                .putBoolean(SettingsContract.KEY_INDICATE_CHARGING, true).commit(),
+        )
+        val held = listOf(BatteryInfo.STATUS_CHARGING, BatteryInfo.STATUS_NOT_CHARGING).map { status ->
+            battery.status = status
+            val main = prepare.invoke(service, false) as Notification
+            val live = prepare.invoke(service, true) as Notification
+            val companion = call("prepareCompanionMainNotification") as Notification
+            for (notification in listOf(main, live, companion)) {
+                assertEquals(
+                    context.getString(R.string.current_target_reached, 80),
+                    notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString(),
+                )
+                val since = notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+                assertTrue(context.getString(R.string.time_since_status_change) in since)
+            }
+            assertEquals(status, battery.status)
+            assertEquals(main.smallIcon.resId, companion.smallIcon.resId)
+            assertEquals(false, call("shouldShowChipChargingIndicator"))
+            main.smallIcon.resId to live.shortCriticalText.toString()
+        }
+        assertEquals(held.first(), held.last())
+        battery.status = BatteryInfo.STATUS_CHARGING
+        battery.resolvedChargingTarget = ResolvedTarget(80, TargetSource.CUSTOM)
+        assertEquals(true, call("shouldShowChipChargingIndicator"))
+        assertTrue(settings.edit().putBoolean(SettingsContract.KEY_CHIP_INDICATE_CHARGING, false).commit())
+        assertEquals(false, call("shouldShowChipChargingIndicator"))
+    }
+
+    @Test
     fun main_notifications_prefer_the_configured_small_icon_and_live_updates_keep_the_brand_icon() {
         val prepare = BatteryInfoService::class.java.getDeclaredMethod(
             "prepareNotification",
@@ -518,7 +577,7 @@ class MonitoringRegressionInstrumentedTest {
             val handleAlarms = BatteryInfoService::class.java.getDeclaredMethod(
                 "handleAlarms",
                 TargetAlarmResult::class.java,
-                ResolvedPredictionTargets::class.java,
+                TargetAlarmUpdate::class.java,
                 AlarmSnapshot::class.java,
             ).apply { isAccessible = true }
             instrumentation.runOnMainSync {
@@ -534,10 +593,7 @@ class MonitoringRegressionInstrumentedTest {
                         chargingLimitReached = false,
                         dischargingLimitReached = false,
                     ),
-                    ResolvedPredictionTargets(
-                        ResolvedTarget(100, TargetSource.DEFAULT),
-                        ResolvedTarget(0, TargetSource.DEFAULT),
-                    ),
+                    TargetAlarmUpdate(100, BatteryInfo.PLUGGED_USB, 100, 0),
                     snapshot,
                 )
             }

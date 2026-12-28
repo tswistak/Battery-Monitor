@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,6 +83,7 @@ import codes.swistak.batterymonitor.logs.LogsRepository
 import codes.swistak.batterymonitor.monitoring.BatteryCurrent
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.BatteryMeasurementTime
+import codes.swistak.batterymonitor.monitoring.ChargingRestriction
 import codes.swistak.batterymonitor.monitoring.MonitoringDesiredState
 import codes.swistak.batterymonitor.monitoring.PrivilegedBatteryReader
 import codes.swistak.batterymonitor.monitoring.charge.ChargeDisplay
@@ -434,8 +436,8 @@ internal fun CurrentStateScreen(
     val resources = LocalResources.current
     val snapshot = model.snapshot
     val prediction = model.prediction
-    val stale =
-        model.condition == CurrentCondition.STALE || model.condition == CurrentCondition.DISABLED
+    val stale = model.unavailable
+    val duration = model.duration(System.currentTimeMillis(), SystemClock.elapsedRealtime())
     val operatingStatus = snapshot?.let { operatingStatusLabel(it.status) }
     val status = when (model.condition) {
         CurrentCondition.WAITING -> stringResource(R.string.current_waiting)
@@ -446,9 +448,12 @@ internal fun CurrentStateScreen(
 
         CurrentCondition.PAUSED -> stringResource(R.string.current_paused)
 
+        CurrentCondition.RESTRICTED -> snapshot?.chargingRestriction?.let(DisplayStrings::restrictionLabel)
+            ?: stringResource(R.string.current_paused)
+
         CurrentCondition.TARGET_REACHED -> stringResource(
             R.string.current_target_reached,
-            snapshot?.configuredPrediction?.targetPercent ?: 100,
+            model.reachedDeviceLimit ?: snapshot?.configuredPrediction?.targetPercent ?: 100,
         )
 
         CurrentCondition.BELOW_TARGET -> stringResource(
@@ -469,8 +474,12 @@ internal fun CurrentStateScreen(
     val plug = snapshot?.takeIf { it.plugged != BatteryInfo.PLUGGED_UNPLUGGED }
         ?.let { DisplayStrings.pluggeds.getOrNull(it.plugged) }?.trim(' ', '(', ')')
     val plugSource = snapshot?.fieldSources?.get("plugged")
-    val operatingSource = if (snapshot?.status == BatteryInfo.STATUS_UNPLUGGED) plugSource
-    else snapshot?.fieldSources?.get("status")
+    val operatingSource = when {
+        snapshot?.chargingRestriction is ChargingRestriction.Health -> snapshot.fieldSources["health"]
+        model.condition == CurrentCondition.RESTRICTED -> null
+        snapshot?.status == BatteryInfo.STATUS_UNPLUGGED -> plugSource
+        else -> snapshot?.fieldSources?.get("status")
+    }
     val heroStatus =
         if (operatingSource != null && !stale && model.condition != CurrentCondition.TARGET_REACHED &&
             model.condition != CurrentCondition.BELOW_TARGET
@@ -485,10 +494,13 @@ internal fun CurrentStateScreen(
         } else ""
     val fullyCharged =
         snapshot?.status == BatteryInfo.STATUS_FULLY_CHARGED && snapshot.levelPercent == 100
+    val showDeviceLimit = model.reachedDeviceLimit != null && !model.showingFullRange
     val estimate = when {
         snapshot == null || stale -> "—"
 
         fullyCharged -> stringResource(R.string.status_fully_charged)
+
+        showDeviceLimit || model.condition == CurrentCondition.RESTRICTED -> status
 
         prediction?.targetReached == true && prediction.direction == BatteryInfo.Prediction.UNTIL_DRAINED &&
             snapshot.levelPercent != null &&
@@ -502,8 +514,7 @@ internal fun CurrentStateScreen(
             prediction.targetPercent,
         )
 
-        snapshot.status == BatteryInfo.STATUS_NOT_CHARGING || snapshot
-            .status == BatteryInfo.STATUS_FULLY_CHARGED -> stringResource(
+        model.condition == CurrentCondition.PAUSED || model.condition == CurrentCondition.FULL -> stringResource(
             R.string.current_paused,
         )
 
@@ -519,6 +530,8 @@ internal fun CurrentStateScreen(
     }
     val target = model.targetPercent?.let { percent ->
         when {
+            showDeviceLimit || model.condition == CurrentCondition.RESTRICTED -> ""
+
             prediction?.targetReached == true && !stale && !fullyCharged -> ""
 
             prediction != null && prediction.direction != BatteryInfo.Prediction.NONE && !stale -> stringResource(
@@ -690,7 +703,7 @@ internal fun CurrentStateScreen(
                 ).joinToString(", "),
                 modifier = Modifier.fillMaxWidth(),
                 targetPercent = snapshot?.predictionSelectionContext()?.second,
-                charging = snapshot?.status == BatteryInfo.STATUS_CHARGING,
+                charging = model.showChargingIndicator,
                 expanded = expanded,
             )
         }
@@ -773,31 +786,32 @@ internal fun CurrentStateScreen(
             }
         }
         val sinceChange: @Composable () -> Unit = {
-            if (snapshot?.levelPercent != null && snapshot.lastStatusTimeMillis > 0 && snapshot.lastPercent >= 0) {
-                val duration =
-                    ((System.currentTimeMillis() - snapshot.lastStatusTimeMillis) / 60000).coerceIn(
-                        0,
-                        Int.MAX_VALUE.toLong(),
-                    ).toInt()
-                Text(
+            if (snapshot?.levelPercent != null && duration != null) {
+                val elapsed = DurationFormatter.formatShort(
+                    resources,
+                    duration.minutes,
+                    preferences.longDurationFormat,
+                )
+                val label = if (duration.kind == CurrentDurationKind.OBSERVED) {
                     stringResource(
-                        when (snapshot.lastStatus) {
-                            BatteryInfo.STATUS_UNPLUGGED, BatteryInfo
-                                .STATUS_DISCHARGING,
-                            -> R.string.current_since_unplugged
-
-                            BatteryInfo.STATUS_CHARGING -> R.string.current_since_connected
-
+                        R.string.widget_observed_range,
+                        "${duration.startPercent}%",
+                        "${snapshot.levelPercent}%",
+                    ) + " · $elapsed"
+                } else {
+                    stringResource(
+                        when (duration.kind) {
+                            CurrentDurationKind.UNPLUGGED -> R.string.current_since_unplugged
+                            CurrentDurationKind.CONNECTED -> R.string.current_since_connected
                             else -> R.string.current_since_change
                         },
-                        snapshot.lastPercent,
+                        duration.startPercent,
                         snapshot.levelPercent,
-                        DurationFormatter.formatShort(
-                            resources,
-                            duration,
-                            preferences.longDurationFormat,
-                        ),
-                    ),
+                        elapsed,
+                    )
+                }
+                Text(
+                    label,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1035,7 +1049,7 @@ internal fun CurrentStateScreen(
                     item(key = "low_notice") { lowNotice() }
                 }
                 item(key = "prediction") { predictionCard() }
-                if (snapshot != null && snapshot.lastStatusTimeMillis > 0 && snapshot.lastPercent >= 0) {
+                if (duration != null) {
                     item(key = "since_change") { sinceChange() }
                 }
                 item(key = "measurements_heading") {
@@ -1123,7 +1137,7 @@ internal fun CurrentStateScreen(
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(R.string.current_prediction_method, method))
-            Text(stringResource(R.string.current_prediction_target, prediction?.targetPercent ?: 0))
+            model.targetPercent?.let { Text(stringResource(R.string.current_prediction_target, it)) }
             Text(
                 stringResource(
                     R.string.current_prediction_snapshot_time,
