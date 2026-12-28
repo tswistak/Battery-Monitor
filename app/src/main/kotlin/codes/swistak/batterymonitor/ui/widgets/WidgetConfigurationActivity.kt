@@ -28,7 +28,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +47,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -99,6 +97,7 @@ import codes.swistak.batterymonitor.ui.theme.AppBatteryTheme
 import codes.swistak.batterymonitor.ui.theme.BatterySpacing
 import codes.swistak.batterymonitor.ui.theme.Brightness
 import codes.swistak.batterymonitor.ui.theme.ColorSource
+import codes.swistak.batterymonitor.ui.theme.configureEdgeToEdge
 import codes.swistak.batterymonitor.widgets.WidgetConfiguration
 import codes.swistak.batterymonitor.widgets.WidgetConfigurationStore
 import codes.swistak.batterymonitor.widgets.WidgetFamily
@@ -153,7 +152,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
         }
         val store = WidgetConfigurationStore(this)
         val initial = store.load(widgetId, family)
-        enableEdgeToEdge()
+        configureEdgeToEdge()
         setContent {
             AppBatteryTheme {
                 WidgetConfigurationScreen(
@@ -222,7 +221,6 @@ class WidgetConfigurationActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WidgetConfigurationScreen(
     widgetId: Int,

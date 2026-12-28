@@ -21,7 +21,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
@@ -95,6 +94,7 @@ import codes.swistak.batterymonitor.ui.navigation.SectionRegistry
 import codes.swistak.batterymonitor.ui.navigation.SideNavigationShell
 import codes.swistak.batterymonitor.ui.rating.RatingSheet
 import codes.swistak.batterymonitor.ui.settings.SettingsCategory
+import codes.swistak.batterymonitor.ui.theme.configureEdgeToEdge
 
 class BatteryInfoActivity : AppCompatActivity() {
     companion object {
@@ -159,7 +159,7 @@ class BatteryInfoActivity : AppCompatActivity() {
                 } else super.instantiate(classLoader, className)
         }
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        configureEdgeToEdge()
         startup = ViewModelProvider(this)[StartupDialogViewModel::class.java]
         rating = ViewModelProvider(this)[RatingViewModel::class.java]
         startup.advance(startupEnvironment())

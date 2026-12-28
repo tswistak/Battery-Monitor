@@ -10,6 +10,7 @@ package codes.swistak.batterymonitor.ui.theme
 import android.app.Activity
 import android.content.ContextWrapper
 import android.os.Build
+import android.view.WindowManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -254,6 +255,15 @@ internal fun batteryColorScheme(
             surfaceContainerHigh = Color(0xFF1A242D),
             surfaceContainerHighest = Color(0xFF26343E),
         ) else colors
+    }
+}
+
+internal fun Activity.configureEdgeToEdge() {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
     }
 }
 
