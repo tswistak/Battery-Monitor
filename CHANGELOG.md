@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Improved
+
+- Edge-to-edge support around system bars and camera cutouts on Android 15 and later (#267).
+
 ### Fixed
 
 - Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.

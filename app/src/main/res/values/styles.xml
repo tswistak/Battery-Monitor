@@ -21,7 +21,9 @@
         <item name="colorPrimary">@color/status_bar</item>
         <item name="colorPrimaryDark">@color/status_bar</item>
         <item name="android:windowLightStatusBar">@bool/windowLightStatusBar</item>
-        <item name="android:navigationBarColor">@color/windowBackground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">
             @bool/windowLightStatusBar
         </item>
