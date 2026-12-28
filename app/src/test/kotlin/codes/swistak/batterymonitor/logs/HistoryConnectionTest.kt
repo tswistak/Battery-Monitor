@@ -160,8 +160,8 @@ class HistoryConnectionTest {
                 pixelWidth = 300,
             )
         }
-        for ((_, _, _, _, _, events) in charts.values) {
-            assertEquals(expected, events.map { it.key.time to it.code })
+        for (chart in charts.values) {
+            assertEquals(expected, chart.events.map { it.key.time to it.code })
         }
     }
 
