@@ -47,11 +47,16 @@ jobs:
           java-version: '21'
           problem-matcher: true
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
-      - name: Prepare signature verification
-        if: inputs.signed
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Prepare APK inspection
         run: |
           sdkmanager "build-tools;37.0.0"
           echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
+      - name: Prepare signature verification
+        if: inputs.signed
+        run: |
           python3 -m venv "$RUNNER_TEMP/repro-env"
           "$RUNNER_TEMP/repro-env/bin/python" -m pip install -r tools/reproducible-builds/requirements.txt
       - name: Build unsigned release and isolated F-Droid rebuild in parallel
@@ -86,6 +91,7 @@ jobs:
         shell: bash
         run: |
           dir="$RUNNER_TEMP/apks"
+          node e2e/prepare.ts --check-permissions "$dir/github/app.apk"
           command=(python3 tools/reproducible-builds/verify.py)
           if [[ "$SIGNED" == true ]]; then
             command=("$RUNNER_TEMP/repro-env/bin/python" tools/reproducible-builds/verify.py --signed)

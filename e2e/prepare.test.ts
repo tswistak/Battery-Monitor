@@ -14,6 +14,7 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,6 +30,7 @@ import {
     preComplianceApk,
     prepareApks,
     validateUpgrade,
+    verifyOfflinePermissions,
     verifyPinnedFile,
     verifyReleaseDex,
 } from './prepare.js';
@@ -63,7 +65,75 @@ test('APK metadata accepts application and test APK badging without inventing a 
     );
     assert.throws(() => parseApkBadging('missing package metadata'));
 });
+const internet = 'android.permission.INTERNET';
+const network = 'android.permission.ACCESS_NETWORK_STATE';
 
+function manifest(...elements: string[]): string {
+    return ['E: manifest (line=2)', ...elements, '  E: application (line=20)'].join('\n');
+}
+
+function permission(name: string, tag = 'uses-permission'): string {
+    return `  E: ${tag} (line=4)
+    A: http://schemas.android.com/apk/res/android:name(0x01010003)="${name}" (Raw: "${name}")`;
+}
+
+test('offline check allows no requests, unrelated and similarly named permissions, and permission definitions', () => {
+    verifyOfflinePermissions('clean.apk', manifest());
+    verifyOfflinePermissions(
+        'clean.apk',
+        manifest(
+            permission('android.permission.WAKE_LOCK'),
+            permission(`${internet}_EXTRA`),
+            permission(`other.${network}`, 'uses-permission-sdk-23'),
+            permission(internet, 'permission'),
+            permission(network, 'meta-data'),
+        ),
+    );
+});
+
+test('offline check reports each exact forbidden request and the affected APK', () => {
+    for (const name of [internet, network]) {
+        assert.throws(() => verifyOfflinePermissions('debug.apk', manifest(permission(name))), {
+            message: `Forbidden network permissions in debug.apk: ${name}`,
+        });
+    }
+});
+
+test('offline check lists both permissions once across SDK-specific and maxSdkVersion requests', () => {
+    const limited = `${permission(internet)}\n    A: android:maxSdkVersion(0x01010271)=28`;
+    const output = manifest(limited, permission(network, 'uses-permission-sdk-23'), limited);
+    assert.throws(() => verifyOfflinePermissions('release.apk', output), {
+        message: `Forbidden network permissions in release.apk: ${internet}, ${network}`,
+    });
+    const legacy = permission(internet, 'uses-permission-sdk-m').replace('E: ', 'E:\t');
+    assert.throws(() => verifyOfflinePermissions('sdk.apk', manifest(legacy)), /android\.permission\.INTERNET/);
+});
+
+test('offline check fails on missing, truncated or unreadable manifest output', () => {
+    const missingName = '  E: uses-permission (line=4)';
+    const unresolved = `${missingName}\n    A: android:name(0x01010003)=@0x7f010001`;
+    for (const output of ['', 'not a tree', 'E: manifest (line=2)', manifest(missingName), manifest(unresolved)]) {
+        assert.throws(() => verifyOfflinePermissions('broken.apk', output), /Cannot inspect .*broken\.apk/);
+    }
+});
+
+test('standalone APK check propagates aapt2 failure even with clean-looking output', () => {
+    const sdk = mkdtempSync(join(tmpdir(), 'battery-monitor-aapt2-'));
+    try {
+        const tools = join(sdk, 'build-tools/37.0.0');
+        mkdirSync(tools, { recursive: true });
+        writeFileSync(join(tools, 'aapt2'), `#!/bin/sh\necho '${manifest()}'\nexit 17\n`, { mode: 0o755 });
+        const result = spawnSync(process.execPath, ['prepare.ts', '--check-permissions', 'failed.apk'], {
+            cwd: import.meta.dirname,
+            env: { ...process.env, ANDROID_SDK_ROOT: sdk },
+            encoding: 'utf8',
+        });
+        assert.equal(result.status, 1);
+        assert.match(result.stderr, /aapt2 dump xmltree .*failed\.apk --file AndroidManifest\.xml/);
+    } finally {
+        rmSync(sdk, { recursive: true, force: true });
+    }
+});
 test('signing checks accept verified legacy and modern labels and reject ambiguous identities', () => {
     const digest = 'a'.repeat(64);
     assert.equal(parseSigningCertificate(`Signer #1 certificate SHA-256 digest: ${digest}`), digest);
