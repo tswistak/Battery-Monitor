@@ -1564,7 +1564,13 @@ class FullscreenChartStateInstrumentedTest {
     fun fullscreen_chart_plots_current_and_power_with_the_configured_multiplier() {
         context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE).edit()
             .putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "-10").apply()
-        database.addLogs(listOf(observation))
+        val captured = observation.copy(
+            time = 2_000,
+            currentMicroAmps = -1_000,
+            currentSource = "now",
+            currentMultiplier = 100,
+        )
+        database.addLogs(listOf(observation, captured))
         val model = model(HistoryMetric.CURRENT)
         main { model.comparison(HistoryMetric.POWER) }
         withFullscreenChart(model) { activity ->
@@ -1574,10 +1580,11 @@ class FullscreenChartStateInstrumentedTest {
             val plotted = main {
                 val chart = requireNotNull(nativeChart(activity.window.decorView))
                 chart.data!!.dataSets.filterIsInstance<LineDataSet<*>>().associate {
-                    HistoryMetric.valueOf(it.label) to it.entries.single().y
+                    HistoryMetric.valueOf(it.label) to it.entries.map { entry -> entry.y }
                 }
             }
-            assertEquals(mapOf(HistoryMetric.CURRENT to 1000f, HistoryMetric.POWER to 4f), plotted)
+            assertEquals(listOf(1000f, 10f), plotted[HistoryMetric.CURRENT])
+            assertEquals(listOf(4f, 0.04f), plotted[HistoryMetric.POWER])
         }
     }
 
@@ -2263,7 +2270,8 @@ class FullscreenChartStateInstrumentedTest {
                 if (points.size != entries.size) {
                     val expectedKeys = points.map { it.key }
                     val actualKeys = entries.map { it.data }
-                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry count expected=${points.size} actual=${entries.size}, " +
+                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId " +
+                        "entry count expected=${points.size} actual=${entries.size}, " +
                         "segment count expected=${segments.size} actual=${metricSets.size}, " +
                         "first missing=${expectedKeys.firstOrNull { it !in actualKeys }}, " +
                         "first unexpected=${actualKeys.firstOrNull { it !in expectedKeys }}"
@@ -2271,7 +2279,8 @@ class FullscreenChartStateInstrumentedTest {
                 val expectedAxis =
                     if (metric == state.metric) YAxis.AxisDependency.LEFT else YAxis.AxisDependency.RIGHT
                 if (set.axisDependency != expectedAxis) {
-                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId axis expected=$expectedAxis actual=${set.axisDependency}"
+                    return "$metric segmentIndex=$segmentIndex segmentId=$segmentId axis " +
+                        "expected=$expectedAxis actual=${set.axisDependency}"
                 }
                 if (!set.isVisible ||
                     (
@@ -2284,7 +2293,8 @@ class FullscreenChartStateInstrumentedTest {
                     val point = points[index]
                     val entry = entries[index]
                     if (entry.data != point.key) {
-                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry=$index ordered key expected=${point.key} actual=${entry.data}"
+                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId " +
+                            "entry=$index ordered key expected=${point.key} actual=${entry.data}"
                     }
                     val expectedY = fullscreenChartValue(
                         point.value!!,
@@ -2294,7 +2304,8 @@ class FullscreenChartStateInstrumentedTest {
                         valueScale,
                     ).toFloat()
                     if (!expectedY.isFinite() || !entry.y.isFinite() || abs(expectedY - entry.y) > 0.0001f) {
-                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId entry=$index key=${point.key} " +
+                        return "$metric segmentIndex=$segmentIndex segmentId=$segmentId " +
+                            "entry=$index key=${point.key} " +
                             "transformed Y expected=$expectedY actual=${entry.y} scale=$valueScale"
                     }
                 }
@@ -2396,7 +2407,8 @@ class FullscreenChartStateInstrumentedTest {
         val before = model.state.value
         val chart = nativeChart(activity.window.decorView)
         val observation =
-            "atUptimeMillis=${android.os.SystemClock.uptimeMillis()} observed=$observed width=$width observedCommand=$observedCommand; " +
+            "atUptimeMillis=${android.os.SystemClock.uptimeMillis()} observed=$observed " +
+                "width=$width observedCommand=$observedCommand; " +
                 "nativeX=${chart?.lowestVisibleX}..${chart?.highestVisibleX}; " +
                 "nativeDataId=${
                     System.identityHashCode(chart?.data)
@@ -2458,7 +2470,8 @@ class FullscreenChartStateInstrumentedTest {
                     ::fullscreenChartTopY,
                 )
             }, " +
-            "chartWidth=${chart?.width}, size=${chart?.width}x${chart?.height}, attached=${chart?.isAttachedToWindow}, " +
+            "chartWidth=${chart?.width}, size=${chart?.width}x${chart?.height}, " +
+            "attached=${chart?.isAttachedToWindow}, " +
             "laidOut=${chart?.isLaidOut}, layoutRequested=${chart?.isLayoutRequested}" +
             if (includeCallbacks) "; viewportCallbacks=${
                 fixtureViewportCallbacks.joinToString(

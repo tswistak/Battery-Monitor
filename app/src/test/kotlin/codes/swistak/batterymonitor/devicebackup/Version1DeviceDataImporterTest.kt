@@ -96,7 +96,37 @@ class Version1DeviceDataImporterTest {
                 Version2DeviceDataImporter.restoreLog(old + ("remainingChargeMicroampHours" to invalid))
             }
         }
-        assertEquals(4, DeviceDataBackup.SCHEMA_VERSION)
+        assertEquals(5, DeviceDataBackup.SCHEMA_VERSION)
+    }
+
+    @Test
+    fun `version five validates current metadata and preserves legacy rows unchanged`() {
+        val old = mapOf("status" to 100, "time" to 123L, "currentMicroAmps" to -100L)
+        val restored = Version5DeviceDataImporter.restoreLog(old, emptyList())
+        assertEquals(Version2DeviceDataImporter.restoreLog(old), restored)
+        val withMultiplier = old + mapOf("currentMultiplier" to -1000L, "currentSource" to "battery/current_now")
+        assertEquals(
+            restored.copy(currentSource = "battery/current_now", currentMultiplier = -1000),
+            Version5DeviceDataImporter.restoreLog(withMultiplier, emptyList()),
+        )
+        for (automatic in listOf(true, false)) {
+            val values = withMultiplier + ("currentMultiplierAutomatic" to automatic)
+            val record = Version5DeviceDataImporter.restoreLog(values, emptyList())
+            assertEquals(automatic, record.currentMultiplierAutomatic)
+        }
+        for (invalid in listOf(
+            old + ("currentMultiplierAutomatic" to false),
+            withMultiplier + ("currentMultiplierAutomatic" to "true"),
+            withMultiplier - "currentMicroAmps",
+            withMultiplier + ("currentMultiplier" to 0),
+            withMultiplier + ("currentMultiplier" to Long.MAX_VALUE),
+            withMultiplier + ("currentMultiplier" to 1.5),
+            withMultiplier + ("currentSource" to "=SUM(A1:A5)"),
+        )) {
+            assertThrows(IllegalArgumentException::class.java) {
+                Version5DeviceDataImporter.restoreLog(invalid, emptyList())
+            }
+        }
     }
 
     @Test
@@ -126,10 +156,10 @@ class Version1DeviceDataImporterTest {
     }
 
     @Test
-    fun `version one remains supported while device data exports use version three`() {
+    fun `version one remains supported while device data exports use version five`() {
         assertEquals(1, Version1DeviceDataImporter.VERSION)
         assertEquals(2, Version2DeviceDataImporter.VERSION)
-        assertEquals(4, DeviceDataBackup.SCHEMA_VERSION)
+        assertEquals(5, DeviceDataBackup.SCHEMA_VERSION)
         assertEquals(
             "lastLogExportTime",
             Version1DeviceDataImporter.KEY_LAST_LOG_EXPORT_TIME,

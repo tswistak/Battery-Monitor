@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widgets</string>
     <string name="charge_consistent">As medições recentes parecem consistentes</string>
     <string name="charge_unknown">Dados insuficientes</string>
+    <string name="charge_frozen_pending">A leitura da carga restante quase não mudou durante uma sessão. São necessários mais dados.</string>
+    <string name="charge_frozen">A leitura da carga restante parece estar travada. Quase não mudou ao longo de várias sessões, mesmo com a variação da porcentagem da bateria.</string>
 
     <string name="activity_until_charged" formatted="false">até ser carregado</string>
     <string name="activity_until_drained" formatted="false">até drenar</string>
@@ -534,7 +536,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Alterar pasta</string>
     <string name="pref_auto_log_export_path" formatted="true">Caminho: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Escolha uma pasta, frequência, formato e se deseja criar arquivos separados ou acrescentar a um único arquivo. As exportações normalmente salvam os registros desde a exportação automática anterior; um novo arquivo contínuo inclui todos os registros disponíveis. O Android pode atrasar exportações quando inativo. O registro precisa permanecer ativado.\n
-    CSV é útil em uma planilha ou editor de texto. Inclui a corrente original, a carga restante e a potência calculada com o multiplicador selecionado no momento da exportação. JSON preserva os dados estruturados dos registros para cópias de segurança. As células de corrente, carga restante e potência indisponíveis ficam vazias.\n
+    CSV é útil em uma planilha ou editor de texto. Inclui a corrente original, a fonte, a carga restante, o multiplicador, a corrente corrigida e a potência. O multiplicador selecionado no momento da exportação é aplicado a todas as leituras. JSON preserva os dados estruturados dos registros para cópias de segurança. As células de corrente, carga restante e potência indisponíveis ficam vazias.\n
     O intervalo de exportação não pode exceder o período de retenção dos registros. Alterar a pasta exige conceder ao aplicativo acesso a essa pasta no Android. Desativar a exportação automática mantém os registros salvos e os arquivos existentes inalterados.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Criar um novo arquivo</string>
     <string name="auto_log_export_mode_append" formatted="false">Adicionar novos registros ao arquivo existente</string>
@@ -702,6 +704,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Tempo restante de carregamento</string>
     <string name="diag_field_max_charging_current" formatted="false">Corrente máxima de carregamento</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Tensão máxima de carregamento</string>
+    <string name="diag_android_max_charging_current" formatted="false">Corrente máxima de carregamento (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Tensão máxima de carregamento (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Política de carregamento</string>
     <string name="diag_policy_default">Padrão</string>
     <string name="diag_policy_fixed_target">Proteção da bateria (limite fixo)</string>
@@ -957,6 +961,8 @@
     <string name="diag_wireless_supply">Alimentação sem fio</string>
     <string name="diag_usb_supply">Alimentação USB</string>
     <string name="diag_fast_charging">Carregamento rápido</string>
+    <string name="diag_fast_charging_unconfirmed">Sem confirmação (indicador do fabricante inativo)</string>
+    <string name="diag_charger_limits_help">O Android informa o tipo de conexão e os valores máximos. Esses dados não identificam o carregador, seus recursos nem os limites negociados. A potência da bateria é calculada com base na corrente e na tensão medidas na bateria. Um indicador do fabricante inativo não descarta outros métodos de carregamento rápido.</string>
     <string name="diag_supply_health">Condição indicada</string>
     <string name="diag_battery_technology">Tecnologia da bateria</string>
     <string name="diag_open_circuit_voltage">Tensão em circuito aberto</string>

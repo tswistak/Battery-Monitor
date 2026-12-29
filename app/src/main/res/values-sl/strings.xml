@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Gradniki</string>
     <string name="charge_consistent">Zadnje meritve so videti skladne</string>
     <string name="charge_unknown">Premalo podatkov</string>
+    <string name="charge_frozen_pending">Med eno sejo se odčitek preostalega naboja skoraj ni spremenil. Potrebujemo več podatkov.</string>
+    <string name="charge_frozen">Videti je, da se odčitek preostalega naboja ne posodablja. V več sejah se skoraj ni spremenil, čeprav se je odstotek napolnjenosti baterije spreminjal.</string>
 
     <string name="activity_until_charged" formatted="false">do polnjenja</string>
     <string name="activity_until_drained" formatted="false">dokler se ne odcedi</string>
@@ -539,7 +541,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Spremeni mapo</string>
     <string name="pref_auto_log_export_path" formatted="true">Pot: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Izberite mapo, pogostost, obliko in ali naj se ustvarijo ločene datoteke ali dodaja v eno datoteko. Izvozi običajno shranijo dnevnike od prejšnjega samodejnega izvoza; nova trajna datoteka vključuje vse razpoložljive dnevnike. Android lahko med mirovanjem izvoze odloži. Beleženje mora ostati omogočeno.\n
-    CSV je uporaben v preglednici ali urejevalniku besedila. Vsebuje izvirni tok, preostali naboj in moč, izračunano z množilnikom, izbranim ob izvozu. JSON ohrani strukturirane dnevnike za varnostne kopije. Celice z nedostopnim tokom, preostalim nabojem in močjo ostanejo prazne.\n
+    CSV je uporaben v preglednici ali urejevalniku besedila. Vsebuje izvirni tok, njegov vir, preostali naboj, množilnik, popravljeni tok in moč. Množilnik, izbran ob izvozu, velja za vse meritve. JSON ohrani strukturirane dnevnike za varnostne kopije. Celice z nedostopnim tokom, preostalim nabojem in močjo ostanejo prazne.\n
     Interval izvoza ne sme presegati obdobja hrambe dnevnikov. Sprememba mape zahteva, da aplikaciji v Androidu dovolite dostop do te mape. Če samodejni izvoz onemogočite, shranjeni dnevniki in obstoječe datoteke ostanejo nespremenjeni.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Ustvari novo datoteko</string>
     <string name="auto_log_export_mode_append" formatted="false">Dodaj nove dnevnike obstoječi datoteki</string>
@@ -707,6 +709,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Preostali čas polnjenja</string>
     <string name="diag_field_max_charging_current" formatted="false">Največji tok polnjenja</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Največja napetost polnjenja</string>
+    <string name="diag_android_max_charging_current" formatted="false">Največji tok polnjenja (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Največja napetost polnjenja (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politika polnjenja</string>
     <string name="diag_policy_default">Privzeto</string>
     <string name="diag_policy_fixed_target">Zaščita baterije (fiksna omejitev)</string>
@@ -962,6 +966,8 @@
     <string name="diag_wireless_supply">Brezžično napajanje</string>
     <string name="diag_usb_supply">Napajanje USB</string>
     <string name="diag_fast_charging">Hitro polnjenje</string>
+    <string name="diag_fast_charging_unconfirmed">Nepotrjeno (oznaka proizvajalca ni aktivna)</string>
+    <string name="diag_charger_limits_help">Android sporoča vrsto povezave in največje vrednosti. Ti podatki ne določajo polnilnika, njegovih zmogljivosti ali dogovorjenih omejitev. Moč baterije se izračuna iz toka in napetosti, izmerjenih na bateriji. Neaktivna oznaka proizvajalca ne izključuje drugih načinov hitrega polnjenja.</string>
     <string name="diag_supply_health">Poročano stanje</string>
     <string name="diag_battery_technology">Tehnologija baterije</string>
     <string name="diag_open_circuit_voltage">Napetost odprtega tokokroga</string>

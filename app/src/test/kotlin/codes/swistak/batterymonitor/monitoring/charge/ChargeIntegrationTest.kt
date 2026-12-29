@@ -157,6 +157,65 @@ class ChargeIntegrationTest {
     }
 
     @Test
+    fun twoFlatLegsFlagBothRawHistorySessionsAndRecoveryRequiresFourNewLegs() {
+        val marks = mutableListOf<String>()
+        val monitor = ChargeMonitor(app) { marks.add(it) }
+        val levels = (61..74).toList() + (73 downTo 61) + listOf(62, 63)
+        val observations = levels.mapIndexed { i, p ->
+            val time = i * 60_000L + 1
+            val row = raw.copy(
+                status = if (i < 14 || i >= 27) 12 else 0,
+                charge = p,
+                time = time,
+                remainingChargeMicroampHours = 2_200_000,
+            )
+            val result = monitor.observe(row, "counter", time, time, true)
+            assertEquals(row.remainingChargeMicroampHours, result.remainingChargeMicroampHours)
+            if (i == 15) {
+                assertTrue(state.firstFrozen != null)
+                assertTrue(ChargeSettings.visibility(prefs).current)
+                assertTrue(marks.isEmpty())
+            }
+            result
+        }
+        assertEquals(ChargeTrend.FROZEN, state.evidence?.trend)
+        assertEquals(listOf(observations.first().chargeSession, observations[15].chargeSession), marks)
+        assertTrue(observations.last().chargeWarning)
+        assertFalse(ChargeSettings.visibility(prefs).current)
+        val exported = ChargeCodec.encode(state, backup = true)
+        val imported = ChargeCodec.decode(exported, backup = true)
+        assertEquals(state.evidence, imported.evidence)
+        assertNull(imported.firstFrozen)
+        for (i in 1..4) {
+            finish("recovery$i", i % 2 == 0)
+            assertEquals(i < 4, state.unreliable)
+        }
+        assertEquals(ChargeNotice.RECOVERED, state.notice)
+    }
+
+    @Test
+    fun pendingZeroCounterSurvivesProcessRestartWithHistoryDisabled() {
+        prefs.edit().putBoolean(Keys.KEY_ENABLE_LOGGING, false).commit()
+        repeat(2) { run ->
+            val monitor = ChargeMonitor(app) { error("History disabled") }
+            val levels = (20..32).toList() + listOf(31, 30)
+            levels.forEachIndexed { i, p ->
+                val time = (run * 20L + i) * 60_000L + 1
+                val row = raw.copy(
+                    status = if (i < 13) 12 else 0,
+                    charge = p,
+                    time = time,
+                    remainingChargeMicroampHours = 0,
+                )
+                monitor.observe(row, "counter", time, time, false)
+            }
+            assertEquals(run == 1, state.unreliable)
+        }
+        assertEquals(ChargeTrend.FROZEN, state.evidence?.trend)
+        assertFalse(ChargeSettings.visibility(prefs).current)
+    }
+
+    @Test
     fun monitoringRetriesAFailedHistoryUpdateWithoutRecountingTheSession() {
         val attempts = mutableListOf<String>()
         val monitor = ChargeMonitor(app) {

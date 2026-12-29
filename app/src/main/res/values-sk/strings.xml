@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Miniaplikácie</string>
     <string name="charge_consistent">Posledné merania sa zdajú byť konzistentné</string>
     <string name="charge_unknown">Nedostatok údajov</string>
+    <string name="charge_frozen_pending">Počas jednej relácie sa údaj o zostávajúcom náboji takmer nezmenil. Je potrebných viac údajov.</string>
+    <string name="charge_frozen">Údaj o zostávajúcom náboji sa zrejme zasekol. Počas viacerých relácií sa takmer nezmenil, hoci percento nabitia batérie sa menilo.</string>
 
     <string name="activity_until_charged" formatted="false">do nabitia</string>
     <string name="activity_until_drained" formatted="false">až do vyčerpania</string>
@@ -539,7 +541,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Zmeniť priečinok</string>
     <string name="pref_auto_log_export_path" formatted="true">Cesta: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Zvoľte priečinok, frekvenciu, formát a či vytvárať samostatné súbory alebo pripájať do jedného. Exporty zvyčajne ukladajú záznamy od predchádzajúceho automatického exportu; nový priebežný súbor zahŕňa všetky dostupné záznamy. Android môže exporty pri nečinnosti odložiť. Záznam musí zostať zapnutý.\n
-    CSV je vhodné pre tabuľkový alebo textový editor. Obsahuje pôvodný prúd, zostávajúci náboj a výkon vypočítaný s násobiteľom zvoleným pri exporte. JSON uchováva štruktúrované záznamy pre zálohy. Bunky s nedostupným prúdom, zostávajúcim nábojom a výkonom zostávajú prázdne.\n
+    CSV je vhodné pre tabuľkový alebo textový editor. Obsahuje pôvodný prúd, jeho zdroj, zostávajúci náboj, násobiteľ, upravený prúd a výkon. Násobiteľ zvolený pri exporte sa použije na všetky merania. JSON uchováva štruktúrované záznamy pre zálohy. Bunky s nedostupným prúdom, zostávajúcim nábojom a výkonom zostávajú prázdne.\n
     Interval exportu nesmie prekročiť dobu uchovávania záznamov. Zmena priečinka vyžaduje udelenie prístupu aplikácie k tomuto priečinku v Androide. Vypnutie automatického exportu ponechá uložené záznamy a existujúce súbory bez zmeny.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Vytvoriť nový súbor</string>
     <string name="auto_log_export_mode_append" formatted="false">Pripojiť nové záznamy k existujúcemu súboru</string>
@@ -707,6 +709,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Zostávajúci čas nabíjania</string>
     <string name="diag_field_max_charging_current" formatted="false">Maximálny nabíjací prúd</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Maximálne nabíjacie napätie</string>
+    <string name="diag_android_max_charging_current" formatted="false">Maximálny nabíjací prúd (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Maximálne nabíjacie napätie (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politika nabíjania</string>
     <string name="diag_policy_default">Predvolené</string>
     <string name="diag_policy_fixed_target">Ochrana batérie (pevný limit)</string>
@@ -962,6 +966,8 @@
     <string name="diag_wireless_supply">Bezdrôtové napájanie</string>
     <string name="diag_usb_supply">Napájanie USB</string>
     <string name="diag_fast_charging">Rýchle nabíjanie</string>
+    <string name="diag_fast_charging_unconfirmed">Nepotvrdené (príznak výrobcu je neaktívny)</string>
+    <string name="diag_charger_limits_help">Android uvádza typ pripojenia a maximálne hodnoty. Z týchto údajov nemožno určiť typ nabíjačky, jej možnosti ani dohodnuté limity. Výkon batérie sa vypočíta z prúdu a napätia nameraných na batérii. Neaktívny príznak výrobcu nevylučuje iné spôsoby rýchleho nabíjania.</string>
     <string name="diag_supply_health">Hlásený stav</string>
     <string name="diag_battery_technology">Technológia batérie</string>
     <string name="diag_open_circuit_voltage">Napätie naprázdno</string>

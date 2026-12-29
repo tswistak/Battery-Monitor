@@ -52,6 +52,7 @@ internal data class ChargePolicy(
     val widgets: Map<Int, WidgetDecision> = emptyMap(),
     val notifyHidden: Boolean = false,
     val recovered: Boolean = false,
+    val firstFrozen: String? = null,
 ) {
     val unreliable get() = evidence != null
     val hasHidden get() = hidden.isNotEmpty() || WidgetDecision.AUTO_HIDDEN in widgets.values
@@ -86,12 +87,31 @@ internal data class ChargePolicy(
         visibility: ChargeVisibility,
         selectedWidgets: Set<Int>,
     ): Pair<ChargePolicy, ChargeVisibility> {
-        val duplicate = session.id in counted || session.id == evidence?.id
+        val duplicate = session.id in counted || session.id == evidence?.id || session.id == firstFrozen
         if (session.source != source || duplicate) return this to visibility
         return when (session.trend) {
             ChargeTrend.INSUFFICIENT_DATA -> this to visibility
+
             ChargeTrend.SUSPECT -> hide(session, visibility, selectedWidgets)
-            ChargeTrend.CONSISTENT -> credit(session) to visibility
+
+            ChargeTrend.FROZEN -> if (firstFrozen != null || evidence?.trend == ChargeTrend.FROZEN) {
+                hide(session, visibility, selectedWidgets)
+            } else {
+                copy(
+                    firstFrozen = session.id,
+                    consistent = false,
+                    charging = 0,
+                    discharging = 0,
+                    counted = emptySet(),
+                    recovered = false,
+                ) to visibility
+            }
+
+            ChargeTrend.CONSISTENT -> {
+                val next = credit(session)
+                val paired = firstFrozen.takeIf { next.evidence?.trend == ChargeTrend.FROZEN }
+                next.copy(firstFrozen = paired) to visibility
+            }
         }
     }
 
@@ -104,6 +124,7 @@ internal data class ChargePolicy(
         val widgetIds = selectedWidgets - widgets.keys
         val next = copy(
             evidence = session,
+            firstFrozen = firstFrozen.takeIf { session.trend == ChargeTrend.FROZEN },
             counted = emptySet(),
             consistent = false,
             charging = 0,

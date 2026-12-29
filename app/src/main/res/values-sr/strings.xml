@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Виџети</string>
     <string name="charge_consistent">Последња мерења делују усклађено</string>
     <string name="charge_unknown">Нема довољно података</string>
+    <string name="charge_frozen_pending">Током једне сесије очитавање преосталог набоја готово да се није променило. Потребно је више података.</string>
+    <string name="charge_frozen">Изгледа да је очитавање преосталог набоја замрзнуто. Током више сесија готово да се није мењало, иако се проценат напуњености батерије мењао.</string>
 
     <string name="activity_until_charged" formatted="false">do pune baterije</string>
     <string name="activity_until_drained" formatted="false">dok se baterija ne isprazni</string>
@@ -534,7 +536,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Промени фасциклу</string>
     <string name="pref_auto_log_export_path" formatted="true">Путања: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Izaberite fasciklu, učestalost, format i da li da se prave zasebne datoteke ili dodaje u jednu. Izvozi obično čuvaju evidencije od prethodnog automatskog izvoza; nova trajna datoteka uključuje sve dostupne evidencije. Android može odložiti izvoz tokom mirovanja. Beleženje mora ostati omogućeno.\n
-    CSV je koristan u tabeli ili uređivaču teksta. Sadrži izvornu struju, preostali naboj i snagu izračunatu pomoću množioca izabranog pri izvozu. JSON zadržava strukturirane evidencije za rezervne kopije. Polja za nedostupnu struju, preostali naboj i snagu ostaju prazna.\n
+    CSV je koristan u tabeli ili uređivaču teksta. Sadrži izvornu struju, njen izvor, preostali naboj, množilac, korigovanu struju i snagu. Množilac izabran pri izvozu primenjuje se na sva merenja. JSON zadržava strukturirane evidencije za rezervne kopije. Polja za nedostupnu struju, preostali naboj i snagu ostaju prazna.\n
     Интервал извоза не може да премаши период чувања дневника. Промена фасцикле захтева да апликацији одобрите приступ тој фасцикли у Android-у. Искључивање аутоматског извоза оставља сачуване дневнике и постојеће датотеке непромењеним.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Направи нову датотеку</string>
     <string name="auto_log_export_mode_append" formatted="false">Додај нове евиденције у постојећу датотеку</string>
@@ -702,6 +704,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Preostalo vreme punjenja</string>
     <string name="diag_field_max_charging_current" formatted="false">Maksimalna struja punjenja</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Maksimalni napon punjenja</string>
+    <string name="diag_android_max_charging_current" formatted="false">Maksimalna struja punjenja (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Maksimalni napon punjenja (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politika punjenja</string>
     <string name="diag_policy_default">Podrazumevano</string>
     <string name="diag_policy_fixed_target">Zaštita baterije (fiksno ograničenje)</string>
@@ -957,6 +961,8 @@
     <string name="diag_wireless_supply">Bežično napajanje</string>
     <string name="diag_usb_supply">USB napajanje</string>
     <string name="diag_fast_charging">Brzo punjenje</string>
+    <string name="diag_fast_charging_unconfirmed">Nije potvrđeno (oznaka proizvođača nije aktivna)</string>
+    <string name="diag_charger_limits_help">Android prijavljuje vrstu veze i maksimalne vrednosti. Na osnovu tih podataka ne mogu se utvrditi vrsta punjača, njegove mogućnosti ili dogovorene granice. Snaga baterije se računa na osnovu struje i napona izmerenih na bateriji. Neaktivna oznaka proizvođača ne isključuje druge načine brzog punjenja.</string>
     <string name="diag_supply_health">Prijavljeno stanje</string>
     <string name="diag_battery_technology">Tehnologija baterije</string>
     <string name="diag_open_circuit_voltage">Napon otvorenog kola</string>

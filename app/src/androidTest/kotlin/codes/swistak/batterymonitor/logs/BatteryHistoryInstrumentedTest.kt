@@ -513,7 +513,11 @@ class BatteryHistoryInstrumentedTest {
     @Test
     fun json_and_actual_CSV_preserve_samples_and_null_measurements_alongside_legacy_records() {
         val records = listOf(
-            observation,
+            observation.copy(
+                currentSource = "battery/current_now",
+                currentMultiplier = -100,
+                currentMultiplierAutomatic = true,
+            ),
             observation.copy(
                 status = 215,
                 charge = null,
@@ -532,7 +536,7 @@ class BatteryHistoryInstrumentedTest {
             { 0 },
             { _, _ -> 1000 },
         ).toList()
-        assertEquals(records, restored)
+        assertEquals(listOf(observation.copy(currentSource = "battery/current_now"), records.last()), restored)
         val legacy = """{"version":1,"logs":[{"status":100,"charge":50,"time":1000}]}"""
         assertEquals(listOf(LogRecord(100, 50, 1000, null, null)), readDeviceHistory(legacy))
         DeviceDataBackup.restore(
@@ -561,7 +565,7 @@ class BatteryHistoryInstrumentedTest {
         val export = File(directory, "device.json")
         DeviceDataBackup.exportToUri(context, Uri.fromFile(export), selected)
         val backup = export.readText()
-        assertEquals(4, JSONObject(backup).getInt("version"))
+        assertEquals(5, JSONObject(backup).getInt("version"))
         assertEquals(
             JSONObject(writeDeviceHistory(records)).toString(),
             JSONObject(backup).toString(),
@@ -837,7 +841,7 @@ class BatteryHistoryInstrumentedTest {
             val rows = CsvLogImporter.parseCsv(file.readText())
             assertEquals(3, rows.size)
             assertTrue(LogExport.hasMeasurementCsvHeader(rows.first()))
-            assertEquals(12, rows.first().size)
+            assertEquals(CsvLogImporter.CORRECTED_COLUMN_COUNT, rows.first().size)
             assertEquals("power_monitors_v1", rows.first()[10])
             val records = file.bufferedReader().use {
                 CsvLogImporter.decodeRecords(

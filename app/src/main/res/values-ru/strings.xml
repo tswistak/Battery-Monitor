@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Виджеты</string>
     <string name="charge_consistent">Последние показания выглядят согласованными</string>
     <string name="charge_unknown">Недостаточно данных</string>
+    <string name="charge_frozen_pending">За один сеанс показания оставшегося заряда почти не изменились. Нужно больше данных.</string>
+    <string name="charge_frozen">Похоже, показания оставшегося заряда перестали обновляться. За несколько сеансов они почти не изменились, хотя уровень заряда в процентах менялся.</string>
 
     <string name="activity_until_charged" formatted="false">до полного заряда</string>
     <string name="activity_until_drained" formatted="false">до полного разряда</string>
@@ -539,7 +541,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Изменить папку</string>
     <string name="pref_auto_log_export_path" formatted="true">Путь: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Выберите папку, частоту, формат и создание отдельных файлов или добавление в один файл. Обычно экспорт сохраняет журналы после предыдущего автоматического экспорта; новый продолжающийся файл включает все доступные журналы. Android может задерживать экспорт при бездействии. Запись журналов должна оставаться включённой.\n
-    CSV удобен для электронной таблицы или текстового редактора. Он включает исходный ток, оставшийся заряд и мощность, рассчитанную с множителем, выбранным при экспорте. JSON сохраняет структурированные данные журналов для резервных копий. Ячейки недоступных тока, оставшегося заряда и мощности остаются пустыми.\n
+    CSV удобен для электронной таблицы или текстового редактора. Он включает исходное значение тока, источник измерения, оставшийся заряд, множитель, скорректированный ток и мощность. Выбранный при экспорте множитель применяется ко всем измерениям. JSON сохраняет структурированные данные журналов для резервных копий. Ячейки недоступных тока, оставшегося заряда и мощности остаются пустыми.\n
     Интервал экспорта не может превышать срок хранения журналов. Для смены папки необходимо предоставить приложению доступ к этой папке в Android. Отключение автоматического экспорта не изменяет сохранённые журналы и существующие файлы.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Создать новый файл</string>
     <string name="auto_log_export_mode_append" formatted="false">Добавить новые журналы в существующий файл</string>
@@ -707,6 +709,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Оставшееся время зарядки</string>
     <string name="diag_field_max_charging_current" formatted="false">Максимальный ток зарядки</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Максимальное напряжение зарядки</string>
+    <string name="diag_android_max_charging_current" formatted="false">Максимальный ток зарядки (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Максимальное напряжение зарядки (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Политика зарядки</string>
     <string name="diag_policy_default">По умолчанию</string>
     <string name="diag_policy_fixed_target">Защита батареи (фиксированный предел)</string>
@@ -962,6 +966,8 @@
     <string name="diag_wireless_supply">Беспроводное питание</string>
     <string name="diag_usb_supply">Питание USB</string>
     <string name="diag_fast_charging">Быстрая зарядка</string>
+    <string name="diag_fast_charging_unconfirmed">Не подтверждена (флаг производителя неактивен)</string>
+    <string name="diag_charger_limits_help">Android сообщает тип подключения и максимальные значения. По ним нельзя определить зарядное устройство, его возможности или согласованные пределы. Мощность батареи рассчитывается по измеренным на ней току и напряжению. Неактивный флаг производителя не исключает другие способы быстрой зарядки.</string>
     <string name="diag_supply_health">Сообщённое состояние</string>
     <string name="diag_battery_technology">Технология аккумулятора</string>
     <string name="diag_open_circuit_voltage">Напряжение разомкнутой цепи</string>

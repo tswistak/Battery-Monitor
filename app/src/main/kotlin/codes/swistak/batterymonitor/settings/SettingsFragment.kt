@@ -123,6 +123,17 @@ import java.util.concurrent.TimeUnit
 
 internal fun displayPathForDocumentId(documentId: String): String = documentId.removePrefix("primary:")
 
+internal fun SharedPreferences.saveCurrentMultiplier(value: String, automatic: Boolean): Boolean {
+    val pending = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING
+    if (automatic && !getBoolean(pending, false)) return false
+    edit {
+        putString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, value)
+        putBoolean(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO, automatic)
+        remove(pending)
+    }
+    return true
+}
+
 // GeneralBackup allows 150 MiB of entry contents; reserve 10 MiB for ZIP headers and metadata.
 internal const val GENERAL_BACKUP_DIALOG_CACHE_LIMIT_BYTES = 160L * 1024 * 1024
 
@@ -196,7 +207,6 @@ class SettingsFragment :
             SettingsContract.KEY_USE_ROOT,
             SettingsContract.KEY_USE_SHIZUKU,
             SettingsContract.KEY_USE_ADB_PERMISSIONS,
-            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
             SettingsContract.KEY_PREDICTION_TYPE,
             SettingsContract.KEY_CHARGING_TARGET_MODE,
             SettingsContract.KEY_CUSTOM_CHARGING_TARGET,
@@ -300,7 +310,6 @@ class SettingsFragment :
     private var pendingRootRequest: Any? = null
 
     private var batteryCurrentMultiplierDetectionRunning = false
-    private var applyingDetectedBatteryCurrentMultiplier = false
     private var pendingPrivilegedShizukuBinderListener: OnBinderReceivedListener? = null
 
     @Volatile
@@ -507,8 +516,12 @@ class SettingsFragment :
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER -> {
                 if (value == BATTERY_CURRENT_MULTIPLIER_AUTODETECT_VALUE) {
                     requestBatteryCurrentMultiplierDetection()
-                    return
+                } else {
+                    mSharedPreferences.saveCurrentMultiplier(value as String, automatic = false)
+                    resetService()
+                    refreshSettingsRows()
                 }
+                return
             }
 
             SettingsContract.KEY_CHIP_SWITCHING_INTERVAL -> {
@@ -539,9 +552,6 @@ class SettingsFragment :
                 is Boolean -> putBoolean(key, value)
                 is String -> putString(key, value)
                 is Int -> putInt(key, value)
-            }
-            if (key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER) {
-                remove(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING)
             }
         }
         refreshSettingsRows()
@@ -1016,9 +1026,7 @@ class SettingsFragment :
                     setupTimeEstimatePreferences()
                 }
             }
-            if (key in RESET_SERVICE &&
-                !(key == SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER && applyingDetectedBatteryCurrentMultiplier)
-            ) resetService()
+            if (key in RESET_SERVICE) resetService()
         } finally {
             if (isResumed && !busy) mSharedPreferences.registerOnSharedPreferenceChangeListener(this)
         }
@@ -1187,7 +1195,7 @@ class SettingsFragment :
 
                 mainHandler.post {
                     batteryCurrentMultiplierDetectionRunning = false
-                    if (!isAdded) return@post
+                    if (!isAdded || busy) return@post
                     if (detectedMultiplier == null) {
                         if (showFailureMessage) {
                             Toast.makeText(
@@ -1198,25 +1206,12 @@ class SettingsFragment :
                         }
                         return@post
                     }
-                    if (!mSharedPreferences.getBoolean(
-                            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING,
-                            false,
-                        )
-                    ) return@post
-
+                    val saved = mSharedPreferences.saveCurrentMultiplier(
+                        detectedMultiplier.toString(),
+                        automatic = true,
+                    )
+                    if (!saved) return@post
                     BatteryCurrent.setMultiplier(detectedMultiplier)
-                    applyingDetectedBatteryCurrentMultiplier = true
-                    try {
-                        mSharedPreferences.edit {
-                            putString(
-                                SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER,
-                                detectedMultiplier.toString(),
-                            )
-                            remove(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING)
-                        }
-                    } finally {
-                        applyingDetectedBatteryCurrentMultiplier = false
-                    }
                     refreshSettingsRows()
                     Toast.makeText(
                         activity,

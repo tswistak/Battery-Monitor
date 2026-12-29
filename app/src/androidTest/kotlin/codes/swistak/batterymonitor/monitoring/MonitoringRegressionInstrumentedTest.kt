@@ -123,7 +123,7 @@ class MonitoringRegressionInstrumentedTest {
         set("res", context.resources)
         set("logDb", database)
         set("historySampler", BatteryHistorySampler())
-        set("currentMicroAmps", -123_000L)
+        set("monitoredCurrent", BatteryCurrentReading(-123_000L, "fixture"))
         set("now", 1_000L)
         set(
             "info",
@@ -211,8 +211,13 @@ class MonitoringRegressionInstrumentedTest {
         worker.execute { releaseStorage.await(10, TimeUnit.SECONDS) }
         try {
             instrumentation.runOnMainSync {
+                val origin = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO
+                val multiplier = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+                settings.edit().putString(multiplier, "1").putBoolean(origin, true).apply()
                 enqueueHistory(fields, 500L)
                 set("now", 121_000L)
+                settings.edit().putString(multiplier, "-10").putBoolean(origin, false).apply()
+                set("monitoredCurrent", BatteryCurrentReading(-123_000L, "other"))
                 enqueueHistory(fields, 120_500L)
                 call("recordServiceHeartbeat")
             }
@@ -227,8 +232,10 @@ class MonitoringRegressionInstrumentedTest {
         database.close()
         database = LogDatabase(context)
         val expected = listOf(
-            LogRecord(0, 47, 1_000L, 315, 3_920, -123_000L, 2_100_000L),
-            LogRecord(200, 47, 121_000L, 315, 3_920, -123_000L, 2_100_000L),
+            LogRecord(0, 47, 1_000L, 315, 3_920, -123_000L, 2_100_000L)
+                .copy(currentSource = "fixture", currentMultiplier = 1, currentMultiplierAutomatic = true),
+            LogRecord(200, 47, 121_000L, 315, 3_920, -123_000L, 2_100_000L)
+                .copy(currentSource = "other", currentMultiplier = -10, currentMultiplierAutomatic = false),
         )
         val actual = database.readHistory(historyQuery(HistoryRangeState(0, Long.MAX_VALUE))) { rows ->
             rows.map { it.record }.toList()
@@ -674,7 +681,7 @@ class MonitoringRegressionInstrumentedTest {
         instrumentation.waitForIdleSync()
         assertEquals(1, reads)
         assertEquals(sequence, field("monitoringSequence"))
-        assertEquals(-123_000L, field("currentMicroAmps"))
+        assertEquals(-123_000L, (field("monitoredCurrent") as BatteryCurrentReading).microAmps)
         assertEquals(1_000L, field("now"))
         assertNull(field("lastWidgetSnapshot"))
         assertEquals(-400_000L, (field("latestCurrent") as CurrentSample).now?.microAmps)

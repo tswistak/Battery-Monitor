@@ -51,12 +51,19 @@ internal object ChargeCodec {
         )
         require(result.source.length in 1..MAX_SOURCE_LENGTH && result.id.length in 1..MAX_ID_LENGTH)
         require(result.trend != ChargeTrend.INSUFFICIENT_DATA)
+        val representatives = result.representatives
         require(
-            result.representatives.zipWithNext().all { (a, b) ->
-                a.time <= b.time && a.percent != b.percent && (a.percent < b.percent) == result.charging &&
-                    a.uah != b.uah && (a.uah < b.uah) == (result.charging == (result.trend == ChargeTrend.CONSISTENT))
+            representatives.zipWithNext().all { (a, b) ->
+                a.time <= b.time && a.percent != b.percent && (a.percent < b.percent) == result.charging
             },
         )
+        if (result.trend == ChargeTrend.FROZEN) {
+            val range = representatives.maxOf { it.uah } - representatives.minOf { it.uah }
+            require(range <= ChargeTrendEvaluator.NOISE_UAH)
+        } else {
+            val increasing = result.charging == (result.trend == ChargeTrend.CONSISTENT)
+            require(representatives.zipWithNext().all { (a, b) -> a.uah != b.uah && (a.uah < b.uah) == increasing })
+        }
         return result
     }
 
@@ -75,6 +82,7 @@ internal object ChargeCodec {
             .put("notifyHidden", notifyHidden && (!backup || hidden.isNotEmpty()))
             .put("recovered", recovered)
             .apply {
+                if (!backup) put("firstFrozen", firstFrozen)
                 if (!backup) put(
                     "widgets",
                     JSONObject().apply {
@@ -109,6 +117,7 @@ internal object ChargeCodec {
             },
             notifyHidden = obj.getBoolean("notifyHidden"),
             recovered = obj.getBoolean("recovered"),
+            firstFrozen = if (!backup && obj.has("firstFrozen")) obj.getString("firstFrozen") else null,
         )
         return validate(state)
     }
@@ -119,8 +128,12 @@ internal object ChargeCodec {
         require(state.counted.size == state.charging + state.discharging)
         require(!state.consistent || !state.unreliable)
         require(state.recovered == (state.charging == 2 && state.discharging == 2))
+        state.firstFrozen?.let {
+            require(it.length in 1..MAX_ID_LENGTH && it != state.evidence?.id && !state.consistent)
+        }
         state.evidence?.let {
-            require(!state.recovered && it.source == state.source && it.trend == ChargeTrend.SUSPECT)
+            require(!state.recovered && it.source == state.source)
+            require(it.trend == ChargeTrend.SUSPECT || it.trend == ChargeTrend.FROZEN)
         }
         return state
     }

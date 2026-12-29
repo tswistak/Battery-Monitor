@@ -39,6 +39,9 @@ internal data class LogRecord @JvmOverloads constructor(
     val powerMonitors: List<PowerMonitorObservation> = emptyList(),
     val chargeWarning: Boolean = false,
     val chargeSession: String? = null,
+    val currentSource: String? = null,
+    val currentMultiplier: Int? = null,
+    val currentMultiplierAutomatic: Boolean? = null,
 )
 
 internal data class HistoryPowerMonitorChannel(val channel: PowerMonitorChannel, val hasAveragePower: Boolean)
@@ -62,9 +65,15 @@ internal class LogDatabase(context: Context?) {
         private const val DATABASE_NAME = "logs.db"
 
         private const val CHARGE_ASSESSMENT_VERSION = 9
-        internal const val DATABASE_VERSION = CHARGE_ASSESSMENT_VERSION
+
+        private const val CURRENT_SOURCE_VERSION = 10
+        private const val CURRENT_ORIGIN_VERSION = 11
+        internal const val DATABASE_VERSION = CURRENT_ORIGIN_VERSION
         private const val CHARGE_SESSION_INDEX = 9
-        private const val HISTORY_COLUMN_COUNT = CHARGE_SESSION_INDEX + 1
+        private const val CURRENT_SOURCE_INDEX = CHARGE_SESSION_INDEX + 1
+        private const val CURRENT_MULTIPLIER_INDEX = CURRENT_SOURCE_INDEX + 1
+        private const val CURRENT_ORIGIN_INDEX = CURRENT_MULTIPLIER_INDEX + 1
+        private const val HISTORY_COLUMN_COUNT = CURRENT_ORIGIN_INDEX + 1
 
         private const val POWER_MONITORS_TABLE = "power_monitor_observations"
         private const val POWER_MONITOR_COLUMNS =
@@ -340,6 +349,9 @@ internal class LogDatabase(context: Context?) {
         remainingChargeMicroampHours = getNullableLong(7),
         chargeWarning = getInt(8) == 1 && !isNull(7),
         chargeSession = getString(CHARGE_SESSION_INDEX),
+        currentSource = getString(CURRENT_SOURCE_INDEX),
+        currentMultiplier = getNullableInt(CURRENT_MULTIPLIER_INDEX),
+        currentMultiplierAutomatic = getNullableInt(CURRENT_ORIGIN_INDEX)?.let { it == 1 },
     )
 
     private fun Cursor.powerMonitorObservation(offset: Int) = PowerMonitorObservation(
@@ -582,8 +594,7 @@ internal class LogDatabase(context: Context?) {
         openDBs()
         // A single cursor streams parents with their children under the same query snapshot.
         return checkNotNull(rdb).rawQuery(
-            """SELECT logs._id, status, charge, time, temperature, voltage, current,
-                   remaining_charge_uah, charge_warning, charge_session, log_id, $POWER_MONITOR_COLUMNS
+            """SELECT logs.$HISTORY_COLUMNS, log_id, $POWER_MONITOR_COLUMNS
                FROM logs LEFT JOIN $POWER_MONITORS_TABLE monitors ON logs._id = monitors.log_id
                $where ORDER BY logs.time, logs._id, monitors.rowid""",
             whereArgs.toTypedArray(),
@@ -661,6 +672,11 @@ internal class LogDatabase(context: Context?) {
             putNullable(KEY_TEMPERATURE, record.temperature)
             putNullable(KEY_VOLTAGE, record.voltage)
             putNullable(KEY_CURRENT, record.currentMicroAmps)
+            if (record.currentMicroAmps != null) {
+                put("current_source", record.currentSource)
+                putNullable("current_multiplier", record.currentMultiplier)
+                if (record.currentMultiplier != null) put("current_multiplier_auto", record.currentMultiplierAutomatic)
+            }
             putNullable(KEY_REMAINING_CHARGE, record.remainingChargeMicroampHours)
             if (record.remainingChargeMicroampHours != null) {
                 if (record.chargeWarning) put("charge_warning", 1)
@@ -876,6 +892,8 @@ internal class LogDatabase(context: Context?) {
             )
             createHistoryChanges(db)
             addChargeAssessment(db)
+            addCurrentSource(db)
+            addCurrentOrigin(db)
             createPowerMonitorObservations(db)
         }
 
@@ -898,6 +916,17 @@ internal class LogDatabase(context: Context?) {
             if (oldVersion < 7) createHistoryChanges(db)
             if (oldVersion < 8) createPowerMonitorObservations(db)
             if (oldVersion < CHARGE_ASSESSMENT_VERSION) addChargeAssessment(db)
+            if (oldVersion < CURRENT_SOURCE_VERSION) addCurrentSource(db)
+            if (oldVersion < CURRENT_ORIGIN_VERSION) addCurrentOrigin(db)
+        }
+
+        private fun addCurrentSource(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE logs ADD COLUMN current_source TEXT")
+            db.execSQL("ALTER TABLE logs ADD COLUMN current_multiplier INTEGER")
+        }
+
+        private fun addCurrentOrigin(db: SQLiteDatabase) {
+            db.execSQL("ALTER TABLE logs ADD COLUMN current_multiplier_auto INTEGER")
         }
 
         private fun addChargeAssessment(db: SQLiteDatabase) {

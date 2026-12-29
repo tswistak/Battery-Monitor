@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">الأدوات</string>
     <string name="charge_consistent">تبدو القراءات الأخيرة متسقة</string>
     <string name="charge_unknown">البيانات غير كافية</string>
+    <string name="charge_frozen_pending">لم تتغيّر قراءة الشحنة المتبقية إلا قليلًا خلال جلسة واحدة. نحتاج إلى مزيد من البيانات.</string>
+    <string name="charge_frozen">يبدو أن قراءة الشحنة المتبقية عالقة. لم تتغيّر إلا قليلًا على مدار عدة جلسات رغم تغيّر نسبة البطارية.</string>
 
     <string name="activity_until_charged" formatted="false">حتى الشحن</string>
     <string name="activity_until_drained" formatted="false">حتى الاستنزاف</string>
@@ -549,7 +551,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">تغيير المجلد</string>
     <string name="pref_auto_log_export_path" formatted="true">المسار: %1$s</string>
     <string name="auto_log_export_help" formatted="false">اختر مجلدًا وتكرارًا وتنسيقًا وما إذا كنت تريد ملفات منفصلة أو الإلحاق بملف واحد. يحفظ التصدير عادةً السجلات منذ آخر تصدير تلقائي؛ ويشمل الملف المستمر الجديد كل السجلات المتاحة. قد يؤخر Android التصدير في الخمول. يجب إبقاء التسجيل مفعّلًا.\n
-    يفيد CSV في جداول البيانات أو محررات النصوص. يتضمن التيار الأصلي والشحنة المتبقية والقدرة المحسوبة باستخدام المضاعف المحدد وقت التصدير. يحفظ JSON بيانات السجل المنظمة للنسخ الاحتياطية. تبقى خلايا التيار والشحنة المتبقية والقدرة غير المتاحة فارغة.\n
+    يفيد CSV في جداول البيانات أو محررات النصوص. يتضمن التيار الأصلي ومصدره والشحنة المتبقية والمضاعف والتيار المصحح والقدرة. يُطبّق المضاعف المحدد وقت التصدير على جميع القراءات. يحفظ JSON بيانات السجل المنظمة للنسخ الاحتياطية. تبقى خلايا التيار والشحنة المتبقية والقدرة غير المتاحة فارغة.\n
     لا يمكن أن يتجاوز الفاصل بين عمليات التصدير مدة الاحتفاظ بالسجلات. يتطلب تغيير المجلد منح التطبيق حق الوصول إلى ذلك المجلد في Android. يؤدي تعطيل التصدير التلقائي إلى ترك السجلات المحفوظة والملفات الموجودة دون تغيير.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">إنشاء ملف جديد</string>
     <string name="auto_log_export_mode_append" formatted="false">إلحاق السجلات الجديدة بالملف الموجود</string>
@@ -717,6 +719,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">الوقت المتبقي للشحن</string>
     <string name="diag_field_max_charging_current" formatted="false">أقصى تيار شحن</string>
     <string name="diag_field_max_charging_voltage" formatted="false">أقصى جهد شحن</string>
+    <string name="diag_android_max_charging_current" formatted="false">أقصى تيار شحن (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">أقصى جهد شحن (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">سياسة الشحن</string>
     <string name="diag_policy_default">افتراضي</string>
     <string name="diag_policy_fixed_target">حماية البطارية (حد ثابت)</string>
@@ -972,6 +976,8 @@
     <string name="diag_wireless_supply">مصدر طاقة لاسلكي</string>
     <string name="diag_usb_supply">مصدر طاقة USB</string>
     <string name="diag_fast_charging">الشحن السريع</string>
+    <string name="diag_fast_charging_unconfirmed">غير مؤكد (مؤشر الشركة المصنّعة غير نشط)</string>
+    <string name="diag_charger_limits_help">يعرض Android نوع الاتصال والقيم القصوى. هذه البيانات لا تحدد الشاحن أو إمكاناته أو الحدود المتفق عليها. تُحسب قدرة البطارية من التيار والجهد المقاسين عند البطارية. قد تتوفر طرق أخرى للشحن السريع حتى عند خمول مؤشر الشركة المصنّعة.</string>
     <string name="diag_supply_health">الحالة المبلغ عنها</string>
     <string name="diag_battery_technology">تقنية البطارية</string>
     <string name="diag_open_circuit_voltage">جهد الدارة المفتوحة</string>

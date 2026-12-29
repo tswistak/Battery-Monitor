@@ -29,7 +29,6 @@ import {
     readLogRows,
     seedBackupData,
     shell,
-    stopMonitoring,
 } from '../support/device.js';
 import {
     chooseAutomaticExportFolder,
@@ -55,7 +54,13 @@ const componentHistoryTime = 1_700_000_000_000;
 const currentRecords = expectedComponentHistory(componentHistoryTime);
 const csvHeader =
     'date,time,status,charge_percentage,degrees_celsius,degrees_fahrenheit,volts,Current (µA),Remaining charge (µAh),Power (W)';
-const csvHistoryColumns = ['power_monitors_v1', 'remaining_charge_reliability_v1'];
+const csvHistoryColumns = [
+    'power_monitors_v1',
+    'remaining_charge_reliability_v1',
+    'current_source_v1',
+    'current_multiplier_v1',
+    'corrected_current_ua_v1',
+];
 const oldCsvRow = '9/13/20,2:26:40 PM,Discharging,62,,,,,,';
 
 async function openExport(format: string) {
@@ -105,17 +110,20 @@ function parseCsv(bytes: Buffer): string[][] {
     return rows;
 }
 
-function expectCsvMeasurements(rows: string[][]) {
+function expectCsvMeasurements(rows: string[][], multiplier = 1) {
     expect(rows).toHaveLength(2);
     expect(rows[0].slice(0, 2)).toEqual(rows[1].slice(0, 2));
     expect(rows.map((row) => row.slice(3, 9))).toEqual([
         ['72', '28.7', '83.7', '4.011', '-120000', '2100000'],
         ['71', '29.1', '84.4', '4.007', '-140000', '2070000'],
     ]);
-    expect(Number(rows[0][9])).toBeCloseTo(-0.48132, 8);
-    expect(Number(rows[1][9])).toBeCloseTo(-0.56098, 8);
+    expect(Number(rows[0][9])).toBeCloseTo(-0.48132 * multiplier, 8);
+    expect(Number(rows[1][9])).toBeCloseTo(-0.56098 * multiplier, 8);
     expect(rows.map((row) => parseExactJson(row[10]))).toEqual(currentRecords.map((row) => row.powerMonitors));
-    expect(rows.map((row) => row.slice(11))).toEqual([[''], ['suspect']]);
+    expect(rows.map((row) => row.slice(11))).toEqual([
+        ['', currentRecords[0].currentSource, String(multiplier), String(-120000 * multiplier)],
+        ['suspect', currentRecords[1].currentSource, String(multiplier), String(-140000 * multiplier)],
+    ]);
 }
 
 describe('Manual history export format and scope', () => {
@@ -170,7 +178,7 @@ describe('Manual history export format and scope', () => {
             const appended = await pullSharedFile(filename);
             if (format === 'JSON') {
                 const document = parseExactJson(appended.toString('utf8'));
-                expect(document.version).toBe(4);
+                expect(document.version).toBe(5);
                 expect(document.logs).toEqual([oldRecord, ...currentRecords]);
                 expect(document.predictor).toEqual(predictor);
                 expect(document.metadata).toEqual(metadata);
@@ -178,7 +186,7 @@ describe('Manual history export format and scope', () => {
                 const [oldHeader, oldRow] = parseCsv(original);
                 const [header, retained, ...rows] = parseCsv(appended);
                 expect(header).toEqual([...oldHeader, ...csvHistoryColumns]);
-                expect(retained).toEqual([...oldRow, '', '']);
+                expect(retained).toEqual([...oldRow, ...csvHistoryColumns.map(() => '')]);
                 expectCsvMeasurements(rows);
             }
 
@@ -201,7 +209,7 @@ describe('Manual history export format and scope', () => {
                 const bytes = await pullSharedFile(output);
                 if (format === 'JSON') {
                     const document = parseExactJson(bytes.toString('utf8'));
-                    expect(document.version).toBe(4);
+                    expect(document.version).toBe(5);
                     expect(document.logs).toEqual(count ? currentRecords : []);
                 } else {
                     const [header, ...rows] = parseCsv(bytes);
@@ -218,7 +226,9 @@ describe('Manual history export format and scope', () => {
 describe('Configured automatic history append', () => {
     it('reschedules after each alarm, migrates a localized CSV and exports later IDs at the same time', async () => {
         await cleanInstallCurrent();
-        await stopMonitoring();
+        await helperProbe('Storage', 'seedPortableSettings', {
+            fixture: Buffer.from(JSON.stringify({ battery_current_multiplier: '-1' })).toString('base64url'),
+        });
         await helperProbe('Storage', 'seedEmptyHistory');
         await launchApplication('settings', 'settings:advanced');
         await completeOnboarding();
@@ -269,7 +279,7 @@ describe('Configured automatic history append', () => {
             'Battery power (W)',
             ...csvHistoryColumns,
         ]);
-        expect(retained).toEqual([...oldRow, '', '', '', '', '']);
+        expect(retained).toEqual([...oldRow, '', '', '', ...csvHistoryColumns.map(() => '')]);
         expect(pending).toEqual([]);
         expect(await watermark(true)).toEqual(before);
         await helperProbe('Storage', 'fireExportAlarm');
@@ -289,7 +299,7 @@ describe('Configured automatic history append', () => {
         const [appendedHeader, appendedOldRow, ...rows] = parseCsv(appended);
         expect(appendedHeader).toEqual(header);
         expect(appendedOldRow).toEqual(retained);
-        expectCsvMeasurements(rows);
+        expectCsvMeasurements(rows, -1);
         expect(await watermark(true)).toEqual(expected);
 
         await helperProbe('Storage', 'fireExportAlarm');

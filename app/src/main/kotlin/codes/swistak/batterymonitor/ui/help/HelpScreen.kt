@@ -135,10 +135,8 @@ fun HelpScreen(topic: String? = null, onRate: (() -> Unit)? = null, onOpenLicens
                     SelectionContainer {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             for (paragraph in section.paragraphs) {
-                                val (textResource, subheading, controlKey, iconResources) = paragraph
-                                val text = if (textResource == R.string.nav_help_version) {
-                                    versionText
-                                } else resources.getText(textResource)
+                                val (_, subheading, controlKey, iconResources) = paragraph
+                                val text = paragraph.text(versionText, resources::getText)
                                 if (subheading) {
                                     HelpHeading(
                                         text,

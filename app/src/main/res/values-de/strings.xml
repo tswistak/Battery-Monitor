@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widgets</string>
     <string name="charge_consistent">Die letzten Messungen wirken stimmig</string>
     <string name="charge_unknown">Zu wenige Daten</string>
+    <string name="charge_frozen_pending">In einer Sitzung hat sich die angezeigte Restladung kaum verändert. Für die Beurteilung sind weitere Daten nötig.</string>
+    <string name="charge_frozen">Die Anzeige der Restladung scheint eingefroren zu sein. Sie hat sich über mehrere Sitzungen kaum verändert, obwohl sich der Akkustand in Prozent geändert hat.</string>
 
     <string name="activity_until_charged" formatted="false">bis vollständig aufgeladen</string>
     <string name="activity_until_drained" formatted="false">bis der Akku leer ist</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Ordner ändern</string>
     <string name="pref_auto_log_export_path" formatted="true">Pfad: %1$s</string>
     <string name="auto_log_export_help" formatted="false" tools:ignore="Typos">Wählen Sie Ordner, Häufigkeit, Format und ob separate Dateien erstellt oder Daten an eine Datei angehängt werden. Exporte speichern normalerweise Protokolle seit dem letzten automatischen Export; eine neue fortlaufende Datei enthält alle verfügbaren Protokolle. Android kann Exporte im Ruhezustand verzögern. Die Protokollierung muss aktiviert bleiben.\n
-    CSV eignet sich für Tabellenkalkulationen oder Texteditoren. Es enthält den ursprünglichen Strom, die verbleibende Ladung und die mit dem beim Export gewählten Multiplikator berechnete Leistung. JSON bewahrt strukturierte Protokolldaten für Sicherungen. Zellen für nicht verfügbaren Strom, verbleibende Ladung und Leistung bleiben leer.\n
+    CSV eignet sich für Tabellenkalkulationen oder Texteditoren. Es enthält den ursprünglichen Strom, dessen Quelle, die verbleibende Ladung, den Multiplikator, den korrigierten Strom und die Leistung. Der beim Export gewählte Multiplikator gilt für alle Messungen. JSON bewahrt strukturierte Protokolldaten für Sicherungen. Zellen für nicht verfügbaren Strom, verbleibende Ladung und Leistung bleiben leer.\n
     Das Exportintervall darf die Aufbewahrungsdauer der Protokolle nicht überschreiten. Beim Ändern des Ordners muss der App in Android Zugriff auf diesen Ordner gewährt werden. Das Deaktivieren des automatischen Exports lässt gespeicherte Protokolle und vorhandene Dateien unverändert.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Neue Datei erstellen</string>
     <string name="auto_log_export_mode_append" formatted="false">Neue Protokolle an vorhandene Datei anhängen</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Verbleibende Ladezeit</string>
     <string name="diag_field_max_charging_current" formatted="false">Maximaler Ladestrom</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Maximale Ladespannung</string>
+    <string name="diag_android_max_charging_current" formatted="false">Maximaler Ladestrom (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Maximale Ladespannung (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Laderichtlinie</string>
     <string name="diag_policy_default">Standard</string>
     <string name="diag_policy_fixed_target">Akkuschutz (feste Grenze)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">Kabellose Stromversorgung</string>
     <string name="diag_usb_supply">USB-Stromversorgung</string>
     <string name="diag_fast_charging">Schnellladen</string>
+    <string name="diag_fast_charging_unconfirmed">Unbestätigt (Herstellersignal inaktiv)</string>
+    <string name="diag_charger_limits_help">Android meldet die Anschlussart und Höchstwerte. Daraus lassen sich weder das Ladegerät und seine Fähigkeiten noch ausgehandelte Grenzwerte ableiten. Die Akkuleistung wird aus Strom und Spannung am Akku berechnet. Ein inaktives Herstellersignal schließt andere Schnellladeverfahren nicht aus.</string>
     <string name="diag_supply_health">Gemeldeter Zustand</string>
     <string name="diag_battery_technology">Akkutechnologie</string>
     <string name="diag_open_circuit_voltage">Leerlaufspannung</string>

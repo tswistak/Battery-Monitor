@@ -315,7 +315,8 @@ internal fun historyChart(
 }
 
 internal const val HISTORY_COLUMNS = "_id, status, charge, time, temperature, voltage, current, " +
-    "remaining_charge_uah, charge_warning, charge_session"
+    "remaining_charge_uah, charge_warning, charge_session, current_source, current_multiplier, " +
+    "current_multiplier_auto"
 
 internal data class HistoryQuery(val sql: String, val args: Array<String>) {
     override fun equals(other: Any?): Boolean {

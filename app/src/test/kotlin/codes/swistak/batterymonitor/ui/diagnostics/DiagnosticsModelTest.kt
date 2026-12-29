@@ -963,7 +963,7 @@ class DiagnosticsModelTest {
             )
             assertEquals(
                 "2000\u00A0mA",
-                groups[2].rows.single { it.label == R.string.diag_field_max_charging_current }.value,
+                groups[2].rows.single { it.rawKey == "max_charging_current" }.value,
             )
             assertEquals(
                 "-900",
@@ -1344,6 +1344,8 @@ class DiagnosticsModelTest {
                     ),
                 )
                 serviceValues.addAll(listOf("4310", "true", "310", "311", "1"))
+                serviceLabels.addAll(listOf("status", "AC powered"))
+                serviceValues.addAll(listOf("2", "true"))
                 sysfsLabels.addAll(
                     listOf(
                         "battery/charge_now",

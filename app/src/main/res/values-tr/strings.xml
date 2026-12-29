@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widget’lar</string>
     <string name="charge_consistent">Son ölçümler tutarlı görünüyor</string>
     <string name="charge_unknown">Yeterli veri yok</string>
+    <string name="charge_frozen_pending">Bir oturum boyunca kalan şarj değeri neredeyse hiç değişmedi. Daha fazla veri gerekiyor.</string>
+    <string name="charge_frozen">Kalan şarj değeri takılı kalmış görünüyor. Pil yüzdesi değişmesine rağmen birkaç oturum boyunca bu değer neredeyse hiç değişmedi.</string>
 
     <string name="activity_until_charged" formatted="false">şarj olana kadar</string>
     <string name="activity_until_drained" formatted="false">tam boşalana kadar</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Klasörü değiştir</string>
     <string name="pref_auto_log_export_path" formatted="true">Yol: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Klasör, sıklık, biçim ve ayrı dosyalar oluşturmayı veya tek dosyaya eklemeyi seçin. Normalde önceki otomatik dışa aktarımdan sonraki günlükler kaydedilir; yeni bir sürekli dosya tüm mevcut günlükleri içerir. Android, cihaz boştayken dışa aktarmayı geciktirebilir. Kayıt açık kalmalıdır.\n
-    CSV, elektronik tabloda veya metin düzenleyicide kullanışlıdır. Özgün akımı, kalan şarjı ve dışa aktarma sırasında seçilen çarpanla hesaplanan gücü içerir. JSON, yedekler için yapılandırılmış günlük verilerini korur. Mevcut olmayan akım, kalan şarj ve güç hücreleri boş kalır.\n
+    CSV, elektronik tabloda veya metin düzenleyicide kullanışlıdır. Özgün akımı, kaynağını, kalan şarjı, çarpanı, düzeltilmiş akımı ve gücü içerir. Dışa aktarma sırasında seçilen çarpan tüm ölçümlere uygulanır. JSON, yedekler için yapılandırılmış günlük verilerini korur. Mevcut olmayan akım, kalan şarj ve güç hücreleri boş kalır.\n
     Dışa aktarma aralığı, günlüklerin saklama süresini aşamaz. Klasörü değiştirmek için Android’de uygulamaya o klasöre erişim izni verilmesi gerekir. Otomatik dışa aktarmayı kapatmak, kayıtlı günlükleri ve mevcut dosyaları değiştirmez.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Yeni dosya oluştur</string>
     <string name="auto_log_export_mode_append" formatted="false">Yeni günlükleri mevcut dosyaya ekle</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Kalan şarj süresi</string>
     <string name="diag_field_max_charging_current" formatted="false">Maksimum şarj akımı</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Maksimum şarj voltajı</string>
+    <string name="diag_android_max_charging_current" formatted="false">Maksimum şarj akımı (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Maksimum şarj voltajı (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Şarj politikası</string>
     <string name="diag_policy_default">Varsayılan</string>
     <string name="diag_policy_fixed_target">Pil koruması (sabit sınır)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">Kablosuz güç kaynağı</string>
     <string name="diag_usb_supply">USB güç kaynağı</string>
     <string name="diag_fast_charging">Hızlı şarj</string>
+    <string name="diag_fast_charging_unconfirmed">Doğrulanmadı (üretici işareti etkin değil)</string>
+    <string name="diag_charger_limits_help">Android bağlantı türünü ve en yüksek değerleri bildirir. Bu bilgiler şarj cihazını, özelliklerini veya üzerinde anlaşılan sınırları göstermez. Pil gücü, pilde ölçülen akım ve gerilimden hesaplanır. Üretici işaretinin kapalı olması diğer hızlı şarj yöntemlerini dışlamaz.</string>
     <string name="diag_supply_health">Bildirilen durum</string>
     <string name="diag_battery_technology">Pil teknolojisi</string>
     <string name="diag_open_circuit_voltage">Açık devre gerilimi</string>

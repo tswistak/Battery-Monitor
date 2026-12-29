@@ -42,6 +42,18 @@ internal object CsvLogImporter {
 
     internal const val COMPONENT_HEADER = "power_monitors_v1"
 
+    private const val SOURCE_INDEX = RELIABILITY_COLUMN_COUNT
+    private const val MULTIPLIER_INDEX = SOURCE_INDEX + 1
+    private const val CORRECTED_INDEX = MULTIPLIER_INDEX + 1
+    internal const val CORRECTED_COLUMN_COUNT = CORRECTED_INDEX + 1
+    internal val extendedColumns = listOf(
+        COMPONENT_HEADER,
+        RELIABILITY_HEADER,
+        "current_source_v1",
+        "current_multiplier_v1",
+        "corrected_current_ua_v1",
+    )
+
     internal const val MAX_ROW_CHARS = 64 * 1024 + 2 * PowerMonitorBackup.MAX_PAYLOAD_CHARS
 
     private val supportedLocaleTags = listOf(
@@ -153,6 +165,7 @@ internal object CsvLogImporter {
                 )?.also { require(it >= 0) { "Invalid remaining charge in CSV row ${index + 2}" } },
                 powerMonitors = powerMonitors,
                 chargeWarning = chargeWarning(row) && !isBoot,
+                currentSource = validatedCurrentSource(row).takeUnless { isBoot },
             )
         }
     }
@@ -215,8 +228,24 @@ internal object CsvLogImporter {
             }
         }
         chargeWarning(row)
+        validatedCurrentSource(row)
         if (row.size >= COMPONENT_COLUMN_COUNT && row[10].isNotBlank()) {
             PowerMonitorBackup.decode(row[10])
+        }
+    }
+
+    private fun validatedCurrentSource(row: List<String>): String? {
+        if (row.size < CORRECTED_COLUMN_COUNT) return null
+        val multiplier = row[MULTIPLIER_INDEX]
+        val corrected = row[CORRECTED_INDEX]
+        if (multiplier.isNotEmpty() || corrected.isNotEmpty()) {
+            val raw = requireNotNull(row[7].trim().toLongOrNull())
+            val factor = requireNotNull(multiplier.toIntOrNull())
+            require(factor != 0 && corrected == (raw.toBigInteger() * factor.toBigInteger()).toString())
+        }
+        return row[SOURCE_INDEX].takeIf(String::isNotEmpty)?.let {
+            require(row[7].isNotBlank())
+            Version5DeviceDataImporter.source(it)
         }
     }
 

@@ -74,6 +74,9 @@ describe('Complete general backup round trip', () => {
             temperature: row.temperature,
             voltage: row.voltage,
             current: row.currentMicroAmps,
+            current_source: row.currentSource,
+            current_multiplier: row.currentMultiplier,
+            current_multiplier_auto: row.currentMultiplierAutomatic ? 1 : 0,
             remaining_charge_uah: row.remainingChargeMicroampHours,
             ...(row.remainingChargeWarning ? { charge_warning: 1 } : {}),
         }));
@@ -107,7 +110,7 @@ describe('Complete general backup round trip', () => {
         await expect(JSON.parse(archive.readAsText('settings.json')).settings).toMatchObject(expectedSettings);
         await expect(JSON.parse(archive.readAsText('alarms.json')).alarms).toEqual(expectedAlarms);
         const data = parseExactJson(archive.readAsText('device-specific.json'));
-        await expect(data.version).toBe(4);
+        await expect(data.version).toBe(5);
         await expect(data.logs).toEqual(expectedHistory);
         await expect(data.predictor).toEqual({
             averageDischarge: 456_789,

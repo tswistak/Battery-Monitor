@@ -153,6 +153,9 @@ internal object SettingsContract {
     const val KEY_USE_ROOT = "use_root"
 
     const val KEY_BATTERY_CURRENT_MULTIPLIER: String = "battery_current_multiplier"
+
+    const val KEY_BATTERY_CURRENT_MULTIPLIER_AUTO = "battery_current_multiplier_auto"
+
     const val KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING: String =
         "battery_current_multiplier_detection_pending"
 

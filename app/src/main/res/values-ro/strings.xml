@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widgeturi</string>
     <string name="charge_consistent">Măsurătorile recente par coerente</string>
     <string name="charge_unknown">Date insuficiente</string>
+    <string name="charge_frozen_pending">Într-o sesiune, valoarea sarcinii rămase s-a schimbat foarte puțin. Sunt necesare mai multe date.</string>
+    <string name="charge_frozen">Valoarea sarcinii rămase pare blocată. A variat foarte puțin pe parcursul mai multor sesiuni, deși procentul bateriei s-a schimbat.</string>
 
     <string name="activity_until_charged" formatted="false">pana la incarcare completa</string>
     <string name="activity_until_drained" formatted="false">pana la descarcare completa</string>
@@ -534,7 +536,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Schimbă dosarul</string>
     <string name="pref_auto_log_export_path" formatted="true">Cale: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Alege un dosar, frecvența, formatul și dacă se creează fișiere separate sau se adaugă într-un singur fișier. Exporturile salvează de obicei jurnalele de la exportul automat anterior; un nou fișier continuu include toate jurnalele disponibile. Android poate întârzia exporturile în repaus. Înregistrarea trebuie să rămână activată.\n
-    CSV este util într-o foaie de calcul sau într-un editor de text. Include curentul original, încărcarea rămasă și puterea calculată cu multiplicatorul selectat la export. JSON păstrează datele structurate ale jurnalelor pentru copii de rezervă. Celulele pentru curent, încărcare rămasă și putere indisponibile rămân goale.\n
+    CSV este util într-o foaie de calcul sau într-un editor de text. Include curentul original, sursa acestuia, încărcarea rămasă, multiplicatorul, curentul corectat și puterea. Multiplicatorul selectat la export se aplică tuturor măsurătorilor. JSON păstrează datele structurate ale jurnalelor pentru copii de rezervă. Celulele pentru curent, încărcare rămasă și putere indisponibile rămân goale.\n
     Intervalul de export nu poate depăși perioada de păstrare a jurnalelor. Schimbarea dosarului necesită acordarea accesului aplicației la acel dosar în Android. Dezactivarea exportului automat lasă jurnalele salvate și fișierele existente neschimbate.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Creează un fișier nou</string>
     <string name="auto_log_export_mode_append" formatted="false">Adaugă jurnalele noi la fișierul existent</string>
@@ -702,6 +704,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Timp de încărcare rămas</string>
     <string name="diag_field_max_charging_current" formatted="false">Curent maxim de încărcare</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Tensiune maximă de încărcare</string>
+    <string name="diag_android_max_charging_current" formatted="false">Curent maxim de încărcare (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Tensiune maximă de încărcare (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politică de încărcare</string>
     <string name="diag_policy_default">Implicită</string>
     <string name="diag_policy_fixed_target">Protecția bateriei (limită fixă)</string>
@@ -957,6 +961,8 @@
     <string name="diag_wireless_supply">Alimentare wireless</string>
     <string name="diag_usb_supply">Alimentare USB</string>
     <string name="diag_fast_charging">Încărcare rapidă</string>
+    <string name="diag_fast_charging_unconfirmed">Neconfirmată (indicatorul producătorului este inactiv)</string>
+    <string name="diag_charger_limits_help">Android raportează tipul conexiunii și valorile maxime. Aceste date nu identifică încărcătorul, capacitățile sale sau limitele negociate. Puterea bateriei se calculează folosind curentul și tensiunea măsurate la baterie. Un indicator inactiv al producătorului nu exclude alte metode de încărcare rapidă.</string>
     <string name="diag_supply_health">Stare raportată</string>
     <string name="diag_battery_technology">Tehnologia bateriei</string>
     <string name="diag_open_circuit_voltage">Tensiune în circuit deschis</string>

@@ -179,35 +179,8 @@ internal fun normalizedDiagnosticGroups(
         snapshot,
         access,
     )
-    val fastCharging = latestDiagnosticReading(
-        serviceRows.mapNotNull { reading ->
-            val samsungHighVoltage = reading.rawKey == "hv_charger"
-            if (reading.rawKey != "ChargeFastCharger" && !samsungHighVoltage) return@mapNotNull null
-            val enabled = when (reading.rawValue?.trim()?.lowercase(Locale.ROOT)) {
-                "true" -> R.string.yes
-                "false" -> R.string.diag_no
-                else -> return@mapNotNull null
-            }
-            // Samsung's high-voltage flag confirms fast charging; false does not exclude other modes.
-            if (samsungHighVoltage &&
-                (
-                    !android || enabled != R.string.yes || service["status"]?.trim() != "2" ||
-                        service["plugged"]?.trim() !in setOf(
-                            "1",
-                            "2",
-                        )
-                    )
-            ) {
-                return@mapNotNull null
-            }
-            reading.copy(
-                label = R.string.diag_fast_charging,
-                rawKey = "fast_charging",
-                value = null,
-                valueLabel = enabled,
-            )
-        },
-    )
+    val wiredBroadcast = android && service["plugged"]?.trim() in setOf("1", "2")
+    val fastCharging = fastChargingReading(serviceRows, wiredBroadcast)
 
     fun voltageReading(raw: String?, source: String, sysfs: Boolean = false): DiagnosticRow? {
         val millivolts = if (sysfs) BatteryVoltageValidator.normalizeSysfsVoltage(raw)
@@ -444,12 +417,13 @@ internal fun normalizedDiagnosticGroups(
                 ),
                 fastCharging ?: row(R.string.diag_fast_charging, "fast_charging", null),
                 chargeTime,
+                // Keep zeros as observations so a newer unavailable limit supersedes an old positive one.
                 row(
-                    R.string.diag_field_max_charging_current,
+                    R.string.diag_android_max_charging_current,
                     "max_charging_current",
                     snapshot.maxChargingCurrentUa,
                     "µA",
-                    snapshot.maxChargingCurrentUa?.let {
+                    snapshot.maxChargingCurrentUa?.takeIf { it > 0 }?.let {
                         BatteryCurrent.formatMilliAmps(
                             BatteryCurrent.scaleMicroAmps(it, 1),
                             locale,
@@ -457,11 +431,11 @@ internal fun normalizedDiagnosticGroups(
                     },
                 ),
                 row(
-                    R.string.diag_field_max_charging_voltage,
+                    R.string.diag_android_max_charging_voltage,
                     "max_charging_voltage",
                     snapshot.maxChargingVoltageUv,
                     "µV",
-                    snapshot.maxChargingVoltageUv?.let {
+                    snapshot.maxChargingVoltageUv?.takeIf { it > 0 }?.let {
                         String.format(
                             locale,
                             "%.2f\u00A0V",
@@ -495,8 +469,15 @@ internal fun normalizedDiagnosticGroups(
         group.copy(
             rows = group.rows.map { reading ->
                 val inputs = when (reading.rawKey) {
+                    "fast_charging" -> return@map reading.withChargingContext(
+                        group,
+                        listOf(snapshot),
+                    )
+
                     "battery_power" -> setOf("voltage", "current_now")
+
                     "estimated_health" -> setOf("charge_full", "charge_full_design")
+
                     else -> return@map reading
                 }
                 reading.withInputChecks(group.rows.filter { it.rawKey in inputs })
@@ -640,6 +621,54 @@ private fun AdvancedBatterySnapshot.batteryStatusObservations(): List<Pair<Int, 
         observed(batteryManagerStatus(), "BatteryManager / BATTERY_PROPERTY_STATUS"),
         sysfsStatus,
     )
+}
+
+private fun fastChargingReading(rows: List<DiagnosticRow>, wiredBroadcast: Boolean): DiagnosticRow? {
+    val time = rows.firstOrNull {
+        it.rawKey == "status" && !it.retained && it.rawValue?.trim()?.toIntOrNull() == BatteryInfo.STATUS_CHARGING
+    }?.measurementTime() ?: return null
+
+    fun flag(key: String) = rows.firstOrNull { it.rawKey == key && !it.retained && it.measurementTime() == time }
+    val samsung = flag("hv_charger")?.takeIf { wiredBroadcast }
+    return samsung?.fastChargingAssessment() ?: flag("ChargeFastCharger")?.fastChargingAssessment()
+}
+
+private fun DiagnosticRow.fastChargingAssessment(): DiagnosticRow? {
+    val result = when {
+        rawValue?.trim().equals("true", ignoreCase = true) -> R.string.yes
+
+        rawKey == "ChargeFastCharger" && rawValue?.trim().equals("false", ignoreCase = true) ->
+            R.string.diag_fast_charging_unconfirmed
+
+        else -> return null
+    }
+    return copy(
+        label = R.string.diag_fast_charging,
+        rawKey = "fast_charging",
+        value = null,
+        valueLabel = result,
+    )
+}
+
+private fun DiagnosticRow.withChargingContext(
+    group: DiagnosticGroup,
+    snapshots: List<AdvancedBatterySnapshot>,
+): DiagnosticRow {
+    val time = measurementTime() ?: return withoutReading()
+    val connection = group.rows.first { it.rawKey == "plugged" }
+    val plugged = connection.rawValue?.toIntOrNull() ?: BatteryInfo.PLUGGED_UNKNOWN
+    val invalidConnection = !BatteryInfo.isConnected(plugged) ||
+        (source.endsWith(" / hv_charger") && plugged == BatteryInfo.PLUGGED_WIRELESS)
+    val state = group.rows.first { it.rawKey == "charging_state" }
+    val restricted = state.valueLabel in setOf(R.string.diag_charging_too_hot, R.string.diag_charging_too_cold) &&
+        state.measurementTime()?.let { !time.isAfter(it) } == true
+    val interrupted = snapshots.any { snapshot ->
+        snapshot.batteryStatusObservations().any { (status, observed) ->
+            status != BatteryInfo.STATUS_CHARGING && !time.isAfter(observed)
+        }
+    }
+    val stale = retained || connection.retained || interrupted
+    return if (stale || invalidConnection || restricted) withoutReading() else this
 }
 
 private fun DiagnosticRow.withoutUsableChargeEstimate(): DiagnosticRow =
@@ -819,6 +848,9 @@ internal fun mergedDiagnosticGroups(
     return merged.map { group ->
         group.copy(
             rows = group.rows.map rowProjection@{ row ->
+                if (row.rawKey ==
+                    "fast_charging"
+                ) return@rowProjection row.withChargingContext(group, snapshots)
                 if (row.rawKey == "battery_power") {
                     val voltage = group.rows.first { it.rawKey == "voltage" }
                     val current = group.rows.first { it.rawKey == "current_now" }
@@ -900,10 +932,11 @@ internal fun deviceDiagnosticGroups(
                 val text = row.rawValue?.trim().orEmpty()
                 fun number(label: Int, unit: String, divisor: Double): DiagnosticRow? {
                     val value = text.toLongOrNull()?.takeIf { it >= 0 } ?: return null
+                    val missingLimit = value == 0L && key in setOf("current_max", "voltage_max")
                     return row.copy(
                         label = label,
                         unit = unit,
-                        value = if (unit == "µV") String.format(
+                        value = if (missingLimit) null else if (unit == "µV") String.format(
                             locale,
                             "%.3f\u00A0V",
                             value / divisor,
