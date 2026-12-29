@@ -192,21 +192,39 @@ export function verifyReleaseDex(root: string, path: string) {
     );
     writeFileSync(join(root, 'e2e/build/reports/r8.json'), metadata);
 }
+export function verifyOfflinePermissions(path: string, manifest: string): void {
+    // Keep each element with its own attributes, regardless of maxSdkVersion or attribute order.
+    const elements = manifest.split(/^[ \t]*E:[ \t]+/m).slice(1);
+    const failure = `Cannot inspect AndroidManifest.xml permissions in ${path}`;
+    assert(/^manifest(?:\s|$)/.test(elements[0]) && elements.some((e) => /^application(?:\s|$)/.test(e)), failure);
 
-function readApk(root: string, path: string, release = false): ApkMetadata {
+    const forbidden = new Set<string>();
+    for (const element of elements) {
+        if (!/^uses-permission(?:-sdk-\w+)?(?:\s|$)/.test(element)) continue;
+        const name = element.match(
+            /^\s*A:\s+(?:http:\/\/schemas\.android\.com\/apk\/res\/)?android:name(?:\(0x[\da-f]+\))?="([^"\r\n]+)"/m,
+        )?.[1];
+        assert(name, `${failure}: unreadable permission name`);
+        if (name === 'android.permission.INTERNET' || name === 'android.permission.ACCESS_NETWORK_STATE') {
+            forbidden.add(name);
+        }
+    }
+    assert(!forbidden.size, `Forbidden network permissions in ${path}: ${[...forbidden].join(', ')}`);
+}
+
+function readManifest(root: string, path: string): string {
+    return command(root, sdkTool(root, 'aapt2'), ['dump', 'xmltree', path, '--file', 'AndroidManifest.xml']).toString();
+}
+
+function readApk(root: string, path: string, currentVariant?: 'debug' | 'release'): ApkMetadata {
     assert(existsSync(path), `Missing APK ${path}; the fresh Gradle build did not produce it.`);
     const badging = command(root, sdkTool(root, 'aapt2'), ['dump', 'badging', path]).toString();
-    if (release) {
+    const manifest = readManifest(root, path);
+    if (currentVariant) verifyOfflinePermissions(path, manifest);
+    if (currentVariant === 'release') {
         assert.doesNotMatch(badging, /^application-debuggable/m, 'Expected a non-debuggable release APK');
         verifyReleaseDex(root, path);
     }
-    const manifest = command(root, sdkTool(root, 'aapt2'), [
-        'dump',
-        'xmltree',
-        path,
-        '--file',
-        'AndroidManifest.xml',
-    ]).toString();
     const certificate = command(root, sdkTool(root, 'apksigner'), ['verify', '--print-certs', path]).toString();
     const attribute = (name: string): string | null =>
         manifest
@@ -313,7 +331,7 @@ export async function prepareApks(root = projectRoot): Promise<PreparedApks> {
 
     const historical = { ...readApk(root, signedHistorical), originalPath: original };
     const variant = release ? 'release' : 'debug';
-    const current = readApk(root, join(root, `app/build/outputs/apk/${variant}/app-${variant}.apk`), release);
+    const current = readApk(root, join(root, `app/build/outputs/apk/${variant}/app-${variant}.apk`), variant);
     const helperDirectory = join(root, 'e2e/helper/build/outputs/apk/debug');
     assert(existsSync(helperDirectory), 'The fresh build did not produce the helper APK directory.');
     const helperFiles = readdirSync(helperDirectory).filter((name) => name.endsWith('.apk'));
@@ -338,8 +356,17 @@ export async function prepareApks(root = projectRoot): Promise<PreparedApks> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    prepareApks().catch((error) => {
-        console.error(error);
-        process.exitCode = 1;
-    });
+    if (process.argv.length > 2) {
+        const [, , option, path] = process.argv;
+        assert(
+            option === '--check-permissions' && path && process.argv.length === 4,
+            'Expected --check-permissions APK',
+        );
+        verifyOfflinePermissions(path, readManifest(projectRoot, resolve(path)));
+    } else {
+        prepareApks().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+        });
+    }
 }
