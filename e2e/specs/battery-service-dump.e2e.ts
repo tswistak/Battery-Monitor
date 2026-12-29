@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { browser } from '@wdio/globals';
 import { batteryService, parseBatteryDump, probeArgument } from '../support/battery-service-dump.js';
-import { apks, cleanInstallCurrent, shell } from '../support/device.js';
-import { completeOnboarding, launchApplication } from '../support/ui.js';
+import { apks, cleanInstallCurrent, shell, stopMonitoring } from '../support/device.js';
+import { clickText, completeOnboarding, launchApplication } from '../support/ui.js';
 
 function dump(applicationId: string, pid: string, ...args: string[]) {
     const { ANDROID_HOME, ANDROID_SERIAL } = process.env;
@@ -54,8 +54,10 @@ async function waitForSample(probe: () => Sample | null, previous?: Sample) {
 describe('Battery service diagnostics', () => {
     it('exposes fresh battery samples only in debug builds', async () => {
         await cleanInstallCurrent();
-        await launchApplication();
+        await stopMonitoring();
+        await launchApplication('diagnostics', 'monitor:monitor_start');
         await completeOnboarding();
+        await clickText('Start monitoring');
         const { applicationId } = apks().current;
         const release = process.env.E2E_RELEASE === 'true';
         await browser.waitUntil(
