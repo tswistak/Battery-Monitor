@@ -3,10 +3,22 @@
 
     <application tools:ignore="MissingApplicationIcon">
         <provider
+            android:name=".testsupport.WizardAccessProvider"
+            android:authorities="${applicationId}.wizard-access"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:permission="android.permission.DUMP" />
+        <provider
+            android:name=".testsupport.WizardMonitorProvider"
+            android:authorities="${applicationId}.wizard-monitor"
+            android:exported="false"
+            android:process="codes.swistak.batterymonitor.BIS" />
+        <provider
             android:name=".testsupport.ChargingLimitProbeProvider"
             android:authorities="${applicationId}.charging-limit-probe"
             android:exported="false"
             android:process="codes.swistak.batterymonitor.BIS" />
+
         <activity
             android:name=".testsupport.ComposeTestActivity"
             android:exported="false"

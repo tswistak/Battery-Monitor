@@ -175,6 +175,8 @@ function resign(root: string, original: string, output: string): void {
 }
 
 const probePackage = 'codes.swistak.batterymonitor.monitoring.probe.';
+const wizardProviders = ['WizardAccessProvider', 'WizardMonitorProvider'];
+const wizardTokens = ['BM_CTRL_V1', '.wizard-access', '.wizard-monitor', ...wizardProviders];
 
 function releaseDexChecksums(archive: AdmZip, kind: 'APK' | 'AAB'): string[] {
     const dex = archive.getEntries().filter((entry) => /\.dex$/i.test(entry.entryName));
@@ -183,7 +185,24 @@ function releaseDexChecksums(archive: AdmZip, kind: 'APK' | 'AAB'): string[] {
         dex.some((entry) => entry.entryName === primary),
         `Release ${kind} lacks ${primary}`,
     );
-    const forbidden = ['BM_PROBE_V1', 'bm-probe-v1', probePackage.replaceAll('.', '/')];
+    const forbidden = ['BM_PROBE_V1', 'bm-probe-v1', probePackage.replaceAll('.', '/'), ...wizardTokens];
+    const mainManifest = kind === 'APK' ? 'AndroidManifest.xml' : 'base/manifest/AndroidManifest.xml';
+    const manifests = archive.getEntries().filter((entry) => /(^|\/)AndroidManifest\.xml$/.test(entry.entryName));
+    assert(
+        manifests.some((entry) => entry.entryName === mainManifest),
+        `Release ${kind} lacks ${mainManifest}`,
+    );
+    for (const entry of manifests) {
+        const bytes = entry.getData();
+        assert(bytes.length > 0, `Empty manifest in release ${kind}: ${entry.entryName}`);
+        // Binary APK XML string pools may use UTF-16LE. Bundle protobuf strings are UTF-8.
+        for (const token of wizardTokens) {
+            assert(
+                !bytes.includes(token) && !bytes.includes(Buffer.from(token, 'utf16le')),
+                `Debug provider token ${token} in release ${kind}: ${entry.entryName}`,
+            );
+        }
+    }
     return dex
         .map((entry) => {
             const bytes = entry.getData();
@@ -222,6 +241,9 @@ export function verifyReleaseDex(root: string, path: string) {
         'Missing release service mapping',
     );
     assert(!mapping.includes(probePackage), 'Debug probe implementation in release R8 mapping');
+    for (const provider of wizardProviders) {
+        assert(!mapping.includes(provider), `Debug provider ${provider} in release R8 mapping`);
+    }
     writeFileSync(join(root, 'e2e/build/reports/r8.json'), metadata);
 }
 

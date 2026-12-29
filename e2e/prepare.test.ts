@@ -283,6 +283,8 @@ test('release preflight checks all APK and AAB DEX files and rejects leaked debu
         const code = ['first', 'second'];
         const apk = new AdmZip();
         apk.addFile('classes.dex', Buffer.from(code[0]));
+        const manifest = Buffer.from('manifest');
+        apk.addFile('AndroidManifest.xml', manifest);
         apk.addFile('classes2.dex', Buffer.from(code[1]));
         apk.writeZip(path);
         const options = {
@@ -292,8 +294,9 @@ test('release preflight checks all APK and AAB DEX files and rejects leaked debu
             isDebugModeEnabled: false,
         };
         const serviceMapping = 'codes.swistak.batterymonitor.monitoring.BatteryInfoService -> a:\n';
-        const writeBundle = (flags: typeof options, secondary = code[1], mapping = serviceMapping) => {
+        const writeBundle = (flags: typeof options, secondary = code[1], mapping = serviceMapping, xml = manifest) => {
             const archive = new AdmZip();
+            archive.addFile('base/manifest/AndroidManifest.xml', xml);
             const dexFiles = code.map((bytes) => ({ checksum: createHash('sha256').update(bytes).digest('hex') }));
             archive.addFile('base/dex/classes.dex', Buffer.from(code[0]));
             archive.addFile('base/dex/classes2.dex', Buffer.from(secondary));
@@ -316,6 +319,11 @@ test('release preflight checks all APK and AAB DEX files and rejects leaked debu
             'BM_PROBE_V1',
             'bm-probe-v1',
             'Lcodes/swistak/batterymonitor/monitoring/probe/DebugProbe;',
+            'BM_CTRL_V1',
+            '.wizard-access',
+            '.wizard-monitor',
+            'WizardAccessProvider',
+            'WizardMonitorProvider',
         ]) {
             const injected = `second\u0000${token}\u0000`;
             writeBundle(options, injected);
@@ -338,6 +346,22 @@ test('release preflight checks all APK and AAB DEX files and rejects leaked debu
             `${serviceMapping}    1:4:void codes.swistak.batterymonitor.monitoring.probe.DebugProbe.run():1:4 -> b`,
         );
         assert.throws(() => verifyReleaseDex(root, path), /Debug probe implementation in release R8 mapping/);
+        for (const provider of ['WizardAccessProvider', 'WizardMonitorProvider']) {
+            const name = `codes.swistak.batterymonitor.testsupport.${provider}`;
+            writeBundle(options, code[1], `${serviceMapping}${name} -> b:`);
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider .* in release R8 mapping/);
+        }
+        for (const suffix of ['.wizard-access', '.wizard-monitor']) {
+            const authority = `codes.swistak.batterymonitor${suffix}`;
+            writeBundle(options, code[1], serviceMapping, Buffer.from(authority));
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider token .* in release AAB/);
+            writeBundle(options);
+            apk.updateFile('AndroidManifest.xml', Buffer.from(authority, 'utf16le'));
+            apk.writeZip(path);
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider token .* in release APK/);
+            apk.updateFile('AndroidManifest.xml', manifest);
+            apk.writeZip(path);
+        }
         writeBundle(options, 'changed');
         assert.throws(() => verifyReleaseDex(root, path), /AAB code differs/);
         writeBundle(options);
