@@ -83,6 +83,10 @@ internal class PowerMonitorCollector<T>(
 
     suspend fun discover(retry: Boolean): PowerMonitorDiscovery = request(read = false, retry = retry).discovery
 
+    internal suspend fun cached(): PowerMonitorReadResult = mutex.withLock {
+        PowerMonitorReadResult(state.discovery, state.batch)
+    }
+
     suspend fun read(reuseFreshMillis: Long = 0): PowerMonitorBatch? = readWithStatus(reuseFreshMillis).batch
 
     suspend fun readWithStatus(reuseFreshMillis: Long = 0): PowerMonitorReadResult {

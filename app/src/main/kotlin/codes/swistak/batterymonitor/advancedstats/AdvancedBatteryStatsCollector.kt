@@ -42,8 +42,8 @@ import java.io.File
 internal object AdvancedBatteryStatsCollector {
     private const val BATTERY_PROPERTY_MANUFACTURING_DATE = 7
     private const val BATTERY_PROPERTY_FIRST_USAGE_DATE = 8
-    private const val BATTERY_PROPERTY_CHARGING_POLICY = 9
-    private const val BATTERY_PROPERTY_STATE_OF_HEALTH = 10
+    internal const val BATTERY_PROPERTY_CHARGING_POLICY = 9
+    internal const val BATTERY_PROPERTY_STATE_OF_HEALTH = 10
     private const val BATTERY_PROPERTY_SERIAL_NUMBER = 11
     private const val BATTERY_PROPERTY_PART_STATUS = 12
     private const val BATTERY_PROPERTY_MANUFACTURER = 13
@@ -1012,7 +1012,7 @@ internal object AdvancedBatteryStatsCollector {
         return value
     }
 
-    private val publicStateOfHealth by lazy {
+    internal val publicStateOfHealth by lazy {
         Build.VERSION.SDK_INT >= 36 && runCatching {
             android.os.flagging.AconfigPackage.load("android.os")
                 .getBooleanFlagValue("state_of_health_public", false)

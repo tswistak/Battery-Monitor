@@ -133,6 +133,12 @@ import kotlin.math.roundToInt
 
 class BatteryInfoService : Service() {
 
+    private val serviceDiagnostics = ServiceDiagnostics()
+
+    override fun dump(fd: java.io.FileDescriptor, writer: java.io.PrintWriter, args: Array<out String>?) {
+        if (!serviceDiagnostics.dump(writer, args)) super.dump(fd, writer, args)
+    }
+
     private class ClientRegistration(
         var generation: Int,
         val deathRecipient: IBinder.DeathRecipient,
@@ -530,6 +536,7 @@ class BatteryInfoService : Service() {
                 intent.hasExtra(MonitoringDesiredState.EXTRA_STOPPED_AT)
             ) {
                 ratingMonitoring?.stop(intent.getLongExtra(MonitoringDesiredState.EXTRA_STOPPED_AT, 0L))
+                serviceDiagnostics.stop()
                 stopBatterySession()
             }
         }
@@ -711,6 +718,7 @@ class BatteryInfoService : Service() {
     }
 
     private fun stopMonitoringSession() {
+        serviceDiagnostics.stop()
         ratingMonitoring?.stop()
         historySamplingSession = false
         historySampling.stop()
@@ -810,6 +818,7 @@ class BatteryInfoService : Service() {
         if (sessions == null) sessions = BatterySessions()
         ratingMonitoring?.start()
         historySamplingSession = true
+        serviceDiagnostics.start(this, chargingLimitScope, settings) { latestCurrent }
         if (diagnosticsReceiver != null) {
             historySampling.reconcile()
             update(null, diagnosticsReceiver)
@@ -1296,6 +1305,7 @@ class BatteryInfoService : Service() {
             diagnosticsReceiver.send(DIAGNOSTICS_RESULT_FAILED, Bundle.EMPTY)
             return
         }
+        serviceDiagnostics.battery(batteryIntent, acquiredAt, intent != null)
         pendingBatteryUpdates.addLast(
             PendingBatteryUpdate(
                 batteryIntent?.let(::Intent) ?: Intent(Intent.ACTION_BATTERY_CHANGED),
@@ -1526,6 +1536,7 @@ class BatteryInfoService : Service() {
         val targetAlarmResult = targetAlarmEvaluator.evaluate(targetUpdate)
         info!!.prediction.updateRelativeTime()
         info!!.fullRangePrediction.updateRelativeTime()
+        serviceDiagnostics.resolved(info!!, limitReading, missingMonitorFields)
 
         val widgetSnapshot = WidgetSnapshot.fromBatteryInfo(info!!, currentMicroAmps, now)
         val sameHold = widgetSnapshot.sameDeviceLimitHold(lastWidgetSnapshot)

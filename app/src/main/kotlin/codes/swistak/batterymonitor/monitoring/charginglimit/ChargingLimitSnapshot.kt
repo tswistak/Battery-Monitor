@@ -29,6 +29,7 @@ internal data class ChargingLimitReading(
     val generation: Long,
     val pendingRead: Long?,
     val completedRead: Long?,
+    val acquiredElapsedMs: Long? = null,
 ) {
     val awaitingResult: Boolean get() = state == null && pendingRead != null
 }
@@ -96,6 +97,7 @@ internal class ChargingLimitSnapshot(
                 }
             }
         }
-        return ChargingLimitReading(state, generation, pendingRead, completedRead)
+        val acquiredAt = state?.let { expiresAt - CHARGING_LIMIT_MAX_AGE_MS }
+        return ChargingLimitReading(state, generation, pendingRead, completedRead, acquiredAt)
     }
 }
