@@ -18,20 +18,12 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.util.Log
-import codes.swistak.batterymonitor.common.readBoundedSysfsText
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
 import codes.swistak.batterymonitor.monitoring.charginglimit.ResolvedTarget
 import codes.swistak.batterymonitor.monitoring.charginglimit.TargetSource
-import java.io.File
-import java.io.FileNotFoundException
-import java.io.IOException
 
-internal class BatteryInfo(
-    private val chargeCounterFile: File = File("/sys/class/power_supply/battery/charge_counter"),
-) {
+internal class BatteryInfo {
     companion object {
-        const val LOG_TAG = "codes.swistak.batterymonitor - BatteryInfo"
         const val STATUS_UNPLUGGED: Int = 0
         const val STATUS_UNKNOWN: Int = 1
         const val STATUS_CHARGING: Int = 2
@@ -102,39 +94,6 @@ internal class BatteryInfo(
 
         private const val FIELD_REMAINING_CHARGE_UAH = "remaining_charge_uah"
         private const val FIELD_SOURCES = "battery_field_sources"
-
-        private fun attemptOnePercentHack(percent: Int, hackFile: File): Int {
-            var percent = percent
-
-            if (hackFile.exists()) {
-                try {
-                    var chargeCounter =
-                        hackFile.readBoundedSysfsText(128)?.lineSequence()?.firstOrNull()?.toInt()
-                            ?: return percent
-
-                    if (chargeCounter < percent + 10 && chargeCounter > percent - 10) {
-                        if (chargeCounter > 100) chargeCounter = 100
-
-                        if (chargeCounter < 0) chargeCounter = 0
-
-                        percent = chargeCounter
-                    } else {
-                        Log.e(
-                            LOG_TAG,
-                            "charge_counter file exists but with value $chargeCounter which is inconsistent with percent: $percent",
-                        )
-                    }
-                } catch (_: FileNotFoundException) {
-                    Log.e(LOG_TAG, "charge_counter file doesn't exist")
-                } catch (_: IOException) {
-                    Log.e(LOG_TAG, "Error reading charge_counter file")
-                } catch (_: NumberFormatException) {
-                    Log.e(LOG_TAG, "Read charge_counter file but couldn't convert contents to int")
-                }
-            }
-
-            return percent
-        }
     }
 
     var percent: Int = 0
@@ -303,22 +262,10 @@ internal class BatteryInfo(
         voltage =
             if (BatteryVoltageValidator.isValidBroadcastMillivolts(rawVoltage)) rawVoltage else null
 
-        val reportedPercent =
+        percent =
             if (scale > 0) (level.toLong() * 100 / scale).coerceIn(0, 100).toInt() else percent
-        val hasReportedLevel =
+        hasValidLevel =
             intent.hasExtra(EXTRA_LEVEL) && intent.hasExtra(EXTRA_SCALE) && scale > 0 && level in 0..scale
-        hasValidLevel = hasReportedLevel
-        // The Kirin 980 BCI exposes accumulated coulomb charge in charge_counter.
-        percent = if (hasReportedLevel && !isHuaweiKirin980Battery) {
-            attemptOnePercentHack(reportedPercent, chargeCounterFile)
-        } else reportedPercent
-        if (percent != reportedPercent) {
-            fieldSources += EXTRA_LEVEL to chargeCounterFile.path
-            fieldMeasurementTimes += EXTRA_LEVEL to BatteryMeasurementTime.now()
-        }
-
-        if (percent > 100) percent = 100
-        if (percent < 0) percent = 0
         if (plugged == PLUGGED_UNPLUGGED) status = STATUS_UNPLUGGED
         if (status > STATUS_MAX) status = STATUS_UNKNOWN
         if (health > HEALTH_MAX) health = HEALTH_UNKNOWN

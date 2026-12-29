@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widgets</string>
     <string name="charge_consistent">Les dernières mesures semblent cohérentes</string>
     <string name="charge_unknown">Données insuffisantes</string>
+    <string name="charge_frozen_pending">La mesure de la charge restante a très peu varié au cours d’une session. Il faut davantage de données.</string>
+    <string name="charge_frozen">La mesure de la charge restante semble figée. Elle a très peu varié au cours de plusieurs sessions malgré les variations du pourcentage de batterie.</string>
 
     <string name="activity_until_charged" formatted="false">jusqu’à charge</string>
     <string name="activity_until_drained" formatted="false">jusqu’à décharge</string>
@@ -534,7 +536,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Changer de dossier</string>
     <string name="pref_auto_log_export_path" formatted="true">Chemin : %1$s</string>
     <string name="auto_log_export_help" formatted="false">Choisissez un dossier, une fréquence, un format et la création de fichiers distincts ou l’ajout dans un seul fichier. Les exports enregistrent normalement les journaux depuis le précédent export automatique ; un nouveau fichier continu inclut tous les journaux disponibles. Android peut retarder les exports en veille. L’enregistrement doit rester activé.\n
-    CSV est utile dans un tableur ou un éditeur de texte. Il comprend le courant d’origine, la charge restante et la puissance calculée avec le multiplicateur choisi au moment de l’export. JSON conserve les données structurées pour les sauvegardes. Les cellules de courant, de charge restante et de puissance restent vides lorsque les données sont indisponibles.\n
+    CSV est utile dans un tableur ou un éditeur de texte. Il comprend le courant d’origine, sa source, la charge restante, le multiplicateur, le courant corrigé et la puissance. Le multiplicateur choisi au moment de l’export s’applique à toutes les mesures. JSON conserve les données structurées pour les sauvegardes. Les cellules de courant, de charge restante et de puissance restent vides lorsque les données sont indisponibles.\n
     L’intervalle d’exportation ne peut pas dépasser la durée de conservation des journaux. Changer de dossier nécessite d’autoriser l’application à accéder à ce dossier dans Android. Désactiver l’exportation automatique laisse les journaux enregistrés et les fichiers existants inchangés.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Créer un nouveau fichier</string>
     <string name="auto_log_export_mode_append" formatted="false">Ajouter les nouveaux journaux au fichier existant</string>
@@ -702,6 +704,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Temps de charge restant</string>
     <string name="diag_field_max_charging_current" formatted="false">Courant de charge maximal</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Tension de charge maximale</string>
+    <string name="diag_android_max_charging_current" formatted="false">Courant de charge maximal (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Tension de charge maximale (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politique de charge</string>
     <string name="diag_policy_default">Par défaut</string>
     <string name="diag_policy_fixed_target">Protection de la batterie (limite fixe)</string>
@@ -957,6 +961,8 @@
     <string name="diag_wireless_supply">Alimentation sans fil</string>
     <string name="diag_usb_supply">Alimentation USB</string>
     <string name="diag_fast_charging">Charge rapide</string>
+    <string name="diag_fast_charging_unconfirmed">Non confirmé (indicateur du fabricant inactif)</string>
+    <string name="diag_charger_limits_help">Android indique le type de connexion et les valeurs maximales. Ces données ne permettent pas de déterminer le chargeur, ses capacités ou les limites négociées. La puissance de la batterie se calcule à partir du courant et de la tension mesurés à ses bornes. Un indicateur du fabricant inactif n’exclut pas d’autres méthodes de charge rapide.</string>
     <string name="diag_supply_health">État signalé</string>
     <string name="diag_battery_technology">Technologie de la batterie</string>
     <string name="diag_open_circuit_voltage">Tension à vide</string>

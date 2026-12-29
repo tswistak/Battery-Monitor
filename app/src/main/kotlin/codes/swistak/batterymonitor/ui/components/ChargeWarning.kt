@@ -72,7 +72,7 @@ internal fun HistoryChargeWarning() {
     if (open && applicationDialogsAllowed()) AlertDialog(
         onDismissRequest = { open = false },
         title = { Text(stringResource(R.string.charge_warning)) },
-        text = { Text(stringResource(R.string.charge_expected)) },
+        text = { Text(stringResource(R.string.pref_show_remaining_charge_help)) },
         confirmButton = {
             TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.ok)) }
         },

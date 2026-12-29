@@ -96,7 +96,7 @@ class PowerMonitorHistoryInstrumentedTest {
             db.readExportRecords(1_000, 1_000, 17) { it.map { row -> row.id }.toList() },
         )
         assertEquals(31L, db.historyChanges(null, null).revision)
-        assertEquals(9, rawVersion())
+        assertEquals(LogDatabase.DATABASE_VERSION, rawVersion())
         assertEquals(0, rawChildCount())
     }
 

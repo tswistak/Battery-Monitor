@@ -5,11 +5,15 @@
 ### Improved
 
 - Edge-to-edge support around system bars and camera cutouts on Android 15 and later (#267).
+- Diagnostics distinguish reported charging limits from measured battery power.
+- CSV now exports the current source, the selected multiplier and corrected current.
+- Warning when remaining charge stays frozen.
 
 ### Fixed
 
 - Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.
 - The charging status no longer flickers at the device’s charging limit.
+- Faulty charge counter could show 0% and trigger alarm too early.
 
 ## 2.2.3
 

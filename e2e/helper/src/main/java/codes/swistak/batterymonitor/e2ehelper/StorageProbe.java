@@ -888,7 +888,11 @@ public final class StorageProbe extends Probe {
                                 Long.class,
                                 Long.class,
                                 List.class,
-                                boolean.class);
+                                boolean.class,
+                                String.class,
+                                String.class,
+                                Integer.class,
+                                Boolean.class);
         Object first =
                 record.newInstance(
                         3,
@@ -899,7 +903,11 @@ public final class StorageProbe extends Probe {
                         -120000L,
                         2100000L,
                         Arrays.asList(firstSubsystem, firstRail),
-                        false);
+                        false,
+                        null,
+                        "BatteryManager / BATTERY_PROPERTY_CURRENT_NOW",
+                        1,
+                        true);
         Object second =
                 record.newInstance(
                         3,
@@ -910,7 +918,11 @@ public final class StorageProbe extends Probe {
                         -140000L,
                         2070000L,
                         Collections.singletonList(laterRail),
-                        true);
+                        true,
+                        null,
+                        "/sys/class/power_supply/battery/current_now",
+                        -10,
+                        false);
         Object database = construct(context, "logs.LogDatabase");
         try {
             if ("appendComponentHistory".equals(arguments.getString("phase"))) {
@@ -1078,6 +1090,18 @@ public final class StorageProbe extends Probe {
                             index < 0 || rows.isNull(index)
                                     ? JSONObject.NULL
                                     : rows.getLong(index));
+                }
+                int source = rows.getColumnIndex("current_source");
+                if (source >= 0 && !rows.isNull(source)) {
+                    record.put("current_source", rows.getString(source));
+                }
+                int multiplier = rows.getColumnIndex("current_multiplier");
+                if (multiplier >= 0 && !rows.isNull(multiplier)) {
+                    record.put("current_multiplier", rows.getInt(multiplier));
+                }
+                int automatic = rows.getColumnIndex("current_multiplier_auto");
+                if (automatic >= 0 && !rows.isNull(automatic)) {
+                    record.put("current_multiplier_auto", rows.getInt(automatic));
                 }
                 int warning = rows.getColumnIndex("charge_warning");
                 if (warning >= 0 && !rows.isNull(warning)) {

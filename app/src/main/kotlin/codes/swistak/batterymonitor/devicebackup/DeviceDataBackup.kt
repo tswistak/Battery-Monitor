@@ -53,7 +53,7 @@ internal enum class LogImportMode {
 }
 
 internal object DeviceDataBackup {
-    const val SCHEMA_VERSION: Int = Version4DeviceDataImporter.VERSION
+    const val SCHEMA_VERSION: Int = Version5DeviceDataImporter.VERSION
 
     private const val KEY_VERSION = "version"
     private const val KEY_LOGS = "logs"
@@ -148,6 +148,11 @@ internal object DeviceDataBackup {
         name(Version1DeviceDataImporter.KEY_LOG_TEMPERATURE).value(temperature as Number?)
         name(Version1DeviceDataImporter.KEY_LOG_VOLTAGE).value(voltage as Number?)
         name(Version2DeviceDataImporter.KEY_LOG_CURRENT).value(current as Number?)
+        record.currentSource?.let { name(Version5DeviceDataImporter.CURRENT_SOURCE).value(it) }
+        record.currentMultiplier?.let { name(Version5DeviceDataImporter.CURRENT_MULTIPLIER).value(it.toLong()) }
+        record.currentMultiplierAutomatic?.let {
+            name(Version5DeviceDataImporter.CURRENT_MULTIPLIER_AUTOMATIC).value(it)
+        }
         name(Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE).value(remainingCharge as Number?)
         if (record.chargeWarning) name(Version4DeviceDataImporter.WARNING).value(true)
         record.chargeSession?.let { name(Version4DeviceDataImporter.SESSION).value(it) }
@@ -352,7 +357,10 @@ internal object DeviceDataBackup {
                                         if (field in DeviceBackupReader.logKeys) log[field] = value
                                     }
                                 }
-                                val restored = Version4DeviceDataImporter.restoreLog(log, powerMonitors)
+                                val restored = Version5DeviceDataImporter.restoreLog(
+                                    log,
+                                    powerMonitors,
+                                )
                                 if (restored.chargeWarning ||
                                     (suspect && restored.remainingChargeMicroampHours != null)
                                 ) {

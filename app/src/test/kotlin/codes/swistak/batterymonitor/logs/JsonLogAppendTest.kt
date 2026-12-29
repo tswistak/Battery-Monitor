@@ -170,6 +170,19 @@ class JsonLogAppendTest {
         }
     }
 
+    private fun verifyRetainedMetadata(result: JSONObject, version: Int) {
+        assertEquals(
+            "retained record",
+            result.getJSONArray("logs").getJSONObject(0).getString("note"),
+        )
+        assertEquals("old device", result.getJSONObject("metadata").getString("source"))
+        val predictor = result.getJSONObject("predictor")
+        assertEquals("preserve", predictor.getString("custom"))
+        assertEquals(2.5, predictor.getDouble("averageDischarge"), 0.0)
+        if (version == 1) assertEquals(1, predictor.getInt("stateVersion"))
+        else assertFalse(predictor.has("stateVersion"))
+    }
+
     @Test
     fun current_and_historical_appends_preserve_records_metadata_and_predictor_semantics() {
         for (version in listOf(1, 2)) {
@@ -188,7 +201,12 @@ class JsonLogAppendTest {
             }
             val preservedOld =
                 if (version == 1) old.copy(remainingChargeMicroampHours = null) else old
-            val componentLog = observation.copy(powerMonitors = listOf(component))
+            val componentLog = observation.copy(
+                powerMonitors = listOf(component),
+                currentSource = "BatteryManager / BATTERY_PROPERTY_CURRENT_NOW",
+                currentMultiplier = -10,
+                currentMultiplierAutomatic = false,
+            )
             val tied = observation.copy(charge = 49)
             val expected = listOf(preservedOld, componentLog, tied)
             file.writeText(original.toString())
@@ -200,7 +218,7 @@ class JsonLogAppendTest {
             )
 
             val result = JSONObject(file.readText())
-            assertEquals(4, result.getInt("version"))
+            assertEquals(5, result.getInt("version"))
             assertEquals(
                 component.energyMicroJoules,
                 result.getJSONArray("logs").getJSONObject(1).getJSONArray("powerMonitors")
@@ -212,16 +230,7 @@ class JsonLogAppendTest {
                 assertFalse(preserved.has(Version2DeviceDataImporter.KEY_LOG_CURRENT))
                 assertFalse(preserved.has(Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE))
             }
-            assertEquals(
-                "retained record",
-                result.getJSONArray("logs").getJSONObject(0).getString("note"),
-            )
-            assertEquals("old device", result.getJSONObject("metadata").getString("source"))
-            assertEquals("preserve", result.getJSONObject("predictor").getString("custom"))
-            assertEquals(2.5, result.getJSONObject("predictor").getDouble("averageDischarge"), 0.0)
-            val predictor = result.getJSONObject("predictor")
-            if (version == 1) assertEquals(1, predictor.getInt("stateVersion"))
-            else assertFalse(predictor.has("stateVersion"))
+            verifyRetainedMetadata(result, version)
             val backup =
                 DeviceDataBackup.readFromUri(context, Uri.fromFile(file), temporary.newFile())
             DeviceDataBackup.restore(
@@ -251,14 +260,14 @@ class JsonLogAppendTest {
             // The old record is present only in the file. The unknown integer exceeds Long's range.
             file.writeText(
                 document(old).replace(
-                    "\"version\":4",
+                    "\"version\":5",
                     "\"data\":18446744073709551617,\"version\":$version",
                 ),
             )
             exportHistory(context, uri, request)
             val migrated = file.readText()
             assertTrue(migrated.contains("\"data\":18446744073709551617"))
-            assertEquals(4, JSONObject(migrated).getInt("version"))
+            assertEquals(5, JSONObject(migrated).getInt("version"))
             assertEquals(listOf(old), decodedLogs(migrated))
             exportHistory(context, uri, request)
             assertEquals(migrated, file.readText())
@@ -357,7 +366,7 @@ class JsonLogAppendTest {
             "[]",
             "{\"version\":2}",
             "{\"version\":2,\"logs\":null}",
-            """{"version":5,"logs":[]}""",
+            """{"version":6,"logs":[]}""",
             "{\"version\":3,\"logs\":[{\"status\":100,\"time\":1,\"powerMonitors\":[{}]}]}",
             "{\"version\":2.5,\"logs\":[]}",
             "{\"version\":\"2\",\"logs\":[]}",
@@ -484,7 +493,7 @@ class JsonLogAppendTest {
 
         val treeUri = Uri.parse("content://json-append/tree/root/document/history")
         exportHistory(context, treeUri, request)
-        assertEquals(4, JSONObject(file.readText()).getInt("version"))
+        assertEquals(5, JSONObject(file.readText()).getInt("version"))
         assertEquals(listOf(old, observation), decodedLogs(file.readText()))
         assertFalse(copies.single().exists())
         assertEquals(200L, preferences.getLong(timeKey, -1))

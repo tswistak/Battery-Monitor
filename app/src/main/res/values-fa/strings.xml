@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">ابزارک‌ها</string>
     <string name="charge_consistent">مقادیر اخیر سازگار به نظر می‌رسند</string>
     <string name="charge_unknown">داده کافی نیست</string>
+    <string name="charge_frozen_pending">مقدار شارژ باقی‌مانده در یک جلسه تقریباً تغییری نکرد. به داده‌های بیشتری نیاز است.</string>
+    <string name="charge_frozen">به نظر می‌رسد خوانش شارژ باقی‌مانده ثابت مانده است. با وجود تغییر درصد باتری در چندین جلسه، این مقدار تقریباً تغییری نکرد.</string>
 
     <string name="activity_until_charged" formatted="false">تا زمانی که شارژ شود</string>
     <string name="activity_until_drained" formatted="false">تا زمانی که تخلیه شود</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">تغییر پوشه</string>
     <string name="pref_auto_log_export_path" formatted="true">مسیر: %1$s</string>
     <string name="auto_log_export_help" formatted="false">پوشه، بسامد، قالب و ساخت پرونده‌های جداگانه یا افزودن به یک پرونده را انتخاب کنید. برون‌ریزی معمولاً گزارش‌های پس از برون‌ریزی خودکار قبلی را ذخیره می‌کند؛ یک پرونده پیوسته جدید شامل همه گزارش‌های موجود است. Android ممکن است هنگام بی‌کاری برون‌ریزی را به تأخیر بیندازد. ثبت گزارش باید فعال بماند.\n
-    CSV برای صفحه‌گسترده یا ویرایشگر متن مفید است. جریان اصلی، شارژ باقی‌مانده و توان محاسبه‌شده با ضریب انتخاب‌شده هنگام برون‌ریزی را شامل می‌شود. JSON داده‌های ساختاریافته گزارش را برای پشتیبان‌گیری حفظ می‌کند. خانه‌های جریان، شارژ باقی‌مانده و توان ناموجود خالی می‌مانند.\n
+    CSV برای صفحه‌گسترده یا ویرایشگر متن مفید است. جریان اصلی، منبع آن، شارژ باقی‌مانده، ضریب، جریان اصلاح‌شده و توان را شامل می‌شود. ضریب انتخاب‌شده هنگام برون‌ریزی برای همه اندازه‌گیری‌ها به کار می‌رود. JSON داده‌های ساختاریافته گزارش را برای پشتیبان‌گیری حفظ می‌کند. خانه‌های جریان، شارژ باقی‌مانده و توان ناموجود خالی می‌مانند.\n
     فاصله بین برون‌بری‌ها نمی‌تواند از مدت نگهداری گزارش‌ها بیشتر باشد. تغییر پوشه نیازمند اعطای دسترسی برنامه به آن پوشه در Android است. غیرفعال کردن برون‌بری خودکار، گزارش‌های ذخیره‌شده و فایل‌های موجود را بدون تغییر باقی می‌گذارد.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">ایجاد پروندهٔ جدید</string>
     <string name="auto_log_export_mode_append" formatted="false">افزودن گزارش‌های جدید به پروندهٔ موجود</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">زمان باقی مانده تا تکمیل شارژ</string>
     <string name="diag_field_max_charging_current" formatted="false">حداکثر جریان شارژ</string>
     <string name="diag_field_max_charging_voltage" formatted="false">حداکثر ولتاژ شارژ</string>
+    <string name="diag_android_max_charging_current" formatted="false">حداکثر جریان شارژ (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">حداکثر ولتاژ شارژ (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">سیاست شارژ</string>
     <string name="diag_policy_default">پیش‌فرض</string>
     <string name="diag_policy_fixed_target">محافظت باتری (حد ثابت)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">منبع تغذیه بی‌سیم</string>
     <string name="diag_usb_supply">منبع تغذیه USB</string>
     <string name="diag_fast_charging">شارژ سریع</string>
+    <string name="diag_fast_charging_unconfirmed">تأیید نشده (نشانگر سازنده غیرفعال است)</string>
+    <string name="diag_charger_limits_help">Android نوع اتصال و مقادیر بیشینه را گزارش می‌کند. این داده‌ها نوع شارژر، توانایی‌های آن یا محدودیت‌های توافق‌شده را مشخص نمی‌کنند. توان باتری از جریان و ولتاژ اندازه‌گیری‌شده در باتری محاسبه می‌شود. غیرفعال بودن نشانگر سازنده احتمال استفاده از سایر روش‌های شارژ سریع را رد نمی‌کند.</string>
     <string name="diag_supply_health">وضعیت گزارش‌شده</string>
     <string name="diag_battery_technology">فناوری باتری</string>
     <string name="diag_open_circuit_voltage">ولتاژ مدار باز</string>

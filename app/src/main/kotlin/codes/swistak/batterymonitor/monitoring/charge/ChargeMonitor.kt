@@ -34,12 +34,17 @@ internal class ChargeMonitor(private val context: Context, private val mark: (St
     private var policy = ChargePolicy()
     private var logged = false
 
-    private var pendingMark: String? = ChargeSettings.read(preferences).evidence?.id
+    private var pendingMarks = ChargeSettings.read(preferences).let { state ->
+        listOfNotNull(state.firstFrozen.takeIf { state.evidence?.trend == ChargeTrend.FROZEN }, state.evidence?.id)
+    }
 
     fun observe(record: LogRecord, source: String?, elapsed: Long, measured: Long?, logging: Boolean): LogRecord {
         retryPending()
         val uah = record.remainingChargeMicroampHours
-        if (uah == null || source.isNullOrBlank()) return record
+        if (uah == null || source.isNullOrBlank()) {
+            detector.reset()
+            return record
+        }
         if (detector.source != null && detector.source != source) detector.reset()
         val point = record.charge?.let { ChargePoint(it, uah, record.time) }
         val session = if (point != null && measured != null) {
@@ -54,13 +59,22 @@ internal class ChargeMonitor(private val context: Context, private val mark: (St
     }
 
     private fun assess(source: String, session: ChargeSession?, logging: Boolean): Boolean {
-        val suspect = session?.trend == ChargeTrend.SUSPECT
+        val frozen = session?.trend == ChargeTrend.FROZEN
+        val sameGauge = frozen && policy.source == source
+        val prior = policy.firstFrozen.takeIf { sameGauge && !policy.unreliable }
+        val confirmed = sameGauge && (policy.firstFrozen != null || policy.evidence?.trend == ChargeTrend.FROZEN)
+        val suspect = session?.trend == ChargeTrend.SUSPECT || confirmed
         val progress = session?.trend == ChargeTrend.CONSISTENT && !policy.consistent
-        if (source != policy.source || suspect || progress) publish(source, session, suspect)
-        if (suspect && logged) pendingMark = session.id
-        if (logged || logging) pendingMark?.let { if (mark(it)) pendingMark = null }
-        logged = logged || logging
+        val publishSession = suspect || frozen || progress
+        if (source != policy.source || publishSession) publish(source, session, suspect)
+        if (suspect) pendingMarks = listOfNotNull(prior, session.id)
+        markHistory(logging)
         return suspect
+    }
+
+    private fun markHistory(logging: Boolean) {
+        logged = logged || logging
+        if (logged && pendingMarks.isNotEmpty()) pendingMarks = pendingMarks.filterNot(mark)
     }
 
     private fun sample(
@@ -82,7 +96,7 @@ internal class ChargeMonitor(private val context: Context, private val mark: (St
         if (generation != currentGeneration) {
             detector.reset()
             pending = null
-            pendingMark = null
+            pendingMarks = emptyList()
             generation = currentGeneration
         }
         pending?.let { if (AutoLogExportProvider.transition(context, it)) pending = null }

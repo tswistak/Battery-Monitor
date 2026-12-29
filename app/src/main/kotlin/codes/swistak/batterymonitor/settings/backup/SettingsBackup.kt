@@ -44,6 +44,9 @@ internal object SettingsBackup {
                 val key = keys.next()
                 if (key in importer.schema) put(key, settings.get(key))
             }
+            if (SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER !in this) {
+                remove(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO)
+            }
         }
         SettingsBackupValidation.validate(values, importer.schema)
         if (version >= Version3SettingsImporter.VERSION) {
@@ -141,6 +144,9 @@ internal object SettingsBackup {
 
     fun restore(editor: SharedPreferences.Editor, parsed: Pair<Int, Map<String, Any>>) {
         val (version, validatedSettings) = parsed
+        if (SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER in validatedSettings ||
+            SettingsContract.LEGACY_KEY_BATTERY_CURRENT_MULTIPLIER in validatedSettings
+        ) editor.remove(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO)
         settingsImporterForVersion(version).restore(editor, validatedSettings)
         if (version < Version5SettingsImporter.VERSION) {
             val enabled = validatedSettings[SettingsContract.KEY_USE_PRIVILEGED_ACCESS] as? Boolean

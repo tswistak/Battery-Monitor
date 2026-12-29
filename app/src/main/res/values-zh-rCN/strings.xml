@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">微件</string>
     <string name="charge_consistent">最近的读数似乎一致</string>
     <string name="charge_unknown">数据不足</string>
+    <string name="charge_frozen_pending">有一次测量期间，剩余电量读数几乎没有变化。需要更多数据才能判断。</string>
+    <string name="charge_frozen">剩余电量读数似乎已停止更新。在多次测量期间，即使电池电量百分比发生变化，读数也几乎没有改变。</string>
 
     <string name="activity_until_charged" formatted="false">距离充满</string>
     <string name="activity_until_drained" formatted="false">剩余可用时间</string>
@@ -524,7 +526,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">更改文件夹</string>
     <string name="pref_auto_log_export_path" formatted="true">路径：%1$s</string>
     <string name="auto_log_export_help" formatted="false">选择文件夹、频率、格式，以及建立独立档案或附加至同一档案。通常会保存上次自动导出之后的记录；新的持续使用档案则包含所有可用记录。Android 可能在闲置时延迟导出。记录功能必须维持启用。\n
-    CSV 适合在试算表或文字编辑器中使用。内容包括原始电流、剩余电荷量，以及使用导出时所选倍率计算的功率。JSON 保留结构化记录数据以供备份。无法取得的电流、剩余电荷量与功率单元格会留白。\n
+    CSV 适合在试算表或文字编辑器中使用。内容包括原始电流、数据来源、剩余电荷量、倍率、修正后的电流和功率。导出时所选的倍率适用于所有测量记录。JSON 保留结构化记录数据以供备份。无法取得的电流、剩余电荷量与功率单元格会留白。\n
     导出间隔不能超过历史记录保留时间。更改文件夹需要在 Android 中授予应用访问该文件夹的权限。停用自动导出不会更改已保存的日志和现有文件。</string>
     <string name="auto_log_export_mode_new_file" formatted="false">创建新文件</string>
     <string name="auto_log_export_mode_append" formatted="false">将新日志追加到现有文件</string>
@@ -692,6 +694,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">剩余充电时间</string>
     <string name="diag_field_max_charging_current" formatted="false">最大充电电流</string>
     <string name="diag_field_max_charging_voltage" formatted="false">最大充电电压</string>
+    <string name="diag_android_max_charging_current" formatted="false">最大充电电流（Android）</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">最大充电电压（Android）</string>
     <string name="diag_field_charging_policy" formatted="false">充电策略</string>
     <string name="diag_policy_default">默认</string>
     <string name="diag_policy_fixed_target">电池保护（固定上限）</string>
@@ -947,6 +951,8 @@
     <string name="diag_wireless_supply">无线电源</string>
     <string name="diag_usb_supply">USB 电源</string>
     <string name="diag_fast_charging">快速充电</string>
+    <string name="diag_fast_charging_unconfirmed">未确认（厂商标志已关闭）</string>
+    <string name="diag_charger_limits_help">Android 报告连接类型和最大值。这些数据无法确定充电器的类型、能力或协商的上限。电池功率根据电池端测得的电流和电压计算。即使厂商标志已关闭，也可能在使用其他快充方式。</string>
     <string name="diag_supply_health">报告的状况</string>
     <string name="diag_battery_technology">电池技术</string>
     <string name="diag_open_circuit_voltage">开路电压</string>

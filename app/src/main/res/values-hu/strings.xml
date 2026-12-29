@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Modulok</string>
     <string name="charge_consistent">A legutóbbi mérések összhangban látszanak</string>
     <string name="charge_unknown">Nincs elég adat</string>
+    <string name="charge_frozen_pending">Egy munkamenet során a maradék töltés mért értéke alig változott. Több adatra van szükség.</string>
+    <string name="charge_frozen">Úgy tűnik, a maradék töltés kijelzett értéke beragadt. Több munkamenet során is alig változott, miközben az akkumulátor töltöttségi százaléka változott.</string>
 
     <string name="activity_until_charged" formatted="false">feltöltésig</string>
     <string name="activity_until_drained" formatted="false">lemerülésig</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Mappa módosítása</string>
     <string name="pref_auto_log_export_path" formatted="true">Elérési út: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Válasszon mappát, gyakoriságot, formátumot és külön fájlokat vagy egy fájlhoz hozzáfűzést. Általában az előző automatikus export óta gyűlt naplók mentődnek; egy új folyamatos fájl minden elérhető naplót tartalmaz. Az Android tétlen állapotban késleltetheti az exportot. A naplózást bekapcsolva kell hagyni.\n
-    A CSV táblázatkezelőben vagy szövegszerkesztőben hasznos. Tartalmazza az eredeti áramot, a hátralévő töltést és az exportáláskor kiválasztott szorzóval számított teljesítményt. A JSON a strukturált naplóadatokat őrzi meg biztonsági mentéshez. A nem elérhető áram-, töltés- és teljesítménycellák üresek maradnak.\n
+    A CSV táblázatkezelőben vagy szövegszerkesztőben hasznos. Tartalmazza az eredeti áramot, annak forrását, a hátralévő töltést, a szorzót, a korrigált áramot és a teljesítményt. Az exportáláskor kiválasztott szorzó minden mérésre érvényes. A JSON a strukturált naplóadatokat őrzi meg biztonsági mentéshez. A nem elérhető áram-, töltés- és teljesítménycellák üresek maradnak.\n
     Az exportálási időköz nem haladhatja meg a naplók megőrzési idejét. A mappa módosításához az Androidban hozzáférést kell adni az alkalmazásnak ahhoz a mappához. Az automatikus exportálás kikapcsolása nem módosítja a mentett naplókat és a meglévő fájlokat.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Új fájl létrehozása</string>
     <string name="auto_log_export_mode_append" formatted="false">Új naplók hozzáfűzése a meglévő fájlhoz</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Hátralévő töltési idő</string>
     <string name="diag_field_max_charging_current" formatted="false">Maximális töltőáram</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Maximális töltési feszültség</string>
+    <string name="diag_android_max_charging_current" formatted="false">Maximális töltőáram (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Maximális töltési feszültség (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Töltési szabályzat</string>
     <string name="diag_policy_default">Alapértelmezett</string>
     <string name="diag_policy_fixed_target">Akkumulátorvédelem (rögzített korlát)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">Vezeték nélküli tápellátás</string>
     <string name="diag_usb_supply">USB-tápellátás</string>
     <string name="diag_fast_charging">Gyorstöltés</string>
+    <string name="diag_fast_charging_unconfirmed">Nem igazolt (a gyártói jelzés inaktív)</string>
+    <string name="diag_charger_limits_help">Az Android a kapcsolat típusát és a maximális értékeket közli. Ezekből nem állapítható meg a töltő típusa, képességei vagy az egyeztetett határértékek. Az akkumulátor teljesítményét a rajta mért áram és feszültség adja. Az inaktív gyártói jelzés nem zárja ki a gyorstöltés más módjait.</string>
     <string name="diag_supply_health">Jelentett állapot</string>
     <string name="diag_battery_technology">Akkumulátor technológiája</string>
     <string name="diag_open_circuit_voltage">Üresjárati feszültség</string>

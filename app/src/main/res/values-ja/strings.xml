@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">ウィジェット</string>
     <string name="charge_consistent">最近の測定値には整合性があるようです</string>
     <string name="charge_unknown">データ不足</string>
+    <string name="charge_frozen_pending">1 回の測定期間中に残りの電荷量がほとんど変化しませんでした。さらにデータが必要です。</string>
+    <string name="charge_frozen">残りの電荷量の値が更新されていないようです。複数の測定期間にわたり、バッテリー残量の割合が変化しても、電荷量の値はほとんど変わりませんでした。</string>
 
     <string name="activity_until_charged" formatted="false">充電まで</string>
     <string name="activity_until_drained" formatted="false">放電まで</string>
@@ -524,7 +526,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">フォルダーを変更</string>
     <string name="pref_auto_log_export_path" formatted="true">パス: %1$s</string>
     <string name="auto_log_export_help" formatted="false">フォルダー、頻度、形式、個別のファイルを作るか1つのファイルに追記するかを選びます。通常は前回の自動エクスポート以降のログを保存しますが、新しい継続ファイルには取得できるすべてのログを含めます。アイドル中は Android がエクスポートを遅らせる場合があります。記録は有効にしておく必要があります。\n
-    CSV はスプレッドシートやテキストエディターで役立ちます。元の電流、残りの充電量、エクスポート時に選択した倍率で計算した電力を含みます。JSON はバックアップ用に構造化ログデータを保持します。電流、残りの充電量、電力が取得できないセルは空のままです。\n
+    CSV はスプレッドシートやテキストエディターで役立ちます。元の電流、取得元、残りの充電量、倍率、補正後の電流と電力を含みます。エクスポート時に選択した倍率がすべての測定値に適用されます。JSON はバックアップ用に構造化ログデータを保持します。電流、残りの充電量、電力が取得できないセルは空のままです。\n
     エクスポートの間隔はログの保持期間を超えることはできません。フォルダの変更には、Android でそのフォルダへのアクセスをアプリに許可する必要があります。自動エクスポートを無効にしても、保存済みのログや既存のファイルは変わりません。</string>
     <string name="auto_log_export_mode_new_file" formatted="false">新しいファイルを作成</string>
     <string name="auto_log_export_mode_append" formatted="false">新しいログを既存のファイルに追加</string>
@@ -692,6 +694,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">充電残り時間</string>
     <string name="diag_field_max_charging_current" formatted="false">最大充電電流</string>
     <string name="diag_field_max_charging_voltage" formatted="false">最大充電電圧</string>
+    <string name="diag_android_max_charging_current" formatted="false">最大充電電流（Android）</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">最大充電電圧（Android）</string>
     <string name="diag_field_charging_policy" formatted="false">充電ポリシー</string>
     <string name="diag_policy_default">標準</string>
     <string name="diag_policy_fixed_target">バッテリー保護（固定上限）</string>
@@ -947,6 +951,8 @@
     <string name="diag_wireless_supply">ワイヤレス電源</string>
     <string name="diag_usb_supply">USB 電源</string>
     <string name="diag_fast_charging">急速充電</string>
+    <string name="diag_fast_charging_unconfirmed">未確認（メーカーのフラグがオフ）</string>
+    <string name="diag_charger_limits_help">Android が報告する接続の種類と最大値からは、充電器の種類や性能、機器間で合意した上限は判断できません。バッテリーの電力はバッテリーで測定した電流と電圧から計算します。メーカーのフラグがオフでも、他の方式で急速充電している場合があります。</string>
     <string name="diag_supply_health">報告された状態</string>
     <string name="diag_battery_technology">バッテリー技術</string>
     <string name="diag_open_circuit_voltage">開回路電圧</string>

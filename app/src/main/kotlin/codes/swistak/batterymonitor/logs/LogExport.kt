@@ -22,14 +22,14 @@ import codes.swistak.batterymonitor.devicebackup.BackupExportOutputStream
 import codes.swistak.batterymonitor.devicebackup.BackupImportInputStream
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_COLUMN_COUNT
-import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.COMPONENT_HEADER
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.CORRECTED_COLUMN_COUNT
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.LEGACY_COLUMN_COUNT
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.MEASUREMENT_COLUMN_COUNT
 import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.RELIABILITY_COLUMN_COUNT
-import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.RELIABILITY_HEADER
+import codes.swistak.batterymonitor.devicebackup.CsvLogImporter.extendedColumns
 import codes.swistak.batterymonitor.devicebackup.PowerMonitorBackup
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageValidator
-import codes.swistak.batterymonitor.settings.SettingsContract
+import codes.swistak.batterymonitor.settings.processSettings
 import java.io.BufferedWriter
 import java.io.DataInputStream
 import java.io.EOFException
@@ -92,17 +92,21 @@ internal object LogExport {
         JsonLogAppend.append(context, uri, records, watermark)
     }
 
-    internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean = (
-        columns.size == MEASUREMENT_COLUMN_COUNT ||
-            (columns.size == COMPONENT_COLUMN_COUNT && columns.last() == COMPONENT_HEADER) ||
-            (
-                columns.size == RELIABILITY_COLUMN_COUNT && columns[MEASUREMENT_COLUMN_COUNT] == COMPONENT_HEADER &&
-                    columns.last() == RELIABILITY_HEADER
-                )
-        ) &&
-        columns[7].contains(
-            "µA",
-        ) && columns[8].contains("µAh") && columns[9].contains("W")
+    internal fun hasMeasurementCsvHeader(columns: List<String>): Boolean {
+        val supported = when (columns.size) {
+            MEASUREMENT_COLUMN_COUNT, COMPONENT_COLUMN_COUNT, RELIABILITY_COLUMN_COUNT,
+            CORRECTED_COLUMN_COUNT,
+            -> true
+
+            else -> false
+        }
+        if (!supported ||
+            columns.drop(MEASUREMENT_COLUMN_COUNT) != extendedColumns.take(columns.size - MEASUREMENT_COLUMN_COUNT)
+        ) {
+            return false
+        }
+        return columns[7].contains("µA") && columns[8].contains("µAh") && columns[9].contains("W")
+    }
 
     internal fun batteryCsvHeader(context: Context): List<String> = listOf(
         R.string.date,
@@ -134,10 +138,6 @@ internal object LogExport {
             database.close()
         }
     }
-
-    private fun currentMultiplier(context: Context): Int =
-        context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
-            .getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")?.toIntOrNull() ?: 1
 
     fun appendCsv(
         context: Context,
@@ -180,8 +180,8 @@ internal object LogExport {
         val header = if (empty) emptyList() else csvHeader(context, existing)
         val columnCount = if (empty) 0 else CsvLogImporter.historyColumnCount(header)
         val pending = records.iterator()
-        val suspects = if (columnCount == RELIABILITY_COLUMN_COUNT) suspectSessions(context) else emptySet()
-        val current = columnCount == RELIABILITY_COLUMN_COUNT && suspects.isEmpty()
+        val suspects = if (columnCount >= RELIABILITY_COLUMN_COUNT) suspectSessions(context) else emptySet()
+        val current = columnCount == CORRECTED_COLUMN_COUNT && suspects.isEmpty()
         val timestampFor = CsvLogImporter.historyTimestampParser(context)
         if (current) {
             validateCsvRows(existing, columnCount, timestampFor) {}
@@ -234,18 +234,22 @@ internal object LogExport {
         val writer = OutputStreamWriter(output, StandardCharsets.UTF_8).buffered()
         val legacy = columnCount == LEGACY_COLUMN_COUNT
         val newHeaders = if (legacy) measurementColumns(context) else emptyList()
-        val newFields = List(RELIABILITY_COLUMN_COUNT - columnCount) { "" }
-        val suffix = listOf(COMPONENT_HEADER, RELIABILITY_HEADER).takeLast(minOf(2, newFields.size))
+        val newFields = List(CORRECTED_COLUMN_COUNT - columnCount) { "" }
+        val suffix = extendedColumns.takeLast(newFields.size)
         writer.writeCsvRow(header + newHeaders + suffix)
         var corrected = false
         validateCsvRows(existing, columnCount, timestampFor) { row ->
             if (row.getOrNull(COMPONENT_COLUMN_COUNT)?.removePrefix("pending:") in suspects) {
                 corrected = true
-                writer.writeCsvRow(row.take(COMPONENT_COLUMN_COUNT) + "suspect")
+                writer.writeCsvRow(
+                    (row + newFields).toMutableList().apply {
+                        set(COMPONENT_COLUMN_COUNT, "suspect")
+                    },
+                )
             } else writer.writeCsvRow(row + newFields)
         }
         writer.flush()
-        return columnCount != RELIABILITY_COLUMN_COUNT || corrected
+        return columnCount != CORRECTED_COLUMN_COUNT || corrected
     }
 
     private inline fun validateCsvRows(
@@ -332,12 +336,12 @@ internal object LogExport {
 
         if (includeHeader) {
             writer.writeCsvRow(
-                batteryCsvHeader(context) + measurementColumns(context) + COMPONENT_HEADER + RELIABILITY_HEADER,
+                batteryCsvHeader(context) + measurementColumns(context) + extendedColumns,
             )
         }
 
         val date = Date()
-        val multiplier = currentMultiplier(context)
+        val multiplier = context.processSettings().historyCurrentMultiplier()
         for (record in records) {
             date.time = record.time
             val temperature = record.temperature
@@ -364,11 +368,18 @@ internal object LogExport {
                 if (record.chargeWarning) "suspect" else record.chargeSession?.let {
                     "pending:$it"
                 }.orEmpty(),
+                record.currentSource.orEmpty(),
+                if (record.currentMicroAmps != null) multiplier.toString() else "",
+                csvCurrentField(record, multiplier),
             )
             writer.writeCsvRow(values)
         }
         writer.flush()
     }
+
+    private fun csvCurrentField(record: LogRecord, multiplier: Int): String = record.currentMicroAmps?.let {
+        (it.toBigInteger() * multiplier.toBigInteger()).toString()
+    }.orEmpty()
 
     internal fun csvPowerField(record: LogRecord, currentMultiplier: Int): String =
         HistoryMetric.POWER.value(record)?.let {

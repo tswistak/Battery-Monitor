@@ -144,13 +144,15 @@ class CsvLogAppendTest {
         assertEquals(original, recoveryCopies().single().readText())
 
         provider.writeOverride = null
-        val other = temporary.newFile("other").apply { writeText(modernHeader) }
+        val latest = modernHeader.trimEnd() +
+            ",current_source_v1,current_multiplier_v1,corrected_current_ua_v1\r\n"
+        val other = temporary.newFile("other").apply { writeText(latest) }
         LogExport.appendCsv(
             context,
             Uri.parse("content://csv-append/document/other"),
             emptySequence(),
         )
-        assertEquals(modernHeader, other.readText())
+        assertEquals(latest, other.readText())
         assertEquals(modernHeader, file.readText())
         assertEquals(1, recoveryCopies().size)
 
@@ -221,7 +223,10 @@ class CsvLogAppendTest {
             listOf(
                 CsvLogImporter.parseCsv(quoted).single(),
                 listOf("10.08.2026", "12:34:56.124", "Ładowanie, AC", "75", "31", "87.8", "4.125"),
-            ).map { it + List(5) { "" } },
+            ).map {
+                it +
+                    List(CsvLogImporter.CORRECTED_COLUMN_COUNT - CsvLogImporter.LEGACY_COLUMN_COUNT) { "" }
+            },
             rows.drop(1),
         )
         assertEquals(1, provider.writes)
@@ -264,7 +269,7 @@ class CsvLogAppendTest {
         val appended = file.readText()
         val rows = CsvLogImporter.parseCsv(appended)
         assertEquals(CsvLogImporter.parseCsv(measurementHeader).single(), rows[0].take(10))
-        assertEquals(CsvLogImporter.parseCsv("$oldRow,-32,45,-0.000128").single() + listOf("", ""), rows[1])
+        assertEquals(CsvLogImporter.parseCsv("$oldRow,-32,45,-0.000128").single() + List(5) { "" }, rows[1])
         assertEquals(
             listOf(sample, tied),
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> 200 }).toList()
@@ -294,6 +299,58 @@ class CsvLogAppendTest {
         assertEquals(record, restored)
     }
 
+    @Test
+    fun csv_applies_one_export_multiplier_across_sources_and_leaves_prior_exports_intact() {
+        file.writeText("$modernHeader$oldRow,-32,45,-0.000128,,suspect")
+        val first = sample.copy(
+            currentSource = "/sys/class/power_supply/battery/current_now",
+            currentMultiplier = -10,
+            currentMultiplierAutomatic = true,
+        )
+        val second = sample.copy(
+            currentSource = "BatteryManager / BATTERY_PROPERTY_CURRENT_NOW",
+            currentMultiplier = 1,
+            currentMultiplierAutomatic = false,
+        )
+        val preferences = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+        val key = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+        preferences.edit().putString(key, "-100").apply()
+        LogExport.appendCsv(context, uri, sequenceOf(first, second, sample))
+        preferences.edit().putString(key, "1").apply()
+        LogExport.appendCsv(context, uri, sequenceOf(first))
+        val rows = CsvLogImporter.parseCsv(file.readText())
+        val header = rows.first()
+        assertEquals("suspect", rows[1][header.indexOf("remaining_charge_reliability_v1")])
+        assertEquals(listOf("current_source_v1", "current_multiplier_v1", "corrected_current_ua_v1"), header.drop(12))
+        val exported = rows.drop(2)
+        assertEquals(List(4) { "-165000" }, exported.map { it[7] })
+        assertEquals(listOf("-100", "-100", "-100", "1"), exported.map { it[13] })
+        assertEquals(listOf("16500000", "16500000", "16500000", "-165000"), exported.map { it[14] })
+        for (row in exported.take(3)) assertEquals(67.65, row[9].toDouble(), 0.000001)
+        assertEquals(-0.6765, exported.last()[9].toDouble(), 0.000001)
+        val records = CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).drop(1).toList()
+        assertEquals(
+            listOf(first, second, sample, first).map { sample.copy(currentSource = it.currentSource) },
+            records,
+        )
+    }
+
+    @Test
+    fun import_and_append_reject_inconsistent_corrected_current() {
+        val header = modernHeader.trimEnd() + ",current_source_v1,current_multiplier_v1,corrected_current_ua_v1"
+        for (invalid in listOf("0,0", "-10,-320", ",320", "-10,")) {
+            file.writeText("$header\r\n$oldRow,-32,45,0.00128,,,sysfs,$invalid")
+            assertThrows(IllegalArgumentException::class.java) {
+                CsvLogImporter.decodeRecords(
+                    CsvLogImporter.readCsvRows(file.readText().reader()),
+                    { 100 },
+                    { _, _ -> 200 },
+                ).forEach { throw AssertionError("Invalid corrected current was imported") }
+            }
+            assertThrows(IllegalArgumentException::class.java) { append() }
+        }
+    }
+
     private fun append(target: Uri = uri) = LogExport.appendCsv(context, target, sequenceOf(sample))
 
     private fun assertUpgradedAndAppended(target: Uri = uri) {
@@ -301,8 +358,8 @@ class CsvLogAppendTest {
         val csv = file.readText()
         val rows = CsvLogImporter.parseCsv(csv)
         assertTrue(LogExport.hasMeasurementCsvHeader(rows.first()))
-        assertEquals(12, rows.first().size)
-        assertEquals("$oldRow,,,,,", rows[1].joinToString(","))
+        assertEquals(CsvLogImporter.CORRECTED_COLUMN_COUNT, rows.first().size)
+        assertEquals("$oldRow,,,,,,,,", rows[1].joinToString(","))
         assertEquals(
             sample,
             CsvLogImporter.decodeRecords(rows.asSequence(), { 100 }, { _, _ -> sample.time }).last(),

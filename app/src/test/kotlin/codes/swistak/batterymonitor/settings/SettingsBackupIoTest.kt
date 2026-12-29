@@ -49,6 +49,45 @@ class SettingsBackupIoTest {
         get() = RuntimeEnvironment.getApplication()
 
     @Test
+    fun manual_selection_cancels_pending_detection_even_when_the_number_is_unchanged() {
+        val prefs = context.getSharedPreferences("multiplier", 0)
+        val key = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+        val origin = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO
+        val pending = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_DETECTION_PENDING
+        prefs.edit().putBoolean(pending, true).apply()
+        assertTrue(prefs.saveCurrentMultiplier("-10", automatic = true))
+        assertEquals(true, prefs.all[origin])
+        assertTrue(!prefs.contains(pending))
+        prefs.edit().putBoolean(pending, true).apply()
+        prefs.saveCurrentMultiplier("-10", automatic = false)
+        assertTrue(!prefs.saveCurrentMultiplier("100", automatic = true))
+        assertEquals("-10", prefs.getString(key, null))
+        assertEquals(false, prefs.all[origin])
+        prefs.edit().also(SettingsReset::reset).apply()
+        assertTrue(!prefs.contains(origin))
+    }
+
+    @Test
+    fun current_multiplier_origin_round_trips_only_with_its_number() {
+        val source = context.getSharedPreferences("source", 0)
+        val target = context.getSharedPreferences("target", 0)
+        val key = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER
+        val origin = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO
+        for (automatic in listOf(true, false, null)) {
+            source.edit().clear().putString(key, "-725").apply()
+            if (automatic != null) source.edit().putBoolean(origin, automatic).apply()
+            val backup = SettingsBackup.exportToJson(source)
+            target.edit().putBoolean(origin, automatic != true).apply()
+            target.edit().also { SettingsBackup.restore(it, SettingsBackup.parsedSettings(backup)) }.apply()
+            assertEquals("-725", target.getString(key, null))
+            assertEquals(automatic, target.all[origin])
+        }
+        val partial = JSONObject().put("version", 5).put("settings", JSONObject().put(origin, true))
+        target.edit().also { SettingsBackup.restore(it, SettingsBackup.parsedSettings(partial)) }.apply()
+        assertTrue(!target.contains(origin))
+    }
+
+    @Test
     fun alarm_backup_ignores_unknown_settings_and_defaults_missing_fields() {
         val source = JSONObject(
             """{

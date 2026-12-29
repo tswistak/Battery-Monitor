@@ -154,6 +154,7 @@ class SettingsCompatibilityInstrumentedTest {
             SettingsContract.KEY_AUTOSTART to "always",
             SettingsContract.KEY_SHOW_REMAINING_CHARGE to false,
             SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER to "-1000",
+            SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO to false,
             SettingsContract.KEY_PREFER_AVERAGE_BATTERY_CURRENT to true,
             SettingsContract.KEY_PREDICTION_TYPE to "5",
             SettingsContract.KEY_CHARGING_TARGET_MODE to "custom",
@@ -312,7 +313,8 @@ class SettingsCompatibilityInstrumentedTest {
             """{"version":3,"settings":{"convert_to_fahrenheit":true,"battery_current_multiplier":"-1000","prefer_average_battery_current":true,"chip_content_percentage":true,"chip_content_temperature":true,"autostart":"never"}}""",
         )
         for (backup in backups) {
-            assertTrue(restored.edit().clear().commit())
+            val origin = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO
+            assertTrue(restored.edit().clear().putBoolean(origin, true).commit())
             val file = File.createTempFile("settings-legacy-", ".json", context.cacheDir)
             try {
                 file.writeText(backup)
@@ -322,6 +324,7 @@ class SettingsCompatibilityInstrumentedTest {
                 file.delete()
             }
             assertFalse(restored.contains("red_threshold"))
+            assertFalse(restored.contains(origin))
             assertFalse(restored.contains("ui_color"))
             assertEquals(TemperatureUnit.FAHRENHEIT, restored.temperatureUnit("celsius"))
             assertEquals(

@@ -16,6 +16,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
+import androidx.annotation.StringRes
+import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
 import org.json.JSONObject
 import java.util.UUID
@@ -26,6 +28,18 @@ internal object ChargeSettings {
     const val KEY = "_charge_policy_v1"
     const val GENERATION = "_charge_generation"
     const val METHOD = "charge.transition"
+
+    @StringRes
+    fun assessmentLabel(state: ChargePolicy): Int = when {
+        state.evidence != null -> warningLabel(state.evidence)
+        state.firstFrozen != null -> R.string.charge_frozen_pending
+        state.consistent -> R.string.charge_consistent
+        else -> R.string.charge_unknown
+    }
+
+    @StringRes
+    fun warningLabel(session: ChargeSession): Int =
+        if (session.trend == ChargeTrend.FROZEN) R.string.charge_frozen else R.string.charge_expected
 
     fun preferences(context: Context): SharedPreferences = context.getSharedPreferences(Keys.SETTINGS_FILE, 0)
 
@@ -156,7 +170,10 @@ internal object ChargeSettings {
         }
         val editor = prefs.edit()
         settings(editor)
-        val restored = if (next.hasHidden && !next.recovered) next.copy(consistent = false) else next
+        val localEvidence = if (imported == null) next else next.copy(firstFrozen = null)
+        val restored = if (localEvidence.hasHidden && !localEvidence.recovered) {
+            localEvidence.copy(consistent = false)
+        } else localEvidence
         editor.putString(KEY, ChargeCodec.encode(restored))
         editor.putString(GENERATION, UUID.randomUUID().toString())
         check(editor.commit()) { "Could not persist charge settings" }

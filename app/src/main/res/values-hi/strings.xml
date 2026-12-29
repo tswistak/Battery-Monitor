@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">विजेट</string>
     <string name="charge_consistent">हाल की रीडिंग संगत लगती हैं</string>
     <string name="charge_unknown">पर्याप्त डेटा नहीं है</string>
+    <string name="charge_frozen_pending">एक सत्र के दौरान बचे हुए चार्ज की रीडिंग में बहुत कम बदलाव हुआ। और डेटा की ज़रूरत है।</string>
+    <string name="charge_frozen">बचे हुए चार्ज की रीडिंग अटकी हुई लगती है। कई सत्रों में बैटरी का प्रतिशत बदलने के बावजूद रीडिंग में बहुत कम बदलाव हुआ।</string>
 
     <string name="activity_until_charged" formatted="false">चार्ज होने तक</string>
     <string name="activity_until_drained" formatted="false">सूखने तक</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">फ़ोल्डर बदलें</string>
     <string name="pref_auto_log_export_path" formatted="true">पथ: %1$s</string>
     <string name="auto_log_export_help" formatted="false">फ़ोल्डर, आवृत्ति, फ़ॉर्मेट और अलग फ़ाइलें बनाने या एक फ़ाइल में जोड़ने का विकल्प चुनें। सामान्यतः पिछले स्वचालित निर्यात के बाद के लॉग सहेजे जाते हैं; नई जारी फ़ाइल में सभी उपलब्ध लॉग होते हैं। डिवाइस निष्क्रिय हो तो Android निर्यात में देरी कर सकता है। लॉगिंग सक्षम रहनी चाहिए।\n
-    CSV स्प्रेडशीट या टेक्स्ट एडिटर में उपयोगी है। इसमें मूल करंट, शेष चार्ज और निर्यात के समय चुने गए गुणक से गणना की गई पावर होती है। JSON बैकअप के लिए संरचित लॉग डेटा सुरक्षित रखता है। करंट, शेष चार्ज और पावर उपलब्ध न हों तो उनके खाने खाली रहते हैं।\n
+    CSV स्प्रेडशीट या टेक्स्ट एडिटर में उपयोगी है। इसमें मूल करंट, उसका स्रोत, शेष चार्ज, गुणक, सुधारा गया करंट और पावर शामिल हैं। निर्यात के समय चुना गया गुणक सभी मापों पर लागू होता है। JSON बैकअप के लिए संरचित लॉग डेटा सुरक्षित रखता है। करंट, शेष चार्ज और पावर उपलब्ध न हों तो उनके खाने खाली रहते हैं।\n
     एक्सपोर्ट का अंतराल, लॉग रखने की अवधि से अधिक नहीं हो सकता। फ़ोल्डर बदलने के लिए Android में ऐप को उस फ़ोल्डर की पहुँच देनी होगी। अपने आप एक्सपोर्ट बंद करने से सहेजे गए लॉग और मौजूदा फ़ाइलें नहीं बदलतीं।</string>
     <string name="auto_log_export_mode_new_file" formatted="false">नई फ़ाइल बनाएँ</string>
     <string name="auto_log_export_mode_append" formatted="false">नए लॉग मौजूदा फ़ाइल में जोड़ें</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">बचा हुआ चार्ज समय</string>
     <string name="diag_field_max_charging_current" formatted="false">अधिकतम चार्जिंग धारा</string>
     <string name="diag_field_max_charging_voltage" formatted="false">अधिकतम चार्जिंग वोल्टेज</string>
+    <string name="diag_android_max_charging_current" formatted="false">अधिकतम चार्जिंग धारा (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">अधिकतम चार्जिंग वोल्टेज (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">चार्जिंग नीति</string>
     <string name="diag_policy_default">डिफ़ॉल्ट</string>
     <string name="diag_policy_fixed_target">बैटरी सुरक्षा (निश्चित सीमा)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">वायरलेस पावर स्रोत</string>
     <string name="diag_usb_supply">USB पावर स्रोत</string>
     <string name="diag_fast_charging">तेज़ चार्जिंग</string>
+    <string name="diag_fast_charging_unconfirmed">पुष्टि नहीं हुई (निर्माता का संकेत बंद है)</string>
+    <string name="diag_charger_limits_help">Android कनेक्शन का प्रकार और अधिकतम मान बताता है। इनसे चार्जर, उसकी क्षमताओं या आपसी सहमति से तय सीमाओं का पता नहीं चलता। बैटरी की पावर का हिसाब बैटरी पर मापी गई धारा और वोल्टेज से लगाया जाता है। निर्माता का संकेत बंद होने पर भी तेज़ चार्जिंग के दूसरे तरीके सक्रिय हो सकते हैं।</string>
     <string name="diag_supply_health">बताई गई स्थिति</string>
     <string name="diag_battery_technology">बैटरी तकनीक</string>
     <string name="diag_open_circuit_voltage">ओपन-सर्किट वोल्टेज</string>

@@ -15,7 +15,7 @@ package codes.swistak.batterymonitor.monitoring.charge
 import java.util.UUID
 import kotlin.math.abs
 
-internal enum class ChargeTrend { CONSISTENT, SUSPECT, INSUFFICIENT_DATA }
+internal enum class ChargeTrend { CONSISTENT, SUSPECT, FROZEN, INSUFFICIENT_DATA }
 
 internal data class ChargePoint(val percent: Int, val uah: Long, val time: Long)
 
@@ -40,23 +40,43 @@ internal object ChargeTrendEvaluator {
     const val MIN_SPAN = 10
     private const val MIN_PER_GROUP = 3
     private const val GROUPS = 3
-    private const val NOISE_UAH = 10_000L
+
+    const val NOISE_UAH = 10_000L
+    private const val MIN_FREEZE_MS = 600_000L
+    private const val FULL_PERCENT = 100
+
     private const val MAX_DISCORDANT_FRACTION = 0.2
 
-    fun evaluate(id: String, source: String, charging: Boolean, points: List<ChargePoint>): ChargeSession {
+    fun evaluate(
+        id: String,
+        source: String,
+        charging: Boolean,
+        points: List<ChargePoint>,
+        observedMillis: Long? = null,
+    ): ChargeSession {
         val unknown = ChargeSession(id, source, charging, ChargeTrend.INSUFFICIENT_DATA, emptyList())
-        val representatives = medians(points) ?: return unknown
+        val representatives = medians(points, charging) ?: return unknown
+        val duration = observedMillis ?: (points.last().time - points.first().time)
+        val frozen = duration >= MIN_FREEZE_MS && points.maxOf { it.uah } - points.minOf { it.uah } <= NOISE_UAH
         val changes = representatives.zipWithNext { a, b -> b.uah - a.uah }
         val increasing = changes.first() > 0
         val clear = changes.all { abs(it) > NOISE_UAH && (it > 0) == increasing }
-        return if (!clear || noisy(points, increasing)) unknown else unknown.copy(
-            trend = if (charging == increasing) ChargeTrend.CONSISTENT else ChargeTrend.SUSPECT,
-            representatives = representatives,
-        )
+        val trend = when {
+            frozen -> ChargeTrend.FROZEN
+            !clear || noisy(points, increasing) -> ChargeTrend.INSUFFICIENT_DATA
+            charging == increasing -> ChargeTrend.CONSISTENT
+            else -> ChargeTrend.SUSPECT
+        }
+        return if (trend == ChargeTrend.INSUFFICIENT_DATA) unknown
+        else unknown.copy(trend = trend, representatives = representatives)
     }
 
-    private fun medians(points: List<ChargePoint>): List<ChargePoint>? {
-        if (points.size < GROUPS * MIN_PER_GROUP) return null
+    private fun medians(points: List<ChargePoint>, charging: Boolean): List<ChargePoint>? {
+        val ordered = points.zipWithNext().all { (a, b) ->
+            a.time <= b.time && a.percent != b.percent && (a.percent < b.percent) == charging
+        }
+        val supported = points.all { it.uah >= 0 && it.percent in 0..FULL_PERCENT }
+        if (points.size < GROUPS * MIN_PER_GROUP || !ordered || !supported) return null
         val span = abs(points.last().percent - points.first().percent)
         val groups = points.groupBy { abs(it.percent - points.first().percent) * GROUPS / (span + 1) }
         return if (span < MIN_SPAN || groups.values.any { it.size < MIN_PER_GROUP } || groups.size != GROUPS) {
@@ -84,17 +104,31 @@ internal class ChargeTrendDetector {
         const val MAX_STEP = 5
     }
 
-    private class Leg(val rising: Boolean, first: ChargePoint) {
+    private class Leg(val rising: Boolean, first: ChargeSample) {
         val id = UUID.randomUUID().toString()
-        val levels = mutableListOf(first)
+        val levels = mutableListOf(first.point)
         var supportedSteps = 0
         var disconnected = false
         val last get() = levels.last()
+        var latest = first
+            private set
+        private var start = first.measured
+        private var end = first.measured
+        private var minimum = first.point.uah
+        private var maximum = minimum
+
+        val freezeMillis get() = if (maximum - minimum <= ChargeTrendEvaluator.NOISE_UAH) end - start else 0L
 
         fun add(sample: ChargeSample) {
             disconnected = disconnected || !sample.connected
+            latest = sample
+            minimum = minOf(minimum, sample.point.uah)
+            maximum = maxOf(maximum, sample.point.uah)
+            if (levels.size == 1 && sample.point.percent == last.percent) start = sample.measured
             if (sample.point.percent == last.percent) return
-            val supported = if (rising) sample.connected && sample.charging else !sample.connected || !sample.charging
+            end = sample.measured
+            val supported = if (rising) sample.connected && sample.charging else !sample.connected ||
+                !sample.charging
             if (supported) supportedSteps++
             levels.add(sample.point)
         }
@@ -115,13 +149,14 @@ internal class ChargeTrendDetector {
     fun observe(sample: ChargeSample): ChargeSession? {
         val before = previous
         val valid = sample.point.percent in 0..100 && sample.point.uah >= 0 && sample.source.isNotBlank()
-        val stale = sample.elapsed - sample.measured !in 0..MAX_AGE_MS
+        val stale =
+            sample.point.time <= 0 || sample.measured < 0 || sample.elapsed - sample.measured !in 0..MAX_AGE_MS
         val duplicate = before != null && sample.measured <= before.measured
         if (!valid || stale || duplicate) return null
         previous = sample
         return if (before == null || !continuous(before, sample)) {
             reversal = null
-            active = Leg(sample.connected && sample.charging, sample.point)
+            active = Leg(sample.connected && sample.charging, sample)
             null
         } else advance(checkNotNull(active), sample)
     }
@@ -129,7 +164,8 @@ internal class ChargeTrendDetector {
     private fun continuous(before: ChargeSample, sample: ChargeSample): Boolean {
         val gap = sample.elapsed - before.elapsed
         val step = abs(sample.point.percent - before.point.percent)
-        val uninterrupted = gap in 0..MAX_GAP_MS && sample.point.time >= before.point.time
+        val wallGap = sample.point.time - before.point.time
+        val uninterrupted = gap in 0..MAX_GAP_MS && wallGap >= 0 && abs(wallGap - gap) <= MAX_AGE_MS
         return uninterrupted && before.source == sample.source && step <= MAX_STEP
     }
 
@@ -144,14 +180,14 @@ internal class ChargeTrendDetector {
 
     private fun reverse(leg: Leg, sample: ChargeSample, delta: Int): ChargeSession? {
         val point = sample.point
-        val next = reversal ?: Leg(!leg.rising, leg.last).also { reversal = it }
-        if ((point.percent > next.last.percent) == next.rising) next.add(sample)
+        val next = reversal ?: Leg(!leg.rising, leg.latest).also { reversal = it }
+        if (point.percent == next.last.percent || (point.percent > next.last.percent) == next.rising) next.add(sample)
         val threshold = if (leg.rising && !next.disconnected) ChargeTrendEvaluator.MIN_SPAN else 2
         if (abs(delta) < threshold || next.supportedSteps == 0) return null
         active = next
         reversal = null
         return if (leg.supportedSteps >= 2) {
-            ChargeTrendEvaluator.evaluate(leg.id, sample.source, leg.rising, leg.levels)
+            ChargeTrendEvaluator.evaluate(leg.id, sample.source, leg.rising, leg.levels, leg.freezeMillis)
         } else ChargeSession(leg.id, sample.source, leg.rising, ChargeTrend.INSUFFICIENT_DATA, emptyList())
     }
 }

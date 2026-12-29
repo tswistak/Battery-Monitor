@@ -25,6 +25,12 @@ internal data class HelpParagraph(
     val adbPermissionCommand: String? = null,
     val adbPermissions: List<String> = emptyList(),
 ) {
+    fun text(versionText: String, getText: (Int) -> CharSequence): CharSequence = when (textResource) {
+        R.string.nav_help_version -> versionText
+        R.string.diag_help_charging -> "${getText(textResource)}\n${getText(R.string.diag_charger_limits_help)}"
+        else -> getText(textResource)
+    }
+
     fun adbCommands(packageName: String, userId: Int): List<String> {
         val command = adbPermissionCommand ?: return emptyList()
         return adbPermissions.map { "adb shell pm $command --user $userId $packageName $it" }

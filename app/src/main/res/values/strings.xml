@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widgets</string>
     <string name="charge_consistent">Recent readings appear consistent</string>
     <string name="charge_unknown">Not enough data</string>
+    <string name="charge_frozen_pending">Remaining charge barely changed during one session. More data is needed.</string>
+    <string name="charge_frozen">The remaining charge reading appears frozen. It barely changed across multiple sessions even as the battery percentage changed.</string>
 
     <string name="activity_until_charged" formatted="false">until charged</string>
     <string name="activity_until_drained" formatted="false">until drained</string>
@@ -529,7 +531,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Change folder</string>
     <string name="pref_auto_log_export_path" formatted="true">Path: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Choose a folder, frequency, format, and whether to create separate files or append to one file. Exports normally save logs since the previous automatic export; a new ongoing file includes all available logs. Android may delay exports while idle. Logging must remain enabled.\n
-    CSV is useful in a spreadsheet or text editor. It includes the original current, remaining charge, and power calculated using the multiplier selected at export time. JSON preserves structured log data for backups. Unavailable current, remaining charge, and power cells remain empty.\n
+    CSV is useful in a spreadsheet or text editor. It includes the original current, its source, remaining charge, the multiplier, corrected current and power. The multiplier selected at export time applies to all readings. JSON preserves structured log data for backups. Unavailable current, remaining charge, and power cells remain empty.\n
     The export interval cannot exceed log retention. Changing the folder requires granting the app access to that folder in Android. Disabling automatic export leaves saved logs and existing files unchanged.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Create a new file</string>
     <string name="auto_log_export_mode_append" formatted="false">Append new logs to the existing file</string>
@@ -697,6 +699,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Charge time remaining</string>
     <string name="diag_field_max_charging_current" formatted="false">Max charging current</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Max charging voltage</string>
+    <string name="diag_android_max_charging_current" formatted="false">Max charging current (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Max charging voltage (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Charging policy</string>
     <string name="diag_policy_default">Default</string>
     <string name="diag_policy_fixed_target">Battery protection (fixed target)</string>
@@ -952,6 +956,8 @@
     <string name="diag_wireless_supply">Wireless power supply</string>
     <string name="diag_usb_supply">USB power supply</string>
     <string name="diag_fast_charging">Fast charging</string>
+    <string name="diag_fast_charging_unconfirmed">Unconfirmed (manufacturer flag off)</string>
+    <string name="diag_charger_limits_help">Android reports the connection type and maximum values. These do not identify the charger or show its capabilities or negotiated limits. Battery power uses the current and voltage measured at the battery. Other fast charging methods may be active when the manufacturer flag is off.</string>
     <string name="diag_supply_health">Reported condition</string>
     <string name="diag_battery_technology">Battery technology</string>
     <string name="diag_open_circuit_voltage">Open-circuit voltage</string>

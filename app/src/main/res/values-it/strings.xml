@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Widget</string>
     <string name="charge_consistent">Le ultime misure sembrano coerenti</string>
     <string name="charge_unknown">Dati insufficienti</string>
+    <string name="charge_frozen_pending">La lettura della carica residua è cambiata appena durante una sessione. Servono altri dati.</string>
+    <string name="charge_frozen">La lettura della carica residua sembra bloccata. È cambiata pochissimo nel corso di più sessioni, anche se la percentuale della batteria è variata.</string>
 
     <string name="activity_until_charged" formatted="false">alla ricarica</string>
     <string name="activity_until_drained" formatted="false">al completo scaricamento</string>
@@ -534,7 +536,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Cambia cartella</string>
     <string name="pref_auto_log_export_path" formatted="true">Percorso: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Scegli cartella, frequenza, formato e se creare file separati o aggiungere a un solo file. Le esportazioni normalmente salvano i registri dalla precedente esportazione automatica; un nuovo file continuo include tutti i registri disponibili. Android può ritardare le esportazioni quando è inattivo. La registrazione deve restare abilitata.\n
-    CSV è utile in un foglio di calcolo o editor di testo. Include corrente originale, carica residua e potenza calcolata con il moltiplicatore selezionato al momento dell’esportazione. JSON conserva i dati strutturati per i backup. Le celle di corrente, carica residua e potenza restano vuote quando i dati non sono disponibili.\n
+    CSV è utile in un foglio di calcolo o editor di testo. Include la corrente originale, la sua fonte, la carica residua, il moltiplicatore, la corrente corretta e la potenza. Il moltiplicatore selezionato al momento dell’esportazione si applica a tutte le misurazioni. JSON conserva i dati strutturati per i backup. Le celle di corrente, carica residua e potenza restano vuote quando i dati non sono disponibili.\n
     L’intervallo di esportazione non può superare il periodo di conservazione dei registri. Per cambiare cartella occorre concedere all’app l’accesso a quella cartella in Android. Disattivare l’esportazione automatica lascia invariati i registri salvati e i file esistenti.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Crea un nuovo file</string>
     <string name="auto_log_export_mode_append" formatted="false">Aggiungi i nuovi registri al file esistente</string>
@@ -702,6 +704,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Tempo di carica rimanente</string>
     <string name="diag_field_max_charging_current" formatted="false">Corrente massima di ricarica</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Tensione massima di ricarica</string>
+    <string name="diag_android_max_charging_current" formatted="false">Corrente massima di ricarica (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Tensione massima di ricarica (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Politica di ricarica</string>
     <string name="diag_policy_default">Predefinita</string>
     <string name="diag_policy_fixed_target">Protezione batteria (limite fisso)</string>
@@ -957,6 +961,8 @@
     <string name="diag_wireless_supply">Alimentazione wireless</string>
     <string name="diag_usb_supply">Alimentazione USB</string>
     <string name="diag_fast_charging">Ricarica rapida</string>
+    <string name="diag_fast_charging_unconfirmed">Non confermata (indicatore del produttore inattivo)</string>
+    <string name="diag_charger_limits_help">Android indica il tipo di connessione e i valori massimi. Questi dati non identificano il caricabatterie, le sue capacità o i limiti negoziati. La potenza della batteria si calcola dalla corrente e dalla tensione misurate sulla batteria. Un indicatore del produttore inattivo non esclude altri metodi di ricarica rapida.</string>
     <string name="diag_supply_health">Condizione riportata</string>
     <string name="diag_battery_technology">Tecnologia della batteria</string>
     <string name="diag_open_circuit_voltage">Tensione a circuito aperto</string>

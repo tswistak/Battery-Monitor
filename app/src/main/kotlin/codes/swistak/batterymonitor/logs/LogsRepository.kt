@@ -8,6 +8,7 @@
 package codes.swistak.batterymonitor.logs
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
 import codes.swistak.batterymonitor.settings.SettingsContract
@@ -15,6 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+
+internal fun SharedPreferences.historyCurrentMultiplier(): Int =
+    getString(SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER, "1")?.toIntOrNull() ?: 1
 
 internal fun readChartGapThresholdMillis(context: Context): Long? = chartGapThresholdMillis(
     context.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)

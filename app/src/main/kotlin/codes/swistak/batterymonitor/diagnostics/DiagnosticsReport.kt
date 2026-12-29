@@ -22,6 +22,7 @@ import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
 import codes.swistak.batterymonitor.advancedstats.oem.OemReading
 import codes.swistak.batterymonitor.monitoring.BackgroundServiceWatchdog
 import codes.swistak.batterymonitor.monitoring.MonitoringHealthStore
+import codes.swistak.batterymonitor.monitoring.charge.ChargeSettings
 import codes.swistak.batterymonitor.settings.SettingsContract
 import java.time.Instant
 import java.util.Locale
@@ -149,6 +150,8 @@ internal object DiagnosticsReport {
                 )
             }
             appendLine(line("Battery optimization", optimizationStatus))
+            val reason = ChargeSettings.assessmentLabel(ChargeSettings.read(settings))
+            appendLine(line("Remaining charge trends", reportContext.getString(reason)))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 context.getSystemService(ActivityManager::class.java)?.let {
                     appendLine(

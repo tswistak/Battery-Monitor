@@ -18,15 +18,16 @@ package codes.swistak.batterymonitor.monitoring
 import android.content.Intent
 import android.os.Bundle
 import codes.swistak.batterymonitor.advancedstats.AdvancedBatterySnapshot
+import codes.swistak.batterymonitor.alarms.AlarmRule
+import codes.swistak.batterymonitor.alarms.projectAlarms
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.currentSampleFromBundle
 import codes.swistak.batterymonitor.monitoring.presentation.toBundle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -34,39 +35,77 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = android.app.Application::class)
 class BatteryReadingSourcesTest {
-    @get:Rule
-    val temporaryFolder = TemporaryFolder()
+    @Test
+    fun zero_sysfs_counter_cannot_trigger_the_five_percent_alarm_early_or_more_than_once() {
+        val alarms = projectAlarms(listOf(AlarmRule(1, true, "charge_drops", "5")))
+            .types.flatMap { it.alarms }
+        val evaluator = ThresholdAlarmEvaluator()
+        val info = BatteryInfo()
+        val counter = sysfsReading("0")
+        val triggered = listOf(10, 9, 5, 5, 4, 0).flatMap { level ->
+            info.loadResolved(mapOf("level" to level, "scale" to 100), counter)
+            assertEquals(level, info.percent)
+            assertEquals(0L, info.remainingChargeUah)
+            evaluator.evaluate(info.percent, info.temperature, alarms).map { level to it.id }
+        }
+        assertEquals(listOf(5 to 1), triggered)
+    }
 
     @Test
-    fun legacy_charge_counter_replaces_level_provenance_only_when_it_changes_the_percentage() {
-        val counter = temporaryFolder.newFile("charge_counter")
-        val info = BatteryInfo(counter)
-        val intent =
-            Intent(Intent.ACTION_BATTERY_CHANGED).putExtra("level", 50).putExtra("scale", 100)
-        val sources = mapOf("level" to "root / dumpsys battery / level")
-        val times = mapOf("level" to BatteryMeasurementTime(1_000, 100))
-
-        counter.writeText("57")
-        val before = System.currentTimeMillis()
-        info.load(intent, sources, times)
-        assertEquals(57, info.percent)
-        assertEquals(counter.path, info.fieldSources["level"])
-        val readAt = info.fieldMeasurementTimes.getValue("level").wallMillis
-        assertTrue(readAt in before..System.currentTimeMillis())
-
-        for (unchangedOrMicroampHours in listOf(50, 2_500_000)) {
-            counter.writeText(unchangedOrMicroampHours.toString())
-            info.load(intent, sources, times)
-            assertEquals(50, info.percent)
-            assertEquals(sources, info.fieldSources)
-            assertEquals(times, info.fieldMeasurementTimes)
+    fun charge_counter_cannot_replace_broadcast_level_scale_or_their_provenance() {
+        val info = BatteryInfo()
+        for (raw in listOf(null, "unreadable", "-1", "0", "7", "48", "57", "99", "2500000")) {
+            val fallback = sysfsReading(raw, capacity = "60")
+            for (level in listOf(0, 10, 100, 200)) {
+                info.loadResolved(mapOf("level" to level, "scale" to 200), fallback)
+                assertTrue(info.hasValidLevel)
+                assertEquals(level / 2, info.percent)
+                assertEquals("ACTION_BATTERY_CHANGED / level / scale", info.fieldSources["level"])
+                assertEquals(BatteryMeasurementTime(1_000, 100), info.fieldMeasurementTimes["level"])
+                assertEquals(raw?.toLongOrNull()?.takeIf { it >= 0 }, info.remainingChargeUah)
+            }
         }
+    }
 
-        counter.writeText("48")
-        info.load(Intent(Intent.ACTION_BATTERY_CHANGED))
-        assertEquals(50, info.percent)
+    @Test
+    fun only_a_percentage_source_can_fill_a_missing_broadcast_level() {
+        val info = BatteryInfo()
+        info.loadResolved(emptyMap(), sysfsReading("48", capacity = "57"))
+        assertTrue(info.hasValidLevel)
+        assertEquals(57, info.percent)
+        assertEquals("/sys/class/power_supply/battery/capacity", info.fieldSources["level"])
+        assertEquals(BatteryMeasurementTime(1_100, 200), info.fieldMeasurementTimes["level"])
+
+        info.loadResolved(emptyMap(), sysfsReading("48"))
+        assertFalse(info.toBundle().containsKey(BatteryInfo.FIELD_PERCENT))
         assertNull(info.fieldSources["level"])
         assertNull(info.fieldMeasurementTimes["level"])
+    }
+
+    private fun sysfsReading(counter: String?, capacity: String? = null): PrivilegedBatteryReading {
+        val snapshot = AdvancedBatterySnapshot().apply {
+            fun add(key: String, value: String) {
+                sysfsLabels.add("battery/$key")
+                sysfsValues.add(value)
+                sourceReadTimes["/sys/class/power_supply/battery/$key"] = BatteryMeasurementTime(1_100, 200)
+            }
+            add("type", "Battery")
+            counter?.let { add("charge_counter", it) }
+            capacity?.let { add("capacity", it) }
+        }
+        return projectPrivilegedBatteryReading(snapshot)
+    }
+
+    private fun BatteryInfo.loadResolved(fields: Map<String, Int>, fallback: PrivilegedBatteryReading) {
+        val intent = Intent(Intent.ACTION_BATTERY_CHANGED)
+        mergeBatteryFields(fields, fallback).forEach { (key, value) -> intent.putExtra(key, value) }
+        val times = fields.keys.associateWith { BatteryMeasurementTime(1_000, 100) }
+        load(
+            intent,
+            mergeBatteryFieldSources(fields, fallback, null),
+            mergeBatteryFieldMeasurementTimes(fields, fallback, times),
+        )
+        remainingChargeUah = fallback.remainingChargeUah
     }
 
     @Test

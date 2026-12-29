@@ -127,6 +127,8 @@
     <string name="charge_widgets" formatted="false">Valdikliai</string>
     <string name="charge_consistent">Paskutiniai rodmenys atrodo nuoseklūs</string>
     <string name="charge_unknown">Nepakanka duomenų</string>
+    <string name="charge_frozen_pending">Per vieną seansą likusio krūvio rodmuo beveik nepakito. Reikia daugiau duomenų.</string>
+    <string name="charge_frozen">Panašu, kad likusio krūvio rodmuo užstrigo. Per kelis seansus jis beveik nepakito, nors akumuliatoriaus įkrovos procentas keitėsi.</string>
 
     <string name="activity_until_charged" formatted="false">kol bus apkaltintas</string>
     <string name="activity_until_drained" formatted="false">kol nuvarvins</string>
@@ -539,7 +541,7 @@
     <string name="pref_auto_log_export_directory" formatted="false">Keisti aplanką</string>
     <string name="pref_auto_log_export_path" formatted="true">Kelias: %1$s</string>
     <string name="auto_log_export_help" formatted="false">Pasirinkite aplanką, dažnį, formatą ir ar kurti atskirus failus, ar pridėti prie vieno failo. Paprastai eksportuojami žurnalai nuo ankstesnio automatinio eksporto; naujame tęstiniame faile yra visi pasiekiami žurnalai. „Android“ gali atidėti eksportą, kai įrenginys nenaudojamas. Registravimas turi likti įjungtas.\n
-    CSV patogu naudoti skaičiuoklėje ar teksto rengyklėje. Jame yra pradinė srovė, likęs krūvis ir galia, apskaičiuota naudojant eksportuojant pasirinktą daugiklį. JSON išsaugo struktūrinius žurnalų duomenis atsarginėms kopijoms. Nepasiekiamos srovės, likusio krūvio ir galios langeliai lieka tušti.\n
+    CSV patogu naudoti skaičiuoklėje ar teksto rengyklėje. Jame pateikiama pradinė srovė, jos šaltinis, likęs krūvis, daugiklis, pakoreguota srovė ir galia. Eksportuojant pasirinktas daugiklis taikomas visiems matavimams. JSON išsaugo struktūrinius žurnalų duomenis atsarginėms kopijoms. Nepasiekiamos srovės, likusio krūvio ir galios langeliai lieka tušti.\n
     Eksportavimo intervalas negali viršyti žurnalų saugojimo laikotarpio. Keičiant aplanką reikia Android sistemoje suteikti programai prieigą prie to aplanko. Išjungus automatinį eksportavimą, išsaugoti žurnalai ir esami failai nekeičiami.</string>
     <string name="auto_log_export_mode_new_file" formatted="false">Sukurti naują failą</string>
     <string name="auto_log_export_mode_append" formatted="false">Pridėti naujus žurnalus prie esamo failo</string>
@@ -707,6 +709,8 @@
     <string name="diag_field_charge_time_remaining" formatted="false">Likęs įkrovimo laikas</string>
     <string name="diag_field_max_charging_current" formatted="false">Didžiausia įkrovimo srovė</string>
     <string name="diag_field_max_charging_voltage" formatted="false">Didžiausia įkrovimo įtampa</string>
+    <string name="diag_android_max_charging_current" formatted="false">Didžiausia įkrovimo srovė (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Didžiausia įkrovimo įtampa (Android)</string>
     <string name="diag_field_charging_policy" formatted="false">Įkrovimo politika</string>
     <string name="diag_policy_default">Numatytoji</string>
     <string name="diag_policy_fixed_target">Akumuliatoriaus apsauga (fiksuota riba)</string>
@@ -962,6 +966,8 @@
     <string name="diag_wireless_supply">Belaidis maitinimas</string>
     <string name="diag_usb_supply">USB maitinimas</string>
     <string name="diag_fast_charging">Spartusis įkrovimas</string>
+    <string name="diag_fast_charging_unconfirmed">Nepatvirtinta (gamintojo žyma neaktyvi)</string>
+    <string name="diag_charger_limits_help">„Android“ pateikia jungties tipą ir didžiausias reikšmes. Jos nenurodo įkroviklio, jo galimybių ar suderintų ribų. Akumuliatoriaus galia apskaičiuojama pagal jo srovės ir įtampos matavimus. Kai gamintojo žyma neaktyvi, vis tiek gali būti naudojami kiti sparčiojo įkrovimo būdai.</string>
     <string name="diag_supply_health">Pateikta būklė</string>
     <string name="diag_battery_technology">Akumuliatoriaus technologija</string>
     <string name="diag_open_circuit_voltage">Atviros grandinės įtampa</string>

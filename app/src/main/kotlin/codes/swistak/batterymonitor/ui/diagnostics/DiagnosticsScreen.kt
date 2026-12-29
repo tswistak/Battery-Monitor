@@ -808,12 +808,7 @@ internal fun DiagnosticsScreen(
                         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        val label = when {
-                            assessment.unreliable -> R.string.charge_warning
-                            assessment.consistent -> R.string.charge_consistent
-                            else -> R.string.charge_unknown
-                        }
-                        Text(stringResource(label))
+                        Text(stringResource(ChargeSettings.assessmentLabel(assessment)))
                         Text(
                             assessment.source ?: stringResource(R.string.diag_value_not_available),
                             style = MaterialTheme.typography.bodyMedium,
@@ -915,7 +910,13 @@ internal fun DiagnosticsScreen(
             if (isRaw) row.rawValue else formattedDiagnosticValue(row, resources::getString, locale)
         val missing = reading == null
         val value = reading ?: stringResource(R.string.diag_value_not_available)
-        val explanation = missingDiagnosticExplanation(row, reading)
+        val explanation = when (row.label) {
+            R.string.diag_charging_source, R.string.diag_fast_charging,
+            R.string.diag_android_max_charging_current, R.string.diag_android_max_charging_voltage,
+            -> R.string.diag_charger_limits_help
+
+            else -> missingDiagnosticExplanation(row, reading)
+        }
         val source = if (row.accessMethod.isBlank()) row.source
         else "${row.source} (${diagnosticSourceName(row.accessMethod)})"
         AlertDialog(onDismissRequest = ::dismissReading, title = { Text(title) }, text = {
@@ -1083,6 +1084,9 @@ internal fun DiagnosticsScreen(
                         state.componentMonitor.monitorReport(captureElapsed),
                     )
                     append(diagnosticReport(readings, resources::getString, includeRaw, locale))
+                    appendLine(resources.getString(R.string.charge_assessment))
+                    appendLine(resources.getString(ChargeSettings.assessmentLabel(assessment)))
+                    if (includeRaw) assessment.source?.let { appendLine(it) }
                     if (components.isNotBlank()) {
                         appendLine(resources.getString(R.string.history_components))
                         append(components)

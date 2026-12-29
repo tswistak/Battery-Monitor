@@ -68,6 +68,7 @@ import codes.swistak.batterymonitor.logs.HISTORY_MAINTENANCE_INTERVAL_MS
 import codes.swistak.batterymonitor.logs.HISTORY_SAMPLE_INTERVAL_MS
 import codes.swistak.batterymonitor.logs.LogDatabase
 import codes.swistak.batterymonitor.logs.LogResult
+import codes.swistak.batterymonitor.logs.historyCurrentMultiplier
 import codes.swistak.batterymonitor.logs.maintainHistory
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageResolver
 import codes.swistak.batterymonitor.monitoring.batteryvoltage.BatteryVoltageSource
@@ -335,7 +336,9 @@ class BatteryInfoService : Service() {
     private val batteryLevel by lazy(LazyThreadSafetyMode.NONE) { BatteryLevel() }
     private val circleBackground by lazy(LazyThreadSafetyMode.NONE) { CircleWidgetBackground(this) }
 
-    private var currentMicroAmps: Long? = null
+    private var monitoredCurrent: BatteryCurrentReading? = null
+    private val currentMicroAmps get() = monitoredCurrent?.microAmps
+
     private val currentWorker = Executors.newSingleThreadExecutor { task ->
         Thread(task, "CurrentAcquisition").apply { isDaemon = true }
     }
@@ -1438,7 +1441,7 @@ class BatteryInfoService : Service() {
                         updateResolved(
                             fields,
                             fallback,
-                            direct.now?.microAmps,
+                            current.now,
                             remainingCharge,
                             pending.acquiredAt,
                             limit,
@@ -1483,7 +1486,7 @@ class BatteryInfoService : Service() {
     private fun updateResolved(
         fields: Map<String, Int>,
         fallback: PrivilegedBatteryReading?,
-        rawCurrent: Long?,
+        current: BatteryCurrentReading?,
         remainingCharge: Long?,
         acquiredAt: BatteryMeasurementTime,
         limitReading: ChargingLimitReading,
@@ -1491,7 +1494,7 @@ class BatteryInfoService : Service() {
         times: Map<String, BatteryMeasurementTime>,
         alarmSnapshot: AlarmSnapshot?,
     ) {
-        currentMicroAmps = rawCurrent ?: fallback?.currentNowUa
+        monitoredCurrent = current
         now = acquiredAt.wallMillis
         val observedElapsed = acquiredAt.elapsedMillis ?: SystemClock.elapsedRealtime()
         spsEditor = spService.edit()
@@ -2214,13 +2217,24 @@ class BatteryInfoService : Service() {
             SettingsContract.KEY_HISTORY_SAMPLING_MODE,
             null,
         ) == SettingsContract.HISTORY_SAMPLING_MODE_EXACT_ALARM
-        val raw = batteryHistoryObservation(
+        val reading = batteryHistoryObservation(
             fields,
             now,
             currentMicroAmps,
             info!!.remainingChargeUah,
             info!!.percent,
         )
+        val raw = if (logging && reading.currentMicroAmps != null) {
+            val origin = SettingsContract.KEY_BATTERY_CURRENT_MULTIPLIER_AUTO
+            reading.copy(
+                currentSource = monitoredCurrent?.source,
+                currentMultiplier = settings.historyCurrentMultiplier(),
+                currentMultiplierAutomatic = if (settings.contains(
+                        origin,
+                    )
+                ) settings.getBoolean(origin, false) else null,
+            )
+        } else reading
         // The sampler compares the previous row. Initializing a timer is not a new battery event.
         val newStatus = unpluggedLevelReset() && info!!.lastStatusCtm <= now
         val maxAge = settings.getString(

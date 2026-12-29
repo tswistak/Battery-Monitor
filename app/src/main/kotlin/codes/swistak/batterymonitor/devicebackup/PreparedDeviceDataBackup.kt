@@ -22,6 +22,9 @@ import java.io.FilterReader
 import java.io.Reader
 
 private const val CHARGE_WARNING_FLAG = 32
+private const val CURRENT_SOURCE_FLAG = 64
+private const val CURRENT_MULTIPLIER_FLAG = 128
+private const val CURRENT_ORIGIN_FLAG = 256
 
 internal data class PreparedDeviceDataBackup(
     val version: Int,
@@ -46,7 +49,7 @@ internal class PreparedBackupLogs(private val file: File, private val count: Int
         block(
             sequence {
                 repeat(count) {
-                    val nulls = input.readUnsignedByte()
+                    val nulls = input.readUnsignedShort()
                     yield(
                         LogRecord(
                             status = input.readInt(),
@@ -58,6 +61,11 @@ internal class PreparedBackupLogs(private val file: File, private val count: Int
                             remainingChargeMicroampHours = if (nulls and 16 == 0) input.readLong() else null,
                             powerMonitors = PowerMonitorBackup.readStaged(input),
                             chargeWarning = nulls and CHARGE_WARNING_FLAG != 0,
+                            currentSource = if (nulls and CURRENT_SOURCE_FLAG != 0) input.readUTF() else null,
+                            currentMultiplier = if (nulls and CURRENT_MULTIPLIER_FLAG != 0) input.readInt() else null,
+                            currentMultiplierAutomatic = if (nulls and CURRENT_ORIGIN_FLAG != 0) {
+                                input.readBoolean()
+                            } else null,
                         ),
                     )
                 }
@@ -80,6 +88,9 @@ internal object DeviceBackupReader {
         Version2DeviceDataImporter.KEY_LOG_CURRENT,
         Version2DeviceDataImporter.KEY_LOG_REMAINING_CHARGE,
         Version4DeviceDataImporter.WARNING,
+        Version5DeviceDataImporter.CURRENT_SOURCE,
+        Version5DeviceDataImporter.CURRENT_MULTIPLIER,
+        Version5DeviceDataImporter.CURRENT_MULTIPLIER_AUTOMATIC,
     )
     private val predictorKeys =
         Version1DeviceDataImporter.predictorPreferenceKeysByBackupKey.keys +
@@ -221,7 +232,7 @@ internal object DeviceBackupReader {
         }
         endObject()
         invalid?.let { throw it }
-        return Version4DeviceDataImporter.restoreLog(values, powerMonitors)
+        return Version5DeviceDataImporter.restoreLog(values, powerMonitors)
     }
 
     private fun JsonReader.readAssessment(): Result<ChargePolicy> {
@@ -255,6 +266,8 @@ internal object DeviceBackupReader {
             literal.toIntOrNull() ?: literal.toLongOrNull() ?: literal.toBigDecimalOrNull() ?: Unit
         }
 
+        JsonToken.STRING -> nextString()
+
         JsonToken.BOOLEAN -> nextBoolean()
 
         JsonToken.NULL -> nextNull().let { null }
@@ -272,7 +285,10 @@ internal object DeviceBackupReader {
         if (record.currentMicroAmps == null) nulls = nulls or 8
         if (record.remainingChargeMicroampHours == null) nulls = nulls or 16
         if (record.chargeWarning) nulls = nulls or CHARGE_WARNING_FLAG
-        writeByte(nulls)
+        if (record.currentSource != null) nulls = nulls or CURRENT_SOURCE_FLAG
+        if (record.currentMultiplier != null) nulls = nulls or CURRENT_MULTIPLIER_FLAG
+        if (record.currentMultiplierAutomatic != null) nulls = nulls or CURRENT_ORIGIN_FLAG
+        writeShort(nulls)
         writeInt(record.status)
         record.charge?.let(::writeInt)
         writeLong(record.time)
@@ -281,6 +297,9 @@ internal object DeviceBackupReader {
         record.currentMicroAmps?.let(::writeLong)
         record.remainingChargeMicroampHours?.let(::writeLong)
         PowerMonitorBackup.writeStaged(this, record.powerMonitors)
+        record.currentSource?.let(::writeUTF)
+        record.currentMultiplier?.let(::writeInt)
+        record.currentMultiplierAutomatic?.let(::writeBoolean)
     }
 }
 
