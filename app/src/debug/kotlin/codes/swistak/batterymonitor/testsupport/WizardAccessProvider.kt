@@ -155,7 +155,6 @@ internal abstract class WizardProvider : ContentProvider() {
         throw UnsupportedOperationException()
 }
 
-// Only inspect our own currently foreground service. Avoid starting BIS merely to answer "status".
 @Suppress("DEPRECATION")
 private fun Context.monitorPid(): Int? =
     (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getRunningServices(Int.MAX_VALUE)
@@ -204,72 +203,108 @@ internal class WizardAccessProvider : WizardProvider() {
         if (Binder.getCallingUid() != SHELL_UID || !app.isWizardBuild() ||
             app.checkCallingPermission(Manifest.permission.DUMP) != PackageManager.PERMISSION_GRANTED
         ) return answer("denied")
-        val token = arg?.substringBefore('.') ?: return answer("invalid")
-        val profile = arg.substringAfter('.', "")
-        if (!tokenPattern.matches(token) || extras?.isEmpty == false) return answer("invalid")
-        when (method) {
-            "status", "restore" -> if (arg != token) return answer("invalid")
-            "apply" -> if (profile !in profiles) return answer("invalid")
-            else -> return answer("invalid")
+        val token = arg.orEmpty().substringBefore('.')
+        val profile = arg.orEmpty().substringAfter('.', "")
+        val validArgument = when (method) {
+            "status", "restore" -> arg == token
+            "apply" -> profile in profiles
+            else -> false
         }
+        return if (!validArgument || !tokenPattern.matches(token) || extras?.isEmpty == false) {
+            answer("invalid")
+        } else {
+            callAsApp(app, method, token, profile)
+        }
+    }
+
+    private fun callAsApp(app: Context, method: String, token: String, profile: String): Bundle {
         val identity = Binder.clearCallingIdentity()
-        try {
+        return try {
             if (app.packageManager.getPackagesForUid(Process.myUid())?.singleOrNull() != APP) {
-                return answer("shared")
+                answer("shared")
+            } else {
+                control(app, method, ownerId(token), profile)
             }
-            return control(app, method, ownerId(token), profile)
         } catch (_: Exception) {
-            return answer("failed")
+            answer("failed")
         } finally {
             Binder.restoreCallingIdentity(identity)
         }
     }
 
+    private fun State.preflight(app: Context, method: String, owner: String, profile: String): String? = when {
+        method == "status" -> "ok"
+        lease != null && lease.owner != owner -> "busy"
+        lease != null && raw != lease.expected -> "conflict"
+        method == "restore" && lease == null -> "ok"
+        method == "apply" && !BackgroundServiceWatchdog.isServiceDesired(app) -> "off"
+        profile == "shizuku" && shizukuState() != "adb" -> "shizuku"
+        else -> null
+    }
+
     private fun control(app: Context, method: String, owner: String, profile: String): Bundle {
         val prefs = app.getSharedPreferences(SettingsContract.SETTINGS_FILE, Context.MODE_PRIVATE)
         val before = prefs.state()
-        val lease = before.lease
-        var root = "unknown"
-        fun result(code: String): Bundle {
-            val state = prefs.state()
-            return answer(
-                code,
-                state.ownership(owner),
-                state.raw.replace('-', '0'),
-                app.grants(),
-                shizukuState(),
-                root,
-                app.monitorBits(),
-            )
+        val preflight = before.preflight(app, method, owner, profile)
+        val root = when {
+            preflight != null || profile != "root" -> "unknown"
+            RootExecutor.requestAccess() -> "yes"
+            else -> "no"
         }
-        if (method == "status") return result("ok")
-        if (lease != null && lease.owner != owner) return result("busy")
-        if (lease != null && before.raw != lease.expected) return result("conflict")
-        val restoring = method == "restore"
-        if (restoring && lease == null) return result("ok")
-        if (!restoring && !BackgroundServiceWatchdog.isServiceDesired(app)) return result("off")
-        if (profile == "shizuku" && shizukuState() != "adb") return result("shizuku")
-        if (profile == "root") {
-            root = if (RootExecutor.requestAccess()) "yes" else "no"
-            if (root != "yes") return result("root")
+        val code = when {
+            preflight != null -> preflight
+            root == "no" -> "root"
+            method == "restore" -> changeAccess(app, prefs, before, owner, null)
+            else -> changeAccess(app, prefs, before, owner, profiles.getValue(profile))
         }
-        val original = lease?.original ?: before.raw
-        val raw = if (restoring) original else profiles.getValue(profile)
+        val state = prefs.state()
+        return answer(
+            code,
+            state.ownership(owner),
+            state.raw.replace('-', '0'),
+            app.grants(),
+            shizukuState(),
+            root,
+            app.monitorBits(),
+        )
+    }
+
+    private fun changeAccess(
+        app: Context,
+        prefs: SharedPreferences,
+        before: State,
+        owner: String,
+        requested: String?,
+    ): String {
+        val original = before.lease?.original ?: before.raw
+        val raw = requested ?: original
         val pending = State(raw, Lease(owner, original, raw))
         val write = prefs.replace(before, pending)
-        if (write != "ok") return result(write)
+        if (write != "ok") return write
         PrivilegedAccess.initialize(app)
         PrivilegedAccess.setEnabled(PrivilegedAccessSettings.read(prefs))
-        if (!restoring || (BackgroundServiceWatchdog.isServiceDesired(app) && app.monitorPid() != null)) {
-            when (BatteryInfoService.startForegroundServiceSafely(app, Bundle.EMPTY)) {
-                BatteryInfoService.ServiceStartResult.NOT_ALLOWED,
-                BatteryInfoService.ServiceStartResult.FAILED,
-                -> return result("failed")
-
-                else -> Unit
-            }
+        val restoring = requested == null
+        return when {
+            !refreshMonitor(app, prefs, restoring) -> "failed"
+            restoring -> prefs.replace(pending, State(original, null))
+            prefs.state() == pending -> "ok"
+            else -> "conflict"
         }
-        if (restoring) return result(prefs.replace(pending, State(original, null)))
-        return result(if (prefs.state() == pending) "ok" else "conflict")
+    }
+
+    private fun refreshMonitor(app: Context, prefs: SharedPreferences, restoring: Boolean): Boolean {
+        if (restoring && (!BackgroundServiceWatchdog.isServiceDesired(app) || app.monitorPid() == null)) {
+            codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver.synchronize(app, prefs)
+            return true
+        }
+        return when (BatteryInfoService.startForegroundServiceSafely(app, Bundle.EMPTY)) {
+            BatteryInfoService.ServiceStartResult.START_REQUESTED,
+            BatteryInfoService.ServiceStartResult.FALLBACK_REQUESTED,
+            -> true
+
+            BatteryInfoService.ServiceStartResult.NOT_ALLOWED,
+            BatteryInfoService.ServiceStartResult.FAILED,
+            -> false
+        }
     }
 }
