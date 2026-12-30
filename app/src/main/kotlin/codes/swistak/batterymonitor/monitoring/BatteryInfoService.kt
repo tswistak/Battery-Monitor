@@ -1349,10 +1349,42 @@ class BatteryInfoService : Service() {
         next.diagnosticsReceiver == null && next.historySampleWakeLock == null &&
             info?.continuesHold(next.intent) == true
 
+    // Read before recording this sample so a restart cannot supply its own evidence of an unplug.
+    internal fun prepareUnplugRecovery(pending: PendingBatteryUpdate): Boolean {
+        val session = sessions
+        val plugged = pending.intent.getIntExtra("plugged", BatteryInfo.PLUGGED_UNKNOWN)
+        val logging = settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
+        val lookup = if (logging && plugged == BatteryInfo.PLUGGED_UNPLUGGED) {
+            session?.unplugLookup(pending.acquiredAt, historyBootCount, spService)
+        } else null
+        if (session == null || lookup == null) return false
+        monitoringPersistence.execute {
+            val recovered = try {
+                lookup(logDb ?: LogDatabase(applicationContext).also { logDb = it })
+            } catch (error: Exception) {
+                Log.w(LOG_TAG, "Could not read the last unplug from history", error)
+                null
+            }
+            mHandler.post {
+                val stillLogging = settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
+                if (!destroyed && sessions === session && stillLogging) {
+                    session.recoveredUnplug = recovered
+                }
+                resolvingBatteryUpdate = false
+                processNextBatteryUpdate()
+            }
+        }
+        return true
+    }
+
     private fun processNextBatteryUpdate() {
         if (destroyed || resolvingBatteryUpdate || pendingBatteryUpdates.isEmpty()) return
         resolvingBatteryUpdate = true
-        val pending = pendingBatteryUpdates.removeFirst()
+        if (monitoringSequence == 0L && prepareUnplugRecovery(pendingBatteryUpdates.first)) return
+        acquireBatteryUpdate(pendingBatteryUpdates.removeFirst())
+    }
+
+    private fun acquireBatteryUpdate(pending: PendingBatteryUpdate) {
         val settingsGeneration = alarmSettingsGeneration
         currentWorker.execute {
             if (destroyed) return@execute

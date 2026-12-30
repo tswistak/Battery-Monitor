@@ -62,6 +62,8 @@ internal class LogDatabase(context: Context?) {
     companion object {
         private const val LOG_TAG = "LogDatabase"
 
+        private const val SAMPLE_CLOCK_TOLERANCE_MS = 2_000L
+
         private const val DATABASE_NAME = "logs.db"
 
         private const val CHARGE_ASSESSMENT_VERSION = 9
@@ -535,6 +537,49 @@ internal class LogDatabase(context: Context?) {
             }
         }
         if (deleted > 0) historyChanged(explicit = true)
+    }
+
+    // A first reading without a charger is also marked NEW. Require a continuous run back to
+    // the immediately preceding powered reading, including ties ordered by insertion id.
+    fun recoverUnplug(now: Long, bootTime: Long, lastSampleTime: Long): LogRecord? {
+        // The time index finds the newest marker. Read only its predecessor and subsequent rows
+        // in insertion order, so a clock rollback cannot hide an intervening event.
+        val marker = encodeStatus(BatteryInfo.STATUS_UNPLUGGED, BatteryInfo.PLUGGED_UNPLUGGED, STATUS_NEW)
+        val query = HistoryQuery(
+            """SELECT $HISTORY_COLUMNS FROM logs WHERE _id >= (
+               SELECT _id FROM logs WHERE time >= ? AND status = $marker
+               ORDER BY time DESC, _id DESC LIMIT 1
+               ) - 1 ORDER BY _id DESC""",
+            arrayOf(bootTime.toString()),
+        )
+        return readHistory(query) { rows ->
+            val iterator = rows.iterator()
+            val latest = if (iterator.hasNext()) iterator.next() else return@readHistory null
+            val fresh = now - latest.record.time in 0..DEFAULT_CHART_GAP_THRESHOLD_MS
+            val aligned = kotlin.math.abs(latest.record.time - lastSampleTime) <= SAMPLE_CLOCK_TOLERANCE_MS
+            if (fresh && aligned) findUnplug(latest, iterator, bootTime) else null
+        }
+    }
+
+    private fun findUnplug(latest: HistoryRecord, rows: Iterator<HistoryRecord>, bootTime: Long): LogRecord? {
+        var current = latest
+        while (rows.hasNext()) {
+            val record = current.record
+            val (status, plugged, age) = decodeStatus(record.status)
+            val unplugged = status == BatteryInfo.STATUS_UNPLUGGED && plugged == BatteryInfo.PLUGGED_UNPLUGGED
+            val previous = rows.next()
+            val gap = previous.id != current.id - 1 || previous.record.time < bootTime.coerceAtLeast(1L) ||
+                record.time - previous.record.time !in 0..DEFAULT_CHART_GAP_THRESHOLD_MS
+            if (!unplugged || age !in STATUS_NEW..STATUS_SAMPLE || gap) break
+            if (age == STATUS_NEW) {
+                val previousSource = decodeStatus(previous.record.status)[1]
+                return record.takeIf {
+                    BatteryInfo.isConnected(previousSource) && it.charge in 0..BatteryInfo.FULL_PERCENT
+                }
+            }
+            current = previous
+        }
+        return null
     }
 
     fun historyDuration(entry: HistoryRecord): Long? {
