@@ -90,8 +90,11 @@ android {
         versionCode isE2eBuild ? Math.addExact(computedVersionCode, 1) : computedVersionCode
 
         vectorDrawables.useSupportLibrary = false
-        resourceConfigurations += ['ar', 'cs', 'de', 'el', 'en', 'en-rUS', 'es', 'es-rUS', 'fa', 'fr', 'hi', 'hu', 'it', 'iw', 'ja', 'lt', 'nl', 'pl', 'pt', 'pt-rBR', 'ro', 'ru', 'sk', 'sl', 'sr', 'tr', 'zh', 'zh-rCN']
-
+        resourceConfigurations += [
+                'ar', 'cs', 'da', 'de', 'el', 'en', 'en-rUS', 'es', 'es-rUS', 'fa', 'fi', 'fr',
+                'hi', 'hu', 'in', 'it', 'iw', 'ja', 'ko', 'lt', 'nb', 'nl', 'pl', 'pt', 'pt-rBR',
+                'ro', 'ru', 'sk', 'sl', 'sr', 'sv', 'th', 'tr', 'uk', 'vi', 'zh', 'zh-rCN'
+        ]
     }
 
     compileOptions {

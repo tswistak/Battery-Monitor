@@ -1,0 +1,1277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_launcher_name" formatted="false">Battery Monitor</string>
+    <string name="yes" formatted="false">예</string>
+    <string name="okay" formatted="false">확인</string>
+    <string name="cancel" formatted="false">취소</string>
+    <string name="currently_set_to" formatted="false">"현재 설정: "</string>
+    <string name="currently_disabled" formatted="false">현재 사용 안 함</string>
+    <string name="settings_numeric_value">값</string>
+    <string name="settings_move_item_up">%1$s 위로 이동</string>
+    <string name="settings_move_item_down">%1$s 아래로 이동</string>
+    <string name="settings_operation_processing">처리 중…</string>
+
+    <string name="nav_battery_group">배터리</string>
+    <string name="nav_current">현재 상태</string>
+    <string name="nav_history">기록</string>
+    <string name="nav_alarms">알람</string>
+    <string name="nav_tools_group">도구 및 앱</string>
+    <string name="nav_diagnostics">진단</string>
+    <string name="nav_settings">설정</string>
+    <string name="nav_help">도움말 및 앱 정보</string>
+    <string name="nav_help_version">%1$s %2$s</string>
+    <string name="nav_open_menu">메뉴 열기</string>
+    <string name="nav_focus_menu">메뉴로 포커스 이동</string>
+    <string name="nav_close_menu">메뉴 닫기</string>
+    <string name="nav_up">상위 화면으로 이동</string>
+    <string name="nav_actions">추가 작업</string>
+    <string name="tab_current_info" formatted="false">현재 상태</string>
+    <string name="tab_history" formatted="false">기록</string>
+    <string name="menu_help" formatted="false">도움말</string>
+
+    <string name="rating_title">Battery Monitor 평가하기</string>
+    <string name="rating_description">의견을 보내 주시면 Battery Monitor 개선에 도움이 됩니다.</string>
+    <string name="rating_dismiss">괜찮습니다</string>
+    <string name="rating_action">Google Play에서 평가하기</string>
+    <string name="rating_open_failed">Google Play 앱 페이지를 열 수 없습니다.</string>
+
+    <string name="current_monitor_data">모니터링 데이터 · %1$s</string>
+    <string name="current_last_reading">마지막 측정 · %1$s</string>
+    <string name="current_waiting">모니터링 데이터 대기 중</string>
+    <string name="current_monitor_disabled">모니터링이 꺼져 있습니다</string>
+    <string name="current_stale">모니터링 데이터가 오래되었습니다</string>
+    <string name="current_monitor_action">‘진단’에서 모니터링 상태를 확인하세요.</string>
+    <string name="current_monitor_attention">모니터링 상태 확인 필요</string>
+    <string name="current_notifications_off">알림이 꺼져 있습니다</string>
+    <string name="current_notifications_off_body">Battery Monitor 알림이 꺼져 있습니다. 알람을 다시 받으려면 알림 설정을 확인하세요.</string>
+    <string name="current_power_optimized">백그라운드 활동이 제한될 수 있습니다</string>
+    <string name="current_power_optimized_body">Android의 배터리 최적화로 인해 모니터링 데이터 업데이트가 지연될 수 있습니다. 업데이트가 중단되면 이 앱의 배터리 설정을 확인하세요.</string>
+    <string name="current_paused">전원 연결됨 · 충전 안 함</string>
+    <string name="current_target_reached">목표 잔량 %1$d%% 도달</string>
+    <string name="current_below_target">목표 잔량 %1$d%% 미만</string>
+    <string name="current_low">배터리가 거의 없습니다</string>
+    <string name="current_low_body">사용 중인 알람을 확인하고 필요하면 전원을 연결하세요.</string>
+    <string name="status_unknown" formatted="false">알 수 없음</string>
+    <string name="status_unplugged" formatted="false">전원 연결 해제됨</string>
+    <string name="status_plugged_in" formatted="false">전원 연결됨</string>
+    <string name="status_charging" formatted="false">충전 중</string>
+    <string name="status_discharging" formatted="false">방전 중</string>
+    <string name="status_not_charging" formatted="false">충전 안 함</string>
+    <string name="status_fully_charged" formatted="false">충전 완료</string>
+    <string name="status_boot_completed" formatted="false">부팅 완료</string>
+    <string name="plugged_unplugged" formatted="false">전원 연결 해제됨</string>
+    <string name="plugged_ac" formatted="false">(AC)</string>
+    <string name="plugged_usb" formatted="false">(USB)</string>
+    <string name="plugged_wireless" formatted="false">(무선)</string>
+    <string name="plugged_unknown" formatted="false">(?)</string>
+    <string name="current_measurements">측정값</string>
+    <string name="current_temperature">온도</string>
+    <string name="current_voltage">전압</string>
+    <string name="vital_sign_voltage" formatted="false">배터리 전압</string>
+    <string name="vital_sign_current_label" formatted="false">전류</string>
+    <string name="pref_cat_battery_current_main" formatted="false">배터리 전류</string>
+    <string name="remaining_charge" formatted="false">남은 전하량</string>
+    <string name="remaining_charge_value" formatted="true">%1$s\u00A0mAh</string>
+    <string name="remaining_charge_unavailable">남은 전하량을 확인할 수 없음</string>
+    <string name="current_remaining_charge">남은 전하량: %1$s\u00A0mAh</string>
+    <string name="battery_power">배터리 전력</string>
+    <string name="battery_power_explanation">배터리 전압과 전류로 계산하며, 충전 중에는 양수, 방전 중에는 음수입니다. 충전기 전력이 아닌 배터리 쪽 전력입니다.</string>
+    <string name="current_android_health">Android에서 보고한 상태</string>
+    <string name="current_health_explanation">Android에서 보고한 이 상태는 배터리 성능을 백분율로 나타낸 값이 아닙니다.</string>
+    <string name="health_unknown" formatted="false">알 수 없음</string>
+    <string name="health_good" formatted="false">양호</string>
+    <string name="health_overheat" formatted="false">과열</string>
+    <string name="health_dead" formatted="false">수명 종료</string>
+    <string name="health_overvoltage" formatted="false">과전압</string>
+    <string name="health_failure" formatted="false">고장</string>
+    <string name="health_cold" formatted="false">저온</string>
+    <string name="notification_battery_health">배터리 건강 상태</string>
+    <string name="notification_health_unknown">알 수 없음</string>
+    <string name="notification_health_good">양호</string>
+    <string name="notification_health_overheat">과열</string>
+    <string name="notification_health_dead">수명 종료</string>
+    <string name="notification_health_overvoltage">과전압</string>
+    <string name="notification_health_failure">고장</string>
+    <string name="notification_health_cold">저온</string>
+    <string name="current_unavailable">측정값 없음</string>
+    <string name="current_current_unavailable">전류 측정값을 확인할 수 없습니다. ‘진단’에서 접근 문제나 지원되지 않는 데이터 소스를 확인할 수 있습니다.</string>
+    <string name="current_detail_unit">단위: %1$s</string>
+    <string name="current_detail_source">출처: %1$s</string>
+    <string name="current_detail_time">마지막 측정: %1$s</string>
+    <string name="current_history_off">기록 저장 꺼짐 · ‘기록’ 열기</string>
+    <string name="current_system_usage">시스템 배터리 사용량 열기</string>
+    <string name="current_usage_unavailable">시스템 배터리 사용량을 확인할 수 없습니다</string>
+    <string name="current_state_settings_summary" formatted="false">‘현재 상태’ 화면 설정</string>
+    <string name="current_state_settings_help" formatted="false">남은 전하량을 표시할지, ‘현재 상태’에서 평균 배터리 전류를 우선 사용할지 선택하세요. 전류는 측정할 수 있을 때마다 측정합니다. 배율은 앱 전체에서 전류와 계산된 전력을 보정합니다. 나중에 배율을 변경할 수 있도록 로그에는 원래의 순간 전류를 저장합니다.</string>
+    <string name="pref_show_remaining_charge" formatted="false">남은 전하량 표시</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">기기에서 보고한 남은 배터리 전하량을 mAh 단위로 표시할까요? 일관되지 않은 측정값은 자동으로 숨겨질 수 있습니다</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">일부 기기는 부정확한 값을 보고합니다. Battery Monitor는 변화 추이를 확인하며 측정값을 숨긴 후에도 계속 수집하고 확인합니다. 설정이나 위젯 맞춤설정에서 측정값을 다시 표시할 수 있습니다. ‘기록’ 화면에서는 해당 측정값에 표시가 붙을 수 있습니다. 변화 추이가 다시 일관되면 앱에서 표시를 복원할지 물어볼 수 있습니다.</string>
+    <string name="pref_battery_current_multiplier" formatted="false">배율</string>
+    <string name="pref_battery_current_multiplier_help" formatted="false">일부 기기는 예상과 다른 단위나 부호로 값을 보고합니다. 보고된 값에 여기서 지정한 배율을 곱해 표시되는 값을 보정하세요. ‘자동 감지’를 사용하면 배터리 측정값을 바탕으로 배율을 추정합니다.\n
+    \n
+    참고로 Android 표준에서는 충전 중 전류는 양수, 방전 중 전류는 음수입니다. 일반적으로 충전 중에는 약 +500~+5000\u00A0mA, 일상적인 방전 중에는 약 -100~-3000\u00A0mA입니다. 배터리가 거의 다 충전되었거나 기기를 사용하지 않을 때는 0에 가까운 값도 정상일 수 있습니다. 값이 예상보다 약 1000배 작거나 크거나 부호가 반대라면 배율을 조정하세요.</string>
+    <string name="pref_battery_current_multiplier_detect_automatically" formatted="false">자동 감지</string>
+    <string name="pref_battery_current_multiplier_detection_unavailable" formatted="false">현재 배터리 상태나 측정값으로는 자동 감지를 사용할 수 없습니다</string>
+    <string name="pref_battery_current_multiplier_detection_result">배율이 %1$d(으)로 자동 설정되었습니다</string>
+    <string name="pref_prefer_average_battery_current" formatted="false">평균 전류 우선 사용</string>
+    <string name="pref_prefer_average_battery_current_summary" formatted="false">최근 평균값이 있으면 사용할까요?</string>
+    <string name="pref_prefer_current_avg_help" formatted="false">일부 기기는 순간 전류와 함께 최근 평균 전류도 제공합니다. 평균을 계산하는 기간은 기기마다 다릅니다. 평균값이 없으면 ‘현재 상태’에서 순간 전류를 사용합니다. 이 옵션은 ‘현재 상태’에만 적용되며 로그에는 항상 원래의 순간 전류 측정값을 저장합니다.</string>
+
+    <string name="charge_assessment" formatted="false">남은 전하량 추이</string>
+    <string name="charge_warning" formatted="false">남은 전하량이 부정확할 수 있습니다.</string>
+    <string name="charge_expected" formatted="false">남은 전하량(mAh)은 배터리 잔량(%)과 함께 늘거나 줄어야 합니다. 기기에서 반대 추이를 보고했습니다.</string>
+    <string name="charge_hidden" formatted="false">잘못된 값을 표시하지 않도록 Battery Monitor가 다음 위치에서 남은 전하량을 자동으로 숨겼습니다. 설정이나 위젯 맞춤설정에서 다시 표시할 수 있습니다. 백그라운드에서 계속 확인합니다.</string>
+    <string name="charge_recovered" formatted="false">최근 측정값이 다시 일관된 것으로 보입니다. 자동으로 숨긴 항목을 다시 표시할까요?</string>
+    <string name="charge_restore" formatted="false">다시 표시</string>
+    <string name="charge_keep" formatted="false">계속 숨기기</string>
+    <string name="charge_widgets" formatted="false">위젯</string>
+    <string name="charge_consistent">최근 측정값이 일관된 것으로 보입니다</string>
+    <string name="charge_unknown">데이터 부족</string>
+    <string name="charge_frozen_pending">한 구간에서 남은 전하량이 거의 변하지 않았습니다. 데이터가 더 필요합니다.</string>
+    <string name="charge_frozen">남은 전하량 측정값이 고정된 것으로 보입니다. 여러 구간에 걸쳐 배터리 잔량(%)이 변해도 남은 전하량은 거의 변하지 않았습니다.</string>
+
+    <string name="activity_until_charged" formatted="false">완충까지</string>
+    <string name="activity_until_drained" formatted="false">완전 방전까지</string>
+    <string name="activity_until_target" formatted="true">%1$d%%까지</string>
+    <string name="activity_target_reached" formatted="true">목표 도달(%1$d%%)</string>
+    <string name="current_no_prediction">예상 시간을 계산할 데이터가 부족합니다</string>
+    <string name="current_show_to_target">%1$d%%까지 표시</string>
+    <string name="current_since_unplugged">전원 연결 해제 후: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_connected">전원 연결 후: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_change">상태 변경 후: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_prediction_method">계산 방식: %1$s</string>
+    <string name="current_prediction_target">목표: %1$d%%</string>
+    <string name="current_prediction_snapshot_time">배터리 스냅샷: %1$s</string>
+    <string name="current_prediction_diagnostics" formatted="false">‘진단’ → ‘앱 작동’에서 최근 변화율과 학습한 평균값을 확인할 수 있습니다.</string>
+    <string name="current_prediction_explanation">이 예상 시간은 Battery Monitor에 설정된 예측 방식으로 계산합니다. 목표 잔량은 충전이나 전원 종료를 제어하지 않습니다.</string>
+    <string name="time_estimates_settings" formatted="false">예상 시간</string>
+    <string name="time_estimates_settings_summary" formatted="false">남은 시간 계산 방식과 목표 배터리 잔량 선택</string>
+    <string name="time_estimates_settings_help" formatted="false">Battery Monitor에서 남은 시간을 계산하는 방식과 목표 배터리 잔량을 선택하세요. 목표 잔량은 ‘충전 목표 도달’ 및 ‘방전 목표 도달’ 알람에도 적용됩니다. Battery Monitor는 충전을 시작하거나 중단하지 않습니다.</string>
+    <string name="pref_cat_predictor" formatted="false">남은 시간 예측</string>
+    <string name="pref_prediction_type" formatted="false">예측 방식</string>
+    <string name="pref_prediction_type_help" formatted="false">‘민감’은 최근 5분간의 변화율을 사용합니다. 기본값인 ‘보수적’은 최근 변화율과 학습한 장기 평균을 조합해 급격한 변동을 줄입니다. ‘상태 변경 후’는 현재 충전 또는 방전 구간의 데이터를 사용합니다. ‘장기 평균’은 방전 시 또는 현재 충전 방식 사용 시 학습한 변화율을 사용합니다. 관측값이 충분히 쌓일 때까지는 저장된 평균값이나 초기 기본값으로 예상 시간을 계산합니다.</string>
+    <string name="predictor_sensitive" formatted="false">민감</string>
+    <string name="predictor_conservative" formatted="false">보수적</string>
+    <string name="predictor_since_status_change" formatted="false">상태 변경 후</string>
+    <string name="predictor_long_term_ave" formatted="false">장기 평균</string>
+    <string name="pref_cat_target_levels" formatted="false">목표 잔량</string>
+    <string name="pref_charging_target_mode" formatted="false">충전 목표</string>
+    <string name="pref_charging_target_mode_help" formatted="false">‘자동’은 Battery Monitor가 기기의 고정 충전 목표를 읽을 수 있으면 해당 값을 사용하고, 그렇지 않으면 100%를 사용합니다. 적응형 충전의 목표도 100%입니다. ‘직접 설정’은 충전 시간 예측과 ‘충전 목표 도달’ 알람에 직접 선택한 잔량을 사용합니다.\n
+    일부 기기와 시스템에서만 감지할 수 있으며, 특히 루트 또는 Shizuku 접근 권한이 있으면 감지 가능성이 높아집니다. 소프트웨어 신호를 사용하므로 감지 여부와 정확도는 보장되지 않습니다.</string>
+    <string name="charging_target_managed">시스템에서 관리하는 충전 목표: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">보호 기능이 켜져 있습니다. 한도를 알 수 없어 Battery Monitor에서 100%를 사용합니다.</string>
+    <string name="pref_charging_target_mode_summary_device" formatted="true">기기 충전 목표: %1$d%%</string>
+    <string name="pref_charging_target_mode_summary_custom" formatted="false">직접 설정한 충전 목표</string>
+    <string name="pref_charging_target_mode_summary_default" formatted="false">고정된 기기 충전 목표가 감지되지 않아 100% 사용 중</string>
+    <string name="pref_charging_target_mode_summary_automatic_help" formatted="true">%1$s\n
+    \n
+    이 값이 정확하지 않다면 기기 감지 기능 개선에 도움을 주실 수 있습니다. ‘설정’ → ‘고급’ → ‘제조사별 충전 목표 진단’을 열고 ‘도움말’의 안내를 주의 깊게 따라 보고서를 생성하세요.</string>
+    <string name="charging_target_mode_automatic" formatted="false">자동(권장)</string>
+    <string name="charging_target_mode_custom" formatted="false">직접 설정</string>
+    <string name="pref_custom_charging_target" formatted="false">충전 목표 직접 설정</string>
+    <string name="pref_custom_charging_target_help" formatted="false">‘충전 목표’가 ‘직접 설정’일 때 충전 예상 시간의 기준이 되는 최종 배터리 잔량을 설정하세요.</string>
+    <string name="pref_discharging_target" formatted="false">방전 목표</string>
+    <string name="pref_discharging_target_help" formatted="false">방전 예상 시간과 ‘방전 목표 도달’ 알람의 기준이 되는 최종 잔량을 설정하세요. 이 잔량 아래에서는 0%까지 남은 시간을 계속 예측합니다. 별도의 기준값을 사용하는 배터리 부족 알람에는 영향을 주지 않습니다.</string>
+    <string name="pref_target_level_summary" formatted="true">%1$d%%까지 남은 시간 예측</string>
+
+    <string name="main_notif_chan_name" formatted="false">기본 알림</string>
+    <string name="live_updates_notif_chan_name" formatted="false">실시간 업데이트</string>
+    <string name="notification_settings" formatted="false">기본 알림</string>
+    <string name="notification_settings_summary" formatted="false">알림 내용과 상태 표시줄 모양 설정</string>
+    <string name="notification_settings_help" formatted="false">알림창에 표시할 내용을 설정할 수 있습니다.\n
+    알림 아이콘에 배터리 잔량(%)과 온도 중 무엇을 표시할지 선택하세요. 아이콘에 단위 기호를 표시할지, 충전 중 전용 아이콘을 사용할지도 선택할 수 있습니다. Android 16부터는 운영체제에 따라 상태 표시줄 아이콘이 작동하지 않을 수 있습니다.\n
+    Android 16 이상에서는 실시간 업데이트 칩을 표시할 시점과 번갈아 표시할 값, 충전 이모지 표시 여부를 선택할 수 있습니다. 사용 가능 여부는 기기와 시스템 알림 설정에 따라서도 달라집니다.</string>
+    <string name="notification_channels_help" formatted="false">Android 알림 설정을 열어 알림을 허용하거나 차단하고, 기본 알림과 각 알람 유형의 소리, 진동, 전송 방식을 설정하세요. 알람 규칙을 켜도 차단된 알림 채널은 차단 상태로 유지됩니다.</string>
+    <string name="app_notifs_disabled_summary" formatted="false">이 앱의 알림을 모두 껐습니다. 이 설정을 사용하려면 알림을 켜세요</string>
+    <string name="main_notifs_disabled_summary" formatted="false">이 앱의 기본 알림을 껐습니다. 이 설정을 사용하려면 기본 알림을 켜세요</string>
+    <string name="settings_notification_disabled">이 옵션을 맞춤설정하려면 앱 알림과 기본 알림 채널을 켜세요</string>
+    <string name="notifications_onboarding_message">Battery Monitor에서 상태 표시줄에 배터리 잔량을 표시하고 알람을 보내려면 권한이 필요합니다.\n
+    \n
+    참고: 이 권한을 허용하면 간혹 앱이 종료될 수 있습니다. 이 경우 앱을 다시 열어 주세요.</string>
+    <string name="pref_cat_channel_settings" formatted="false">알림 채널 설정</string>
+    <string name="pref_manage_main_channel" formatted="false">기본 채널 관리</string>
+    <string name="pref_manage_main_channel_summary" formatted="false">기본 알림 채널의 Android 설정 열기</string>
+    <string name="pref_cat_notification_content" formatted="false">내용</string>
+    <string name="pref_top_line_content" formatted="false">윗줄 내용</string>
+    <string name="pref_top_line_content_help" formatted="false">알림 윗줄에 예상 ‘남은 시간’, ‘상태 변경 후 경과 시간’, 설정한 ‘주요 측정값’ 중 무엇을 표시할지 선택하세요.</string>
+    <string name="pref_bottom_line_content" formatted="false">아랫줄 내용</string>
+    <string name="pref_bottom_line_content_help" formatted="false">아랫줄에서도 윗줄과 같은 옵션을 선택할 수 있습니다.</string>
+    <string name="time_remaining" formatted="false">남은 시간</string>
+    <string name="time_since_status_change" formatted="false">상태 변경 후 경과 시간</string>
+    <string name="vital_signs" formatted="false">주요 측정값</string>
+    <string name="notification_until_charged" formatted="true">완충까지 %1$s</string>
+    <string name="notification_until_drained_mixed" formatted="true">%1$s 남음</string>
+    <plurals name="notification_until_drained_days">
+        <item quantity="other">%1$s 남음</item>
+    </plurals>
+    <plurals name="notification_until_drained_hours">
+        <item quantity="other">%1$s 남음</item>
+    </plurals>
+    <plurals name="notification_until_drained_minutes">
+        <item quantity="other">%1$s 남음</item>
+    </plurals>
+    <string name="pref_time_remaining_verbosity" formatted="false">남은 시간 표시 형식</string>
+    <string name="pref_time_remaining_verbosity_help" formatted="false">기기마다 화면 크기와 모양이 달라 대부분의 언어에서는 예상 시간이 알림 영역에 잘 들어가도록 약어를 사용합니다. 그래도 공간이 부족하면 ‘간략하게’를 선택할 수 있습니다. 공간이 충분하다면 ‘자세히’를 사용해 보세요.</string>
+    <string name="condensed" formatted="false">간략하게</string>
+    <string name="normal" formatted="false">보통</string>
+    <string name="verbose" formatted="false">자세히</string>
+    <string name="pref_vital_signs_content" formatted="false">주요 측정값 구성</string>
+    <string name="pref_vital_signs_content_summary" formatted="false">‘주요 측정값’에 어떤 값을 어떤 순서로 표시할까요?</string>
+    <string name="pref_vital_signs_content_help" formatted="false">값을 선택한 후 이동 버튼으로 순서를 정하세요. 모두 선택 해제할 수도 있습니다.</string>
+    <string name="pref_expanded_notification" formatted="false">알림 세부정보 펼치기</string>
+    <string name="pref_expanded_notification_summary" formatted="false">알림을 펼치면 각 항목의 이름과 세부정보를 표시할까요?</string>
+    <string name="pref_expanded_notification_help" formatted="false">이 옵션을 켜면 기본 알림을 펼쳤을 때 한 줄 요약 대신 ‘남은 시간’, ‘상태 변경 후 경과 시간’, 각 ‘주요 측정값’을 항목 이름과 함께 한 줄씩 표시합니다.</string>
+    <string name="pref_expanded_notification_format" formatted="true">%1$s: %2$s</string>
+    <string name="status_bar_icon_settings" formatted="false">상태 표시줄 아이콘</string>
+    <string name="status_bar_icon_availability_help" formatted="false">Android 16부터는 운영체제에 따라 상태 표시줄 아이콘이 작동하지 않을 수 있습니다.</string>
+    <string name="pref_icon_content" formatted="false">아이콘 내용</string>
+    <string name="pref_icon_content_help" formatted="false">상태 표시줄 아이콘에 배터리 잔량(%)과 배터리 온도 중 무엇을 표시할지 선택하세요. 온도는 선택한 단위로 표시됩니다.</string>
+    <string name="pref_content_percent" formatted="false">배터리 잔량(%)</string>
+    <string name="pref_content_temperature" formatted="false">배터리 온도</string>
+    <string name="pref_show_icon_unit" formatted="false">단위 기호 표시</string>
+    <string name="pref_show_icon_unit_summary" formatted="false">상태 표시줄 아이콘의 값 옆에 단위 기호를 표시할까요?</string>
+    <string name="pref_show_icon_unit_help" formatted="false">이 옵션을 켜면 아이콘에 배터리 잔량은 퍼센트 기호(%)와 함께, 배터리 온도는 도 기호(°)와 함께 표시됩니다. 숫자만 표시하려면 이 옵션을 끄세요.</string>
+    <string name="pref_indicate_charging" formatted="false">충전 중 표시</string>
+    <string name="pref_indicate_charging_summary" formatted="false">충전 중에는 아이콘을 변경할까요?</string>
+    <string name="pref_indicate_charging_help" formatted="false">충전 중에는 아이콘의 숫자 아래에 번개 모양을 표시할 수 있습니다. 항상 같은 아이콘을 사용하려면 이 설정을 끄세요.</string>
+    <string name="status_bar_chip_settings" formatted="false">상태 표시줄 칩</string>
+    <string name="status_bar_chip_availability_help" formatted="false">사용 가능 여부는 기기와 시스템 알림 설정에 따라서도 달라집니다.</string>
+    <string name="settings_live_update_summary">Android 설정에서 배터리 알림 강조 표시 허용 또는 차단</string>
+    <string name="settings_live_update_help">Android 설정에서 배터리 알림 강조 표시를 허용하거나 차단하세요.</string>
+    <string name="live_updates_onboarding_title">상태 표시줄 배터리 칩</string>
+    <string name="live_updates_onboarding_message_on">이 기기에서는 상태 표시줄에 배터리 잔량(%)을 칩으로 표시할 수 있습니다. 이 기능은 기본적으로 켜져 있습니다.\n
+    \n
+    기존 알림 아이콘을 사용하려면 Android 시스템 설정에서 이 앱의 \"실시간 업데이트\"를 끄세요.\n
+    \n
+    참고: 이 권한을 허용하면 간혹 앱이 종료될 수 있습니다. 이 경우 앱을 다시 열어 주세요.</string>
+    <string name="live_updates_onboarding_message_off">이 기기에서는 상태 표시줄에 배터리 잔량(%)을 칩으로 표시할 수 있지만 현재 시스템 설정에서 이 기능이 꺼져 있습니다.\n
+    \n
+    더 편리하게 사용하려면 이 기능을 켜는 것이 좋습니다. 기존 알림 아이콘을 사용하려면 꺼진 상태로 두세요.\n
+    \n
+    참고: 이 권한을 허용하면 간혹 앱이 종료될 수 있습니다. 이 경우 앱을 다시 열어 주세요.</string>
+    <string name="live_updates_onboarding_positive_on">확인</string>
+    <string name="live_updates_onboarding_positive_off">설정으로 이동</string>
+    <string name="live_updates_onboarding_negative_off">닫기</string>
+    <string name="pref_live_update_display" formatted="false">실시간 업데이트 표시</string>
+    <string name="pref_live_update_display_summary" formatted="false">상태 표시줄에 표시:</string>
+    <string name="pref_live_update_display_help" formatted="false">상태 표시줄에 실시간 업데이트 칩을 표시할 시점을 선택하세요.</string>
+    <string name="pref_live_update_display_charging" formatted="false">충전 중에만</string>
+    <string name="pref_live_update_keep_main_notification" formatted="false">기본 알림 유지</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">실시간 업데이트가 활성화된 동안에도 기본 알림을 표시할까요?</string>
+    <string name="pref_live_update_keep_main_notification_help" formatted="false">이 옵션을 켜면 상태 표시줄 칩과 함께 기본 알림도 계속 표시됩니다.</string>
+    <string name="pref_expanded_live_update" formatted="false">실시간 업데이트 세부정보 펼치기</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">실시간 업데이트 알림에 각 항목의 이름과 세부정보를 표시할까요?</string>
+    <string name="pref_expanded_live_update_help" formatted="false">실시간 업데이트 알림은 항상 펼쳐진 상태로 표시됩니다. 이 옵션을 켜면 실시간 업데이트에 ‘남은 시간’, ‘상태 변경 후 경과 시간’, 각 ‘주요 측정값’을 항목 이름과 함께 한 줄씩 표시합니다.</string>
+    <string name="pref_chip_content" formatted="false">칩 내용</string>
+    <string name="pref_chip_content_summary" formatted="false">칩에 어떤 값을 어떤 순서로 표시할까요?</string>
+    <string name="pref_chip_content_help" formatted="false">상태 표시줄 칩에 번갈아 표시할 값을 선택하고 순서를 정하세요. 하나 이상의 값을 선택해야 합니다.</string>
+    <string name="pref_chip_switching_interval" formatted="false">전환 간격</string>
+    <string name="pref_chip_switching_interval_summary" formatted="false">칩에 선택한 다음 값을 표시하는 간격 선택</string>
+    <string name="pref_chip_switching_interval_help" formatted="false">칩에 선택한 다음 값을 표시하는 간격을 선택하세요. 두 개 이상의 값을 선택하고 ‘실시간 업데이트 표시’를 ‘사용 안 함’ 이외의 값으로 설정하면 이 옵션을 사용할 수 있습니다.</string>
+    <string name="pref_chip_switching_interval_custom_message" formatted="false">간격을 초 단위로 입력하세요(1~3600).</string>
+    <string name="pref_chip_switching_interval_error" formatted="false">1~3600 사이의 값을 입력하세요.</string>
+    <string name="chip_switching_interval_2_seconds" formatted="false">2\u00A0초</string>
+    <string name="chip_switching_interval_5_seconds" formatted="false">5\u00A0초</string>
+    <string name="chip_switching_interval_10_seconds" formatted="false">10\u00A0초</string>
+    <string name="chip_switching_interval_15_seconds" formatted="false">15\u00A0초</string>
+    <string name="chip_switching_interval_30_seconds" formatted="false">30\u00A0초</string>
+    <string name="chip_switching_interval_custom">직접 설정</string>
+    <string name="pref_chip_indicate_charging" formatted="false">충전 이모지 표시</string>
+    <string name="pref_chip_indicate_charging_summary" formatted="false">충전 중이거나 충전이 완료되면 번개 이모지를 표시할까요?</string>
+    <string name="pref_chip_indicate_charging_help" formatted="false">이 옵션을 켜면 충전 중이거나 충전이 완료되었을 때 상태 표시줄 칩의 값 옆에 번개 이모지가 표시됩니다.</string>
+
+    <string name="alarm_settings_subtitle" formatted="false">알람 설정</string>
+    <string name="alarm_settings" formatted="false">알람</string>
+    <string name="alarm_settings_help" formatted="false">배터리 상태가 특정 조건을 충족하면 Battery Monitor에서 알림을 받도록 설정할 수 있습니다. 예를 들어 배터리가 완전히 충전되거나 잔량이 20% 미만으로 떨어질 때 알림을 받을 수 있습니다.</string>
+    <string name="alarms_overview_channels_help" formatted="false">8가지 알람 유형을 언제든지 사용할 수 있습니다. 이벤트를 바로 켜거나 잔량 또는 온도 유형에서 ‘기준값 추가’를 사용하세요. 꺼진 값도 목록에 남아 있습니다. 각 기준값은 기본적으로 해당 알람 유형의 알림 설정을 공유합니다. 기준값 옆의 점 3개 메뉴에서 맞춤 설정을 만들고 별도의 Android 알림 채널을 관리할 수 있습니다. 중복된 기존 항목은 알람 하나로 표시되며 스위치를 전환하면 모든 복사본에 적용됩니다. 충전 및 방전 알람은 예상 시간 계산에 쓰이는 목표 잔량을 따르며 충전을 제어하지 않습니다. 채널이 차단되거나 모니터링이 중지되어도 저장된 스위치 상태는 바뀌지 않습니다.\n
+    Android 알림 설정을 열어 알림을 허용하거나 차단하고 각 채널의 소리, 진동, 전송 방식을 설정하세요. 알람 규칙을 켜도 차단된 알림 채널은 차단 상태로 유지됩니다.</string>
+    <plurals name="alarms_active_count">
+        <item quantity="other">알람 %1$d개 켜짐</item>
+    </plurals>
+    <string name="channel_group_name_alarms" formatted="false">알람</string>
+    <string name="alarm_notification_title">배터리 알람</string>
+    <string name="alarm_type_fully_charged" formatted="false">충전 완료</string>
+    <string name="alarm_fully_charged" formatted="false">배터리가 완전히 충전되었습니다</string>
+    <string name="alarms_targets_group">충전 및 방전 목표</string>
+    <string name="alarms_charging_target">충전 목표 도달</string>
+    <string name="alarm_type_charging_target_reached" formatted="false">충전 목표 도달</string>
+    <string name="alarm_charging_target_reached" formatted="true">충전 목표 도달: %1$d%%</string>
+    <string name="alarms_discharging_target">방전 목표 도달</string>
+    <string name="alarm_type_discharging_target_reached" formatted="false">방전 목표 도달</string>
+    <string name="alarm_discharging_target_reached" formatted="true">방전 목표 도달: %1$d%%</string>
+    <string name="alarm_type_charge_drops" formatted="false">잔량이 다음 값까지 감소할 때</string>
+    <string name="alarm_charge_drops" formatted="false">"배터리 잔량이 다음 값 이하로 감소: "</string>
+    <string name="alarm_type_charge_rises" formatted="false">잔량이 다음 값까지 증가할 때</string>
+    <string name="alarm_charge_rises" formatted="false">"배터리 잔량이 다음 값 이상으로 증가: "</string>
+    <string name="alarm_type_temperature_drops" formatted="false">온도가 다음 값까지 내려갈 때</string>
+    <string name="alarm_temp_drops" formatted="false">"배터리 온도가 다음 값 이하로 하락: "</string>
+    <string name="alarm_type_temperature_rises" formatted="false">온도가 다음 값까지 올라갈 때</string>
+    <string name="alarm_temp_rises" formatted="false">"배터리 온도가 다음 값 이상으로 상승: "</string>
+    <string name="alarms_android_problem">Android에서 보고한 문제</string>
+    <string name="alarms_android_problem_summary">시스템에서 보고한 배터리 문제이며, 용량을 기준으로 계산한 배터리 건강 상태(%)가 아닙니다</string>
+    <string name="alarm_type_health_failure" formatted="false">배터리 상태 이상</string>
+    <string name="alarm_health_failure" formatted="false">"배터리 건강 상태: "</string>
+    <string name="pref_alarm_threshold" formatted="false">기준값</string>
+    <string name="pref_alarm_threshold_help" formatted="false">잔량 및 온도 알람은 기준값을 설정한 후 규칙을 저장하세요. 새 기준값은 저장 후 활성화됩니다. 측정값이 선택한 방향으로 기준값에 도달하거나 기준값을 넘으면 알람이 울립니다. 기준값과 같은 측정값이 반복되어도 알람은 반복되지 않습니다. 이미 기준값을 넘어선 상태에서 모니터링을 시작하거나 규칙을 가져오거나 켜도 알람은 즉시 울리지 않습니다. 이후 다시 기준값을 통과해야 울립니다.</string>
+    <string name="alarms_add_threshold">기준값 추가</string>
+    <string name="alarms_edit_threshold">기준값 수정</string>
+    <string name="alarms_edit_existing">기존 기준값 수정</string>
+    <string name="alarms_threshold_edit_help" formatted="false">기준값 옆의 점 3개 메뉴를 열고 ‘기준값 수정’을 선택하세요. 수정해도 켜짐 또는 꺼짐 상태는 유지됩니다. 알람을 삭제하려면 수정 화면에서 ‘알람 삭제’를 선택하고 삭제를 확인하세요. 해당 기준값의 모든 복사본이 삭제됩니다.</string>
+    <string name="alarms_new_enabled">추가하면 알람이 켜집니다.</string>
+    <string name="alarms_edit_keeps_enabled">수정해도 현재 켜짐 또는 꺼짐 상태는 유지됩니다.</string>
+    <string name="alarms_enabled">켜짐</string>
+    <string name="alarms_disable">끄기</string>
+    <string name="alarms_options">옵션: %1$s</string>
+    <string name="alarms_options_tooltip">옵션</string>
+    <string name="alarms_numeric_range">%1$d~%2$d 사이의 정수를 입력하세요.</string>
+    <string name="alarms_temperature_range">%1$d~%2$d 사이의 숫자를 소수점 이하 한 자리까지 입력하세요.</string>
+    <string name="alarms_duplicate">이 유형에 같은 기준값이 이미 있습니다.</string>
+    <string name="alarms_discard_confirmation">이 알람의 변경사항을 취소할까요?</string>
+    <string name="alarms_discard">변경사항 취소</string>
+    <string name="menu_delete_alarm" formatted="false">알람 삭제</string>
+    <string name="alarms_delete_threshold_confirmation">%1$s — %2$s 항목을 삭제할까요? 해당 기준값의 모든 복사본이 삭제됩니다.</string>
+    <string name="alarms_notifications_disabled">알림이 꺼져 있습니다. 알람 알림을 받으려면 Android 설정에서 알림을 켜세요.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">이 앱의 알람 알림 그룹이 꺼져 있습니다. 알람 알림을 받으려면 Android 설정에서 이 그룹을 켜세요.</string>
+    <string name="alarms_open_notification_settings">Android 알림 설정 열기</string>
+    <string name="alarm_chan_disabled" formatted="false">이 알람 유형의 공유 채널에서 알림이 꺼져 있습니다.</string>
+    <string name="alarms_android_channel_settings">Android 알림 설정</string>
+    <string name="alarms_custom_create">맞춤 설정 만들기</string>
+    <string name="alarms_custom_edit">맞춤 설정 수정</string>
+    <string name="alarms_custom_remove">맞춤 설정 삭제</string>
+    <string name="alarms_playback">소리 재생</string>
+    <string name="alarms_playback_once">한 번 재생</string>
+    <string name="alarms_playback_repeat">반복</string>
+    <string name="alarms_playback_help">알림창을 열거나 알림을 지우면 반복 재생이 중지됩니다.</string>
+    <string name="alarms_volume_category">음량 유형</string>
+    <string name="alarms_volume_notifications" formatted="false">알림</string>
+    <string name="alarms_volume_alarms" formatted="false">알람</string>
+    <string name="alarms_volume_media">미디어</string>
+    <string name="alarms_volume_help">기기에서 지원하는 경우 Android가 요청한 음량 유형을 사용합니다.</string>
+    <string name="alarms_volume_media_help">‘미디어’를 선택해도 Android에서 알림 음량을 사용할 수 있습니다.</string>
+    <string name="alarms_volume_mismatch">‘%1$s’ 유형을 선택했습니다. Android에서는 이 채널의 오디오 용도를 ‘%2$s’ 유형으로 등록했습니다.</string>
+    <string name="alarms_retry_volume">다시 시도</string>
+    <string name="alarms_replace_channel_title">음량 유형을 변경할까요?</string>
+    <string name="alarms_replace_channel_message">Android에서 새 알림 채널을 만들어야 합니다. Android에서 허용하는 범위 내에서 소리, 진동, 중요도 설정을 복사합니다. 다른 알림 옵션은 초기화될 수 있습니다.</string>
+    <string name="alarm_custom_channel_name">%1$s %2$s</string>
+    <string name="alarm_inactive_channel_name">%1$s(이전)</string>
+    <string name="alarm_stop_action">알람 중지</string>
+    <string name="alarms_options_title" formatted="false">알람 옵션</string>
+    <string name="pref_dismiss_low_battery_on_recovery">배터리 잔량 회복 시 부족 알람 해제</string>
+    <string name="pref_dismiss_low_battery_on_recovery_summary">배터리 잔량이 기준값을 초과하면 배터리 부족 알림을 지웁니다. 다른 알람 알림은 유지됩니다</string>
+    <string name="pref_dismiss_low_battery_on_recovery_help">배터리 잔량이 기준값을 초과하면 배터리 부족 알림을 지웁니다. 다른 알람 알림은 유지됩니다.</string>
+    <string name="alarms_settings_unavailable">Android 알림 설정을 열 수 없습니다</string>
+    <string name="alarms_target_unknown">목표를 확인할 수 없습니다. 예상 시간 설정을 여세요.</string>
+    <string name="alarms_monitor_stopped">모니터링이 중지되었습니다. 저장된 알람 조건을 확인하지 않습니다.</string>
+    <string name="alarms_monitor_unconfirmed">현재 모니터링 서비스에 연결되어 있지 않습니다. 알람 조건을 확인 중인지 알 수 없습니다.</string>
+    <string name="alarms_state_unknown">알람 설정을 사용할 수 없음</string>
+    <string name="alarms_stale">이전 설정이 표시됩니다. 변경하기 전에 새로고침하세요.</string>
+    <string name="alarms_conflict">저장된 알람이 변경되었습니다. 변경하기 전에 새로고침하세요. 기준값을 수정 중이라면 취소하고 다시 여세요.</string>
+    <string name="alarms_missing_rule">이 알람이 없거나 유효하지 않습니다. 알람 목록을 확인하세요.</string>
+    <string name="alarms_invalid_records">저장된 알람 중 일부가 유효하지 않습니다. 삭제되지 않은 해당 항목을 확인하세요.</string>
+    <string name="alarms_database_error">알람 데이터베이스에 접근할 수 없습니다. 다시 시도하세요.</string>
+    <string name="alarms_channel_registration_error">Android에서 알람 알림 채널을 설정할 수 없습니다. 다시 시도하세요.</string>
+    <string name="alarms_saved">알람 설정이 저장되었습니다</string>
+    <string name="alarms_saved_reload_failed">저장했지만 모니터링 서비스에 알리지 못했습니다. 모니터링 상태를 확인하세요.</string>
+    <string name="alarms_saved_channels_failed">저장했지만 알림 채널을 업데이트하지 못했습니다. Android 알림 설정을 확인하세요.</string>
+
+    <string name="history_range">기록 기간</string>
+    <string name="history_last_24h">최근 24\u00A0시간</string>
+    <string name="history_last_3d">최근 3\u00A0일</string>
+    <string name="history_last_7d">최근 7\u00A0일</string>
+    <string name="history_all_history">전체 기록</string>
+    <string name="history_custom_range">기간 직접 설정</string>
+    <string name="history_month">월</string>
+    <string name="history_year">연도</string>
+    <string name="history_from">시작일: %1$s</string>
+    <string name="history_through">종료일: %1$s</string>
+    <string name="history_calendar_days">현지 시간대를 기준으로 선택한 시작일과 종료일을 모두 포함합니다.</string>
+    <string name="history_invalid_range">올바른 날짜 범위를 입력하세요.</string>
+    <string name="history_invalid_month">올바른 월을 입력하세요(1~12).</string>
+    <string name="history_invalid_year">올바른 연도를 입력하세요(1970~9999).</string>
+    <string name="history_calendar_period_unavailable">이 기간의 시작일은 지원되는 기록 범위보다 이릅니다.</string>
+    <string name="history_change_range">변경</string>
+    <string name="history_charts">차트</string>
+    <string name="history_level">잔량</string>
+    <string name="history_level_24h">잔량 · 최근 24\u00A0시간</string>
+    <string name="history_battery_level">배터리 잔량</string>
+    <string name="history_observations">연속 측정값이 아닌 저장된 관측값입니다. 세로선은 전원 연결 및 해제와 재시작을 나타냅니다.</string>
+    <string name="history_chart_description">관측 구간은 %1$s부터 %2$s까지입니다. 최솟값 %3$s, 최댓값 %4$s. ‘이벤트’를 열고 기록을 탭하면 자세한 측정값을 확인할 수 있습니다.</string>
+    <string name="history_chart_linked_description">관측 구간은 %1$s부터 %2$s까지입니다. 최솟값 %3$s, 최댓값 %4$s. 관측값을 선택하면 ‘이벤트’ 열에 해당 이벤트가 강조 표시됩니다.</string>
+    <string name="history_last_reading">마지막으로 저장된 측정값 · %1$s</string>
+    <string name="history_selected_reading">선택한 관측값 · %1$s</string>
+    <string name="history_reading_range_label">측정값 범위</string>
+    <string name="history_previous_point">이전 관측값</string>
+    <string name="history_next_point">다음 관측값</string>
+    <string name="history_previous_page">이전 페이지</string>
+    <string name="history_next_page">다음 페이지</string>
+    <string name="history_connections">전원 연결</string>
+    <string name="history_events">이벤트</string>
+    <string name="history_event_counts">연결(짧은 파선): %1$d · 연결 해제(긴 파선): %2$d · 재부팅(점선): %3$d</string>
+    <string name="history_all_types">모든 유형</string>
+    <string name="history_filtered_types">유형: %1$d/%2$d</string>
+    <string name="history_newest">최신순</string>
+    <string name="history_oldest">오래된순</string>
+    <string name="history_today">오늘 · %1$s</string>
+    <string name="history_yesterday">어제 · %1$s</string>
+    <string name="history_system_event">시스템 이벤트</string>
+    <string name="history_disconnected">전원 연결 해제됨</string>
+    <string name="history_charge_started">충전 시작됨</string>
+    <string name="history_status_plugged_in" formatted="false">전원 연결됨</string>
+    <string name="history_status_not_charging" formatted="false">충전 안 함</string>
+    <string name="history_status_fully_charged" formatted="false">충전 완료</string>
+    <string name="history_periodic_measurement">배터리 측정</string>
+    <plurals name="history_component_readings">
+        <item quantity="other">항목별 측정값 %d개</item>
+    </plurals>
+    <string name="history_raw_observations">저장된 관측값입니다. 세부정보에서 사용 가능한 측정값과 측정 시간을 확인할 수 있습니다.</string>
+    <string name="history_export_selected">선택한 기간 내보내기</string>
+    <string name="history_import_json">JSON 백업에서 로그 가져오기</string>
+    <string name="history_delete_selected">선택한 기간 삭제</string>
+    <string name="history_delete_selected_confirm">선택한 기간의 로그를 삭제할까요?</string>
+    <string name="history_delete_all">모든 로그 삭제</string>
+    <string name="history_deleted">로그를 삭제했습니다</string>
+    <string name="history_load_failed">기록을 읽을 수 없습니다</string>
+    <string name="history_operation_failed">작업에 실패했습니다. 파일 접근 권한을 확인하고 다시 시도하세요.</string>
+    <string name="history_open_fullscreen">전체 화면 차트 열기</string>
+    <string name="history_chart_description_fullscreen">%1$s. 관측 기간: %2$s~%3$s.</string>
+    <string name="history_chart_select_point">관측값 선택</string>
+    <string name="history_chart_events">차트 이벤트</string>
+    <string name="history_chart_1h">최근 1\u00A0시간</string>
+    <string name="history_chart_6h">최근 6\u00A0시간</string>
+    <string name="history_chart_zoom_in">확대</string>
+    <string name="history_chart_zoom_out">축소</string>
+    <string name="history_chart_pan_left">이전 시간 구간</string>
+    <string name="history_chart_pan_right">다음 시간 구간</string>
+    <string name="history_chart_reset">선택한 기간에 맞추기</string>
+    <string name="history_chart_compare">비교</string>
+    <string name="history_chart_no_comparison">없음</string>
+    <string name="history_chart_more">차트 작업 더보기</string>
+    <string name="history_chart_settings">차트 표시 설정</string>
+    <string name="history_chart_display_style">표시 방식</string>
+    <string name="history_chart_connected">측정값을 선으로 연결</string>
+    <string name="history_chart_points">점만 표시</string>
+    <string name="history_chart_value_scale">값의 척도</string>
+    <string name="history_chart_linear">선형</string>
+    <string name="history_chart_logarithmic">로그</string>
+    <string name="history_chart_log_unavailable">로그 척도를 사용하려면 선택한 두 지표의 관측값이 모두 양수여야 합니다.</string>
+    <string name="history_chart_scale">Y축 범위</string>
+    <string name="history_chart_scale_auto">자동 · 화면에 보이는 관측값</string>
+    <string name="history_chart_scale_fixed">고정 · 선택한 전체 기간</string>
+    <string name="history_chart_scale_manual">세로 배율 직접 조정</string>
+    <string name="history_chart_y_auto">Y축: 자동</string>
+    <string name="history_chart_y_fixed">Y축: 고정</string>
+    <string name="history_chart_y_manual">Y축: 수동</string>
+
+    <string name="history_components">구성요소</string>
+    <string name="history_component_average_power">평균 전력</string>
+    <string name="history_component_energy">부팅 후 에너지 사용량</string>
+    <string name="history_component_subsystems">하위 시스템</string>
+    <string name="history_component_rails">전원 레일</string>
+    <string name="history_component_subsystem">하위 시스템</string>
+    <string name="history_component_rail">전원 레일</string>
+    <string name="history_component_filter">이름으로 필터링</string>
+    <string name="history_component_no_matching">일치하는 모니터 없음</string>
+    <string name="history_component_apply">적용</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s(%2$s초 동안)</string>
+
+    <string name="logs_empty" formatted="false">로그가 비어 있습니다.</string>
+    <string name="configure_log_filter" formatted="false">표시할 로그 항목을 선택하세요.</string>
+    <string name="menu_show_seconds" formatted="false">초 표시</string>
+    <string name="menu_hide_seconds" formatted="false">초 숨기기</string>
+    <string name="menu_clear" formatted="false">지우기</string>
+    <string name="confirm_clear_logs" formatted="false">모든 로그를 삭제할까요?</string>
+    <string name="after_nh_mm_unplugged" formatted="true">전원 연결 해제 후 %1$d시간 %2$d분 경과</string>
+    <string name="after_nh_mm_plugged_in" formatted="true">전원 연결 후 %1$d시간 %2$d분 경과</string>
+    <string name="after_nm_ms_unplugged" formatted="true">전원 연결 해제 후 %1$d분 %2$d초 경과</string>
+    <string name="after_nm_ms_plugged_in" formatted="true">전원 연결 후 %1$d분 %2$d초 경과</string>
+    <string name="pref_cat_logging" formatted="false">기록 저장</string>
+    <string name="pref_enable_logging" formatted="false">기록 저장 사용</string>
+    <string name="pref_enable_logging_summary" formatted="false">배터리 상태 변화를 기록할까요?</string>
+    <string name="pref_enable_logging_help" formatted="false">‘기록’에서 볼 수 있도록 배터리 관측값과 상태 변화를 저장합니다. 측정 항목에는 잔량, 온도, 전압, 보정 전 순간 전류, 남은 전하량이 포함됩니다. 전력은 표시하거나 내보낼 때 전압과 전류로 계산하며 따로 저장하지 않습니다. 기록 저장을 꺼도 기존 기록은 삭제되지 않으며 시간 예측은 계속됩니다.</string>
+    <string name="pref_history_sampling_mode">절전 상태에서 측정</string>
+    <string name="pref_history_sampling_standard">표준</string>
+    <string name="pref_history_sampling_exact_alarm">정확한 시각에 CPU 깨우기</string>
+    <string name="pref_history_sampling_keep_cpu_awake">CPU를 깨어 있는 상태로 유지</string>
+    <string name="pref_history_sampling_mode_help">기기가 절전 상태일 때 Battery Monitor에서 측정값을 기록하는 방식을 선택하세요. ‘표준’에서는 기록에 공백이 생길 수 있습니다. ‘정확한 시각에 CPU 깨우기’은 CPU를 잠깐 깨워 측정합니다. ‘CPU를 깨어 있는 상태로 유지’는 배터리를 더 소모합니다. 마지막 두 옵션은 2분 간격으로 측정하는 것을 목표로 하며, 사용하려면 Battery Monitor의 배터리 최적화를 꺼야 합니다.</string>
+    <string name="pref_chart_gap_threshold">차트 공백 기준</string>
+    <string name="pref_chart_gap_never">공백 없이 표시</string>
+    <string name="pref_chart_gap_custom_message">1보다 큰 정수를 분 단위로 입력하세요.</string>
+    <string name="pref_chart_gap_threshold_help">차트에서 측정값을 선으로 연결할 최대 시간 간격을 설정하세요. 이보다 간격이 길면 ‘기록’ 탭과 ‘배터리 추이’ 위젯에 공백이 표시됩니다. ‘공백 없이 표시’를 선택하면 시간 간격에 관계없이 저장된 측정값을 연결합니다.</string>
+    <string name="pref_max_log_age" formatted="false">최대 로그 보관 기간</string>
+    <string name="pref_max_log_age_help" formatted="false">기록 저장이 켜져 있으면 기록을 정리할 때 선택한 기간보다 오래된 로그가 자동으로 삭제됩니다. ‘제한 없음’을 선택하면 직접 삭제할 때까지 보관합니다. 자동 내보내기가 켜져 있으면 Battery Monitor는 오래된 항목을 삭제하기 전에 대기 중인 로그를 내보냅니다. 내보내기에 실패하면 삭제하지 않습니다.</string>
+    <string name="age_1_day" formatted="false">1\u00A0일</string>
+    <string name="age_2_days" formatted="false">2\u00A0일</string>
+    <string name="age_4_days" formatted="false">4\u00A0일</string>
+    <string name="age_1_week" formatted="false">1\u00A0주</string>
+    <string name="age_2_weeks" formatted="false">2\u00A0주</string>
+    <string name="age_3_weeks" formatted="false">3\u00A0주</string>
+    <string name="age_4_weeks" formatted="false">4\u00A0주</string>
+    <string name="age_no_limit" formatted="false">제한 없음</string>
+    <string name="log_export_mode_title" formatted="false">로그 내보내기</string>
+    <string name="log_export_append" formatted="false">기존 파일에 추가</string>
+    <string name="log_export_append_description" formatted="false">CSV 및 JSON 파일에 추가할 수 있습니다. 선택한 형식의 기존 파일을 지정하세요. 마지막으로 직접 내보낸 이후의 로그만 추가됩니다.</string>
+    <string name="log_json_append_invalid" formatted="false">지원되는 버전의 읽을 수 있는 Battery Monitor JSON 기록 파일을 선택하세요. 최대 크기는 16 MB입니다.</string>
+    <string name="log_export_recovery_required" formatted="true">복원하려면 저장장치를 다시 연결한 후 같은 파일로 다시 내보내세요. 원본 파일은 앱 저장공간(%1$s)에 보관됩니다.</string>
+    <string name="log_export_all_logs" formatted="false">전체</string>
+    <string name="log_export_from_last" formatted="false">마지막 내보내기 이후</string>
+    <string name="pref_auto_log_export_title" formatted="false">새 로그를 주기적으로 폴더에 저장</string>
+    <string name="pref_auto_log_export_set_summary" formatted="true">%1$s · %2$s · %3$s\n
+    %4$s</string>
+    <string name="pref_auto_log_export_setup_summary" formatted="false">로그 자동 백업 설정</string>
+    <string name="pref_disable_auto_log_export" formatted="false">로그 자동 내보내기 취소</string>
+    <string name="pref_auto_log_export_frequency" formatted="false">내보내기 주기</string>
+    <string name="pref_auto_log_export_mode" formatted="false">파일 처리 방식</string>
+    <string name="pref_auto_log_export_format" formatted="false">내보내기 형식</string>
+    <string name="pref_auto_log_export_directory" formatted="false">폴더 변경</string>
+    <string name="pref_auto_log_export_path" formatted="true">경로: %1$s</string>
+    <string name="auto_log_export_help" formatted="false">폴더, 주기, 형식을 선택한 후 매번 별도 파일을 만들지 한 파일에 계속 추가할지 선택하세요. 일반적으로 이전 자동 내보내기 이후의 로그를 저장합니다. 계속 추가할 파일을 새로 만들 때는 사용 가능한 모든 로그를 포함합니다. 기기가 유휴 상태일 때는 Android가 내보내기를 지연시킬 수 있습니다. 기록 저장을 계속 켜 두어야 합니다.\n
+    CSV는 스프레드시트나 텍스트 편집기에서 사용하기 좋습니다. 보정 전 전류와 그 출처, 남은 전하량, 배율, 보정된 전류 및 전력이 포함됩니다. 내보낼 때 선택한 배율이 모든 측정값에 적용됩니다. JSON은 백업용으로 로그 데이터의 구조를 유지합니다. 전류, 남은 전하량, 전력 중 확인할 수 없는 값의 셀은 비워 둡니다.\n
+    내보내기 간격은 로그 보관 기간보다 길 수 없습니다. 폴더를 변경하려면 Android에서 앱에 해당 폴더 접근 권한을 부여해야 합니다. 자동 내보내기를 꺼도 저장된 로그와 기존 파일은 그대로 유지됩니다.</string>
+    <string name="auto_log_export_mode_new_file" formatted="false">새 파일 만들기</string>
+    <string name="auto_log_export_mode_append" formatted="false">기존 파일에 새 로그 추가</string>
+    <string name="log_csv_column_with_unit">%1$s (%2$s)</string>
+    <string name="date" formatted="false">날짜</string>
+    <string name="time" formatted="false">시간</string>
+    <string name="status" formatted="false">상태</string>
+    <string name="charge" formatted="false">배터리_잔량_백분율</string>
+    <string name="temperature" formatted="false">섭씨_온도</string>
+    <string name="temperature_f" formatted="false">화씨_온도</string>
+    <string name="voltage" formatted="false">전압_볼트</string>
+    <string name="file_written" formatted="false">선택한 위치에 파일을 저장했습니다</string>
+
+    <string name="widget_status">배터리 상태</string>
+    <string name="widget_measurements">배터리 측정값</string>
+    <string name="widget_trend">배터리 추이</string>
+    <string name="circle_widget" formatted="false">원형(이전)</string>
+    <string name="full_widget" formatted="false">전체(이전)</string>
+    <string name="widget_configure_title">위젯 맞춤설정</string>
+    <string name="widget_customize">맞춤설정</string>
+    <string name="widget_follow_app">앱 설정 따르기</string>
+    <string name="widget_status_extra">추가 측정값</string>
+    <string name="widget_metric_selection">측정 항목 및 순서</string>
+    <string name="widget_metric_selection_hint">측정 항목을 2~4개 선택하세요. 화살표로 순서를 변경할 수 있습니다.</string>
+    <string name="widget_background_opacity">배경 불투명도</string>
+    <string name="widget_background_opacity_error">0~100 사이의 정수를 입력하세요.</string>
+    <string name="widget_transparent_warning">배경을 투명하게 설정하면 배경화면에 따라 가독성이 달라집니다.</string>
+    <string name="widget_y_axis_labels">Y축 값 표시</string>
+    <string name="widget_tap_action">탭할 때 실행할 작업</string>
+    <string name="widget_measurement_details">측정 세부정보</string>
+    <string name="widget_preview">위젯 미리보기</string>
+    <string name="widget_preview_note">위젯 크기는 런처에서 설정하며 미리보기에는 마지막 모니터링 측정값이 사용됩니다.</string>
+    <string name="widget_read_at">측정값 %1$s</string>
+    <string name="widget_observed_range">관측 구간 %1$s~%2$s</string>
+    <string name="widget_chart_description">%1$s부터 %2$s까지 저장된 배터리 잔량입니다. 최솟값 %3$s, 최댓값 %4$s.</string>
+    <string name="widget_save_failed">이 위젯을 저장할 수 없습니다. 다시 시도하세요.</string>
+    <string name="widget_invalid_instance">이 위젯은 더 이상 사용할 수 없습니다</string>
+
+    <string name="settings_activity_subtitle" formatted="false">설정</string>
+    <string name="settings_overview" formatted="false">개요</string>
+    <string name="settings_overview_help" formatted="false">설정은 ‘일반’, ‘현재 상태’, ‘예상 시간’, ‘기본 알림’, ‘고급’, ‘백업 및 복원’으로 나뉩니다. 검색으로 원하는 옵션을 찾아보세요. 각 페이지에는 해당 설정에 대한 도움말이 있습니다. ‘진단’은 사이드바에서 별도로 열 수 있습니다.</string>
+    <string name="settings_search_hint">설정 검색</string>
+    <string name="search_clear">검색어 지우기</string>
+    <string name="settings_search_no_results">일치하는 설정 없음</string>
+    <string name="settings_dependency_disabled">이 설정을 변경하려면 위의 관련 옵션을 켜거나 설정하세요</string>
+    <string name="other_settings" formatted="false">일반</string>
+    <string name="settings_general_summary">언어, 모양, 온도 단위, 시간 표시 형식</string>
+    <string name="other_settings_help" formatted="false">색상 팔레트, 밝기, 앱 언어, 온도 단위, 시간 표시 형식, 기기 재시작 후 모니터링 시작 여부를 선택하세요.</string>
+    <string name="settings_legacy_general">기타</string>
+    <string name="pref_cat_language" formatted="false">언어 및 표시 형식</string>
+    <string name="pref_change_app_language" formatted="false">앱 언어</string>
+    <string name="pref_change_app_language_help" formatted="false">Battery Monitor에서 사용할 언어를 선택하세요. 시스템 기본값을 선택하면 기기의 언어를 따릅니다.</string>
+    <string name="settings_app_language_unavailable">시스템의 앱 언어 선택 기능은 Android 13 이상에서 사용할 수 있습니다</string>
+    <string name="settings_app_language_unavailable_help">시스템의 앱 언어 선택 기능은 Android 13 이상에서 사용할 수 있습니다.</string>
+    <string name="pref_temperature_unit" formatted="false">온도 단위</string>
+    <string name="pref_temperature_unit_help" formatted="false">배터리 온도를 섭씨와 화씨 중 어떤 단위로 표시할지 선택하세요.</string>
+    <string name="celsius" formatted="false">섭씨</string>
+    <string name="fahrenheit" formatted="false">화씨</string>
+    <string name="pref_long_duration_format" formatted="false">긴 시간 표시 형식</string>
+    <string name="pref_long_duration_format_help" formatted="false">‘일 및 시간’은 24\u00A0시간이 지나면 1일 3시간처럼 일 단위를 사용합니다. ‘시간만’은 27시간처럼 전체 기간을 시간 단위로 표시합니다.</string>
+    <string name="long_duration_format_days_and_hours" formatted="false">일 및 시간</string>
+    <string name="long_duration_format_hours_only" formatted="false">시간만</string>
+    <string name="settings_appearance">모양</string>
+    <string name="settings_color_palette">색상 팔레트</string>
+    <string name="settings_color_palette_summary">시스템 색상 또는 ‘배터리 블루’ 사용</string>
+    <string name="settings_color_palette_help">시스템 색상 또는 ‘배터리 블루’를 사용하세요.</string>
+    <string name="settings_color_palette_material_you">Material You</string>
+    <string name="settings_color_palette_battery_blue">배터리 블루</string>
+    <string name="settings_color_palette_unavailable">시스템 색상은 Android 12 이상에서 사용할 수 있습니다. 이 기기에서는 ‘배터리 블루’를 사용합니다.</string>
+    <string name="settings_color_palette_unsupported_help" formatted="false">시스템 색상 또는 ‘배터리 블루’를 사용하세요.\n
+    시스템 색상은 Android 12 이상에서 사용할 수 있습니다. 이 기기에서는 ‘배터리 블루’를 사용합니다.</string>
+    <string name="settings_brightness">밝기</string>
+    <string name="settings_brightness_summary">시스템 설정을 따르거나 밝게, 어둡게, 완전한 검은색 중에서 선택</string>
+    <string name="settings_brightness_help">시스템 설정을 따르거나 밝게, 어둡게, 완전한 검은색 중에서 선택하세요.</string>
+    <string name="settings_brightness_system">시스템</string>
+    <string name="settings_brightness_light">밝게</string>
+    <string name="settings_brightness_dark">어둡게</string>
+    <string name="settings_brightness_true_black">완전한 검은색</string>
+    <string name="settings_color_battery_by_level">잔량에 따라 배터리 색상 변경</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">30% 미만은 빨간색, 30~59%는 노란색, 60% 이상은 초록색으로 표시할까요?</string>
+    <string name="settings_color_battery_by_level_help">테마 색상을 사용하려면 이 옵션을 끄세요. 각 ‘배터리 상태’ 위젯에는 별도의 설정이 있습니다.</string>
+
+    <string name="background_service_starting" formatted="false">Battery Monitor 시작 중…</string>
+    <string name="monitoring_state_save_failed">모니터링 상태를 저장할 수 없습니다. 사용 가능한 저장공간을 확인하고 다시 시도하세요.</string>
+    <string name="battery_optimized" formatted="false">백그라운드 모니터링</string>
+    <string name="battery_optimized_message" formatted="false">백그라운드 실행을 제한 없이 허용하면 모니터링이 더 안정적으로 작동할 수 있습니다. Android의 배터리 최적화로 인해 업데이트와 알람이 지연될 수 있습니다.\n
+    \n
+    백그라운드 실행을 제한 없이 허용하면 백그라운드에서 배터리 사용량이 늘어날 수 있습니다. 나중에 Android ‘설정’ → ‘앱’ → ‘Battery Monitor’ → ‘배터리’에서 변경할 수 있습니다. 메뉴 이름은 기기마다 다릅니다.</string>
+    <string name="pref_cat_autostart" formatted="false">자동 시작</string>
+    <string name="pref_autostart_at_boot" formatted="false">부팅 시 자동 시작</string>
+    <string name="pref_autostart_at_boot_summary" formatted="false">기기를 부팅할 때 Battery Monitor 시작</string>
+    <string name="pref_autostart_at_boot_help" formatted="false">‘항상’을 선택하면 기기를 재시작한 후 백그라운드 모니터링을 시작합니다. ‘사용 안 함’을 선택하면 부팅 시 자동으로 시작하지 않습니다. ‘종료 시 실행 중이었던 경우’는 Battery Monitor에서 마지막으로 모니터링을 시작했는지 중지했는지에 따라 결정됩니다. 앱을 닫거나 앱 프로세스를 종료해도 모니터링을 중지한 것으로 간주하지 않습니다. 위젯은 이 설정에 영향을 주지 않습니다.</string>
+    <string name="boot_pref_always" formatted="false">항상</string>
+    <string name="boot_pref_never" formatted="false">사용 안 함</string>
+    <string name="boot_pref_if_running" formatted="false">종료 시 실행 중이었던 경우</string>
+    <string name="settings_data_permissions">데이터 및 권한</string>
+    <string name="advanced_settings" formatted="false">고급</string>
+    <string name="advanced_settings_summary" formatted="false">특수한 용도에 맞게 추가 옵션으로 Battery Monitor 세부 설정 조정</string>
+    <string name="advanced_settings_help" formatted="false">특수 권한, 기록 저장, 로그 보관 기간 및 자동 내보내기를 관리하세요. ‘모니터링 작동’에서 권한, 모니터링 안정성 및 디버그 로그를 점검하고 관련 도구를 사용할 수 있습니다. 충전 목표 보고서를 만들려면 ‘제조사별 충전 목표 진단’을 여세요.</string>
+    <string name="pref_cat_privileged_access" formatted="false">특수 권한</string>
+    <string name="pref_use_adb_permissions">ADB로 부여한 권한 사용</string>
+    <string name="pref_use_adb_permissions_summary">ADB로 부여한 권한으로 배터리 데이터를 읽습니다. 명령어는 ‘도움말’을 참고하세요</string>
+    <string name="pref_use_shizuku">Shizuku 사용</string>
+    <string name="pref_use_shizuku_summary">Shizuku가 실행되는 동안 추가 배터리 데이터 읽기</string>
+    <string name="pref_use_root">루트 권한 사용</string>
+    <string name="pref_use_root_summary">루트 권한으로 추가 배터리 데이터 읽기</string>
+    <string name="pref_root_request_failed">Battery Monitor에서 루트 권한을 얻지 못했습니다</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Battery Monitor가 ‘진단’, ‘현재 상태’, ‘기록’에서 추가 측정값을 읽을 때 사용할 수 있는 접근 방식을 선택하세요. 각 스위치는 독립적으로 작동합니다.</string>
+    <string name="adb_help_commands_below">아래 ADB 명령어를 참고하세요.</string>
+    <string name="pref_use_shizuku_help">Shizuku를 설치하고 앱 내 안내에 따라 서비스를 시작하세요. 그런 다음 이 스위치를 켜고 권한 요청이 표시되면 Battery Monitor에 접근 권한을 부여하세요.\n
+    이 앱은 Shizuku에서 파생된 네 가지 앱(Shevery, Shizuku+, Shizako, Shizuku Next)도 기본적으로 지원합니다.</string>
+    <string name="pref_use_root_help">루팅된 기기에서는 이 스위치를 켠 후 Magisk 또는 사용 중인 루트 관리 앱에서 Battery Monitor의 슈퍼유저 권한 요청을 승인하세요.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS 권한으로 제조일, 최초 사용일 및 일부 Android 버전에서는 배터리 건강 상태를 확인할 수 있습니다. 기기에서 해당 값을 제공해야 합니다.</string>
+    <string name="adb_help_dump">DUMP 권한을 사용하면 Battery Monitor에서 Android 서비스 보고서를 읽을 수 있습니다. 기기에 따라 배터리 온도, 발열에 따른 성능 제한 상태, 충전 한도, 전원 공급원 및 배터리 부족 상태를 확인할 수 있습니다.</string>
+    <string name="adb_help_fine_power_monitors">이 권한을 지원하는 Android 빌드에서는 Battery Monitor가 구성요소별 에너지 사용량을 더 자주 읽을 수 있습니다.</string>
+    <string name="adb_help_grant">Android SDK Platform Tools가 설치된 컴퓨터에 USB 디버깅을 켠 기기를 연결하고 연결을 승인하세요. 부여할 권한마다 명령어를 하나씩 실행하세요.</string>
+    <string name="adb_help_persistence">부여된 권한은 재부팅 후에도 유지되며 연결을 해제해도 Shizuku 없이 작동합니다. ‘설정’ → ‘고급’에서 ‘ADB로 부여한 권한 사용’을 켜세요. ‘모니터링 작동’에서 각 권한을 확인하세요.</string>
+    <string name="adb_help_revoke">ADB 스위치를 꺼도 기기에 부여한 권한은 유지됩니다. 권한을 취소하려면 다시 연결한 후 아래에서 해당 명령어를 실행하세요.</string>
+    <string name="shizuku_not_running" formatted="false">Battery Monitor에 특수 권한을 부여하려면 Shizuku를 시작하세요</string>
+    <string name="shizuku_permission_denied_permanently" formatted="false">Shizuku에서 Battery Monitor에 직접 권한을 부여하세요</string>
+
+    <string name="diag_action_refresh" formatted="false">새로고침</string>
+    <string name="diag_status_loading" formatted="false">고급 배터리 통계 불러오는 중…</string>
+    <string name="diag_status_no_access" formatted="false">추가 배터리 측정값을 확인하려면 ADB로 부여한 권한, Shizuku 또는 루트 권한이 필요합니다.</string>
+    <string name="diag_status_waiting_permission" formatted="false">Shizuku 권한 대기 중…</string>
+    <string name="diag_status_no_stats" formatted="false">현재 이 기기에서 사용할 수 있는 고급 배터리 통계가 없습니다.</string>
+    <string name="diag_value_not_available" formatted="false">사용 불가</string>
+    <string name="diag_help_overview" formatted="false">모니터링 안정성, 저장된 예측 데이터, 배터리 데이터를 한곳에서 확인할 수 있습니다. Android 데이터는 루트 권한 없이도 사용할 수 있습니다. 추가 기기 데이터는 기기와 Battery Monitor에 부여된 권한에 따라 달라집니다.\n
+    ‘진단’이 열려 있는 동안 사용 가능한 Android 측정값을 자동으로 수집합니다. 값을 탭하면 측정값, 출처, 측정 시간을 확인하고 복사할 수 있습니다. ‘원시 데이터’에서 기기의 원래 키와 값을 확인할 수 있습니다. ADB로 부여한 권한, Shizuku 및 루트 권한으로 추가 측정값을 확인할 수 있습니다.</string>
+    <string name="diag_section_counters" formatted="false">카운터</string>
+    <string name="diag_help_counters" formatted="false">배터리 측정값에는 항목 이름과 단위가 표시됩니다. 남은 전하량은 mAh, 전류는 mA, 에너지는 mWh, 전압은 V, 온도는 선택한 단위, 전력은 W로 표시됩니다. 전류 배율은 계산된 전력에도 적용됩니다. 평균 전류와 사이클 수는 기기에서 지원하는 경우에만 확인할 수 있습니다.</string>
+    <string name="diag_field_charge_counter" formatted="false">남은 전하량 추정치</string>
+    <string name="diag_field_current_now" formatted="false">순간 전류</string>
+    <string name="diag_field_current_average" formatted="false">평균 전류</string>
+    <string name="diag_field_energy_counter" formatted="false">에너지 카운터</string>
+    <string name="diag_section_capacity" formatted="false">용량</string>
+    <string name="diag_help_capacity" formatted="false">완전 충전 용량, 설계 용량, 추정 건강 상태를 표시합니다. 추정 건강 상태는 완전 충전 용량을 설계 용량으로 나누어 계산하므로 정확도는 기기에서 보고한 값에 따라 달라집니다.</string>
+    <string name="diag_qg_power_limit">추정 방전 가능 전력</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Android 추정 용량</string>
+    <string name="diag_android_learned">Android에서 마지막으로 학습한 용량</string>
+    <string name="diag_android_min">Android에서 지금까지 학습한 최소 용량</string>
+    <string name="diag_android_max">Android에서 지금까지 학습한 최대 용량</string>
+    <string name="diag_miui_cycles">MIUI 서비스 사이클 수</string>
+    <string name="diag_field_cycle_count" formatted="false">사이클 수</string>
+    <string name="diag_field_equivalent_discharge_cycles">등가 방전 사이클 수</string>
+    <string name="diag_field_reported_capacity" formatted="false">보고된 용량</string>
+    <string name="diag_field_state_of_health" formatted="false">배터리 건강 상태</string>
+    <string name="diag_field_full_charge_capacity" formatted="false">완전 충전 용량</string>
+    <string name="diag_field_design_capacity" formatted="false">설계 용량</string>
+    <string name="diag_profile_capacity">공칭 용량(시스템 전력 프로필)</string>
+    <string name="diag_field_estimated_health" formatted="false">추정 건강 상태</string>
+    <string name="diag_capacity_inconsistent">보고된 용량이 서로 일치하지 않아 배터리 건강 상태를 신뢰할 수 있게 추정할 수 없습니다.</string>
+    <string name="diag_capacity_malformed">이 측정값은 µAh 단위의 정수가 아니므로 용량 및 건강 상태 계산에서 제외됩니다.</string>
+    <string name="diag_capacity_out_of_range">이 측정값은 지원되는 µAh 범위를 벗어나므로 용량 및 건강 상태 계산에서 제외됩니다.</string>
+    <string name="diag_charge_now_inconsistent">배터리 잔량이 0보다 큰데도 잔량계가 전하량을 0으로 보고했습니다. 이 측정값은 제외됩니다.</string>
+    <string name="diag_field_capacity_level" formatted="false">잔량 단계</string>
+    <string name="diag_capacity_critical">매우 낮음</string>
+    <string name="diag_capacity_low">낮음</string>
+    <string name="diag_capacity_high">높음</string>
+    <string name="diag_section_charging" formatted="false">충전</string>
+    <string name="diag_help_charging" formatted="false">최대 충전 전류 또는 전압, 충전 정책, 충전 상태, 잔량 단계 등 현재 사용 중인 충전 경로와 관련된 값을 표시합니다. 충전기와 충전 모드에 따라 값이 달라질 수 있습니다.\n
+    이 예상 시간은 Battery Monitor에 설정된 예측 방식으로 계산합니다. 목표 잔량은 충전이나 전원 종료를 제어하지 않습니다.</string>
+    <string name="diag_field_charge_time_remaining" formatted="false">남은 충전 시간</string>
+    <string name="diag_field_max_charging_current" formatted="false">최대 충전 전류</string>
+    <string name="diag_field_max_charging_voltage" formatted="false">최대 충전 전압</string>
+    <string name="diag_android_max_charging_current" formatted="false">최대 충전 전류(Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">최대 충전 전압(Android)</string>
+    <string name="diag_field_charging_policy" formatted="false">충전 정책</string>
+    <string name="diag_policy_default">기본값</string>
+    <string name="diag_policy_fixed_target">배터리 보호(고정 목표)</string>
+    <string name="diag_policy_adaptive_ac">적응형 충전</string>
+    <string name="diag_field_charging_state" formatted="false">충전 상태</string>
+    <string name="diag_charging_too_cold">온도가 너무 낮아 충전할 수 없음</string>
+    <string name="diag_charging_too_hot">온도가 너무 높아 충전할 수 없음</string>
+
+    <string name="diag_component_energy">구성요소별 에너지 사용량</string>
+    <string name="diag_power_monitor_unsupported">Android 15 이상 필요</string>
+    <string name="diag_power_monitor_unchecked">확인하지 않음</string>
+    <string name="diag_power_monitor_running">채널 확인 중…</string>
+    <string name="diag_power_monitor_empty">Android에서 반환한 채널 없음</string>
+    <string name="diag_power_monitor_filtered">지원되지 않는 유형의 채널만 반환됨</string>
+    <string name="diag_power_monitor_available">사용 가능한 채널 있음</string>
+    <string name="diag_power_monitor_timeout">채널 검색 시간 초과</string>
+    <string name="diag_power_monitor_provider_failed">모니터 제공 서비스에 연결할 수 없음</string>
+    <string name="diag_power_monitor_platform_failed">Android에서 채널 목록을 가져올 수 없음</string>
+    <string name="diag_power_monitor_denied">Android에서 접근 거부</string>
+    <string name="diag_power_monitor_read_timeout">채널 읽기 시간 초과</string>
+    <string name="diag_help_component_energy">각 카운터는 부팅 이후 전원 레일 또는 하위 시스템이 사용한 에너지를 표시합니다. Android는 전원 레일의 에너지를 직접 측정하며 하위 시스템의 에너지는 추정할 수 있습니다. 평균 전력은 두 표본 간의 에너지 변화량과 경과 시간으로 계산합니다. Android에서 캐시된 표본을 반환할 수 있습니다.\n
+    기기 전체 카운터에는 배터리로 작동한 시간과 충전기에 연결된 시간이 모두 포함됩니다. 전원 레일과 하위 시스템의 측정 범위가 겹칠 수 있습니다.</string>
+    <string name="diag_component_unavailable">감지된 채널을 읽을 수 없음</string>
+    <string name="diag_component_interval">관측 간격: %1$s</string>
+    <string name="diag_profile_title">시스템 전력 프로필</string>
+    <string name="diag_help_power_profile">기기 제조사가 소비 전력을 계산하는 데 쓰이는 고정 매개변수와 공칭 배터리 용량 등의 속성을 제공합니다.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">디스플레이</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">블루투스</string>
+    <string name="diag_profile_modem">모뎀</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">오디오</string>
+    <string name="diag_profile_video">동영상</string>
+    <string name="diag_profile_camera">카메라</string>
+    <string name="diag_profile_memory">메모리</string>
+    <string name="diag_profile_other">기타 구성요소</string>
+    <string name="diag_components_oem">제조사별 구성요소 측정값</string>
+    <string name="diag_help_oem_components">일부 기기는 제조사별 인터페이스를 통해 추가 에너지 또는 전력 정보를 제공합니다. 측정 세부정보에서 출처, 채널, 값이 오래되었는지 여부를 확인할 수 있습니다.</string>
+
+    <string name="diag_section_service" formatted="false">Android 배터리 서비스</string>
+    <string name="diag_help_service" formatted="false">Android 배터리 브로드캐스트와 접근 가능한 경우 dumpsys battery에서 가져온 원래 이름과 값을 표시합니다. 충전 전원, 배터리 상태, 온도, 전압 등 배터리 서비스의 상태 정보가 포함될 수 있습니다.</string>
+    <string name="diag_section_oem_battery">기기 배터리 측정값</string>
+    <string name="diag_section_oem_charging">기기 충전 측정값</string>
+    <string name="diag_section_oem_raw">기기별 원시 측정값</string>
+    <string name="diag_google_charging_state">Google 충전 상태(CSI)</string>
+    <string name="diag_google_charging_policy">Google 충전 정책 투표값</string>
+    <string name="diag_google_charging_speed">상대 충전 속도</string>
+    <string name="diag_google_charge_to_limit">Google 충전 한도 기준값</string>
+    <string name="diag_google_charge_limit">적응형 충전 기준값</string>
+    <string name="diag_google_adaptive_aon">상시 적응형 충전</string>
+    <string name="diag_google_force_full">완전 충전을 위해 일시적으로 설정 무시</string>
+    <string name="diag_google_inactive">비활성</string>
+    <string name="diag_google_stage_enabled">사용</string>
+    <string name="diag_google_stage_disabled">사용 안 함</string>
+    <string name="diag_google_stage_active">활성(충전이 일시 중지될 수 있음)</string>
+    <string name="diag_google_stage_done">단계 완료</string>
+    <string name="diag_samsung_protect_battery_mode">배터리 보호 모드 코드</string>
+    <string name="diag_samsung_maximum_protection_threshold">최대 보호 모드 기준값 또는 대체값</string>
+    <string name="diag_samsung_protection_threshold">프레임워크 기본 보호 기준값</string>
+    <string name="diag_samsung_full_capacity_enable">완전 충전 용량 호환성 플래그</string>
+    <string name="diag_samsung_full_capacity_threshold">드라이버 충전 기준값</string>
+    <string name="diag_samsung_soc_recharge">재충전 플래그</string>
+    <string name="diag_samsung_full_capacity_event">완전 충전 용량 이벤트 플래그</string>
+    <string name="diag_qpnp_battery_user_allowed">사용자가 배터리 충전 허용</string>
+    <string name="diag_qpnp_input_user_allowed">사용자가 전원 입력 허용</string>
+    <string name="diag_qpnp_aicl_complete">자동 입력 전류 제한 확인 완료</string>
+    <string name="diag_qpnp_aicl_limit">자동 입력 전류 한도</string>
+    <string name="diag_qpnp_thermal_level">온도 제한 인덱스</string>
+    <string name="diag_qpnp_protection_reason">드라이버에서 보고한 보호 사유</string>
+    <string name="diag_qpnp_no_reason">보고된 사유 없음</string>
+    <string name="diag_qpnp_input_overvoltage">입력 과전압</string>
+    <string name="diag_qpnp_presence">배터리 감지 문제</string>
+    <string name="diag_qpnp_timeout">충전 시간 초과</string>
+    <string name="diag_qpnp_battery_overvoltage">배터리 과전압</string>
+    <string name="diag_qpnp_hot">배터리 고온</string>
+    <string name="diag_qpnp_cold">배터리 저온</string>
+    <string name="diag_qpnp_slightly_cold">배터리 온도 다소 낮음</string>
+    <string name="diag_qpnp_warm">배터리 온도 다소 높음</string>
+    <string name="diag_oem_field_accumulated_charge">누적 전하량</string>
+    <string name="diag_oem_field_act_impedance">활성화 기준 임피던스</string>
+    <string name="diag_oem_field_active_usb_port">사용 중인 USB 포트</string>
+    <string name="diag_oem_field_adapter_class">어댑터 등급</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS 어댑터 감지됨</string>
+    <string name="diag_oem_field_authenticate">배터리 인증</string>
+    <string name="diag_oem_field_average_battery_voltage">평균 배터리 전압</string>
+    <string name="diag_oem_field_backup_cycle_count">백업된 사이클 수</string>
+    <string name="diag_oem_field_backup_full_charge">백업된 완전 충전 용량</string>
+    <string name="diag_oem_field_batt_wpc_temp">무선 충전 온도</string>
+    <string name="diag_oem_field_battery_aging_mode">배터리 노화 모드</string>
+    <string name="diag_oem_field_battery_brand">배터리 브랜드</string>
+    <string name="diag_oem_field_battery_charge_current_limit">배터리 충전 전류 한도</string>
+    <string name="diag_oem_field_battery_chem_id">배터리 화학 조성 ID</string>
+    <string name="diag_oem_field_battery_esr">배터리 등가 직렬 저항</string>
+    <string name="diag_oem_field_battery_first_usage_date">배터리 최초 사용일</string>
+    <string name="diag_oem_field_battery_id_voltage">배터리 ID 전압</string>
+    <string name="diag_oem_field_battery_manu_date">배터리 제조일</string>
+    <string name="diag_oem_field_battery_notify_code">배터리 알림 코드</string>
+    <string name="diag_oem_field_battery_type">배터리 유형</string>
+    <string name="diag_oem_field_battery_ui_cc">표시되는 사이클 수</string>
+    <string name="diag_oem_field_battery_ui_soh">표시되는 배터리 건강 상태</string>
+    <string name="diag_oem_field_battery_used_flag">배터리 사용 플래그</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC 잔량계 전류</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">부팅 시 개방 회로 전압</string>
+    <string name="diag_oem_field_bypass_stop_charging">바이패스 모드에서 충전 일시 중지</string>
+    <string name="diag_oem_field_cable_e_marker">케이블 e-marker</string>
+    <string name="diag_oem_field_capacity_retention">용량 유지율</string>
+    <string name="diag_oem_field_cc_report">보고된 사이클 수</string>
+    <string name="diag_oem_field_cell_count">셀 수</string>
+    <string name="diag_oem_field_cell_voltage">셀 전압</string>
+    <string name="diag_oem_field_charge_deadline">적응형 충전 마감까지 남은 시간</string>
+    <string name="diag_oem_field_charge_done">충전 완료</string>
+    <string name="diag_oem_field_charge_learning_state">용량 학습 중 측정한 전하량</string>
+    <string name="diag_oem_field_charge_limit">배터리 충전 한도</string>
+    <string name="diag_oem_field_charge_limit_enabled">충전 한도 사용</string>
+    <string name="diag_oem_field_charge_stage">적응형 충전 단계</string>
+    <string name="diag_oem_field_charge_technology">충전 기술</string>
+    <string name="diag_oem_field_charger_adc_battery_current">충전기 ADC에서 측정한 배터리 전류</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">충전기 ADC 입력 전압</string>
+    <string name="diag_oem_field_charger_class">충전기 등급</string>
+    <string name="diag_oem_field_charger_full_state">충전기에서 보고한 완전 충전 상태</string>
+    <string name="diag_oem_field_charger_incompatible">호환되지 않는 충전기</string>
+    <string name="diag_oem_field_charger_power_bucket_count">충전기 전력 등급별 이벤트</string>
+    <string name="diag_oem_field_charging_bypass">바이패스 충전</string>
+    <string name="diag_oem_field_charging_exposure">충전 상태 누적 시간</string>
+    <string name="diag_oem_field_charging_lcd_state">화면에 표시되는 충전 상태</string>
+    <string name="diag_oem_field_charging_speed">충전 속도 등급</string>
+    <string name="diag_oem_field_charging_stage">충전 단계</string>
+    <string name="diag_oem_field_charging_suspended">충전 일시 중지됨</string>
+    <string name="diag_oem_field_chg_temp">충전기 온도</string>
+    <string name="diag_oem_field_chip_ok">잔량계 칩 상태</string>
+    <string name="diag_oem_field_deep_discharge_count">심방전 횟수</string>
+    <string name="diag_oem_field_device_charge_power_limit">기기 충전 전력 한도</string>
+    <string name="diag_oem_field_discharging_exposure">방전 상태 누적 시간</string>
+    <string name="diag_oem_field_eis_charging_state">EIS 충전 상태</string>
+    <string name="diag_oem_field_esr_actual">실제 등가 직렬 저항</string>
+    <string name="diag_oem_field_esr_count">ESR 카운터</string>
+    <string name="diag_oem_field_esr_nominal">공칭 등가 직렬 저항</string>
+    <string name="diag_oem_field_fast_charge_current_limit">고속 충전 전류 한도</string>
+    <string name="diag_oem_field_fast_chg_type">고속 충전 유형</string>
+    <string name="diag_oem_field_fcp_status">FCP 상태</string>
+    <string name="diag_oem_field_ffc_enable">고속 완전 충전 모드 사용</string>
+    <string name="diag_oem_field_filtered_soc">필터링된 충전율</string>
+    <string name="diag_oem_field_float_voltage_limit">플로트 전압 한도</string>
+    <string name="diag_oem_field_gauge_charge_error">잔량계 전하량 오차</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">잔량계 쿨롱 카운터</string>
+    <string name="diag_oem_field_gauge_current">잔량계 전류</string>
+    <string name="diag_oem_field_gauge_delta_charge">잔량계 전하량 보정</string>
+    <string name="diag_oem_field_gauge_full_charge">잔량계 완전 충전 용량</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">잔량계 완전 충전 한도</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">추정 배터리 팩 전압</string>
+    <string name="diag_oem_field_gauge_qmax">잔량계 Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">잔량계 Qmax(없으면 공칭값 사용)</string>
+    <string name="diag_oem_field_gauge_raw_soc">잔량계 원시 충전율</string>
+    <string name="diag_oem_field_gauge_remaining_charge">잔량계의 남은 전하량</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">보고된 배터리 팩 설계 용량</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">보고된 배터리 팩 완전 충전 용량</string>
+    <string name="diag_oem_field_gauge_soc">잔량계 충전율</string>
+    <string name="diag_oem_field_gauge_soh">잔량계에서 보고한 배터리 건강 상태</string>
+    <string name="diag_oem_field_gauge_temperature">잔량계 온도</string>
+    <string name="diag_oem_field_gauge_type">잔량계 유형</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">필터링 전 잔량계 충전율</string>
+    <string name="diag_oem_field_gauge_unusable_charge">잔량계의 사용 불가능한 전하량</string>
+    <string name="diag_oem_field_gauge_voltage">잔량계 전압</string>
+    <string name="diag_oem_field_health_get_cal_state">배터리 재보정 상태</string>
+    <string name="diag_oem_field_health_indi_cap">건강 상태 표시용 용량 기준값</string>
+    <string name="diag_oem_field_health_safety_margin">적응형 충전 여유 시간</string>
+    <string name="diag_oem_field_historic_soh_date">배터리 건강 상태 기록 날짜</string>
+    <string name="diag_oem_field_hv_charger_status">고속 충전기 등급</string>
+    <string name="diag_oem_field_hv_wc_charger_status">무선 충전기 등급</string>
+    <string name="diag_oem_field_i2c_error_count">I²C 오류 횟수</string>
+    <string name="diag_oem_field_isc_alert_level">내부 단락 경보 단계</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA 충전 프로필 인덱스</string>
+    <string name="diag_oem_field_lg_battery_condition">LG 배터리 상태</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">배터리 전압 한도</string>
+    <string name="diag_oem_field_log_reserve_soc">예비 충전율</string>
+    <string name="diag_oem_field_log_ui_soc">표시되는 충전율</string>
+    <string name="diag_oem_field_log_ui_ttf">표시되는 완전 충전까지 남은 시간</string>
+    <string name="diag_oem_field_lrc_enable">Sony 배터리 수명 보호 사용</string>
+    <string name="diag_oem_field_lrc_socmax">Sony 배터리 수명 보호 상한값</string>
+    <string name="diag_oem_field_lrc_socmin">Sony 배터리 수명 보호 하한값</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">잔량계 최소 전압</string>
+    <string name="diag_oem_field_modeled_battery_resistance">모델로 계산한 배터리 저항</string>
+    <string name="diag_oem_field_moisture_detection_status">USB 습기 감지 상태</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">쿨롱 카운터</string>
+    <string name="diag_oem_field_parallel_cells_available">사용 가능한 병렬 셀 수</string>
+    <string name="diag_oem_field_parallel_cells_total">전체 병렬 셀 수</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery 유형</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC 입력 전압</string>
+    <string name="diag_oem_field_power_metrics_interval">전력 지표 평균 계산 구간</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">전력 지표 표본 추출 간격</string>
+    <string name="diag_oem_field_power_role">USB-C 전원 역할</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS 충전 상태</string>
+    <string name="diag_oem_field_protocol_type">충전 프로토콜</string>
+    <string name="diag_oem_field_ptim_current">PTIM 전류</string>
+    <string name="diag_oem_field_pump_express">Pump Express 충전</string>
+    <string name="diag_oem_field_quick_charge_type">급속 충전 유형</string>
+    <string name="diag_oem_field_real_type">감지된 충전기 유형</string>
+    <string name="diag_oem_field_resistance">배터리 저항</string>
+    <string name="diag_oem_field_resistance_avg">평균 배터리 저항</string>
+    <string name="diag_oem_field_resistance_id">배터리 ID 저항</string>
+    <string name="diag_oem_field_reverse_chg_type">역충전 유형</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">무선 역충전 상태</string>
+    <string name="diag_oem_field_samsung_battery_cycle">배터리 사이클 수</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">유선 충전 이벤트 횟수</string>
+    <string name="diag_oem_field_samsung_fg_cycle">잔량계 사이클 수</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">잔량계 노화 추정치(ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">저장된 노화 추정치(ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">저장된 배터리 건강 상태(BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP 상태</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">선택한 사이클 구간의 횟수</string>
+    <string name="diag_oem_field_session_adapter_type">이번 충전의 어댑터 유형</string>
+    <string name="diag_oem_field_slave_chg_temp">보조 충전기 온도</string>
+    <string name="diag_oem_field_slow_chg_en">저속 충전 사용</string>
+    <string name="diag_oem_field_smart_charging_activation">스마트 충전 사용</string>
+    <string name="diag_oem_field_smart_charging_interruption">스마트 충전 중단</string>
+    <string name="diag_oem_field_smart_charging_status">스마트 충전 상태</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">평활화된 충전율</string>
+    <string name="diag_oem_field_soa_alert_level">안전 동작 영역 경보 단계</string>
+    <string name="diag_oem_field_soh_report">보고된 배터리 건강 상태</string>
+    <string name="diag_oem_field_thermal_throttle">발열에 따른 성능 제한</string>
+    <string name="diag_oem_field_ti_battery_present">차지 펌프의 배터리 감지 여부</string>
+    <string name="diag_oem_field_ti_reg_status">차지 펌프 제어 상태</string>
+    <string name="diag_oem_field_ti_vbus_present">차지 펌프 버스 전압 감지 여부</string>
+    <string name="diag_oem_field_time_to_empty">완전 방전까지 남은 시간</string>
+    <string name="diag_oem_field_time_to_empty_avg">완전 방전까지 남은 평균 시간</string>
+    <string name="diag_oem_field_time_to_full_avg">완전 충전까지 남은 평균 시간</string>
+    <string name="diag_oem_field_typec_burn">USB-C 과열 보호</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C 커넥터 방향</string>
+    <string name="diag_oem_field_typec_mode">USB-C 모드</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">배율 적용 전 잔량계 완전 충전 용량</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB 입력 전류 한도</string>
+    <string name="diag_oem_field_usb_input_suspended">USB 입력 일시 중지됨</string>
+    <string name="diag_oem_field_usb_protocol">USB 충전 프로토콜</string>
+    <string name="diag_oem_field_usb_real_type">감지된 USB 충전 유형</string>
+    <string name="diag_oem_field_usb_status">USB 상태</string>
+    <string name="diag_oem_field_usb_temp">USB 커넥터 온도</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC 충전 상태</string>
+    <string name="diag_oem_field_warm_term">배터리 온도가 다소 높을 때 충전 종료</string>
+    <string name="diag_oem_field_wc_status">무선 충전 상태</string>
+    <string name="diag_oem_field_wired_online">유선 입력 연결됨</string>
+    <string name="diag_oem_field_wireless_charging_type">무선 충전 유형</string>
+    <string name="diag_oem_field_wireless_input_current_limit">무선 입력 전류 한도</string>
+    <string name="diag_oem_field_wireless_pad_class_count">무선 충전 패드 등급별 이벤트</string>
+    <string name="diag_oem_field_wireless_status_keep">무선 충전 보류 상태</string>
+    <string name="diag_oem_field_wls_otg_status">무선 OTG 상태</string>
+    <string name="diag_source_timestamp">출처의 측정 시각: %1$s</string>
+    <string name="diag_section_sysfs" formatted="false">커널 전원 공급 장치 파일</string>
+    <string name="diag_help_sysfs" formatted="false">/sys/class/power_supply에서 읽은 원래 이름과 값을 표시합니다. 여러 줄로 된 값도 포함됩니다.</string>
+    <string name="diag_fuel_gauge">배터리 잔량계</string>
+    <string name="diag_mains_supply">AC 전원</string>
+    <string name="diag_charging_source">충전 전원</string>
+    <string name="diag_wireless_supply">무선 전원</string>
+    <string name="diag_usb_supply">USB 전원</string>
+    <string name="diag_fast_charging">고속 충전</string>
+    <string name="diag_fast_charging_unconfirmed">확인되지 않음(제조사 플래그 꺼짐)</string>
+    <string name="diag_charger_limits_help">Android에서 연결 유형과 최댓값을 보고합니다. 이 값들만으로는 충전기 종류, 지원 기능이나 협상된 한도를 확인할 수 없습니다. 배터리 전력은 배터리에서 측정한 전류와 전압으로 계산합니다. 제조사 플래그가 꺼져 있어도 다른 고속 충전 방식이 작동 중일 수 있습니다.</string>
+    <string name="diag_supply_health">보고된 상태</string>
+    <string name="diag_battery_technology">배터리 기술</string>
+    <string name="diag_open_circuit_voltage">개방 회로 전압</string>
+    <string name="diag_min_design_voltage">최소 설계 전압</string>
+    <string name="diag_max_design_voltage">최대 설계 전압</string>
+    <string name="diag_charge_type">충전 유형</string>
+    <string name="diag_charge_trickle">세류 충전</string>
+    <string name="diag_charge_fast">고속</string>
+    <string name="diag_charge_standard">표준</string>
+    <string name="diag_charge_long_life">배터리 수명 보호</string>
+    <string name="diag_charge_bypass">충전 우회 중</string>
+    <string name="diag_charging_input_enabled">충전 입력 허용</string>
+    <string name="diag_battery_charging_enabled">배터리 충전 허용</string>
+    <string name="diag_power_supply_state">전원 공급 상태</string>
+    <string name="diag_supply_offline">연결 해제됨</string>
+    <string name="diag_supply_fixed">고정식 전원 공급 장치</string>
+    <string name="diag_supply_programmable">프로그래밍 가능한 전원 공급 장치</string>
+    <string name="diag_input_current">입력 전류</string>
+    <string name="diag_input_current_limit">입력 전류 한도</string>
+    <string name="diag_settled_input_current">안정화된 입력 전류</string>
+    <string name="diag_input_voltage">입력 전압</string>
+    <string name="diag_input_voltage_limit">입력 전압 한도</string>
+    <string name="diag_section_metadata" formatted="false">메타데이터</string>
+    <string name="diag_help_metadata" formatted="false">사용 가능한 카운터와 전류 측정값 등 BatteryManager의 원래 속성 이름과 값을 표시합니다. 제조 정보나 교체 상태 등 추가 속성은 Android 버전, 기기 지원 여부 및 권한에 따라 달라집니다.</string>
+    <string name="diag_raw">원시 데이터</string>
+    <string name="diag_search_key">키 검색</string>
+    <string name="diag_no_keys">사용 가능한 데이터에 일치하는 키가 없습니다</string>
+    <string name="diag_raw_values">원시 값</string>
+    <string name="diag_profile_raw_resource">전력 프로필 — 프레임워크 리소스</string>
+    <string name="diag_profile_raw_effective">전력 프로필 — 프레임워크 값</string>
+    <string name="diag_profile_unconfirmed">프레임워크에서 키가 있는지 확인하지 않고 이 값을 반환했습니다.</string>
+    <string name="diag_last_checked">마지막 확인: %1$s</string>
+    <string name="diag_privileged_stale">특수 권한으로 이전에 읽은 측정값이 표시됩니다. 새로고침하여 다시 시도하세요.</string>
+    <string name="diag_help_troubleshooting" formatted="false">‘진단’에서 Android 데이터를 자동으로 수집합니다. 추가 측정값을 확인하려면 ‘설정’ → ‘고급’에서 원하는 접근 방식을 켜세요. 루트 또는 Shizuku를 사용하면 ADB로 부여한 권한만으로는 접근할 수 없는 항목을 읽을 수 있습니다. Shizuku가 실행 중이고 권한이 부여되어 있어야 합니다. 누락된 항목은 계속 사용할 수 없습니다. 새로고침에 실패하면 이전 스냅샷에 오래된 데이터라는 표시가 붙습니다.</string>
+    <string name="diag_help_raw_general" formatted="false">일반 Android 권한으로 읽을 수 있는 측정값을 비롯하여 사용 가능한 출처에서 가져온 원래 키와 값을 표시합니다. 키로 검색한 후 행을 탭하면 전체 값을 확인하고 복사할 수 있습니다. 새 측정값을 수집하려면 ‘새로고침’을 사용하세요.</string>
+    <string name="diag_help_raw_predictor" formatted="false">예측 데이터가 있으면 원래 키와 값을 표시합니다.</string>
+    <string name="diag_export_report_help" formatted="false">사용 가능한 진단 측정값과 예측 데이터로 보고서를 만드세요. 미리보기를 검토한 후 보고서를 클립보드에 복사하거나 텍스트 파일로 저장하세요. 특히 원시 값과 식별자가 포함된 경우 공유 전에 보고서를 꼼꼼히 확인하세요.</string>
+    <string name="diag_export_device_support_help" formatted="false">측정값이 없거나 잘못된 것 같다면 GitHub 이슈나 토론에 진단 보고서를 첨부하여 기기 지원 개선에 도움을 주실 수 있습니다. 필요하면 원시 값을 포함하고 공유하기 전에 미리보기를 검토하세요.</string>
+    <string name="diag_charging_source_disconnected">전원 연결 해제됨</string>
+
+    <string name="diagnostics" formatted="false">진단</string>
+    <string name="diagnostics_summary" formatted="false">권한과 모니터링 안정성을 확인하고 문제 해결용 보고서 만들기</string>
+    <string name="diag_overview">앱 작동</string>
+    <string name="diagnostics_help_overview" formatted="false">권한과 모니터링 안정성을 확인하세요. 여기에서 모니터링을 시작하거나 중지하고, 디버그 로그 설정을 변경하고, 배터리 최적화 및 알림 설정을 열거나 문제 해결용 보고서를 만들 수 있습니다. 측정값이 없다고 해서 반드시 권한 문제인 것은 아닙니다. 기기에서 해당 값을 제공하지 않을 수도 있습니다.</string>
+    <string name="diagnostics_monitoring" formatted="false">백그라운드 모니터링</string>
+    <string name="diag_monitor_operation">모니터링 작동</string>
+    <string name="diag_heartbeat">마지막 응답</string>
+    <string name="diagnostics_heartbeat_help" formatted="false">모니터링 서비스가 마지막으로 응답한 시간입니다. 응답이 오래되었거나 없으면 모니터링이 중지되었거나 응답하지 않는 상태일 수 있습니다.</string>
+    <string name="diag_start_monitor">모니터링 시작</string>
+    <string name="diagnostics_start_help" formatted="false">배터리 모니터링과 백그라운드 자동 복구를 시작합니다. 모니터링이 중지된 상태에서 사용할 수 있으며 저장된 알람과 기록 설정은 유지됩니다.</string>
+    <string name="diag_stop_monitor">모니터링 중지</string>
+    <string name="diag_stop_monitor_summary" formatted="false">배터리 모니터링, 기록 저장 및 백그라운드 자동 복구 중지</string>
+    <string name="diag_stop_monitor_body">배터리 모니터링, 기록 저장 및 백그라운드 자동 복구가 중지됩니다. 여기에서 모니터링을 다시 시작할 수 있습니다.</string>
+    <string name="diagnostics_not_running_tap_to_start" formatted="false">최근 응답 없음. 탭하여 재시작 요청</string>
+    <string name="diagnostics_service" formatted="false">모니터링 서비스</string>
+    <string name="diagnostics_service_help" formatted="false">모니터링 서비스가 최근에 응답했는지 표시합니다. 탭하면 응답을 요청합니다. 응답이 없으면 Battery Monitor에서 한 번 재시작을 시도합니다. 모니터링이 켜져 있을 때만 사용할 수 있습니다.</string>
+    <string name="diagnostics_service_responded" formatted="false">모니터링 서비스가 응답했습니다</string>
+    <string name="diagnostics_service_restarting" formatted="false">서비스가 응답하지 않아 다시 시작하는 중입니다…</string>
+    <string name="diagnostics_service_restart_failed" formatted="false">재시작 후에도 모니터링 서비스가 응답하지 않습니다. 앱을 다시 시작해 보세요.</string>
+    <string name="diagnostics_database" formatted="false">로그 데이터베이스</string>
+    <string name="diagnostics_database_help" formatted="false">기록 데이터베이스가 최근에 응답했는지 표시합니다. 탭하면 저장된 기록을 변경하지 않고 읽기 및 쓰기를 테스트합니다. 기록 저장이 켜져 있을 때만 사용할 수 있습니다.</string>
+    <string name="diagnostics_no_recent_database_access" formatted="false">최근 데이터베이스 접근에 성공한 기록 없음</string>
+    <string name="diagnostics_working_last_seen" formatted="true">정상 작동 중 · 마지막 응답 %1$s 전</string>
+    <string name="diagnostics_database_check_succeeded" formatted="false">데이터베이스 읽기 및 쓰기 확인에 성공했습니다</string>
+    <string name="diagnostics_database_failed" formatted="false">데이터베이스 확인에 실패했습니다. 앱을 다시 시작한 후 재시도하세요.</string>
+    <string name="diagnostics_database_failed_storage" formatted="false">데이터베이스 확인에 실패했습니다. 기기 저장공간을 확보한 후 다시 시도하세요.</string>
+    <string name="diagnostics_permissions" formatted="false">권한 및 접근</string>
+    <string name="diagnostics_notifications" formatted="false">알림</string>
+    <string name="diagnostics_permission_missing_tap_to_fix" formatted="false">권한 없음. 탭하여 설정 열기</string>
+    <string name="diagnostics_battery_optimization" formatted="false">배터리 최적화</string>
+    <string name="diagnostics_battery_optimization_help" formatted="false">제한이 설정되어 있으면 Android 배터리 최적화 설정을 엽니다. 이미 제한이 없다면 탭하여 해당 상태를 확인할 수 있습니다.</string>
+    <string name="monitoring_battery_optimization_help" formatted="false">제한이 설정되어 있으면 Android 배터리 최적화 설정을 엽니다. 이미 제한이 없다면 탭하여 해당 상태를 확인할 수 있습니다.\n
+    백그라운드 실행을 제한 없이 허용하면 모니터링이 더 안정적으로 작동할 수 있습니다. Android의 배터리 최적화로 인해 업데이트와 알람이 지연될 수 있습니다.\n
+    \n
+    백그라운드 실행을 제한 없이 허용하면 백그라운드에서 배터리 사용량이 늘어날 수 있습니다. 나중에 Android ‘설정’ → ‘앱’ → ‘Battery Monitor’ → ‘배터리’에서 변경할 수 있습니다. 메뉴 이름은 기기마다 다릅니다.</string>
+    <string name="diagnostics_unrestricted" formatted="false">제한 없음</string>
+    <string name="diagnostics_restricted_tap_to_fix" formatted="false">제한됨. 탭하여 안정적인 백그라운드 모니터링 허용</string>
+    <string name="diagnostics_vendor_settings" formatted="false">제조사 설정</string>
+    <string name="diagnostics_vendor_settings_summary" formatted="false">이 기기에서 제공하는 추가 백그라운드 활동 또는 자동 시작 설정 열기</string>
+    <string name="diagnostics_vendor_settings_help" formatted="false">추가 백그라운드 활동 또는 자동 시작 설정을 엽니다. 지원되는 기기에서만 사용할 수 있습니다.</string>
+    <string name="diagnostics_dont_kill_my_app" formatted="false">백그라운드 활동 도움말</string>
+    <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Don’t Kill My App에서 기기별 안내 열기</string>
+    <string name="diagnostics_dont_kill_my_app_help" formatted="false">Don’t Kill My App에서 기기별 안내를 엽니다.</string>
+    <string name="diagnostics_root" formatted="false">루트 권한</string>
+    <string name="diagnostics_adb">ADB로 부여한 권한</string>
+    <string name="diagnostics_adb_granted">%1$s: 허용됨</string>
+    <string name="diagnostics_adb_not_granted">%1$s: 허용되지 않음</string>
+    <string name="diagnostics_root_help" formatted="false">탭하면 Battery Monitor가 루트 권한을 얻을 수 있는지 확인합니다. 설정된 루트 관리 앱에서 승인을 요청할 수 있습니다. 루팅된 기기에서도 접근 거부, 도구 누락 또는 기타 오류로 인해 확인에 실패할 수 있습니다. 이 확인 과정에서 기기를 루팅하거나 ‘루트 권한 사용’ 설정을 변경하지 않습니다.</string>
+    <string name="diagnostics_root_unavailable" formatted="false">사용 불가. 탭하여 다시 확인</string>
+    <string name="diagnostics_shizuku" formatted="false">Shizuku 접근 권한</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Shizuku가 실행 중이 아닐 때 탭하면 관리 앱이 열리고, 설치되어 있지 않으면 설정 안내가 열립니다. 실행 중이지만 권한이 없을 때 탭하면 접근 권한을 요청합니다. 이전에 거부한 적이 있다면 관리 앱을 엽니다. 이미 권한이 부여되어 있으면 탭해도 아무 작업도 수행하지 않습니다. ‘Shizuku 사용’ 스위치는 현재 설정을 유지합니다.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">이 점검을 통해 사용할 수 있는 접근 방식을 확인할 수 있습니다. Battery Monitor에서 사용할 방식은 ‘설정’ → ‘고급’에서 선택하세요.</string>
+    <string name="diagnostics_shizuku_permission_missing" formatted="false">권한 없음. 탭하여 Shizuku에 권한 요청</string>
+    <string name="diagnostics_checking" formatted="false">확인 중…</string>
+    <string name="diagnostics_tap_to_check" formatted="false">확인하지 않음. 탭하여 접근 권한 요청 또는 확인</string>
+    <string name="diag_timeout">읽기 시간이 초과되어 이전 스냅샷을 유지합니다. 다시 새로고침해 보세요.</string>
+    <string name="diag_no">아니요</string>
+    <string name="diag_additional_sources">추가 출처</string>
+    <string name="diag_missing_reading">활성화된 출처에서 사용할 수 있는 측정값을 반환하지 않았습니다.</string>
+    <string name="diag_missing_average">평균 전류와 순간 전류는 기기에서 별도로 제공하는 측정값입니다. 기기에서 평균값을 제공하지 않을 때 Battery Monitor가 직접 평균을 계산하지는 않습니다.</string>
+    <string name="diag_missing_estimated_health">이 추정에는 같은 배터리에서 측정한 서로 비교 가능한 완전 충전 용량과 설계 용량이 필요합니다.</string>
+    <string name="diag_missing_charge_time">기기에서 보고한 예상 충전 시간입니다. ‘현재 상태’에서는 Battery Monitor에 설정된 예측 방식을 사용하므로 기기에서 예상 시간을 제공하지 않아도 표시할 수 있습니다.</string>
+    <string name="diagnostics_predictor_help" formatted="false">저장된 장기 평균과 최근 예측에 사용된 데이터를 확인하세요. 최근 변화율은 배터리 잔량(%) 변화를 기준으로 합니다. 1%포인트 변하는 데 걸리는 시간, 선택한 방식, 현재 충전 전원, 관측한 지점과 소요 시간, 아직 끝나지 않은 구간의 포함 여부를 표시합니다. 최근 5분 및 5%포인트 구간에서 관측하지 못한 부분에는 현재 적용되는 장기 변화율을 사용하며, 건너뛴 잔량은 보간합니다. 최근 상태는 메모리에 보관되며 모니터링을 재시작하거나 충전과 방전이 전환되거나 충전 전원이 바뀌면 초기화됩니다. 학습하여 저장한 평균값은 재시작 후에도 유지됩니다. 이 데이터는 기록 로그와 별개이므로 로그를 삭제해도 예상 시간은 초기화되지 않습니다.</string>
+    <string name="diag_check_failed" formatted="false">최근 측정값 읽기 실패</string>
+    <string name="diag_reading_retained" formatted="false">이전 측정값이 표시됩니다</string>
+    <string name="diag_value_copied" formatted="false">값을 복사했습니다</string>
+    <string name="diag_predictor_read_failed" formatted="false">저장된 예측 데이터를 읽을 수 없습니다.</string>
+    <string name="diag_predictor_recent_title" formatted="false">예측 데이터 — 최근 계산</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">완전 방전까지 남은 시간</string>
+    <string name="diag_predictor_stored_title" formatted="false">예측 데이터 — 저장된 장기 평균</string>
+    <string name="diag_predictor_recent" formatted="false">최근 계산</string>
+    <string name="diag_predictor_no_recent" formatted="false">현재 예상 시간이 없습니다. 충전 또는 방전 중에 모니터링 서비스가 측정한 후 최근 데이터를 확인할 수 있습니다.</string>
+    <string name="diag_predictor_active_state" formatted="false">현재 배터리 상태</string>
+    <string name="diag_predictor_effective_rate" formatted="false">예측에 사용한 변화율</string>
+    <string name="diag_predictor_five_minute_rate" formatted="false">최근 5\u00A0분</string>
+    <string name="diag_predictor_five_point_rate" formatted="false">최근 5\u00A0퍼센트포인트</string>
+    <string name="diag_predictor_active_long_term_rate" formatted="false">현재 적용 중인 장기 변화율</string>
+    <string name="diag_predictor_observed_points" formatted="false">변화가 완료된 퍼센트포인트 수</string>
+    <string name="diag_predictor_observation_duration" formatted="false">관측한 충전 또는 방전 구간의 길이</string>
+    <string name="diag_predictor_current_level_duration" formatted="false">현재 잔량 유지 시간</string>
+    <string name="diag_predictor_uses_partial" formatted="false">미완료 구간 포함</string>
+    <string name="diag_predictor_ac">충전 중(AC)</string>
+    <string name="diag_predictor_wireless">충전 중(무선)</string>
+    <string name="diag_predictor_usb">충전 중(USB)</string>
+    <string name="diag_predictor_version">데이터 버전</string>
+    <string name="diag_predictor_not_saved">저장되지 않음</string>
+    <string name="diag_predictor_default">기본값</string>
+    <string name="diag_predictor_invalid">저장된 값이 유효하지 않음</string>
+    <string name="diagnostics_device_and_logs" formatted="false">기기 및 문제 해결 보고서</string>
+    <string name="diagnostics_debug_logs" formatted="false">디버그 로그 수집</string>
+    <string name="diagnostics_debug_logs_warning" formatted="false">디버그 로그에는 개인정보가 포함될 수 있습니다. 문제를 조사하는 동안에만 켜고, 내보낸 파일을 검토한 후 공개적으로 공유할 때 주의하세요</string>
+    <string name="diagnostics_debug_logs_help" formatted="false">디버그 로그에는 개인정보가 포함될 수 있습니다. 문제를 조사하는 동안에만 켜고, 내보낸 파일을 검토한 후 공개적으로 공유할 때 주의하세요.</string>
+    <string name="diagnostics_clear" formatted="false">수집한 디버그 로그 삭제</string>
+    <string name="diagnostics_clear_summary" formatted="false">현재 앱에 저장된 디버그 로그 삭제</string>
+    <string name="diagnostics_clear_help" formatted="false">현재 앱에 저장된 디버그 로그를 삭제합니다.</string>
+    <string name="diagnostics_logs_cleared" formatted="false">디버그 로그를 삭제했습니다</string>
+    <string name="diagnostics_logs_clear_failed" formatted="false">디버그 로그를 삭제할 수 없습니다</string>
+    <string name="diagnostics_export" formatted="false">진단 보고서 내보내기</string>
+    <string name="diagnostics_export_summary" formatted="false">기기, 권한, 모니터링 정보와 사용 가능한 디버그 로그를 텍스트 파일로 저장</string>
+    <string name="diagnostics_exported" formatted="false">진단 보고서를 내보냈습니다</string>
+    <string name="diagnostics_export_failed" formatted="false">진단 보고서를 내보낼 수 없습니다</string>
+    <string name="diagnostics_help_report" formatted="false">문제를 신고할 때 진단 보고서는 원인을 찾는 데 매우 중요할 수 있습니다. 보고서에는 기기와 앱의 상태 정보가 포함되며, 디버그 로그 수집을 켰다면 해당 로그도 포함됩니다. 디버그 로그에는 개인정보가 포함될 수 있으므로 파일을 검토하고 신중하게 공유하세요.</string>
+    <string name="diag_include_raw">원시 값 및 식별자 포함</string>
+    <string name="diag_include_debug">수집한 디버그 로그 포함</string>
+    <string name="diag_include_apps">시스템 앱 이름 포함</string>
+    <string name="diag_report_privacy">기본적으로 제외됩니다. 이 데이터에는 개인정보가 포함될 수 있습니다. 복사하거나 저장하기 전에 미리보기를 검토하세요.</string>
+
+    <string name="charging_diagnostics_title" formatted="false">제조사별 충전 목표 진단</string>
+    <string name="charging_diagnostics_help_overview" formatted="false">스냅샷 및 비교 도구를 열어 Battery Monitor가 기기의 충전 목표를 감지하는 방식을 확인하세요. 준비 방법은 제조사별 진단 화면의 도움말에서 확인할 수 있습니다.</string>
+    <string name="charging_diagnostics_instructions_hint" formatted="false">유용한 보고서를 만들려면 스냅샷을 캡처하기 전에 ‘도움말’을 열고 준비 단계를 따르세요.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">더 자세한 제조사별 충전 목표 보고서를 만들려면 Shizuku 또는 루트 권한을 부여하고 ‘설정’ → ‘고급’에서 해당 스위치를 켜세요.</string>
+    <string name="charging_diagnostics_capture" formatted="false">스냅샷 캡처</string>
+    <string name="charging_diagnostics_capture_summary" formatted="false">기기 설정에서 충전 모드를 지정한 후 해당 신호 캡처</string>
+    <string name="charging_diagnostics_choose_state" formatted="false">현재 기기에 어떤 설정이 적용되어 있나요?</string>
+    <string name="charging_diagnostics_condition_help" formatted="false">기기에 이미 설정된 제조사의 충전 모드를 선택하세요. 고정 목표인 경우 백분율을 입력하세요. 이 선택은 스냅샷에 이름을 붙이는 데 사용되며 기기의 충전 보호 설정을 변경하지 않습니다.</string>
+    <string name="charging_diagnostics_condition_off" formatted="false">보호 꺼짐 / 제한 없음</string>
+    <string name="charging_diagnostics_condition_fixed" formatted="false">고정 충전 목표…</string>
+    <string name="charging_diagnostics_condition_adaptive" formatted="false">적응형 / 스마트 충전</string>
+    <string name="charging_diagnostics_condition_scheduled" formatted="false">예약 충전</string>
+    <string name="charging_diagnostics_condition_other" formatted="false">기타 제조사 모드</string>
+    <string name="charging_diagnostics_capturing" formatted="false">충전 신호 캡처 중…</string>
+    <string name="charging_diagnostics_captured" formatted="false">충전 스냅샷을 캡처했습니다</string>
+    <string name="charging_diagnostics_capture_failed" formatted="false">충전 스냅샷을 캡처할 수 없습니다</string>
+    <plurals name="charging_diagnostics_snapshot_count">
+        <item quantity="other">스냅샷 %1$d개 캡처됨. 충전 모드를 두 가지 이상 캡처한 후 탭하여 비교하세요</item>
+    </plurals>
+    <string name="charging_diagnostics_need_two" formatted="false">먼저 서로 다른 충전 모드를 2개 이상 캡처하세요</string>
+    <string name="charging_diagnostics_report" formatted="false">비교 보고서 만들기</string>
+    <string name="charging_diagnostics_report_summary" formatted="false">먼저 제조사의 서로 다른 충전 모드를 2개 이상 캡처하세요</string>
+    <string name="charging_diagnostics_report_help" formatted="false">먼저 제조사의 서로 다른 충전 모드를 2개 이상 캡처하세요. 보고서를 검토한 후 복사하거나 저장하여 <a href="mailto:tomasz@swistak.codes">tomasz@swistak.codes</a> 주소로 이메일을 보내 주세요.</string>
+    <string name="charging_diagnostics_copy" formatted="false">클립보드에 복사</string>
+    <string name="charging_diagnostics_save" formatted="false">저장</string>
+    <string name="charging_diagnostics_copied" formatted="false">보고서를 복사했습니다</string>
+    <string name="charging_diagnostics_clear" formatted="false">충전 스냅샷 삭제</string>
+    <string name="charging_diagnostics_clear_summary" formatted="false">기기에 저장된 제조사별 충전 스냅샷 삭제</string>
+    <string name="charging_diagnostics_clear_help" formatted="false">기기에 저장된 제조사별 충전 스냅샷을 삭제합니다.</string>
+    <string name="charging_diagnostics_cleared" formatted="false">충전 스냅샷을 삭제했습니다</string>
+    <string name="charging_diagnostics_help_steps" formatted="false">1. 기기의 전원 연결을 해제하고 설정 스냅샷을 캡처하는 동안 연결하지 마세요. 스냅샷 사이에는 제조사의 충전 보호 설정만 변경하세요.\n
+    2. 충전 보호 기능을 끄고 2~5\u00A0초 기다린 후 스냅샷을 캡처하세요.\n
+    3. 원하는 고정 충전 목표를 선택하고 2~5\u00A0초 기다린 후 다른 스냅샷을 캡처하세요. 가능하다면 다른 고정 충전 목표로 한 번 이상 반복하세요.\n
+    4. 적응형, 스마트 또는 예약 충전을 켜고 2~5\u00A0초 기다린 후 스냅샷을 하나 더 캡처하세요.\n
+    5. 설정을 비교해도 결과가 명확하지 않다면 충전 중에 위 단계를 다시 진행하여 작동 중에만 나타나는 상태를 캡처할 수 있습니다.\n
+    6. 비교 보고서를 만들고 검토하세요. 보고서 데이터는 필터링되며 민감할 수 있는 값은 가려지지만 공유하기 전에 보고서 전체를 확인하세요.</string>
+
+    <string name="pref_backup_restore" formatted="false">백업 및 복원</string>
+    <string name="backup_restore_settings_summary" formatted="false">앱 설정과 배터리 데이터 백업, 복원 및 이전</string>
+    <string name="backup_restore_help_overview" formatted="false">설정, 알람, 로그 및 학습된 예측 데이터를 저장하고 복원하세요. ‘기본 설정 복원’을 선택하고 확인하면 앱 환경설정이 초기화됩니다. 기록, 알람, 학습된 예상값 및 모니터링 실행 상태는 유지됩니다.</string>
+    <string name="pref_general_backup" formatted="false">앱 통합 백업</string>
+    <string name="pref_export_general_backup" formatted="false">통합 백업 내보내기</string>
+    <string name="pref_export_general_backup_help" formatted="false">설정, 알람, 기기별 데이터를 하나의 통합 백업 ZIP 파일로 원하는 위치에 저장하세요.</string>
+    <string name="pref_export_general_backup_summary" formatted="false">설정, 알람 및 기기별 데이터를 ZIP 파일로 저장</string>
+    <string name="general_backup_exported" formatted="false">통합 백업을 내보냈습니다.</string>
+    <string name="pref_import_general_backup" formatted="false">통합 백업 가져오기</string>
+    <string name="pref_import_general_backup_help" formatted="false">기존 통합 백업 ZIP 파일을 선택하고 사용 가능한 항목 중 복원할 항목을 선택하세요. 최신 버전의 앱에서 만든 백업은 호환되지 않을 수 있으며 다른 기기의 로그나 예측 데이터를 복원하면 예상 시간이 부정확할 수 있습니다. 일부만 복원된 경우 다시 시도하기 전에 결과에 표시된 항목을 확인하세요. 선택한 항목은 복원되고 선택하지 않은 항목은 그대로 유지됩니다. 알람을 복원하면 현재 알람을 대체합니다. 로그는 기존 기록에 추가할지 대체할지 선택하세요.</string>
+    <string name="pref_import_general_backup_summary" formatted="false">통합 백업 ZIP 파일에서 선택한 데이터 복원</string>
+    <string name="general_backup_restore_message" formatted="false">복원할 항목을 선택하세요.</string>
+    <string name="alarm_restore_channel_changes_warning">알람을 복원하면 해당 Android 알림 채널이 대체되거나 삭제될 수 있습니다. 일부 Android 알림 설정을 다시 적용해야 할 수도 있습니다.</string>
+    <string name="general_backup_device_data_warning">로그와 예측 데이터는 수집한 기기에 맞춰져 있습니다. 다른 기기에 가져오면 예측이 부정확해지거나 앱이 예상과 다르게 작동할 수 있습니다.</string>
+    <string name="general_backup_imported" formatted="false">통합 백업을 가져왔습니다.</string>
+    <string name="invalid_general_backup_file" formatted="false">유효하지 않거나 호환되지 않는 통합 백업 파일입니다.</string>
+    <string name="settings_restore_partial">일부 데이터를 복원하지 못했습니다. 복원 완료: %1$s. 일부만 복원되었을 수 있는 데이터: %2$s. 다시 시도하기 전에 해당 항목을 확인하세요.</string>
+    <string name="settings_restore_none">없음</string>
+    <string name="pref_export_settings" formatted="false">설정 내보내기</string>
+    <string name="pref_export_settings_help" formatted="false">앱 환경설정을 설정 백업용 JSON 파일로 저장합니다.</string>
+    <string name="pref_export_settings_summary" formatted="false">현재 설정을 파일로 저장</string>
+    <string name="settings_exported" formatted="false">설정을 내보냈습니다.</string>
+    <string name="pref_import_settings" formatted="false">설정 가져오기</string>
+    <string name="pref_import_settings_help" formatted="false">저장된 환경설정을 복원합니다. 기록이나 알람 항목은 복원되지 않습니다.</string>
+    <string name="pref_import_settings_summary" formatted="false">파일에서 설정 복원</string>
+    <string name="settings_imported" formatted="false">설정을 가져왔습니다.</string>
+    <string name="invalid_settings_file" formatted="false">올바르지 않은 설정 파일입니다.</string>
+    <string name="settings_file_version_warning" formatted="false">이 파일은 더 높은 버전의 앱에서 생성되었습니다. 가져오면 앱이 예상과 다르게 작동할 수 있습니다. 그래도 계속할까요?</string>
+    <string name="pref_export_alarms" formatted="false">알람 내보내기</string>
+    <string name="pref_export_alarms_help" formatted="false">알람을 저장합니다. JSON 파일에는 알람 규칙만 포함되며 Android에서 관리하는 알림 채널이나 소리 설정은 포함되지 않습니다.</string>
+    <string name="pref_export_alarms_summary" formatted="false">현재 알람을 파일로 저장</string>
+    <string name="alarms_exported" formatted="false">알람을 내보냈습니다.</string>
+    <string name="pref_import_alarms" formatted="false">알람 가져오기</string>
+    <string name="pref_import_alarms_help" formatted="false">현재 알람을 모두 백업에 있는 알람으로 대체합니다. 알람 백업용 JSON 파일을 선택하세요.</string>
+    <string name="pref_import_alarms_summary" formatted="false">현재 알람을 파일에 있는 알람으로 대체</string>
+    <string name="alarms_imported" formatted="false">알람을 가져왔습니다.</string>
+    <string name="invalid_alarms_file" formatted="false">올바르지 않은 알람 파일입니다.</string>
+    <string name="pref_backup_device_data" formatted="false">기기별 데이터 백업</string>
+    <string name="device_data_logs" formatted="false">로그</string>
+    <string name="device_data_predictor" formatted="false">예측 데이터</string>
+    <string name="device_data_backup_warning" formatted="false">이 기기별 데이터는 수집한 기기에 맞춰져 있습니다. 다른 기기에 가져오면 예측이 부정확해지거나 앱이 예상과 다르게 작동할 수 있습니다.</string>
+    <string name="pref_export_device_data" formatted="false">기기별 데이터 내보내기</string>
+    <string name="pref_export_device_data_help" formatted="false">로그와 예측 데이터 중 하나 또는 둘 다 선택하여 기기별 JSON 백업 파일로 저장하세요. 데이터는 원래 기기에 맞춰져 있습니다.</string>
+    <string name="pref_export_device_data_summary" formatted="false">로그와 예측 데이터를 파일로 저장</string>
+    <string name="device_data_exported" formatted="false">기기별 데이터를 내보냈습니다.</string>
+    <string name="pref_import_device_data" formatted="false">기기별 데이터 가져오기</string>
+    <string name="pref_import_device_data_help" formatted="false">기기별 JSON 백업에서 복원할 수 있는 로그와 예측 데이터 중 하나 또는 둘 다 선택하세요. 선택하지 않은 항목은 변경되지 않습니다. 로그를 가져올 때는 기존 로그에 추가할지 대체할지 선택하세요. 다른 기기의 로그나 예측 데이터를 복원하면 예상 시간이 부정확할 수 있습니다.</string>
+    <string name="pref_import_device_data_summary" formatted="false">파일에서 로그와 예측 데이터 복원</string>
+    <string name="device_data_imported" formatted="false">기기별 데이터를 가져왔습니다</string>
+    <string name="device_data_imported_dialog" formatted="false">기기별 데이터를 가져왔습니다.</string>
+    <string name="invalid_device_data_file" formatted="false">올바르지 않은 기기별 데이터 파일입니다.</string>
+    <string name="device_data_file_empty" formatted="false">이 파일에는 지원되는 기기별 데이터가 없습니다.</string>
+    <string name="pref_import_logs_csv" formatted="false">CSV에서 로그 가져오기</string>
+    <string name="pref_import_logs_csv_summary" formatted="false">내보낸 CSV 파일에서 로그 가져오기</string>
+    <string name="csv_logs_import_help" formatted="false">Battery Monitor에서 내보낸 CSV 파일의 로그를 가져와 기존 로그에 추가할지 대체할지 선택하세요. 이전 버전에서 내보낸 파일에는 전류나 남은 전하량이 없을 수 있습니다. 이런 경우 이전 항목의 해당 측정값은 비워 둡니다. JSON 백업은 데이터 구조를 유지하므로 복원할 때 사용하는 것이 좋습니다.</string>
+    <string name="csv_logs_import_warning" formatted="false">앱 버전마다 CSV 형식이 다를 수 있어 가져오기가 제대로 작동하지 않을 수 있습니다.</string>
+    <string name="log_import_mode_title" formatted="false">로그 가져오기</string>
+    <string name="log_import_mode_message" formatted="false">가져온 로그를 어떻게 처리할까요?</string>
+    <string name="log_import_add" formatted="false">기존 로그에 추가</string>
+    <string name="log_import_replace" formatted="false">기존 로그 대체</string>
+    <string name="csv_logs_imported" formatted="false">CSV 로그를 가져왔습니다</string>
+    <string name="csv_logs_imported_dialog" formatted="false">CSV 로그를 가져왔습니다.</string>
+    <string name="invalid_csv_logs_file" formatted="false">유효하지 않거나 호환되지 않는 CSV 로그 파일입니다.</string>
+    <string name="settings_reset_title">기본 설정 복원</string>
+    <string name="settings_reset_summary">기록, 알람 및 학습된 예상값은 유지하고 앱 환경설정 초기화</string>
+    <string name="settings_reset_help" formatted="false">확인 후 앱 환경설정을 초기화합니다. 기록, 알람, 학습된 예상값, 위젯 설정 및 백그라운드 모니터링 실행 상태는 유지됩니다. 시스템 권한과 알림 채널 설정은 초기화되지 않습니다.</string>
+    <string name="settings_reset_question">모든 앱 설정을 기본값으로 복원할까요? 기록, 알람 및 학습된 예상값은 유지됩니다. 백그라운드 모니터링도 현재 실행 중이거나 중지된 상태로 유지됩니다.</string>
+    <string name="settings_reset_confirm">기본값 복원</string>
+    <string name="settings_reset_done">기본 설정을 복원했습니다.</string>
+    <string name="settings_reset_failed">기본 설정 복원을 완료할 수 없습니다. 일부 설정이 이미 변경되었을 수 있습니다. 사용 가능한 저장공간을 확인하고 다시 시도하세요.</string>
+
+    <string name="help_cat_version" formatted="false">버전</string>
+    <string name="help_cat_open_source" formatted="false">오픈소스</string>
+    <string name="help_open_source" formatted="false">이 프로젝트는 오픈소스입니다. <a href="https://github.com/tswistak/Battery-Monitor">https://github.com/tswistak/Battery-Monitor</a>에서 소스 코드를 확인할 수 있습니다.</string>
+    <string name="help_licenses_title">오픈소스 라이선스</string>
+    <string name="help_licenses_summary">앱, 그래픽 및 라이브러리의 라이선스와 고지 사항</string>
+    <string name="help_licenses_application">애플리케이션</string>
+    <string name="help_licenses_artwork">그래픽 및 아이콘</string>
+    <string name="help_licenses_libraries">라이브러리</string>
+    <string name="help_licenses_loading">라이선스 불러오는 중…</string>
+    <string name="help_licenses_unavailable">이 라이선스 정보를 읽을 수 없습니다. 라이선스 목록으로 돌아가거나 앱을 다시 설치하세요.</string>
+    <string name="help_cat_privacy" formatted="false">개인정보 보호</string>
+    <string name="help_privacy" formatted="false">Battery Monitor는 배터리 일련번호처럼 기기가 제공하는 값을 포함하여 배터리 및 기기 정보를 기기 내에서 처리합니다. 이 정보를 외부 서버로 전송하거나 외부 서버에 수집하지 않습니다.\n
+    \n
+    <a href="https://batterymonitor.swistak.codes/privacy/">개인정보 처리방침 전문</a></string>
+    <string name="help_cat_no_warranty" formatted="false">보증 부인</string>
+    <string name="help_no_warranty" formatted="false">이 소프트웨어는 유용하게 쓰이기를 바라며 배포되지만 어떠한 보증도 제공하지 않습니다. 상품성이나 특정 목적에의 적합성에 대한 묵시적 보증조차 제공하지 않습니다.\n
+    \n
+    소프트웨어가 문제없이 원활하게 작동하도록 최선을 다하고 있으나, 어떠한 경우에도 이 소프트웨어로 인해 발생할 수 있는 손해나 불편에 대해 책임을 지지 않습니다.</string>
+    <string name="help_cat_acknowledgments" formatted="false">감사의 글</string>
+    <string name="help_acknowledgments" formatted="false">Battery Monitor는 Darshan Computing, LLC의 Battery Indicator Pro / BatteryBot Pro에서 파생된 프로젝트입니다. 원본 프로젝트를 만들고 유지 관리해 주신 개발자와 기여자 여러분께 감사드립니다.</string>
+    <string name="help_cat_frequently_asked_questions" formatted="false">자주 묻는 질문</string>
+    <string name="help_frequently_asked_questions" formatted="false">자주 묻는 질문에 대한 답변은 <a href="https://batterymonitor.swistak.codes/help/#faq">https://batterymonitor.swistak.codes/help/#faq</a>에서 확인할 수 있습니다.</string>
+    <string name="help_cat_contact" formatted="false">문의 및 의견</string>
+    <string name="help_contact" formatted="false"><a href="https://github.com/tswistak/Battery-Monitor/issues">GitHub에서 버그를 신고</a>해 주세요. 질문, 아이디어, 의견은 <a href="https://github.com/tswistak/Battery-Monitor/discussions">GitHub Discussions</a>에 남겨 주세요. <a href="mailto:tomasz@swistak.codes">이메일로 문의</a>하셔도 됩니다.</string>
+    <string name="changelog_title">Battery Monitor의 새로운 기능</string>
+    <string name="changelog_version">버전 %1$s</string>
+    <string name="changelog_got_it">확인</string>
+
+    <string name="percent_symbol" formatted="false">%</string>
+    <string name="degree_symbol" formatted="false">°</string>
+    <string name="celsius_symbol" formatted="false">C</string>
+    <string name="fahrenheit_symbol" formatted="false">F</string>
+    <string name="volt_symbol" formatted="false">V</string>
+    <string name="notification_status_since">%1$s 시작 시각: %2$s</string>
+    <string name="notification_status_duration">%1$s 경과 시간: %2$s</string>
+    <plurals name="notification_status_duration_hours">
+        <item quantity="other">%2$s 경과 시간: %1$d\u00A0시간</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="other">"%d\u00A0일, "</item>
+    </plurals>
+    <plurals name="n_hours">
+        <item quantity="other">%d\u00A0시간</item>
+    </plurals>
+    <plurals name="n_hours_long">
+        <item quantity="other">"%d\u00A0시간, "</item>
+    </plurals>
+    <plurals name="n_minutes_long">
+        <item quantity="other">%d\u00A0분</item>
+    </plurals>
+    <plurals name="n_hours_medium">
+        <item quantity="other">"%d\u00A0시간, "</item>
+    </plurals>
+    <plurals name="n_minutes_medium">
+        <item quantity="other">%d\u00A0분</item>
+    </plurals>
+    <plurals name="n_hours_short">
+        <item quantity="other">"%d시간 "</item>
+    </plurals>
+    <plurals name="n_minutes_short">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <string name="unit_days">%d일</string>
+    <string name="unit_hours">%d시간</string>
+    <string name="unit_minutes">%d분</string>
+    <string name="unit_seconds" formatted="true">%d초</string>
+</resources>

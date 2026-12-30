@@ -8,6 +8,7 @@
 - Diagnostics distinguish reported charging limits from measured battery power.
 - CSV now exports the current source, the selected multiplier and corrected current.
 - Warning when remaining charge stays frozen.
+- Added translations for Danish, Finnish, Indonesian, Korean, Norwegian, Swedish, Thai, Ukrainian, and Vietnamese.
 
 ### Fixed
 

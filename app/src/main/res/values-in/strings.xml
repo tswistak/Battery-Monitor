@@ -1,0 +1,1277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_launcher_name" formatted="false">Battery Monitor</string>
+    <string name="yes" formatted="false">Ya</string>
+    <string name="okay" formatted="false">Oke</string>
+    <string name="cancel" formatted="false">Batal</string>
+    <string name="currently_set_to" formatted="false">"Saat ini disetel ke: "</string>
+    <string name="currently_disabled" formatted="false">Saat ini dinonaktifkan</string>
+    <string name="settings_numeric_value">Nilai</string>
+    <string name="settings_move_item_up">Pindahkan %1$s ke atas</string>
+    <string name="settings_move_item_down">Pindahkan %1$s ke bawah</string>
+    <string name="settings_operation_processing">Memproses…</string>
+
+    <string name="nav_battery_group">Baterai</string>
+    <string name="nav_current">Status saat ini</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_alarms">Alarm</string>
+    <string name="nav_tools_group">Alat dan aplikasi</string>
+    <string name="nav_diagnostics">Diagnostik</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="nav_help">Bantuan &amp; tentang</string>
+    <string name="nav_help_version">%1$s %2$s</string>
+    <string name="nav_open_menu">Buka menu</string>
+    <string name="nav_focus_menu">Fokuskan menu</string>
+    <string name="nav_close_menu">Tutup menu</string>
+    <string name="nav_up">Naik satu tingkat</string>
+    <string name="nav_actions">Tindakan lainnya</string>
+    <string name="tab_current_info" formatted="false">Status saat ini</string>
+    <string name="tab_history" formatted="false">Riwayat</string>
+    <string name="menu_help" formatted="false">Bantuan</string>
+
+    <string name="rating_title">Beri rating Battery Monitor</string>
+    <string name="rating_description">Masukan Anda membantu menyempurnakan Battery Monitor.</string>
+    <string name="rating_dismiss">Tidak, terima kasih</string>
+    <string name="rating_action">Beri rating di Google Play</string>
+    <string name="rating_open_failed">Halaman aplikasi di Google Play tidak dapat dibuka.</string>
+
+    <string name="current_monitor_data">Data pemantauan · %1$s</string>
+    <string name="current_last_reading">Pembacaan terakhir · %1$s</string>
+    <string name="current_waiting">Menunggu data pemantauan</string>
+    <string name="current_monitor_disabled">Pemantauan nonaktif</string>
+    <string name="current_stale">Data pemantauan sudah kedaluwarsa</string>
+    <string name="current_monitor_action">Periksa pemantauan di “Diagnostik”.</string>
+    <string name="current_monitor_attention">Pemantauan perlu diperiksa</string>
+    <string name="current_notifications_off">Notifikasi nonaktif</string>
+    <string name="current_notifications_off_body">Notifikasi Battery Monitor dinonaktifkan. Periksa setelan notifikasi agar alarm berfungsi kembali.</string>
+    <string name="current_power_optimized">Aktivitas latar belakang mungkin dibatasi</string>
+    <string name="current_power_optimized_body">Pengoptimalan baterai Android dapat menunda pembaruan data pemantauan. Periksa setelan baterai aplikasi ini jika pembaruan terhenti.</string>
+    <string name="current_paused">Terhubung · Tidak mengisi daya</string>
+    <string name="current_target_reached">Target %1$d%% tercapai</string>
+    <string name="current_below_target">Di bawah target %1$d%%</string>
+    <string name="current_low">Baterai hampir habis</string>
+    <string name="current_low_body">Periksa alarm yang aktif dan hubungkan perangkat ke sumber daya bila perlu.</string>
+    <string name="status_unknown" formatted="false">Tidak diketahui</string>
+    <string name="status_unplugged" formatted="false">Terputus</string>
+    <string name="status_plugged_in" formatted="false">Terhubung</string>
+    <string name="status_charging" formatted="false">Mengisi daya</string>
+    <string name="status_discharging" formatted="false">Daya berkurang</string>
+    <string name="status_not_charging" formatted="false">Tidak mengisi daya</string>
+    <string name="status_fully_charged" formatted="false">Terisi penuh</string>
+    <string name="status_boot_completed" formatted="false">Proses boot selesai</string>
+    <string name="plugged_unplugged" formatted="false">Terputus</string>
+    <string name="plugged_ac" formatted="false">(AC)</string>
+    <string name="plugged_usb" formatted="false">(USB)</string>
+    <string name="plugged_wireless" formatted="false">(Nirkabel)</string>
+    <string name="plugged_unknown" formatted="false">(?)</string>
+    <string name="current_measurements">Pengukuran</string>
+    <string name="current_temperature">Suhu</string>
+    <string name="current_voltage">Tegangan</string>
+    <string name="vital_sign_voltage" formatted="false">Tegangan baterai</string>
+    <string name="vital_sign_current_label" formatted="false">Arus</string>
+    <string name="pref_cat_battery_current_main" formatted="false">Arus baterai</string>
+    <string name="remaining_charge" formatted="false">Sisa muatan</string>
+    <string name="remaining_charge_value" formatted="true">%1$s\u00A0mAh</string>
+    <string name="remaining_charge_unavailable">Sisa muatan tidak tersedia</string>
+    <string name="current_remaining_charge">Sisa muatan: %1$s\u00A0mAh</string>
+    <string name="battery_power">Daya baterai</string>
+    <string name="battery_power_explanation">Dihitung dari tegangan dan arus baterai. Nilainya positif saat baterai diisi dan negatif saat baterai digunakan. Nilai ini menunjukkan daya di sisi baterai, bukan daya pengisi daya.</string>
+    <string name="current_android_health">Status menurut Android</string>
+    <string name="current_health_explanation">Status dari Android ini bukan persentase kesehatan baterai.</string>
+    <string name="health_unknown" formatted="false">Tidak diketahui</string>
+    <string name="health_good" formatted="false">Sehat</string>
+    <string name="health_overheat" formatted="false">Terlalu panas</string>
+    <string name="health_dead" formatted="false">Mati</string>
+    <string name="health_overvoltage" formatted="false">Tegangan berlebih</string>
+    <string name="health_failure" formatted="false">Gangguan</string>
+    <string name="health_cold" formatted="false">Dingin</string>
+    <string name="notification_battery_health">Kesehatan baterai</string>
+    <string name="notification_health_unknown">tidak diketahui</string>
+    <string name="notification_health_good">sehat</string>
+    <string name="notification_health_overheat">terlalu panas</string>
+    <string name="notification_health_dead">mati</string>
+    <string name="notification_health_overvoltage">tegangan berlebih</string>
+    <string name="notification_health_failure">gangguan</string>
+    <string name="notification_health_cold">dingin</string>
+    <string name="current_unavailable">Tidak ada pembacaan</string>
+    <string name="current_current_unavailable">Data arus tidak tersedia. “Diagnostik” mungkin menunjukkan masalah akses atau sumber yang tidak didukung.</string>
+    <string name="current_detail_unit">Satuan: %1$s</string>
+    <string name="current_detail_source">Sumber: %1$s</string>
+    <string name="current_detail_time">Pembacaan terakhir: %1$s</string>
+    <string name="current_history_off">Pencatatan riwayat nonaktif · Buka “Riwayat”</string>
+    <string name="current_system_usage">Buka penggunaan baterai sistem</string>
+    <string name="current_usage_unavailable">Data penggunaan baterai sistem tidak tersedia</string>
+    <string name="current_state_settings_summary" formatted="false">Setelan layar “Status saat ini”</string>
+    <string name="current_state_settings_help" formatted="false">Pilih apakah sisa muatan ditampilkan dan apakah layar “Status saat ini” mengutamakan arus baterai rata-rata. Arus selalu diukur jika tersedia. Faktor pengali mengoreksi arus dan hasil perhitungan daya di seluruh aplikasi. Log tetap menyimpan arus sesaat asli agar faktor pengali dapat diubah nanti.</string>
+    <string name="pref_show_remaining_charge" formatted="false">Tampilkan sisa muatan</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Tampilkan sisa muatan baterai dalam mAh yang dilaporkan perangkat? Pembacaan yang tidak konsisten dapat disembunyikan secara otomatis</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Beberapa perangkat melaporkan nilai yang tidak akurat. Battery Monitor memeriksa tren dan terus mengumpulkan serta memeriksa data meskipun disembunyikan. Anda dapat menampilkannya kembali di setelan atau saat menyesuaikan widget. Pembacaan yang bermasalah mungkin ditandai di layar “Riwayat”. Jika trennya kembali konsisten, aplikasi dapat menawarkan untuk menampilkan data tersebut kembali.</string>
+    <string name="pref_battery_current_multiplier" formatted="false">Faktor pengali</string>
+    <string name="pref_battery_current_multiplier_help" formatted="false">Beberapa perangkat menggunakan satuan atau tanda yang tidak sesuai. Kalikan nilai yang dilaporkan di sini untuk mengoreksi hasil yang ditampilkan. Gunakan “Deteksi otomatis” untuk mencoba menentukan faktor pengali dari pembacaan baterai.\n
+    \n
+    Sebagai panduan kasar, tanda standar Android adalah positif saat mengisi daya dan negatif saat daya berkurang. Saat pengisian aktif, arus biasanya sekitar +500 hingga +5000\u00A0mA. Saat baterai digunakan seperti biasa, arusnya sekitar -100 hingga -3000\u00A0mA. Nilai mendekati nol bisa wajar jika baterai hampir penuh atau perangkat sedang tidak digunakan. Jika nilainya sekitar 1000 kali terlalu kecil atau terlalu besar, atau tandanya terbalik, sesuaikan faktor pengali.</string>
+    <string name="pref_battery_current_multiplier_detect_automatically" formatted="false">Deteksi otomatis</string>
+    <string name="pref_battery_current_multiplier_detection_unavailable" formatted="false">Deteksi otomatis tidak tersedia untuk status atau pembacaan baterai saat ini</string>
+    <string name="pref_battery_current_multiplier_detection_result">Faktor pengali otomatis disetel ke %1$d</string>
+    <string name="pref_prefer_average_battery_current" formatted="false">Utamakan arus rata-rata</string>
+    <string name="pref_prefer_average_battery_current_summary" formatted="false">Gunakan rata-rata terbaru jika tersedia?</string>
+    <string name="pref_prefer_current_avg_help" formatted="false">Beberapa perangkat menyediakan rata-rata terbaru selain arus sesaat. Rentang waktu perhitungan rata-rata berbeda-beda di tiap perangkat. Jika rata-rata tidak tersedia, layar “Status saat ini” menggunakan arus sesaat. Opsi ini hanya berlaku untuk “Status saat ini”. Log selalu menyimpan pembacaan arus sesaat asli.</string>
+
+    <string name="charge_assessment" formatted="false">Tren sisa muatan</string>
+    <string name="charge_warning" formatted="false">Nilai sisa muatan mungkin tidak akurat.</string>
+    <string name="charge_expected" formatted="false">Sisa muatan dalam mAh seharusnya naik dan turun mengikuti persentase baterai. Perangkat melaporkan tren yang berlawanan.</string>
+    <string name="charge_hidden" formatted="false">Agar tidak menampilkan nilai yang menyesatkan, Battery Monitor otomatis menyembunyikan sisa muatan di tempat berikut. Anda dapat menampilkannya kembali di setelan atau saat menyesuaikan widget. Pemeriksaan tetap berjalan di latar belakang.</string>
+    <string name="charge_recovered" formatted="false">Pembacaan terbaru tampak konsisten lagi. Tampilkan kembali data yang disembunyikan secara otomatis?</string>
+    <string name="charge_restore" formatted="false">Tampilkan kembali</string>
+    <string name="charge_keep" formatted="false">Tetap sembunyikan</string>
+    <string name="charge_widgets" formatted="false">Widget</string>
+    <string name="charge_consistent">Pembacaan terbaru tampak konsisten</string>
+    <string name="charge_unknown">Data belum cukup</string>
+    <string name="charge_frozen_pending">Sisa muatan hampir tidak berubah sepanjang satu sesi. Perlu lebih banyak data.</string>
+    <string name="charge_frozen">Pembacaan sisa muatan tampaknya macet. Nilainya hampir tidak berubah selama beberapa sesi meski persentase baterai berubah.</string>
+
+    <string name="activity_until_charged" formatted="false">sampai penuh</string>
+    <string name="activity_until_drained" formatted="false">sampai habis</string>
+    <string name="activity_until_target" formatted="true">hingga %1$d%%</string>
+    <string name="activity_target_reached" formatted="true">target tercapai (%1$d%%)</string>
+    <string name="current_no_prediction">Data belum cukup untuk perkiraan</string>
+    <string name="current_show_to_target">Tampilkan hingga %1$d%%</string>
+    <string name="current_since_unplugged">Sejak dicabut: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_connected">Sejak dihubungkan: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_change">Sejak status berubah: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_prediction_method">Metode: %1$s</string>
+    <string name="current_prediction_target">Target: %1$d%%</string>
+    <string name="current_prediction_snapshot_time">Cuplikan data baterai: %1$s</string>
+    <string name="current_prediction_diagnostics" formatted="false">Laju terbaru dan rata-rata yang dipelajari tersedia di “Diagnostik” → “Operasi aplikasi”.</string>
+    <string name="current_prediction_explanation">Perkiraan ini menggunakan metode prediksi yang disetel di Battery Monitor. Targetnya tidak mengontrol pengisian daya atau kapan perangkat mati.</string>
+    <string name="time_estimates_settings" formatted="false">Perkiraan waktu</string>
+    <string name="time_estimates_settings_summary" formatted="false">Pilih cara menghitung sisa waktu dan level baterai yang dituju</string>
+    <string name="time_estimates_settings_help" formatted="false">Pilih cara Battery Monitor memperkirakan sisa waktu dan tentukan target level baterai. Target juga berlaku untuk alarm “Target pengisian tercapai” dan “Target pengosongan tercapai”. Battery Monitor tidak memulai atau menghentikan pengisian daya.</string>
+    <string name="pref_cat_predictor" formatted="false">Perkiraan sisa waktu</string>
+    <string name="pref_prediction_type" formatted="false">Jenis perkiraan</string>
+    <string name="pref_prediction_type_help" formatted="false">“Responsif” menggunakan laju lima menit terakhir. “Konservatif”, opsi default, menggabungkan laju terbaru dengan rata-rata jangka panjang yang dipelajari untuk mengurangi perubahan mendadak. “Sejak status berubah” menggunakan sesi pengisian atau pengosongan saat ini. “Rata-rata jangka panjang” menggunakan laju yang dipelajari untuk pengosongan atau sumber pengisian yang aktif. Sebelum data pengamatan cukup, perkiraan menggunakan rata-rata tersimpan atau nilai awal bawaan.</string>
+    <string name="predictor_sensitive" formatted="false">Responsif</string>
+    <string name="predictor_conservative" formatted="false">Konservatif</string>
+    <string name="predictor_since_status_change" formatted="false">Sejak status berubah</string>
+    <string name="predictor_long_term_ave" formatted="false">Rata-rata jangka panjang</string>
+    <string name="pref_cat_target_levels" formatted="false">Level target</string>
+    <string name="pref_charging_target_mode" formatted="false">Target pengisian</string>
+    <string name="pref_charging_target_mode_help" formatted="false">“Otomatis” menggunakan target pengisian tetap dari perangkat jika Battery Monitor dapat membacanya. Jika tidak, targetnya 100%. Pengisian adaptif tetap menargetkan 100%. “Kustom” menggunakan level pilihan Anda untuk perkiraan pengisian dan alarm “Target pengisian tercapai”.\n
+    Deteksi dapat berfungsi di perangkat dan sistem tertentu, terutama jika tersedia akses root atau Shizuku. Deteksi mengandalkan sinyal dari perangkat lunak, jadi ketersediaan dan keakuratannya tidak dijamin.</string>
+    <string name="charging_target_managed">Target pengisian yang dikelola sistem: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Perlindungan aktif. Batasnya tidak diketahui, jadi Battery Monitor menggunakan 100%.</string>
+    <string name="pref_charging_target_mode_summary_device" formatted="true">Target pengisian perangkat: %1$d%%</string>
+    <string name="pref_charging_target_mode_summary_custom" formatted="false">Target pengisian kustom</string>
+    <string name="pref_charging_target_mode_summary_default" formatted="false">Tidak terdeteksi target pengisian tetap dari perangkat — menggunakan 100%</string>
+    <string name="pref_charging_target_mode_summary_automatic_help" formatted="true">%1$s\n
+    \n
+    Jika nilai ini tampak keliru, Anda dapat membantu meningkatkan deteksi perangkat. Buka “Setelan” → “Lanjutan” → “Diagnostik target pengisian OEM” dan buat laporan dengan mengikuti petunjuk di “Bantuan” secara cermat.</string>
+    <string name="charging_target_mode_automatic" formatted="false">Otomatis (disarankan)</string>
+    <string name="charging_target_mode_custom" formatted="false">Kustom</string>
+    <string name="pref_custom_charging_target" formatted="false">Target pengisian kustom</string>
+    <string name="pref_custom_charging_target_help" formatted="false">Atur level baterai yang menjadi titik akhir perkiraan pengisian saat “Target pengisian” disetel ke “Kustom”.</string>
+    <string name="pref_discharging_target" formatted="false">Target pengosongan</string>
+    <string name="pref_discharging_target_help" formatted="false">Atur titik akhir perkiraan pengosongan dan alarm “Target pengosongan tercapai”. Di bawah level ini, perkiraan waktu berlanjut hingga 0%. Alarm baterai lemah dengan ambang tersendiri tetap bekerja secara terpisah.</string>
+    <string name="pref_target_level_summary" formatted="true">Perkiraan hingga %1$d%%</string>
+
+    <string name="main_notif_chan_name" formatted="false">Notifikasi utama</string>
+    <string name="live_updates_notif_chan_name" formatted="false">Update Langsung</string>
+    <string name="notification_settings" formatted="false">Notifikasi utama</string>
+    <string name="notification_settings_summary" formatted="false">Atur isi notifikasi dan tampilan status bar</string>
+    <string name="notification_settings_help" formatted="false">Anda dapat mengatur isi notifikasi yang muncul saat panel notifikasi ditarik ke bawah.\n
+    Pilih apakah ikon notifikasi menampilkan persentase baterai atau suhu. Pilih juga apakah ikon menampilkan simbol satuan dan apakah ada ikon khusus saat mengisi daya. Mulai Android 16, ikon status bar mungkin tidak berfungsi di semua varian sistem operasi.\n
+    Di Android 16 atau lebih baru, pilih kapan chip Update Langsung muncul, nilai yang ditampilkan bergantian, dan apakah emoji pengisian ditampilkan. Ketersediaan juga bergantung pada perangkat dan setelan notifikasi sistem.</string>
+    <string name="notification_channels_help" formatted="false">Buka setelan notifikasi Android untuk mengizinkan atau memblokir notifikasi serta mengatur suara, getaran, dan cara penyampaian notifikasi utama dan tiap jenis alarm. Mengaktifkan aturan alarm tidak membuka blokir saluran notifikasi.</string>
+    <string name="app_notifs_disabled_summary" formatted="false">Anda menonaktifkan semua notifikasi untuk aplikasi ini. Aktifkan kembali untuk mengakses setelan ini</string>
+    <string name="main_notifs_disabled_summary" formatted="false">Anda menonaktifkan notifikasi utama aplikasi ini. Aktifkan kembali untuk mengakses setelan ini</string>
+    <string name="settings_notification_disabled">Aktifkan notifikasi aplikasi dan saluran notifikasi utama untuk menyesuaikan opsi ini</string>
+    <string name="notifications_onboarding_message">Battery Monitor memerlukan izin Anda untuk menampilkan level baterai di status bar dan mengirim notifikasi alarm.\n
+    \n
+    Catatan: Aplikasi terkadang tertutup saat izin ini diberikan. Jika itu terjadi, buka kembali aplikasi.</string>
+    <string name="pref_cat_channel_settings" formatted="false">Setelan saluran notifikasi</string>
+    <string name="pref_manage_main_channel" formatted="false">Kelola saluran utama</string>
+    <string name="pref_manage_main_channel_summary" formatted="false">Buka setelan Android untuk saluran notifikasi utama</string>
+    <string name="pref_cat_notification_content" formatted="false">Konten</string>
+    <string name="pref_top_line_content" formatted="false">Isi baris atas</string>
+    <string name="pref_top_line_content_help" formatted="false">Pilih apakah baris atas notifikasi menampilkan perkiraan “Sisa waktu”, “Waktu sejak status berubah”, atau “Indikator utama” yang telah diatur.</string>
+    <string name="pref_bottom_line_content" formatted="false">Isi baris bawah</string>
+    <string name="pref_bottom_line_content_help" formatted="false">Pilihan untuk baris bawah sama dengan baris atas.</string>
+    <string name="time_remaining" formatted="false">Sisa waktu</string>
+    <string name="time_since_status_change" formatted="false">Waktu sejak status berubah</string>
+    <string name="vital_signs" formatted="false">Indikator utama</string>
+    <string name="notification_until_charged" formatted="true">%1$s sampai penuh</string>
+    <string name="notification_until_drained_mixed" formatted="true">Tersisa %1$s</string>
+    <plurals name="notification_until_drained_days">
+        <item quantity="other">Tersisa %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_hours">
+        <item quantity="other">Tersisa %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_minutes">
+        <item quantity="other">Tersisa %1$s</item>
+    </plurals>
+    <string name="pref_time_remaining_verbosity" formatted="false">Format sisa waktu</string>
+    <string name="pref_time_remaining_verbosity_help" formatted="false">Ukuran dan bentuk layar perangkat beragam, jadi sebagian besar terjemahan menggunakan singkatan agar perkiraan sisa waktu muat di area notifikasi. Jika masih tidak muat, pilih format “Ringkas”. Jika ruangnya cukup luas, Anda mungkin lebih suka format “Lengkap”.</string>
+    <string name="condensed" formatted="false">Ringkas</string>
+    <string name="normal" formatted="false">Normal</string>
+    <string name="verbose" formatted="false">Lengkap</string>
+    <string name="pref_vital_signs_content" formatted="false">Isi indikator utama</string>
+    <string name="pref_vital_signs_content_summary" formatted="false">Nilai apa saja yang ingin Anda sertakan dalam “Indikator utama” dan bagaimana urutannya?</string>
+    <string name="pref_vital_signs_content_help" formatted="false">Pilih nilai dan gunakan tombol pindah untuk mengatur urutannya. Anda juga dapat membatalkan semua pilihan.</string>
+    <string name="pref_expanded_notification" formatted="false">Perluas detail notifikasi</string>
+    <string name="pref_expanded_notification_summary" formatted="false">Tampilkan detail beserta label saat notifikasi diperluas?</string>
+    <string name="pref_expanded_notification_help" formatted="false">Jika diaktifkan, saat notifikasi utama diperluas, “Sisa waktu”, “Waktu sejak status berubah”, dan tiap nilai “Indikator utama” ditampilkan di baris terpisah dengan label masing-masing sebagai pengganti ringkasan satu baris.</string>
+    <string name="pref_expanded_notification_format" formatted="true">%1$s: %2$s</string>
+    <string name="status_bar_icon_settings" formatted="false">Ikon status bar</string>
+    <string name="status_bar_icon_availability_help" formatted="false">Mulai Android 16, ikon status bar mungkin tidak berfungsi di semua varian sistem operasi.</string>
+    <string name="pref_icon_content" formatted="false">Isi ikon</string>
+    <string name="pref_icon_content_help" formatted="false">Pilih apakah ikon status bar menampilkan persentase atau suhu baterai. Suhu mengikuti satuan yang Anda pilih.</string>
+    <string name="pref_content_percent" formatted="false">Persentase baterai</string>
+    <string name="pref_content_temperature" formatted="false">Suhu baterai</string>
+    <string name="pref_show_icon_unit" formatted="false">Tampilkan simbol satuan</string>
+    <string name="pref_show_icon_unit_summary" formatted="false">Tampilkan simbol satuan di samping nilai pada ikon status bar?</string>
+    <string name="pref_show_icon_unit_help" formatted="false">Jika diaktifkan, ikon menampilkan tanda persen untuk persentase baterai dan simbol derajat untuk suhu baterai. Nonaktifkan untuk menampilkan angka saja.</string>
+    <string name="pref_indicate_charging" formatted="false">Tandai pengisian daya</string>
+    <string name="pref_indicate_charging_summary" formatted="false">Ubah ikon saat mengisi daya?</string>
+    <string name="pref_indicate_charging_help" formatted="false">Ikon dapat menampilkan tanda petir di bawah angka saat mengisi daya. Nonaktifkan setelan ini jika Anda ingin selalu melihat ikon yang sama.</string>
+    <string name="status_bar_chip_settings" formatted="false">Chip status bar</string>
+    <string name="status_bar_chip_availability_help" formatted="false">Ketersediaan juga bergantung pada perangkat dan setelan notifikasi sistem.</string>
+    <string name="settings_live_update_summary">Izinkan atau blokir notifikasi baterai yang ditonjolkan di setelan Android</string>
+    <string name="settings_live_update_help">Izinkan atau blokir notifikasi baterai yang ditonjolkan di setelan Android.</string>
+    <string name="live_updates_onboarding_title">Chip baterai di status bar</string>
+    <string name="live_updates_onboarding_message_on">Perangkat Anda mendukung tampilan persentase baterai dalam bentuk chip di status bar. Fitur ini aktif secara default.\n
+    \n
+    Jika Anda lebih suka ikon notifikasi biasa, nonaktifkan \"Update Langsung\" di setelan sistem Android untuk aplikasi ini.\n
+    \n
+    Catatan: Aplikasi terkadang tertutup saat izin ini diberikan. Jika itu terjadi, buka kembali aplikasi.</string>
+    <string name="live_updates_onboarding_message_off">Perangkat Anda mendukung tampilan persentase baterai dalam bentuk chip di status bar, tetapi fitur ini sedang dinonaktifkan di setelan sistem.\n
+    \n
+    Sebaiknya aktifkan fitur ini agar tampilan lebih optimal. Jika Anda lebih suka ikon notifikasi biasa, biarkan fitur ini nonaktif.\n
+    \n
+    Catatan: Aplikasi terkadang tertutup saat izin ini diberikan. Jika itu terjadi, buka kembali aplikasi.</string>
+    <string name="live_updates_onboarding_positive_on">Mengerti</string>
+    <string name="live_updates_onboarding_positive_off">Buka Setelan</string>
+    <string name="live_updates_onboarding_negative_off">Tutup</string>
+    <string name="pref_live_update_display" formatted="false">Tampilkan Update Langsung</string>
+    <string name="pref_live_update_display_summary" formatted="false">Tampilkan di status bar:</string>
+    <string name="pref_live_update_display_help" formatted="false">Pilih kapan chip Update Langsung ditampilkan di status bar.</string>
+    <string name="pref_live_update_display_charging" formatted="false">Hanya saat mengisi daya</string>
+    <string name="pref_live_update_keep_main_notification" formatted="false">Pertahankan notifikasi utama</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Tampilkan notifikasi utama saat Update Langsung aktif?</string>
+    <string name="pref_live_update_keep_main_notification_help" formatted="false">Jika diaktifkan, notifikasi utama tetap terlihat bersama chip status bar.</string>
+    <string name="pref_expanded_live_update" formatted="false">Perluas detail Update Langsung</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Tampilkan detail beserta label di notifikasi Update Langsung?</string>
+    <string name="pref_expanded_live_update_help" formatted="false">Notifikasi Update Langsung selalu ditampilkan dalam tampilan yang diperluas. Jika opsi ini aktif, Update Langsung menampilkan “Sisa waktu”, “Waktu sejak status berubah”, dan tiap nilai “Indikator utama” di baris terpisah dengan label masing-masing.</string>
+    <string name="pref_chip_content" formatted="false">Isi chip</string>
+    <string name="pref_chip_content_summary" formatted="false">Nilai apa saja yang ingin Anda tampilkan di chip dan bagaimana urutannya?</string>
+    <string name="pref_chip_content_help" formatted="false">Pilih nilai yang ditampilkan bergantian di chip status bar dan atur urutannya. Setidaknya satu nilai harus tetap dipilih.</string>
+    <string name="pref_chip_switching_interval" formatted="false">Interval pergantian</string>
+    <string name="pref_chip_switching_interval_summary" formatted="false">Pilih seberapa sering chip beralih ke nilai pilihan berikutnya</string>
+    <string name="pref_chip_switching_interval_help" formatted="false">Pilih seberapa sering chip beralih ke nilai pilihan berikutnya. Setelan ini tersedia jika lebih dari satu nilai dipilih dan “Tampilkan Update Langsung” tidak disetel ke “Tidak pernah”.</string>
+    <string name="pref_chip_switching_interval_custom_message" formatted="false">Masukkan interval dalam detik (1–3600).</string>
+    <string name="pref_chip_switching_interval_error" formatted="false">Masukkan nilai dari 1 hingga 3600.</string>
+    <string name="chip_switching_interval_2_seconds" formatted="false">2\u00A0detik</string>
+    <string name="chip_switching_interval_5_seconds" formatted="false">5\u00A0detik</string>
+    <string name="chip_switching_interval_10_seconds" formatted="false">10\u00A0detik</string>
+    <string name="chip_switching_interval_15_seconds" formatted="false">15\u00A0detik</string>
+    <string name="chip_switching_interval_30_seconds" formatted="false">30\u00A0detik</string>
+    <string name="chip_switching_interval_custom">Kustom</string>
+    <string name="pref_chip_indicate_charging" formatted="false">Tampilkan emoji pengisian daya</string>
+    <string name="pref_chip_indicate_charging_summary" formatted="false">Tampilkan emoji petir saat mengisi daya atau saat baterai penuh?</string>
+    <string name="pref_chip_indicate_charging_help" formatted="false">Jika diaktifkan, chip status bar menampilkan emoji petir di samping nilai saat baterai sedang diisi atau sudah penuh.</string>
+
+    <string name="alarm_settings_subtitle" formatted="false">Setelan alarm</string>
+    <string name="alarm_settings" formatted="false">Alarm</string>
+    <string name="alarm_settings_help" formatted="false">Battery Monitor dapat memberi tahu Anda saat baterai mencapai kondisi tertentu, misalnya saat terisi penuh atau saat level baterai turun di bawah 20%.</string>
+    <string name="alarms_overview_channels_help" formatted="false">Kedelapan jenis alarm selalu tersedia. Aktifkan peristiwa secara langsung atau pilih “Tambahkan ambang” pada jenis alarm level baterai atau suhu. Nilai yang dinonaktifkan tetap tercantum. Secara default, semua ambang untuk jenis alarm yang sama menggunakan setelan notifikasi bersama. Buka menu tiga titik pada ambang untuk membuat setelan kustom dan mengelola saluran notifikasi Android tersendiri. Entri duplikat ditampilkan sebagai satu alarm dan sakelarnya berlaku untuk semua salinan. Alarm pengisian dan pengosongan mengikuti target perkiraan dan tidak mengontrol pengisian daya. Pemblokiran saluran atau penghentian pemantauan tidak mengubah posisi sakelar yang tersimpan.\n
+    Buka setelan notifikasi Android untuk mengizinkan atau memblokir notifikasi serta mengatur suara, getaran, dan cara penyampaian tiap saluran. Mengaktifkan aturan alarm tidak membuka blokir saluran notifikasi.</string>
+    <plurals name="alarms_active_count">
+        <item quantity="other">%1$d alarm aktif</item>
+    </plurals>
+    <string name="channel_group_name_alarms" formatted="false">Alarm</string>
+    <string name="alarm_notification_title">Alarm baterai</string>
+    <string name="alarm_type_fully_charged" formatted="false">Terisi penuh</string>
+    <string name="alarm_fully_charged" formatted="false">Baterai sekarang terisi penuh</string>
+    <string name="alarms_targets_group">Target pengisian &amp; pengosongan</string>
+    <string name="alarms_charging_target">Target pengisian tercapai</string>
+    <string name="alarm_type_charging_target_reached" formatted="false">Target pengisian tercapai</string>
+    <string name="alarm_charging_target_reached" formatted="true">Target pengisian tercapai: %1$d%%</string>
+    <string name="alarms_discharging_target">Target pengosongan tercapai</string>
+    <string name="alarm_type_discharging_target_reached" formatted="false">Target pengosongan tercapai</string>
+    <string name="alarm_discharging_target_reached" formatted="true">Target pengosongan tercapai: %1$d%%</string>
+    <string name="alarm_type_charge_drops" formatted="false">Saat level baterai turun ke</string>
+    <string name="alarm_charge_drops" formatted="false">"Level baterai mencapai atau turun di bawah "</string>
+    <string name="alarm_type_charge_rises" formatted="false">Saat level baterai naik ke</string>
+    <string name="alarm_charge_rises" formatted="false">"Level baterai mencapai atau naik di atas "</string>
+    <string name="alarm_type_temperature_drops" formatted="false">Saat suhu turun ke</string>
+    <string name="alarm_temp_drops" formatted="false">"Suhu baterai mencapai atau turun di bawah "</string>
+    <string name="alarm_type_temperature_rises" formatted="false">Saat suhu naik ke</string>
+    <string name="alarm_temp_rises" formatted="false">"Suhu baterai mencapai atau naik di atas "</string>
+    <string name="alarms_android_problem">Masalah yang dilaporkan Android</string>
+    <string name="alarms_android_problem_summary">Masalah baterai yang dilaporkan sistem, bukan persentase kesehatan berdasarkan kapasitas</string>
+    <string name="alarm_type_health_failure" formatted="false">Gangguan kesehatan baterai</string>
+    <string name="alarm_health_failure" formatted="false">"Kesehatan baterai: "</string>
+    <string name="pref_alarm_threshold" formatted="false">Ambang</string>
+    <string name="pref_alarm_threshold_help" formatted="false">Untuk alarm level baterai dan suhu, atur ambang dan simpan aturannya. Ambang baru aktif setelah disimpan. Alarm berbunyi saat pembacaan mencapai atau melewati ambang sesuai arah yang dipilih. Pembacaan berulang tepat di ambang tidak memicu alarm lagi. Jika ambang sudah terlewati saat Anda memulai pemantauan, mengimpor aturan, atau mengaktifkannya, alarm baru berbunyi saat ambang dilintasi lagi.</string>
+    <string name="alarms_add_threshold">Tambahkan ambang</string>
+    <string name="alarms_edit_threshold">Edit ambang</string>
+    <string name="alarms_edit_existing">Edit ambang yang ada</string>
+    <string name="alarms_threshold_edit_help" formatted="false">Buka menu tiga titik di samping ambang dan pilih “Edit ambang”. Pengeditan tidak mengubah status aktif atau nonaktif. Untuk menghapus alarm, buka editornya, pilih “Hapus alarm”, lalu konfirmasi. Semua salinan ambang ini akan dihapus.</string>
+    <string name="alarms_new_enabled">Alarm akan aktif setelah ditambahkan.</string>
+    <string name="alarms_edit_keeps_enabled">Pengeditan tidak mengubah status aktif atau nonaktif saat ini.</string>
+    <string name="alarms_enabled">Aktif</string>
+    <string name="alarms_disable">Nonaktifkan</string>
+    <string name="alarms_options">Opsi: %1$s</string>
+    <string name="alarms_options_tooltip">Opsi</string>
+    <string name="alarms_numeric_range">Masukkan bilangan bulat dari %1$d hingga %2$d.</string>
+    <string name="alarms_temperature_range">Masukkan angka dari %1$d hingga %2$d dengan maksimal satu angka di belakang koma.</string>
+    <string name="alarms_duplicate">Ambang ini sudah ada untuk jenis alarm ini.</string>
+    <string name="alarms_discard_confirmation">Buang perubahan pada alarm ini?</string>
+    <string name="alarms_discard">Buang</string>
+    <string name="menu_delete_alarm" formatted="false">Hapus alarm</string>
+    <string name="alarms_delete_threshold_confirmation">Hapus %1$s — %2$s? Semua salinan ambang ini akan dihapus.</string>
+    <string name="alarms_notifications_disabled">Notifikasi dinonaktifkan. Aktifkan di setelan Android untuk menerima notifikasi alarm.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Anda menonaktifkan grup notifikasi alarm untuk aplikasi ini. Aktifkan di setelan Android untuk menerima notifikasi alarm.</string>
+    <string name="alarms_open_notification_settings">Buka setelan notifikasi Android</string>
+    <string name="alarm_chan_disabled" formatted="false">Notifikasi untuk saluran bersama jenis alarm ini nonaktif.</string>
+    <string name="alarms_android_channel_settings">Setelan notifikasi Android</string>
+    <string name="alarms_custom_create">Buat setelan kustom</string>
+    <string name="alarms_custom_edit">Edit setelan kustom</string>
+    <string name="alarms_custom_remove">Hapus setelan kustom</string>
+    <string name="alarms_playback">Pemutaran suara</string>
+    <string name="alarms_playback_once">Putar sekali</string>
+    <string name="alarms_playback_repeat">Ulangi</string>
+    <string name="alarms_playback_help">Pengulangan berhenti saat Anda membuka panel notifikasi atau menutup notifikasi.</string>
+    <string name="alarms_volume_category">Kategori volume audio</string>
+    <string name="alarms_volume_notifications" formatted="false">Notifikasi</string>
+    <string name="alarms_volume_alarms" formatted="false">Alarm</string>
+    <string name="alarms_volume_media">Media</string>
+    <string name="alarms_volume_help">Android menggunakan kategori volume yang diminta jika didukung perangkat Anda.</string>
+    <string name="alarms_volume_media_help">Android mungkin menggunakan volume notifikasi meskipun “Media” dipilih.</string>
+    <string name="alarms_volume_mismatch">Anda memilih “%1$s”. Android mendaftarkan saluran ini untuk penggunaan audio “%2$s”.</string>
+    <string name="alarms_retry_volume">Coba lagi</string>
+    <string name="alarms_replace_channel_title">Ubah kategori volume audio?</string>
+    <string name="alarms_replace_channel_message">Android memerlukan saluran notifikasi baru. Aplikasi menyalin setelan suara, getaran, dan tingkat kepentingan sejauh diizinkan Android. Opsi notifikasi lainnya mungkin kembali ke setelan awal.</string>
+    <string name="alarm_custom_channel_name">%1$s %2$s</string>
+    <string name="alarm_inactive_channel_name">%1$s (lama)</string>
+    <string name="alarm_stop_action">Hentikan alarm</string>
+    <string name="alarms_options_title" formatted="false">Opsi alarm</string>
+    <string name="pref_dismiss_low_battery_on_recovery">Tutup alarm baterai lemah setelah level baterai naik kembali</string>
+    <string name="pref_dismiss_low_battery_on_recovery_summary">Hapus notifikasi baterai lemah saat level baterai naik melewati ambangnya. Notifikasi alarm lain tetap ada</string>
+    <string name="pref_dismiss_low_battery_on_recovery_help">Hapus notifikasi baterai lemah saat level baterai naik melewati ambangnya. Notifikasi alarm lain tetap ada.</string>
+    <string name="alarms_settings_unavailable">Setelan notifikasi Android tidak dapat dibuka</string>
+    <string name="alarms_target_unknown">Target tidak tersedia. Buka setelan perkiraan.</string>
+    <string name="alarms_monitor_stopped">Pemantauan berhenti. Kondisi alarm tersimpan tidak diperiksa.</string>
+    <string name="alarms_monitor_unconfirmed">Saat ini tidak ada koneksi ke layanan pemantauan. Pemeriksaan alarm belum dapat dipastikan.</string>
+    <string name="alarms_state_unknown">Setelan alarm tidak tersedia</string>
+    <string name="alarms_stale">Setelan sebelumnya ditampilkan. Muat ulang sebelum melakukan perubahan.</string>
+    <string name="alarms_conflict">Alarm tersimpan telah berubah. Muat ulang sebelum melakukan perubahan. Jika sedang mengedit ambang, batalkan lalu buka kembali.</string>
+    <string name="alarms_missing_rule">Alarm ini tidak ditemukan atau tidak valid. Periksa daftar alarm.</string>
+    <string name="alarms_invalid_records">Beberapa alarm tersimpan tidak valid. Periksa entri tersebut. Entri belum dihapus.</string>
+    <string name="alarms_database_error">Database alarm tidak dapat diakses. Coba lagi.</string>
+    <string name="alarms_channel_registration_error">Android tidak dapat menyiapkan saluran notifikasi alarm. Coba lagi.</string>
+    <string name="alarms_saved">Setelan alarm disimpan</string>
+    <string name="alarms_saved_reload_failed">Setelan disimpan, tetapi layanan pemantauan tidak dapat diberi tahu. Periksa status pemantauan.</string>
+    <string name="alarms_saved_channels_failed">Setelan disimpan, tetapi saluran notifikasi tidak dapat diperbarui. Periksa setelan notifikasi Android.</string>
+
+    <string name="history_range">Rentang riwayat</string>
+    <string name="history_last_24h">24\u00A0jam terakhir</string>
+    <string name="history_last_3d">3\u00A0hari terakhir</string>
+    <string name="history_last_7d">7\u00A0hari terakhir</string>
+    <string name="history_all_history">Seluruh riwayat</string>
+    <string name="history_custom_range">Rentang tanggal kustom</string>
+    <string name="history_month">Bulan</string>
+    <string name="history_year">Tahun</string>
+    <string name="history_from">Dari: %1$s</string>
+    <string name="history_through">Sampai: %1$s</string>
+    <string name="history_calendar_days">Kedua tanggal yang dipilih termasuk dalam rentang, sesuai zona waktu setempat.</string>
+    <string name="history_invalid_range">Masukkan rentang tanggal yang valid.</string>
+    <string name="history_invalid_month">Masukkan bulan yang valid (1–12).</string>
+    <string name="history_invalid_year">Masukkan tahun yang valid (1970–9999).</string>
+    <string name="history_calendar_period_unavailable">Periode kalender ini dimulai sebelum awal riwayat yang didukung.</string>
+    <string name="history_change_range">Ubah</string>
+    <string name="history_charts">Grafik</string>
+    <string name="history_level">Level</string>
+    <string name="history_level_24h">Level · 24\u00A0jam terakhir</string>
+    <string name="history_battery_level">Level baterai</string>
+    <string name="history_observations">Hasil pengamatan yang disimpan, bukan pengukuran berkelanjutan. Garis vertikal menandai perubahan koneksi daya dan mulai ulang.</string>
+    <string name="history_chart_description">Rentang pengamatan dari %1$s hingga %2$s. Minimum %3$s, maksimum %4$s. Buka “Peristiwa” dan ketuk entri untuk melihat detail pembacaan.</string>
+    <string name="history_chart_linked_description">Rentang pengamatan dari %1$s hingga %2$s. Minimum %3$s, maksimum %4$s. Pilih pengamatan untuk menampilkan dan menyorot peristiwanya di kolom “Peristiwa”.</string>
+    <string name="history_last_reading">Pembacaan terakhir yang disimpan · %1$s</string>
+    <string name="history_selected_reading">Pengamatan terpilih · %1$s</string>
+    <string name="history_reading_range_label">Rentang pembacaan</string>
+    <string name="history_previous_point">Pengamatan sebelumnya</string>
+    <string name="history_next_point">Pengamatan berikutnya</string>
+    <string name="history_previous_page">Halaman sebelumnya</string>
+    <string name="history_next_page">Halaman berikutnya</string>
+    <string name="history_connections">Koneksi ke sumber daya</string>
+    <string name="history_events">Peristiwa</string>
+    <string name="history_event_counts">Terhubung (garis putus pendek): %1$d · Terputus (garis putus panjang): %2$d · Mulai ulang (titik-titik): %3$d</string>
+    <string name="history_all_types">Semua jenis</string>
+    <string name="history_filtered_types">Jenis: %1$d/%2$d</string>
+    <string name="history_newest">Terbaru</string>
+    <string name="history_oldest">Terlama</string>
+    <string name="history_today">Hari ini · %1$s</string>
+    <string name="history_yesterday">Kemarin · %1$s</string>
+    <string name="history_system_event">Peristiwa sistem</string>
+    <string name="history_disconnected">Terputus dari sumber daya</string>
+    <string name="history_charge_started">Pengisian dimulai</string>
+    <string name="history_status_plugged_in" formatted="false">Terhubung</string>
+    <string name="history_status_not_charging" formatted="false">Tidak mengisi daya</string>
+    <string name="history_status_fully_charged" formatted="false">Terisi penuh</string>
+    <string name="history_periodic_measurement">Pengukuran baterai</string>
+    <plurals name="history_component_readings">
+        <item quantity="other">%d pembacaan komponen</item>
+    </plurals>
+    <string name="history_raw_observations">Hasil pengamatan tersimpan. Detail menampilkan pembacaan yang tersedia beserta waktunya.</string>
+    <string name="history_export_selected">Ekspor rentang terpilih</string>
+    <string name="history_import_json">Impor log dari cadangan JSON</string>
+    <string name="history_delete_selected">Hapus rentang terpilih</string>
+    <string name="history_delete_selected_confirm">Yakin ingin menghapus log dalam rentang terpilih?</string>
+    <string name="history_delete_all">Hapus semua log</string>
+    <string name="history_deleted">Log dihapus</string>
+    <string name="history_load_failed">Tidak dapat membaca riwayat</string>
+    <string name="history_operation_failed">Operasi gagal. Periksa akses file dan coba lagi.</string>
+    <string name="history_open_fullscreen">Buka grafik layar penuh</string>
+    <string name="history_chart_description_fullscreen">%1$s. Pengamatan dari %2$s hingga %3$s.</string>
+    <string name="history_chart_select_point">Pilih pengamatan</string>
+    <string name="history_chart_events">Peristiwa pada grafik</string>
+    <string name="history_chart_1h">1\u00A0jam terakhir</string>
+    <string name="history_chart_6h">6\u00A0jam terakhir</string>
+    <string name="history_chart_zoom_in">Perbesar</string>
+    <string name="history_chart_zoom_out">Perkecil</string>
+    <string name="history_chart_pan_left">Interval waktu sebelumnya</string>
+    <string name="history_chart_pan_right">Interval waktu berikutnya</string>
+    <string name="history_chart_reset">Sesuaikan dengan rentang terpilih</string>
+    <string name="history_chart_compare">Bandingkan</string>
+    <string name="history_chart_no_comparison">Tidak ada</string>
+    <string name="history_chart_more">Tindakan grafik lainnya</string>
+    <string name="history_chart_settings">Setelan tampilan grafik</string>
+    <string name="history_chart_display_style">Gaya tampilan</string>
+    <string name="history_chart_connected">Pembacaan terhubung</string>
+    <string name="history_chart_points">Titik saja</string>
+    <string name="history_chart_value_scale">Skala nilai</string>
+    <string name="history_chart_linear">Linear</string>
+    <string name="history_chart_logarithmic">Logaritmik</string>
+    <string name="history_chart_log_unavailable">Skala logaritmik memerlukan nilai pengamatan positif untuk kedua metrik yang dipilih.</string>
+    <string name="history_chart_scale">Skala sumbu Y</string>
+    <string name="history_chart_scale_auto">Otomatis · Pengamatan yang terlihat</string>
+    <string name="history_chart_scale_fixed">Tetap · Seluruh rentang terpilih</string>
+    <string name="history_chart_scale_manual">Zoom vertikal manual</string>
+    <string name="history_chart_y_auto">Y: Otomatis</string>
+    <string name="history_chart_y_fixed">Y: Tetap</string>
+    <string name="history_chart_y_manual">Y: Manual</string>
+
+    <string name="history_components">Komponen</string>
+    <string name="history_component_average_power">Daya rata-rata</string>
+    <string name="history_component_energy">Energi sejak boot</string>
+    <string name="history_component_subsystems">Subsistem</string>
+    <string name="history_component_rails">Jalur daya</string>
+    <string name="history_component_subsystem">Subsistem</string>
+    <string name="history_component_rail">Jalur daya</string>
+    <string name="history_component_filter">Filter menurut nama</string>
+    <string name="history_component_no_matching">Tidak ada pemantau yang cocok</string>
+    <string name="history_component_apply">Terapkan</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s selama %2$s dtk</string>
+
+    <string name="logs_empty" formatted="false">Log kosong.</string>
+    <string name="configure_log_filter" formatted="false">Entri log mana yang ingin ditampilkan?</string>
+    <string name="menu_show_seconds" formatted="false">Tampilkan detik</string>
+    <string name="menu_hide_seconds" formatted="false">Sembunyikan detik</string>
+    <string name="menu_clear" formatted="false">Hapus</string>
+    <string name="confirm_clear_logs" formatted="false">Yakin ingin menghapus semua log?</string>
+    <string name="after_nh_mm_unplugged" formatted="true">Setelah %1$d j %2$d mnt terputus</string>
+    <string name="after_nh_mm_plugged_in" formatted="true">Setelah %1$d j %2$d mnt terhubung</string>
+    <string name="after_nm_ms_unplugged" formatted="true">Setelah %1$d mnt %2$d dtk terputus</string>
+    <string name="after_nm_ms_plugged_in" formatted="true">Setelah %1$d mnt %2$d dtk terhubung</string>
+    <string name="pref_cat_logging" formatted="false">Pencatatan</string>
+    <string name="pref_enable_logging" formatted="false">Aktifkan pencatatan</string>
+    <string name="pref_enable_logging_summary" formatted="false">Catat perubahan status baterai?</string>
+    <string name="pref_enable_logging_help" formatted="false">Simpan hasil pengamatan baterai dan perubahan status untuk “Riwayat”. Pengukuran yang tersedia mencakup level, suhu, tegangan, arus sesaat asli, dan sisa muatan. Daya dihitung dari tegangan dan arus saat ditampilkan atau diekspor, tanpa disimpan terpisah. Menonaktifkan pencatatan tidak menghapus riwayat yang ada atau menghentikan perkiraan waktu.</string>
+    <string name="pref_history_sampling_mode">Pembacaan saat perangkat tidur</string>
+    <string name="pref_history_sampling_standard">Standar</string>
+    <string name="pref_history_sampling_exact_alarm">Alarm bangun tepat waktu</string>
+    <string name="pref_history_sampling_keep_cpu_awake">Jaga CPU tetap aktif</string>
+    <string name="pref_history_sampling_mode_help">Pilih cara Battery Monitor mencatat pembacaan saat perangkat tidur. Mode “Standar” mungkin menyisakan jeda. Opsi “Alarm bangun tepat waktu” mengaktifkan CPU sebentar untuk mengambil data. Opsi “Jaga CPU tetap aktif” menggunakan lebih banyak daya baterai. Kedua opsi terakhir mengharuskan Anda menonaktifkan pengoptimalan baterai untuk Battery Monitor dan mengupayakan pembacaan setiap dua menit.</string>
+    <string name="pref_chart_gap_threshold">Ambang jeda grafik</string>
+    <string name="pref_chart_gap_never">Jangan pernah tampilkan jeda</string>
+    <string name="pref_chart_gap_custom_message">Masukkan bilangan bulat lebih besar dari 1 (dalam menit).</string>
+    <string name="pref_chart_gap_threshold_help">Atur interval terpanjang antar pembacaan yang masih dihubungkan pada grafik. Interval yang lebih panjang ditampilkan sebagai jeda di tab “Riwayat” dan widget “Tren baterai”. Opsi “Jangan pernah tampilkan jeda” menghubungkan semua pembacaan tersimpan tanpa memandang intervalnya.</string>
+    <string name="pref_max_log_age" formatted="false">Usia maksimum log</string>
+    <string name="pref_max_log_age_help" formatted="false">Saat pencatatan aktif, log yang lebih lama dari batas usia pilihan Anda otomatis dihapus selama pemeliharaan riwayat. Opsi “Tanpa batas” menyimpannya hingga Anda menghapusnya secara manual. Jika ekspor otomatis aktif, Battery Monitor mengekspor log yang tertunda sebelum menghapus entri lama. Jika ekspor gagal, entri lama tidak dihapus.</string>
+    <string name="age_1_day" formatted="false">1\u00A0hari</string>
+    <string name="age_2_days" formatted="false">2\u00A0hari</string>
+    <string name="age_4_days" formatted="false">4\u00A0hari</string>
+    <string name="age_1_week" formatted="false">1\u00A0minggu</string>
+    <string name="age_2_weeks" formatted="false">2\u00A0minggu</string>
+    <string name="age_3_weeks" formatted="false">3\u00A0minggu</string>
+    <string name="age_4_weeks" formatted="false">4\u00A0minggu</string>
+    <string name="age_no_limit" formatted="false">Tanpa batas</string>
+    <string name="log_export_mode_title" formatted="false">Ekspor log</string>
+    <string name="log_export_append" formatted="false">Tambahkan ke file yang ada</string>
+    <string name="log_export_append_description" formatted="false">Anda dapat menambahkan data ke file CSV dan JSON. Pilih file yang ada dalam format pilihan Anda. Hanya log sejak ekspor manual terakhir yang ditambahkan.</string>
+    <string name="log_json_append_invalid" formatted="false">Pilih file riwayat JSON Battery Monitor yang dapat dibaca, dengan versi yang didukung dan ukuran maksimal 16 MB.</string>
+    <string name="log_export_recovery_required" formatted="true">Hubungkan kembali media penyimpanan dan ekspor lagi ke file yang sama untuk memulihkannya. File asli disimpan di penyimpanan aplikasi (%1$s).</string>
+    <string name="log_export_all_logs" formatted="false">Semuanya</string>
+    <string name="log_export_from_last" formatted="false">Sejak ekspor terakhir</string>
+    <string name="pref_auto_log_export_title" formatted="false">Simpan log baru ke folder secara berkala</string>
+    <string name="pref_auto_log_export_set_summary" formatted="true">%1$s · %2$s · %3$s\n
+    %4$s</string>
+    <string name="pref_auto_log_export_setup_summary" formatted="false">Atur pencadangan log otomatis</string>
+    <string name="pref_disable_auto_log_export" formatted="false">Batalkan ekspor log otomatis</string>
+    <string name="pref_auto_log_export_frequency" formatted="false">Frekuensi ekspor</string>
+    <string name="pref_auto_log_export_mode" formatted="false">Penanganan file</string>
+    <string name="pref_auto_log_export_format" formatted="false">Format ekspor</string>
+    <string name="pref_auto_log_export_directory" formatted="false">Ubah folder</string>
+    <string name="pref_auto_log_export_path" formatted="true">Lokasi: %1$s</string>
+    <string name="auto_log_export_help" formatted="false">Pilih folder, frekuensi, format, dan apakah Anda ingin membuat file terpisah atau menambahkan data ke satu file. Biasanya ekspor menyimpan log sejak ekspor otomatis sebelumnya. File baru yang akan terus diperbarui mencakup semua log yang tersedia. Android mungkin menunda ekspor saat perangkat tidak digunakan. Pencatatan harus tetap aktif.\n
+    CSV cocok untuk spreadsheet atau editor teks. Isinya mencakup arus asli beserta sumbernya, sisa muatan, faktor pengali, arus terkoreksi, dan daya. Faktor pengali yang dipilih saat ekspor berlaku untuk semua pembacaan. JSON mempertahankan struktur data log untuk pencadangan. Sel arus, sisa muatan, dan daya dibiarkan kosong jika datanya tidak tersedia.\n
+    Interval ekspor tidak boleh melebihi masa penyimpanan log. Jika Anda mengubah folder, berikan akses ke folder tersebut kepada aplikasi melalui Android. Menonaktifkan ekspor otomatis tidak mengubah log tersimpan atau file yang ada.</string>
+    <string name="auto_log_export_mode_new_file" formatted="false">Buat file baru</string>
+    <string name="auto_log_export_mode_append" formatted="false">Tambahkan log baru ke file yang ada</string>
+    <string name="log_csv_column_with_unit">%1$s (%2$s)</string>
+    <string name="date" formatted="false">tanggal</string>
+    <string name="time" formatted="false">waktu</string>
+    <string name="status" formatted="false">status</string>
+    <string name="charge" formatted="false">persentase_baterai</string>
+    <string name="temperature" formatted="false">derajat_celsius</string>
+    <string name="temperature_f" formatted="false">derajat_fahrenheit</string>
+    <string name="voltage" formatted="false">volt</string>
+    <string name="file_written" formatted="false">File berhasil disimpan di lokasi yang dipilih</string>
+
+    <string name="widget_status">Status baterai</string>
+    <string name="widget_measurements">Pengukuran baterai</string>
+    <string name="widget_trend">Tren baterai</string>
+    <string name="circle_widget" formatted="false">Lingkaran (lama)</string>
+    <string name="full_widget" formatted="false">Lengkap (lama)</string>
+    <string name="widget_configure_title">Sesuaikan widget</string>
+    <string name="widget_customize">Sesuaikan</string>
+    <string name="widget_follow_app">Ikuti setelan aplikasi</string>
+    <string name="widget_status_extra">Pembacaan tambahan</string>
+    <string name="widget_metric_selection">Pengukuran dan urutan</string>
+    <string name="widget_metric_selection_hint">Pilih dua hingga empat pengukuran. Gunakan panah untuk mengubah urutannya.</string>
+    <string name="widget_background_opacity">Opasitas latar belakang</string>
+    <string name="widget_background_opacity_error">Masukkan bilangan bulat dari 0 hingga 100.</string>
+    <string name="widget_transparent_warning">Jika latar belakang transparan, keterbacaan bergantung pada wallpaper Anda.</string>
+    <string name="widget_y_axis_labels">Tampilkan nilai sumbu Y</string>
+    <string name="widget_tap_action">Tindakan saat diketuk</string>
+    <string name="widget_measurement_details">Detail pengukuran</string>
+    <string name="widget_preview">Pratinjau widget</string>
+    <string name="widget_preview_note">Pratinjau menggunakan pembacaan pemantauan terakhir. Ukuran widget ditentukan oleh peluncur Anda.</string>
+    <string name="widget_read_at">Pembacaan %1$s</string>
+    <string name="widget_observed_range">Diamati %1$s–%2$s</string>
+    <string name="widget_chart_description">Level baterai yang tersimpan dari %1$s hingga %2$s. Minimum %3$s, maksimum %4$s.</string>
+    <string name="widget_save_failed">Widget ini tidak dapat disimpan. Coba lagi.</string>
+    <string name="widget_invalid_instance">Widget ini tidak lagi tersedia</string>
+
+    <string name="settings_activity_subtitle" formatted="false">Setelan</string>
+    <string name="settings_overview" formatted="false">Ringkasan</string>
+    <string name="settings_overview_help" formatted="false">Setelan dikelompokkan menjadi “Umum”, “Status saat ini”, “Perkiraan waktu”, “Notifikasi utama”, “Lanjutan”, dan “Pencadangan dan pemulihan”. Gunakan penelusuran untuk mencari opsi. Tiap halaman menyediakan bantuan untuk setelannya. “Diagnostik” tersedia secara terpisah dari menu samping.</string>
+    <string name="settings_search_hint">Telusuri setelan</string>
+    <string name="search_clear">Hapus penelusuran</string>
+    <string name="settings_search_no_results">Tidak ada setelan yang cocok</string>
+    <string name="settings_dependency_disabled">Aktifkan atau atur opsi terkait di atas untuk mengubah setelan ini</string>
+    <string name="other_settings" formatted="false">Umum</string>
+    <string name="settings_general_summary">Bahasa, tampilan, satuan suhu, dan format durasi</string>
+    <string name="other_settings_help" formatted="false">Pilih palet warna dan kecerahan, bahasa aplikasi, satuan suhu, format durasi, serta apakah pemantauan dimulai setelah perangkat dimulai ulang.</string>
+    <string name="settings_legacy_general">Lainnya</string>
+    <string name="pref_cat_language" formatted="false">Bahasa &amp; format</string>
+    <string name="pref_change_app_language" formatted="false">Bahasa aplikasi</string>
+    <string name="pref_change_app_language_help" formatted="false">Pilih bahasa yang digunakan Battery Monitor. Opsi default sistem mengikuti bahasa perangkat Anda.</string>
+    <string name="settings_app_language_unavailable">Pemilih bahasa aplikasi di sistem memerlukan Android 13 atau lebih baru</string>
+    <string name="settings_app_language_unavailable_help">Pemilih bahasa aplikasi di sistem memerlukan Android 13 atau lebih baru.</string>
+    <string name="pref_temperature_unit" formatted="false">Satuan suhu</string>
+    <string name="pref_temperature_unit_help" formatted="false">Pilih apakah suhu baterai ditampilkan dalam Celsius atau Fahrenheit.</string>
+    <string name="celsius" formatted="false">Celsius</string>
+    <string name="fahrenheit" formatted="false">Fahrenheit</string>
+    <string name="pref_long_duration_format" formatted="false">Format durasi panjang</string>
+    <string name="pref_long_duration_format_help" formatted="false">“Hari dan jam” menggunakan hari setelah 24\u00A0jam, misalnya 1 hr 3 j. “Jam saja” menampilkan seluruh durasi dalam jam, misalnya 27 j.</string>
+    <string name="long_duration_format_days_and_hours" formatted="false">Hari dan jam</string>
+    <string name="long_duration_format_hours_only" formatted="false">Jam saja</string>
+    <string name="settings_appearance">Tampilan</string>
+    <string name="settings_color_palette">Palet warna</string>
+    <string name="settings_color_palette_summary">Gunakan warna sistem atau “Biru Baterai”</string>
+    <string name="settings_color_palette_help">Gunakan warna sistem atau “Biru Baterai”.</string>
+    <string name="settings_color_palette_material_you">Material You</string>
+    <string name="settings_color_palette_battery_blue">Biru Baterai</string>
+    <string name="settings_color_palette_unavailable">Warna sistem memerlukan Android 12 atau lebih baru. Perangkat ini menggunakan “Biru Baterai”.</string>
+    <string name="settings_color_palette_unsupported_help" formatted="false">Gunakan warna sistem atau “Biru Baterai”.\n
+    Warna sistem memerlukan Android 12 atau lebih baru. Perangkat ini menggunakan “Biru Baterai”.</string>
+    <string name="settings_brightness">Kecerahan</string>
+    <string name="settings_brightness_summary">Ikuti sistem atau pilih terang, gelap, atau hitam pekat</string>
+    <string name="settings_brightness_help">Ikuti sistem atau pilih terang, gelap, atau hitam pekat.</string>
+    <string name="settings_brightness_system">Sistem</string>
+    <string name="settings_brightness_light">Terang</string>
+    <string name="settings_brightness_dark">Gelap</string>
+    <string name="settings_brightness_true_black">Hitam pekat</string>
+    <string name="settings_color_battery_by_level">Warnai baterai sesuai level</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Gunakan merah di bawah 30%, kuning pada 30–59%, dan hijau pada 60% atau lebih?</string>
+    <string name="settings_color_battery_by_level_help">Nonaktifkan untuk menggunakan warna tema. Setiap widget “Status baterai” memiliki setelan tersendiri.</string>
+
+    <string name="background_service_starting" formatted="false">Battery Monitor sedang dimulai…</string>
+    <string name="monitoring_state_save_failed">Status pemantauan tidak dapat disimpan. Periksa ruang penyimpanan yang tersedia dan coba lagi.</string>
+    <string name="battery_optimized" formatted="false">Pemantauan latar belakang</string>
+    <string name="battery_optimized_message" formatted="false">Mengizinkan aplikasi berjalan tanpa batasan di latar belakang dapat membuat pemantauan lebih andal. Pengoptimalan baterai Android dapat menunda pembaruan dan alarm.\n
+    \n
+    Aktivitas latar belakang tanpa batasan dapat meningkatkan penggunaan baterai di latar belakang. Anda dapat mengubahnya nanti di “Setelan” Android → “Aplikasi” → “Battery Monitor” → “Baterai”. Nama menu berbeda-beda di tiap perangkat.</string>
+    <string name="pref_cat_autostart" formatted="false">Mulai otomatis</string>
+    <string name="pref_autostart_at_boot" formatted="false">Mulai otomatis saat boot</string>
+    <string name="pref_autostart_at_boot_summary" formatted="false">Mulai Battery Monitor saat perangkat dinyalakan</string>
+    <string name="pref_autostart_at_boot_help" formatted="false">“Selalu” memulai pemantauan latar belakang setelah perangkat dimulai ulang. “Tidak pernah” mencegah aplikasi dimulai otomatis saat boot. “Jika aktif saat perangkat dimatikan” mengikuti tindakan terakhir Anda di Battery Monitor, yaitu memulai atau menghentikan pemantauan. Menutup aplikasi atau mengakhiri prosesnya tidak dianggap sebagai penghentian pemantauan. Widget tidak mengubah pilihan ini.</string>
+    <string name="boot_pref_always" formatted="false">Selalu</string>
+    <string name="boot_pref_never" formatted="false">Tidak pernah</string>
+    <string name="boot_pref_if_running" formatted="false">Jika aktif saat perangkat dimatikan</string>
+    <string name="settings_data_permissions">Data dan izin</string>
+    <string name="advanced_settings" formatted="false">Lanjutan</string>
+    <string name="advanced_settings_summary" formatted="false">Sesuaikan Battery Monitor dengan kontrol tambahan untuk kebutuhan khusus</string>
+    <string name="advanced_settings_help" formatted="false">Kelola akses istimewa, pencatatan riwayat, masa penyimpanan log, dan ekspor otomatis. “Operasi pemantauan” membuka pemeriksaan dan alat untuk izin, keandalan pemantauan, dan log debug. Buka “Diagnostik target pengisian OEM” untuk laporan target pengisian.</string>
+    <string name="pref_cat_privileged_access" formatted="false">Akses istimewa</string>
+    <string name="pref_use_adb_permissions">Gunakan izin yang diberikan melalui ADB</string>
+    <string name="pref_use_adb_permissions_summary">Baca data baterai dengan izin yang Anda berikan melalui ADB. Lihat perintahnya di “Bantuan”</string>
+    <string name="pref_use_shizuku">Gunakan Shizuku</string>
+    <string name="pref_use_shizuku_summary">Baca data baterai tambahan saat Shizuku berjalan</string>
+    <string name="pref_use_root">Gunakan akses root</string>
+    <string name="pref_use_root_summary">Baca data baterai tambahan dengan akses root</string>
+    <string name="pref_root_request_failed">Battery Monitor tidak dapat memperoleh akses root</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Pilih metode akses yang boleh digunakan Battery Monitor untuk pembacaan tambahan di “Diagnostik”, “Status saat ini”, dan “Riwayat”. Tiap sakelar bekerja secara terpisah.</string>
+    <string name="adb_help_commands_below">Lihat perintah ADB di bawah.</string>
+    <string name="pref_use_shizuku_help">Instal Shizuku dan ikuti petunjuk di aplikasinya untuk memulai layanan. Kemudian aktifkan sakelar ini dan berikan akses ke Battery Monitor saat diminta.\n
+    Aplikasi ini juga mendukung empat versi turunan Shizuku secara bawaan (Shevery, Shizuku+, Shizako, dan Shizuku Next).</string>
+    <string name="pref_use_root_help">Pada perangkat yang sudah di-root, aktifkan sakelar ini dan setujui permintaan superuser Battery Monitor di Magisk atau pengelola root Anda.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS dapat memberi akses ke tanggal produksi, tanggal penggunaan pertama, dan pada beberapa versi Android, tingkat kesehatan baterai. Perangkat harus melaporkan nilai tersebut.</string>
+    <string name="adb_help_dump">DUMP memungkinkan Battery Monitor membaca laporan layanan Android. Bergantung pada perangkat, laporan dapat menunjukkan suhu baterai, status pembatasan kinerja akibat panas, batas pengisian, sumber daya, dan status baterai lemah.</string>
+    <string name="adb_help_fine_power_monitors">Pada versi Android yang mendukungnya, izin ini memungkinkan Battery Monitor membaca konsumsi energi komponen lebih sering.</string>
+    <string name="adb_help_grant">Aktifkan proses debug USB di perangkat, hubungkan perangkat ke komputer yang memiliki Android SDK Platform Tools, lalu setujui koneksi. Jalankan satu perintah untuk setiap izin yang ingin diberikan.</string>
+    <string name="adb_help_persistence">Izin tetap berlaku setelah perangkat dimulai ulang dan koneksi diputus, bahkan tanpa Shizuku. Aktifkan “Gunakan izin yang diberikan melalui ADB” di “Setelan” → “Lanjutan”. Periksa setiap izin di “Operasi pemantauan”.</string>
+    <string name="adb_help_revoke">Menonaktifkan sakelar ADB tidak mencabut izin pada perangkat. Untuk mencabut izin, hubungkan kembali perangkat dan jalankan perintah yang sesuai di bawah.</string>
+    <string name="shizuku_not_running" formatted="false">Mulai Shizuku untuk memberi Battery Monitor akses istimewa</string>
+    <string name="shizuku_permission_denied_permanently" formatted="false">Berikan izin kepada Battery Monitor secara manual di Shizuku</string>
+
+    <string name="diag_action_refresh" formatted="false">Muat ulang</string>
+    <string name="diag_status_loading" formatted="false">Memuat statistik baterai lanjutan…</string>
+    <string name="diag_status_no_access" formatted="false">Pembacaan baterai tambahan memerlukan izin yang diberikan melalui ADB, Shizuku, atau akses root.</string>
+    <string name="diag_status_waiting_permission" formatted="false">Menunggu izin Shizuku…</string>
+    <string name="diag_status_no_stats" formatted="false">Saat ini tidak ada statistik baterai lanjutan yang tersedia pada perangkat ini.</string>
+    <string name="diag_value_not_available" formatted="false">Tidak tersedia</string>
+    <string name="diag_help_overview" formatted="false">Menampilkan keandalan pemantauan, data prediksi tersimpan, dan data baterai. Data Android tersedia tanpa root. Data tambahan bergantung pada perangkat dan izin yang dimiliki Battery Monitor.\n
+    Pembacaan Android yang tersedia dikumpulkan otomatis selama “Diagnostik” terbuka. Ketuk nilai untuk memeriksa dan menyalin hasil pembacaan, sumber, dan waktunya. Kunci dan nilai asli perangkat tersedia di “Data mentah”. Izin yang diberikan melalui ADB, Shizuku, dan root dapat memberi akses ke pembacaan tambahan.</string>
+    <string name="diag_section_counters" formatted="false">Penghitung</string>
+    <string name="diag_help_counters" formatted="false">Pembacaan baterai diberi label dan ditampilkan sebagai sisa muatan dalam mAh, arus dalam mA, energi dalam mWh, tegangan dalam V, suhu dalam satuan pilihan Anda, dan daya dalam W. Faktor pengali arus juga berlaku untuk hasil perhitungan daya. Ketersediaan arus rata-rata dan jumlah siklus bergantung pada dukungan perangkat.</string>
+    <string name="diag_field_charge_counter" formatted="false">Perkiraan sisa muatan</string>
+    <string name="diag_field_current_now" formatted="false">Arus saat ini</string>
+    <string name="diag_field_current_average" formatted="false">Arus rata-rata</string>
+    <string name="diag_field_energy_counter" formatted="false">Penghitung energi</string>
+    <string name="diag_section_capacity" formatted="false">Kapasitas</string>
+    <string name="diag_help_capacity" formatted="false">Menampilkan kapasitas pengisian penuh, kapasitas desain, dan perkiraan kesehatan. Perkiraan kesehatan dihitung dengan membagi kapasitas pengisian penuh dengan kapasitas desain, sehingga keakuratannya bergantung pada nilai yang dilaporkan perangkat.</string>
+    <string name="diag_qg_power_limit">Perkiraan kemampuan suplai daya baterai</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Perkiraan kapasitas menurut Android</string>
+    <string name="diag_android_learned">Kapasitas terakhir yang dipelajari Android</string>
+    <string name="diag_android_min">Kapasitas terendah yang pernah dipelajari Android</string>
+    <string name="diag_android_max">Kapasitas tertinggi yang pernah dipelajari Android</string>
+    <string name="diag_miui_cycles">Jumlah siklus dari layanan MIUI</string>
+    <string name="diag_field_cycle_count" formatted="false">Jumlah siklus</string>
+    <string name="diag_field_equivalent_discharge_cycles">Siklus pengosongan ekuivalen</string>
+    <string name="diag_field_reported_capacity" formatted="false">Kapasitas yang dilaporkan</string>
+    <string name="diag_field_state_of_health" formatted="false">Tingkat kesehatan</string>
+    <string name="diag_field_full_charge_capacity" formatted="false">Kapasitas pengisian penuh</string>
+    <string name="diag_field_design_capacity" formatted="false">Kapasitas desain</string>
+    <string name="diag_profile_capacity">Kapasitas nominal (profil daya sistem)</string>
+    <string name="diag_field_estimated_health" formatted="false">Perkiraan kesehatan</string>
+    <string name="diag_capacity_inconsistent">Kapasitas yang dilaporkan tidak konsisten. Kesehatan baterai tidak dapat diperkirakan dengan andal.</string>
+    <string name="diag_capacity_malformed">Pembacaan dalam µAh ini bukan bilangan bulat. Nilainya tidak disertakan dalam perhitungan kapasitas dan kesehatan.</string>
+    <string name="diag_capacity_out_of_range">Pembacaan dalam µAh ini di luar rentang yang didukung. Nilainya tidak disertakan dalam perhitungan kapasitas dan kesehatan.</string>
+    <string name="diag_charge_now_inconsistent">Pengukur melaporkan muatan nol saat level baterai di atas nol. Pembacaan ini diabaikan.</string>
+    <string name="diag_field_capacity_level" formatted="false">Tingkat kapasitas</string>
+    <string name="diag_capacity_critical">Kritis</string>
+    <string name="diag_capacity_low">Rendah</string>
+    <string name="diag_capacity_high">Tinggi</string>
+    <string name="diag_section_charging" formatted="false">Pengisian daya</string>
+    <string name="diag_help_charging" formatted="false">Menampilkan nilai yang terkait dengan jalur pengisian aktif, seperti arus atau tegangan pengisian maksimum, kebijakan pengisian, status pengisian, dan tingkat kapasitas. Kolom ini dapat berubah sesuai pengisi daya dan mode pengisian.\n
+    Perkiraan ini menggunakan metode prediksi yang disetel di Battery Monitor. Targetnya tidak mengontrol pengisian daya atau kapan perangkat mati.</string>
+    <string name="diag_field_charge_time_remaining" formatted="false">Sisa waktu pengisian</string>
+    <string name="diag_field_max_charging_current" formatted="false">Arus pengisian maksimum</string>
+    <string name="diag_field_max_charging_voltage" formatted="false">Tegangan pengisian maksimum</string>
+    <string name="diag_android_max_charging_current" formatted="false">Arus pengisian maksimum (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Tegangan pengisian maksimum (Android)</string>
+    <string name="diag_field_charging_policy" formatted="false">Kebijakan pengisian</string>
+    <string name="diag_policy_default">Default</string>
+    <string name="diag_policy_fixed_target">Perlindungan baterai (target tetap)</string>
+    <string name="diag_policy_adaptive_ac">Pengisian adaptif</string>
+    <string name="diag_field_charging_state" formatted="false">Status pengisian</string>
+    <string name="diag_charging_too_cold">Terlalu dingin untuk mengisi daya</string>
+    <string name="diag_charging_too_hot">Terlalu panas untuk mengisi daya</string>
+
+    <string name="diag_component_energy">Energi komponen</string>
+    <string name="diag_power_monitor_unsupported">Memerlukan Android 15 atau lebih baru</string>
+    <string name="diag_power_monitor_unchecked">Belum diperiksa</string>
+    <string name="diag_power_monitor_running">Memeriksa saluran…</string>
+    <string name="diag_power_monitor_empty">Android tidak memberikan saluran apa pun</string>
+    <string name="diag_power_monitor_filtered">Hanya ada saluran dengan jenis yang tidak didukung</string>
+    <string name="diag_power_monitor_available">Saluran tersedia</string>
+    <string name="diag_power_monitor_timeout">Waktu pencarian saluran habis</string>
+    <string name="diag_power_monitor_provider_failed">Tidak dapat menghubungi penyedia pemantauan</string>
+    <string name="diag_power_monitor_platform_failed">Android tidak dapat menampilkan daftar saluran</string>
+    <string name="diag_power_monitor_denied">Android menolak akses</string>
+    <string name="diag_power_monitor_read_timeout">Waktu pembacaan saluran habis</string>
+    <string name="diag_help_component_energy">Setiap penghitung menunjukkan energi yang digunakan jalur daya atau subsistem sejak boot. Android mengukur energi jalur daya secara langsung dan dapat memperkirakan energi subsistem. Daya rata-rata dihitung dari perubahan energi dan selang waktu antara dua sampel. Android mungkin memberikan sampel dari cache.\n
+    Penghitung seluruh perangkat mencakup waktu penggunaan baterai dan waktu terhubung ke pengisi daya. Cakupan jalur daya dan subsistem dapat tumpang tindih.</string>
+    <string name="diag_component_unavailable">Saluran yang terdeteksi tidak dapat dibaca</string>
+    <string name="diag_component_interval">Interval pengamatan: %1$s</string>
+    <string name="diag_profile_title">Profil daya sistem</string>
+    <string name="diag_help_power_profile">Produsen perangkat menyediakan parameter tetap untuk memodelkan konsumsi daya beserta properti seperti kapasitas nominal baterai.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Layar</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Audio</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Memori</string>
+    <string name="diag_profile_other">Komponen lainnya</string>
+    <string name="diag_components_oem">Pembacaan komponen OEM</string>
+    <string name="diag_help_oem_components">Beberapa perangkat melaporkan energi atau daya tambahan melalui antarmuka khusus produsen. Detail pembacaan menunjukkan sumber, saluran, dan apakah nilainya sudah kedaluwarsa.</string>
+
+    <string name="diag_section_service" formatted="false">Layanan baterai Android</string>
+    <string name="diag_help_service" formatted="false">Menampilkan nama dan nilai asli dari siaran baterai Android serta dumpsys battery jika dapat diakses. Data ini dapat mencakup sumber pengisian, status baterai, suhu, tegangan, dan status layanan baterai lainnya.</string>
+    <string name="diag_section_oem_battery">Pembacaan baterai perangkat</string>
+    <string name="diag_section_oem_charging">Pembacaan pengisian perangkat</string>
+    <string name="diag_section_oem_raw">Pembacaan mentah khusus perangkat</string>
+    <string name="diag_google_charging_state">Status pengisian Google (CSI)</string>
+    <string name="diag_google_charging_policy">Usulan kebijakan pengisian Google</string>
+    <string name="diag_google_charging_speed">Kecepatan pengisian relatif</string>
+    <string name="diag_google_charge_to_limit">Ambang batas pengisian Google</string>
+    <string name="diag_google_charge_limit">Ambang pengisian adaptif</string>
+    <string name="diag_google_adaptive_aon">Pengisian adaptif selalu aktif</string>
+    <string name="diag_google_force_full">Pengecualian sementara untuk mengisi hingga penuh</string>
+    <string name="diag_google_inactive">Tidak aktif</string>
+    <string name="diag_google_stage_enabled">Diaktifkan</string>
+    <string name="diag_google_stage_disabled">Dinonaktifkan</string>
+    <string name="diag_google_stage_active">Aktif (pengisian mungkin dijeda)</string>
+    <string name="diag_google_stage_done">Tahap selesai</string>
+    <string name="diag_samsung_protect_battery_mode">Kode mode perlindungan baterai</string>
+    <string name="diag_samsung_maximum_protection_threshold">Ambang mode maksimum atau nilai cadangan</string>
+    <string name="diag_samsung_protection_threshold">Ambang perlindungan default framework</string>
+    <string name="diag_samsung_full_capacity_enable">Penanda kompatibilitas kapasitas penuh</string>
+    <string name="diag_samsung_full_capacity_threshold">Ambang pengisian dari driver</string>
+    <string name="diag_samsung_soc_recharge">Penanda pengisian ulang</string>
+    <string name="diag_samsung_full_capacity_event">Penanda peristiwa kapasitas penuh</string>
+    <string name="diag_qpnp_battery_user_allowed">Pengguna mengizinkan pengisian baterai</string>
+    <string name="diag_qpnp_input_user_allowed">Pengguna mengizinkan masukan daya</string>
+    <string name="diag_qpnp_aicl_complete">Pemeriksaan batas arus masukan otomatis selesai</string>
+    <string name="diag_qpnp_aicl_limit">Batas arus masukan otomatis</string>
+    <string name="diag_qpnp_thermal_level">Indeks batas termal</string>
+    <string name="diag_qpnp_protection_reason">Alasan perlindungan yang dilaporkan driver</string>
+    <string name="diag_qpnp_no_reason">Tidak ada alasan yang dilaporkan</string>
+    <string name="diag_qpnp_input_overvoltage">Tegangan masukan berlebih</string>
+    <string name="diag_qpnp_presence">Masalah deteksi baterai</string>
+    <string name="diag_qpnp_timeout">Waktu pengisian habis</string>
+    <string name="diag_qpnp_battery_overvoltage">Tegangan baterai berlebih</string>
+    <string name="diag_qpnp_hot">Baterai panas</string>
+    <string name="diag_qpnp_cold">Baterai dingin</string>
+    <string name="diag_qpnp_slightly_cold">Baterai agak dingin</string>
+    <string name="diag_qpnp_warm">Baterai hangat</string>
+    <string name="diag_oem_field_accumulated_charge">Akumulasi muatan</string>
+    <string name="diag_oem_field_act_impedance">Impedansi acuan aktivasi</string>
+    <string name="diag_oem_field_active_usb_port">Port USB aktif</string>
+    <string name="diag_oem_field_adapter_class">Kelas adaptor</string>
+    <string name="diag_oem_field_asus_adapter_detected">Adaptor ASUS terdeteksi</string>
+    <string name="diag_oem_field_authenticate">Autentikasi baterai</string>
+    <string name="diag_oem_field_average_battery_voltage">Tegangan baterai rata-rata</string>
+    <string name="diag_oem_field_backup_cycle_count">Jumlah siklus yang dicadangkan</string>
+    <string name="diag_oem_field_backup_full_charge">Kapasitas pengisian penuh yang dicadangkan</string>
+    <string name="diag_oem_field_batt_wpc_temp">Suhu pengisian nirkabel</string>
+    <string name="diag_oem_field_battery_aging_mode">Mode penuaan baterai</string>
+    <string name="diag_oem_field_battery_brand">Merek baterai</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Batas arus pengisian baterai</string>
+    <string name="diag_oem_field_battery_chem_id">ID komposisi kimia baterai</string>
+    <string name="diag_oem_field_battery_esr">Resistansi seri ekuivalen baterai</string>
+    <string name="diag_oem_field_battery_first_usage_date">Tanggal penggunaan pertama baterai</string>
+    <string name="diag_oem_field_battery_id_voltage">Tegangan ID baterai</string>
+    <string name="diag_oem_field_battery_manu_date">Tanggal produksi baterai</string>
+    <string name="diag_oem_field_battery_notify_code">Kode notifikasi baterai</string>
+    <string name="diag_oem_field_battery_type">Jenis baterai</string>
+    <string name="diag_oem_field_battery_ui_cc">Jumlah siklus yang ditampilkan</string>
+    <string name="diag_oem_field_battery_ui_soh">Tingkat kesehatan yang ditampilkan</string>
+    <string name="diag_oem_field_battery_used_flag">Penanda penggunaan baterai</string>
+    <string name="diag_oem_field_bcc_gauge_current">Arus dari pengukur muatan BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Tegangan rangkaian terbuka saat boot</string>
+    <string name="diag_oem_field_bypass_stop_charging">Jeda pengisian dalam mode bypass</string>
+    <string name="diag_oem_field_cable_e_marker">E-marker kabel</string>
+    <string name="diag_oem_field_capacity_retention">Retensi kapasitas</string>
+    <string name="diag_oem_field_cc_report">Jumlah siklus yang dilaporkan</string>
+    <string name="diag_oem_field_cell_count">Jumlah sel</string>
+    <string name="diag_oem_field_cell_voltage">Tegangan sel</string>
+    <string name="diag_oem_field_charge_deadline">Waktu hingga tenggat pengisian adaptif</string>
+    <string name="diag_oem_field_charge_done">Pengisian selesai</string>
+    <string name="diag_oem_field_charge_learning_state">Muatan yang diukur selama pembelajaran kapasitas</string>
+    <string name="diag_oem_field_charge_limit">Batas pengisian baterai</string>
+    <string name="diag_oem_field_charge_limit_enabled">Batas pengisian aktif</string>
+    <string name="diag_oem_field_charge_stage">Tahap pengisian adaptif</string>
+    <string name="diag_oem_field_charge_technology">Teknologi pengisian</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Arus baterai dari ADC pengisi daya</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Tegangan masukan dari ADC pengisi daya</string>
+    <string name="diag_oem_field_charger_class">Kelas pengisi daya</string>
+    <string name="diag_oem_field_charger_full_state">Status pengisian penuh menurut pengisi daya</string>
+    <string name="diag_oem_field_charger_incompatible">Pengisi daya tidak kompatibel</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Peristiwa menurut kelas daya pengisi daya</string>
+    <string name="diag_oem_field_charging_bypass">Bypass pengisian</string>
+    <string name="diag_oem_field_charging_exposure">Durasi paparan pengisian</string>
+    <string name="diag_oem_field_charging_lcd_state">Status pengisian pada layar</string>
+    <string name="diag_oem_field_charging_speed">Kelas kecepatan pengisian</string>
+    <string name="diag_oem_field_charging_stage">Tahap pengisian</string>
+    <string name="diag_oem_field_charging_suspended">Pengisian ditangguhkan</string>
+    <string name="diag_oem_field_chg_temp">Suhu pengisi daya</string>
+    <string name="diag_oem_field_chip_ok">Status chip pengukur muatan</string>
+    <string name="diag_oem_field_deep_discharge_count">Jumlah pengosongan dalam</string>
+    <string name="diag_oem_field_device_charge_power_limit">Batas daya pengisian perangkat</string>
+    <string name="diag_oem_field_discharging_exposure">Durasi paparan pengosongan</string>
+    <string name="diag_oem_field_eis_charging_state">Status pengisian EIS</string>
+    <string name="diag_oem_field_esr_actual">Resistansi seri ekuivalen aktual</string>
+    <string name="diag_oem_field_esr_count">Penghitung ESR</string>
+    <string name="diag_oem_field_esr_nominal">Resistansi seri ekuivalen nominal</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Batas arus pengisian cepat</string>
+    <string name="diag_oem_field_fast_chg_type">Jenis pengisian cepat</string>
+    <string name="diag_oem_field_fcp_status">Status FCP</string>
+    <string name="diag_oem_field_ffc_enable">Mode pengisian penuh cepat aktif</string>
+    <string name="diag_oem_field_filtered_soc">Tingkat muatan terfilter</string>
+    <string name="diag_oem_field_float_voltage_limit">Batas tegangan pemeliharaan</string>
+    <string name="diag_oem_field_gauge_charge_error">Kesalahan muatan dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Penghitung coulomb pada pengukur baterai</string>
+    <string name="diag_oem_field_gauge_current">Arus dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_delta_charge">Penyesuaian muatan pada pengukur baterai</string>
+    <string name="diag_oem_field_gauge_full_charge">Kapasitas pengisian penuh dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Batas pengisian penuh dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Perkiraan tegangan paket baterai</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax dari pengukur baterai dengan nilai nominal sebagai cadangan</string>
+    <string name="diag_oem_field_gauge_raw_soc">Tingkat muatan mentah dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Sisa muatan dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Kapasitas desain paket baterai yang dilaporkan</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Kapasitas pengisian penuh paket baterai yang dilaporkan</string>
+    <string name="diag_oem_field_gauge_soc">Tingkat muatan dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_soh">Tingkat kesehatan dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_temperature">Suhu dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_type">Jenis pengukur baterai</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Tingkat muatan tanpa filter dari pengukur baterai</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Muatan yang tidak dapat digunakan menurut pengukur baterai</string>
+    <string name="diag_oem_field_gauge_voltage">Tegangan dari pengukur baterai</string>
+    <string name="diag_oem_field_health_get_cal_state">Status kalibrasi ulang baterai</string>
+    <string name="diag_oem_field_health_indi_cap">Ambang kapasitas indikator kesehatan</string>
+    <string name="diag_oem_field_health_safety_margin">Waktu cadangan pengisian adaptif</string>
+    <string name="diag_oem_field_historic_soh_date">Tanggal data kesehatan terdahulu</string>
+    <string name="diag_oem_field_hv_charger_status">Kelas pengisi daya cepat</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Kelas pengisi daya nirkabel</string>
+    <string name="diag_oem_field_i2c_error_count">Jumlah kesalahan I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Tingkat peringatan korsleting internal</string>
+    <string name="diag_oem_field_jeita_chg_index">Indeks profil pengisian JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Kondisi baterai LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Batas tegangan baterai</string>
+    <string name="diag_oem_field_log_reserve_soc">Tingkat muatan cadangan</string>
+    <string name="diag_oem_field_log_ui_soc">Tingkat muatan yang ditampilkan</string>
+    <string name="diag_oem_field_log_ui_ttf">Waktu hingga penuh yang ditampilkan</string>
+    <string name="diag_oem_field_lrc_enable">Perlindungan masa pakai baterai Sony aktif</string>
+    <string name="diag_oem_field_lrc_socmax">Ambang atas perlindungan masa pakai baterai Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Ambang bawah perlindungan masa pakai baterai Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Tegangan minimum pengukur baterai</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Resistansi baterai hasil pemodelan</string>
+    <string name="diag_oem_field_moisture_detection_status">Status deteksi kelembapan USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Penghitung coulomb</string>
+    <string name="diag_oem_field_parallel_cells_available">Sel paralel yang tersedia</string>
+    <string name="diag_oem_field_parallel_cells_total">Total sel paralel</string>
+    <string name="diag_oem_field_pd_type">Jenis USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Tegangan masukan PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Rentang waktu perhitungan rata-rata metrik daya</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Interval pengambilan sampel metrik daya</string>
+    <string name="diag_oem_field_power_role">Peran daya USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Status pengisian USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Protokol pengisian</string>
+    <string name="diag_oem_field_ptim_current">Arus PTIM</string>
+    <string name="diag_oem_field_pump_express">Pengisian Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Jenis pengisian cepat</string>
+    <string name="diag_oem_field_real_type">Jenis pengisi daya yang terdeteksi</string>
+    <string name="diag_oem_field_resistance">Resistansi baterai</string>
+    <string name="diag_oem_field_resistance_avg">Resistansi baterai rata-rata</string>
+    <string name="diag_oem_field_resistance_id">Resistansi ID baterai</string>
+    <string name="diag_oem_field_reverse_chg_type">Jenis pengisian balik</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Status pengisian balik nirkabel</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Jumlah siklus baterai</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Jumlah peristiwa pengisian berkabel</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Jumlah siklus dari pengukur baterai</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Perkiraan penuaan dari pengukur baterai (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Perkiraan penuaan tersimpan (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Tingkat kesehatan tersimpan (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Status SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Jumlah siklus dalam kelompok terpilih</string>
+    <string name="diag_oem_field_session_adapter_type">Jenis adaptor sesi pengisian</string>
+    <string name="diag_oem_field_slave_chg_temp">Suhu pengisi daya sekunder</string>
+    <string name="diag_oem_field_slow_chg_en">Pengisian lambat aktif</string>
+    <string name="diag_oem_field_smart_charging_activation">Pengisian cerdas aktif</string>
+    <string name="diag_oem_field_smart_charging_interruption">Interupsi pengisian cerdas</string>
+    <string name="diag_oem_field_smart_charging_status">Status pengisian cerdas</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Tingkat muatan yang diperhalus</string>
+    <string name="diag_oem_field_soa_alert_level">Tingkat peringatan area operasi aman</string>
+    <string name="diag_oem_field_soh_report">Tingkat kesehatan yang dilaporkan</string>
+    <string name="diag_oem_field_thermal_throttle">Pembatasan kinerja akibat panas</string>
+    <string name="diag_oem_field_ti_battery_present">Baterai terdeteksi oleh pompa muatan</string>
+    <string name="diag_oem_field_ti_reg_status">Status regulasi pompa muatan</string>
+    <string name="diag_oem_field_ti_vbus_present">Tegangan bus terdeteksi oleh pompa muatan</string>
+    <string name="diag_oem_field_time_to_empty">Waktu hingga habis</string>
+    <string name="diag_oem_field_time_to_empty_avg">Waktu rata-rata hingga habis</string>
+    <string name="diag_oem_field_time_to_full_avg">Waktu rata-rata hingga penuh</string>
+    <string name="diag_oem_field_typec_burn">Perlindungan USB-C dari panas berlebih</string>
+    <string name="diag_oem_field_typec_cc_orientation">Orientasi konektor USB-C</string>
+    <string name="diag_oem_field_typec_mode">Mode USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Kapasitas pengisian penuh dari pengukur sebelum penskalaan</string>
+    <string name="diag_oem_field_usb_input_current_limit">Batas arus masukan USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Masukan USB ditangguhkan</string>
+    <string name="diag_oem_field_usb_protocol">Protokol pengisian USB</string>
+    <string name="diag_oem_field_usb_real_type">Jenis pengisian USB yang terdeteksi</string>
+    <string name="diag_oem_field_usb_status">Status USB</string>
+    <string name="diag_oem_field_usb_temp">Suhu konektor USB</string>
+    <string name="diag_oem_field_voocchg_ing">Status pengisian VOOC</string>
+    <string name="diag_oem_field_warm_term">Penghentian pengisian saat baterai hangat</string>
+    <string name="diag_oem_field_wc_status">Status pengisian nirkabel</string>
+    <string name="diag_oem_field_wired_online">Masukan berkabel terhubung</string>
+    <string name="diag_oem_field_wireless_charging_type">Jenis pengisian nirkabel</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Batas arus masukan nirkabel</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Peristiwa menurut kelas alas pengisi daya nirkabel</string>
+    <string name="diag_oem_field_wireless_status_keep">Status penahanan pengisian nirkabel</string>
+    <string name="diag_oem_field_wls_otg_status">Status OTG nirkabel</string>
+    <string name="diag_source_timestamp">Waktu sumber: %1$s</string>
+    <string name="diag_section_sysfs" formatted="false">File catu daya kernel</string>
+    <string name="diag_help_sysfs" formatted="false">Menampilkan nama dan nilai asli yang dibaca dari /sys/class/power_supply, termasuk nilai yang terdiri dari beberapa baris.</string>
+    <string name="diag_fuel_gauge">Pengukur muatan baterai</string>
+    <string name="diag_mains_supply">Catu daya AC</string>
+    <string name="diag_charging_source">Sumber pengisian</string>
+    <string name="diag_wireless_supply">Catu daya nirkabel</string>
+    <string name="diag_usb_supply">Catu daya USB</string>
+    <string name="diag_fast_charging">Pengisian cepat</string>
+    <string name="diag_fast_charging_unconfirmed">Belum dikonfirmasi (penanda produsen nonaktif)</string>
+    <string name="diag_charger_limits_help">Android melaporkan jenis koneksi dan nilai maksimum. Data ini tidak mengidentifikasi pengisi daya, kemampuannya, atau batas yang disepakati dengan perangkat. Daya baterai dihitung dari arus dan tegangan yang diukur pada baterai. Metode pengisian cepat lainnya mungkin aktif meski penanda produsen nonaktif.</string>
+    <string name="diag_supply_health">Kondisi yang dilaporkan</string>
+    <string name="diag_battery_technology">Teknologi baterai</string>
+    <string name="diag_open_circuit_voltage">Tegangan rangkaian terbuka</string>
+    <string name="diag_min_design_voltage">Tegangan desain minimum</string>
+    <string name="diag_max_design_voltage">Tegangan desain maksimum</string>
+    <string name="diag_charge_type">Jenis pengisian</string>
+    <string name="diag_charge_trickle">Pengisian arus kecil</string>
+    <string name="diag_charge_fast">Cepat</string>
+    <string name="diag_charge_standard">Standar</string>
+    <string name="diag_charge_long_life">Perlindungan masa pakai baterai</string>
+    <string name="diag_charge_bypass">Pengisian baterai dalam mode bypass</string>
+    <string name="diag_charging_input_enabled">Masukan pengisian aktif</string>
+    <string name="diag_battery_charging_enabled">Pengisian baterai aktif</string>
+    <string name="diag_power_supply_state">Status catu daya</string>
+    <string name="diag_supply_offline">Terputus</string>
+    <string name="diag_supply_fixed">Catu daya tetap</string>
+    <string name="diag_supply_programmable">Catu daya yang dapat diprogram</string>
+    <string name="diag_input_current">Arus masukan</string>
+    <string name="diag_input_current_limit">Batas arus masukan</string>
+    <string name="diag_settled_input_current">Arus masukan setelah stabil</string>
+    <string name="diag_input_voltage">Tegangan masukan</string>
+    <string name="diag_input_voltage_limit">Batas tegangan masukan</string>
+    <string name="diag_section_metadata" formatted="false">Metadata</string>
+    <string name="diag_help_metadata" formatted="false">Menampilkan nama dan nilai properti asli BatteryManager, termasuk penghitung dan pembacaan arus yang tersedia. Properti tambahan seperti detail produksi atau status penggantian bergantung pada versi Android, dukungan perangkat, dan izin.</string>
+    <string name="diag_raw">Data mentah</string>
+    <string name="diag_search_key">Cari kunci</string>
+    <string name="diag_no_keys">Tidak ada kunci yang cocok dalam data yang tersedia</string>
+    <string name="diag_raw_values">Nilai mentah</string>
+    <string name="diag_profile_raw_resource">Profil daya — resource framework</string>
+    <string name="diag_profile_raw_effective">Profil daya — nilai framework</string>
+    <string name="diag_profile_unconfirmed">Framework memberikan nilai ini tanpa memastikan keberadaan kuncinya.</string>
+    <string name="diag_last_checked">Terakhir diperiksa: %1$s</string>
+    <string name="diag_privileged_stale">Pembacaan sebelumnya dengan akses istimewa ditampilkan. Muat ulang untuk mencoba lagi.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Data Android dikumpulkan otomatis di “Diagnostik”. Untuk pembacaan tambahan, aktifkan metode akses yang Anda inginkan di “Setelan” → “Lanjutan”. Root atau Shizuku dapat membaca kolom yang tidak dapat diakses hanya dengan izin ADB. Shizuku harus berjalan dan sudah diberi izin. Kolom yang tidak ditemukan tetap tidak tersedia. Jika pemuatan ulang gagal, cuplikan sebelumnya ditandai sebagai kedaluwarsa.</string>
+    <string name="diag_help_raw_general" formatted="false">Menampilkan kunci dan nilai asli dari sumber yang tersedia, termasuk pembacaan dengan izin standar Android. Cari berdasarkan kunci dan ketuk baris untuk melihat serta menyalin nilai lengkapnya. Gunakan “Muat ulang” untuk mengambil data baru.</string>
+    <string name="diag_help_raw_predictor" formatted="false">Menampilkan kunci dan nilai asli dari data prediksi jika tersedia.</string>
+    <string name="diag_export_report_help" formatted="false">Buat laporan pembacaan diagnostik dan data prediksi yang tersedia. Periksa pratinjau, lalu salin laporan ke papan klip atau simpan sebagai file teks. Sebelum membagikannya, periksa laporan dengan cermat, terutama jika berisi nilai mentah dan pengenal.</string>
+    <string name="diag_export_device_support_help" formatted="false">Jika ada pembacaan yang hilang atau tampak keliru, Anda dapat membantu meningkatkan dukungan perangkat dengan melampirkan laporan diagnostik ke laporan masalah atau diskusi di GitHub. Sertakan nilai mentah jika berguna dan periksa pratinjau sebelum membagikannya.</string>
+    <string name="diag_charging_source_disconnected">Terputus</string>
+
+    <string name="diagnostics" formatted="false">Diagnostik</string>
+    <string name="diagnostics_summary" formatted="false">Periksa izin dan keandalan pemantauan, lalu buat laporan untuk memecahkan masalah</string>
+    <string name="diag_overview">Operasi aplikasi</string>
+    <string name="diagnostics_help_overview" formatted="false">Periksa izin dan keandalan pemantauan. Gunakan kontrol di sini untuk memulai atau menghentikan pemantauan, mengubah pencatatan debug, membuka setelan pengoptimalan baterai dan notifikasi, atau membuat laporan pemecahan masalah. Pembacaan yang tidak tersedia belum tentu menandakan masalah izin. Beberapa perangkat memang tidak menyediakannya.</string>
+    <string name="diagnostics_monitoring" formatted="false">Pemantauan latar belakang</string>
+    <string name="diag_monitor_operation">Operasi pemantauan</string>
+    <string name="diag_heartbeat">Respons terakhir</string>
+    <string name="diagnostics_heartbeat_help" formatted="false">Waktu respons terakhir layanan pemantauan. Jika respons sudah lama atau tidak tersedia, pemantauan mungkin berhenti atau tidak merespons.</string>
+    <string name="diag_start_monitor">Mulai pemantauan</string>
+    <string name="diagnostics_start_help" formatted="false">Mulai pemantauan baterai dan pemulihan otomatis di latar belakang. Tersedia saat pemantauan berhenti. Alarm dan setelan riwayat yang tersimpan tetap dipertahankan.</string>
+    <string name="diag_stop_monitor">Hentikan pemantauan</string>
+    <string name="diag_stop_monitor_summary" formatted="false">Hentikan pemantauan baterai, pencatatan riwayat, dan pemulihan otomatis di latar belakang</string>
+    <string name="diag_stop_monitor_body">Pemantauan baterai, pencatatan riwayat, dan pemulihan otomatis di latar belakang akan berhenti. Anda dapat memulai pemantauan lagi di sini.</string>
+    <string name="diagnostics_not_running_tap_to_start" formatted="false">Tidak ada respons terbaru. Ketuk untuk meminta mulai ulang</string>
+    <string name="diagnostics_service" formatted="false">Layanan pemantauan</string>
+    <string name="diagnostics_service_help" formatted="false">Menunjukkan apakah pemantauan merespons baru-baru ini. Ketuk untuk meminta respons. Jika tidak ada respons, Battery Monitor mencoba memulai ulang layanan satu kali. Hanya tersedia saat pemantauan aktif.</string>
+    <string name="diagnostics_service_responded" formatted="false">Layanan pemantauan merespons</string>
+    <string name="diagnostics_service_restarting" formatted="false">Layanan tidak merespons. Memulai ulang layanan…</string>
+    <string name="diagnostics_service_restart_failed" formatted="false">Layanan pemantauan tidak merespons setelah dimulai ulang. Coba mulai ulang aplikasi.</string>
+    <string name="diagnostics_database" formatted="false">Database log</string>
+    <string name="diagnostics_database_help" formatted="false">Menunjukkan apakah database riwayat merespons baru-baru ini. Ketuk untuk menguji baca tulis tanpa mengubah riwayat tersimpan. Hanya tersedia saat pencatatan riwayat aktif.</string>
+    <string name="diagnostics_no_recent_database_access" formatted="false">Belum ada akses database yang berhasil baru-baru ini</string>
+    <string name="diagnostics_working_last_seen" formatted="true">Berfungsi · Respons terakhir %1$s yang lalu</string>
+    <string name="diagnostics_database_check_succeeded" formatted="false">Pemeriksaan baca tulis database berhasil</string>
+    <string name="diagnostics_database_failed" formatted="false">Pemeriksaan database gagal. Mulai ulang aplikasi dan coba lagi.</string>
+    <string name="diagnostics_database_failed_storage" formatted="false">Pemeriksaan database gagal. Kosongkan sebagian ruang penyimpanan perangkat dan coba lagi.</string>
+    <string name="diagnostics_permissions" formatted="false">Izin dan akses</string>
+    <string name="diagnostics_notifications" formatted="false">Notifikasi</string>
+    <string name="diagnostics_permission_missing_tap_to_fix" formatted="false">Izin belum diberikan. Ketuk untuk membuka setelan</string>
+    <string name="diagnostics_battery_optimization" formatted="false">Pengoptimalan baterai</string>
+    <string name="diagnostics_battery_optimization_help" formatted="false">Buka setelan pengoptimalan baterai Android jika aktivitas dibatasi. Jika sudah tanpa batasan, ketuk untuk mengonfirmasi status tersebut.</string>
+    <string name="monitoring_battery_optimization_help" formatted="false">Buka setelan pengoptimalan baterai Android jika aktivitas dibatasi. Jika sudah tanpa batasan, ketuk untuk mengonfirmasi status tersebut.\n
+    Mengizinkan aplikasi berjalan tanpa batasan di latar belakang dapat membuat pemantauan lebih andal. Pengoptimalan baterai Android dapat menunda pembaruan dan alarm.\n
+    \n
+    Aktivitas latar belakang tanpa batasan dapat meningkatkan penggunaan baterai di latar belakang. Anda dapat mengubahnya nanti di “Setelan” Android → “Aplikasi” → “Battery Monitor” → “Baterai”. Nama menu berbeda-beda di tiap perangkat.</string>
+    <string name="diagnostics_unrestricted" formatted="false">Tanpa batasan</string>
+    <string name="diagnostics_restricted_tap_to_fix" formatted="false">Dibatasi. Ketuk untuk mengizinkan pemantauan latar belakang yang andal</string>
+    <string name="diagnostics_vendor_settings" formatted="false">Setelan produsen</string>
+    <string name="diagnostics_vendor_settings_summary" formatted="false">Buka setelan tambahan untuk aktivitas latar belakang atau mulai otomatis yang tersedia di perangkat ini</string>
+    <string name="diagnostics_vendor_settings_help" formatted="false">Buka setelan tambahan untuk aktivitas latar belakang atau mulai otomatis. Hanya tersedia di perangkat yang didukung.</string>
+    <string name="diagnostics_dont_kill_my_app" formatted="false">Bantuan aktivitas latar belakang</string>
+    <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Buka panduan khusus perangkat di Don’t Kill My App</string>
+    <string name="diagnostics_dont_kill_my_app_help" formatted="false">Buka panduan khusus perangkat di Don’t Kill My App.</string>
+    <string name="diagnostics_root" formatted="false">Akses root</string>
+    <string name="diagnostics_adb">Izin yang diberikan melalui ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: Diberikan</string>
+    <string name="diagnostics_adb_not_granted">%1$s: Tidak diberikan</string>
+    <string name="diagnostics_root_help" formatted="false">Ketuk untuk memeriksa apakah Battery Monitor dapat memperoleh akses root. Pengelola root yang dikonfigurasi mungkin meminta persetujuan. Pemeriksaan bisa gagal karena akses ditolak, alat yang diperlukan tidak tersedia, atau terjadi kesalahan lain, bahkan pada perangkat yang sudah di-root. Pemeriksaan ini tidak melakukan root pada perangkat atau mengubah setelan “Gunakan akses root”.</string>
+    <string name="diagnostics_root_unavailable" formatted="false">Tidak tersedia. Ketuk untuk memeriksa lagi</string>
+    <string name="diagnostics_shizuku" formatted="false">Akses Shizuku</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Jika Shizuku tidak berjalan, ketuk untuk membuka pengelolanya atau panduan penyiapan jika belum diinstal. Jika Shizuku berjalan tanpa izin, ketuk untuk meminta akses atau membuka pengelola jika izin pernah ditolak. Jika akses sudah diberikan, mengetuk opsi ini tidak menimbulkan perubahan. Setelan sakelar “Gunakan Shizuku” tetap sama.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Pemeriksaan ini menunjukkan akses yang tersedia. Pilih metode yang digunakan Battery Monitor di “Setelan” → “Lanjutan”.</string>
+    <string name="diagnostics_shizuku_permission_missing" formatted="false">Izin belum diberikan. Ketuk untuk memintanya dari Shizuku</string>
+    <string name="diagnostics_checking" formatted="false">Memeriksa…</string>
+    <string name="diagnostics_tap_to_check" formatted="false">Belum diperiksa. Ketuk untuk meminta atau memeriksa akses</string>
+    <string name="diag_timeout">Waktu pembacaan habis. Cuplikan sebelumnya dipertahankan. Coba muat ulang lagi.</string>
+    <string name="diag_no">Tidak</string>
+    <string name="diag_additional_sources">Sumber tambahan</string>
+    <string name="diag_missing_reading">Sumber yang aktif tidak memberikan pembacaan yang dapat digunakan.</string>
+    <string name="diag_missing_average">Arus rata-rata dan arus sesaat adalah dua pembacaan terpisah dari perangkat. Battery Monitor tidak menghitung rata-rata sendiri jika perangkat tidak menyediakannya.</string>
+    <string name="diag_missing_estimated_health">Perkiraan ini memerlukan nilai kapasitas pengisian penuh dan kapasitas desain yang dapat dibandingkan dari baterai yang sama.</string>
+    <string name="diag_missing_charge_time">Ini adalah perkiraan pengisian dari perangkat. Layar “Status saat ini” menggunakan metode prediksi yang disetel di Battery Monitor dan dapat menampilkan perkiraan meskipun perangkat tidak menyediakannya.</string>
+    <string name="diagnostics_predictor_help" formatted="false">Periksa rata-rata jangka panjang yang tersimpan dan input prediksi terbaru. Laju terbaru dihitung dari perubahan persentase baterai. Data mencakup waktu per poin persentase, metode pilihan, sumber pengisian aktif, jumlah poin dan durasi pengamatan, serta apakah interval yang belum selesai disertakan. Untuk rentang lima menit dan lima poin, bagian yang tidak teramati menggunakan laju jangka panjang yang aktif. Level yang terlewat dihitung dengan interpolasi. Data terbaru disimpan di memori dan direset saat pemantauan dimulai ulang, saat beralih antara pengisian dan pengosongan, atau saat sumber pengisian berubah. Rata-rata hasil pembelajaran yang disimpan tetap ada setelah mulai ulang. Data ini terpisah dari log riwayat. Menghapus log tidak mereset perkiraan.</string>
+    <string name="diag_check_failed" formatted="false">Upaya pembacaan terakhir gagal</string>
+    <string name="diag_reading_retained" formatted="false">Pembacaan sebelumnya ditampilkan</string>
+    <string name="diag_value_copied" formatted="false">Nilai disalin</string>
+    <string name="diag_predictor_read_failed" formatted="false">Data prediksi yang tersimpan tidak dapat dibaca.</string>
+    <string name="diag_predictor_recent_title" formatted="false">Data prediksi — perhitungan terbaru</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Waktu hingga habis</string>
+    <string name="diag_predictor_stored_title" formatted="false">Data prediksi — rata-rata jangka panjang tersimpan</string>
+    <string name="diag_predictor_recent" formatted="false">Perhitungan terbaru</string>
+    <string name="diag_predictor_no_recent" formatted="false">Tidak ada perkiraan aktif. Data terbaru tersedia setelah layanan pemantauan membaca data saat baterai diisi atau dayanya berkurang.</string>
+    <string name="diag_predictor_active_state" formatted="false">Status baterai saat ini</string>
+    <string name="diag_predictor_effective_rate" formatted="false">Laju yang digunakan untuk perkiraan</string>
+    <string name="diag_predictor_five_minute_rate" formatted="false">5\u00A0menit terakhir</string>
+    <string name="diag_predictor_five_point_rate" formatted="false">5\u00A0poin persentase terakhir</string>
+    <string name="diag_predictor_active_long_term_rate" formatted="false">Laju jangka panjang aktif</string>
+    <string name="diag_predictor_observed_points" formatted="false">Poin persentase yang telah dilalui</string>
+    <string name="diag_predictor_observation_duration" formatted="false">Durasi sesi yang diamati</string>
+    <string name="diag_predictor_current_level_duration" formatted="false">Waktu pada level saat ini</string>
+    <string name="diag_predictor_uses_partial" formatted="false">Interval yang belum selesai disertakan</string>
+    <string name="diag_predictor_ac">Mengisi daya (AC)</string>
+    <string name="diag_predictor_wireless">Mengisi daya (nirkabel)</string>
+    <string name="diag_predictor_usb">Mengisi daya (USB)</string>
+    <string name="diag_predictor_version">Versi data</string>
+    <string name="diag_predictor_not_saved">Belum disimpan</string>
+    <string name="diag_predictor_default">Nilai default</string>
+    <string name="diag_predictor_invalid">Nilai tersimpan tidak valid</string>
+    <string name="diagnostics_device_and_logs" formatted="false">Laporan perangkat dan pemecahan masalah</string>
+    <string name="diagnostics_debug_logs" formatted="false">Kumpulkan log debug</string>
+    <string name="diagnostics_debug_logs_warning" formatted="false">Log debug dapat berisi informasi pribadi. Aktifkan hanya saat menyelidiki masalah, periksa file hasil ekspor, dan berhati-hatilah saat membagikannya secara publik</string>
+    <string name="diagnostics_debug_logs_help" formatted="false">Log debug dapat berisi informasi pribadi. Aktifkan hanya saat menyelidiki masalah, periksa file hasil ekspor, dan berhati-hatilah saat membagikannya secara publik.</string>
+    <string name="diagnostics_clear" formatted="false">Hapus log debug yang dikumpulkan</string>
+    <string name="diagnostics_clear_summary" formatted="false">Hapus log debug yang saat ini disimpan aplikasi</string>
+    <string name="diagnostics_clear_help" formatted="false">Hapus log debug yang saat ini disimpan aplikasi.</string>
+    <string name="diagnostics_logs_cleared" formatted="false">Log debug dihapus</string>
+    <string name="diagnostics_logs_clear_failed" formatted="false">Tidak dapat menghapus log debug</string>
+    <string name="diagnostics_export" formatted="false">Ekspor laporan diagnostik</string>
+    <string name="diagnostics_export_summary" formatted="false">Simpan informasi perangkat, izin, pemantauan, dan log debug yang tersedia ke file teks</string>
+    <string name="diagnostics_exported" formatted="false">Laporan diagnostik diekspor</string>
+    <string name="diagnostics_export_failed" formatted="false">Tidak dapat mengekspor laporan diagnostik</string>
+    <string name="diagnostics_help_report" formatted="false">Saat Anda melaporkan masalah, laporan diagnostik dapat sangat membantu menemukan penyebabnya. Laporan berisi informasi perangkat dan status aplikasi serta log debug jika Anda mengaktifkannya. Log debug dapat berisi informasi pribadi, jadi periksa file dan bagikan dengan hati-hati.</string>
+    <string name="diag_include_raw">Sertakan nilai mentah dan pengenal</string>
+    <string name="diag_include_debug">Sertakan log debug yang dikumpulkan</string>
+    <string name="diag_include_apps">Sertakan nama aplikasi sistem</string>
+    <string name="diag_report_privacy">Tidak disertakan secara default. Data ini dapat berisi informasi pribadi. Periksa pratinjau sebelum menyalin atau menyimpan.</string>
+
+    <string name="charging_diagnostics_title" formatted="false">Diagnostik target pengisian OEM</string>
+    <string name="charging_diagnostics_help_overview" formatted="false">Buka alat pengambilan dan perbandingan cuplikan untuk memeriksa cara Battery Monitor mendeteksi target pengisian perangkat. Petunjuk persiapan tersedia di bantuan pada layar diagnostik OEM.</string>
+    <string name="charging_diagnostics_instructions_hint" formatted="false">Agar laporan bermanfaat, buka “Bantuan” dan ikuti langkah persiapan sebelum mengambil cuplikan.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Untuk laporan target pengisian OEM yang lebih terperinci, berikan akses Shizuku atau root dan aktifkan sakelar yang sesuai di “Setelan” → “Lanjutan”.</string>
+    <string name="charging_diagnostics_capture" formatted="false">Ambil cuplikan</string>
+    <string name="charging_diagnostics_capture_summary" formatted="false">Pilih mode pengisian di setelan perangkat, lalu rekam sinyalnya</string>
+    <string name="charging_diagnostics_choose_state" formatted="false">Setelan perangkat mana yang aktif?</string>
+    <string name="charging_diagnostics_condition_help" formatted="false">Pilih mode pengisian OEM yang sudah diatur di perangkat. Untuk target tetap, masukkan persentasenya. Pilihan ini hanya memberi label pada cuplikan dan tidak mengubah perlindungan pengisian perangkat.</string>
+    <string name="charging_diagnostics_condition_off" formatted="false">Perlindungan nonaktif / tanpa batasan</string>
+    <string name="charging_diagnostics_condition_fixed" formatted="false">Target pengisian tetap…</string>
+    <string name="charging_diagnostics_condition_adaptive" formatted="false">Pengisian adaptif / cerdas</string>
+    <string name="charging_diagnostics_condition_scheduled" formatted="false">Pengisian terjadwal</string>
+    <string name="charging_diagnostics_condition_other" formatted="false">Mode OEM lainnya</string>
+    <string name="charging_diagnostics_capturing" formatted="false">Merekam sinyal pengisian…</string>
+    <string name="charging_diagnostics_captured" formatted="false">Cuplikan pengisian disimpan</string>
+    <string name="charging_diagnostics_capture_failed" formatted="false">Tidak dapat mengambil cuplikan pengisian</string>
+    <plurals name="charging_diagnostics_snapshot_count">
+        <item quantity="other">%1$d cuplikan diambil. Ketuk untuk membandingkan setelah merekam minimal dua mode</item>
+    </plurals>
+    <string name="charging_diagnostics_need_two" formatted="false">Rekam minimal dua mode pengisian yang berbeda terlebih dahulu</string>
+    <string name="charging_diagnostics_report" formatted="false">Buat laporan perbandingan</string>
+    <string name="charging_diagnostics_report_summary" formatted="false">Rekam minimal dua mode pengisian OEM yang berbeda terlebih dahulu</string>
+    <string name="charging_diagnostics_report_help" formatted="false">Rekam minimal dua mode pengisian OEM yang berbeda terlebih dahulu. Setelah meninjau laporan, salin atau simpan lalu kirim melalui email ke <a href="mailto:tomasz@swistak.codes">tomasz@swistak.codes</a>.</string>
+    <string name="charging_diagnostics_copy" formatted="false">Salin ke papan klip</string>
+    <string name="charging_diagnostics_save" formatted="false">Simpan</string>
+    <string name="charging_diagnostics_copied" formatted="false">Laporan disalin</string>
+    <string name="charging_diagnostics_clear" formatted="false">Hapus cuplikan pengisian</string>
+    <string name="charging_diagnostics_clear_summary" formatted="false">Hapus cuplikan pengisian OEM yang disimpan secara lokal</string>
+    <string name="charging_diagnostics_clear_help" formatted="false">Hapus cuplikan pengisian OEM yang disimpan secara lokal.</string>
+    <string name="charging_diagnostics_cleared" formatted="false">Cuplikan pengisian dihapus</string>
+    <string name="charging_diagnostics_help_steps" formatted="false">1. Cabut perangkat dari sumber daya dan biarkan tetap terputus selama mengambil cuplikan konfigurasi. Di antara pengambilan cuplikan, ubah hanya setelan perlindungan pengisian OEM.\n
+    2. Nonaktifkan perlindungan pengisian, tunggu 2–5\u00A0detik, lalu ambil cuplikan.\n
+    3. Pilih target pengisian tetap, tunggu 2–5\u00A0detik, lalu ambil cuplikan lagi. Jika tersedia, ulangi dengan setidaknya satu target tetap lainnya.\n
+    4. Aktifkan pengisian adaptif, cerdas, atau terjadwal, tunggu 2–5\u00A0detik, lalu ambil satu cuplikan lagi.\n
+    5. Jika perbandingan konfigurasi belum memberikan hasil yang jelas, Anda dapat mengulangi langkah-langkah ini saat mengisi daya untuk merekam status yang hanya tersedia saat pengisian berlangsung.\n
+    6. Buat dan tinjau laporan perbandingan. Data laporan difilter dan nilai yang mungkin sensitif disamarkan, tetapi periksa seluruh laporan sebelum membagikannya.</string>
+
+    <string name="pref_backup_restore" formatted="false">Pencadangan dan pemulihan</string>
+    <string name="backup_restore_settings_summary" formatted="false">Cadangkan, pulihkan, dan transfer setelan aplikasi serta data baterai</string>
+    <string name="backup_restore_help_overview" formatted="false">Simpan dan pulihkan setelan, alarm, log, dan data prediksi hasil pembelajaran. “Pulihkan setelan default” mereset preferensi aplikasi setelah konfirmasi, tanpa mengubah riwayat, alarm, perkiraan hasil pembelajaran, atau status aktif pemantauan.</string>
+    <string name="pref_general_backup" formatted="false">Cadangan umum aplikasi</string>
+    <string name="pref_export_general_backup" formatted="false">Ekspor cadangan umum</string>
+    <string name="pref_export_general_backup_help" formatted="false">Simpan setelan, alarm, dan data khusus perangkat dalam satu file ZIP cadangan umum di lokasi pilihan Anda.</string>
+    <string name="pref_export_general_backup_summary" formatted="false">Simpan setelan, alarm, dan data khusus perangkat ke file ZIP</string>
+    <string name="general_backup_exported" formatted="false">Cadangan umum berhasil diekspor.</string>
+    <string name="pref_import_general_backup" formatted="false">Impor cadangan umum</string>
+    <string name="pref_import_general_backup_help" formatted="false">Pilih file ZIP cadangan umum yang ada dan tentukan kategori yang ingin dipulihkan. Cadangan dari versi aplikasi yang lebih baru mungkin tidak kompatibel. Memulihkan log atau data prediksi dari perangkat lain dapat menghasilkan perkiraan yang keliru. Jika pemulihan hanya berhasil sebagian, periksa kategori yang dilaporkan sebelum mencoba lagi. Kategori terpilih dipulihkan dan kategori lainnya tetap dipertahankan. Pemulihan alarm menggantikan alarm saat ini. Untuk log, pilih apakah akan menambahkannya atau mengganti riwayat saat ini.</string>
+    <string name="pref_import_general_backup_summary" formatted="false">Pulihkan data terpilih dari file ZIP cadangan umum</string>
+    <string name="general_backup_restore_message" formatted="false">Pilih data yang ingin dipulihkan.</string>
+    <string name="alarm_restore_channel_changes_warning">Pemulihan alarm dapat mengganti atau menghapus saluran notifikasi Android untuk alarm tersebut. Anda mungkin perlu menerapkan ulang beberapa setelan notifikasi Android.</string>
+    <string name="general_backup_device_data_warning">Log dan data prediksi berkaitan dengan perangkat tempat data dikumpulkan. Mengimpornya di perangkat lain dapat menyebabkan prediksi yang keliru atau perilaku aplikasi lain yang tidak terduga.</string>
+    <string name="general_backup_imported" formatted="false">Cadangan umum berhasil diimpor.</string>
+    <string name="invalid_general_backup_file" formatted="false">File cadangan umum tidak valid atau tidak kompatibel.</string>
+    <string name="settings_restore_partial">Sebagian data tidak dapat dipulihkan. Berhasil dipulihkan: %1$s. Data yang mungkin baru dipulihkan sebagian: %2$s. Periksa bagian tersebut sebelum mencoba lagi.</string>
+    <string name="settings_restore_none">Tidak ada</string>
+    <string name="pref_export_settings" formatted="false">Ekspor setelan</string>
+    <string name="pref_export_settings_help" formatted="false">Simpan preferensi aplikasi Anda dalam file cadangan setelan berformat JSON.</string>
+    <string name="pref_export_settings_summary" formatted="false">Simpan setelan saat ini ke file</string>
+    <string name="settings_exported" formatted="false">Setelan berhasil diekspor.</string>
+    <string name="pref_import_settings" formatted="false">Impor setelan</string>
+    <string name="pref_import_settings_help" formatted="false">Pulihkan preferensi yang tersimpan. Tindakan ini tidak memulihkan riwayat atau entri alarm.</string>
+    <string name="pref_import_settings_summary" formatted="false">Pulihkan setelan dari file</string>
+    <string name="settings_imported" formatted="false">Setelan berhasil diimpor.</string>
+    <string name="invalid_settings_file" formatted="false">File setelan tidak valid.</string>
+    <string name="settings_file_version_warning" formatted="false">File ini dibuat oleh versi aplikasi yang lebih baru. Mengimpornya dapat menyebabkan perilaku yang tidak terduga. Tetap lanjutkan?</string>
+    <string name="pref_export_alarms" formatted="false">Ekspor alarm</string>
+    <string name="pref_export_alarms_help" formatted="false">Simpan alarm Anda. File JSON berisi aturan alarm tanpa setelan saluran notifikasi atau suara yang dikelola Android.</string>
+    <string name="pref_export_alarms_summary" formatted="false">Simpan alarm saat ini ke file</string>
+    <string name="alarms_exported" formatted="false">Alarm berhasil diekspor.</string>
+    <string name="pref_import_alarms" formatted="false">Impor alarm</string>
+    <string name="pref_import_alarms_help" formatted="false">Ganti semua alarm saat ini dengan alarm dari cadangan. Pilih file cadangan alarm berformat JSON.</string>
+    <string name="pref_import_alarms_summary" formatted="false">Ganti alarm saat ini dengan alarm dari file</string>
+    <string name="alarms_imported" formatted="false">Alarm berhasil diimpor.</string>
+    <string name="invalid_alarms_file" formatted="false">File alarm tidak valid.</string>
+    <string name="pref_backup_device_data" formatted="false">Cadangkan data khusus perangkat</string>
+    <string name="device_data_logs" formatted="false">Log</string>
+    <string name="device_data_predictor" formatted="false">Data prediksi</string>
+    <string name="device_data_backup_warning" formatted="false">Data ini khusus untuk perangkat tempat data dikumpulkan. Mengimpornya di perangkat lain dapat menyebabkan prediksi yang keliru atau perilaku aplikasi lain yang tidak terduga.</string>
+    <string name="pref_export_device_data" formatted="false">Ekspor data khusus perangkat</string>
+    <string name="pref_export_device_data_help" formatted="false">Pilih log, data prediksi, atau keduanya dan simpan dalam cadangan JSON khusus perangkat. Data ini terkait dengan perangkat asal.</string>
+    <string name="pref_export_device_data_summary" formatted="false">Simpan log dan data prediksi ke file</string>
+    <string name="device_data_exported" formatted="false">Data khusus perangkat berhasil diekspor.</string>
+    <string name="pref_import_device_data" formatted="false">Impor data khusus perangkat</string>
+    <string name="pref_import_device_data_help" formatted="false">Pilih log, data prediksi, atau keduanya yang tersedia untuk dipulihkan dari cadangan JSON khusus perangkat. Kategori yang tidak dipilih tetap sama. Saat mengimpor log, pilih apakah akan menambahkannya atau mengganti log yang ada. Memulihkan log atau data prediksi dari perangkat lain dapat menghasilkan perkiraan yang keliru.</string>
+    <string name="pref_import_device_data_summary" formatted="false">Pulihkan log dan data prediksi dari file</string>
+    <string name="device_data_imported" formatted="false">Data khusus perangkat berhasil diimpor</string>
+    <string name="device_data_imported_dialog" formatted="false">Data khusus perangkat berhasil diimpor.</string>
+    <string name="invalid_device_data_file" formatted="false">File data khusus perangkat tidak valid.</string>
+    <string name="device_data_file_empty" formatted="false">File ini tidak berisi data khusus perangkat yang didukung.</string>
+    <string name="pref_import_logs_csv" formatted="false">Impor log dari CSV</string>
+    <string name="pref_import_logs_csv_summary" formatted="false">Impor log dari file CSV hasil ekspor</string>
+    <string name="csv_logs_import_help" formatted="false">Impor log dari file CSV hasil ekspor Battery Monitor dan pilih apakah akan menambahkannya atau mengganti log yang ada. Ekspor lama mungkin tidak mencakup arus atau sisa muatan. Kolom tersebut tetap kosong untuk entri lama. Cadangan JSON mempertahankan struktur data dan lebih disarankan untuk pemulihan.</string>
+    <string name="csv_logs_import_warning" formatted="false">Format CSV dapat berbeda antarversi aplikasi, sehingga proses impor mungkin tidak selalu berjalan dengan benar.</string>
+    <string name="log_import_mode_title" formatted="false">Impor log</string>
+    <string name="log_import_mode_message" formatted="false">Bagaimana log yang diimpor harus ditangani?</string>
+    <string name="log_import_add" formatted="false">Tambahkan ke log yang ada</string>
+    <string name="log_import_replace" formatted="false">Ganti log yang ada</string>
+    <string name="csv_logs_imported" formatted="false">Log CSV berhasil diimpor</string>
+    <string name="csv_logs_imported_dialog" formatted="false">Log CSV berhasil diimpor.</string>
+    <string name="invalid_csv_logs_file" formatted="false">File log CSV tidak valid atau tidak kompatibel.</string>
+    <string name="settings_reset_title">Pulihkan setelan default</string>
+    <string name="settings_reset_summary">Reset preferensi aplikasi tanpa menghapus riwayat, alarm, dan perkiraan hasil pembelajaran</string>
+    <string name="settings_reset_help" formatted="false">Reset preferensi aplikasi setelah konfirmasi. Riwayat, alarm, perkiraan hasil pembelajaran, konfigurasi widget, dan status aktif pemantauan latar belakang tetap dipertahankan. Izin sistem dan setelan saluran notifikasi tidak direset.</string>
+    <string name="settings_reset_question">Pulihkan semua setelan aplikasi ke default? Riwayat, alarm, dan perkiraan hasil pembelajaran akan dipertahankan. Pemantauan latar belakang akan tetap berjalan atau berhenti sesuai statusnya sekarang.</string>
+    <string name="settings_reset_confirm">Pulihkan default</string>
+    <string name="settings_reset_done">Setelan default dipulihkan.</string>
+    <string name="settings_reset_failed">Pemulihan setelan default tidak dapat diselesaikan. Sebagian setelan mungkin sudah berubah. Periksa ruang penyimpanan yang tersedia dan coba lagi.</string>
+
+    <string name="help_cat_version" formatted="false">Versi</string>
+    <string name="help_cat_open_source" formatted="false">Sumber terbuka</string>
+    <string name="help_open_source" formatted="false">Proyek ini bersifat sumber terbuka. Anda dapat mengakses kode sumbernya di <a href="https://github.com/tswistak/Battery-Monitor">https://github.com/tswistak/Battery-Monitor</a>.</string>
+    <string name="help_licenses_title">Lisensi sumber terbuka</string>
+    <string name="help_licenses_summary">Lisensi dan pemberitahuan untuk aplikasi, karya seni, dan pustaka</string>
+    <string name="help_licenses_application">Aplikasi</string>
+    <string name="help_licenses_artwork">Karya seni dan ikon</string>
+    <string name="help_licenses_libraries">Pustaka</string>
+    <string name="help_licenses_loading">Memuat lisensi…</string>
+    <string name="help_licenses_unavailable">Informasi lisensi ini tidak dapat dibaca. Kembali ke daftar lisensi atau instal ulang aplikasi.</string>
+    <string name="help_cat_privacy" formatted="false">Privasi</string>
+    <string name="help_privacy" formatted="false">Battery Monitor memproses informasi baterai dan perangkat secara lokal, termasuk nilai yang disediakan perangkat seperti nomor seri baterai. Aplikasi tidak mengirimkan informasi ini atau mengumpulkannya di server eksternal.\n
+    \n
+    <a href="https://batterymonitor.swistak.codes/privacy/">Kebijakan Privasi Lengkap</a></string>
+    <string name="help_cat_no_warranty" formatted="false">Tanpa jaminan</string>
+    <string name="help_no_warranty" formatted="false">Perangkat lunak ini didistribusikan dengan harapan dapat bermanfaat, tetapi TANPA JAMINAN APA PUN, bahkan tanpa jaminan tersirat atas KELAYAKAN UNTUK DIPERDAGANGKAN atau KESESUAIAN UNTUK TUJUAN TERTENTU.\n
+    \n
+    Meskipun saya berupaya sebaik mungkin untuk memastikan perangkat lunak ini berfungsi dengan baik dan tidak menimbulkan masalah, dalam keadaan apa pun saya tidak bertanggung jawab atas kerusakan atau ketidaknyamanan yang mungkin ditimbulkannya.</string>
+    <string name="help_cat_acknowledgments" formatted="false">Ucapan terima kasih</string>
+    <string name="help_acknowledgments" formatted="false">Battery Monitor adalah turunan dari Battery Indicator Pro / BatteryBot Pro karya Darshan Computing, LLC. Terima kasih kepada para pembuat dan kontributor asli yang telah membuat dan memelihara proyek asal.</string>
+    <string name="help_cat_frequently_asked_questions" formatted="false">Pertanyaan umum</string>
+    <string name="help_frequently_asked_questions" formatted="false">Anda dapat menemukan jawaban atas pertanyaan yang paling sering diajukan di <a href="https://batterymonitor.swistak.codes/help/#faq">https://batterymonitor.swistak.codes/help/#faq</a>.</string>
+    <string name="help_cat_contact" formatted="false">Kontak dan masukan</string>
+    <string name="help_contact" formatted="false">Silakan <a href="https://github.com/tswistak/Battery-Monitor/issues">laporkan bug di GitHub</a>. Untuk bertanya, menyampaikan ide, atau memberikan masukan, bergabunglah di <a href="https://github.com/tswistak/Battery-Monitor/discussions">GitHub Discussions</a>. Anda juga dapat <a href="mailto:tomasz@swistak.codes">mengirim email kepada saya</a>.</string>
+    <string name="changelog_title">Yang baru di Battery Monitor</string>
+    <string name="changelog_version">Versi %1$s</string>
+    <string name="changelog_got_it">Mengerti</string>
+
+    <string name="percent_symbol" formatted="false">%</string>
+    <string name="degree_symbol" formatted="false">°</string>
+    <string name="celsius_symbol" formatted="false">C</string>
+    <string name="fahrenheit_symbol" formatted="false">F</string>
+    <string name="volt_symbol" formatted="false">V</string>
+    <string name="notification_status_since">%1$s sejak: %2$s</string>
+    <string name="notification_status_duration">%1$s selama: %2$s</string>
+    <plurals name="notification_status_duration_hours">
+        <item quantity="other">%2$s selama: %1$d\u00A0jam</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="other">"%d\u00A0hari, "</item>
+    </plurals>
+    <plurals name="n_hours">
+        <item quantity="other">%d\u00A0jam</item>
+    </plurals>
+    <plurals name="n_hours_long">
+        <item quantity="other">"%d\u00A0jam, "</item>
+    </plurals>
+    <plurals name="n_minutes_long">
+        <item quantity="other">%d\u00A0menit</item>
+    </plurals>
+    <plurals name="n_hours_medium">
+        <item quantity="other">"%d\u00A0j, "</item>
+    </plurals>
+    <plurals name="n_minutes_medium">
+        <item quantity="other">%d\u00A0mnt</item>
+    </plurals>
+    <plurals name="n_hours_short">
+        <item quantity="other">"%dj "</item>
+    </plurals>
+    <plurals name="n_minutes_short">
+        <item quantity="other">%dmnt</item>
+    </plurals>
+    <string name="unit_days">%dhr</string>
+    <string name="unit_hours">%dj</string>
+    <string name="unit_minutes">%dmnt</string>
+    <string name="unit_seconds" formatted="true">%ddtk</string>
+</resources>

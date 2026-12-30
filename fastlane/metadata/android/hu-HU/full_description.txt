@@ -1,0 +1,50 @@
+A Battery Monitor egy egyszerű, praktikus Android-alkalmazás, amellyel figyelemmel kísérheted készüléked akkumulátorának állapotát.
+
+Egy pillantással áttekintheted az adatokat, hasznos riasztásokat kaphatsz, és nyomon követheted, hogyan töltődik és merül az akkumulátor.
+
+<b>⭐ Főbb funkciók:</b>
+
+- aktuális mérési adatok és a töltéshez, illetve a merüléshez szükséges idő becslése
+- az akkumulátor előzményei interaktív grafikonokon
+- beállítható riasztások a töltöttségi szint, a hőmérséklet és az akkumulátor állapota alapján
+- állandó értesítés, valamint Élő frissítések a kompatibilis, Android 16 vagy újabb rendszert futtató készülékeken
+- testreszabható kezdőképernyős modulok
+- az előzmények kézi vagy automatikus exportálása CSV vagy JSON formátumba, a beállítások biztonsági mentése és visszaállítása
+- választható diagnosztika ADB-n keresztül megadott engedélyekkel, a Shizuku segítségével vagy rootjogosultsággal
+- az akkumulátor és a készülék adatainak helyi feldolgozása
+
+<b>🔋 Az akkumulátor aktuális adatai</b>
+
+Ellenőrizheted a töltöttségi szintet, a töltés állapotát, a hőmérsékletet, a feszültséget, az áramerősséget és a készülékeden elérhető további mérési adatokat. Megnézheted, várhatóan mennyi ideig tart a töltés vagy a merülés, akár egy általad választott töltöttségi szintig is.
+
+<b>📲 Értesítés az akkumulátor állapotáról</b>
+
+Kiválaszthatod, hogy az akkumulátor mely adatait lásd az állandó értesítésben. A kompatibilis, Android 16 vagy újabb rendszert futtató készülékeken az Élő frissítések funkciót is használhatod.
+
+<b>🔔 Riasztások</b>
+
+Értesítést kaphatsz, ha az akkumulátor teljesen feltöltődik, a töltöttség a beállított szint fölé emelkedik vagy az alá csökken, illetve ha az akkumulátor hőmérséklete túl magas vagy túl alacsony lesz. Az Android által jelzett akkumulátorhibákra is beállíthatsz riasztást.
+
+<b>📊 Előzmények és exportálás</b>
+
+Interaktív grafikonokon és a szűrhető eseménynaplóban követheted a töltés és a merülés alakulását. A teljes képernyős grafikonon kiválaszthatsz egy időszakot, vagy összehasonlíthatsz két mérést. További elemzéshez CSV vagy JSON formátumba exportálhatod az előzményeket. Az exportálást automatizálhatod is.
+
+<b>🧩 Modulok</b>
+
+A kezdőképernyőn az alkalmazás megnyitása nélkül is láthatod az akkumulátor állapotát, a részletes mérési adatokat vagy a legutóbbi változásokat. A modulok tartalmát és megjelenését is testre szabhatod.
+
+<b>💾 Biztonsági mentés és visszaállítás</b>
+
+Készíts biztonsági mentést a beállításokról, a riasztásokról és az akkumulátor előzményeiről, majd szükség esetén állítsd vissza őket.
+
+<b>🎨 Megjelenés és kompatibilitás</b>
+
+Világos, sötét és teljesen fekete téma közül választhatsz. A támogatott készülékeken dinamikus színek is elérhetők. A Battery Monitor használatához Android 8.0 vagy újabb rendszer szükséges. A támogatott készülékeken ADB-n keresztül megadott engedélyekkel, a Shizuku segítségével vagy rootjogosultsággal további mérési adatokhoz férhetsz hozzá. A mindennapi megfigyeléshez elegendők az Android szokásos engedélyei.
+
+<b>🔒 Adatvédelem</b>
+
+Az alkalmazás helyben dolgozza fel az akkumulátor és a készülék adatait. A Battery Monitor nem küldi el a megfigyelés során gyűjtött adatokat külső szerverekre. Az exportált vagy megosztott fájlok tartalmazhatnak adatokat a készülékedről.
+
+<b>📜 A projekt története</b>
+
+A Battery Monitor a Battery Indicator Pro / BatteryBot Pro új néven továbbfejlesztett változata. Az alkalmazást folyamatosan az újabb Android-verziókhoz igazítjuk.

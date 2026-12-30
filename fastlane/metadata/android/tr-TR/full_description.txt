@@ -1,0 +1,50 @@
+Battery Monitor, cihazınızın pil durumunu izlemenizi sağlayan basit ve pratik bir Android uygulamasıdır.
+
+Pil bilgilerini bir bakışta görün, yararlı uyarılar alın ve pilinizin zaman içinde nasıl dolup boşaldığını takip edin.
+
+<b>⭐ Başlıca özellikler:</b>
+
+- güncel pil ölçümleri ve tahmini şarj ve boşalma süreleri
+- etkileşimli grafiklerle pil geçmişi
+- pil seviyesi, sıcaklığı ve sağlığı için ayarlanabilir alarmlar
+- kalıcı bildirim ve Android 16 veya sonraki sürümleri çalıştıran uyumlu cihazlarda Canlı Güncellemeler
+- ana ekran için özelleştirilebilir widget’lar
+- geçmişi CSV veya JSON biçiminde elle ya da otomatik olarak dışa aktarma, ayarları yedekleme ve geri yükleme
+- ADB üzerinden verilen izinlerle, Shizuku ile veya root erişimiyle isteğe bağlı tanılama
+- pil ve cihaz bilgilerinin cihazda işlenmesi
+
+<b>🔋 Güncel pil bilgileri</b>
+
+Pil seviyesini, şarj durumunu, sıcaklığı, gerilimi, akımı ve cihazınızın sunduğu diğer ölçümleri görün. Pilin ne kadar sürede dolacağını veya boşalacağını ve seçtiğiniz seviyeye ulaşmasının ne kadar süreceğini tahmini olarak öğrenin.
+
+<b>📲 Pil durumu bildirimi</b>
+
+Kalıcı bildirim sayesinde pil bilgilerini her zaman göz önünde tutun ve hangi ayrıntıların gösterileceğini seçin. Android 16 veya sonraki sürümleri çalıştıran uyumlu cihazlarda Canlı Güncellemeler özelliğini de kullanabilirsiniz.
+
+<b>🔔 Pil alarmları</b>
+
+Pil tamamen dolduğunda, pil seviyesi belirlediğiniz eşiğin üzerine çıktığında veya altına düştüğünde ya da pil sıcaklığı üst veya alt sınıra ulaştığında bildirim alın. Android’in bildirdiği pil sağlığı sorunları için de alarm kurabilirsiniz.
+
+<b>📊 Geçmiş ve dışa aktarma</b>
+
+Etkileşimli grafikler ve filtrelenebilir olay geçmişi sayesinde pilin zaman içinde nasıl dolup boşaldığını inceleyin. Tam ekran grafikte bir zaman aralığı seçin veya iki ölçümü karşılaştırın. Daha ayrıntılı analiz için geçmişi CSV veya JSON biçiminde dışa aktarın. Otomatik dışa aktarmayı da etkinleştirebilirsiniz.
+
+<b>🧩 Widget’lar</b>
+
+Uygulamayı açmadan pil durumunu, ayrıntılı ölçümleri veya son dönemdeki değişimi ana ekranınızda görün. Widget’ların içeriğini ve görünümünü dilediğiniz gibi ayarlayın.
+
+<b>💾 Yedekleme ve geri yükleme</b>
+
+Ayarlarınızı, alarmlarınızı ve pil geçmişinizi yedekleyin ve gerektiğinde geri yükleyin.
+
+<b>🎨 Görünüm ve uyumluluk</b>
+
+Açık, koyu veya tam siyah temalardan birini seçin. Desteklenen cihazlarda dinamik renkleri de kullanabilirsiniz. Battery Monitor için Android 8.0 veya daha yeni bir sürüm gerekir. Desteklenen cihazlarda ADB üzerinden verilen izinlerle, Shizuku ile veya root erişimiyle ek ölçümlere ulaşabilirsiniz. Günlük izleme için standart Android izinleri yeterlidir.
+
+<b>🔒 Gizlilik</b>
+
+Pil ve cihaz bilgileri cihazınızda işlenir. Battery Monitor, izleme verilerini harici sunuculara göndermez. Dışa aktardığınız veya paylaştığınız dosyalar cihaz bilgileri içerebilir.
+
+<b>📜 Projenin geçmişi</b>
+
+Battery Monitor, Battery Indicator Pro / BatteryBot Pro projesinin yeni bir adla devam eden sürümüdür. Uygulama, güncel Android sürümleri için geliştirilmeye devam ediyor.

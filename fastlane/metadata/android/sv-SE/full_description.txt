@@ -1,0 +1,50 @@
+Battery Monitor är en enkel och praktisk Android-app som hjälper dig att hålla koll på enhetens batteri.
+
+Se batteriets mätvärden med en blick, få användbara larm och följ hur batteriet laddas och laddas ur över tid.
+
+<b>⭐ Viktiga funktioner</b>
+
+- Aktuella batterivärden och uppskattade laddnings- och urladdningstider
+- Batterihistorik med interaktiva diagram
+- Anpassningsbara larm för batterinivå, temperatur och batterihälsa
+- Permanent avisering och liveuppdateringar på kompatibla enheter med Android 16 eller senare
+- Anpassningsbara widgetar för startskärmen
+- Manuell eller automatisk export av historiken till CSV eller JSON samt säkerhetskopiering och återställning av inställningar
+- Valfri diagnostik med hjälp av behörigheter via ADB, Shizuku eller rootåtkomst
+- Lokal behandling av batteri- och enhetsinformation
+
+<b>🔋 Aktuella batterivärden</b>
+
+Kontrollera batterinivå, laddningsstatus, temperatur, spänning, ström och andra mätvärden som finns tillgängliga på din enhet. Se ungefär hur lång tid det tar att ladda eller ladda ur batteriet, även till en nivå som du själv väljer.
+
+<b>📲 Avisering om batteristatus</b>
+
+Ha alltid batteriinformationen synlig i en permanent avisering och välj vilka uppgifter den ska visa. På kompatibla enheter med Android 16 eller senare kan du även använda liveuppdateringar.
+
+<b>🔔 Batterilarm</b>
+
+Få en avisering när batteriet är fulladdat, när batterinivån stiger över eller sjunker under ett gränsvärde du valt eller när batteriet blir för varmt eller för kallt. Du kan också ställa in larm för problem med batterihälsan som Android rapporterar.
+
+<b>📊 Historik och export</b>
+
+Följ laddning och urladdning över tid i interaktiva diagram och filtrera händelserna i historiken. Välj en tidsperiod eller jämför två mätvärden i ett helskärmsdiagram. Exportera historiken till CSV eller JSON för vidare analys. Du kan även låta appen exportera historiken automatiskt.
+
+<b>🧩 Widgetar</b>
+
+Se batteristatus, detaljerade mätvärden eller den senaste tidens utveckling direkt på startskärmen utan att öppna appen. Välj vad widgetarna ska visa och hur de ska se ut.
+
+<b>💾 Säkerhetskopiering och återställning</b>
+
+Säkerhetskopiera dina inställningar, larm och din batterihistorik så att du kan återställa dem vid behov.
+
+<b>🎨 Utseende och kompatibilitet</b>
+
+Välj ett ljust, mörkt eller helsvart tema. På enheter som stöder det kan du även använda dynamiska färger. Battery Monitor kräver Android 8.0 eller senare. På vissa enheter kan du få fler mätvärden med behörigheter som beviljats via ADB, med Shizuku eller med rootåtkomst. För daglig batteriövervakning räcker Androids vanliga behörigheter.
+
+<b>🔒 Integritet</b>
+
+Batteri- och enhetsinformation behandlas lokalt. Battery Monitor skickar inga övervakningsdata till externa servrar. Filer som du exporterar eller delar kan innehålla information om enheten.
+
+<b>📜 Projektets bakgrund</b>
+
+Battery Monitor är en fortsättning på Battery Indicator Pro / BatteryBot Pro under nytt namn. Appen vidareutvecklas för moderna Android-versioner.

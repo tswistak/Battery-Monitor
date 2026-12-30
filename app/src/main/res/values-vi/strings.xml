@@ -1,0 +1,1277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_launcher_name" formatted="false">Battery Monitor</string>
+    <string name="yes" formatted="false">Có</string>
+    <string name="okay" formatted="false">OK</string>
+    <string name="cancel" formatted="false">Hủy</string>
+    <string name="currently_set_to" formatted="false">"Thiết lập hiện tại: "</string>
+    <string name="currently_disabled" formatted="false">Đang tắt</string>
+    <string name="settings_numeric_value">Giá trị</string>
+    <string name="settings_move_item_up">Di chuyển %1$s lên</string>
+    <string name="settings_move_item_down">Di chuyển %1$s xuống</string>
+    <string name="settings_operation_processing">Đang xử lý…</string>
+
+    <string name="nav_battery_group">Pin</string>
+    <string name="nav_current">Trạng thái hiện tại</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_alarms">Báo động</string>
+    <string name="nav_tools_group">Công cụ và ứng dụng</string>
+    <string name="nav_diagnostics">Chẩn đoán</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="nav_help">Trợ giúp &amp; giới thiệu</string>
+    <string name="nav_help_version">%1$s %2$s</string>
+    <string name="nav_open_menu">Mở trình đơn</string>
+    <string name="nav_focus_menu">Chuyển tiêu điểm đến trình đơn</string>
+    <string name="nav_close_menu">Đóng trình đơn</string>
+    <string name="nav_up">Lên một cấp</string>
+    <string name="nav_actions">Thao tác khác</string>
+    <string name="tab_current_info" formatted="false">Trạng thái hiện tại</string>
+    <string name="tab_history" formatted="false">Lịch sử</string>
+    <string name="menu_help" formatted="false">Trợ giúp</string>
+
+    <string name="rating_title">Đánh giá Battery Monitor</string>
+    <string name="rating_description">Ý kiến phản hồi của bạn giúp cải thiện Battery Monitor.</string>
+    <string name="rating_dismiss">Không, cảm ơn</string>
+    <string name="rating_action">Đánh giá trên Google Play</string>
+    <string name="rating_open_failed">Không mở được trang ứng dụng trên Google Play.</string>
+
+    <string name="current_monitor_data">Dữ liệu theo dõi · %1$s</string>
+    <string name="current_last_reading">Lần đo gần nhất · %1$s</string>
+    <string name="current_waiting">Đang chờ dữ liệu theo dõi</string>
+    <string name="current_monitor_disabled">Đã tắt tính năng theo dõi</string>
+    <string name="current_stale">Dữ liệu theo dõi đã cũ</string>
+    <string name="current_monitor_action">Kiểm tra tính năng theo dõi trong mục “Chẩn đoán”.</string>
+    <string name="current_monitor_attention">Cần kiểm tra tính năng theo dõi</string>
+    <string name="current_notifications_off">Đã tắt thông báo</string>
+    <string name="current_notifications_off_body">Thông báo của Battery Monitor đang tắt. Hãy xem lại cài đặt thông báo để nhận lại báo động.</string>
+    <string name="current_power_optimized">Hoạt động trong nền có thể bị hạn chế</string>
+    <string name="current_power_optimized_body">Tính năng tối ưu hóa pin của Android có thể làm chậm quá trình cập nhật dữ liệu theo dõi. Nếu dữ liệu ngừng cập nhật, hãy kiểm tra cài đặt pin của ứng dụng này.</string>
+    <string name="current_paused">Đã cắm nguồn · Không sạc</string>
+    <string name="current_target_reached">Đã đạt mức mục tiêu %1$d%%</string>
+    <string name="current_below_target">Dưới mức mục tiêu %1$d%%</string>
+    <string name="current_low">Pin sắp cạn</string>
+    <string name="current_low_body">Kiểm tra các báo động đang bật và cắm nguồn khi cần.</string>
+    <string name="status_unknown" formatted="false">Không rõ</string>
+    <string name="status_unplugged" formatted="false">Đã ngắt nguồn</string>
+    <string name="status_plugged_in" formatted="false">Đã cắm nguồn</string>
+    <string name="status_charging" formatted="false">Đang sạc</string>
+    <string name="status_discharging" formatted="false">Đang xả pin</string>
+    <string name="status_not_charging" formatted="false">Không sạc</string>
+    <string name="status_fully_charged" formatted="false">Đã sạc đầy</string>
+    <string name="status_boot_completed" formatted="false">Đã khởi động xong</string>
+    <string name="plugged_unplugged" formatted="false">Đã ngắt nguồn</string>
+    <string name="plugged_ac" formatted="false">(AC)</string>
+    <string name="plugged_usb" formatted="false">(USB)</string>
+    <string name="plugged_wireless" formatted="false">(Không dây)</string>
+    <string name="plugged_unknown" formatted="false">(?)</string>
+    <string name="current_measurements">Thông số đo</string>
+    <string name="current_temperature">Nhiệt độ</string>
+    <string name="current_voltage">Điện áp</string>
+    <string name="vital_sign_voltage" formatted="false">Điện áp pin</string>
+    <string name="vital_sign_current_label" formatted="false">Dòng điện</string>
+    <string name="pref_cat_battery_current_main" formatted="false">Dòng điện của pin</string>
+    <string name="remaining_charge" formatted="false">Dung lượng còn lại</string>
+    <string name="remaining_charge_value" formatted="true">%1$s\u00A0mAh</string>
+    <string name="remaining_charge_unavailable">Không có dữ liệu về dung lượng còn lại</string>
+    <string name="current_remaining_charge">Dung lượng còn lại: %1$s\u00A0mAh</string>
+    <string name="battery_power">Công suất pin</string>
+    <string name="battery_power_explanation">Tính từ điện áp và dòng điện của pin. Giá trị dương khi sạc, âm khi xả. Đây là công suất tại pin, không phải công suất của bộ sạc.</string>
+    <string name="current_android_health">Tình trạng theo Android</string>
+    <string name="current_health_explanation">Trạng thái này của Android không cho biết tỷ lệ phần trăm sức khỏe pin.</string>
+    <string name="health_unknown" formatted="false">Không rõ</string>
+    <string name="health_good" formatted="false">Tốt</string>
+    <string name="health_overheat" formatted="false">Quá nóng</string>
+    <string name="health_dead" formatted="false">Hỏng</string>
+    <string name="health_overvoltage" formatted="false">Quá áp</string>
+    <string name="health_failure" formatted="false">Lỗi</string>
+    <string name="health_cold" formatted="false">Lạnh</string>
+    <string name="notification_battery_health">Sức khỏe pin</string>
+    <string name="notification_health_unknown">không rõ</string>
+    <string name="notification_health_good">tốt</string>
+    <string name="notification_health_overheat">quá nóng</string>
+    <string name="notification_health_dead">hỏng</string>
+    <string name="notification_health_overvoltage">quá áp</string>
+    <string name="notification_health_failure">lỗi</string>
+    <string name="notification_health_cold">lạnh</string>
+    <string name="current_unavailable">Không có số đo</string>
+    <string name="current_current_unavailable">Không có số đo dòng điện. Mục “Chẩn đoán” có thể cho biết nếu có vấn đề về quyền truy cập hoặc nguồn dữ liệu không được hỗ trợ.</string>
+    <string name="current_detail_unit">Đơn vị: %1$s</string>
+    <string name="current_detail_source">Nguồn: %1$s</string>
+    <string name="current_detail_time">Lần đo gần nhất: %1$s</string>
+    <string name="current_history_off">Đã tắt ghi lịch sử · Mở “Lịch sử”</string>
+    <string name="current_system_usage">Mở mục sử dụng pin của hệ thống</string>
+    <string name="current_usage_unavailable">Không thể mở mục sử dụng pin của hệ thống</string>
+    <string name="current_state_settings_summary" formatted="false">Cài đặt màn hình “Trạng thái hiện tại”</string>
+    <string name="current_state_settings_help" formatted="false">Chọn có hiển thị dung lượng còn lại và có ưu tiên dòng điện trung bình trên màn hình “Trạng thái hiện tại” hay không. Ứng dụng luôn đo dòng điện khi có thể. Hệ số nhân hiệu chỉnh dòng điện và công suất tính được trong toàn bộ ứng dụng. Nhật ký giữ nguyên số đo dòng điện tức thời ban đầu để bạn có thể thay đổi hệ số nhân sau này.</string>
+    <string name="pref_show_remaining_charge" formatted="false">Hiển thị dung lượng còn lại</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Hiển thị dung lượng pin còn lại do thiết bị báo, tính bằng mAh? Ứng dụng có thể tự động ẩn các số đo không nhất quán</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Một số thiết bị báo giá trị không chính xác. Battery Monitor kiểm tra xu hướng và vẫn tiếp tục thu thập, kiểm tra các số đo ngay cả khi đã ẩn chúng. Bạn có thể bật lại trong phần cài đặt hoặc khi tùy chỉnh tiện ích. Các số đo này có thể được đánh dấu trên màn hình “Lịch sử”. Nếu xu hướng nhất quán trở lại, ứng dụng có thể đề xuất hiển thị lại các số đo.</string>
+    <string name="pref_battery_current_multiplier" formatted="false">Hệ số nhân</string>
+    <string name="pref_battery_current_multiplier_help" formatted="false">Một số thiết bị báo sai đơn vị hoặc dấu. Hãy nhân giá trị do thiết bị báo với hệ số tại đây để hiệu chỉnh kết quả hiển thị. Dùng “Tự động phát hiện” để thử xác định hệ số nhân từ số đo của pin.\n
+    \n
+    Để tham khảo, theo quy ước của Android, dòng điện có giá trị dương khi sạc và âm khi xả. Dòng điện khi đang sạc thường vào khoảng +500 đến +5000\u00A0mA, còn khi xả bình thường vào khoảng -100 đến -3000\u00A0mA. Giá trị gần 0 có thể là bình thường khi pin gần đầy hoặc thiết bị đang nghỉ. Nếu độ lớn có vẻ nhỏ hoặc lớn hơn khoảng 1000 lần so với dự kiến, hoặc dấu bị đảo ngược, hãy điều chỉnh hệ số nhân.</string>
+    <string name="pref_battery_current_multiplier_detect_automatically" formatted="false">Tự động phát hiện</string>
+    <string name="pref_battery_current_multiplier_detection_unavailable" formatted="false">Không thể tự động phát hiện với trạng thái hoặc số đo hiện tại của pin</string>
+    <string name="pref_battery_current_multiplier_detection_result">Đã tự động đặt hệ số nhân thành %1$d</string>
+    <string name="pref_prefer_average_battery_current" formatted="false">Ưu tiên dòng điện trung bình</string>
+    <string name="pref_prefer_average_battery_current_summary" formatted="false">Dùng giá trị trung bình gần đây nếu có?</string>
+    <string name="pref_prefer_current_avg_help" formatted="false">Ngoài dòng điện tức thời, một số thiết bị còn cung cấp giá trị trung bình gần đây. Khoảng thời gian tính trung bình tùy thuộc vào thiết bị. Màn hình “Trạng thái hiện tại” dùng dòng điện tức thời nếu không có giá trị trung bình. Tùy chọn này chỉ áp dụng cho “Trạng thái hiện tại”. Nhật ký luôn lưu số đo tức thời ban đầu.</string>
+
+    <string name="charge_assessment" formatted="false">Xu hướng dung lượng còn lại</string>
+    <string name="charge_warning" formatted="false">Số đo dung lượng còn lại có thể không đáng tin cậy.</string>
+    <string name="charge_expected" formatted="false">Dung lượng còn lại tính bằng mAh thường tăng giảm cùng chiều với phần trăm pin. Thiết bị đã báo xu hướng ngược lại.</string>
+    <string name="charge_hidden" formatted="false">Để tránh hiển thị các giá trị gây hiểu nhầm, Battery Monitor đã tự động ẩn dung lượng còn lại ở những nơi sau. Bạn có thể bật lại trong phần cài đặt hoặc khi tùy chỉnh tiện ích. Ứng dụng vẫn tiếp tục kiểm tra trong nền.</string>
+    <string name="charge_recovered" formatted="false">Các số đo gần đây có vẻ đã nhất quán trở lại. Hiển thị lại các mục đã tự động ẩn?</string>
+    <string name="charge_restore" formatted="false">Hiển thị lại</string>
+    <string name="charge_keep" formatted="false">Tiếp tục ẩn</string>
+    <string name="charge_widgets" formatted="false">Tiện ích</string>
+    <string name="charge_consistent">Các số đo gần đây có vẻ nhất quán</string>
+    <string name="charge_unknown">Chưa đủ dữ liệu</string>
+    <string name="charge_frozen_pending">Dung lượng còn lại hầu như không thay đổi trong một phiên. Cần thêm dữ liệu.</string>
+    <string name="charge_frozen">Số đo dung lượng còn lại có vẻ bị kẹt ở một giá trị. Số đo này hầu như không đổi qua nhiều phiên dù phần trăm pin thay đổi.</string>
+
+    <string name="activity_until_charged" formatted="false">đến khi sạc đầy</string>
+    <string name="activity_until_drained" formatted="false">đến khi cạn pin</string>
+    <string name="activity_until_target" formatted="true">đến khi đạt %1$d%%</string>
+    <string name="activity_target_reached" formatted="true">đã đạt mức mục tiêu (%1$d%%)</string>
+    <string name="current_no_prediction">Chưa đủ dữ liệu để ước tính</string>
+    <string name="current_show_to_target">Hiển thị đến mức %1$d%%</string>
+    <string name="current_since_unplugged">Từ khi ngắt nguồn: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_connected">Từ khi cắm nguồn: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_since_change">Từ khi đổi trạng thái: %1$d%% → %2$d%% · %3$s</string>
+    <string name="current_prediction_method">Phương pháp: %1$s</string>
+    <string name="current_prediction_target">Mức mục tiêu: %1$d%%</string>
+    <string name="current_prediction_snapshot_time">Thông tin pin tại thời điểm đo: %1$s</string>
+    <string name="current_prediction_diagnostics" formatted="false">Xem tốc độ gần đây và giá trị trung bình đã học được trong “Chẩn đoán” → “Hoạt động của ứng dụng”.</string>
+    <string name="current_prediction_explanation">Ước tính này dùng phương pháp dự đoán đã thiết lập trong Battery Monitor. Mức mục tiêu không điều khiển việc sạc hoặc tắt nguồn.</string>
+    <string name="time_estimates_settings" formatted="false">Ước tính thời gian</string>
+    <string name="time_estimates_settings_summary" formatted="false">Chọn cách tính thời gian còn lại và mức pin mục tiêu</string>
+    <string name="time_estimates_settings_help" formatted="false">Chọn cách Battery Monitor ước tính thời gian còn lại và các mức pin mục tiêu. Các mức này cũng áp dụng cho báo động “Đã đạt mức sạc mục tiêu” và “Đã đạt mức xả mục tiêu”. Battery Monitor không bắt đầu hay dừng quá trình sạc.</string>
+    <string name="pref_cat_predictor" formatted="false">Ước tính thời gian còn lại</string>
+    <string name="pref_prediction_type" formatted="false">Kiểu ước tính</string>
+    <string name="pref_prediction_type_help" formatted="false">“Nhạy” dùng tốc độ trong 5 phút gần nhất. “Thận trọng” là tùy chọn mặc định, kết hợp tốc độ gần đây với mức trung bình dài hạn đã học được để hạn chế thay đổi đột ngột. “Từ khi đổi trạng thái” dùng dữ liệu của phiên sạc hoặc xả hiện tại. “Trung bình dài hạn” dùng tốc độ đã học được khi xả pin hoặc khi dùng nguồn sạc hiện tại. Khi chưa có đủ số đo, ứng dụng ước tính dựa trên mức trung bình đã lưu hoặc giá trị mặc định ban đầu.</string>
+    <string name="predictor_sensitive" formatted="false">Nhạy</string>
+    <string name="predictor_conservative" formatted="false">Thận trọng</string>
+    <string name="predictor_since_status_change" formatted="false">Từ khi đổi trạng thái</string>
+    <string name="predictor_long_term_ave" formatted="false">Trung bình dài hạn</string>
+    <string name="pref_cat_target_levels" formatted="false">Các mức mục tiêu</string>
+    <string name="pref_charging_target_mode" formatted="false">Mức sạc mục tiêu</string>
+    <string name="pref_charging_target_mode_help" formatted="false">“Tự động” dùng mức sạc mục tiêu cố định của thiết bị nếu Battery Monitor đọc được, nếu không thì dùng 100%. Tính năng sạc thích ứng vẫn có mục tiêu là 100%. “Tùy chỉnh” dùng mức bạn chọn để ước tính thời gian sạc và phát báo động “Đã đạt mức sạc mục tiêu”.\n
+    Ứng dụng có thể phát hiện mức này trên một số thiết bị và hệ điều hành, nhất là khi có quyền root hoặc quyền truy cập qua Shizuku. Do dựa vào tín hiệu phần mềm, ứng dụng có thể không phát hiện được hoặc cho kết quả thiếu chính xác.</string>
+    <string name="charging_target_managed">Mức sạc mục tiêu do hệ thống quản lý: %1$d%%</string>
+    <string name="charging_target_unresolved" formatted="false">Đang bật chế độ bảo vệ. Do chưa rõ giới hạn, Battery Monitor dùng mức 100%.</string>
+    <string name="pref_charging_target_mode_summary_device" formatted="true">Mức sạc mục tiêu của thiết bị: %1$d%%</string>
+    <string name="pref_charging_target_mode_summary_custom" formatted="false">Mức sạc mục tiêu tùy chỉnh</string>
+    <string name="pref_charging_target_mode_summary_default" formatted="false">Không phát hiện mức sạc mục tiêu cố định của thiết bị — đang dùng 100%</string>
+    <string name="pref_charging_target_mode_summary_automatic_help" formatted="true">%1$s\n
+    \n
+    Nếu giá trị này có vẻ không đúng, bạn có thể giúp cải thiện khả năng nhận diện thiết bị. Mở “Cài đặt” → “Nâng cao” → “Chẩn đoán mức sạc mục tiêu của nhà sản xuất” và tạo báo cáo theo đúng hướng dẫn trong mục “Trợ giúp”.</string>
+    <string name="charging_target_mode_automatic" formatted="false">Tự động (khuyên dùng)</string>
+    <string name="charging_target_mode_custom" formatted="false">Tùy chỉnh</string>
+    <string name="pref_custom_charging_target" formatted="false">Mức sạc mục tiêu tùy chỉnh</string>
+    <string name="pref_custom_charging_target_help" formatted="false">Đặt mức pin làm điểm kết thúc khi ước tính thời gian sạc nếu bạn chọn “Tùy chỉnh” cho “Mức sạc mục tiêu”.</string>
+    <string name="pref_discharging_target" formatted="false">Mức xả mục tiêu</string>
+    <string name="pref_discharging_target_help" formatted="false">Đặt mức pin đích để ước tính thời gian xả và phát báo động “Đã đạt mức xả mục tiêu”. Khi pin xuống dưới mức này, ứng dụng tiếp tục ước tính thời gian đến khi còn 0%. Các báo động pin yếu có ngưỡng riêng vẫn hoạt động độc lập.</string>
+    <string name="pref_target_level_summary" formatted="true">Ước tính đến mức %1$d%%</string>
+
+    <string name="main_notif_chan_name" formatted="false">Thông báo chính</string>
+    <string name="live_updates_notif_chan_name" formatted="false">Thông tin cập nhật trực tiếp</string>
+    <string name="notification_settings" formatted="false">Thông báo chính</string>
+    <string name="notification_settings_summary" formatted="false">Thiết lập nội dung thông báo và cách hiển thị trên thanh trạng thái</string>
+    <string name="notification_settings_help" formatted="false">Bạn có thể chọn nội dung hiển thị khi kéo bảng thông báo xuống.\n
+    Chọn hiển thị phần trăm pin hoặc nhiệt độ trên biểu tượng thông báo. Bạn cũng có thể chọn hiển thị ký hiệu đơn vị trên biểu tượng và dùng biểu tượng riêng khi sạc. Từ Android 16, biểu tượng trên thanh trạng thái có thể không hoạt động trên một số phiên bản tùy biến của hệ điều hành.\n
+    Trên Android 16 trở lên, hãy chọn thời điểm hiển thị thẻ cập nhật trực tiếp, các giá trị luân phiên trên thẻ và việc hiển thị biểu tượng cảm xúc khi sạc. Khả năng sử dụng còn tùy thuộc vào thiết bị và cài đặt thông báo của hệ thống.</string>
+    <string name="notification_channels_help" formatted="false">Mở cài đặt thông báo của Android để cho phép hoặc chặn thông báo, thiết lập âm thanh, rung và cách gửi thông báo chính cũng như từng loại báo động. Việc bật quy tắc báo động không thể bỏ chặn kênh thông báo.</string>
+    <string name="app_notifs_disabled_summary" formatted="false">Bạn đã tắt tất cả thông báo của ứng dụng này. Hãy bật lại để truy cập các chế độ cài đặt này</string>
+    <string name="main_notifs_disabled_summary" formatted="false">Bạn đã tắt thông báo chính của ứng dụng này. Hãy bật lại để truy cập các chế độ cài đặt này</string>
+    <string name="settings_notification_disabled">Bật thông báo ứng dụng và kênh thông báo chính để tùy chỉnh tùy chọn này</string>
+    <string name="notifications_onboarding_message">Battery Monitor cần bạn cấp quyền để hiển thị mức pin trên thanh trạng thái và thông báo cho bạn khi có báo động.\n
+    \n
+    Lưu ý: Đôi khi ứng dụng có thể đóng sau khi bạn cấp quyền này. Nếu vậy, bạn chỉ cần mở lại ứng dụng.</string>
+    <string name="pref_cat_channel_settings" formatted="false">Cài đặt kênh thông báo</string>
+    <string name="pref_manage_main_channel" formatted="false">Quản lý kênh chính</string>
+    <string name="pref_manage_main_channel_summary" formatted="false">Mở cài đặt Android cho kênh thông báo chính</string>
+    <string name="pref_cat_notification_content" formatted="false">Nội dung</string>
+    <string name="pref_top_line_content" formatted="false">Nội dung dòng trên</string>
+    <string name="pref_top_line_content_help" formatted="false">Chọn hiển thị “Thời gian còn lại” ước tính, “Thời gian từ khi đổi trạng thái” hoặc “Thông số pin” đã thiết lập ở dòng trên của thông báo.</string>
+    <string name="pref_bottom_line_content" formatted="false">Nội dung dòng dưới</string>
+    <string name="pref_bottom_line_content_help" formatted="false">Dòng dưới có các tùy chọn giống dòng trên.</string>
+    <string name="time_remaining" formatted="false">Thời gian còn lại</string>
+    <string name="time_since_status_change" formatted="false">Thời gian từ khi đổi trạng thái</string>
+    <string name="vital_signs" formatted="false">Thông số pin</string>
+    <string name="notification_until_charged" formatted="true">Còn %1$s đến khi sạc đầy</string>
+    <string name="notification_until_drained_mixed" formatted="true">Còn %1$s</string>
+    <plurals name="notification_until_drained_days">
+        <item quantity="other">Còn %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_hours">
+        <item quantity="other">Còn %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_minutes">
+        <item quantity="other">Còn %1$s</item>
+    </plurals>
+    <string name="pref_time_remaining_verbosity" formatted="false">Độ chi tiết của thời gian còn lại</string>
+    <string name="pref_time_remaining_verbosity_help" formatted="false">Kích thước và hình dạng thiết bị rất đa dạng, nên ở hầu hết các ngôn ngữ, ứng dụng cần viết tắt để thời gian còn lại ước tính vừa với vùng thông báo. Nếu vẫn không vừa, bạn có thể chọn định dạng “Rút gọn”. Nếu có nhiều chỗ, bạn có thể chọn “Chi tiết”.</string>
+    <string name="condensed" formatted="false">Rút gọn</string>
+    <string name="normal" formatted="false">Bình thường</string>
+    <string name="verbose" formatted="false">Chi tiết</string>
+    <string name="pref_vital_signs_content" formatted="false">Nội dung thông số pin</string>
+    <string name="pref_vital_signs_content_summary" formatted="false">Hiển thị những giá trị nào trong “Thông số pin” và theo thứ tự nào?</string>
+    <string name="pref_vital_signs_content_help" formatted="false">Chọn các giá trị và dùng nút di chuyển để sắp xếp. Bạn có thể bỏ chọn tất cả.</string>
+    <string name="pref_expanded_notification" formatted="false">Mở rộng chi tiết thông báo</string>
+    <string name="pref_expanded_notification_summary" formatted="false">Hiển thị thông tin chi tiết kèm nhãn khi mở rộng thông báo?</string>
+    <string name="pref_expanded_notification_help" formatted="false">Khi bật, thông báo chính mở rộng sẽ hiển thị “Thời gian còn lại”, “Thời gian từ khi đổi trạng thái” và từng giá trị trong “Thông số pin” trên các dòng riêng kèm nhãn thay vì tóm tắt trên một dòng.</string>
+    <string name="pref_expanded_notification_format" formatted="true">%1$s: %2$s</string>
+    <string name="status_bar_icon_settings" formatted="false">Biểu tượng trên thanh trạng thái</string>
+    <string name="status_bar_icon_availability_help" formatted="false">Từ Android 16, biểu tượng trên thanh trạng thái có thể không hoạt động trên một số phiên bản tùy biến của hệ điều hành.</string>
+    <string name="pref_icon_content" formatted="false">Nội dung biểu tượng</string>
+    <string name="pref_icon_content_help" formatted="false">Chọn hiển thị phần trăm pin hoặc nhiệt độ pin trên biểu tượng ở thanh trạng thái. Nhiệt độ dùng đơn vị bạn đã chọn.</string>
+    <string name="pref_content_percent" formatted="false">Phần trăm pin</string>
+    <string name="pref_content_temperature" formatted="false">Nhiệt độ pin</string>
+    <string name="pref_show_icon_unit" formatted="false">Hiển thị ký hiệu đơn vị</string>
+    <string name="pref_show_icon_unit_summary" formatted="false">Hiển thị ký hiệu đơn vị bên cạnh giá trị trên biểu tượng ở thanh trạng thái?</string>
+    <string name="pref_show_icon_unit_help" formatted="false">Khi bật, biểu tượng sẽ hiển thị dấu phần trăm cho phần trăm pin và ký hiệu độ cho nhiệt độ pin. Tắt để chỉ hiển thị số.</string>
+    <string name="pref_indicate_charging" formatted="false">Báo trạng thái sạc</string>
+    <string name="pref_indicate_charging_summary" formatted="false">Thay đổi biểu tượng để cho biết pin đang sạc?</string>
+    <string name="pref_indicate_charging_help" formatted="false">Biểu tượng có thể hiển thị tia sét bên dưới số khi đang sạc. Hãy tắt tùy chọn này nếu bạn muốn luôn dùng cùng một biểu tượng.</string>
+    <string name="status_bar_chip_settings" formatted="false">Thẻ trên thanh trạng thái</string>
+    <string name="status_bar_chip_availability_help" formatted="false">Khả năng sử dụng còn tùy thuộc vào thiết bị và cài đặt thông báo của hệ thống.</string>
+    <string name="settings_live_update_summary">Cho phép hoặc chặn thông báo nổi bật về pin trong cài đặt Android</string>
+    <string name="settings_live_update_help">Cho phép hoặc chặn thông báo nổi bật về pin trong cài đặt Android.</string>
+    <string name="live_updates_onboarding_title">Thẻ pin trên thanh trạng thái</string>
+    <string name="live_updates_onboarding_message_on">Thiết bị của bạn hỗ trợ hiển thị phần trăm pin dưới dạng thẻ trên thanh trạng thái. Tính năng này được bật theo mặc định.\n
+    \n
+    Nếu thích biểu tượng thông báo truyền thống, bạn có thể tắt \"Thông tin cập nhật trực tiếp\" trong phần cài đặt hệ thống Android dành cho ứng dụng này.\n
+    \n
+    Lưu ý: Đôi khi ứng dụng có thể đóng sau khi bạn cấp quyền này. Nếu vậy, bạn chỉ cần mở lại ứng dụng.</string>
+    <string name="live_updates_onboarding_message_off">Thiết bị của bạn hỗ trợ hiển thị phần trăm pin dưới dạng thẻ trên thanh trạng thái, nhưng tính năng này đang tắt trong phần cài đặt hệ thống.\n
+    \n
+    Bạn nên bật tính năng này để có trải nghiệm tốt nhất. Nếu thích biểu tượng thông báo truyền thống, bạn có thể để tính năng này ở trạng thái tắt.\n
+    \n
+    Lưu ý: Đôi khi ứng dụng có thể đóng sau khi bạn cấp quyền này. Nếu vậy, bạn chỉ cần mở lại ứng dụng.</string>
+    <string name="live_updates_onboarding_positive_on">Đã hiểu</string>
+    <string name="live_updates_onboarding_positive_off">Đến phần Cài đặt</string>
+    <string name="live_updates_onboarding_negative_off">Bỏ qua</string>
+    <string name="pref_live_update_display" formatted="false">Hiển thị thông tin cập nhật trực tiếp</string>
+    <string name="pref_live_update_display_summary" formatted="false">Hiển thị trên thanh trạng thái:</string>
+    <string name="pref_live_update_display_help" formatted="false">Chọn thời điểm hiển thị thẻ cập nhật trực tiếp trên thanh trạng thái.</string>
+    <string name="pref_live_update_display_charging" formatted="false">Chỉ khi đang sạc</string>
+    <string name="pref_live_update_keep_main_notification" formatted="false">Giữ thông báo chính</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Hiển thị thông báo chính khi tính năng cập nhật trực tiếp đang hoạt động?</string>
+    <string name="pref_live_update_keep_main_notification_help" formatted="false">Khi bật, thông báo chính vẫn hiển thị cùng với thẻ trên thanh trạng thái.</string>
+    <string name="pref_expanded_live_update" formatted="false">Mở rộng thông tin cập nhật trực tiếp</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Hiển thị thông tin chi tiết kèm nhãn trong thông báo cập nhật trực tiếp?</string>
+    <string name="pref_expanded_live_update_help" formatted="false">Thông báo cập nhật trực tiếp luôn hiển thị ở dạng mở rộng. Khi bật tùy chọn này, thông báo sẽ hiển thị “Thời gian còn lại”, “Thời gian từ khi đổi trạng thái” và từng giá trị trong “Thông số pin” trên các dòng riêng kèm nhãn.</string>
+    <string name="pref_chip_content" formatted="false">Nội dung thẻ</string>
+    <string name="pref_chip_content_summary" formatted="false">Hiển thị những giá trị nào trên thẻ và theo thứ tự nào?</string>
+    <string name="pref_chip_content_help" formatted="false">Chọn và sắp xếp các giá trị hiển thị luân phiên trên thẻ ở thanh trạng thái. Bạn phải chọn ít nhất một giá trị.</string>
+    <string name="pref_chip_switching_interval" formatted="false">Khoảng thời gian chuyển đổi</string>
+    <string name="pref_chip_switching_interval_summary" formatted="false">Chọn thời gian giữa các lần thẻ chuyển sang giá trị tiếp theo đã chọn</string>
+    <string name="pref_chip_switching_interval_help" formatted="false">Chọn thời gian giữa các lần thẻ chuyển sang giá trị tiếp theo đã chọn. Tùy chọn này khả dụng khi bạn chọn nhiều giá trị và không đặt “Hiển thị thông tin cập nhật trực tiếp” thành “Không bao giờ”.</string>
+    <string name="pref_chip_switching_interval_custom_message" formatted="false">Nhập khoảng thời gian tính bằng giây (1–3600).</string>
+    <string name="pref_chip_switching_interval_error" formatted="false">Nhập giá trị từ 1 đến 3600.</string>
+    <string name="chip_switching_interval_2_seconds" formatted="false">2\u00A0giây</string>
+    <string name="chip_switching_interval_5_seconds" formatted="false">5\u00A0giây</string>
+    <string name="chip_switching_interval_10_seconds" formatted="false">10\u00A0giây</string>
+    <string name="chip_switching_interval_15_seconds" formatted="false">15\u00A0giây</string>
+    <string name="chip_switching_interval_30_seconds" formatted="false">30\u00A0giây</string>
+    <string name="chip_switching_interval_custom">Tùy chỉnh</string>
+    <string name="pref_chip_indicate_charging" formatted="false">Hiển thị biểu tượng cảm xúc khi sạc</string>
+    <string name="pref_chip_indicate_charging_summary" formatted="false">Hiển thị biểu tượng cảm xúc hình tia sét khi đang sạc hoặc đã sạc đầy?</string>
+    <string name="pref_chip_indicate_charging_help" formatted="false">Khi bật, thẻ trên thanh trạng thái sẽ hiển thị biểu tượng cảm xúc hình tia sét bên cạnh giá trị trên thẻ khi đang sạc hoặc đã sạc đầy.</string>
+
+    <string name="alarm_settings_subtitle" formatted="false">Cài đặt báo động</string>
+    <string name="alarm_settings" formatted="false">Báo động</string>
+    <string name="alarm_settings_help" formatted="false">Bạn có thể thiết lập để Battery Monitor thông báo khi pin đáp ứng một điều kiện nhất định, chẳng hạn như khi pin đã sạc đầy hoặc mức pin xuống dưới 20%.</string>
+    <string name="alarms_overview_channels_help" formatted="false">Cả 8 loại báo động đều luôn có sẵn. Bạn có thể bật trực tiếp báo động theo sự kiện hoặc chọn “Thêm ngưỡng” ở loại báo động theo mức pin hay nhiệt độ. Các giá trị đã tắt vẫn nằm trong danh sách. Theo mặc định, các ngưỡng dùng chung cài đặt thông báo của loại báo động tương ứng. Dùng trình đơn ba chấm của ngưỡng để tạo cài đặt riêng và quản lý một kênh thông báo Android riêng. Các bản ghi trùng nhau hiển thị dưới dạng một báo động duy nhất. Khi bạn bật hoặc tắt, thay đổi sẽ áp dụng cho tất cả các bản sao. Báo động sạc và xả pin dùng các mức mục tiêu khi ước tính thời gian và không điều khiển việc sạc. Việc chặn kênh hoặc dừng theo dõi không làm thay đổi trạng thái bật/tắt đã lưu.\n
+    Mở cài đặt thông báo của Android để cho phép hoặc chặn thông báo, thiết lập âm thanh, rung và cách gửi thông báo cho từng kênh. Việc bật quy tắc báo động không thể bỏ chặn kênh thông báo.</string>
+    <plurals name="alarms_active_count">
+        <item quantity="other">Đã bật %1$d báo động</item>
+    </plurals>
+    <string name="channel_group_name_alarms" formatted="false">Báo động</string>
+    <string name="alarm_notification_title">Báo động pin</string>
+    <string name="alarm_type_fully_charged" formatted="false">Đã sạc đầy</string>
+    <string name="alarm_fully_charged" formatted="false">Pin đã được sạc đầy</string>
+    <string name="alarms_targets_group">Mức sạc &amp; xả mục tiêu</string>
+    <string name="alarms_charging_target">Đã đạt mức sạc mục tiêu</string>
+    <string name="alarm_type_charging_target_reached" formatted="false">Đã đạt mức sạc mục tiêu</string>
+    <string name="alarm_charging_target_reached" formatted="true">Đã đạt mức sạc mục tiêu: %1$d%%</string>
+    <string name="alarms_discharging_target">Đã đạt mức xả mục tiêu</string>
+    <string name="alarm_type_discharging_target_reached" formatted="false">Đã đạt mức xả mục tiêu</string>
+    <string name="alarm_discharging_target_reached" formatted="true">Đã đạt mức xả mục tiêu: %1$d%%</string>
+    <string name="alarm_type_charge_drops" formatted="false">Khi mức pin giảm xuống</string>
+    <string name="alarm_charge_drops" formatted="false">"Mức pin đã giảm xuống bằng hoặc thấp hơn "</string>
+    <string name="alarm_type_charge_rises" formatted="false">Khi mức pin tăng lên</string>
+    <string name="alarm_charge_rises" formatted="false">"Mức pin đã tăng lên bằng hoặc cao hơn "</string>
+    <string name="alarm_type_temperature_drops" formatted="false">Khi nhiệt độ giảm xuống</string>
+    <string name="alarm_temp_drops" formatted="false">"Nhiệt độ pin đã giảm xuống bằng hoặc thấp hơn "</string>
+    <string name="alarm_type_temperature_rises" formatted="false">Khi nhiệt độ tăng lên</string>
+    <string name="alarm_temp_rises" formatted="false">"Nhiệt độ pin đã tăng lên bằng hoặc cao hơn "</string>
+    <string name="alarms_android_problem">Sự cố do Android báo</string>
+    <string name="alarms_android_problem_summary">Sự cố về pin do hệ thống báo, không phải tỷ lệ phần trăm dung lượng tối đa còn lại của pin</string>
+    <string name="alarm_type_health_failure" formatted="false">Sự cố về sức khỏe pin</string>
+    <string name="alarm_health_failure" formatted="false">"Sức khỏe pin: "</string>
+    <string name="pref_alarm_threshold" formatted="false">Ngưỡng</string>
+    <string name="pref_alarm_threshold_help" formatted="false">Với báo động theo mức pin và nhiệt độ, hãy đặt ngưỡng và lưu quy tắc. Ngưỡng mới sẽ được bật sau khi lưu. Báo động sẽ phát khi số đo chạm hoặc vượt ngưỡng theo chiều đã chọn. Nếu các số đo tiếp theo vẫn bằng ngưỡng, báo động sẽ không lặp lại. Khi số đo đã vượt ngưỡng, việc bắt đầu theo dõi, nhập hoặc bật quy tắc sẽ không kích hoạt báo động ngay. Số đo phải vượt ngưỡng lần nữa.</string>
+    <string name="alarms_add_threshold">Thêm ngưỡng</string>
+    <string name="alarms_edit_threshold">Chỉnh sửa ngưỡng</string>
+    <string name="alarms_edit_existing">Chỉnh sửa ngưỡng hiện có</string>
+    <string name="alarms_threshold_edit_help" formatted="false">Mở trình đơn ba chấm bên cạnh ngưỡng và chọn “Chỉnh sửa ngưỡng”. Thao tác chỉnh sửa giữ nguyên trạng thái bật/tắt. Để xóa báo động, hãy mở màn hình chỉnh sửa, chọn “Xóa báo động” và xác nhận xóa. Tất cả bản sao của ngưỡng này sẽ bị xóa.</string>
+    <string name="alarms_new_enabled">Báo động sẽ được bật khi thêm.</string>
+    <string name="alarms_edit_keeps_enabled">Thao tác chỉnh sửa giữ nguyên trạng thái bật/tắt hiện tại.</string>
+    <string name="alarms_enabled">Đã bật</string>
+    <string name="alarms_disable">Tắt</string>
+    <string name="alarms_options">Tùy chọn: %1$s</string>
+    <string name="alarms_options_tooltip">Tùy chọn</string>
+    <string name="alarms_numeric_range">Nhập số nguyên từ %1$d đến %2$d.</string>
+    <string name="alarms_temperature_range">Nhập số từ %1$d đến %2$d, có tối đa một chữ số thập phân.</string>
+    <string name="alarms_duplicate">Loại báo động này đã có ngưỡng đó.</string>
+    <string name="alarms_discard_confirmation">Hủy các thay đổi đối với báo động này?</string>
+    <string name="alarms_discard">Hủy thay đổi</string>
+    <string name="menu_delete_alarm" formatted="false">Xóa báo động</string>
+    <string name="alarms_delete_threshold_confirmation">Xóa %1$s — %2$s? Tất cả bản sao của ngưỡng này sẽ bị xóa.</string>
+    <string name="alarms_notifications_disabled">Thông báo đang tắt. Hãy bật thông báo trong cài đặt Android để nhận cảnh báo về pin.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Bạn đã tắt nhóm thông báo báo động của ứng dụng này. Hãy bật lại trong cài đặt Android để nhận cảnh báo về pin.</string>
+    <string name="alarms_open_notification_settings">Mở cài đặt thông báo của Android</string>
+    <string name="alarm_chan_disabled" formatted="false">Kênh dùng chung của loại báo động này đang tắt thông báo.</string>
+    <string name="alarms_android_channel_settings">Cài đặt thông báo của Android</string>
+    <string name="alarms_custom_create">Tạo cài đặt riêng</string>
+    <string name="alarms_custom_edit">Chỉnh sửa cài đặt riêng</string>
+    <string name="alarms_custom_remove">Xóa cài đặt riêng</string>
+    <string name="alarms_playback">Phát âm thanh</string>
+    <string name="alarms_playback_once">Phát một lần</string>
+    <string name="alarms_playback_repeat">Lặp lại</string>
+    <string name="alarms_playback_help">Âm thanh sẽ ngừng lặp lại khi bạn mở bảng thông báo hoặc vuốt bỏ thông báo.</string>
+    <string name="alarms_volume_category">Nhóm âm lượng</string>
+    <string name="alarms_volume_notifications" formatted="false">Thông báo</string>
+    <string name="alarms_volume_alarms" formatted="false">Báo thức</string>
+    <string name="alarms_volume_media">Nội dung nghe nhìn</string>
+    <string name="alarms_volume_help">Android dùng nhóm âm lượng bạn yêu cầu nếu thiết bị hỗ trợ.</string>
+    <string name="alarms_volume_media_help">Android có thể dùng âm lượng thông báo ngay cả khi bạn chọn “Nội dung nghe nhìn”.</string>
+    <string name="alarms_volume_mismatch">Bạn đã chọn “%1$s”. Android đã đăng ký kênh này với mục đích sử dụng âm thanh là “%2$s”.</string>
+    <string name="alarms_retry_volume">Thử lại</string>
+    <string name="alarms_replace_channel_title">Đổi nhóm âm lượng?</string>
+    <string name="alarms_replace_channel_message">Android yêu cầu tạo kênh thông báo mới. Ứng dụng sẽ sao chép cài đặt âm thanh, rung và mức độ quan trọng trong phạm vi Android cho phép. Các tùy chọn thông báo khác có thể trở về mặc định.</string>
+    <string name="alarm_custom_channel_name">%1$s %2$s</string>
+    <string name="alarm_inactive_channel_name">%1$s (cũ)</string>
+    <string name="alarm_stop_action">Dừng báo động</string>
+    <string name="alarms_options_title" formatted="false">Tùy chọn báo động</string>
+    <string name="pref_dismiss_low_battery_on_recovery">Xóa báo động pin yếu khi mức pin tăng trở lại</string>
+    <string name="pref_dismiss_low_battery_on_recovery_summary">Xóa thông báo pin yếu khi mức pin tăng lên trên ngưỡng đã đặt. Giữ nguyên các thông báo báo động khác</string>
+    <string name="pref_dismiss_low_battery_on_recovery_help">Xóa thông báo pin yếu khi mức pin tăng lên trên ngưỡng đã đặt. Giữ nguyên các thông báo báo động khác.</string>
+    <string name="alarms_settings_unavailable">Không mở được cài đặt thông báo của Android</string>
+    <string name="alarms_target_unknown">Không có mức mục tiêu. Hãy mở cài đặt ước tính thời gian.</string>
+    <string name="alarms_monitor_stopped">Đã dừng theo dõi. Ứng dụng hiện không kiểm tra điều kiện của các báo động đã lưu.</string>
+    <string name="alarms_monitor_unconfirmed">Hiện không kết nối được với dịch vụ theo dõi. Chưa xác nhận được việc kiểm tra điều kiện báo động.</string>
+    <string name="alarms_state_unknown">Không truy cập được cài đặt báo động</string>
+    <string name="alarms_stale">Đang hiển thị cài đặt trước đây. Hãy làm mới trước khi thay đổi.</string>
+    <string name="alarms_conflict">Đã có thay đổi trong các báo động đã lưu. Hãy làm mới trước khi chỉnh sửa. Nếu đang chỉnh sửa ngưỡng, hãy hủy rồi mở lại.</string>
+    <string name="alarms_missing_rule">Báo động này bị thiếu hoặc không hợp lệ. Hãy kiểm tra danh sách báo động.</string>
+    <string name="alarms_invalid_records">Một số báo động đã lưu không hợp lệ. Hãy kiểm tra các bản ghi này. Chúng chưa bị xóa.</string>
+    <string name="alarms_database_error">Không truy cập được cơ sở dữ liệu báo động. Hãy thử lại.</string>
+    <string name="alarms_channel_registration_error">Android không thiết lập được kênh thông báo báo động. Hãy thử lại.</string>
+    <string name="alarms_saved">Đã lưu cài đặt báo động</string>
+    <string name="alarms_saved_reload_failed">Đã lưu nhưng không thể thông báo cho dịch vụ theo dõi. Hãy kiểm tra trạng thái theo dõi.</string>
+    <string name="alarms_saved_channels_failed">Đã lưu nhưng không thể cập nhật các kênh thông báo. Hãy kiểm tra cài đặt thông báo của Android.</string>
+
+    <string name="history_range">Khoảng thời gian xem lịch sử</string>
+    <string name="history_last_24h">24\u00A0giờ qua</string>
+    <string name="history_last_3d">3\u00A0ngày qua</string>
+    <string name="history_last_7d">7\u00A0ngày qua</string>
+    <string name="history_all_history">Toàn bộ lịch sử</string>
+    <string name="history_custom_range">Khoảng ngày tùy chỉnh</string>
+    <string name="history_month">Tháng</string>
+    <string name="history_year">Năm</string>
+    <string name="history_from">Từ: %1$s</string>
+    <string name="history_through">Đến hết: %1$s</string>
+    <string name="history_calendar_days">Bao gồm cả hai ngày đã chọn, theo múi giờ địa phương.</string>
+    <string name="history_invalid_range">Nhập khoảng ngày hợp lệ.</string>
+    <string name="history_invalid_month">Nhập tháng hợp lệ (1–12).</string>
+    <string name="history_invalid_year">Nhập năm hợp lệ (1970–9999).</string>
+    <string name="history_calendar_period_unavailable">Khoảng thời gian này bắt đầu trước thời điểm sớm nhất mà lịch sử hỗ trợ.</string>
+    <string name="history_change_range">Thay đổi</string>
+    <string name="history_charts">Biểu đồ</string>
+    <string name="history_level">Mức pin</string>
+    <string name="history_level_24h">Mức pin · 24\u00A0giờ qua</string>
+    <string name="history_battery_level">Mức pin</string>
+    <string name="history_observations">Đây là các số đo đã lưu, không phải phép đo liên tục. Các đường dọc đánh dấu các lần cắm hoặc ngắt nguồn và khởi động lại.</string>
+    <string name="history_chart_description">Khoảng thời gian ghi nhận từ %1$s đến %2$s. Thấp nhất %3$s, cao nhất %4$s. Mở “Sự kiện” và nhấn vào một bản ghi để xem chi tiết số đo.</string>
+    <string name="history_chart_linked_description">Khoảng thời gian ghi nhận từ %1$s đến %2$s. Thấp nhất %3$s, cao nhất %4$s. Khi bạn chọn một lần đo, sự kiện tương ứng sẽ hiện ra và được tô sáng trong cột “Sự kiện”.</string>
+    <string name="history_last_reading">Số đo được lưu gần nhất · %1$s</string>
+    <string name="history_selected_reading">Lần đo đã chọn · %1$s</string>
+    <string name="history_reading_range_label">Phạm vi số đo</string>
+    <string name="history_previous_point">Lần đo trước</string>
+    <string name="history_next_point">Lần đo tiếp theo</string>
+    <string name="history_previous_page">Trang trước</string>
+    <string name="history_next_page">Trang tiếp theo</string>
+    <string name="history_connections">Kết nối nguồn điện</string>
+    <string name="history_events">Sự kiện</string>
+    <string name="history_event_counts">Cắm nguồn (nét đứt ngắn): %1$d · Ngắt nguồn (nét đứt dài): %2$d · Khởi động lại (nét chấm): %3$d</string>
+    <string name="history_all_types">Tất cả các loại</string>
+    <string name="history_filtered_types">Số loại: %1$d/%2$d</string>
+    <string name="history_newest">Mới nhất</string>
+    <string name="history_oldest">Cũ nhất</string>
+    <string name="history_today">Hôm nay · %1$s</string>
+    <string name="history_yesterday">Hôm qua · %1$s</string>
+    <string name="history_system_event">Sự kiện hệ thống</string>
+    <string name="history_disconnected">Đã ngắt nguồn điện</string>
+    <string name="history_charge_started">Đã bắt đầu sạc</string>
+    <string name="history_status_plugged_in" formatted="false">Đã cắm nguồn</string>
+    <string name="history_status_not_charging" formatted="false">Không sạc</string>
+    <string name="history_status_fully_charged" formatted="false">Đã sạc đầy</string>
+    <string name="history_periodic_measurement">Lần đo pin</string>
+    <plurals name="history_component_readings">
+        <item quantity="other">%d số đo thành phần</item>
+    </plurals>
+    <string name="history_raw_observations">Các lần đo đã lưu. Xem chi tiết để biết các số đo hiện có và thời điểm đo.</string>
+    <string name="history_export_selected">Xuất dữ liệu trong khoảng đã chọn</string>
+    <string name="history_import_json">Nhập nhật ký từ bản sao lưu JSON</string>
+    <string name="history_delete_selected">Xóa dữ liệu trong khoảng đã chọn</string>
+    <string name="history_delete_selected_confirm">Bạn có chắc muốn xóa nhật ký trong khoảng đã chọn không?</string>
+    <string name="history_delete_all">Xóa toàn bộ nhật ký</string>
+    <string name="history_deleted">Đã xóa nhật ký</string>
+    <string name="history_load_failed">Không đọc được lịch sử</string>
+    <string name="history_operation_failed">Thao tác không thành công. Hãy kiểm tra quyền truy cập tệp rồi thử lại.</string>
+    <string name="history_open_fullscreen">Mở biểu đồ toàn màn hình</string>
+    <string name="history_chart_description_fullscreen">%1$s. Các lần đo từ %2$s đến %3$s.</string>
+    <string name="history_chart_select_point">Chọn lần đo</string>
+    <string name="history_chart_events">Sự kiện trên biểu đồ</string>
+    <string name="history_chart_1h">1\u00A0giờ qua</string>
+    <string name="history_chart_6h">6\u00A0giờ qua</string>
+    <string name="history_chart_zoom_in">Phóng to</string>
+    <string name="history_chart_zoom_out">Thu nhỏ</string>
+    <string name="history_chart_pan_left">Khoảng thời gian trước</string>
+    <string name="history_chart_pan_right">Khoảng thời gian sau</string>
+    <string name="history_chart_reset">Hiển thị vừa khoảng đã chọn</string>
+    <string name="history_chart_compare">So sánh</string>
+    <string name="history_chart_no_comparison">Không</string>
+    <string name="history_chart_more">Thao tác khác với biểu đồ</string>
+    <string name="history_chart_settings">Cài đặt hiển thị biểu đồ</string>
+    <string name="history_chart_display_style">Kiểu hiển thị</string>
+    <string name="history_chart_connected">Nối các điểm đo</string>
+    <string name="history_chart_points">Chỉ hiện điểm</string>
+    <string name="history_chart_value_scale">Thang giá trị</string>
+    <string name="history_chart_linear">Tuyến tính</string>
+    <string name="history_chart_logarithmic">Lôgarit</string>
+    <string name="history_chart_log_unavailable">Để dùng thang lôgarit, tất cả số đo của cả hai thông số đã chọn phải là số dương.</string>
+    <string name="history_chart_scale">Thang đo trục Y</string>
+    <string name="history_chart_scale_auto">Tự động · Các số đo đang hiển thị</string>
+    <string name="history_chart_scale_fixed">Cố định · Toàn bộ khoảng đã chọn</string>
+    <string name="history_chart_scale_manual">Thu phóng thủ công theo chiều dọc</string>
+    <string name="history_chart_y_auto">Y: Tự động</string>
+    <string name="history_chart_y_fixed">Y: Cố định</string>
+    <string name="history_chart_y_manual">Y: Thủ công</string>
+
+    <string name="history_components">Thành phần</string>
+    <string name="history_component_average_power">Công suất trung bình</string>
+    <string name="history_component_energy">Năng lượng từ khi khởi động</string>
+    <string name="history_component_subsystems">Hệ thống con</string>
+    <string name="history_component_rails">Đường cấp nguồn</string>
+    <string name="history_component_subsystem">Hệ thống con</string>
+    <string name="history_component_rail">Đường cấp nguồn</string>
+    <string name="history_component_filter">Lọc theo tên</string>
+    <string name="history_component_no_matching">Không có bộ theo dõi nào phù hợp</string>
+    <string name="history_component_apply">Áp dụng</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s trong %2$s giây</string>
+
+    <string name="logs_empty" formatted="false">Nhật ký trống.</string>
+    <string name="configure_log_filter" formatted="false">Hiển thị những mục nhật ký nào?</string>
+    <string name="menu_show_seconds" formatted="false">Hiển thị giây</string>
+    <string name="menu_hide_seconds" formatted="false">Ẩn giây</string>
+    <string name="menu_clear" formatted="false">Xóa</string>
+    <string name="confirm_clear_logs" formatted="false">Bạn có chắc muốn xóa toàn bộ nhật ký không?</string>
+    <string name="after_nh_mm_unplugged" formatted="true">Sau %1$d giờ %2$d phút kể từ khi ngắt nguồn</string>
+    <string name="after_nh_mm_plugged_in" formatted="true">Sau %1$d giờ %2$d phút kể từ khi cắm nguồn</string>
+    <string name="after_nm_ms_unplugged" formatted="true">Sau %1$d phút %2$d giây kể từ khi ngắt nguồn</string>
+    <string name="after_nm_ms_plugged_in" formatted="true">Sau %1$d phút %2$d giây kể từ khi cắm nguồn</string>
+    <string name="pref_cat_logging" formatted="false">Ghi nhật ký</string>
+    <string name="pref_enable_logging" formatted="false">Bật ghi nhật ký</string>
+    <string name="pref_enable_logging_summary" formatted="false">Ghi lại các thay đổi trạng thái pin?</string>
+    <string name="pref_enable_logging_help" formatted="false">Lưu số đo và các thay đổi trạng thái pin vào “Lịch sử”. Các thông số có thể ghi lại gồm mức pin, nhiệt độ, điện áp, dòng điện tức thời ban đầu và dung lượng còn lại. Công suất được tính từ điện áp và dòng điện khi hiển thị hoặc xuất dữ liệu, không được lưu riêng. Tắt ghi nhật ký không xóa lịch sử hiện có hay dừng việc ước tính thời gian.</string>
+    <string name="pref_history_sampling_mode">Đo khi thiết bị ngủ</string>
+    <string name="pref_history_sampling_standard">Tiêu chuẩn</string>
+    <string name="pref_history_sampling_exact_alarm">Hẹn giờ đánh thức chính xác</string>
+    <string name="pref_history_sampling_keep_cpu_awake">Giữ CPU hoạt động</string>
+    <string name="pref_history_sampling_mode_help">Chọn cách Battery Monitor ghi lại số đo khi thiết bị ngủ. Chế độ “Tiêu chuẩn” có thể để lại khoảng trống trong dữ liệu. “Hẹn giờ đánh thức chính xác” đánh thức CPU trong thời gian ngắn để đo. “Giữ CPU hoạt động” tiêu tốn nhiều pin hơn. Hai tùy chọn sau yêu cầu tắt tính năng tối ưu hóa pin cho Battery Monitor và cố gắng ghi lại số đo 2 phút một lần.</string>
+    <string name="pref_chart_gap_threshold">Ngưỡng khoảng trống trên biểu đồ</string>
+    <string name="pref_chart_gap_never">Không bao giờ hiển thị khoảng trống</string>
+    <string name="pref_chart_gap_custom_message">Nhập số nguyên lớn hơn 1 (tính bằng phút).</string>
+    <string name="pref_chart_gap_threshold_help">Đặt khoảng thời gian tối đa giữa hai điểm đo được nối với nhau trên biểu đồ. Các khoảng dài hơn sẽ hiển thị dưới dạng khoảng trống trong thẻ “Lịch sử” và tiện ích “Xu hướng pin”. “Không bao giờ hiển thị khoảng trống” sẽ nối các điểm đo đã lưu bất kể khoảng thời gian giữa chúng.</string>
+    <string name="pref_max_log_age" formatted="false">Thời gian lưu nhật ký tối đa</string>
+    <string name="pref_max_log_age_help" formatted="false">Khi bật ghi nhật ký, ứng dụng sẽ tự động xóa các bản ghi cũ hơn thời hạn đã chọn trong quá trình bảo trì lịch sử. “Không giới hạn” giữ lại các bản ghi cho đến khi bạn tự xóa. Nếu bật xuất tự động, Battery Monitor sẽ xuất các bản ghi đang chờ trước khi xóa bản ghi cũ. Nếu xuất không thành công, ứng dụng sẽ không xóa các bản ghi đó.</string>
+    <string name="age_1_day" formatted="false">1\u00A0ngày</string>
+    <string name="age_2_days" formatted="false">2\u00A0ngày</string>
+    <string name="age_4_days" formatted="false">4\u00A0ngày</string>
+    <string name="age_1_week" formatted="false">1\u00A0tuần</string>
+    <string name="age_2_weeks" formatted="false">2\u00A0tuần</string>
+    <string name="age_3_weeks" formatted="false">3\u00A0tuần</string>
+    <string name="age_4_weeks" formatted="false">4\u00A0tuần</string>
+    <string name="age_no_limit" formatted="false">Không giới hạn</string>
+    <string name="log_export_mode_title" formatted="false">Xuất nhật ký</string>
+    <string name="log_export_append" formatted="false">Ghi nối vào tệp có sẵn</string>
+    <string name="log_export_append_description" formatted="false">Bạn có thể ghi nối vào tệp CSV và JSON. Chọn một tệp có sẵn đúng định dạng đã chọn. Ứng dụng chỉ thêm các bản ghi kể từ lần xuất thủ công gần nhất.</string>
+    <string name="log_json_append_invalid" formatted="false">Chọn tệp lịch sử JSON của Battery Monitor có thể đọc được, thuộc phiên bản được hỗ trợ và có kích thước tối đa 16 MB.</string>
+    <string name="log_export_recovery_required" formatted="true">Kết nối lại bộ nhớ rồi xuất lại vào cùng tệp để khôi phục tệp đó. Tệp gốc được giữ trong bộ nhớ của ứng dụng (%1$s).</string>
+    <string name="log_export_all_logs" formatted="false">Tất cả</string>
+    <string name="log_export_from_last" formatted="false">Từ lần xuất gần nhất</string>
+    <string name="pref_auto_log_export_title" formatted="false">Định kỳ lưu nhật ký mới vào một thư mục</string>
+    <string name="pref_auto_log_export_set_summary" formatted="true">%1$s · %2$s · %3$s\n
+    %4$s</string>
+    <string name="pref_auto_log_export_setup_summary" formatted="false">Thiết lập tự động sao lưu nhật ký</string>
+    <string name="pref_disable_auto_log_export" formatted="false">Hủy tự động xuất nhật ký</string>
+    <string name="pref_auto_log_export_frequency" formatted="false">Tần suất xuất</string>
+    <string name="pref_auto_log_export_mode" formatted="false">Cách xử lý tệp</string>
+    <string name="pref_auto_log_export_format" formatted="false">Định dạng xuất</string>
+    <string name="pref_auto_log_export_directory" formatted="false">Đổi thư mục</string>
+    <string name="pref_auto_log_export_path" formatted="true">Đường dẫn: %1$s</string>
+    <string name="auto_log_export_help" formatted="false">Chọn thư mục, tần suất, định dạng và cách lưu vào các tệp riêng hoặc ghi nối vào một tệp. Thông thường, ứng dụng sẽ lưu các bản ghi kể từ lần xuất tự động trước. Khi tạo tệp mới để ghi nối, ứng dụng sẽ lưu toàn bộ nhật ký hiện có. Android có thể trì hoãn việc xuất khi thiết bị ở trạng thái nghỉ. Bạn phải luôn bật tính năng ghi nhật ký.\n
+    CSV phù hợp để mở trong bảng tính hoặc trình soạn thảo văn bản. Tệp chứa dòng điện ban đầu, nguồn số đo, dung lượng còn lại, hệ số nhân, dòng điện đã hiệu chỉnh và công suất. Hệ số nhân được chọn khi xuất áp dụng cho tất cả số đo. JSON giữ nguyên cấu trúc dữ liệu nhật ký để sao lưu. Các ô dòng điện, dung lượng còn lại và công suất sẽ để trống nếu không có dữ liệu.\n
+    Khoảng thời gian giữa các lần xuất không được vượt quá thời gian lưu nhật ký. Khi đổi thư mục, bạn phải cấp cho ứng dụng quyền truy cập thư mục đó trong Android. Tắt xuất tự động không làm thay đổi nhật ký đã lưu hay các tệp hiện có.</string>
+    <string name="auto_log_export_mode_new_file" formatted="false">Tạo tệp mới</string>
+    <string name="auto_log_export_mode_append" formatted="false">Ghi nối nhật ký mới vào tệp có sẵn</string>
+    <string name="log_csv_column_with_unit">%1$s (%2$s)</string>
+    <string name="date" formatted="false">ngày</string>
+    <string name="time" formatted="false">giờ</string>
+    <string name="status" formatted="false">trạng_thái</string>
+    <string name="charge" formatted="false">phần_trăm_pin</string>
+    <string name="temperature" formatted="false">độ_C</string>
+    <string name="temperature_f" formatted="false">độ_F</string>
+    <string name="voltage" formatted="false">vôn</string>
+    <string name="file_written" formatted="false">Đã ghi tệp vào vị trí đã chọn</string>
+
+    <string name="widget_status">Trạng thái pin</string>
+    <string name="widget_measurements">Thông số đo của pin</string>
+    <string name="widget_trend">Xu hướng pin</string>
+    <string name="circle_widget" formatted="false">Hình tròn (cũ)</string>
+    <string name="full_widget" formatted="false">Đầy đủ (cũ)</string>
+    <string name="widget_configure_title">Tùy chỉnh tiện ích</string>
+    <string name="widget_customize">Tùy chỉnh</string>
+    <string name="widget_follow_app">Theo cài đặt ứng dụng</string>
+    <string name="widget_status_extra">Số đo bổ sung</string>
+    <string name="widget_metric_selection">Thông số đo và thứ tự</string>
+    <string name="widget_metric_selection_hint">Chọn từ hai đến bốn thông số đo. Dùng các mũi tên để thay đổi thứ tự.</string>
+    <string name="widget_background_opacity">Độ mờ đục của nền</string>
+    <string name="widget_background_opacity_error">Nhập số nguyên từ 0 đến 100.</string>
+    <string name="widget_transparent_warning">Nếu dùng nền trong suốt, độ dễ đọc sẽ phụ thuộc vào hình nền của bạn.</string>
+    <string name="widget_y_axis_labels">Hiển thị giá trị trên trục Y</string>
+    <string name="widget_tap_action">Thao tác khi nhấn</string>
+    <string name="widget_measurement_details">Chi tiết số đo</string>
+    <string name="widget_preview">Xem trước tiện ích</string>
+    <string name="widget_preview_note">Bản xem trước dùng số đo gần nhất của dịch vụ theo dõi. Trình khởi chạy quyết định kích thước tiện ích.</string>
+    <string name="widget_read_at">Số đo %1$s</string>
+    <string name="widget_observed_range">Ghi nhận từ %1$s đến %2$s</string>
+    <string name="widget_chart_description">Mức pin đã lưu từ %1$s đến %2$s. Thấp nhất %3$s, cao nhất %4$s.</string>
+    <string name="widget_save_failed">Không lưu được tiện ích này. Vui lòng thử lại.</string>
+    <string name="widget_invalid_instance">Tiện ích này không còn khả dụng</string>
+
+    <string name="settings_activity_subtitle" formatted="false">Cài đặt</string>
+    <string name="settings_overview" formatted="false">Tổng quan</string>
+    <string name="settings_overview_help" formatted="false">Các tùy chọn được chia thành các nhóm “Chung”, “Trạng thái hiện tại”, “Ước tính thời gian”, “Thông báo chính”, “Nâng cao” và “Sao lưu và khôi phục”. Dùng tính năng tìm kiếm để tìm tùy chọn. Mỗi trang đều có phần trợ giúp riêng về các tùy chọn trên trang đó. Bạn có thể mở riêng mục “Chẩn đoán” từ thanh bên.</string>
+    <string name="settings_search_hint">Tìm trong cài đặt</string>
+    <string name="search_clear">Xóa nội dung tìm kiếm</string>
+    <string name="settings_search_no_results">Không có cài đặt nào phù hợp</string>
+    <string name="settings_dependency_disabled">Bật hoặc thiết lập tùy chọn liên quan ở trên để thay đổi cài đặt này</string>
+    <string name="other_settings" formatted="false">Chung</string>
+    <string name="settings_general_summary">Ngôn ngữ, giao diện, đơn vị nhiệt độ và định dạng thời lượng</string>
+    <string name="other_settings_help" formatted="false">Chọn bảng màu và độ sáng, ngôn ngữ ứng dụng, đơn vị nhiệt độ, định dạng thời lượng và việc có bắt đầu theo dõi sau khi thiết bị khởi động lại hay không.</string>
+    <string name="settings_legacy_general">Khác</string>
+    <string name="pref_cat_language" formatted="false">Ngôn ngữ &amp; định dạng</string>
+    <string name="pref_change_app_language" formatted="false">Ngôn ngữ ứng dụng</string>
+    <string name="pref_change_app_language_help" formatted="false">Chọn ngôn ngữ cho Battery Monitor. Tùy chọn mặc định của hệ thống sẽ dùng ngôn ngữ của thiết bị.</string>
+    <string name="settings_app_language_unavailable">Bộ chọn ngôn ngữ ứng dụng của hệ thống yêu cầu Android 13 trở lên</string>
+    <string name="settings_app_language_unavailable_help">Bộ chọn ngôn ngữ ứng dụng của hệ thống yêu cầu Android 13 trở lên.</string>
+    <string name="pref_temperature_unit" formatted="false">Đơn vị nhiệt độ</string>
+    <string name="pref_temperature_unit_help" formatted="false">Chọn hiển thị nhiệt độ pin theo độ C hoặc độ F.</string>
+    <string name="celsius" formatted="false">Độ C</string>
+    <string name="fahrenheit" formatted="false">Độ F</string>
+    <string name="pref_long_duration_format" formatted="false">Định dạng thời lượng dài</string>
+    <string name="pref_long_duration_format_help" formatted="false">“Ngày và giờ” dùng đơn vị ngày sau 24\u00A0giờ, ví dụ 1 ngày 3 giờ. “Chỉ giờ” hiển thị toàn bộ thời lượng theo giờ, ví dụ 27 giờ.</string>
+    <string name="long_duration_format_days_and_hours" formatted="false">Ngày và giờ</string>
+    <string name="long_duration_format_hours_only" formatted="false">Chỉ giờ</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_color_palette">Bảng màu</string>
+    <string name="settings_color_palette_summary">Dùng màu hệ thống hoặc “Xanh lam Battery Monitor”</string>
+    <string name="settings_color_palette_help">Dùng màu hệ thống hoặc “Xanh lam Battery Monitor”.</string>
+    <string name="settings_color_palette_material_you">Material You</string>
+    <string name="settings_color_palette_battery_blue">Xanh lam Battery Monitor</string>
+    <string name="settings_color_palette_unavailable">Màu hệ thống yêu cầu Android 12 trở lên. Thiết bị này dùng màu “Xanh lam Battery Monitor”.</string>
+    <string name="settings_color_palette_unsupported_help" formatted="false">Dùng màu hệ thống hoặc “Xanh lam Battery Monitor”.\n
+    Màu hệ thống yêu cầu Android 12 trở lên. Thiết bị này dùng màu “Xanh lam Battery Monitor”.</string>
+    <string name="settings_brightness">Độ sáng</string>
+    <string name="settings_brightness_summary">Theo hệ thống hoặc chọn giao diện sáng, tối hay đen tuyền</string>
+    <string name="settings_brightness_help">Theo hệ thống hoặc chọn giao diện sáng, tối hay đen tuyền.</string>
+    <string name="settings_brightness_system">Hệ thống</string>
+    <string name="settings_brightness_light">Sáng</string>
+    <string name="settings_brightness_dark">Tối</string>
+    <string name="settings_brightness_true_black">Đen tuyền</string>
+    <string name="settings_color_battery_by_level">Tô màu pin theo mức pin</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Dùng màu đỏ khi dưới 30%, màu vàng khi ở mức 30–59% và màu xanh lá khi từ 60% trở lên?</string>
+    <string name="settings_color_battery_by_level_help">Tắt tùy chọn này để dùng màu của giao diện. Mỗi tiện ích “Trạng thái pin” có cài đặt riêng.</string>
+
+    <string name="background_service_starting" formatted="false">Battery Monitor đang khởi động…</string>
+    <string name="monitoring_state_save_failed">Không lưu được trạng thái theo dõi. Hãy kiểm tra dung lượng lưu trữ còn trống rồi thử lại.</string>
+    <string name="battery_optimized" formatted="false">Theo dõi trong nền</string>
+    <string name="battery_optimized_message" formatted="false">Cho phép chạy trong nền không hạn chế có thể giúp theo dõi ổn định hơn. Tính năng tối ưu hóa pin của Android có thể làm chậm quá trình cập nhật và phát báo động.\n
+    \n
+    Cho phép chạy trong nền không hạn chế có thể làm tăng mức sử dụng pin trong nền. Bạn có thể thay đổi sau trong “Cài đặt” của Android → “Ứng dụng” → “Battery Monitor” → “Pin”. Tên các mục có thể khác nhau tùy thiết bị.</string>
+    <string name="pref_cat_autostart" formatted="false">Tự động khởi động</string>
+    <string name="pref_autostart_at_boot" formatted="false">Tự khởi động cùng thiết bị</string>
+    <string name="pref_autostart_at_boot_summary" formatted="false">Khởi động Battery Monitor khi thiết bị khởi động</string>
+    <string name="pref_autostart_at_boot_help" formatted="false">“Luôn luôn” bắt đầu theo dõi trong nền sau khi thiết bị khởi động lại. “Không bao giờ” bỏ qua việc tự khởi động cùng thiết bị. “Nếu đang chạy khi tắt máy” dựa vào thao tác bắt đầu hoặc dừng theo dõi gần nhất của bạn trong Battery Monitor. Đóng ứng dụng hoặc kết thúc tiến trình không được tính là dừng theo dõi. Các tiện ích không thay đổi lựa chọn này.</string>
+    <string name="boot_pref_always" formatted="false">Luôn luôn</string>
+    <string name="boot_pref_never" formatted="false">Không bao giờ</string>
+    <string name="boot_pref_if_running" formatted="false">Nếu đang chạy khi tắt máy</string>
+    <string name="settings_data_permissions">Dữ liệu và quyền</string>
+    <string name="advanced_settings" formatted="false">Nâng cao</string>
+    <string name="advanced_settings_summary" formatted="false">Tinh chỉnh Battery Monitor với các tùy chọn bổ sung cho nhu cầu chuyên biệt</string>
+    <string name="advanced_settings_help" formatted="false">Quản lý quyền truy cập đặc biệt, việc ghi nhật ký lịch sử, thời gian lưu nhật ký và xuất tự động. Mục “Hoạt động theo dõi” cung cấp các công cụ kiểm tra quyền, độ ổn định của dịch vụ theo dõi và nhật ký gỡ lỗi. Mở “Chẩn đoán mức sạc mục tiêu của nhà sản xuất” để xem báo cáo về mức sạc mục tiêu.</string>
+    <string name="pref_cat_privileged_access" formatted="false">Quyền truy cập đặc biệt</string>
+    <string name="pref_use_adb_permissions">Dùng quyền được cấp qua ADB</string>
+    <string name="pref_use_adb_permissions_summary">Đọc dữ liệu pin bằng các quyền bạn cấp qua ADB. Xem các lệnh trong mục “Trợ giúp”</string>
+    <string name="pref_use_shizuku">Dùng Shizuku</string>
+    <string name="pref_use_shizuku_summary">Đọc thêm dữ liệu pin khi Shizuku đang chạy</string>
+    <string name="pref_use_root">Dùng quyền root</string>
+    <string name="pref_use_root_summary">Đọc thêm dữ liệu pin bằng quyền root</string>
+    <string name="pref_root_request_failed">Battery Monitor không lấy được quyền root</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Chọn các phương thức truy cập mà Battery Monitor được phép dùng để đọc thêm số đo trong “Chẩn đoán”, “Trạng thái hiện tại” và “Lịch sử”. Mỗi nút bật/tắt hoạt động độc lập.</string>
+    <string name="adb_help_commands_below">Xem các lệnh ADB bên dưới.</string>
+    <string name="pref_use_shizuku_help">Cài đặt Shizuku và làm theo hướng dẫn trong ứng dụng đó để khởi động dịch vụ. Sau đó bật tùy chọn này và cấp quyền truy cập cho Battery Monitor khi được hỏi.\n
+    Ứng dụng cũng hỗ trợ sẵn bốn phiên bản phát triển từ Shizuku (Shevery, Shizuku+, Shizako và Shizuku Next).</string>
+    <string name="pref_use_root_help">Trên thiết bị đã root, hãy bật tùy chọn này và chấp thuận yêu cầu cấp quyền siêu người dùng của Battery Monitor trong Magisk hoặc trình quản lý quyền root của bạn.</string>
+    <string name="adb_help_battery_stats">Quyền BATTERY_STATS có thể cho phép đọc ngày sản xuất, ngày sử dụng đầu tiên và trên một số phiên bản Android, cả tình trạng sức khỏe pin. Thiết bị phải cung cấp các giá trị này.</string>
+    <string name="adb_help_dump">Quyền DUMP cho phép Battery Monitor đọc báo cáo của các dịch vụ Android. Tùy thiết bị, các báo cáo này có thể cho biết nhiệt độ pin, trạng thái giảm hiệu năng do nhiệt, giới hạn sạc, nguồn điện và trạng thái pin yếu.</string>
+    <string name="adb_help_fine_power_monitors">Trên các bản Android được hỗ trợ, quyền này cho phép Battery Monitor đọc mức tiêu thụ năng lượng của các thành phần thường xuyên hơn.</string>
+    <string name="adb_help_grant">Trên máy tính có Android SDK Platform Tools, hãy kết nối thiết bị đã bật gỡ lỗi USB rồi chấp thuận kết nối. Chạy một lệnh cho mỗi quyền bạn muốn cấp.</string>
+    <string name="adb_help_persistence">Các quyền đã cấp vẫn có hiệu lực sau khi khởi động lại và sau khi ngắt kết nối, ngay cả khi không có Shizuku. Bật “Dùng quyền được cấp qua ADB” trong “Cài đặt” → “Nâng cao”. Kiểm tra từng quyền trong “Hoạt động theo dõi”.</string>
+    <string name="adb_help_revoke">Tắt tùy chọn ADB vẫn giữ nguyên các quyền đã cấp trên thiết bị. Để thu hồi một quyền, hãy kết nối lại rồi chạy lệnh tương ứng bên dưới.</string>
+    <string name="shizuku_not_running" formatted="false">Khởi động Shizuku để cấp quyền truy cập đặc biệt cho Battery Monitor</string>
+    <string name="shizuku_permission_denied_permanently" formatted="false">Cấp quyền thủ công cho Battery Monitor trong Shizuku</string>
+
+    <string name="diag_action_refresh" formatted="false">Làm mới</string>
+    <string name="diag_status_loading" formatted="false">Đang tải số liệu thống kê nâng cao về pin…</string>
+    <string name="diag_status_no_access" formatted="false">Để đọc thêm thông số pin, cần có quyền được cấp qua ADB, Shizuku hoặc quyền root.</string>
+    <string name="diag_status_waiting_permission" formatted="false">Đang chờ cấp quyền qua Shizuku…</string>
+    <string name="diag_status_no_stats" formatted="false">Hiện thiết bị này không có số liệu thống kê nâng cao về pin.</string>
+    <string name="diag_value_not_available" formatted="false">Không có</string>
+    <string name="diag_help_overview" formatted="false">Tổng hợp thông tin về độ ổn định của dịch vụ theo dõi, dữ liệu dự đoán đã lưu và dữ liệu pin. Bạn có thể xem dữ liệu Android mà không cần quyền root. Dữ liệu bổ sung tùy thuộc vào thiết bị và các quyền mà Battery Monitor có.\n
+    Khi mục “Chẩn đoán” đang mở, ứng dụng tự động thu thập các số đo có sẵn từ Android. Nhấn vào một giá trị để xem và sao chép số đo, nguồn và thời điểm đo. Xem các khóa và giá trị gốc của thiết bị trong mục “Dữ liệu thô”. Quyền được cấp qua ADB, Shizuku và quyền root có thể giúp đọc thêm số đo.</string>
+    <string name="diag_section_counters" formatted="false">Bộ đếm</string>
+    <string name="diag_help_counters" formatted="false">Các số đo pin có nhãn và đơn vị tương ứng: dung lượng còn lại tính bằng mAh, dòng điện bằng mA, năng lượng bằng mWh, điện áp bằng V, nhiệt độ theo đơn vị bạn chọn và công suất bằng W. Hệ số nhân dòng điện cũng áp dụng cho công suất tính được. Dòng điện trung bình và số chu kỳ tùy thuộc vào khả năng hỗ trợ của thiết bị.</string>
+    <string name="diag_field_charge_counter" formatted="false">Dung lượng còn lại ước tính</string>
+    <string name="diag_field_current_now" formatted="false">Dòng điện tức thời</string>
+    <string name="diag_field_current_average" formatted="false">Dòng điện trung bình</string>
+    <string name="diag_field_energy_counter" formatted="false">Bộ đếm năng lượng</string>
+    <string name="diag_section_capacity" formatted="false">Dung lượng</string>
+    <string name="diag_help_capacity" formatted="false">Hiển thị dung lượng khi sạc đầy, dung lượng thiết kế và sức khỏe pin ước tính. Sức khỏe pin ước tính được tính bằng cách lấy dung lượng khi sạc đầy chia cho dung lượng thiết kế, nên độ chính xác phụ thuộc vào các giá trị do thiết bị báo.</string>
+    <string name="diag_qg_power_limit">Công suất xả ước tính mà pin có thể cung cấp</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Dung lượng do Android ước tính</string>
+    <string name="diag_android_learned">Dung lượng Android học được gần nhất</string>
+    <string name="diag_android_min">Dung lượng thấp nhất Android từng học được</string>
+    <string name="diag_android_max">Dung lượng cao nhất Android từng học được</string>
+    <string name="diag_miui_cycles">Số chu kỳ từ dịch vụ MIUI</string>
+    <string name="diag_field_cycle_count" formatted="false">Số chu kỳ</string>
+    <string name="diag_field_equivalent_discharge_cycles">Số chu kỳ xả tương đương</string>
+    <string name="diag_field_reported_capacity" formatted="false">Dung lượng được báo</string>
+    <string name="diag_field_state_of_health" formatted="false">Tình trạng sức khỏe pin</string>
+    <string name="diag_field_full_charge_capacity" formatted="false">Dung lượng khi sạc đầy</string>
+    <string name="diag_field_design_capacity" formatted="false">Dung lượng thiết kế</string>
+    <string name="diag_profile_capacity">Dung lượng danh định (hồ sơ năng lượng hệ thống)</string>
+    <string name="diag_field_estimated_health" formatted="false">Sức khỏe pin ước tính</string>
+    <string name="diag_capacity_inconsistent">Các giá trị dung lượng được báo không nhất quán. Không thể ước tính sức khỏe pin một cách đáng tin cậy.</string>
+    <string name="diag_capacity_malformed">Số đo này không phải là số nguyên khi tính bằng µAh nên không được dùng để tính dung lượng và sức khỏe pin.</string>
+    <string name="diag_capacity_out_of_range">Số đo này nằm ngoài phạm vi được hỗ trợ tính bằng µAh nên không được dùng để tính dung lượng và sức khỏe pin.</string>
+    <string name="diag_charge_now_inconsistent">Bộ đo pin báo dung lượng bằng 0 trong khi mức pin trên 0. Số đo này bị loại.</string>
+    <string name="diag_field_capacity_level" formatted="false">Mức dung lượng</string>
+    <string name="diag_capacity_critical">Sắp cạn</string>
+    <string name="diag_capacity_low">Thấp</string>
+    <string name="diag_capacity_high">Cao</string>
+    <string name="diag_section_charging" formatted="false">Sạc pin</string>
+    <string name="diag_help_charging" formatted="false">Hiển thị các giá trị liên quan đến đường sạc đang hoạt động như dòng điện hoặc điện áp sạc tối đa, chính sách sạc, trạng thái sạc và mức dung lượng. Các trường này có thể thay đổi tùy bộ sạc và chế độ sạc.\n
+    Ước tính này dùng phương pháp dự đoán đã thiết lập trong Battery Monitor. Mức mục tiêu không điều khiển việc sạc hoặc tắt nguồn.</string>
+    <string name="diag_field_charge_time_remaining" formatted="false">Thời gian sạc còn lại</string>
+    <string name="diag_field_max_charging_current" formatted="false">Dòng sạc tối đa</string>
+    <string name="diag_field_max_charging_voltage" formatted="false">Điện áp sạc tối đa</string>
+    <string name="diag_android_max_charging_current" formatted="false">Dòng sạc tối đa (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Điện áp sạc tối đa (Android)</string>
+    <string name="diag_field_charging_policy" formatted="false">Chính sách sạc</string>
+    <string name="diag_policy_default">Mặc định</string>
+    <string name="diag_policy_fixed_target">Bảo vệ pin (mục tiêu cố định)</string>
+    <string name="diag_policy_adaptive_ac">Sạc thích ứng</string>
+    <string name="diag_field_charging_state" formatted="false">Trạng thái sạc</string>
+    <string name="diag_charging_too_cold">Quá lạnh để sạc</string>
+    <string name="diag_charging_too_hot">Quá nóng để sạc</string>
+
+    <string name="diag_component_energy">Năng lượng tiêu thụ của các thành phần</string>
+    <string name="diag_power_monitor_unsupported">Yêu cầu Android 15 trở lên</string>
+    <string name="diag_power_monitor_unchecked">Chưa kiểm tra</string>
+    <string name="diag_power_monitor_running">Đang kiểm tra các kênh…</string>
+    <string name="diag_power_monitor_empty">Android không trả về kênh nào</string>
+    <string name="diag_power_monitor_filtered">Chỉ nhận được các loại kênh không được hỗ trợ</string>
+    <string name="diag_power_monitor_available">Có kênh khả dụng</string>
+    <string name="diag_power_monitor_timeout">Đã hết thời gian chờ tìm kênh</string>
+    <string name="diag_power_monitor_provider_failed">Không liên hệ được với nguồn cung cấp dữ liệu theo dõi</string>
+    <string name="diag_power_monitor_platform_failed">Android không liệt kê được các kênh</string>
+    <string name="diag_power_monitor_denied">Android đã từ chối quyền truy cập</string>
+    <string name="diag_power_monitor_read_timeout">Đã hết thời gian chờ đọc các kênh</string>
+    <string name="diag_help_component_energy">Mỗi bộ đếm cho biết năng lượng mà một đường cấp nguồn hoặc hệ thống con đã tiêu thụ từ khi khởi động. Android đo trực tiếp năng lượng trên đường cấp nguồn và có thể ước tính năng lượng của hệ thống con. Công suất trung bình được tính từ chênh lệch năng lượng và thời gian giữa hai lần lấy mẫu. Android có thể trả về mẫu đã lưu trong bộ nhớ đệm.\n
+    Các bộ đếm toàn thiết bị tính cả thời gian dùng pin và thời gian cắm sạc. Dữ liệu của đường cấp nguồn và hệ thống con có thể trùng nhau.</string>
+    <string name="diag_component_unavailable">Không đọc được các kênh đã phát hiện</string>
+    <string name="diag_component_interval">Khoảng thời gian ghi nhận: %1$s</string>
+    <string name="diag_profile_title">Hồ sơ năng lượng hệ thống</string>
+    <string name="diag_help_power_profile">Nhà sản xuất thiết bị cung cấp các thông số cố định để lập mô hình tiêu thụ năng lượng, cùng với các thuộc tính như dung lượng pin danh định.</string>
+    <string name="diag_profile_cpu">CPU</string>
+    <string name="diag_profile_display">Màn hình</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modem</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Âm thanh</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Máy ảnh</string>
+    <string name="diag_profile_memory">Bộ nhớ</string>
+    <string name="diag_profile_other">Thành phần khác</string>
+    <string name="diag_components_oem">Số đo thành phần từ nhà sản xuất</string>
+    <string name="diag_help_oem_components">Một số thiết bị cung cấp thêm số đo năng lượng hoặc công suất qua các giao diện riêng của nhà sản xuất. Chi tiết số đo cho biết nguồn, kênh và liệu giá trị đã cũ hay chưa.</string>
+
+    <string name="diag_section_service" formatted="false">Dịch vụ pin của Android</string>
+    <string name="diag_help_service" formatted="false">Hiển thị tên và giá trị gốc từ các thông báo hệ thống về pin của Android và từ dumpsys battery khi có quyền truy cập. Dữ liệu có thể bao gồm nguồn sạc, trạng thái pin, nhiệt độ, điện áp và các thông tin trạng thái khác của dịch vụ pin.</string>
+    <string name="diag_section_oem_battery">Số đo pin của thiết bị</string>
+    <string name="diag_section_oem_charging">Số đo khi sạc của thiết bị</string>
+    <string name="diag_section_oem_raw">Số đo thô riêng của thiết bị</string>
+    <string name="diag_google_charging_state">Trạng thái sạc của Google (CSI)</string>
+    <string name="diag_google_charging_policy">Đề xuất chính sách sạc của Google</string>
+    <string name="diag_google_charging_speed">Tốc độ sạc tương đối</string>
+    <string name="diag_google_charge_to_limit">Ngưỡng sạc đến giới hạn của Google</string>
+    <string name="diag_google_charge_limit">Ngưỡng sạc thích ứng</string>
+    <string name="diag_google_adaptive_aon">Luôn bật sạc thích ứng</string>
+    <string name="diag_google_force_full">Tạm thời bỏ qua giới hạn để sạc đầy</string>
+    <string name="diag_google_inactive">Không hoạt động</string>
+    <string name="diag_google_stage_enabled">Đã bật</string>
+    <string name="diag_google_stage_disabled">Đã tắt</string>
+    <string name="diag_google_stage_active">Đang hoạt động (có thể đang tạm dừng sạc)</string>
+    <string name="diag_google_stage_done">Đã hoàn tất giai đoạn</string>
+    <string name="diag_samsung_protect_battery_mode">Mã chế độ bảo vệ pin</string>
+    <string name="diag_samsung_maximum_protection_threshold">Ngưỡng của chế độ tối đa hoặc giá trị dự phòng</string>
+    <string name="diag_samsung_protection_threshold">Ngưỡng bảo vệ mặc định của khung hệ thống</string>
+    <string name="diag_samsung_full_capacity_enable">Cờ tương thích với dung lượng đầy</string>
+    <string name="diag_samsung_full_capacity_threshold">Ngưỡng sạc của trình điều khiển</string>
+    <string name="diag_samsung_soc_recharge">Cờ sạc lại</string>
+    <string name="diag_samsung_full_capacity_event">Cờ sự kiện đạt dung lượng đầy</string>
+    <string name="diag_qpnp_battery_user_allowed">Người dùng cho phép sạc pin</string>
+    <string name="diag_qpnp_input_user_allowed">Người dùng cho phép nhận nguồn điện</string>
+    <string name="diag_qpnp_aicl_complete">Đã kiểm tra xong giới hạn dòng điện đầu vào tự động</string>
+    <string name="diag_qpnp_aicl_limit">Giới hạn dòng điện đầu vào tự động</string>
+    <string name="diag_qpnp_thermal_level">Chỉ số giới hạn nhiệt</string>
+    <string name="diag_qpnp_protection_reason">Lý do bảo vệ do trình điều khiển báo</string>
+    <string name="diag_qpnp_no_reason">Không có lý do nào được báo</string>
+    <string name="diag_qpnp_input_overvoltage">Quá áp đầu vào</string>
+    <string name="diag_qpnp_presence">Sự cố nhận diện pin</string>
+    <string name="diag_qpnp_timeout">Đã hết thời gian sạc</string>
+    <string name="diag_qpnp_battery_overvoltage">Pin bị quá áp</string>
+    <string name="diag_qpnp_hot">Pin nóng</string>
+    <string name="diag_qpnp_cold">Pin lạnh</string>
+    <string name="diag_qpnp_slightly_cold">Pin hơi lạnh</string>
+    <string name="diag_qpnp_warm">Pin ấm</string>
+    <string name="diag_oem_field_accumulated_charge">Điện lượng tích lũy</string>
+    <string name="diag_oem_field_act_impedance">Trở kháng tham chiếu khi kích hoạt</string>
+    <string name="diag_oem_field_active_usb_port">Cổng USB đang hoạt động</string>
+    <string name="diag_oem_field_adapter_class">Phân loại bộ đổi nguồn</string>
+    <string name="diag_oem_field_asus_adapter_detected">Đã phát hiện bộ đổi nguồn ASUS</string>
+    <string name="diag_oem_field_authenticate">Xác thực pin</string>
+    <string name="diag_oem_field_average_battery_voltage">Điện áp pin trung bình</string>
+    <string name="diag_oem_field_backup_cycle_count">Số chu kỳ đã sao lưu</string>
+    <string name="diag_oem_field_backup_full_charge">Dung lượng khi sạc đầy đã sao lưu</string>
+    <string name="diag_oem_field_batt_wpc_temp">Nhiệt độ khi sạc không dây</string>
+    <string name="diag_oem_field_battery_aging_mode">Chế độ lão hóa pin</string>
+    <string name="diag_oem_field_battery_brand">Thương hiệu pin</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Giới hạn dòng sạc pin</string>
+    <string name="diag_oem_field_battery_chem_id">Mã nhận dạng thành phần hóa học của pin</string>
+    <string name="diag_oem_field_battery_esr">Điện trở nối tiếp tương đương của pin</string>
+    <string name="diag_oem_field_battery_first_usage_date">Ngày sử dụng pin lần đầu</string>
+    <string name="diag_oem_field_battery_id_voltage">Điện áp nhận dạng pin</string>
+    <string name="diag_oem_field_battery_manu_date">Ngày sản xuất pin</string>
+    <string name="diag_oem_field_battery_notify_code">Mã thông báo pin</string>
+    <string name="diag_oem_field_battery_type">Loại pin</string>
+    <string name="diag_oem_field_battery_ui_cc">Số chu kỳ hiển thị</string>
+    <string name="diag_oem_field_battery_ui_soh">Tình trạng sức khỏe pin hiển thị</string>
+    <string name="diag_oem_field_battery_used_flag">Cờ sử dụng pin</string>
+    <string name="diag_oem_field_bcc_gauge_current">Dòng điện từ bộ đo pin BCC</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Điện áp hở mạch khi khởi động</string>
+    <string name="diag_oem_field_bypass_stop_charging">Tạm dừng sạc ở chế độ cấp nguồn trực tiếp</string>
+    <string name="diag_oem_field_cable_e_marker">Chip e-marker của cáp</string>
+    <string name="diag_oem_field_capacity_retention">Khả năng duy trì dung lượng</string>
+    <string name="diag_oem_field_cc_report">Số chu kỳ được báo</string>
+    <string name="diag_oem_field_cell_count">Số cell pin</string>
+    <string name="diag_oem_field_cell_voltage">Điện áp cell pin</string>
+    <string name="diag_oem_field_charge_deadline">Thời gian còn lại đến hạn sạc thích ứng</string>
+    <string name="diag_oem_field_charge_done">Đã sạc xong</string>
+    <string name="diag_oem_field_charge_learning_state">Điện lượng đo được trong quá trình học dung lượng</string>
+    <string name="diag_oem_field_charge_limit">Giới hạn sạc pin</string>
+    <string name="diag_oem_field_charge_limit_enabled">Đã bật giới hạn sạc</string>
+    <string name="diag_oem_field_charge_stage">Giai đoạn sạc thích ứng</string>
+    <string name="diag_oem_field_charge_technology">Công nghệ sạc</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Dòng điện pin từ ADC của bộ sạc</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Điện áp đầu vào từ ADC của bộ sạc</string>
+    <string name="diag_oem_field_charger_class">Phân loại bộ sạc</string>
+    <string name="diag_oem_field_charger_full_state">Trạng thái sạc đầy do bộ sạc báo</string>
+    <string name="diag_oem_field_charger_incompatible">Bộ sạc không tương thích</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Sự kiện theo nhóm công suất bộ sạc</string>
+    <string name="diag_oem_field_charging_bypass">Cấp nguồn trực tiếp bỏ qua pin</string>
+    <string name="diag_oem_field_charging_exposure">Thời gian ở trạng thái sạc</string>
+    <string name="diag_oem_field_charging_lcd_state">Trạng thái sạc hiển thị</string>
+    <string name="diag_oem_field_charging_speed">Phân loại tốc độ sạc</string>
+    <string name="diag_oem_field_charging_stage">Giai đoạn sạc</string>
+    <string name="diag_oem_field_charging_suspended">Đã tạm ngừng sạc</string>
+    <string name="diag_oem_field_chg_temp">Nhiệt độ bộ sạc</string>
+    <string name="diag_oem_field_chip_ok">Trạng thái chip đo pin</string>
+    <string name="diag_oem_field_deep_discharge_count">Số lần xả sâu</string>
+    <string name="diag_oem_field_device_charge_power_limit">Giới hạn công suất sạc của thiết bị</string>
+    <string name="diag_oem_field_discharging_exposure">Thời gian ở trạng thái xả</string>
+    <string name="diag_oem_field_eis_charging_state">Trạng thái sạc EIS</string>
+    <string name="diag_oem_field_esr_actual">Điện trở nối tiếp tương đương thực tế</string>
+    <string name="diag_oem_field_esr_count">Bộ đếm ESR</string>
+    <string name="diag_oem_field_esr_nominal">Điện trở nối tiếp tương đương danh định</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Giới hạn dòng sạc nhanh</string>
+    <string name="diag_oem_field_fast_chg_type">Loại sạc nhanh</string>
+    <string name="diag_oem_field_fcp_status">Trạng thái FCP</string>
+    <string name="diag_oem_field_ffc_enable">Đã bật chế độ sạc đầy nhanh</string>
+    <string name="diag_oem_field_filtered_soc">Mức sạc đã lọc</string>
+    <string name="diag_oem_field_float_voltage_limit">Giới hạn điện áp sạc duy trì</string>
+    <string name="diag_oem_field_gauge_charge_error">Sai số điện lượng của bộ đo pin</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Bộ đếm coulomb của bộ đo pin</string>
+    <string name="diag_oem_field_gauge_current">Dòng điện từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_delta_charge">Hiệu chỉnh điện lượng của bộ đo pin</string>
+    <string name="diag_oem_field_gauge_full_charge">Dung lượng khi sạc đầy từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Giới hạn sạc đầy của bộ đo pin</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Điện áp ước tính của cụm pin</string>
+    <string name="diag_oem_field_gauge_qmax">Qmax của bộ đo pin</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Qmax của bộ đo pin, dùng giá trị danh định nếu không có</string>
+    <string name="diag_oem_field_gauge_raw_soc">Mức sạc thô từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Dung lượng còn lại từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Dung lượng thiết kế được báo của cụm pin</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Dung lượng khi sạc đầy được báo của cụm pin</string>
+    <string name="diag_oem_field_gauge_soc">Mức sạc từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_soh">Sức khỏe pin từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_temperature">Nhiệt độ từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_type">Loại bộ đo pin</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Mức sạc chưa lọc từ bộ đo pin</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Dung lượng không thể sử dụng theo bộ đo pin</string>
+    <string name="diag_oem_field_gauge_voltage">Điện áp từ bộ đo pin</string>
+    <string name="diag_oem_field_health_get_cal_state">Trạng thái hiệu chuẩn lại pin</string>
+    <string name="diag_oem_field_health_indi_cap">Ngưỡng dung lượng của chỉ báo sức khỏe pin</string>
+    <string name="diag_oem_field_health_safety_margin">Thời gian dự phòng cho sạc thích ứng</string>
+    <string name="diag_oem_field_historic_soh_date">Ngày ghi nhận sức khỏe pin trong lịch sử</string>
+    <string name="diag_oem_field_hv_charger_status">Phân loại bộ sạc nhanh</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Phân loại bộ sạc không dây</string>
+    <string name="diag_oem_field_i2c_error_count">Số lỗi I²C</string>
+    <string name="diag_oem_field_isc_alert_level">Mức cảnh báo ngắn mạch bên trong</string>
+    <string name="diag_oem_field_jeita_chg_index">Chỉ số cấu hình sạc JEITA</string>
+    <string name="diag_oem_field_lg_battery_condition">Tình trạng pin LG</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Giới hạn điện áp pin</string>
+    <string name="diag_oem_field_log_reserve_soc">Mức sạc dự trữ</string>
+    <string name="diag_oem_field_log_ui_soc">Mức sạc hiển thị</string>
+    <string name="diag_oem_field_log_ui_ttf">Thời gian đến khi sạc đầy được hiển thị</string>
+    <string name="diag_oem_field_lrc_enable">Đã bật bảo vệ tuổi thọ pin của Sony</string>
+    <string name="diag_oem_field_lrc_socmax">Ngưỡng trên của tính năng bảo vệ tuổi thọ pin Sony</string>
+    <string name="diag_oem_field_lrc_socmin">Ngưỡng dưới của tính năng bảo vệ tuổi thọ pin Sony</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Điện áp tối thiểu từ bộ đo pin</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Điện trở pin theo mô hình</string>
+    <string name="diag_oem_field_moisture_detection_status">Trạng thái phát hiện độ ẩm ở cổng USB</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Bộ đếm coulomb</string>
+    <string name="diag_oem_field_parallel_cells_available">Số cell pin mắc song song khả dụng</string>
+    <string name="diag_oem_field_parallel_cells_total">Tổng số cell pin mắc song song</string>
+    <string name="diag_oem_field_pd_type">Loại USB Power Delivery</string>
+    <string name="diag_oem_field_pmic_input_voltage">Điện áp đầu vào PMIC</string>
+    <string name="diag_oem_field_power_metrics_interval">Khoảng thời gian tính trung bình các thông số công suất</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Khoảng thời gian lấy mẫu thông số công suất</string>
+    <string name="diag_oem_field_power_role">Vai trò cấp hoặc nhận nguồn qua USB-C</string>
+    <string name="diag_oem_field_ppschg_ing">Trạng thái sạc USB PPS</string>
+    <string name="diag_oem_field_protocol_type">Giao thức sạc</string>
+    <string name="diag_oem_field_ptim_current">Dòng điện PTIM</string>
+    <string name="diag_oem_field_pump_express">Sạc Pump Express</string>
+    <string name="diag_oem_field_quick_charge_type">Loại sạc nhanh</string>
+    <string name="diag_oem_field_real_type">Loại bộ sạc đã phát hiện</string>
+    <string name="diag_oem_field_resistance">Điện trở pin</string>
+    <string name="diag_oem_field_resistance_avg">Điện trở pin trung bình</string>
+    <string name="diag_oem_field_resistance_id">Điện trở nhận dạng pin</string>
+    <string name="diag_oem_field_reverse_chg_type">Loại sạc ngược</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Trạng thái sạc ngược không dây</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Số chu kỳ pin</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Số lần sạc có dây</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Số chu kỳ từ bộ đo pin</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Ước tính độ lão hóa từ bộ đo pin (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Ước tính độ lão hóa đã lưu (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Tình trạng sức khỏe pin đã lưu (BSOH)</string>
+    <string name="diag_oem_field_scp_status">Trạng thái SCP</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Số chu kỳ trong nhóm đã chọn</string>
+    <string name="diag_oem_field_session_adapter_type">Loại bộ đổi nguồn của phiên sạc</string>
+    <string name="diag_oem_field_slave_chg_temp">Nhiệt độ bộ sạc phụ</string>
+    <string name="diag_oem_field_slow_chg_en">Đã bật sạc chậm</string>
+    <string name="diag_oem_field_smart_charging_activation">Đã bật sạc thông minh</string>
+    <string name="diag_oem_field_smart_charging_interruption">Gián đoạn sạc thông minh</string>
+    <string name="diag_oem_field_smart_charging_status">Trạng thái sạc thông minh</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Mức sạc đã làm mượt</string>
+    <string name="diag_oem_field_soa_alert_level">Mức cảnh báo vùng hoạt động an toàn</string>
+    <string name="diag_oem_field_soh_report">Tình trạng sức khỏe pin được báo</string>
+    <string name="diag_oem_field_thermal_throttle">Giảm hiệu năng do nhiệt</string>
+    <string name="diag_oem_field_ti_battery_present">Mạch bơm điện tích phát hiện pin</string>
+    <string name="diag_oem_field_ti_reg_status">Trạng thái điều chỉnh của mạch bơm điện tích</string>
+    <string name="diag_oem_field_ti_vbus_present">Mạch bơm điện tích phát hiện điện áp trên đường bus</string>
+    <string name="diag_oem_field_time_to_empty">Thời gian đến khi cạn pin</string>
+    <string name="diag_oem_field_time_to_empty_avg">Thời gian trung bình đến khi cạn pin</string>
+    <string name="diag_oem_field_time_to_full_avg">Thời gian trung bình đến khi sạc đầy</string>
+    <string name="diag_oem_field_typec_burn">Bảo vệ cổng USB-C khi quá nóng</string>
+    <string name="diag_oem_field_typec_cc_orientation">Hướng cắm đầu nối USB-C</string>
+    <string name="diag_oem_field_typec_mode">Chế độ USB-C</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Dung lượng khi sạc đầy chưa quy đổi từ bộ đo pin</string>
+    <string name="diag_oem_field_usb_input_current_limit">Giới hạn dòng điện đầu vào USB</string>
+    <string name="diag_oem_field_usb_input_suspended">Đã tạm ngừng nhận điện qua USB</string>
+    <string name="diag_oem_field_usb_protocol">Giao thức sạc USB</string>
+    <string name="diag_oem_field_usb_real_type">Loại sạc USB đã phát hiện</string>
+    <string name="diag_oem_field_usb_status">Trạng thái USB</string>
+    <string name="diag_oem_field_usb_temp">Nhiệt độ đầu nối USB</string>
+    <string name="diag_oem_field_voocchg_ing">Trạng thái sạc VOOC</string>
+    <string name="diag_oem_field_warm_term">Ngừng sạc khi pin ấm</string>
+    <string name="diag_oem_field_wc_status">Trạng thái sạc không dây</string>
+    <string name="diag_oem_field_wired_online">Đã kết nối nguồn có dây</string>
+    <string name="diag_oem_field_wireless_charging_type">Loại sạc không dây</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Giới hạn dòng điện đầu vào không dây</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Sự kiện theo loại đế sạc không dây</string>
+    <string name="diag_oem_field_wireless_status_keep">Trạng thái tạm giữ khi sạc không dây</string>
+    <string name="diag_oem_field_wls_otg_status">Trạng thái OTG không dây</string>
+    <string name="diag_source_timestamp">Thời điểm tại nguồn: %1$s</string>
+    <string name="diag_section_sysfs" formatted="false">Tệp nguồn điện của nhân hệ điều hành</string>
+    <string name="diag_help_sysfs" formatted="false">Hiển thị tên và giá trị gốc đọc từ /sys/class/power_supply, bao gồm cả các giá trị trên nhiều dòng.</string>
+    <string name="diag_fuel_gauge">Bộ đo pin</string>
+    <string name="diag_mains_supply">Nguồn điện AC</string>
+    <string name="diag_charging_source">Nguồn sạc</string>
+    <string name="diag_wireless_supply">Nguồn điện không dây</string>
+    <string name="diag_usb_supply">Nguồn điện USB</string>
+    <string name="diag_fast_charging">Sạc nhanh</string>
+    <string name="diag_fast_charging_unconfirmed">Chưa xác nhận (cờ của nhà sản xuất đang tắt)</string>
+    <string name="diag_charger_limits_help">Android báo loại kết nối và các giá trị tối đa. Thông tin này không xác định được bộ sạc, khả năng của bộ sạc hay các giới hạn đã thương lượng. Công suất pin được tính từ dòng điện và điện áp đo tại pin. Các phương thức sạc nhanh khác vẫn có thể hoạt động khi cờ của nhà sản xuất đang tắt.</string>
+    <string name="diag_supply_health">Tình trạng được báo</string>
+    <string name="diag_battery_technology">Công nghệ pin</string>
+    <string name="diag_open_circuit_voltage">Điện áp hở mạch</string>
+    <string name="diag_min_design_voltage">Điện áp thiết kế tối thiểu</string>
+    <string name="diag_max_design_voltage">Điện áp thiết kế tối đa</string>
+    <string name="diag_charge_type">Loại sạc</string>
+    <string name="diag_charge_trickle">Sạc nhỏ giọt</string>
+    <string name="diag_charge_fast">Nhanh</string>
+    <string name="diag_charge_standard">Tiêu chuẩn</string>
+    <string name="diag_charge_long_life">Bảo vệ tuổi thọ pin</string>
+    <string name="diag_charge_bypass">Đang cấp nguồn trực tiếp bỏ qua pin</string>
+    <string name="diag_charging_input_enabled">Đã bật đầu vào sạc</string>
+    <string name="diag_battery_charging_enabled">Đã bật sạc pin</string>
+    <string name="diag_power_supply_state">Trạng thái nguồn điện</string>
+    <string name="diag_supply_offline">Đã ngắt kết nối</string>
+    <string name="diag_supply_fixed">Nguồn điện cố định</string>
+    <string name="diag_supply_programmable">Nguồn điện có thể lập trình</string>
+    <string name="diag_input_current">Dòng điện đầu vào</string>
+    <string name="diag_input_current_limit">Giới hạn dòng điện đầu vào</string>
+    <string name="diag_settled_input_current">Dòng điện đầu vào sau khi ổn định</string>
+    <string name="diag_input_voltage">Điện áp đầu vào</string>
+    <string name="diag_input_voltage_limit">Giới hạn điện áp đầu vào</string>
+    <string name="diag_section_metadata" formatted="false">Siêu dữ liệu</string>
+    <string name="diag_help_metadata" formatted="false">Hiển thị tên và giá trị gốc của các thuộc tính BatteryManager, bao gồm các bộ đếm và số đo dòng điện hiện có. Các thuộc tính bổ sung như thông tin sản xuất hay tình trạng thay pin tùy thuộc vào phiên bản Android, khả năng hỗ trợ của thiết bị và các quyền đã cấp.</string>
+    <string name="diag_raw">Dữ liệu thô</string>
+    <string name="diag_search_key">Tìm khóa</string>
+    <string name="diag_no_keys">Không có khóa nào phù hợp trong dữ liệu hiện có</string>
+    <string name="diag_raw_values">Giá trị thô</string>
+    <string name="diag_profile_raw_resource">Hồ sơ năng lượng — tài nguyên của khung hệ thống</string>
+    <string name="diag_profile_raw_effective">Hồ sơ năng lượng — giá trị của khung hệ thống</string>
+    <string name="diag_profile_unconfirmed">Khung hệ thống đã trả về giá trị này mà chưa xác nhận khóa có tồn tại hay không.</string>
+    <string name="diag_last_checked">Lần kiểm tra gần nhất: %1$s</string>
+    <string name="diag_privileged_stale">Đang hiển thị các số đo trước đây lấy bằng quyền truy cập đặc biệt. Hãy làm mới để thử lại.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Ứng dụng tự động thu thập dữ liệu Android trong mục “Chẩn đoán”. Để đọc thêm số đo, hãy bật các phương thức truy cập bạn muốn dùng trong “Cài đặt” → “Nâng cao”. Quyền root hoặc Shizuku có thể đọc được những trường mà chỉ dùng quyền cấp qua ADB thì không truy cập được. Shizuku phải đang chạy và đã được cấp quyền. Các trường bị thiếu vẫn sẽ không có dữ liệu. Nếu làm mới không thành công, bộ dữ liệu trước đó sẽ được đánh dấu là đã cũ.</string>
+    <string name="diag_help_raw_general" formatted="false">Hiển thị khóa và giá trị gốc từ các nguồn hiện có, bao gồm cả các số đo có thể đọc bằng quyền Android thông thường. Tìm theo khóa và nhấn vào một hàng để xem và sao chép toàn bộ giá trị. Dùng “Làm mới” để thu thập số đo mới.</string>
+    <string name="diag_help_raw_predictor" formatted="false">Hiển thị khóa và giá trị gốc từ dữ liệu dự đoán nếu có.</string>
+    <string name="diag_export_report_help" formatted="false">Tạo báo cáo gồm các số đo chẩn đoán và dữ liệu dự đoán hiện có. Xem trước báo cáo rồi sao chép vào bảng nhớ tạm hoặc lưu dưới dạng tệp văn bản. Trước khi chia sẻ, hãy kiểm tra kỹ báo cáo, đặc biệt nếu báo cáo có chứa giá trị thô và thông tin nhận dạng.</string>
+    <string name="diag_export_device_support_help" formatted="false">Nếu thiếu số đo hoặc số đo có vẻ sai, bạn có thể giúp cải thiện khả năng hỗ trợ thiết bị bằng cách đính kèm báo cáo chẩn đoán vào một báo cáo sự cố hoặc cuộc thảo luận trên GitHub. Hãy thêm các giá trị thô nếu hữu ích và kiểm tra bản xem trước rồi mới chia sẻ.</string>
+    <string name="diag_charging_source_disconnected">Đã ngắt nguồn</string>
+
+    <string name="diagnostics" formatted="false">Chẩn đoán</string>
+    <string name="diagnostics_summary" formatted="false">Kiểm tra quyền, độ ổn định của dịch vụ theo dõi và tạo báo cáo để khắc phục sự cố</string>
+    <string name="diag_overview">Hoạt động của ứng dụng</string>
+    <string name="diagnostics_help_overview" formatted="false">Kiểm tra quyền và độ ổn định của dịch vụ theo dõi. Tại đây bạn có thể bắt đầu hoặc dừng theo dõi, thay đổi cách ghi nhật ký gỡ lỗi, mở cài đặt tối ưu hóa pin và thông báo hoặc tạo báo cáo để khắc phục sự cố. Việc thiếu số đo không phải lúc nào cũng do vấn đề về quyền. Một số thiết bị không cung cấp số đo đó.</string>
+    <string name="diagnostics_monitoring" formatted="false">Theo dõi trong nền</string>
+    <string name="diag_monitor_operation">Hoạt động theo dõi</string>
+    <string name="diag_heartbeat">Phản hồi gần nhất</string>
+    <string name="diagnostics_heartbeat_help" formatted="false">Thời điểm dịch vụ theo dõi phản hồi lần gần nhất. Nếu đã lâu không có phản hồi hoặc chưa nhận được phản hồi, có thể dịch vụ theo dõi đã dừng hoặc không còn phản hồi.</string>
+    <string name="diag_start_monitor">Bắt đầu theo dõi</string>
+    <string name="diagnostics_start_help" formatted="false">Bắt đầu theo dõi pin và tự động khôi phục trong nền. Tùy chọn này khả dụng khi đã dừng theo dõi. Các báo động và cài đặt lịch sử đã lưu vẫn được giữ nguyên.</string>
+    <string name="diag_stop_monitor">Dừng theo dõi</string>
+    <string name="diag_stop_monitor_summary" formatted="false">Dừng theo dõi pin, ghi lịch sử và tự động khôi phục trong nền</string>
+    <string name="diag_stop_monitor_body">Ứng dụng sẽ dừng theo dõi pin, ghi lịch sử và tự động khôi phục trong nền. Bạn có thể bắt đầu theo dõi lại tại đây.</string>
+    <string name="diagnostics_not_running_tap_to_start" formatted="false">Gần đây không có phản hồi. Nhấn để yêu cầu khởi động lại</string>
+    <string name="diagnostics_service" formatted="false">Dịch vụ theo dõi</string>
+    <string name="diagnostics_service_help" formatted="false">Cho biết gần đây dịch vụ theo dõi có phản hồi hay không. Nhấn để yêu cầu phản hồi. Nếu không nhận được phản hồi, Battery Monitor sẽ thử khởi động lại dịch vụ một lần. Chỉ khả dụng khi đang bật tính năng theo dõi.</string>
+    <string name="diagnostics_service_responded" formatted="false">Dịch vụ theo dõi đã phản hồi</string>
+    <string name="diagnostics_service_restarting" formatted="false">Dịch vụ không phản hồi. Đang khởi động lại dịch vụ…</string>
+    <string name="diagnostics_service_restart_failed" formatted="false">Dịch vụ theo dõi không phản hồi sau khi khởi động lại. Hãy thử khởi động lại ứng dụng.</string>
+    <string name="diagnostics_database" formatted="false">Cơ sở dữ liệu nhật ký</string>
+    <string name="diagnostics_database_help" formatted="false">Cho biết gần đây cơ sở dữ liệu lịch sử có phản hồi hay không. Nhấn để thử đọc và ghi mà không làm thay đổi lịch sử đã lưu. Chỉ khả dụng khi đang bật tính năng ghi lịch sử.</string>
+    <string name="diagnostics_no_recent_database_access" formatted="false">Gần đây chưa có lần truy cập cơ sở dữ liệu nào thành công</string>
+    <string name="diagnostics_working_last_seen" formatted="true">Đang hoạt động · Phản hồi gần nhất cách đây %1$s</string>
+    <string name="diagnostics_database_check_succeeded" formatted="false">Đã kiểm tra thành công việc đọc và ghi cơ sở dữ liệu</string>
+    <string name="diagnostics_database_failed" formatted="false">Không kiểm tra được cơ sở dữ liệu. Hãy khởi động lại ứng dụng rồi thử lại.</string>
+    <string name="diagnostics_database_failed_storage" formatted="false">Không kiểm tra được cơ sở dữ liệu. Hãy giải phóng một ít dung lượng lưu trữ trên thiết bị rồi thử lại.</string>
+    <string name="diagnostics_permissions" formatted="false">Quyền và phương thức truy cập</string>
+    <string name="diagnostics_notifications" formatted="false">Thông báo</string>
+    <string name="diagnostics_permission_missing_tap_to_fix" formatted="false">Thiếu quyền. Nhấn để mở cài đặt</string>
+    <string name="diagnostics_battery_optimization" formatted="false">Tối ưu hóa pin</string>
+    <string name="diagnostics_battery_optimization_help" formatted="false">Mở cài đặt tối ưu hóa pin của Android khi ứng dụng bị hạn chế. Nếu ứng dụng đã được phép hoạt động không hạn chế, hãy nhấn để xác nhận trạng thái đó.</string>
+    <string name="monitoring_battery_optimization_help" formatted="false">Mở cài đặt tối ưu hóa pin của Android khi ứng dụng bị hạn chế. Nếu ứng dụng đã được phép hoạt động không hạn chế, hãy nhấn để xác nhận trạng thái đó.\n
+    Cho phép chạy trong nền không hạn chế có thể giúp theo dõi ổn định hơn. Tính năng tối ưu hóa pin của Android có thể làm chậm quá trình cập nhật và phát báo động.\n
+    \n
+    Cho phép chạy trong nền không hạn chế có thể làm tăng mức sử dụng pin trong nền. Bạn có thể thay đổi sau trong “Cài đặt” của Android → “Ứng dụng” → “Battery Monitor” → “Pin”. Tên các mục có thể khác nhau tùy thiết bị.</string>
+    <string name="diagnostics_unrestricted" formatted="false">Không hạn chế</string>
+    <string name="diagnostics_restricted_tap_to_fix" formatted="false">Bị hạn chế. Nhấn để cho phép theo dõi ổn định trong nền</string>
+    <string name="diagnostics_vendor_settings" formatted="false">Cài đặt của nhà sản xuất</string>
+    <string name="diagnostics_vendor_settings_summary" formatted="false">Mở cài đặt bổ sung về hoạt động trong nền hoặc tự động khởi động có trên thiết bị này</string>
+    <string name="diagnostics_vendor_settings_help" formatted="false">Mở cài đặt bổ sung về hoạt động trong nền hoặc tự động khởi động. Chỉ khả dụng trên các thiết bị được hỗ trợ.</string>
+    <string name="diagnostics_dont_kill_my_app" formatted="false">Trợ giúp về hoạt động trong nền</string>
+    <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Mở hướng dẫn dành riêng cho thiết bị trên Don’t Kill My App</string>
+    <string name="diagnostics_dont_kill_my_app_help" formatted="false">Mở hướng dẫn dành riêng cho thiết bị trên Don’t Kill My App.</string>
+    <string name="diagnostics_root" formatted="false">Quyền root</string>
+    <string name="diagnostics_adb">Quyền được cấp qua ADB</string>
+    <string name="diagnostics_adb_granted">%1$s: Đã cấp</string>
+    <string name="diagnostics_adb_not_granted">%1$s: Chưa cấp</string>
+    <string name="diagnostics_root_help" formatted="false">Nhấn để kiểm tra xem Battery Monitor có thể lấy quyền root hay không. Trình quản lý quyền root đã thiết lập có thể yêu cầu bạn cho phép. Ngay cả trên thiết bị đã root, việc kiểm tra vẫn có thể thất bại do bị từ chối quyền truy cập, thiếu công cụ hoặc lỗi khác. Thao tác kiểm tra này không root thiết bị hay thay đổi cài đặt “Dùng quyền root”.</string>
+    <string name="diagnostics_root_unavailable" formatted="false">Không khả dụng. Nhấn để kiểm tra lại</string>
+    <string name="diagnostics_shizuku" formatted="false">Quyền truy cập qua Shizuku</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Nếu Shizuku chưa chạy, hãy nhấn để mở trình quản lý Shizuku hoặc hướng dẫn thiết lập nếu chưa cài đặt. Nếu Shizuku đang chạy nhưng chưa cấp quyền, hãy nhấn để yêu cầu quyền truy cập hoặc mở trình quản lý nếu trước đó bạn đã từ chối. Nếu đã cấp quyền, thao tác nhấn không có tác dụng. Nút “Dùng Shizuku” vẫn giữ nguyên trạng thái hiện tại.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Các mục kiểm tra này cho biết bạn có những quyền truy cập nào. Chọn các phương thức mà Battery Monitor sẽ dùng trong “Cài đặt” → “Nâng cao”.</string>
+    <string name="diagnostics_shizuku_permission_missing" formatted="false">Thiếu quyền. Nhấn để yêu cầu Shizuku cấp quyền</string>
+    <string name="diagnostics_checking" formatted="false">Đang kiểm tra…</string>
+    <string name="diagnostics_tap_to_check" formatted="false">Chưa kiểm tra. Nhấn để yêu cầu hoặc kiểm tra quyền truy cập</string>
+    <string name="diag_timeout">Đã hết thời gian chờ đọc dữ liệu. Bộ dữ liệu trước đó vẫn được giữ lại. Hãy thử làm mới lần nữa.</string>
+    <string name="diag_no">Không</string>
+    <string name="diag_additional_sources">Nguồn bổ sung</string>
+    <string name="diag_missing_reading">Các nguồn đã bật không trả về số đo có thể sử dụng.</string>
+    <string name="diag_missing_average">Dòng điện trung bình và dòng điện tức thời là hai số đo riêng biệt của thiết bị. Battery Monitor không tự tính giá trị trung bình khi thiết bị không cung cấp.</string>
+    <string name="diag_missing_estimated_health">Để ước tính, cần có hai giá trị có thể so sánh được của cùng một pin: dung lượng khi sạc đầy và dung lượng thiết kế.</string>
+    <string name="diag_missing_charge_time">Đây là thời gian sạc ước tính do thiết bị báo. Màn hình “Trạng thái hiện tại” dùng phương pháp dự đoán đã thiết lập trong Battery Monitor và có thể hiển thị thời gian ước tính ngay cả khi thiết bị không cung cấp.</string>
+    <string name="diagnostics_predictor_help" formatted="false">Xem các giá trị trung bình dài hạn đã lưu và dữ liệu đầu vào gần đây dùng để dự đoán. Tốc độ gần đây dựa trên thay đổi về phần trăm pin. Bạn có thể xem thời gian cho mỗi điểm phần trăm, phương pháp đã chọn, nguồn sạc đang dùng, số điểm phần trăm và thời lượng đã ghi nhận, cũng như việc có tính cả khoảng thời gian chưa kết thúc hay không. Trong hai khoảng tính toán gồm 5 phút và 5 điểm phần trăm gần nhất, ứng dụng dùng tốc độ dài hạn hiện hành cho phần chưa quan sát được và nội suy các mức bị bỏ qua. Dữ liệu gần đây được giữ trong bộ nhớ và đặt lại khi dịch vụ theo dõi khởi động lại, khi chuyển giữa sạc và xả hoặc khi đổi nguồn sạc. Các giá trị trung bình đã học và lưu vẫn được giữ sau khi khởi động lại. Dữ liệu này độc lập với nhật ký lịch sử. Xóa nhật ký không đặt lại các ước tính.</string>
+    <string name="diag_check_failed" formatted="false">Lần đọc gần nhất không thành công</string>
+    <string name="diag_reading_retained" formatted="false">Đang hiển thị số đo trước đó</string>
+    <string name="diag_value_copied" formatted="false">Đã sao chép giá trị</string>
+    <string name="diag_predictor_read_failed" formatted="false">Không đọc được dữ liệu dự đoán đã lưu.</string>
+    <string name="diag_predictor_recent_title" formatted="false">Dữ liệu dự đoán — kết quả tính gần đây</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Thời gian đến khi cạn pin</string>
+    <string name="diag_predictor_stored_title" formatted="false">Dữ liệu dự đoán — giá trị trung bình dài hạn đã lưu</string>
+    <string name="diag_predictor_recent" formatted="false">Kết quả tính gần đây</string>
+    <string name="diag_predictor_no_recent" formatted="false">Hiện không có ước tính. Dữ liệu gần đây sẽ có sau khi dịch vụ theo dõi ghi nhận số đo trong lúc sạc hoặc xả pin.</string>
+    <string name="diag_predictor_active_state" formatted="false">Trạng thái pin hiện tại</string>
+    <string name="diag_predictor_effective_rate" formatted="false">Tốc độ dùng để ước tính</string>
+    <string name="diag_predictor_five_minute_rate" formatted="false">5\u00A0phút qua</string>
+    <string name="diag_predictor_five_point_rate" formatted="false">5\u00A0điểm phần trăm gần nhất</string>
+    <string name="diag_predictor_active_long_term_rate" formatted="false">Tốc độ dài hạn đang dùng</string>
+    <string name="diag_predictor_observed_points" formatted="false">Số điểm phần trăm đã hoàn tất</string>
+    <string name="diag_predictor_observation_duration" formatted="false">Thời lượng phiên đã ghi nhận</string>
+    <string name="diag_predictor_current_level_duration" formatted="false">Thời gian ở mức pin hiện tại</string>
+    <string name="diag_predictor_uses_partial" formatted="false">Có tính khoảng thời gian chưa kết thúc</string>
+    <string name="diag_predictor_ac">Đang sạc (AC)</string>
+    <string name="diag_predictor_wireless">Đang sạc (không dây)</string>
+    <string name="diag_predictor_usb">Đang sạc (USB)</string>
+    <string name="diag_predictor_version">Phiên bản dữ liệu</string>
+    <string name="diag_predictor_not_saved">Chưa lưu</string>
+    <string name="diag_predictor_default">Giá trị mặc định</string>
+    <string name="diag_predictor_invalid">Giá trị đã lưu không hợp lệ</string>
+    <string name="diagnostics_device_and_logs" formatted="false">Báo cáo thiết bị và khắc phục sự cố</string>
+    <string name="diagnostics_debug_logs" formatted="false">Thu thập nhật ký gỡ lỗi</string>
+    <string name="diagnostics_debug_logs_warning" formatted="false">Nhật ký gỡ lỗi có thể chứa thông tin cá nhân. Chỉ bật khi tìm hiểu sự cố, kiểm tra tệp đã xuất và thận trọng khi chia sẻ công khai</string>
+    <string name="diagnostics_debug_logs_help" formatted="false">Nhật ký gỡ lỗi có thể chứa thông tin cá nhân. Chỉ bật khi tìm hiểu sự cố, kiểm tra tệp đã xuất và thận trọng khi chia sẻ công khai.</string>
+    <string name="diagnostics_clear" formatted="false">Xóa nhật ký gỡ lỗi đã thu thập</string>
+    <string name="diagnostics_clear_summary" formatted="false">Xóa nhật ký gỡ lỗi đang được ứng dụng lưu trữ</string>
+    <string name="diagnostics_clear_help" formatted="false">Xóa nhật ký gỡ lỗi đang được ứng dụng lưu trữ.</string>
+    <string name="diagnostics_logs_cleared" formatted="false">Đã xóa nhật ký gỡ lỗi</string>
+    <string name="diagnostics_logs_clear_failed" formatted="false">Không xóa được nhật ký gỡ lỗi</string>
+    <string name="diagnostics_export" formatted="false">Xuất báo cáo chẩn đoán</string>
+    <string name="diagnostics_export_summary" formatted="false">Lưu thông tin thiết bị, quyền, hoạt động theo dõi và nhật ký gỡ lỗi hiện có vào tệp văn bản</string>
+    <string name="diagnostics_exported" formatted="false">Đã xuất báo cáo chẩn đoán</string>
+    <string name="diagnostics_export_failed" formatted="false">Không xuất được báo cáo chẩn đoán</string>
+    <string name="diagnostics_help_report" formatted="false">Khi bạn báo sự cố, báo cáo chẩn đoán có thể rất quan trọng để tìm ra nguyên nhân. Báo cáo gồm thông tin về trạng thái thiết bị và ứng dụng cùng với nhật ký gỡ lỗi nếu bạn đã bật tính năng này. Nhật ký gỡ lỗi có thể chứa thông tin cá nhân, vì vậy hãy kiểm tra tệp và thận trọng khi chia sẻ.</string>
+    <string name="diag_include_raw">Bao gồm giá trị thô và thông tin nhận dạng</string>
+    <string name="diag_include_debug">Bao gồm nhật ký gỡ lỗi đã thu thập</string>
+    <string name="diag_include_apps">Bao gồm tên ứng dụng hệ thống</string>
+    <string name="diag_report_privacy">Mặc định không bao gồm. Dữ liệu này có thể chứa thông tin cá nhân. Hãy xem kỹ bản xem trước rồi mới sao chép hoặc lưu.</string>
+
+    <string name="charging_diagnostics_title" formatted="false">Chẩn đoán mức sạc mục tiêu của nhà sản xuất</string>
+    <string name="charging_diagnostics_help_overview" formatted="false">Mở công cụ ghi nhận và so sánh trạng thái để tìm hiểu cách Battery Monitor phát hiện mức sạc mục tiêu của thiết bị. Xem các bước chuẩn bị trong phần trợ giúp riêng trên màn hình chẩn đoán của nhà sản xuất.</string>
+    <string name="charging_diagnostics_instructions_hint" formatted="false">Để báo cáo có ích, hãy mở “Trợ giúp” và làm theo các bước chuẩn bị trước khi ghi nhận trạng thái.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Để có báo cáo chi tiết hơn về mức sạc mục tiêu của nhà sản xuất, hãy cấp quyền truy cập qua Shizuku hoặc quyền root rồi bật tùy chọn tương ứng trong “Cài đặt” → “Nâng cao”.</string>
+    <string name="charging_diagnostics_capture" formatted="false">Ghi nhận trạng thái</string>
+    <string name="charging_diagnostics_capture_summary" formatted="false">Chọn chế độ sạc trong cài đặt thiết bị rồi ghi lại các tín hiệu của chế độ đó</string>
+    <string name="charging_diagnostics_choose_state" formatted="false">Thiết bị đang dùng cài đặt nào?</string>
+    <string name="charging_diagnostics_condition_help" formatted="false">Chọn chế độ sạc của nhà sản xuất đã được đặt trên thiết bị. Nếu dùng mức mục tiêu cố định, hãy nhập tỷ lệ phần trăm. Lựa chọn này chỉ dùng để gắn nhãn cho bản ghi trạng thái, không thay đổi chế độ bảo vệ khi sạc của thiết bị.</string>
+    <string name="charging_diagnostics_condition_off" formatted="false">Tắt bảo vệ / không giới hạn</string>
+    <string name="charging_diagnostics_condition_fixed" formatted="false">Mức sạc mục tiêu cố định…</string>
+    <string name="charging_diagnostics_condition_adaptive" formatted="false">Sạc thích ứng / thông minh</string>
+    <string name="charging_diagnostics_condition_scheduled" formatted="false">Sạc theo lịch</string>
+    <string name="charging_diagnostics_condition_other" formatted="false">Chế độ khác của nhà sản xuất</string>
+    <string name="charging_diagnostics_capturing" formatted="false">Đang ghi lại tín hiệu sạc…</string>
+    <string name="charging_diagnostics_captured" formatted="false">Đã ghi nhận trạng thái sạc</string>
+    <string name="charging_diagnostics_capture_failed" formatted="false">Không ghi nhận được trạng thái sạc</string>
+    <plurals name="charging_diagnostics_snapshot_count">
+        <item quantity="other">Đã ghi nhận %1$d trạng thái. Khi có ít nhất hai chế độ sạc, hãy nhấn để so sánh</item>
+    </plurals>
+    <string name="charging_diagnostics_need_two" formatted="false">Trước tiên, hãy ghi nhận ít nhất hai chế độ sạc khác nhau</string>
+    <string name="charging_diagnostics_report" formatted="false">Tạo báo cáo so sánh</string>
+    <string name="charging_diagnostics_report_summary" formatted="false">Trước tiên, hãy ghi nhận ít nhất hai chế độ sạc khác nhau của nhà sản xuất</string>
+    <string name="charging_diagnostics_report_help" formatted="false">Trước tiên, hãy ghi nhận ít nhất hai chế độ sạc khác nhau của nhà sản xuất. Sau khi kiểm tra báo cáo, hãy sao chép hoặc lưu rồi gửi qua email đến <a href="mailto:tomasz@swistak.codes">tomasz@swistak.codes</a>.</string>
+    <string name="charging_diagnostics_copy" formatted="false">Sao chép vào bảng nhớ tạm</string>
+    <string name="charging_diagnostics_save" formatted="false">Lưu</string>
+    <string name="charging_diagnostics_copied" formatted="false">Đã sao chép báo cáo</string>
+    <string name="charging_diagnostics_clear" formatted="false">Xóa các bản ghi trạng thái sạc</string>
+    <string name="charging_diagnostics_clear_summary" formatted="false">Xóa các bản ghi trạng thái sạc của nhà sản xuất đã lưu trên thiết bị</string>
+    <string name="charging_diagnostics_clear_help" formatted="false">Xóa các bản ghi trạng thái sạc của nhà sản xuất đã lưu trên thiết bị.</string>
+    <string name="charging_diagnostics_cleared" formatted="false">Đã xóa các bản ghi trạng thái sạc</string>
+    <string name="charging_diagnostics_help_steps" formatted="false">1. Rút sạc và không cắm lại trong khi ghi nhận các cấu hình. Giữa các lần ghi nhận, chỉ thay đổi cài đặt bảo vệ khi sạc của nhà sản xuất.\n
+    2. Tắt chế độ bảo vệ khi sạc, đợi 2–5\u00A0giây rồi ghi nhận trạng thái.\n
+    3. Chọn một mức sạc mục tiêu cố định bất kỳ, đợi 2–5\u00A0giây rồi ghi nhận trạng thái lần nữa. Lặp lại với ít nhất một mức sạc mục tiêu cố định khác nếu có.\n
+    4. Bật sạc thích ứng, sạc thông minh hoặc sạc theo lịch, đợi 2–5\u00A0giây rồi ghi nhận thêm một trạng thái.\n
+    5. Nếu kết quả so sánh cấu hình chưa rõ ràng, bạn có thể lặp lại trình tự trên trong khi đang sạc để ghi lại các trạng thái chỉ xuất hiện khi sạc.\n
+    6. Tạo và kiểm tra báo cáo so sánh. Dữ liệu trong báo cáo đã được lọc và các giá trị có thể nhạy cảm đã được che, nhưng bạn vẫn nên kiểm tra toàn bộ báo cáo trước khi chia sẻ.</string>
+
+    <string name="pref_backup_restore" formatted="false">Sao lưu và khôi phục</string>
+    <string name="backup_restore_settings_summary" formatted="false">Sao lưu, khôi phục và chuyển cài đặt ứng dụng cùng dữ liệu pin</string>
+    <string name="backup_restore_help_overview" formatted="false">Lưu và khôi phục cài đặt, báo động, nhật ký và dữ liệu dự đoán đã học được. “Khôi phục cài đặt mặc định” đặt lại các tùy chọn ứng dụng sau khi bạn xác nhận, đồng thời giữ lại lịch sử, báo động, các ước tính đã học được và trạng thái chạy hoặc dừng của dịch vụ theo dõi.</string>
+    <string name="pref_general_backup" formatted="false">Sao lưu tổng hợp dữ liệu ứng dụng</string>
+    <string name="pref_export_general_backup" formatted="false">Xuất bản sao lưu tổng hợp</string>
+    <string name="pref_export_general_backup_help" formatted="false">Lưu cài đặt, báo động và dữ liệu riêng của thiết bị vào cùng một tệp ZIP sao lưu tổng hợp ở vị trí bạn chọn.</string>
+    <string name="pref_export_general_backup_summary" formatted="false">Lưu cài đặt, báo động và dữ liệu riêng của thiết bị vào tệp ZIP</string>
+    <string name="general_backup_exported" formatted="false">Đã xuất bản sao lưu tổng hợp thành công.</string>
+    <string name="pref_import_general_backup" formatted="false">Nhập bản sao lưu tổng hợp</string>
+    <string name="pref_import_general_backup_help" formatted="false">Chọn tệp ZIP sao lưu tổng hợp có sẵn rồi chọn các nhóm dữ liệu cần khôi phục. Bản sao lưu từ phiên bản ứng dụng mới hơn có thể không tương thích. Khôi phục nhật ký hoặc dữ liệu dự đoán từ thiết bị khác có thể dẫn đến ước tính sai. Nếu chỉ khôi phục được một phần, hãy kiểm tra các nhóm được báo trước khi thử lại. Các nhóm đã chọn sẽ được khôi phục, còn các nhóm không chọn sẽ giữ nguyên. Việc khôi phục báo động sẽ thay thế các báo động hiện tại. Với nhật ký, hãy chọn thêm vào hoặc thay thế lịch sử hiện có.</string>
+    <string name="pref_import_general_backup_summary" formatted="false">Khôi phục dữ liệu đã chọn từ tệp ZIP sao lưu tổng hợp</string>
+    <string name="general_backup_restore_message" formatted="false">Chọn nội dung bạn muốn khôi phục.</string>
+    <string name="alarm_restore_channel_changes_warning">Việc khôi phục báo động có thể thay thế hoặc xóa các kênh thông báo Android tương ứng. Bạn có thể cần thiết lập lại một số cài đặt thông báo của Android.</string>
+    <string name="general_backup_device_data_warning">Nhật ký và dữ liệu dự đoán gắn với thiết bị đã thu thập chúng. Nhập dữ liệu này vào thiết bị khác có thể dẫn đến dự đoán sai hoặc khiến ứng dụng hoạt động không như mong đợi.</string>
+    <string name="general_backup_imported" formatted="false">Đã nhập bản sao lưu tổng hợp thành công.</string>
+    <string name="invalid_general_backup_file" formatted="false">Tệp sao lưu tổng hợp không hợp lệ hoặc không tương thích.</string>
+    <string name="settings_restore_partial">Không khôi phục được một số dữ liệu. Đã khôi phục thành công: %1$s. Dữ liệu có thể mới được khôi phục một phần: %2$s. Hãy kiểm tra các mục này trước khi thử lại.</string>
+    <string name="settings_restore_none">Không có</string>
+    <string name="pref_export_settings" formatted="false">Xuất cài đặt</string>
+    <string name="pref_export_settings_help" formatted="false">Lưu các tùy chọn ứng dụng của bạn vào tệp JSON sao lưu cài đặt.</string>
+    <string name="pref_export_settings_summary" formatted="false">Lưu cài đặt hiện tại vào tệp</string>
+    <string name="settings_exported" formatted="false">Đã xuất cài đặt thành công.</string>
+    <string name="pref_import_settings" formatted="false">Nhập cài đặt</string>
+    <string name="pref_import_settings_help" formatted="false">Khôi phục các tùy chọn đã lưu. Thao tác này không khôi phục lịch sử hoặc bản ghi báo động.</string>
+    <string name="pref_import_settings_summary" formatted="false">Khôi phục cài đặt từ tệp</string>
+    <string name="settings_imported" formatted="false">Đã nhập cài đặt thành công.</string>
+    <string name="invalid_settings_file" formatted="false">Tệp cài đặt không hợp lệ.</string>
+    <string name="settings_file_version_warning" formatted="false">Tệp này được tạo bằng phiên bản ứng dụng mới hơn. Việc nhập tệp có thể khiến ứng dụng hoạt động không như mong đợi. Bạn vẫn muốn tiếp tục?</string>
+    <string name="pref_export_alarms" formatted="false">Xuất báo động</string>
+    <string name="pref_export_alarms_help" formatted="false">Lưu các báo động của bạn. Tệp JSON chứa các quy tắc báo động, không bao gồm cài đặt kênh thông báo hoặc âm thanh do Android quản lý.</string>
+    <string name="pref_export_alarms_summary" formatted="false">Lưu báo động hiện tại vào tệp</string>
+    <string name="alarms_exported" formatted="false">Đã xuất báo động thành công.</string>
+    <string name="pref_import_alarms" formatted="false">Nhập báo động</string>
+    <string name="pref_import_alarms_help" formatted="false">Thay thế tất cả báo động hiện tại bằng các báo động trong bản sao lưu. Hãy chọn tệp JSON sao lưu báo động.</string>
+    <string name="pref_import_alarms_summary" formatted="false">Thay thế các báo động hiện tại bằng báo động từ tệp</string>
+    <string name="alarms_imported" formatted="false">Đã nhập báo động thành công.</string>
+    <string name="invalid_alarms_file" formatted="false">Tệp báo động không hợp lệ.</string>
+    <string name="pref_backup_device_data" formatted="false">Sao lưu dữ liệu riêng của thiết bị</string>
+    <string name="device_data_logs" formatted="false">Nhật ký</string>
+    <string name="device_data_predictor" formatted="false">Dữ liệu dự đoán</string>
+    <string name="device_data_backup_warning" formatted="false">Dữ liệu này dành riêng cho thiết bị nơi dữ liệu được thu thập. Nhập vào thiết bị khác có thể dẫn đến dự đoán sai hoặc khiến ứng dụng hoạt động không như mong đợi.</string>
+    <string name="pref_export_device_data" formatted="false">Xuất dữ liệu riêng của thiết bị</string>
+    <string name="pref_export_device_data_help" formatted="false">Chọn nhật ký, dữ liệu dự đoán hoặc cả hai rồi lưu vào bản sao lưu JSON dành riêng cho thiết bị. Dữ liệu này gắn với thiết bị gốc.</string>
+    <string name="pref_export_device_data_summary" formatted="false">Lưu nhật ký và dữ liệu dự đoán vào tệp</string>
+    <string name="device_data_exported" formatted="false">Đã xuất dữ liệu riêng của thiết bị thành công.</string>
+    <string name="pref_import_device_data" formatted="false">Nhập dữ liệu riêng của thiết bị</string>
+    <string name="pref_import_device_data_help" formatted="false">Chọn nhật ký, dữ liệu dự đoán hoặc cả hai nếu có để khôi phục từ bản sao lưu JSON dành riêng cho thiết bị. Các nhóm không chọn sẽ giữ nguyên. Khi nhập nhật ký, hãy chọn thêm vào hoặc thay thế nhật ký hiện có. Khôi phục nhật ký hoặc dữ liệu dự đoán từ thiết bị khác có thể dẫn đến ước tính sai.</string>
+    <string name="pref_import_device_data_summary" formatted="false">Khôi phục nhật ký và dữ liệu dự đoán từ tệp</string>
+    <string name="device_data_imported" formatted="false">Đã nhập dữ liệu riêng của thiết bị thành công</string>
+    <string name="device_data_imported_dialog" formatted="false">Đã nhập dữ liệu riêng của thiết bị thành công.</string>
+    <string name="invalid_device_data_file" formatted="false">Tệp dữ liệu riêng của thiết bị không hợp lệ.</string>
+    <string name="device_data_file_empty" formatted="false">Tệp này không chứa dữ liệu riêng của thiết bị được hỗ trợ.</string>
+    <string name="pref_import_logs_csv" formatted="false">Nhập nhật ký từ CSV</string>
+    <string name="pref_import_logs_csv_summary" formatted="false">Nhập nhật ký từ tệp CSV đã xuất</string>
+    <string name="csv_logs_import_help" formatted="false">Nhập nhật ký từ tệp CSV do Battery Monitor xuất rồi chọn thêm vào hoặc thay thế nhật ký hiện có. Các tệp xuất cũ có thể không chứa số đo dòng điện hoặc dung lượng còn lại. Các ô tương ứng trong bản ghi cũ sẽ để trống. Bản sao lưu JSON giữ nguyên cấu trúc dữ liệu nên phù hợp hơn để khôi phục.</string>
+    <string name="csv_logs_import_warning" formatted="false">Định dạng CSV có thể khác nhau giữa các phiên bản ứng dụng, nên đôi khi việc nhập có thể cho kết quả không chính xác.</string>
+    <string name="log_import_mode_title" formatted="false">Nhập nhật ký</string>
+    <string name="log_import_mode_message" formatted="false">Bạn muốn xử lý nhật ký nhập vào như thế nào?</string>
+    <string name="log_import_add" formatted="false">Thêm vào nhật ký hiện có</string>
+    <string name="log_import_replace" formatted="false">Thay thế nhật ký hiện có</string>
+    <string name="csv_logs_imported" formatted="false">Đã nhập nhật ký CSV thành công</string>
+    <string name="csv_logs_imported_dialog" formatted="false">Đã nhập nhật ký CSV thành công.</string>
+    <string name="invalid_csv_logs_file" formatted="false">Tệp nhật ký CSV không hợp lệ hoặc không tương thích.</string>
+    <string name="settings_reset_title">Khôi phục cài đặt mặc định</string>
+    <string name="settings_reset_summary">Đặt lại các tùy chọn ứng dụng và giữ lại lịch sử, báo động cùng các ước tính đã học được</string>
+    <string name="settings_reset_help" formatted="false">Đặt lại các tùy chọn ứng dụng sau khi bạn xác nhận. Thao tác này giữ lại lịch sử, báo động, các ước tính đã học được, cấu hình tiện ích và trạng thái chạy hoặc dừng của dịch vụ theo dõi trong nền. Quyền hệ thống và cài đặt kênh thông báo sẽ không bị đặt lại.</string>
+    <string name="settings_reset_question">Khôi phục tất cả cài đặt ứng dụng về mặc định? Lịch sử, báo động và các ước tính đã học được sẽ được giữ lại. Dịch vụ theo dõi trong nền sẽ giữ nguyên trạng thái đang chạy hoặc đã dừng.</string>
+    <string name="settings_reset_confirm">Khôi phục mặc định</string>
+    <string name="settings_reset_done">Đã khôi phục cài đặt mặc định.</string>
+    <string name="settings_reset_failed">Không thể hoàn tất việc khôi phục cài đặt mặc định. Một số cài đặt có thể đã thay đổi. Hãy kiểm tra dung lượng lưu trữ còn trống rồi thử lại.</string>
+
+    <string name="help_cat_version" formatted="false">Phiên bản</string>
+    <string name="help_cat_open_source" formatted="false">Mã nguồn mở</string>
+    <string name="help_open_source" formatted="false">Đây là dự án mã nguồn mở. Bạn có thể xem mã nguồn tại <a href="https://github.com/tswistak/Battery-Monitor">https://github.com/tswistak/Battery-Monitor</a>.</string>
+    <string name="help_licenses_title">Giấy phép mã nguồn mở</string>
+    <string name="help_licenses_summary">Giấy phép và thông báo cho ứng dụng, đồ họa và thư viện</string>
+    <string name="help_licenses_application">Ứng dụng</string>
+    <string name="help_licenses_artwork">Đồ họa và biểu tượng</string>
+    <string name="help_licenses_libraries">Thư viện</string>
+    <string name="help_licenses_loading">Đang tải giấy phép…</string>
+    <string name="help_licenses_unavailable">Không đọc được thông tin giấy phép này. Vui lòng quay lại danh sách giấy phép hoặc cài đặt lại ứng dụng.</string>
+    <string name="help_cat_privacy" formatted="false">Quyền riêng tư</string>
+    <string name="help_privacy" formatted="false">Battery Monitor xử lý thông tin pin và thiết bị ngay trên thiết bị, bao gồm cả các giá trị do thiết bị cung cấp như số sê-ri pin. Ứng dụng không truyền thông tin này đi hay thu thập thông tin trên máy chủ bên ngoài.\n
+    \n
+    <a href="https://batterymonitor.swistak.codes/privacy/">Chính sách quyền riêng tư đầy đủ</a></string>
+    <string name="help_cat_no_warranty" formatted="false">Miễn trừ bảo hành</string>
+    <string name="help_no_warranty" formatted="false">Phần mềm này được phân phối với hy vọng sẽ hữu ích, nhưng KHÔNG CÓ BẤT KỲ BẢO ĐẢM NÀO, kể cả bảo đảm ngầm định về KHẢ NĂNG THƯƠNG MẠI hoặc SỰ PHÙ HỢP VỚI MỘT MỤC ĐÍCH CỤ THỂ.\n
+    \n
+    Dù tôi luôn cố gắng hết sức để phần mềm hoạt động tốt và không gây ra sự cố, trong mọi trường hợp, tôi không chịu trách nhiệm về bất kỳ thiệt hại hoặc bất tiện nào mà phần mềm có thể gây ra.</string>
+    <string name="help_cat_acknowledgments" formatted="false">Lời cảm ơn</string>
+    <string name="help_acknowledgments" formatted="false">Battery Monitor là một nhánh phát triển từ Battery Indicator Pro / BatteryBot Pro của Darshan Computing, LLC. Xin cảm ơn các tác giả ban đầu và những người đóng góp đã tạo ra và duy trì dự án gốc.</string>
+    <string name="help_cat_frequently_asked_questions" formatted="false">Câu hỏi thường gặp</string>
+    <string name="help_frequently_asked_questions" formatted="false">Bạn có thể tìm câu trả lời cho những câu hỏi phổ biến nhất tại <a href="https://batterymonitor.swistak.codes/help/#faq">https://batterymonitor.swistak.codes/help/#faq</a>.</string>
+    <string name="help_cat_contact" formatted="false">Liên hệ và góp ý</string>
+    <string name="help_contact" formatted="false">Bạn có thể <a href="https://github.com/tswistak/Battery-Monitor/issues">báo lỗi trên GitHub</a>. Để đặt câu hỏi, chia sẻ ý tưởng và góp ý, hãy tham gia <a href="https://github.com/tswistak/Battery-Monitor/discussions">GitHub Discussions</a>. Bạn cũng có thể <a href="mailto:tomasz@swistak.codes">gửi email cho tôi</a>.</string>
+    <string name="changelog_title">Có gì mới trong Battery Monitor</string>
+    <string name="changelog_version">Phiên bản %1$s</string>
+    <string name="changelog_got_it">Đã hiểu</string>
+
+    <string name="percent_symbol" formatted="false">%</string>
+    <string name="degree_symbol" formatted="false">°</string>
+    <string name="celsius_symbol" formatted="false">C</string>
+    <string name="fahrenheit_symbol" formatted="false">F</string>
+    <string name="volt_symbol" formatted="false">V</string>
+    <string name="notification_status_since">%1$s từ: %2$s</string>
+    <string name="notification_status_duration">%1$s trong: %2$s</string>
+    <plurals name="notification_status_duration_hours">
+        <item quantity="other">%2$s trong: %1$d\u00A0giờ</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="other">"%d\u00A0ngày, "</item>
+    </plurals>
+    <plurals name="n_hours">
+        <item quantity="other">%d\u00A0giờ</item>
+    </plurals>
+    <plurals name="n_hours_long">
+        <item quantity="other">"%d\u00A0giờ, "</item>
+    </plurals>
+    <plurals name="n_minutes_long">
+        <item quantity="other">%d\u00A0phút</item>
+    </plurals>
+    <plurals name="n_hours_medium">
+        <item quantity="other">"%d\u00A0giờ, "</item>
+    </plurals>
+    <plurals name="n_minutes_medium">
+        <item quantity="other">%d\u00A0ph</item>
+    </plurals>
+    <plurals name="n_hours_short">
+        <item quantity="other">"%dh "</item>
+    </plurals>
+    <plurals name="n_minutes_short">
+        <item quantity="other">%dm</item>
+    </plurals>
+    <string name="unit_days">%dd</string>
+    <string name="unit_hours">%dh</string>
+    <string name="unit_minutes">%dm</string>
+    <string name="unit_seconds" formatted="true">%ds</string>
+</resources>

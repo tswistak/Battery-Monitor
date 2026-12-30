@@ -1,0 +1,50 @@
+„Battery Monitor“ – paprasta ir praktiška „Android“ programėlė, skirta įrenginio akumuliatoriaus būsenai stebėti.
+
+Vienu žvilgsniu peržiūrėkite svarbiausius rodmenis, gaukite naudingus įspėjimus ir stebėkite, kaip laikui bėgant akumuliatorius įkraunamas ir išsikrauna.
+
+<b>⭐ Pagrindinės funkcijos:</b>
+
+- dabartiniai akumuliatoriaus rodmenys ir numatoma įkrovimo bei išsikrovimo trukmė
+- akumuliatoriaus duomenų istorija su interaktyviomis diagramomis
+- galimybė nustatyti įspėjimus apie įkrovos lygį, temperatūrą ir akumuliatoriaus būklę
+- nuolatinis pranešimas ir tiesioginiai naujiniai suderinamuose įrenginiuose su „Android 16“ ar naujesne versija
+- tinkinami pradžios ekrano valdikliai
+- rankinis arba automatinis istorijos eksportavimas CSV ar JSON formatu, nustatymų atsarginių kopijų kūrimas ir atkūrimas
+- papildoma diagnostika naudojant per ADB suteiktus leidimus, „Shizuku“ arba „root“ teises
+- vietinis akumuliatoriaus ir įrenginio duomenų apdorojimas
+
+<b>🔋 Dabartiniai akumuliatoriaus rodmenys</b>
+
+Patikrinkite įkrovos lygį, įkrovimo būseną, temperatūrą, įtampą, srovės stiprį ir kitus įrenginyje pasiekiamus rodmenis. Sužinokite, kiek apytiksliai truks įkrovimas ar išsikrovimas. Taip pat galite pasirinkti įkrovos lygį ir sužinoti, per kiek laiko akumuliatorius jį pasieks.
+
+<b>📲 Pranešimas apie akumuliatoriaus būseną</b>
+
+Pasirinkite, kuriuos akumuliatoriaus duomenis norite matyti nuolatiniame pranešime. Suderinamuose įrenginiuose su „Android 16“ ar naujesne versija taip pat galite naudoti tiesioginius naujinius.
+
+<b>🔔 Įspėjimai apie akumuliatorių</b>
+
+Gaukite pranešimą, kai akumuliatorius visiškai įkraunamas, įkrova pakyla virš pasirinkto lygio ar nukrinta žemiau jo arba temperatūra tampa per aukšta ar per žema. Taip pat galite gauti įspėjimą, jei „Android“ praneša apie akumuliatoriaus būklės problemas.
+
+<b>📊 Istorija ir eksportavimas</b>
+
+Stebėkite įkrovimo ir išsikrovimo eigą interaktyviose diagramose ir filtruokite įvykių istoriją. Visą ekraną užimančioje diagramoje pasirinkite laikotarpį arba palyginkite du matavimus. Jei norite toliau analizuoti duomenis, eksportuokite istoriją CSV arba JSON formatu. Galite nustatyti ir automatinį eksportavimą.
+
+<b>🧩 Valdikliai</b>
+
+Akumuliatoriaus būseną, išsamius rodmenis arba naujausius pokyčius matysite pradžios ekrane net neatidarę programėlės. Pasirinkite jums tinkamą valdiklių turinį ir išvaizdą.
+
+<b>💾 Atsarginės kopijos ir atkūrimas</b>
+
+Kurkite nustatymų, įspėjimų ir akumuliatoriaus duomenų istorijos atsargines kopijas ir prireikus atkurkite šiuos duomenis.
+
+<b>🎨 Išvaizda ir suderinamumas</b>
+
+Pasirinkite šviesią, tamsią arba visiškai juodą temą. Šią funkciją palaikančiuose įrenginiuose taip pat galite naudoti dinamines spalvas. Programėlei „Battery Monitor“ būtina „Android 8.0“ arba naujesnė versija. Kai kuriuose įrenginiuose papildomų rodmenų galite gauti naudodami per ADB suteiktus leidimus, „Shizuku“ arba „root“ teises. Kasdieniam stebėjimui pakanka įprastų „Android“ leidimų.
+
+<b>🔒 Privatumas</b>
+
+Akumuliatoriaus ir įrenginio duomenys apdorojami pačiame įrenginyje. „Battery Monitor“ nesiunčia stebėjimo duomenų į išorinius serverius. Eksportuojamuose failuose ir failuose, kuriais dalijatės, gali būti informacijos apie įrenginį.
+
+<b>📜 Projekto istorija</b>
+
+„Battery Monitor“ tęsia „Battery Indicator Pro“ / „BatteryBot Pro“ projektą nauju pavadinimu. Programėlė toliau tobulinama ir pritaikoma naujoms „Android“ versijoms.

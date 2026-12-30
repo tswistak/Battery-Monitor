@@ -1,0 +1,1 @@
+Consulta en detalle y en tiempo real el estado de la batería de tu dispositivo
