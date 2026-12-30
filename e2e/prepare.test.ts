@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -118,23 +118,30 @@ test('offline check fails on missing, truncated or unreadable manifest output', 
     }
 });
 
-test('standalone APK check propagates aapt2 failure even with clean-looking output', () => {
+test('standalone APK check runs without E2E dependencies and propagates aapt2 failures', () => {
     const sdk = mkdtempSync(join(tmpdir(), 'battery-monitor-aapt2-'));
     try {
         const tools = join(sdk, 'build-tools/37.0.0');
         mkdirSync(tools, { recursive: true });
-        writeFileSync(join(tools, 'aapt2'), `#!/bin/sh\necho '${manifest()}'\nexit 17\n`, { mode: 0o755 });
-        const result = spawnSync(process.execPath, ['prepare.ts', '--check-permissions', 'failed.apk'], {
-            cwd: import.meta.dirname,
-            env: { ...process.env, ANDROID_SDK_ROOT: sdk },
-            encoding: 'utf8',
-        });
-        assert.equal(result.status, 1);
-        assert.match(result.stderr, /aapt2 dump xmltree .*failed\.apk --file AndroidManifest\.xml/);
+        copyFileSync(join(import.meta.dirname, 'prepare.ts'), join(sdk, 'prepare.ts'));
+        const check = (exitCode: number) => {
+            writeFileSync(join(tools, 'aapt2'), `#!/bin/sh\necho '${manifest()}'\nexit ${exitCode}\n`, { mode: 0o755 });
+            return spawnSync(process.execPath, ['prepare.ts', '--check-permissions', 'release.apk'], {
+                cwd: sdk,
+                env: { ...process.env, ANDROID_SDK_ROOT: sdk },
+                encoding: 'utf8',
+            });
+        };
+        const success = check(0);
+        assert.equal(success.status, 0, success.stderr);
+        const failure = check(17);
+        assert.equal(failure.status, 1);
+        assert.match(failure.stderr, /aapt2 dump xmltree .*release\.apk --file AndroidManifest\.xml/);
     } finally {
         rmSync(sdk, { recursive: true, force: true });
     }
 });
+
 test('signing checks accept verified legacy and modern labels and reject ambiguous identities', () => {
     const digest = 'a'.repeat(64);
     assert.equal(parseSigningCertificate(`Signer #1 certificate SHA-256 digest: ${digest}`), digest);

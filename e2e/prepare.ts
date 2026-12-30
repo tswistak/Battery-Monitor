@@ -17,9 +17,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import AdmZip from 'adm-zip';
+import type AdmZip from 'adm-zip';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const legacyWidgets = ['BatteryInfoAppWidgetProvider', 'FullAppWidgetProvider'];
@@ -216,7 +217,9 @@ function releaseDexChecksums(archive: AdmZip, kind: 'APK' | 'AAB'): string[] {
 }
 
 export function verifyReleaseDex(root: string, path: string) {
-    const bundle = new AdmZip(join(root, 'app/build/outputs/bundle/release/app-release.aab'));
+    // Keep --check-permissions runnable without the E2E node_modules.
+    const Zip: typeof AdmZip = createRequire(import.meta.url)('adm-zip');
+    const bundle = new Zip(join(root, 'app/build/outputs/bundle/release/app-release.aab'));
     const metadata = bundle.readFile('BUNDLE-METADATA/com.android.tools/r8.json');
     assert(metadata, 'Missing R8 bundle metadata');
     const { options, dexFiles } = JSON.parse(metadata.toString());
@@ -225,11 +228,7 @@ export function verifyReleaseDex(root: string, path: string) {
     assert.equal(options.isOptimizationsEnabled, true, 'Release optimization is disabled');
     assert.equal(options.isDebugModeEnabled, false, 'R8 must compile the release in release mode');
     const expected = dexFiles.map((file: { checksum: string }) => file.checksum).sort();
-    assert.deepEqual(
-        releaseDexChecksums(new AdmZip(path), 'APK'),
-        expected,
-        'Release APK code differs from R8 metadata',
-    );
+    assert.deepEqual(releaseDexChecksums(new Zip(path), 'APK'), expected, 'Release APK code differs from R8 metadata');
     assert.deepEqual(releaseDexChecksums(bundle, 'AAB'), expected, 'Release AAB code differs from R8 metadata');
 
     // R8 can rename classes or inline their methods into other classes. Check original names in the
