@@ -555,9 +555,8 @@ internal class LogDatabase(context: Context?) {
         return readHistory(query) { rows ->
             val iterator = rows.iterator()
             val latest = if (iterator.hasNext()) iterator.next() else return@readHistory null
-            val fresh = now - latest.record.time in 0..DEFAULT_CHART_GAP_THRESHOLD_MS
             val aligned = kotlin.math.abs(latest.record.time - lastSampleTime) <= SAMPLE_CLOCK_TOLERANCE_MS
-            if (fresh && aligned) findUnplug(latest, iterator, bootTime) else null
+            if (latest.record.time <= now && aligned) findUnplug(latest, iterator, bootTime) else null
         }
     }
 
@@ -568,9 +567,9 @@ internal class LogDatabase(context: Context?) {
             val (status, plugged, age) = decodeStatus(record.status)
             val unplugged = status == BatteryInfo.STATUS_UNPLUGGED && plugged == BatteryInfo.PLUGGED_UNPLUGGED
             val previous = rows.next()
-            val gap = previous.id != current.id - 1 || previous.record.time < bootTime.coerceAtLeast(1L) ||
-                record.time - previous.record.time !in 0..DEFAULT_CHART_GAP_THRESHOLD_MS
-            if (!unplugged || age !in STATUS_NEW..STATUS_SAMPLE || gap) break
+            val consecutive = previous.id == current.id - 1 &&
+                previous.record.time in bootTime.coerceAtLeast(1L)..record.time
+            if (!unplugged || age !in STATUS_NEW..STATUS_SAMPLE || !consecutive) break
             if (age == STATUS_NEW) {
                 val previousSource = decodeStatus(previous.record.status)[1]
                 return record.takeIf {
