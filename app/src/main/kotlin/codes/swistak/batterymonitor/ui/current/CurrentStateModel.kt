@@ -110,7 +110,11 @@ private fun MonitoringSnapshot.statusDuration(wallMillis: Long, elapsedMillis: L
     if (lastPercent !in 0..FULL_PERCENT || start == null || start !in 0..now) return null
     val unplugged = plugged == BatteryInfo.PLUGGED_UNPLUGGED &&
         (lastStatus == BatteryInfo.STATUS_UNPLUGGED || lastStatus == BatteryInfo.STATUS_DISCHARGING)
-    val kind = if (unplugged) CurrentDurationKind.UNPLUGGED else CurrentDurationKind.STATUS
+    val kind = when {
+        statusObservedOnly -> CurrentDurationKind.OBSERVED
+        unplugged -> CurrentDurationKind.UNPLUGGED
+        else -> CurrentDurationKind.STATUS
+    }
     return CurrentDuration(kind, lastPercent, now - start)
 }
 

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Unreleased
+
+Hotfix release.
+
+### Fixed
+
+- The notification no longer shows the app update time as the time the charger was unplugged.
+
 ## 2.2.4
 
 ### Improved

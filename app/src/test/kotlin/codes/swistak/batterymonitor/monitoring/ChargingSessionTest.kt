@@ -22,6 +22,7 @@ import android.os.PowerManager
 import android.os.ResultReceiver
 import androidx.core.content.edit
 import codes.swistak.batterymonitor.common.DisplayStrings
+import codes.swistak.batterymonitor.common.DurationFormatter
 import codes.swistak.batterymonitor.monitoring.charginglimit.AndroidBatteryChargingStateReader
 import codes.swistak.batterymonitor.monitoring.charginglimit.BatteryContext
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
@@ -41,6 +42,7 @@ import codes.swistak.batterymonitor.monitoring.presentation.MonitoringAvailabili
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringConnection
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringSnapshot
 import codes.swistak.batterymonitor.monitoring.presentation.MonitoringUiState
+import codes.swistak.batterymonitor.settings.LongDurationFormat
 import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.ui.current.CurrentCondition
 import codes.swistak.batterymonitor.ui.current.CurrentDurationKind
@@ -52,12 +54,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
+import java.util.Date
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
@@ -81,7 +85,11 @@ class ChargingSessionTest {
     private var live = ServiceSession()
 
     private inner class ServiceSession(val boot: Int = 1) {
-        val service = BatteryInfoService()
+        val service = Robolectric.buildService(BatteryInfoService::class.java).get()
+
+        var notificationLine = ""
+            private set
+
         private val sessions = BatterySessions()
         private val predictor = Predictor(app)
         private val evaluator = TargetAlarmEvaluator()
@@ -93,6 +101,8 @@ class ChargingSessionTest {
             set("info", info)
             set("sessions", sessions)
             set("spService", prefs)
+            set("settings", prefs)
+            set("res", app.resources)
             set("vitalSignsContent", setOf(SettingsContract.VITAL_SIGN_CURRENT))
             set(
                 "mHandler",
@@ -130,7 +140,7 @@ class ChargingSessionTest {
             info.percent = level
             info.health = BatteryInfo.HEALTH_GOOD
             val editor = prefs.edit()
-            sessions.observe(info, elapsed, boot, prefs, editor)
+            sessions.observe(info, elapsed, wall, boot, prefs, editor)
             context.broadcast(BatteryInfo.isConnected(plugged), 4, level, status)
             val limit = detector.readState()
             val targets = predictor.update(info, limit)
@@ -147,6 +157,7 @@ class ChargingSessionTest {
             val notification = LimitNotification(widget, call("statusMinutes") as Int, info.chargingOrFull)
             if (!notification.equivalentTo(previous)) posts++
             previous = notification
+            notificationLine = call("statusDurationLine") as String
             call("syncSpsEditor")
             return MonitoringSnapshot.fromBundle(
                 info.toBundle().apply {
@@ -421,6 +432,118 @@ class ChargingSessionTest {
         assertEquals(79, wireless.connectionStartPercent)
         assertEquals(80, wireless.lastPercent)
         assertEquals(70_000L, wireless.lastStatusElapsedMillis)
+    }
+
+    private fun saveLegacyUnplug(wall: Long = 1_030_000L) {
+        prefs.edit {
+            clear()
+            putLong(BatteryInfo.KEY_LAST_STATUS_CTM, wall)
+            putInt(BatteryInfo.KEY_LAST_STATUS, BatteryInfo.STATUS_UNPLUGGED)
+            putInt(BatteryInfo.KEY_LAST_PLUGGED, BatteryInfo.PLUGGED_UNPLUGGED)
+            putInt(BatteryInfo.KEY_LAST_PERCENT, 87)
+            putInt("history_sample_boot", 1)
+            putLong("history_sample_elapsed", 90_000L)
+        }
+    }
+
+    @Test
+    fun upgradePreservesUnplugTimeAndStartingLevelAcrossServiceRecreation() {
+        saveLegacyUnplug()
+        val upgraded = live.observe(150, 0, BatteryInfo.STATUS_UNPLUGGED, 82)
+        assertEquals(30_000L, upgraded.lastStatusElapsedMillis)
+        assertEquals(1_030_000L, upgraded.lastStatusTimeMillis)
+        assertEquals(87, upgraded.lastPercent)
+        assertFalse(upgraded.statusObservedOnly)
+        assertTrue(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_030_000L))))
+        assertFalse(live.changed())
+
+        val restarted = ServiceSession().observe(180, 0, BatteryInfo.STATUS_UNPLUGGED, 81, wall = 10L)
+        assertEquals(upgraded.lastStatusElapsedMillis, restarted.lastStatusElapsedMillis)
+        assertFalse(restarted.statusObservedOnly)
+        assertEquals(87, restarted.lastPercent)
+    }
+
+    @Test
+    fun unverifiedStartStaysAnObservationUntilTheNextRealUnplug() {
+        val initial = live.observe(150, 0, BatteryInfo.STATUS_UNPLUGGED)
+        assertTrue(initial.statusObservedOnly)
+        assertFalse(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_150_000L))))
+        live = ServiceSession()
+        val resumed = live.observe(270, 0, BatteryInfo.STATUS_UNPLUGGED)
+        val state = currentStateModel(MonitoringUiState(MonitoringAvailability.LIVE, resumed))
+        val duration = state.duration(resumed.observedAtMillis, 270_000L)
+        assertEquals(CurrentDurationKind.OBSERVED, duration?.kind)
+        assertEquals(120_000L, duration?.millis)
+        val observed = DurationFormatter.formatShort(app.resources, 2, LongDurationFormat.fromPreference(null))
+        assertTrue(live.notificationLine.contains(observed))
+        assertFalse(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_150_000L))))
+
+        live.observe(290, ac, charging)
+        val unplugged = live.observe(300, 0, BatteryInfo.STATUS_UNPLUGGED)
+        assertFalse(unplugged.statusObservedOnly)
+        assertEquals(300_000L, unplugged.lastStatusElapsedMillis)
+        assertTrue(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_300_000L))))
+        val restarted = ServiceSession().observe(360, 0, BatteryInfo.STATUS_UNPLUGGED)
+        assertFalse(restarted.statusObservedOnly)
+        assertEquals(300_000L, restarted.lastStatusElapsedMillis)
+    }
+
+    @Test
+    fun missingPowerSourceDoesNotEstablishAnUnplugTime() {
+        live.observe(100, BatteryInfo.PLUGGED_UNKNOWN, BatteryInfo.STATUS_UNKNOWN)
+        val unplugged = live.observe(150, 0, BatteryInfo.STATUS_UNPLUGGED)
+        assertTrue(unplugged.statusObservedOnly)
+        assertFalse(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_150_000L))))
+    }
+
+    @Test
+    fun version224StartWithoutTransitionEvidenceIsALowerBound() {
+        saveLegacyUnplug()
+        prefs.edit {
+            putInt("battery_session_boot", 1)
+            putLong(BatteryInfo.KEY_STATUS_ELAPSED, 30_000L)
+        }
+        val resumed = live.observe(150, 0, BatteryInfo.STATUS_UNPLUGGED)
+        assertTrue(resumed.statusObservedOnly)
+        assertEquals(30_000L, resumed.lastStatusElapsedMillis)
+        assertFalse(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_030_000L))))
+    }
+
+    @Test
+    fun legacyTimeRequiresAnUninterruptedBootAndMatchingValidStatus() {
+        fun checkRejected(boot: Int = 1) {
+            val sample = ServiceSession(boot).observe(150, 0, BatteryInfo.STATUS_UNPLUGGED)
+            assertTrue(sample.statusObservedOnly)
+            assertEquals(150_000L, sample.lastStatusElapsedMillis)
+            assertEquals(80, sample.lastPercent)
+        }
+
+        for (wall in listOf(999_999L, 1_150_001L, 1_100_000L)) {
+            saveLegacyUnplug(wall)
+            checkRejected()
+        }
+        saveLegacyUnplug()
+        checkRejected(boot = 2)
+        saveLegacyUnplug()
+        checkRejected(boot = -1)
+        saveLegacyUnplug()
+        prefs.edit { remove("history_sample_boot") }
+        checkRejected()
+        saveLegacyUnplug()
+        prefs.edit { putInt(BatteryInfo.KEY_LAST_PERCENT, -1) }
+        checkRejected()
+        saveLegacyUnplug()
+        prefs.edit { putInt(BatteryInfo.KEY_LAST_STATUS, charging) }
+        checkRejected()
+        saveLegacyUnplug()
+        prefs.edit { putInt(BatteryInfo.KEY_LAST_PLUGGED, ac) }
+        checkRejected()
+        saveLegacyUnplug()
+        prefs.edit { putInt(BatteryInfoService.KEY_PREVIOUS_CHARGE, 40) }
+        checkRejected()
+        saveLegacyUnplug()
+        BatterySessions().stop(prefs)
+        checkRejected()
     }
 
     @Test

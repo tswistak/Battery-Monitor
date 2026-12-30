@@ -54,6 +54,7 @@ internal data class MonitoringSnapshot(
     val connectionStartPercent: Int? = null,
     val connectionObservedOnly: Boolean = false,
     val lastStatusElapsedMillis: Long? = null,
+    val statusObservedOnly: Boolean = false,
     val chargingProfile: AndroidChargingProfile = AndroidChargingProfile.UNKNOWN,
 ) {
     val chargingRestriction: ChargingRestriction?
@@ -137,6 +138,7 @@ internal data class MonitoringSnapshot(
                 connectionStartPercent = info.connection?.percent,
                 connectionObservedOnly = info.connection?.observedOnly == true,
                 lastStatusElapsedMillis = info.lastStatusElapsedMillis,
+                statusObservedOnly = info.statusObservedOnly,
                 chargingProfile = info.chargingProfile,
                 observedAtMillis = bundle.getLong(MonitoringConnection.FIELD_OBSERVED_AT),
                 predictorData = predictorData,

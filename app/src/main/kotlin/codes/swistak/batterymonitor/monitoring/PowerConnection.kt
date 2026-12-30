@@ -14,6 +14,7 @@ package codes.swistak.batterymonitor.monitoring
 
 import android.content.SharedPreferences
 import android.os.Bundle
+import codes.swistak.batterymonitor.logs.BatteryHistorySampler
 
 internal data class PowerConnection(val elapsedMillis: Long, val percent: Int, val observedOnly: Boolean) {
     fun writeTo(bundle: Bundle) {
@@ -59,21 +60,20 @@ internal class BatterySessions {
     fun observe(
         info: BatteryInfo,
         elapsed: Long,
+        wall: Long,
         boot: Int,
         preferences: SharedPreferences,
         editor: SharedPreferences.Editor,
     ) {
         if (!initialized) {
-            info.lastStatusElapsedMillis = null
-            val values = preferences.all
-            if (boot >= 0 && values[BOOT] == boot) {
-                connected = PowerConnection.restore(values, elapsed)
-                info.restoreStatus(values, elapsed)
-            }
-            if (connected == null) PowerConnection.clear(editor)
-            editor.putInt(BOOT, boot)
-            initialized = true
+            restore(info, elapsed, wall, boot, preferences.all, editor)
         }
+        if (info.lastStatusElapsedMillis == null || info.lastStatus != info.status) {
+            val unverifiedUnplug = info.status == BatteryInfo.STATUS_UNPLUGGED &&
+                !BatteryInfo.isConnected(info.lastPlugged)
+            info.statusObservedOnly = !initialized || unverifiedUnplug
+        }
+        initialized = true
         when {
             info.plugged == BatteryInfo.PLUGGED_UNPLUGGED -> {
                 if (connected != null) PowerConnection.clear(editor)
@@ -92,13 +92,54 @@ internal class BatterySessions {
         info.connection = connected?.takeIf { BatteryInfo.isConnected(info.plugged) }
     }
 
+    private fun restore(
+        info: BatteryInfo,
+        elapsed: Long,
+        wall: Long,
+        boot: Int,
+        values: Map<String, *>,
+        editor: SharedPreferences.Editor,
+    ) {
+        info.lastStatusElapsedMillis = null
+        if (boot >= 0 && values[BOOT] == boot) {
+            connected = PowerConnection.restore(values, elapsed)
+            info.restoreStatus(values, elapsed)
+        } else if (BOOT !in values && BatteryInfo.KEY_STATUS_ELAPSED !in values) {
+            val start = legacyStatusStart(values, boot, elapsed, wall)
+            val sameStatus = values[BatteryInfo.KEY_LAST_STATUS] == info.status &&
+                values[BatteryInfo.KEY_LAST_PLUGGED] == info.plugged
+            if (start != null && sameStatus) {
+                info.restoreStatus(values, elapsed, start)
+                info.lastStatusElapsedMillis?.let {
+                    editor.putLong(BatteryInfo.KEY_STATUS_ELAPSED, it)
+                    editor.putBoolean(BatteryInfo.KEY_STATUS_OBSERVED_ONLY, false)
+                }
+            }
+        }
+        if (connected == null) PowerConnection.clear(editor)
+        editor.putInt(BOOT, boot)
+    }
+
+    // Before 2.2.4 the status had only a wall time. A later history sample anchors it to this boot.
+    private fun legacyStatusStart(values: Map<String, *>, boot: Int, elapsed: Long, wall: Long): Long? {
+        val sample = BatteryHistorySampler.restoreElapsed(
+            values["history_sample_elapsed"] as? Long ?: -1L,
+            values["history_sample_boot"] as? Int ?: -1,
+            boot,
+            elapsed,
+        ) ?: return null
+        val since = values[BatteryInfo.KEY_LAST_STATUS_CTM] as? Long ?: 0L
+        val start = elapsed - (wall - since)
+        return start.takeIf { since in 1..wall && it in 0..sample }
+    }
+
     fun stop(preferences: SharedPreferences) {
         initialized = false
         unplugged = false
         connected = null
         preferences.edit().also {
             PowerConnection.clear(it)
-            it.remove(BOOT)
+            it.putInt(BOOT, -1)
         }.apply()
     }
 

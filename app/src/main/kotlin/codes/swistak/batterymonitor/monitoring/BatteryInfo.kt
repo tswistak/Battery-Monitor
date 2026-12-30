@@ -47,6 +47,7 @@ internal class BatteryInfo {
         private const val FIELD_TARGET_PENDING = "charging_target_pending"
         private const val FIELD_CHARGING_PROFILE = "android_charging_profile"
         internal const val KEY_STATUS_ELAPSED = "last_status_elapsed"
+        internal const val KEY_STATUS_OBSERVED_ONLY = "status_observed_only"
 
         const val HEALTH_UNKNOWN: Int = 1
         const val HEALTH_GOOD: Int = 2
@@ -121,6 +122,9 @@ internal class BatteryInfo {
     var chargingTargetPending = false
     var connection: PowerConnection? = null
     var lastStatusElapsedMillis: Long? = null
+
+    var statusObservedOnly = false
+
     var hasValidLevel = true
         private set
     var chargingProfile = AndroidChargingProfile.UNKNOWN
@@ -279,8 +283,8 @@ internal class BatteryInfo {
         }
     }
 
-    fun restoreStatus(values: Map<String, *>, elapsed: Long) {
-        val start = values[KEY_STATUS_ELAPSED] as? Long ?: -1L
+    fun restoreStatus(values: Map<String, *>, elapsed: Long, legacyStart: Long? = null) {
+        val start = legacyStart ?: values[KEY_STATUS_ELAPSED] as? Long ?: -1L
         val wall = values[KEY_LAST_STATUS_CTM] as? Long ?: 0L
         val previous = values[KEY_LAST_STATUS] as? Int ?: -1
         val source = values[KEY_LAST_PLUGGED] as? Int ?: -1
@@ -289,6 +293,8 @@ internal class BatteryInfo {
         val validStatus = previous in 0..STATUS_MAX && source in 0..PLUGGED_MAX
         if (!validTime || !validStatus || level !in 0..FULL_PERCENT) return
         lastStatusElapsedMillis = start
+        // 2.2.4 stored the first observation exactly like a real transition.
+        statusObservedOnly = legacyStart == null && (values[KEY_STATUS_OBSERVED_ONLY] as? Boolean ?: true)
         lastStatusCtm = wall
         lastStatus = previous
         lastPlugged = source
@@ -316,6 +322,7 @@ internal class BatteryInfo {
         bundle.putBoolean(FIELD_TARGET_PENDING, chargingTargetPending)
         bundle.putInt(FIELD_CHARGING_PROFILE, chargingProfile.code)
         lastStatusElapsedMillis?.let { bundle.putLong(KEY_STATUS_ELAPSED, it) }
+        bundle.putBoolean(KEY_STATUS_OBSERVED_ONLY, statusObservedOnly)
         connection?.writeTo(bundle)
 
         bundle.putInt(FIELD_PREDICTION_DAYS, prediction.lastRTime.days)
@@ -367,6 +374,7 @@ internal class BatteryInfo {
         resolvedChargingTarget = TargetSource.entries.firstOrNull { it.name == source }
             ?.takeIf { target in 1..FULL_PERCENT && !chargingTargetPending }?.let { ResolvedTarget(target, it) }
         lastStatusElapsedMillis = bundle.getLong(KEY_STATUS_ELAPSED, -1L).takeIf { it >= 0L }
+        statusObservedOnly = bundle.getBoolean(KEY_STATUS_OBSERVED_ONLY)
         connection = PowerConnection.fromBundle(bundle)?.takeIf { isConnected(plugged) }
     }
 

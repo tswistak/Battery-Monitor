@@ -1512,7 +1512,7 @@ class BatteryInfoService : Service() {
 
         val resolvedFields = applyBatteryFields(fields, fallback, voltageSource, times)
         observedElapsedMillis = observedElapsed
-        sessions!!.observe(info!!, observedElapsed, historyBootCount, spService, spsEditor!!)
+        sessions!!.observe(info!!, observedElapsed, now, historyBootCount, spService, spsEditor!!)
         info!!.remainingChargeUah = remainingCharge ?: fallback?.remainingChargeUah
         val remainingChargeSource = if (remainingCharge != null) {
             "BatteryManager / BATTERY_PROPERTY_CHARGE_COUNTER"
@@ -2055,14 +2055,7 @@ class BatteryInfoService : Service() {
                     } ?: getString(R.string.remaining_charge_unavailable)
                 }
 
-                SettingsContract.VITAL_SIGN_STATUS_DURATION -> {
-                    val durationMinutes = statusMinutes()
-                    DurationFormatter.formatShort(
-                        res,
-                        durationMinutes,
-                        longDurationFormat(),
-                    )
-                }
+                SettingsContract.VITAL_SIGN_STATUS_DURATION -> statusDurationText()
 
                 else -> null
             }
@@ -2099,17 +2092,25 @@ class BatteryInfoService : Service() {
     private fun statusMinutes(): Int =
         (statusDurationMillis() / (60 * 1000)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
+    private fun statusDurationText(): String {
+        val duration = DurationFormatter.formatShort(res, statusMinutes(), longDurationFormat())
+        return if (info!!.statusObservedOnly) "≥$duration" else duration
+    }
+
     private fun statusDurationLine(): String {
         val statusDuration = statusDurationMillis()
-        if (info!!.reachedDeviceLimit != null) {
-            return getString(
-                R.string.pref_expanded_notification_format,
-                getString(R.string.time_since_status_change),
-                DurationFormatter.formatShort(res, statusMinutes(), longDurationFormat()),
-            )
+        val battery = info!!
+        val status = DisplayStrings.statuses[battery.status]
+        val atLimit = battery.reachedDeviceLimit != null
+        if (atLimit || battery.statusObservedOnly) {
+            return if (battery.statusObservedOnly && statusMinutes() == 0) {
+                DisplayStrings.statusWithoutEstimate(battery)
+            } else {
+                val label = if (atLimit) getString(R.string.time_since_status_change) else status
+                getString(R.string.pref_expanded_notification_format, label, statusDurationText())
+            }
         }
         val statusDurationHours = ((statusDuration + (1000 * 60 * 30)) / (1000 * 60 * 60)).toInt()
-        val status = DisplayStrings.statuses[info!!.status]
         return if (statusDuration < 1000 * 60 * 60) {
             getString(
                 R.string.notification_status_since,
@@ -2190,10 +2191,13 @@ class BatteryInfoService : Service() {
             mHandler.postDelayed(runRenotify, 27000)
         }
 
-        updatedLasts = info!!.lastStatusElapsedMillis == null || info!!.lastStatus != info!!.status
+        val missedCharge = info!!.lastStatus == info!!.status && unpluggedLevelReset()
+        if (missedCharge) info!!.statusObservedOnly = true
+        updatedLasts = info!!.lastStatusElapsedMillis == null || info!!.lastStatus != info!!.status || missedCharge
         if (updatedLasts) {
             spsEditor!!.putLong(BatteryInfo.KEY_LAST_STATUS_CTM, now)
             spsEditor!!.putLong(BatteryInfo.KEY_STATUS_ELAPSED, observedElapsedMillis)
+            spsEditor!!.putBoolean(BatteryInfo.KEY_STATUS_OBSERVED_ONLY, info!!.statusObservedOnly)
             spsEditor!!.putInt(BatteryInfo.KEY_LAST_STATUS, info!!.status)
             spsEditor!!.putInt(BatteryInfo.KEY_LAST_PERCENT, if (info!!.hasValidLevel) info!!.percent else -1)
         }
