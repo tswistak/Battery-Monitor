@@ -23,6 +23,8 @@ import android.os.ResultReceiver
 import androidx.core.content.edit
 import codes.swistak.batterymonitor.common.DisplayStrings
 import codes.swistak.batterymonitor.common.DurationFormatter
+import codes.swistak.batterymonitor.logs.LogDatabase
+import codes.swistak.batterymonitor.logs.LogRecord
 import codes.swistak.batterymonitor.monitoring.charginglimit.AndroidBatteryChargingStateReader
 import codes.swistak.batterymonitor.monitoring.charginglimit.BatteryContext
 import codes.swistak.batterymonitor.monitoring.charginglimit.CHARGING_LIMIT_CACHE_MS
@@ -62,6 +64,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
@@ -494,6 +497,131 @@ class ChargingSessionTest {
         val unplugged = live.observe(150, 0, BatteryInfo.STATUS_UNPLUGGED)
         assertTrue(unplugged.statusObservedOnly)
         assertFalse(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_150_000L))))
+    }
+
+    private fun saved224Session() {
+        saveLegacyUnplug(wall = 1_180_000L)
+        prefs.edit {
+            putInt("battery_session_boot", 1)
+            putLong(BatteryInfo.KEY_STATUS_ELAPSED, 180_000L)
+            putInt(BatteryInfo.KEY_LAST_PERCENT, 86)
+            putLong("history_sample_elapsed", 300_000L)
+        }
+    }
+
+    private fun prepareHistory(plugged: Int = 0, seconds: Long = 310L): Boolean {
+        live.set("historyBootCount", live.boot)
+        live.set("mHandler", Handler(Looper.getMainLooper()))
+        val intent = Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, plugged)
+        val elapsed = seconds * 1000
+        val reading = live.service.PendingBatteryUpdate(intent, BatteryMeasurementTime(1_000_000L + elapsed, elapsed))
+        return live.service.prepareUnplugRecovery(reading)
+    }
+
+    private fun withUnplugHistory(seconds: Long = 310L, check: () -> Unit) {
+        val database = LogDatabase(app)
+        try {
+            val records = listOf(
+                LogRecord(LogDatabase.encodeStatus(charging, ac, LogDatabase.STATUS_NEW), 87, 1_010_000L, null, null),
+                LogRecord(LogDatabase.encodeStatus(0, 0, LogDatabase.STATUS_NEW), 87, 1_060_000L, null, null),
+                LogRecord(LogDatabase.encodeStatus(0, 0, LogDatabase.STATUS_OLD), 86, 1_180_000L, null, null),
+                LogRecord(LogDatabase.encodeStatus(0, 0, LogDatabase.STATUS_SAMPLE), 86, 1_300_000L, null, null),
+            )
+            database.replaceAllLogs(records)
+            live.set("logDb", database)
+            assertTrue(prepareHistory(seconds = seconds))
+            BatteryInfoService.monitoringPersistence.submit {}.get(5, TimeUnit.SECONDS)
+            shadowOf(Looper.getMainLooper()).idle()
+            check()
+            assertEquals(records, database.readLogRecords { it.toList() })
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun historyRepairsTheVersion224UpdateTimeAndLevelBeforeTheFirstNotification() {
+        saved224Session()
+        withUnplugHistory {
+            val restored = live.observe(310, 0, BatteryInfo.STATUS_UNPLUGGED, 85)
+            assertEquals(1_060_000L, restored.lastStatusTimeMillis)
+            assertEquals(60_000L, restored.lastStatusElapsedMillis)
+            assertEquals(87, restored.lastPercent)
+            assertFalse(restored.statusObservedOnly)
+            assertFalse(live.changed())
+            assertTrue(live.notificationLine.contains(DisplayStrings.formatTime(app, Date(1_060_000L))))
+            val model = currentStateModel(MonitoringUiState(MonitoringAvailability.LIVE, restored))
+            val duration = model.duration(restored.observedAtMillis, 310_000L)
+            assertEquals(CurrentDurationKind.UNPLUGGED, duration?.kind)
+            assertEquals(87, duration?.startPercent)
+            assertEquals(250_000L, duration?.millis)
+        }
+        live = ServiceSession()
+        assertFalse(prepareHistory())
+        val restarted = live.observe(320, 0, BatteryInfo.STATUS_UNPLUGGED, 85, wall = 10L)
+        assertEquals(60_000L, restarted.lastStatusElapsedMillis)
+        assertEquals(87, restarted.lastPercent)
+        assertFalse(restarted.statusObservedOnly)
+    }
+
+    @Test
+    fun version224RecoveryKeepsTheOriginalUnplugAfterHoursWithoutANewSample() {
+        saved224Session()
+        val wake = 300L + 8 * 60 * 60
+        withUnplugHistory(wake) {
+            val restored = live.observe(wake, 0, BatteryInfo.STATUS_UNPLUGGED, 82)
+            assertFalse(restored.statusObservedOnly)
+            assertEquals(1_060_000L, restored.lastStatusTimeMillis)
+            assertEquals(60_000L, restored.lastStatusElapsedMillis)
+            assertEquals(87, restored.lastPercent)
+        }
+    }
+
+    @Test
+    fun historyCanSupplyAMissingStartButCannotOverrideANewConnection() {
+        saved224Session()
+        prefs.edit {
+            remove(BatteryInfo.KEY_LAST_STATUS_CTM)
+            remove(BatteryInfo.KEY_LAST_PERCENT)
+        }
+        withUnplugHistory {
+            val restored = live.observe(310, 0, BatteryInfo.STATUS_UNPLUGGED, 85)
+            assertEquals(60_000L, restored.lastStatusElapsedMillis)
+            assertEquals(87, restored.lastPercent)
+            val connected = live.observe(315, ac, charging, 85)
+            assertEquals(315_000L, connected.connectionStartElapsedMillis)
+            val next = live.observe(317, 0, BatteryInfo.STATUS_UNPLUGGED, 86)
+            assertEquals(317_000L, next.lastStatusElapsedMillis)
+            assertEquals(86, next.lastPercent)
+        }
+    }
+
+    @Test
+    fun historyCannotBeReusedForALaterReadingIfTheInitialAcquisitionFailed() {
+        saved224Session()
+        withUnplugHistory {
+            val later = live.observe(400, 0, BatteryInfo.STATUS_UNPLUGGED, 85)
+            assertTrue(later.statusObservedOnly)
+            assertEquals(180_000L, later.lastStatusElapsedMillis)
+            assertEquals(86, later.lastPercent)
+        }
+    }
+
+    @Test
+    fun recoveryRequiresLoggingAnUnpluggedReadingAndTheSameBootWithoutAStop() {
+        saved224Session()
+        assertFalse(prepareHistory(ac))
+        prefs.edit { putBoolean(SettingsContract.KEY_ENABLE_LOGGING, false) }
+        assertFalse(prepareHistory())
+        prefs.edit { putBoolean(SettingsContract.KEY_ENABLE_LOGGING, true) }
+        live = ServiceSession(boot = 2)
+        assertFalse(prepareHistory())
+        live = ServiceSession()
+        prefs.edit { remove("battery_session_boot") }
+        assertFalse(prepareHistory())
+        live = ServiceSession()
+        BatterySessions().stop(prefs)
+        assertFalse(prepareHistory())
     }
 
     @Test
