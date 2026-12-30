@@ -1,0 +1,50 @@
+Battery Monitor je jednoduchá a praktická aplikace pro Android, se kterou můžete sledovat stav baterie svého zařízení.
+
+Získejte rychlý přehled o baterii, nastavte si užitečné alarmy a sledujte průběh nabíjení a vybíjení.
+
+<b>⭐ Hlavní funkce:</b>
+
+- aktuální údaje o baterii a odhady doby nabíjení a vybíjení
+- historie baterie s interaktivními grafy
+- nastavitelné alarmy podle úrovně nabití, teploty a kondice baterie
+- trvalé oznámení a na kompatibilních zařízeních s Androidem 16 a novějším také živé aktualizace
+- přizpůsobitelné widgety na plochu
+- ruční nebo automatický export historie do formátu CSV nebo JSON, zálohování a obnovení nastavení
+- volitelná diagnostika s využitím oprávnění udělených přes ADB, služby Shizuku nebo přístupu root
+- místní zpracování údajů o baterii a zařízení
+
+<b>🔋 Aktuální údaje o baterii</b>
+
+Zkontrolujte úroveň nabití, stav nabíjení, teplotu, napětí, proud a další hodnoty, které vaše zařízení poskytuje. Zjistěte, jak dlouho bude přibližně trvat nabíjení nebo vybíjení, a to i do vámi zvolené úrovně nabití.
+
+<b>📲 Oznámení o stavu baterie</b>
+
+Díky trvalému oznámení budete mít údaje o baterii stále na očích. Sami si vyberete, které podrobnosti se v něm zobrazí. Na kompatibilních zařízeních s Androidem 16 nebo novějším můžete využít i živé aktualizace.
+
+<b>🔔 Alarmy baterie</b>
+
+Aplikace vás upozorní, když se baterie plně nabije nebo když úroveň nabití překročí zvolenou hranici či pod ni klesne. Můžete si také nastavit alarmy pro vysokou nebo nízkou teplotu baterie a pro problémy s její kondicí, které nahlásí Android.
+
+<b>📊 Historie a export</b>
+
+Prohlédněte si průběh nabíjení a vybíjení v interaktivních grafech a filtrujte historii událostí. Vyberte časové období nebo porovnejte dvě měření v grafu přes celou obrazovku. Pro další analýzu můžete historii exportovat do formátu CSV nebo JSON. K dispozici je i automatický export.
+
+<b>🧩 Widgety</b>
+
+Stav baterie, podrobné hodnoty nebo vývoj za poslední dobu uvidíte přímo na ploše, aniž byste museli otevírat aplikaci. Obsah i vzhled widgetů si můžete přizpůsobit.
+
+<b>💾 Zálohování a obnovení</b>
+
+Zálohujte si nastavení, alarmy a historii baterie a v případě potřeby je obnovte.
+
+<b>🎨 Vzhled a kompatibilita</b>
+
+Vyberte si světlý, tmavý nebo zcela černý motiv. Na podporovaných zařízeních můžete použít i dynamické barvy. Battery Monitor vyžaduje Android 8.0 nebo novější. Oprávnění udělená přes ADB, služba Shizuku nebo přístup root mohou na podporovaných zařízeních zpřístupnit další údaje. Pro běžné sledování baterie stačí standardní oprávnění systému Android.
+
+<b>🔒 Soukromí</b>
+
+Údaje o baterii a zařízení se zpracovávají místně. Battery Monitor neodesílá údaje ze sledování baterie na externí servery. Soubory, které exportujete nebo sdílíte, mohou obsahovat informace o zařízení.
+
+<b>📜 O projektu</b>
+
+Battery Monitor je pokračováním aplikace Battery Indicator Pro / BatteryBot Pro pod novým názvem. Vývoj pokračuje s ohledem na současné verze Androidu.

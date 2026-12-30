@@ -1,0 +1,50 @@
+Battery Monitor là ứng dụng Android đơn giản và thiết thực giúp bạn theo dõi pin của thiết bị.
+
+Xem nhanh thông tin pin, nhận cảnh báo hữu ích và theo dõi quá trình sạc, xả pin theo thời gian.
+
+<b>⭐ Tính năng chính:</b>
+
+- số đo pin hiện tại và thời gian sạc, xả pin ước tính
+- lịch sử pin với biểu đồ tương tác
+- báo động có thể tùy chỉnh theo mức pin, nhiệt độ và sức khỏe pin
+- thông báo thường trực và tính năng Thông tin cập nhật trực tiếp trên các thiết bị tương thích chạy Android 16 trở lên
+- tiện ích có thể tùy chỉnh trên màn hình chính
+- xuất lịch sử thủ công hoặc tự động sang CSV hoặc JSON, sao lưu và khôi phục cài đặt
+- tùy chọn chẩn đoán bằng quyền được cấp qua ADB, Shizuku hoặc quyền root
+- xử lý thông tin pin và thiết bị ngay trên thiết bị
+
+<b>🔋 Thông tin pin hiện tại</b>
+
+Xem mức pin, trạng thái sạc, nhiệt độ, điện áp, dòng điện và các số đo khác mà thiết bị cung cấp. Kiểm tra thời gian sạc và xả pin ước tính, kể cả thời gian để pin đạt đến mức bạn chọn.
+
+<b>📲 Thông báo trạng thái pin</b>
+
+Luôn xem được thông tin pin qua thông báo thường trực và chọn các chi tiết bạn muốn hiển thị. Trên thiết bị tương thích chạy Android 16 trở lên, bạn cũng có thể dùng tính năng Thông tin cập nhật trực tiếp.
+
+<b>🔔 Báo động pin</b>
+
+Nhận thông báo khi pin đã sạc đầy, khi mức pin tăng lên trên hoặc giảm xuống dưới ngưỡng bạn chọn, hay khi nhiệt độ pin quá cao hoặc quá thấp. Bạn cũng có thể bật báo động khi Android phát hiện sự cố về sức khỏe pin.
+
+<b>📊 Lịch sử và xuất dữ liệu</b>
+
+Xem lại quá trình sạc và xả pin theo thời gian bằng biểu đồ tương tác và lọc lịch sử sự kiện. Chọn khoảng thời gian hoặc so sánh hai số đo trên biểu đồ toàn màn hình. Xuất lịch sử dưới dạng CSV hoặc JSON để phân tích thêm. Bạn cũng có thể bật tính năng xuất tự động.
+
+<b>🧩 Tiện ích</b>
+
+Xem trạng thái pin, số đo chi tiết hoặc xu hướng gần đây ngay trên màn hình chính mà không cần mở ứng dụng. Tùy chỉnh nội dung và giao diện của tiện ích theo ý bạn.
+
+<b>💾 Sao lưu và khôi phục</b>
+
+Sao lưu cài đặt, báo động và lịch sử pin để khôi phục khi cần.
+
+<b>🎨 Giao diện và khả năng tương thích</b>
+
+Chọn giao diện sáng, tối hoặc đen tuyền và dùng màu động trên các thiết bị có hỗ trợ. Battery Monitor yêu cầu Android 8.0 trở lên. Trên các thiết bị được hỗ trợ, bạn có thể xem thêm số đo nhờ quyền được cấp qua ADB, Shizuku hoặc quyền root. Các quyền Android thông thường là đủ để theo dõi pin hằng ngày.
+
+<b>🔒 Quyền riêng tư</b>
+
+Thông tin pin và thiết bị được xử lý ngay trên thiết bị. Battery Monitor không gửi dữ liệu theo dõi đến máy chủ bên ngoài. Các tệp bạn xuất hoặc chia sẻ có thể chứa thông tin thiết bị.
+
+<b>📜 Lịch sử dự án</b>
+
+Battery Monitor là phiên bản kế thừa của Battery Indicator Pro / BatteryBot Pro với tên mới. Ứng dụng tiếp tục được phát triển cho các phiên bản Android hiện đại.

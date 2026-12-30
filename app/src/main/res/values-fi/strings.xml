@@ -1,0 +1,1292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_launcher_name" formatted="false">Battery Monitor</string>
+    <string name="yes" formatted="false">Kyllä</string>
+    <string name="okay" formatted="false">OK</string>
+    <string name="cancel" formatted="false">Peruuta</string>
+    <string name="currently_set_to" formatted="false">"Nykyinen asetus: "</string>
+    <string name="currently_disabled" formatted="false">Ei käytössä</string>
+    <string name="settings_numeric_value">Arvo</string>
+    <string name="settings_move_item_up">Siirrä %1$s ylemmäs</string>
+    <string name="settings_move_item_down">Siirrä %1$s alemmas</string>
+    <string name="settings_operation_processing">Käsitellään…</string>
+
+    <string name="nav_battery_group">Akku</string>
+    <string name="nav_current">Nykytila</string>
+    <string name="nav_history">Historia</string>
+    <string name="nav_alarms">Hälytykset</string>
+    <string name="nav_tools_group">Työkalut ja sovellus</string>
+    <string name="nav_diagnostics">Diagnostiikka</string>
+    <string name="nav_settings">Asetukset</string>
+    <string name="nav_help">Ohje ja tietoja</string>
+    <string name="nav_help_version">%1$s %2$s</string>
+    <string name="nav_open_menu">Avaa valikko</string>
+    <string name="nav_focus_menu">Siirrä kohdistus valikkoon</string>
+    <string name="nav_close_menu">Sulje valikko</string>
+    <string name="nav_up">Siirry ylätasolle</string>
+    <string name="nav_actions">Lisää toimintoja</string>
+    <string name="tab_current_info" formatted="false">Nykytila</string>
+    <string name="tab_history" formatted="false">Historia</string>
+    <string name="menu_help" formatted="false">Ohje</string>
+
+    <string name="rating_title">Arvostele Battery Monitor</string>
+    <string name="rating_description">Palautteesi auttaa kehittämään Battery Monitoria.</string>
+    <string name="rating_dismiss">Ei kiitos</string>
+    <string name="rating_action">Arvostele Google Playssa</string>
+    <string name="rating_open_failed">Sovelluksen Google Play ‑sivua ei voitu avata.</string>
+
+    <string name="current_monitor_data">Seurantatiedot · %1$s</string>
+    <string name="current_last_reading">Viimeisin lukema · %1$s</string>
+    <string name="current_waiting">Odotetaan seurantatietoja</string>
+    <string name="current_monitor_disabled">Seuranta ei ole käytössä</string>
+    <string name="current_stale">Seurantatiedot ovat vanhentuneet</string>
+    <string name="current_monitor_action">Tarkista seurannan tila kohdasta ”Diagnostiikka”.</string>
+    <string name="current_monitor_attention">Seuranta vaatii huomiota</string>
+    <string name="current_notifications_off">Ilmoitukset eivät ole käytössä</string>
+    <string name="current_notifications_off_body">Battery Monitorin ilmoitukset on poistettu käytöstä. Tarkista ilmoitusasetukset, jotta saat taas hälytyksiä.</string>
+    <string name="current_power_optimized">Taustatoimintaa saatetaan rajoittaa</string>
+    <string name="current_power_optimized_body">Androidin akun käytön optimointi voi viivästyttää seurantatietojen päivittymistä. Jos päivitykset lakkaavat, tarkista sovelluksen akkuasetukset.</string>
+    <string name="current_paused">Kytketty virtalähteeseen · Ei lataudu</string>
+    <string name="current_target_reached">Tavoitetaso %1$d %% saavutettu</string>
+    <string name="current_below_target">Alle tavoitetason %1$d %%</string>
+    <string name="current_low">Akun varaus on erittäin vähissä</string>
+    <string name="current_low_body">Tarkista käytössä olevat hälytykset ja kytke laite tarvittaessa virtalähteeseen.</string>
+    <string name="status_unknown" formatted="false">Tuntematon</string>
+    <string name="status_unplugged" formatted="false">Irrotettu virtalähteestä</string>
+    <string name="status_plugged_in" formatted="false">Kytketty virtalähteeseen</string>
+    <string name="status_charging" formatted="false">Latautuu</string>
+    <string name="status_discharging" formatted="false">Purkautuu</string>
+    <string name="status_not_charging" formatted="false">Ei lataudu</string>
+    <string name="status_fully_charged" formatted="false">Ladattu täyteen</string>
+    <string name="status_boot_completed" formatted="false">Käynnistys valmis</string>
+    <string name="plugged_unplugged" formatted="false">Irrotettu virtalähteestä</string>
+    <string name="plugged_ac" formatted="false">(Verkkovirta)</string>
+    <string name="plugged_usb" formatted="false">(USB)</string>
+    <string name="plugged_wireless" formatted="false">(Langaton)</string>
+    <string name="plugged_unknown" formatted="false">(?)</string>
+    <string name="current_measurements">Mittaukset</string>
+    <string name="current_temperature">Lämpötila</string>
+    <string name="current_voltage">Jännite</string>
+    <string name="vital_sign_voltage" formatted="false">Akun jännite</string>
+    <string name="vital_sign_current_label" formatted="false">Virta</string>
+    <string name="pref_cat_battery_current_main" formatted="false">Akun virta</string>
+    <string name="remaining_charge" formatted="false">Jäljellä oleva varaus</string>
+    <string name="remaining_charge_value" formatted="true">%1$s\u00A0mAh</string>
+    <string name="remaining_charge_unavailable">Jäljellä oleva varaus ei ole saatavilla</string>
+    <string name="current_remaining_charge">Jäljellä oleva varaus: %1$s\u00A0mAh</string>
+    <string name="battery_power">Akun teho</string>
+    <string name="battery_power_explanation">Teho lasketaan akun jännitteestä ja virrasta. Arvo on positiivinen akun latautuessa ja negatiivinen sen purkautuessa. Lukema kuvaa akun puoleista tehoa, ei laturin tehoa.</string>
+    <string name="current_android_health">Tila Androidin mukaan</string>
+    <string name="current_health_explanation">Tämä Androidin ilmoittama tila ei kerro akun kuntoa prosentteina.</string>
+    <string name="health_unknown" formatted="false">Tuntematon</string>
+    <string name="health_good" formatted="false">Hyvä</string>
+    <string name="health_overheat" formatted="false">Ylikuumentunut</string>
+    <string name="health_dead" formatted="false">Käyttökelvoton</string>
+    <string name="health_overvoltage" formatted="false">Ylijännite</string>
+    <string name="health_failure" formatted="false">Vika</string>
+    <string name="health_cold" formatted="false">Kylmä</string>
+    <string name="notification_battery_health">Akun kunto</string>
+    <string name="notification_health_unknown">tuntematon</string>
+    <string name="notification_health_good">hyvä</string>
+    <string name="notification_health_overheat">ylikuumentunut</string>
+    <string name="notification_health_dead">käyttökelvoton</string>
+    <string name="notification_health_overvoltage">ylijännite</string>
+    <string name="notification_health_failure">vika</string>
+    <string name="notification_health_cold">kylmä</string>
+    <string name="current_unavailable">Ei lukemaa</string>
+    <string name="current_current_unavailable">Akun virran lukemaa ei ole saatavilla. Kohdasta ”Diagnostiikka” voi selvitä, onko syynä puuttuva käyttöoikeus tai tuen puuttuminen tietolähteeltä.</string>
+    <string name="current_detail_unit">Yksikkö: %1$s</string>
+    <string name="current_detail_source">Lähde: %1$s</string>
+    <string name="current_detail_time">Viimeisin lukema: %1$s</string>
+    <string name="current_history_off">Historian tallennus ei ole käytössä · Avaa ”Historia”</string>
+    <string name="current_system_usage">Avaa järjestelmän akun käyttötiedot</string>
+    <string name="current_usage_unavailable">Järjestelmän akun käyttötietoja ei ole saatavilla</string>
+    <string name="current_state_settings_summary" formatted="false">Nykytila-näkymän asetukset</string>
+    <string name="current_state_settings_help" formatted="false">Valitse, näytetäänkö jäljellä oleva varaus ja käytetäänkö Nykytila-näkymässä ensisijaisesti akun keskivirtaa. Virta mitataan aina, kun se on mahdollista. Kerroin korjaa virran ja lasketun tehon arvot koko sovelluksessa. Lokeihin tallennetaan alkuperäinen hetkellinen virta, jotta kerrointa voi muuttaa myöhemmin.</string>
+    <string name="pref_show_remaining_charge" formatted="false">Näytä jäljellä oleva varaus</string>
+    <string name="pref_show_remaining_charge_summary" formatted="false">Näytetäänkö laitteen ilmoittama akun jäljellä oleva varaus milliampeeritunteina (mAh)? Ristiriitaiset lukemat voidaan piilottaa automaattisesti</string>
+    <string name="pref_show_remaining_charge_help" formatted="false">Jotkin laitteet ilmoittavat epätarkkoja arvoja. Battery Monitor seuraa lukemien kehitystä sekä kerää ja tarkistaa niitä silloinkin, kun ne on piilotettu. Voit palauttaa ne näkyviin asetuksista tai muokatessasi widgetiä. Epäluotettavat lukemat voidaan merkitä Historia-näkymässä. Jos lukemat alkavat taas muuttua johdonmukaisesti, sovellus voi ehdottaa niiden palauttamista näkyviin.</string>
+    <string name="pref_battery_current_multiplier" formatted="false">Kerroin</string>
+    <string name="pref_battery_current_multiplier_help" formatted="false">Jotkin laitteet käyttävät odottamattomia yksiköitä tai etumerkkejä. Voit korjata näytettävän tuloksen kertomalla laitteen ilmoittaman arvon tällä kertoimella. Valitse ”Tunnista automaattisesti”, niin sovellus yrittää päätellä kertoimen akun lukemasta.\n
+    \n
+    Androidissa virta on yleensä positiivinen akun latautuessa ja negatiivinen sen purkautuessa. Aktiivisen latauksen aikana virta on usein noin +500…+5000\u00A0mA ja tavallisessa käytössä akun purkautuessa noin −100…−3000\u00A0mA. Lähellä nollaa olevat arvot voivat olla normaaleja, kun akku on lähes täynnä tai laite on lepotilassa. Säädä kerrointa, jos arvo näyttää noin 1000 kertaa liian pieneltä tai suurelta tai jos etumerkki on väärä.</string>
+    <string name="pref_battery_current_multiplier_detect_automatically" formatted="false">Tunnista automaattisesti</string>
+    <string name="pref_battery_current_multiplier_detection_unavailable" formatted="false">Automaattinen tunnistus ei onnistu akun nykyisessä tilassa tai nykyisellä lukemalla</string>
+    <string name="pref_battery_current_multiplier_detection_result">Kertoimeksi asetettiin automaattisesti %1$d</string>
+    <string name="pref_prefer_average_battery_current" formatted="false">Suosi keskivirtaa</string>
+    <string name="pref_prefer_average_battery_current_summary" formatted="false">Käytetäänkö viimeaikaista keskiarvoa, kun se on saatavilla?</string>
+    <string name="pref_prefer_current_avg_help" formatted="false">Jotkin laitteet ilmoittavat hetkellisen virran lisäksi viimeaikaisen keskiarvon. Keskiarvon laskentajakso vaihtelee laitteittain. Jos keskiarvoa ei ole saatavilla, Nykytila-näkymässä käytetään hetkellistä virtaa. Asetus koskee vain Nykytila-näkymää. Lokeihin tallennetaan aina alkuperäinen hetkellinen lukema.</string>
+
+    <string name="charge_assessment" formatted="false">Jäljellä olevan varauksen kehitys</string>
+    <string name="charge_warning" formatted="false">Jäljellä olevan varauksen lukema voi olla epäluotettava.</string>
+    <string name="charge_expected" formatted="false">Jäljellä olevan varauksen (mAh) pitäisi nousta ja laskea akun varausprosentin mukana. Laitteen ilmoittama arvo muuttui päinvastaiseen suuntaan.</string>
+    <string name="charge_hidden" formatted="false">Virheellisten tietojen välttämiseksi Battery Monitor piilotti jäljellä olevan varauksen automaattisesti seuraavista paikoista. Voit palauttaa sen näkyviin asetuksista tai muokatessasi widgetiä. Tarkistukset jatkuvat taustalla.</string>
+    <string name="charge_recovered" formatted="false">Viimeisimmät lukemat vaikuttavat taas johdonmukaisilta. Palautetaanko automaattisesti piilotetut tiedot näkyviin?</string>
+    <string name="charge_restore" formatted="false">Palauta näkyviin</string>
+    <string name="charge_keep" formatted="false">Pidä piilossa</string>
+    <string name="charge_widgets" formatted="false">Widgetit</string>
+    <string name="charge_consistent">Viimeisimmät lukemat vaikuttavat johdonmukaisilta</string>
+    <string name="charge_unknown">Ei tarpeeksi tietoja</string>
+    <string name="charge_frozen_pending">Jäljellä oleva varaus muuttui yhden jakson aikana vain vähän. Tarvitaan lisää tietoja.</string>
+    <string name="charge_frozen">Jäljellä olevan varauksen lukema näyttää jumiutuneen. Se muuttui usean jakson aikana vain vähän, vaikka akun varausprosentti muuttui.</string>
+
+    <string name="activity_until_charged" formatted="false">kunnes akku on täynnä</string>
+    <string name="activity_until_drained" formatted="false">kunnes akku on tyhjä</string>
+    <string name="activity_until_target" formatted="true">tasoon %1$d %% asti</string>
+    <string name="activity_target_reached" formatted="true">tavoite saavutettu (%1$d %%)</string>
+    <string name="current_no_prediction">Ei tarpeeksi tietoja arviota varten</string>
+    <string name="current_show_to_target">Näytä tasoon %1$d %% asti</string>
+    <string name="current_since_unplugged">Irrottamisesta: %1$d %% → %2$d %% · %3$s</string>
+    <string name="current_since_connected">Kytkemisestä: %1$d %% → %2$d %% · %3$s</string>
+    <string name="current_since_change">Tilan muutoksesta: %1$d %% → %2$d %% · %3$s</string>
+    <string name="current_prediction_method">Menetelmä: %1$s</string>
+    <string name="current_prediction_target">Tavoite: %1$d %%</string>
+    <string name="current_prediction_snapshot_time">Akun tilannekuva: %1$s</string>
+    <string name="current_prediction_diagnostics" formatted="false">Viimeaikaiset muutosnopeudet ja opitut keskiarvot löytyvät kohdasta ”Diagnostiikka” → ”Sovelluksen toiminta”.</string>
+    <string name="current_prediction_explanation">Arvio perustuu Battery Monitorissa valittuun ennustemenetelmään. Arvion tavoitetaso ei ohjaa latausta eikä laitteen sammumista.</string>
+    <string name="time_estimates_settings" formatted="false">Aika-arviot</string>
+    <string name="time_estimates_settings_summary" formatted="false">Valitse, miten jäljellä oleva aika lasketaan ja mihin varaustasoihin asti se arvioidaan</string>
+    <string name="time_estimates_settings_help" formatted="false">Valitse, miten Battery Monitor arvioi jäljellä olevan ajan ja mitä tavoitetasoja se käyttää. Tavoitteet koskevat myös hälytyksiä ”Lataustavoite saavutettu” ja ”Purkautumistavoite saavutettu”. Battery Monitor ei käynnistä eikä pysäytä latausta.</string>
+    <string name="pref_cat_predictor" formatted="false">Arviot jäljellä olevasta ajasta</string>
+    <string name="pref_prediction_type" formatted="false">Arvion tyyppi</string>
+    <string name="pref_prediction_type_help" formatted="false">”Herkkä” käyttää viimeisten viiden minuutin muutosnopeutta. Oletusasetus ”Maltillinen” yhdistää viimeaikaiset muutosnopeudet opittuun pitkän aikavälin keskiarvoon, jotta arvio ei muutu äkillisesti. ”Tilan muutoksesta” käyttää nykyisen lataus- tai purkautumisjakson tietoja. ”Pitkän aikavälin keskiarvo” käyttää opittua purkautumisnopeutta tai nykyiselle virtalähteelle opittua latausnopeutta. Kunnes havaintoja on tarpeeksi, arviot perustuvat tallennettuun keskiarvoon tai alkuperäiseen oletusarvoon.</string>
+    <string name="predictor_sensitive" formatted="false">Herkkä</string>
+    <string name="predictor_conservative" formatted="false">Maltillinen</string>
+    <string name="predictor_since_status_change" formatted="false">Tilan muutoksesta</string>
+    <string name="predictor_long_term_ave" formatted="false">Pitkän aikavälin keskiarvo</string>
+    <string name="pref_cat_target_levels" formatted="false">Tavoitetasot</string>
+    <string name="pref_charging_target_mode" formatted="false">Lataustavoite</string>
+    <string name="pref_charging_target_mode_help" formatted="false">”Automaattinen” käyttää laitteen kiinteää lataustavoitetta, jos Battery Monitor pystyy lukemaan sen. Muussa tapauksessa tavoite on 100 %. Mukautuvassa latauksessa tavoite on edelleen 100 %. Kun valitset ”Oma”, latausaika-arviot ja ”Lataustavoite saavutettu” ‑hälytykset perustuvat valitsemaasi tasoon.\n
+    Tunnistus voi toimia tietyissä laitteissa ja järjestelmissä etenkin pääkäyttäjän oikeuksilla tai Shizukun avulla. Tunnistus perustuu ohjelmiston ilmoittamiin tietoihin, joten saatavuutta ja tarkkuutta ei voida taata.</string>
+    <string name="charging_target_managed">Järjestelmän hallitsema lataustavoite: %1$d %%</string>
+    <string name="charging_target_unresolved" formatted="false">Suojaus on käytössä. Rajaa ei tiedetä, joten Battery Monitor käyttää tavoitetta 100 %.</string>
+    <string name="pref_charging_target_mode_summary_device" formatted="true">Laitteen lataustavoite: %1$d %%</string>
+    <string name="pref_charging_target_mode_summary_custom" formatted="false">Oma lataustavoite</string>
+    <string name="pref_charging_target_mode_summary_default" formatted="false">Laitteen kiinteää lataustavoitetta ei havaittu. Käytössä on 100 %.</string>
+    <string name="pref_charging_target_mode_summary_automatic_help" formatted="true">%1$s\n
+    \n
+    Jos arvo vaikuttaa virheelliseltä, voit auttaa parantamaan laitetunnistusta. Avaa ”Asetukset” → ”Lisäasetukset” → ”Valmistajakohtaisen lataustavoitteen diagnostiikka” ja luo raportti noudattamalla huolellisesti Ohje-osion ohjeita.</string>
+    <string name="charging_target_mode_automatic" formatted="false">Automaattinen (suositus)</string>
+    <string name="charging_target_mode_custom" formatted="false">Oma</string>
+    <string name="pref_custom_charging_target" formatted="false">Oma lataustavoite</string>
+    <string name="pref_custom_charging_target_help" formatted="false">Aseta varaustaso, johon asti latausaika arvioidaan, kun lataustavoitteeksi on valittu ”Oma”.</string>
+    <string name="pref_discharging_target" formatted="false">Purkautumistavoite</string>
+    <string name="pref_discharging_target_help" formatted="false">Aseta tavoitetaso purkautumisaika-arvioita ja ”Purkautumistavoite saavutettu” ‑hälytyksiä varten. Tämän tason alapuolella jäljellä oleva aika arvioidaan tasoon 0 % asti. Oman rajan käyttävät akun vähäisen varauksen hälytykset toimivat tästä riippumatta.</string>
+    <string name="pref_target_level_summary" formatted="true">Arvio tasoon %1$d %% asti</string>
+
+    <string name="main_notif_chan_name" formatted="false">Pääilmoitus</string>
+    <string name="live_updates_notif_chan_name" formatted="false">Reaaliaikaiset päivitykset</string>
+    <string name="notification_settings" formatted="false">Pääilmoitus</string>
+    <string name="notification_settings_summary" formatted="false">Määritä ilmoituksen sisältö ja tilapalkin ulkoasu</string>
+    <string name="notification_settings_help" formatted="false">Voit määrittää, mitä tietoja ilmoituspaneelin ilmoituksessa näytetään.\n
+    Valitse, näkyykö ilmoituskuvakkeessa akun varausprosentti vai lämpötila. Voit myös valita, näkyykö kuvakkeessa yksikön tunnus ja käytetäänkö lataukselle omaa kuvaketta. Android 16:sta alkaen tilapalkin kuvake ei välttämättä toimi kaikissa käyttöjärjestelmän muunnelmissa.\n
+    Android 16:ssa ja sitä uudemmissa versioissa voit valita, milloin reaaliaikaisten päivitysten tunniste näkyy, mitä arvoja se näyttää vuorotellen ja näkyykö siinä latausemoji. Saatavuus riippuu myös laitteesta ja järjestelmän ilmoitusasetuksista.</string>
+    <string name="notification_channels_help" formatted="false">Avaa Androidin ilmoitusasetukset, jos haluat sallia tai estää ilmoitukset tai määrittää pääilmoituksen ja kunkin hälytystyypin äänen, värinän ja toimitustavan. Hälytyssäännön käyttöönotto ei ohita ilmoituskanavan estoa.</string>
+    <string name="app_notifs_disabled_summary" formatted="false">Olet poistanut kaikki tämän sovelluksen ilmoitukset käytöstä. Käytä näitä asetuksia ottamalla ilmoitukset käyttöön</string>
+    <string name="main_notifs_disabled_summary" formatted="false">Olet poistanut tämän sovelluksen pääilmoituksen käytöstä. Käytä näitä asetuksia ottamalla pääilmoitus käyttöön</string>
+    <string name="settings_notification_disabled">Ota sovelluksen ilmoitukset ja pääilmoituskanava käyttöön, jotta voit muokata tätä asetusta</string>
+    <string name="notifications_onboarding_message">Battery Monitor tarvitsee luvan näyttää akun varaustaso tilapalkissa ja ilmoittaa hälytyksistä.\n
+    \n
+    Huom. Luvan myöntäminen voi joskus sulkea sovelluksen. Jos näin käy, avaa sovellus uudelleen.</string>
+    <string name="pref_cat_channel_settings" formatted="false">Ilmoituskanavien asetukset</string>
+    <string name="pref_manage_main_channel" formatted="false">Hallinnoi pääkanavaa</string>
+    <string name="pref_manage_main_channel_summary" formatted="false">Avaa pääilmoituskanavan asetukset Androidissa</string>
+    <string name="pref_cat_notification_content" formatted="false">Sisältö</string>
+    <string name="pref_top_line_content" formatted="false">Ylärivin sisältö</string>
+    <string name="pref_top_line_content_help" formatted="false">Valitse ilmoituksen yläriville ”Jäljellä oleva aika”, ”Aika tilan muutoksesta” tai määrittämäsi ”Akun tiedot”.</string>
+    <string name="pref_bottom_line_content" formatted="false">Alarivin sisältö</string>
+    <string name="pref_bottom_line_content_help" formatted="false">Alariville voi valita samat tiedot kuin yläriville.</string>
+    <string name="time_remaining" formatted="false">Jäljellä oleva aika</string>
+    <string name="time_since_status_change" formatted="false">Aika tilan muutoksesta</string>
+    <string name="vital_signs" formatted="false">Akun tiedot</string>
+    <string name="notification_until_charged" formatted="true">Täyteen lataukseen %1$s</string>
+    <string name="notification_until_drained_mixed" formatted="true">Jäljellä %1$s</string>
+    <plurals name="notification_until_drained_days">
+        <item quantity="one">Jäljellä %1$s</item>
+        <item quantity="other">Jäljellä %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_hours">
+        <item quantity="one">Jäljellä %1$s</item>
+        <item quantity="other">Jäljellä %1$s</item>
+    </plurals>
+    <plurals name="notification_until_drained_minutes">
+        <item quantity="one">Jäljellä %1$s</item>
+        <item quantity="other">Jäljellä %1$s</item>
+    </plurals>
+    <string name="pref_time_remaining_verbosity" formatted="false">Jäljellä olevan ajan esitystapa</string>
+    <string name="pref_time_remaining_verbosity_help" formatted="false">Laitteita on monenkokoisia, joten useimmilla kielillä käytetään lyhenteitä, jotta jäljellä olevan ajan arvio mahtuu ilmoitusalueelle. Jos arvio ei silti mahdu, valitse ”Tiivis”. Jos tilaa on runsaasti, voit valita ”Laaja”.</string>
+    <string name="condensed" formatted="false">Tiivis</string>
+    <string name="normal" formatted="false">Normaali</string>
+    <string name="verbose" formatted="false">Laaja</string>
+    <string name="pref_vital_signs_content" formatted="false">Akun tietojen sisältö</string>
+    <string name="pref_vital_signs_content_summary" formatted="false">Mitkä arvot näytetään kohdassa ”Akun tiedot” ja missä järjestyksessä?</string>
+    <string name="pref_vital_signs_content_help" formatted="false">Valitse arvot ja järjestä ne siirtopainikkeilla. Voit myös poistaa kaikki valinnat.</string>
+    <string name="pref_expanded_notification" formatted="false">Näytä ilmoituksen lisätiedot</string>
+    <string name="pref_expanded_notification_summary" formatted="false">Näytetäänkö laajennetussa ilmoituksessa tarkat tiedot otsikoineen?</string>
+    <string name="pref_expanded_notification_help" formatted="false">Kun asetus on käytössä, laajennetussa pääilmoituksessa näkyvät ”Jäljellä oleva aika”, ”Aika tilan muutoksesta” ja kukin ”Akun tiedot” ‑kohdan arvo omalla otsikoidulla rivillään yhden yhteenvetorivin sijaan.</string>
+    <string name="pref_expanded_notification_format" formatted="true">%1$s: %2$s</string>
+    <string name="status_bar_icon_settings" formatted="false">Tilapalkin kuvake</string>
+    <string name="status_bar_icon_availability_help" formatted="false">Android 16:sta alkaen tilapalkin kuvake ei välttämättä toimi kaikissa käyttöjärjestelmän muunnelmissa.</string>
+    <string name="pref_icon_content" formatted="false">Kuvakkeen sisältö</string>
+    <string name="pref_icon_content_help" formatted="false">Valitse, näytetäänkö tilapalkin kuvakkeessa akun varausprosentti vai lämpötila. Lämpötila näytetään valitsemassasi yksikössä.</string>
+    <string name="pref_content_percent" formatted="false">Akun varausprosentti</string>
+    <string name="pref_content_temperature" formatted="false">Akun lämpötila</string>
+    <string name="pref_show_icon_unit" formatted="false">Näytä yksikön tunnus</string>
+    <string name="pref_show_icon_unit_summary" formatted="false">Näytetäänkö tilapalkin kuvakkeessa arvon vieressä yksikön tunnus?</string>
+    <string name="pref_show_icon_unit_help" formatted="false">Kun asetus on käytössä, kuvakkeessa näkyy akun varausprosentin yhteydessä prosenttimerkki ja lämpötilan yhteydessä astemerkki. Poista asetus käytöstä, jos haluat nähdä pelkän luvun.</string>
+    <string name="pref_indicate_charging" formatted="false">Ilmaise lataus</string>
+    <string name="pref_indicate_charging_summary" formatted="false">Muutetaanko kuvaketta latauksen ajaksi?</string>
+    <string name="pref_indicate_charging_help" formatted="false">Latauksen aikana kuvakkeessa voi näkyä salama luvun alapuolella. Poista asetus käytöstä, jos haluat kuvakkeen pysyvän aina samanlaisena.</string>
+    <string name="status_bar_chip_settings" formatted="false">Tilapalkin tunniste</string>
+    <string name="status_bar_chip_availability_help" formatted="false">Saatavuus riippuu myös laitteesta ja järjestelmän ilmoitusasetuksista.</string>
+    <string name="settings_live_update_summary">Salli tai estä korostetut akkuilmoitukset Androidin asetuksissa</string>
+    <string name="settings_live_update_help">Salli tai estä korostetut akkuilmoitukset Androidin asetuksissa.</string>
+    <string name="live_updates_onboarding_title">Tilapalkin akkutunniste</string>
+    <string name="live_updates_onboarding_message_on">Laitteesi voi näyttää akun varausprosentin tilapalkin tunnisteessa. Toiminto on oletuksena käytössä.\n
+    \n
+    Jos haluat käyttää perinteistä ilmoituskuvaketta, voit poistaa \"Reaaliaikaiset päivitykset\" käytöstä tämän sovelluksen asetuksista Androidissa.\n
+    \n
+    Huom. Luvan myöntäminen voi joskus sulkea sovelluksen. Jos näin käy, avaa sovellus uudelleen.</string>
+    <string name="live_updates_onboarding_message_off">Laitteesi voi näyttää akun varausprosentin tilapalkin tunnisteessa, mutta toiminto on poistettu käytöstä järjestelmäasetuksissa.\n
+    \n
+    Parhaan käyttökokemuksen saat ottamalla toiminnon käyttöön. Jos haluat käyttää perinteistä ilmoituskuvaketta, voit jättää toiminnon pois käytöstä.\n
+    \n
+    Huom. Luvan myöntäminen voi joskus sulkea sovelluksen. Jos näin käy, avaa sovellus uudelleen.</string>
+    <string name="live_updates_onboarding_positive_on">Selvä</string>
+    <string name="live_updates_onboarding_positive_off">Siirry asetuksiin</string>
+    <string name="live_updates_onboarding_negative_off">Sulje</string>
+    <string name="pref_live_update_display" formatted="false">Näytä reaaliaikainen päivitys</string>
+    <string name="pref_live_update_display_summary" formatted="false">Näytä tilapalkissa:</string>
+    <string name="pref_live_update_display_help" formatted="false">Valitse, milloin reaaliaikaisen päivityksen tunniste näkyy tilapalkissa.</string>
+    <string name="pref_live_update_display_charging" formatted="false">Vain latauksen aikana</string>
+    <string name="pref_live_update_keep_main_notification" formatted="false">Säilytä pääilmoitus</string>
+    <string name="pref_live_update_keep_main_notification_summary" formatted="false">Näytetäänkö pääilmoitus reaaliaikaisen päivityksen aikana?</string>
+    <string name="pref_live_update_keep_main_notification_help" formatted="false">Kun asetus on käytössä, pääilmoitus pysyy näkyvissä tilapalkin tunnisteen lisäksi.</string>
+    <string name="pref_expanded_live_update" formatted="false">Näytä reaaliaikaisen päivityksen lisätiedot</string>
+    <string name="pref_expanded_live_update_summary" formatted="false">Näytetäänkö reaaliaikaisen päivityksen ilmoituksessa tarkat tiedot otsikoineen?</string>
+    <string name="pref_expanded_live_update_help" formatted="false">Reaaliaikaisten päivitysten ilmoitukset näytetään aina laajennettuina. Kun asetus on käytössä, ilmoituksessa näkyvät ”Jäljellä oleva aika”, ”Aika tilan muutoksesta” ja kukin ”Akun tiedot” ‑kohdan arvo omalla otsikoidulla rivillään.</string>
+    <string name="pref_chip_content" formatted="false">Tunnisteen sisältö</string>
+    <string name="pref_chip_content_summary" formatted="false">Mitkä arvot tunnisteessa näytetään ja missä järjestyksessä?</string>
+    <string name="pref_chip_content_help" formatted="false">Valitse tilapalkin tunnisteessa vuorottelevat arvot ja järjestä ne haluamallasi tavalla. Vähintään yksi arvo on valittava.</string>
+    <string name="pref_chip_switching_interval" formatted="false">Vaihtoväli</string>
+    <string name="pref_chip_switching_interval_summary" formatted="false">Valitse, kuinka usein tunnisteessa siirrytään seuraavaan valittuun arvoon</string>
+    <string name="pref_chip_switching_interval_help" formatted="false">Valitse, kuinka usein tunnisteessa siirrytään seuraavaan valittuun arvoon. Asetus on käytettävissä, kun olet valinnut useamman kuin yhden arvon eikä ”Näytä reaaliaikainen päivitys” ‑asetuksena ole ”Ei koskaan”.</string>
+    <string name="pref_chip_switching_interval_custom_message" formatted="false">Anna vaihtoväli sekunteina (1–3600).</string>
+    <string name="pref_chip_switching_interval_error" formatted="false">Anna arvo väliltä 1–3600.</string>
+    <string name="chip_switching_interval_2_seconds" formatted="false">2\u00A0sekuntia</string>
+    <string name="chip_switching_interval_5_seconds" formatted="false">5\u00A0sekuntia</string>
+    <string name="chip_switching_interval_10_seconds" formatted="false">10\u00A0sekuntia</string>
+    <string name="chip_switching_interval_15_seconds" formatted="false">15\u00A0sekuntia</string>
+    <string name="chip_switching_interval_30_seconds" formatted="false">30\u00A0sekuntia</string>
+    <string name="chip_switching_interval_custom">Oma</string>
+    <string name="pref_chip_indicate_charging" formatted="false">Näytä latausemoji</string>
+    <string name="pref_chip_indicate_charging_summary" formatted="false">Näytetäänkö salamaemoji, kun akku latautuu tai on täynnä?</string>
+    <string name="pref_chip_indicate_charging_help" formatted="false">Kun asetus on käytössä, tilapalkin tunnisteessa näkyy arvon vieressä salamaemoji akun latautuessa tai ollessa täynnä.</string>
+
+    <string name="alarm_settings_subtitle" formatted="false">Hälytysasetukset</string>
+    <string name="alarm_settings" formatted="false">Hälytykset</string>
+    <string name="alarm_settings_help" formatted="false">Battery Monitor voi ilmoittaa sinulle, kun akun tila täyttää tietyn ehdon, esimerkiksi kun akku on latautunut täyteen tai varaus laskee alle 20 %:n.</string>
+    <string name="alarms_overview_channels_help" formatted="false">Kaikki kahdeksan hälytystyyppiä ovat aina käytettävissä. Ota tapahtumahälytykset käyttöön suoraan tai valitse varaus- tai lämpötilahälytyksen kohdalta ”Lisää raja-arvo”. Käytöstä poistetut arvot säilyvät luettelossa. Raja-arvot käyttävät oletuksena hälytystyyppinsä yhteisiä ilmoitusasetuksia. Raja-arvon kolmen pisteen valikossa voit luoda omat asetukset ja hallita erillistä Androidin ilmoituskanavaa. Saman hälytyksen kopiot näkyvät yhtenä hälytyksenä, ja kytkin vaikuttaa kaikkiin kopioihin. Lataus- ja purkautumishälytykset noudattavat aika-arvioiden tavoitetasoja eivätkä ohjaa latausta. Kanavan estäminen tai seurannan pysäyttäminen ei muuta tallennettuja kytkinten asentoja.\n
+    Avaa Androidin ilmoitusasetukset, jos haluat sallia tai estää ilmoitukset tai määrittää kunkin kanavan äänen, värinän ja toimitustavan. Hälytyssäännön käyttöönotto ei ohita ilmoituskanavan estoa.</string>
+    <plurals name="alarms_active_count">
+        <item quantity="one">%1$d hälytys käytössä</item>
+        <item quantity="other">%1$d hälytystä käytössä</item>
+    </plurals>
+    <string name="channel_group_name_alarms" formatted="false">Hälytykset</string>
+    <string name="alarm_notification_title">Akkuhälytys</string>
+    <string name="alarm_type_fully_charged" formatted="false">Ladattu täyteen</string>
+    <string name="alarm_fully_charged" formatted="false">Akku on nyt ladattu täyteen</string>
+    <string name="alarms_targets_group">Lataus- ja purkautumistavoitteet</string>
+    <string name="alarms_charging_target">Lataustavoite saavutettu</string>
+    <string name="alarm_type_charging_target_reached" formatted="false">Lataustavoite saavutettu</string>
+    <string name="alarm_charging_target_reached" formatted="true">Lataustavoite saavutettu: %1$d %%</string>
+    <string name="alarms_discharging_target">Purkautumistavoite saavutettu</string>
+    <string name="alarm_type_discharging_target_reached" formatted="false">Purkautumistavoite saavutettu</string>
+    <string name="alarm_discharging_target_reached" formatted="true">Purkautumistavoite saavutettu: %1$d %%</string>
+    <string name="alarm_type_charge_drops" formatted="false">Kun varaus laskee tasolle</string>
+    <string name="alarm_charge_drops" formatted="false">"Akun varaus laski seuraavalle tasolle tai sen alle: "</string>
+    <string name="alarm_type_charge_rises" formatted="false">Kun varaus nousee tasolle</string>
+    <string name="alarm_charge_rises" formatted="false">"Akun varaus nousi seuraavalle tasolle tai sen yli: "</string>
+    <string name="alarm_type_temperature_drops" formatted="false">Kun lämpötila laskee arvoon</string>
+    <string name="alarm_temp_drops" formatted="false">"Akun lämpötila laski seuraavaan arvoon tai sen alle: "</string>
+    <string name="alarm_type_temperature_rises" formatted="false">Kun lämpötila nousee arvoon</string>
+    <string name="alarm_temp_rises" formatted="false">"Akun lämpötila nousi seuraavaan arvoon tai sen yli: "</string>
+    <string name="alarms_android_problem">Androidin ilmoittama ongelma</string>
+    <string name="alarms_android_problem_summary">Järjestelmän ilmoittama akkuongelma. Ei kuvaa akun kuntoa prosentteina alkuperäisestä kapasiteetista</string>
+    <string name="alarm_type_health_failure" formatted="false">Akun toimintahäiriö</string>
+    <string name="alarm_health_failure" formatted="false">"Akun kunto: "</string>
+    <string name="pref_alarm_threshold" formatted="false">Raja-arvo</string>
+    <string name="pref_alarm_threshold_help" formatted="false">Aseta varaus- ja lämpötilahälytyksille raja-arvo ja tallenna sääntö. Uudet raja-arvot otetaan käyttöön tallennettaessa. Hälytys laukeaa, kun lukema saavuttaa raja-arvon tai ohittaa sen valittuun suuntaan. Saman lukeman toistuminen rajalla ei laukaise uutta hälytystä. Jos raja on jo ohitettu, seurannan käynnistäminen tai säännön tuonti tai käyttöönotto ei laukaise hälytystä heti. Raja on saavutettava uudelleen.</string>
+    <string name="alarms_add_threshold">Lisää raja-arvo</string>
+    <string name="alarms_edit_threshold">Muokkaa raja-arvoa</string>
+    <string name="alarms_edit_existing">Muokkaa nykyistä raja-arvoa</string>
+    <string name="alarms_threshold_edit_help" formatted="false">Avaa raja-arvon vieressä oleva kolmen pisteen valikko ja valitse ”Muokkaa raja-arvoa”. Muokkaus ei muuta hälytyksen käyttötilaa. Poista hälytys avaamalla sen muokkausnäkymä, valitsemalla ”Poista hälytys” ja vahvistamalla poisto. Kaikki tämän raja-arvon kopiot poistetaan.</string>
+    <string name="alarms_new_enabled">Hälytys otetaan käyttöön lisättäessä.</string>
+    <string name="alarms_edit_keeps_enabled">Muokkaus ei muuta hälytyksen käyttötilaa.</string>
+    <string name="alarms_enabled">Käytössä</string>
+    <string name="alarms_disable">Poista käytöstä</string>
+    <string name="alarms_options">Valinnat: %1$s</string>
+    <string name="alarms_options_tooltip">Valinnat</string>
+    <string name="alarms_numeric_range">Anna kokonaisluku väliltä %1$d–%2$d.</string>
+    <string name="alarms_temperature_range">Anna luku väliltä %1$d–%2$d enintään yhden desimaalin tarkkuudella.</string>
+    <string name="alarms_duplicate">Tälle tyypille on jo määritetty sama raja-arvo.</string>
+    <string name="alarms_discard_confirmation">Hylätäänkö tähän hälytykseen tehdyt muutokset?</string>
+    <string name="alarms_discard">Hylkää</string>
+    <string name="menu_delete_alarm" formatted="false">Poista hälytys</string>
+    <string name="alarms_delete_threshold_confirmation">Poistetaanko %1$s – %2$s? Kaikki tämän raja-arvon kopiot poistetaan.</string>
+    <string name="alarms_notifications_disabled">Ilmoitukset on poistettu käytöstä. Ota ne käyttöön Androidin asetuksista, jotta saat hälytysilmoituksia.</string>
+    <string name="alarm_notifs_disabled_summary" formatted="false">Olet poistanut sovelluksen hälytysilmoitusryhmän käytöstä. Ota se käyttöön Androidin asetuksista, jotta saat hälytysilmoituksia.</string>
+    <string name="alarms_open_notification_settings">Avaa Androidin ilmoitusasetukset</string>
+    <string name="alarm_chan_disabled" formatted="false">Tämän hälytystyypin yhteisen kanavan ilmoitukset on poistettu käytöstä.</string>
+    <string name="alarms_android_channel_settings">Androidin ilmoitusasetukset</string>
+    <string name="alarms_custom_create">Luo omat asetukset</string>
+    <string name="alarms_custom_edit">Muokkaa omia asetuksia</string>
+    <string name="alarms_custom_remove">Poista omat asetukset</string>
+    <string name="alarms_playback">Äänen toisto</string>
+    <string name="alarms_playback_once">Toista kerran</string>
+    <string name="alarms_playback_repeat">Toista jatkuvasti</string>
+    <string name="alarms_playback_help">Toisto päättyy, kun avaat ilmoituspaneelin tai pyyhkäiset ilmoituksen pois.</string>
+    <string name="alarms_volume_category">Äänenvoimakkuusluokka</string>
+    <string name="alarms_volume_notifications" formatted="false">Ilmoitukset</string>
+    <string name="alarms_volume_alarms" formatted="false">Hälytykset</string>
+    <string name="alarms_volume_media">Media</string>
+    <string name="alarms_volume_help">Android käyttää valittua äänenvoimakkuusluokkaa, jos laite tukee sitä.</string>
+    <string name="alarms_volume_media_help">Android saattaa käyttää ilmoitusten äänenvoimakkuutta, vaikka valitsisit ”Media”.</string>
+    <string name="alarms_volume_mismatch">Valitsit ”%1$s”. Android rekisteröi tämän kanavan äänen käyttötarkoitukseksi ”%2$s”.</string>
+    <string name="alarms_retry_volume">Yritä uudelleen</string>
+    <string name="alarms_replace_channel_title">Vaihdetaanko äänenvoimakkuusluokkaa?</string>
+    <string name="alarms_replace_channel_message">Android edellyttää uutta ilmoituskanavaa. Sovellus kopioi ääni-, värinä- ja tärkeysasetukset siltä osin kuin Android sallii. Muut ilmoitusasetukset voivat palautua oletusarvoihin.</string>
+    <string name="alarm_custom_channel_name">%1$s %2$s</string>
+    <string name="alarm_inactive_channel_name">%1$s (vanha)</string>
+    <string name="alarm_stop_action">Lopeta hälytys</string>
+    <string name="alarms_options_title" formatted="false">Hälytysvalinnat</string>
+    <string name="pref_dismiss_low_battery_on_recovery">Kuittaa vähäisen varauksen hälytys varauksen noustessa</string>
+    <string name="pref_dismiss_low_battery_on_recovery_summary">Poista vähäisen varauksen ilmoitus, kun varaus nousee raja-arvon yläpuolelle. Muut hälytysilmoitukset säilyvät</string>
+    <string name="pref_dismiss_low_battery_on_recovery_help">Poista vähäisen varauksen ilmoitus, kun varaus nousee raja-arvon yläpuolelle. Muut hälytysilmoitukset säilyvät.</string>
+    <string name="alarms_settings_unavailable">Androidin ilmoitusasetuksia ei voitu avata</string>
+    <string name="alarms_target_unknown">Tavoite ei ole käytettävissä. Avaa aika-arvioiden asetukset.</string>
+    <string name="alarms_monitor_stopped">Seuranta on pysäytetty. Tallennettujen hälytysten ehtoja ei tarkisteta.</string>
+    <string name="alarms_monitor_unconfirmed">Seurantaan ei ole yhteyttä. Hälytysehtojen tarkistusta ei voida vahvistaa.</string>
+    <string name="alarms_state_unknown">Hälytysasetukset eivät ole käytettävissä</string>
+    <string name="alarms_stale">Näkyvissä ovat aiemmat asetukset. Päivitä tiedot ennen muutosten tekemistä.</string>
+    <string name="alarms_conflict">Tallennetut hälytykset ovat muuttuneet. Päivitä tiedot ennen muutosten tekemistä. Jos muokkaat raja-arvoa, peruuta muokkaus ja avaa se uudelleen.</string>
+    <string name="alarms_missing_rule">Tämä hälytys puuttuu tai on virheellinen. Tarkista hälytysluettelo.</string>
+    <string name="alarms_invalid_records">Osa tallennetuista hälytyksistä on virheellisiä. Tarkista nämä tiedot. Niitä ei ole poistettu.</string>
+    <string name="alarms_database_error">Hälytystietokantaa ei voitu käyttää. Yritä uudelleen.</string>
+    <string name="alarms_channel_registration_error">Android ei voinut määrittää hälytysten ilmoituskanavaa. Yritä uudelleen.</string>
+    <string name="alarms_saved">Hälytysasetukset tallennettiin</string>
+    <string name="alarms_saved_reload_failed">Asetukset tallennettiin, mutta seurannalle ei voitu ilmoittaa muutoksista. Tarkista seurannan tila.</string>
+    <string name="alarms_saved_channels_failed">Asetukset tallennettiin, mutta ilmoituskanavia ei voitu päivittää. Tarkista Androidin ilmoitusasetukset.</string>
+
+    <string name="history_range">Historian aikaväli</string>
+    <string name="history_last_24h">Viimeiset 24\u00A0tuntia</string>
+    <string name="history_last_3d">Viimeiset 3\u00A0päivää</string>
+    <string name="history_last_7d">Viimeiset 7\u00A0päivää</string>
+    <string name="history_all_history">Koko historia</string>
+    <string name="history_custom_range">Oma aikaväli</string>
+    <string name="history_month">Kuukausi</string>
+    <string name="history_year">Vuosi</string>
+    <string name="history_from">Alkaen: %1$s</string>
+    <string name="history_through">Päättyen: %1$s</string>
+    <string name="history_calendar_days">Molemmat valitut päivät sisältyvät aikaväliin paikallisen aikavyöhykkeen mukaan.</string>
+    <string name="history_invalid_range">Anna kelvollinen aikaväli.</string>
+    <string name="history_invalid_month">Anna kelvollinen kuukausi (1–12).</string>
+    <string name="history_invalid_year">Anna kelvollinen vuosi (1970–9999).</string>
+    <string name="history_calendar_period_unavailable">Jakso alkaa ennen varhaisinta tuettua historiapäivää.</string>
+    <string name="history_change_range">Muuta</string>
+    <string name="history_charts">Kaaviot</string>
+    <string name="history_level">Varaustaso</string>
+    <string name="history_level_24h">Varaustaso · Viimeiset 24\u00A0tuntia</string>
+    <string name="history_battery_level">Akun varaustaso</string>
+    <string name="history_observations">Tallennetut havainnot eivät ole jatkuvia mittauksia. Pystyviivat osoittavat virtalähteen kytkemiset ja irrottamiset sekä uudelleenkäynnistykset.</string>
+    <string name="history_chart_description">Havaintoväli %1$s–%2$s. Pienin arvo %3$s, suurin arvo %4$s. Avaa ”Tapahtumat” ja katso lukeman tiedot napauttamalla merkintää.</string>
+    <string name="history_chart_linked_description">Havaintoväli %1$s–%2$s. Pienin arvo %3$s, suurin arvo %4$s. Kun valitset havainnon, sen tapahtuma näytetään korostettuna Tapahtumat-sarakkeessa.</string>
+    <string name="history_last_reading">Viimeisin tallennettu lukema · %1$s</string>
+    <string name="history_selected_reading">Valittu havainto · %1$s</string>
+    <string name="history_reading_range_label">Lukemien vaihteluväli</string>
+    <string name="history_previous_point">Edellinen havainto</string>
+    <string name="history_next_point">Seuraava havainto</string>
+    <string name="history_previous_page">Edellinen sivu</string>
+    <string name="history_next_page">Seuraava sivu</string>
+    <string name="history_connections">Virtalähteen kytkennät</string>
+    <string name="history_events">Tapahtumat</string>
+    <string name="history_event_counts">Kytkennät (lyhyet viivat): %1$d · Irrotukset (pitkät viivat): %2$d · Uudelleenkäynnistykset (pisteet): %3$d</string>
+    <string name="history_all_types">Kaikki tyypit</string>
+    <string name="history_filtered_types">Tyypit: %1$d/%2$d</string>
+    <string name="history_newest">Uusimmat</string>
+    <string name="history_oldest">Vanhimmat</string>
+    <string name="history_today">Tänään · %1$s</string>
+    <string name="history_yesterday">Eilen · %1$s</string>
+    <string name="history_system_event">Järjestelmätapahtuma</string>
+    <string name="history_disconnected">Irrotettu virtalähteestä</string>
+    <string name="history_charge_started">Lataus alkoi</string>
+    <string name="history_status_plugged_in" formatted="false">Kytketty virtalähteeseen</string>
+    <string name="history_status_not_charging" formatted="false">Ei lataudu</string>
+    <string name="history_status_fully_charged" formatted="false">Ladattu täyteen</string>
+    <string name="history_periodic_measurement">Akun mittaus</string>
+    <plurals name="history_component_readings">
+        <item quantity="one">%d komponenttilukema</item>
+        <item quantity="other">%d komponenttilukemaa</item>
+    </plurals>
+    <string name="history_raw_observations">Tallennetut havainnot. Lisätiedoissa näet saatavilla olevat lukemat ja niiden mittausajan.</string>
+    <string name="history_export_selected">Vie valittu aikaväli</string>
+    <string name="history_import_json">Tuo lokit JSON-varmuuskopiosta</string>
+    <string name="history_delete_selected">Tyhjennä valittu aikaväli</string>
+    <string name="history_delete_selected_confirm">Haluatko varmasti tyhjentää valitun aikavälin lokit?</string>
+    <string name="history_delete_all">Tyhjennä kaikki lokit</string>
+    <string name="history_deleted">Lokit tyhjennetty</string>
+    <string name="history_load_failed">Historiaa ei voitu lukea</string>
+    <string name="history_operation_failed">Toiminto epäonnistui. Tarkista tiedostojen käyttöoikeudet ja yritä uudelleen.</string>
+    <string name="history_open_fullscreen">Avaa kaavio koko näyttöön</string>
+    <string name="history_chart_description_fullscreen">%1$s. Havainnot ajalta %2$s–%3$s.</string>
+    <string name="history_chart_select_point">Valitse havainnot</string>
+    <string name="history_chart_events">Kaavion tapahtumat</string>
+    <string name="history_chart_1h">Viimeinen 1\u00A0tunti</string>
+    <string name="history_chart_6h">Viimeiset 6\u00A0tuntia</string>
+    <string name="history_chart_zoom_in">Lähennä</string>
+    <string name="history_chart_zoom_out">Loitonna</string>
+    <string name="history_chart_pan_left">Aiempi aikaväli</string>
+    <string name="history_chart_pan_right">Myöhempi aikaväli</string>
+    <string name="history_chart_reset">Sovita valittu aikaväli</string>
+    <string name="history_chart_compare">Vertaa</string>
+    <string name="history_chart_no_comparison">Ei mitään</string>
+    <string name="history_chart_more">Lisää kaaviotoimintoja</string>
+    <string name="history_chart_settings">Kaavion näyttöasetukset</string>
+    <string name="history_chart_display_style">Esitystapa</string>
+    <string name="history_chart_connected">Yhdistetyt lukemat</string>
+    <string name="history_chart_points">Vain pisteet</string>
+    <string name="history_chart_value_scale">Arvoasteikko</string>
+    <string name="history_chart_linear">Lineaarinen</string>
+    <string name="history_chart_logarithmic">Logaritminen</string>
+    <string name="history_chart_log_unavailable">Logaritminen asteikko edellyttää positiivisia havaintoarvoja molemmille valituille suureille.</string>
+    <string name="history_chart_scale">Y-akselin asteikko</string>
+    <string name="history_chart_scale_auto">Automaattinen · Näkyvät havainnot</string>
+    <string name="history_chart_scale_fixed">Kiinteä · Koko valittu aikaväli</string>
+    <string name="history_chart_scale_manual">Pystysuuntainen zoomaus käsin</string>
+    <string name="history_chart_y_auto">Y: Automaattinen</string>
+    <string name="history_chart_y_fixed">Y: Kiinteä</string>
+    <string name="history_chart_y_manual">Y: Manuaalinen</string>
+
+    <string name="history_components">Komponentit</string>
+    <string name="history_component_average_power">Keskiteho</string>
+    <string name="history_component_energy">Energia käynnistyksestä lähtien</string>
+    <string name="history_component_subsystems">Alijärjestelmät</string>
+    <string name="history_component_rails">Virransyöttölinjat</string>
+    <string name="history_component_subsystem">Alijärjestelmä</string>
+    <string name="history_component_rail">Virransyöttölinja</string>
+    <string name="history_component_filter">Suodata nimen mukaan</string>
+    <string name="history_component_no_matching">Vastaavia mittareita ei löytynyt</string>
+    <string name="history_component_apply">Käytä</string>
+    <string name="history_component_title">%1$s · %2$s</string>
+    <string name="history_component_power_interval">%1$s ajalta %2$s s</string>
+
+    <string name="logs_empty" formatted="false">Lokit ovat tyhjiä.</string>
+    <string name="configure_log_filter" formatted="false">Mitkä lokimerkinnät näytetään?</string>
+    <string name="menu_show_seconds" formatted="false">Näytä sekunnit</string>
+    <string name="menu_hide_seconds" formatted="false">Piilota sekunnit</string>
+    <string name="menu_clear" formatted="false">Tyhjennä</string>
+    <string name="confirm_clear_logs" formatted="false">Haluatko varmasti tyhjentää kaikki lokit?</string>
+    <string name="after_nh_mm_unplugged" formatted="true">Irti virtalähteestä %1$d t %2$d min</string>
+    <string name="after_nh_mm_plugged_in" formatted="true">Kytkettynä virtalähteeseen %1$d t %2$d min</string>
+    <string name="after_nm_ms_unplugged" formatted="true">Irti virtalähteestä %1$d min %2$d s</string>
+    <string name="after_nm_ms_plugged_in" formatted="true">Kytkettynä virtalähteeseen %1$d min %2$d s</string>
+    <string name="pref_cat_logging" formatted="false">Lokien tallennus</string>
+    <string name="pref_enable_logging" formatted="false">Ota lokien tallennus käyttöön</string>
+    <string name="pref_enable_logging_summary" formatted="false">Tallennetaanko akun tilan muutokset lokiin?</string>
+    <string name="pref_enable_logging_help" formatted="false">Tallenna akun havainnot ja tilan muutokset historiaan. Saatavilla olevia mittauksia ovat varaustaso, lämpötila, jännite, alkuperäinen hetkellinen virta ja jäljellä oleva varaus. Teho lasketaan jännitteestä ja virrasta tietoja näytettäessä tai vietäessä, eikä sitä tallenneta erikseen. Lokien tallennuksen poistaminen käytöstä ei tyhjennä historiaa eikä keskeytä aika-arvioiden laskentaa.</string>
+    <string name="pref_history_sampling_mode">Lukemat lepotilassa</string>
+    <string name="pref_history_sampling_standard">Tavallinen</string>
+    <string name="pref_history_sampling_exact_alarm">Täsmälliset herätykset</string>
+    <string name="pref_history_sampling_keep_cpu_awake">Pidä suoritin hereillä</string>
+    <string name="pref_history_sampling_mode_help">Valitse, miten Battery Monitor tallentaa lukemia laitteen ollessa lepotilassa. ”Tavallinen” voi jättää aukkoja tietoihin. ”Täsmälliset herätykset” herättää suorittimen hetkeksi mittausta varten. ”Pidä suoritin hereillä” kuluttaa enemmän akkua. Kaksi viimeistä vaihtoehtoa edellyttävät akun käytön optimoinnin poistamista käytöstä Battery Monitorilta. Niillä lukemat pyritään tallentamaan kahden minuutin välein.</string>
+    <string name="pref_chart_gap_threshold">Kaavion katkosraja</string>
+    <string name="pref_chart_gap_never">Älä koskaan näytä katkoksia</string>
+    <string name="pref_chart_gap_custom_message">Anna minuuttimääräksi yhtä suurempi kokonaisluku.</string>
+    <string name="pref_chart_gap_threshold_help">Määritä pisin aikaväli, jolla kaavioiden lukemat yhdistetään. Pidemmät välit näkyvät katkoksina Historia-välilehdellä ja ”Akun kehitys” ‑widgetissä. ”Älä koskaan näytä katkoksia” yhdistää tallennetut lukemat aikavälistä riippumatta.</string>
+    <string name="pref_max_log_age" formatted="false">Lokien enimmäisikä</string>
+    <string name="pref_max_log_age_help" formatted="false">Kun lokien tallennus on käytössä, valittua ikää vanhemmat lokit poistetaan automaattisesti historian ylläpidon yhteydessä. Valinta ”Ei rajoitusta” säilyttää lokit, kunnes tyhjennät ne itse. Jos automaattinen vienti on käytössä, Battery Monitor vie vientiä odottavat lokit ennen vanhojen merkintöjen poistamista. Jos vienti epäonnistuu, merkintöjä ei poisteta.</string>
+    <string name="age_1_day" formatted="false">1\u00A0päivä</string>
+    <string name="age_2_days" formatted="false">2\u00A0päivää</string>
+    <string name="age_4_days" formatted="false">4\u00A0päivää</string>
+    <string name="age_1_week" formatted="false">1\u00A0viikko</string>
+    <string name="age_2_weeks" formatted="false">2\u00A0viikkoa</string>
+    <string name="age_3_weeks" formatted="false">3\u00A0viikkoa</string>
+    <string name="age_4_weeks" formatted="false">4\u00A0viikkoa</string>
+    <string name="age_no_limit" formatted="false">Ei rajoitusta</string>
+    <string name="log_export_mode_title" formatted="false">Vie lokit</string>
+    <string name="log_export_append" formatted="false">Lisää olemassa olevaan tiedostoon</string>
+    <string name="log_export_append_description" formatted="false">CSV- ja JSON-tiedostoihin voi lisätä tietoja. Valitse olemassa oleva tiedosto valitussa muodossa. Vain edellisen manuaalisen viennin jälkeiset lokit lisätään.</string>
+    <string name="log_json_append_invalid" formatted="false">Valitse luettavissa oleva Battery Monitorin JSON-historiatiedosto, jonka versiota tuetaan. Enimmäiskoko on 16 Mt.</string>
+    <string name="log_export_recovery_required" formatted="true">Palauta tiedosto yhdistämällä tallennusväline uudelleen ja toistamalla vienti samaan tiedostoon. Alkuperäinen tiedosto säilytetään sovelluksen tallennustilassa (%1$s).</string>
+    <string name="log_export_all_logs" formatted="false">Kaikki</string>
+    <string name="log_export_from_last" formatted="false">Edellisestä viennistä</string>
+    <string name="pref_auto_log_export_title" formatted="false">Tallenna uudet lokit säännöllisesti kansioon</string>
+    <string name="pref_auto_log_export_set_summary" formatted="true">%1$s · %2$s · %3$s\n
+    %4$s</string>
+    <string name="pref_auto_log_export_setup_summary" formatted="false">Määritä lokien automaattinen varmuuskopiointi</string>
+    <string name="pref_disable_auto_log_export" formatted="false">Peru lokien automaattinen vienti</string>
+    <string name="pref_auto_log_export_frequency" formatted="false">Vientitiheys</string>
+    <string name="pref_auto_log_export_mode" formatted="false">Tiedostojen käsittely</string>
+    <string name="pref_auto_log_export_format" formatted="false">Vientimuoto</string>
+    <string name="pref_auto_log_export_directory" formatted="false">Vaihda kansiota</string>
+    <string name="pref_auto_log_export_path" formatted="true">Polku: %1$s</string>
+    <string name="auto_log_export_help" formatted="false">Valitse kansio, vientitiheys ja tiedostomuoto sekä se, luodaanko erillisiä tiedostoja vai lisätäänkö tiedot yhteen tiedostoon. Tavallisesti viedään edellisen automaattisen viennin jälkeiset lokit. Uuteen täydennettävään tiedostoon sisällytetään kaikki saatavilla olevat lokit. Android voi viivästyttää vientiä lepotilassa. Lokien tallennuksen on oltava käytössä.\n
+    CSV sopii taulukkolaskentaan tai tekstieditoriin. Se sisältää alkuperäisen virran, sen lähteen, jäljellä olevan varauksen, kertoimen, korjatun virran ja tehon. Vientihetkellä valittua kerrointa käytetään kaikkiin lukemiin. JSON säilyttää lokitietojen rakenteen varmuuskopiointia varten. Jos virtaa, jäljellä olevaa varausta tai tehoa ei ole saatavilla, vastaavat solut jäävät tyhjiksi.\n
+    Vientiväli ei voi olla lokien säilytysaikaa pidempi. Jos vaihdat kansiota, sinun on annettava sovellukselle oikeus käyttää sitä Androidissa. Automaattisen viennin poistaminen käytöstä ei muuta tallennettuja lokeja eikä olemassa olevia tiedostoja.</string>
+    <string name="auto_log_export_mode_new_file" formatted="false">Luo uusi tiedosto</string>
+    <string name="auto_log_export_mode_append" formatted="false">Lisää uudet lokit olemassa olevaan tiedostoon</string>
+    <string name="log_csv_column_with_unit">%1$s (%2$s)</string>
+    <string name="date" formatted="false">päivämäärä</string>
+    <string name="time" formatted="false">aika</string>
+    <string name="status" formatted="false">tila</string>
+    <string name="charge" formatted="false">varausprosentti</string>
+    <string name="temperature" formatted="false">celsiusasteet</string>
+    <string name="temperature_f" formatted="false">fahrenheitasteet</string>
+    <string name="voltage" formatted="false">voltit</string>
+    <string name="file_written" formatted="false">Tiedosto tallennettiin valittuun sijaintiin</string>
+
+    <string name="widget_status">Akun tila</string>
+    <string name="widget_measurements">Akun mittaukset</string>
+    <string name="widget_trend">Akun kehitys</string>
+    <string name="circle_widget" formatted="false">Ympyrä (vanha)</string>
+    <string name="full_widget" formatted="false">Täysi (vanha)</string>
+    <string name="widget_configure_title">Muokkaa widgetiä</string>
+    <string name="widget_customize">Muokkaa</string>
+    <string name="widget_follow_app">Käytä sovelluksen asetuksia</string>
+    <string name="widget_status_extra">Lisälukema</string>
+    <string name="widget_metric_selection">Mittaukset ja järjestys</string>
+    <string name="widget_metric_selection_hint">Valitse 2–4 mittausta. Muuta järjestystä nuolilla.</string>
+    <string name="widget_background_opacity">Taustan peittävyys</string>
+    <string name="widget_background_opacity_error">Anna kokonaisluku väliltä 0–100.</string>
+    <string name="widget_transparent_warning">Jos tausta on läpinäkyvä, luettavuus riippuu taustakuvasta.</string>
+    <string name="widget_y_axis_labels">Näytä Y-akselin arvot</string>
+    <string name="widget_tap_action">Napautustoiminto</string>
+    <string name="widget_measurement_details">Mittauksen tiedot</string>
+    <string name="widget_preview">Widgetin esikatselu</string>
+    <string name="widget_preview_note">Esikatselussa käytetään seurannan viimeisintä lukemaa. Aloitusnäyttösovellus määrittää widgetin koon.</string>
+    <string name="widget_read_at">Lukema %1$s</string>
+    <string name="widget_observed_range">Havaittu %1$s–%2$s</string>
+    <string name="widget_chart_description">Tallennettu akun varaustaso ajalta %1$s–%2$s. Pienin arvo %3$s, suurin arvo %4$s.</string>
+    <string name="widget_save_failed">Widgetiä ei voitu tallentaa. Yritä uudelleen.</string>
+    <string name="widget_invalid_instance">Tämä widget ei ole enää käytettävissä</string>
+
+    <string name="settings_activity_subtitle" formatted="false">Asetukset</string>
+    <string name="settings_overview" formatted="false">Yleiskatsaus</string>
+    <string name="settings_overview_help" formatted="false">Asetusryhmät ovat ”Yleiset”, ”Nykytila”, ”Aika-arviot”, ”Pääilmoitus”, ”Lisäasetukset” ja ”Varmuuskopiointi ja palautus”. Voit etsiä asetusta haulla. Jokaisella sivulla on omien asetustensa ohjeet. ”Diagnostiikka” avautuu erikseen sivuvalikosta.</string>
+    <string name="settings_search_hint">Hae asetuksista</string>
+    <string name="search_clear">Tyhjennä haku</string>
+    <string name="settings_search_no_results">Vastaavia asetuksia ei löytynyt</string>
+    <string name="settings_dependency_disabled">Ota yllä oleva asiaan liittyvä asetus käyttöön tai määritä se, jotta voit muuttaa tätä asetusta</string>
+    <string name="other_settings" formatted="false">Yleiset</string>
+    <string name="settings_general_summary">Kieli, ulkoasu, lämpötilayksikkö ja keston esitystapa</string>
+    <string name="other_settings_help" formatted="false">Valitse väripaletti ja kirkkaus, sovelluksen kieli, lämpötilayksikkö, keston esitystapa ja se, käynnistyykö seuranta laitteen uudelleenkäynnistyksen jälkeen.</string>
+    <string name="settings_legacy_general">Muut</string>
+    <string name="pref_cat_language" formatted="false">Kieli ja muotoilu</string>
+    <string name="pref_change_app_language" formatted="false">Sovelluksen kieli</string>
+    <string name="pref_change_app_language_help" formatted="false">Valitse Battery Monitorin kieli. Järjestelmän oletusasetus käyttää laitteesi kieltä.</string>
+    <string name="settings_app_language_unavailable">Järjestelmän sovelluskohtainen kielivalinta vaatii Android 13:n tai uudemman</string>
+    <string name="settings_app_language_unavailable_help">Järjestelmän sovelluskohtainen kielivalinta vaatii Android 13:n tai uudemman.</string>
+    <string name="pref_temperature_unit" formatted="false">Lämpötilayksikkö</string>
+    <string name="pref_temperature_unit_help" formatted="false">Valitse, näytetäänkö akun lämpötila celsius- vai fahrenheitasteina.</string>
+    <string name="celsius" formatted="false">Celsius</string>
+    <string name="fahrenheit" formatted="false">Fahrenheit</string>
+    <string name="pref_long_duration_format" formatted="false">Pitkien kestojen esitystapa</string>
+    <string name="pref_long_duration_format_help" formatted="false">”Päivät ja tunnit” näyttää keston päivinä ja tunteina 24\u00A0tunnin jälkeen, esimerkiksi 1 pv 3 t. ”Vain tunnit” näyttää koko keston tunteina, esimerkiksi 27 t.</string>
+    <string name="long_duration_format_days_and_hours" formatted="false">Päivät ja tunnit</string>
+    <string name="long_duration_format_hours_only" formatted="false">Vain tunnit</string>
+    <string name="settings_appearance">Ulkoasu</string>
+    <string name="settings_color_palette">Väripaletti</string>
+    <string name="settings_color_palette_summary">Käytä järjestelmän värejä tai ”Akkusininen”-väripalettia</string>
+    <string name="settings_color_palette_help">Käytä järjestelmän värejä tai ”Akkusininen”-väripalettia.</string>
+    <string name="settings_color_palette_material_you">Material You</string>
+    <string name="settings_color_palette_battery_blue">Akkusininen</string>
+    <string name="settings_color_palette_unavailable">Järjestelmän värit vaativat Android 12:n tai uudemman. Tässä laitteessa käytetään ”Akkusininen”-väripalettia.</string>
+    <string name="settings_color_palette_unsupported_help" formatted="false">Käytä järjestelmän värejä tai ”Akkusininen”-väripalettia.\n
+    Järjestelmän värit vaativat Android 12:n tai uudemman. Tässä laitteessa käytetään ”Akkusininen”-väripalettia.</string>
+    <string name="settings_brightness">Kirkkaus</string>
+    <string name="settings_brightness_summary">Noudata järjestelmän asetusta tai valitse vaalea, tumma tai täysin musta teema</string>
+    <string name="settings_brightness_help">Noudata järjestelmän asetusta tai valitse vaalea, tumma tai täysin musta teema.</string>
+    <string name="settings_brightness_system">Järjestelmä</string>
+    <string name="settings_brightness_light">Vaalea</string>
+    <string name="settings_brightness_dark">Tumma</string>
+    <string name="settings_brightness_true_black">Täysin musta</string>
+    <string name="settings_color_battery_by_level">Väritä akku varaustason mukaan</string>
+    <string name="settings_color_battery_by_level_summary" formatted="false">Käytetäänkö punaista alle 30 %:n, keltaista 30–59 %:n ja vihreää vähintään 60 %:n varauksella?</string>
+    <string name="settings_color_battery_by_level_help">Poista asetus käytöstä, jos haluat käyttää teeman väriä. Jokaisella ”Akun tila” ‑widgetillä on oma asetuksensa.</string>
+
+    <string name="background_service_starting" formatted="false">Battery Monitor käynnistyy…</string>
+    <string name="monitoring_state_save_failed">Seurannan tilaa ei voitu tallentaa. Tarkista käytettävissä oleva tallennustila ja yritä uudelleen.</string>
+    <string name="battery_optimized" formatted="false">Taustaseuranta</string>
+    <string name="battery_optimized_message" formatted="false">Rajoittamaton taustatoiminta voi parantaa seurannan luotettavuutta. Androidin akun käytön optimointi saattaa viivästyttää päivityksiä ja hälytyksiä.\n
+    \n
+    Rajoittamattoman taustatoiminnan salliminen voi lisätä akun kulutusta taustalla. Voit muuttaa tätä myöhemmin Androidissa kohdassa ”Asetukset” → ”Sovellukset” → ”Battery Monitor” → ”Akku”. Valikoiden nimet vaihtelevat laitteittain.</string>
+    <string name="pref_cat_autostart" formatted="false">Automaattinen käynnistys</string>
+    <string name="pref_autostart_at_boot" formatted="false">Käynnistä automaattisesti laitteen käynnistyessä</string>
+    <string name="pref_autostart_at_boot_summary" formatted="false">Käynnistä Battery Monitor laitteen käynnistyessä</string>
+    <string name="pref_autostart_at_boot_help" formatted="false">”Aina” käynnistää taustaseurannan laitteen uudelleenkäynnistyksen jälkeen. ”Ei koskaan” estää automaattisen käynnistyksen laitteen käynnistyessä. ”Jos käynnissä sammutettaessa” noudattaa sitä, käynnistitkö vai pysäytitkö viimeksi seurannan Battery Monitorissa. Sovelluksen sulkeminen tai sen prosessin lopettaminen ei vastaa seurannan pysäyttämistä. Widgetit eivät ohita tätä valintaa.</string>
+    <string name="boot_pref_always" formatted="false">Aina</string>
+    <string name="boot_pref_never" formatted="false">Ei koskaan</string>
+    <string name="boot_pref_if_running" formatted="false">Jos käynnissä sammutettaessa</string>
+    <string name="settings_data_permissions">Tiedot ja käyttöoikeudet</string>
+    <string name="advanced_settings" formatted="false">Lisäasetukset</string>
+    <string name="advanced_settings_summary" formatted="false">Hienosäädä Battery Monitoria erityistarpeisiin tarkoitetuilla lisäasetuksilla</string>
+    <string name="advanced_settings_help" formatted="false">Hallitse laajennettuja käyttöoikeuksia, historian tallennusta, lokien säilytysaikaa ja automaattista vientiä. ”Seurannan toiminta” sisältää käyttöoikeuksien ja seurannan luotettavuuden tarkistukset sekä vianetsintälokien työkalut. Voit luoda lataustavoiteraportteja kohdassa ”Valmistajakohtaisen lataustavoitteen diagnostiikka”.</string>
+    <string name="pref_cat_privileged_access" formatted="false">Laajennetut käyttöoikeudet</string>
+    <string name="pref_use_adb_permissions">Käytä ADB:n kautta myönnettyjä oikeuksia</string>
+    <string name="pref_use_adb_permissions_summary">Lue akun tietoja ADB:n kautta myöntämilläsi oikeuksilla. Komennot löytyvät kohdasta ”Ohje”</string>
+    <string name="pref_use_shizuku">Käytä Shizukua</string>
+    <string name="pref_use_shizuku_summary">Lue lisää akun tietoja, kun Shizuku on käynnissä</string>
+    <string name="pref_use_root">Käytä pääkäyttäjän oikeuksia</string>
+    <string name="pref_use_root_summary">Lue lisää akun tietoja pääkäyttäjän oikeuksilla</string>
+    <string name="pref_root_request_failed">Battery Monitor ei saanut pääkäyttäjän oikeuksia</string>
+    <string name="pref_use_privileged_access_help" formatted="false">Valitse, millä käyttöoikeuksilla Battery Monitor voi hakea lisälukemia Diagnostiikka-, Nykytila- ja Historia-näkymiin. Kytkimet toimivat toisistaan riippumatta.</string>
+    <string name="adb_help_commands_below">Katso ADB-komennot alta.</string>
+    <string name="pref_use_shizuku_help">Asenna Shizuku ja käynnistä palvelu sen sovelluksessa annettujen ohjeiden mukaan. Ota sitten tämä asetus käyttöön ja myönnä Battery Monitorille käyttöoikeus pyydettäessä.\n
+    Sovellus tukee myös neljää Shizukusta kehitettyä versiota (Shevery, Shizuku+, Shizako ja Shizuku Next).</string>
+    <string name="pref_use_root_help">Jos laitteessa on pääkäyttäjän oikeudet, ota tämä asetus käyttöön ja hyväksy Battery Monitorin pääkäyttäjäoikeuspyyntö Magiskissa tai muussa pääkäyttäjäoikeuksien hallintasovelluksessa.</string>
+    <string name="adb_help_battery_stats">BATTERY_STATS voi antaa pääsyn akun valmistus- ja käyttöönottopäivään sekä joissakin Android-versioissa akun kuntotietoihin. Tiedot ovat saatavilla vain, jos laite ilmoittaa ne.</string>
+    <string name="adb_help_dump">DUMP antaa Battery Monitorin lukea Androidin palveluraportteja. Laitteesta riippuen ne voivat sisältää akun lämpötilan, lämpörajoituksen tilan, latausrajat, virtalähteen ja tiedon akun vähäisestä varauksesta.</string>
+    <string name="adb_help_fine_power_monitors">Tätä toimintoa tukevissa Android-versioissa oikeus antaa Battery Monitorin lukea komponenttien energiankulutustietoja useammin.</string>
+    <string name="adb_help_grant">Ota laitteessa USB-virheenkorjaus käyttöön, liitä laite tietokoneeseen, johon on asennettu Android SDK Platform Tools, ja hyväksy yhteys. Suorita yksi komento kutakin myönnettävää oikeutta kohti.</string>
+    <string name="adb_help_persistence">Oikeudet säilyvät uudelleenkäynnistyksen jälkeen ja toimivat yhteyden katkaisemisen jälkeen myös ilman Shizukua. Valitse ”Asetukset” → ”Lisäasetukset” ja ota käyttöön ”Käytä ADB:n kautta myönnettyjä oikeuksia”. Tarkista kukin oikeus kohdasta ”Seurannan toiminta”.</string>
+    <string name="adb_help_revoke">ADB-asetuksen poistaminen käytöstä ei peru laitteelle myönnettyjä oikeuksia. Voit perua oikeuden yhdistämällä laitteen uudelleen ja suorittamalla oikeutta vastaavan komennon alta.</string>
+    <string name="shizuku_not_running" formatted="false">Käynnistä Shizuku, jotta voit myöntää Battery Monitorille laajennetut käyttöoikeudet</string>
+    <string name="shizuku_permission_denied_permanently" formatted="false">Myönnä Battery Monitorille käyttöoikeus manuaalisesti Shizukussa</string>
+
+    <string name="diag_action_refresh" formatted="false">Päivitä</string>
+    <string name="diag_status_loading" formatted="false">Ladataan akun lisätilastoja…</string>
+    <string name="diag_status_no_access" formatted="false">Akun lisälukemat vaativat ADB:n kautta myönnetyt oikeudet, Shizukun tai pääkäyttäjän oikeudet.</string>
+    <string name="diag_status_waiting_permission" formatted="false">Odotetaan Shizukun käyttöoikeutta…</string>
+    <string name="diag_status_no_stats" formatted="false">Tällä laitteella ei ole juuri nyt saatavilla akun lisätilastoja.</string>
+    <string name="diag_value_not_available" formatted="false">Ei saatavilla</string>
+    <string name="diag_help_overview" formatted="false">Näyttää seurannan luotettavuuden, tallennetut ennustetiedot ja akun tiedot. Androidin tiedot ovat saatavilla ilman pääkäyttäjän oikeuksia. Laitteen lisätiedot riippuvat laitteesta ja Battery Monitorin käyttöoikeuksista.\n
+    Saatavilla olevat Android-lukemat kerätään automaattisesti Diagnostiikka-näkymän ollessa auki. Napauta arvoa, niin voit tarkastella ja kopioida lukeman, lähteen ja ajan. Laitteen alkuperäiset avaimet ja arvot löytyvät kohdasta ”Raakatiedot”. ADB:n kautta myönnetyt oikeudet, Shizuku ja pääkäyttäjän oikeudet voivat tuoda näkyviin lisälukemia.</string>
+    <string name="diag_section_counters" formatted="false">Laskurit</string>
+    <string name="diag_help_counters" formatted="false">Akun lukemien yhteydessä näytetään nimi ja yksikkö. Jäljellä oleva varaus näytetään milliampeeritunteina (mAh), virta milliampeereina (mA), energia milliwattitunteina (mWh), jännite voltteina (V), lämpötila valitsemassasi yksikössä ja teho watteina (W). Virran kerrointa käytetään myös lasketun tehon määritykseen. Keskivirran ja lataussyklien määrän saatavuus riippuu laitteen tuesta.</string>
+    <string name="diag_field_charge_counter" formatted="false">Arvio jäljellä olevasta varauksesta</string>
+    <string name="diag_field_current_now" formatted="false">Hetkellinen virta</string>
+    <string name="diag_field_current_average" formatted="false">Keskivirta</string>
+    <string name="diag_field_energy_counter" formatted="false">Energialaskuri</string>
+    <string name="diag_section_capacity" formatted="false">Kapasiteetti</string>
+    <string name="diag_help_capacity" formatted="false">Näyttää täyden akun kapasiteetin, suunnittelukapasiteetin ja arvioidun kunnon. Kunto arvioidaan jakamalla täyden akun kapasiteetti suunnittelukapasiteetilla, joten arvion tarkkuus riippuu laitteen ilmoittamien arvojen tarkkuudesta.</string>
+    <string name="diag_qg_power_limit">Arvioitu purkaustehon enimmäisarvo</string>
+    <string name="diag_llb_man">Samsung LLB MAN</string>
+    <string name="diag_llb_cal">Samsung LLB CAL</string>
+    <string name="diag_android_estimated">Androidin arvioima kapasiteetti</string>
+    <string name="diag_android_learned">Androidin viimeksi oppima kapasiteetti</string>
+    <string name="diag_android_min">Androidin oppima pienin kapasiteetti</string>
+    <string name="diag_android_max">Androidin oppima suurin kapasiteetti</string>
+    <string name="diag_miui_cycles">MIUI-palvelun ilmoittama lataussyklien määrä</string>
+    <string name="diag_field_cycle_count" formatted="false">Lataussyklien määrä</string>
+    <string name="diag_field_equivalent_discharge_cycles">Täysiä purkauksia vastaava syklimäärä</string>
+    <string name="diag_field_reported_capacity" formatted="false">Ilmoitettu kapasiteetti</string>
+    <string name="diag_field_state_of_health" formatted="false">Kunto</string>
+    <string name="diag_field_full_charge_capacity" formatted="false">Täyden akun kapasiteetti</string>
+    <string name="diag_field_design_capacity" formatted="false">Suunnittelukapasiteetti</string>
+    <string name="diag_profile_capacity">Nimelliskapasiteetti (järjestelmän virtaprofiili)</string>
+    <string name="diag_field_estimated_health" formatted="false">Arvioitu kunto</string>
+    <string name="diag_capacity_inconsistent">Ilmoitetut kapasiteetit ovat ristiriidassa keskenään. Akun kuntoa ei voi arvioida luotettavasti.</string>
+    <string name="diag_capacity_malformed">Lukema ei ole kokonaisluku mikroampeeritunteina (µAh). Sitä ei käytetä kapasiteetin eikä kunnon laskennassa.</string>
+    <string name="diag_capacity_out_of_range">Lukema on tuetun arvoalueen (µAh) ulkopuolella. Sitä ei käytetä kapasiteetin eikä kunnon laskennassa.</string>
+    <string name="diag_charge_now_inconsistent">Varausmittari ilmoitti varaukseksi nollan, vaikka akun varaustaso oli yli nollan. Lukema jätetään huomiotta.</string>
+    <string name="diag_field_capacity_level" formatted="false">Kapasiteettitaso</string>
+    <string name="diag_capacity_critical">Kriittinen</string>
+    <string name="diag_capacity_low">Matala</string>
+    <string name="diag_capacity_high">Korkea</string>
+    <string name="diag_section_charging" formatted="false">Lataus</string>
+    <string name="diag_help_charging" formatted="false">Näyttää käytössä olevaan latausreittiin liittyviä arvoja, kuten latauksen enimmäisvirran tai ‑jännitteen, latauskäytännön, lataustilan ja kapasiteettitason. Tiedot voivat vaihdella laturin ja lataustavan mukaan.\n
+    Arvio perustuu Battery Monitorissa valittuun ennustemenetelmään. Arvion tavoitetaso ei ohjaa latausta eikä laitteen sammumista.</string>
+    <string name="diag_field_charge_time_remaining" formatted="false">Jäljellä oleva latausaika</string>
+    <string name="diag_field_max_charging_current" formatted="false">Latauksen enimmäisvirta</string>
+    <string name="diag_field_max_charging_voltage" formatted="false">Latauksen enimmäisjännite</string>
+    <string name="diag_android_max_charging_current" formatted="false">Latauksen enimmäisvirta (Android)</string>
+    <string name="diag_android_max_charging_voltage" formatted="false">Latauksen enimmäisjännite (Android)</string>
+    <string name="diag_field_charging_policy" formatted="false">Latauskäytäntö</string>
+    <string name="diag_policy_default">Oletus</string>
+    <string name="diag_policy_fixed_target">Akun suojaus (kiinteä tavoite)</string>
+    <string name="diag_policy_adaptive_ac">Mukautuva lataus</string>
+    <string name="diag_field_charging_state" formatted="false">Lataustila</string>
+    <string name="diag_charging_too_cold">Liian kylmä ladattavaksi</string>
+    <string name="diag_charging_too_hot">Liian kuuma ladattavaksi</string>
+
+    <string name="diag_component_energy">Komponenttien energiankulutus</string>
+    <string name="diag_power_monitor_unsupported">Vaatii Android 15:n tai uudemman</string>
+    <string name="diag_power_monitor_unchecked">Ei tarkistettu</string>
+    <string name="diag_power_monitor_running">Etsitään kanavia…</string>
+    <string name="diag_power_monitor_empty">Android ei palauttanut kanavia</string>
+    <string name="diag_power_monitor_filtered">Mitään palautetuista kanavatyypeistä ei tueta</string>
+    <string name="diag_power_monitor_available">Kanavia saatavilla</string>
+    <string name="diag_power_monitor_timeout">Kanavien haku aikakatkaistiin</string>
+    <string name="diag_power_monitor_provider_failed">Mittaustietojen tarjoajaan ei saatu yhteyttä</string>
+    <string name="diag_power_monitor_platform_failed">Android ei voinut luetella kanavia</string>
+    <string name="diag_power_monitor_denied">Android esti käytön</string>
+    <string name="diag_power_monitor_read_timeout">Kanavien lukeminen aikakatkaistiin</string>
+    <string name="diag_help_component_energy">Kukin laskuri näyttää virransyöttölinjan tai alijärjestelmän kuluttaman energian käynnistyksestä lähtien. Android mittaa virransyöttölinjojen energian suoraan ja voi arvioida alijärjestelmien energian. Keskiteho lasketaan kahden mittauksen välisestä energian muutoksesta ja kuluneesta ajasta. Android saattaa palauttaa mittaustuloksen välimuistista.\n
+    Koko laitteen laskurit sisältävät sekä akulla että laturiin kytkettynä kuluneen ajan. Virransyöttölinjojen ja alijärjestelmien tiedoissa voi olla päällekkäisyyksiä.</string>
+    <string name="diag_component_unavailable">Havaittuja kanavia ei voitu lukea</string>
+    <string name="diag_component_interval">Havaintoväli: %1$s</string>
+    <string name="diag_profile_title">Järjestelmän virtaprofiili</string>
+    <string name="diag_help_power_profile">Laitteen valmistaja määrittää kiinteät parametrit kulutuksen mallintamiseen sekä tietoja ominaisuuksista, kuten akun nimelliskapasiteetista.</string>
+    <string name="diag_profile_cpu">Suoritin</string>
+    <string name="diag_profile_display">Näyttö</string>
+    <string name="diag_profile_wifi">Wi-Fi</string>
+    <string name="diag_profile_bluetooth">Bluetooth</string>
+    <string name="diag_profile_modem">Modeemi</string>
+    <string name="diag_profile_gnss">GNSS</string>
+    <string name="diag_profile_audio">Ääni</string>
+    <string name="diag_profile_video">Video</string>
+    <string name="diag_profile_camera">Kamera</string>
+    <string name="diag_profile_memory">Muisti</string>
+    <string name="diag_profile_other">Muut komponentit</string>
+    <string name="diag_components_oem">Valmistajakohtaiset komponenttien lukemat</string>
+    <string name="diag_help_oem_components">Jotkin laitteet ilmoittavat valmistajakohtaisten rajapintojen kautta lisää energia- tai tehotietoja. Lukeman tiedoista näet lähteen, kanavan ja sen, onko arvo vanhentunut.</string>
+
+    <string name="diag_section_service" formatted="false">Androidin akkupalvelu</string>
+    <string name="diag_help_service" formatted="false">Näyttää Androidin akkuviestien ja mahdollisuuksien mukaan dumpsys battery ‑komennon alkuperäiset nimet ja arvot. Niihin voivat kuulua latauslähde, akun tila, lämpötila, jännite ja muut akkupalvelun tilatiedot.</string>
+    <string name="diag_section_oem_battery">Laitteen akkulukemat</string>
+    <string name="diag_section_oem_charging">Laitteen latauslukemat</string>
+    <string name="diag_section_oem_raw">Laitekohtaiset raakalukemat</string>
+    <string name="diag_google_charging_state">Googlen lataustila (CSI)</string>
+    <string name="diag_google_charging_policy">Googlen ehdotus latauskäytännöksi</string>
+    <string name="diag_google_charging_speed">Suhteellinen latausnopeus</string>
+    <string name="diag_google_charge_to_limit">Googlen latausraja</string>
+    <string name="diag_google_charge_limit">Mukautuvan latauksen raja</string>
+    <string name="diag_google_adaptive_aon">Jatkuvasti käytössä oleva mukautuva lataus</string>
+    <string name="diag_google_force_full">Latausrajan tilapäinen ohitus täyteen lataamista varten</string>
+    <string name="diag_google_inactive">Ei aktiivinen</string>
+    <string name="diag_google_stage_enabled">Käytössä</string>
+    <string name="diag_google_stage_disabled">Ei käytössä</string>
+    <string name="diag_google_stage_active">Aktiivinen (lataus voi olla tauolla)</string>
+    <string name="diag_google_stage_done">Vaihe valmis</string>
+    <string name="diag_samsung_protect_battery_mode">Akun suojaustilan koodi</string>
+    <string name="diag_samsung_maximum_protection_threshold">Enimmäissuojaustilan raja tai vara-arvo</string>
+    <string name="diag_samsung_protection_threshold">Järjestelmäkehyksen oletussuojausraja</string>
+    <string name="diag_samsung_full_capacity_enable">Täyden kapasiteetin yhteensopivuuslippu</string>
+    <string name="diag_samsung_full_capacity_threshold">Ajurin latausraja</string>
+    <string name="diag_samsung_soc_recharge">Uudelleenlatauksen lippu</string>
+    <string name="diag_samsung_full_capacity_event">Täyden kapasiteetin tapahtumalippu</string>
+    <string name="diag_qpnp_battery_user_allowed">Käyttäjä sallii akun lataamisen</string>
+    <string name="diag_qpnp_input_user_allowed">Käyttäjä sallii virransyötön</string>
+    <string name="diag_qpnp_aicl_complete">Tulovirran rajan automaattinen tarkistus valmis</string>
+    <string name="diag_qpnp_aicl_limit">Automaattinen tulovirran raja</string>
+    <string name="diag_qpnp_thermal_level">Lämpörajan indeksi</string>
+    <string name="diag_qpnp_protection_reason">Ajurin ilmoittama suojauksen syy</string>
+    <string name="diag_qpnp_no_reason">Syytä ei ilmoitettu</string>
+    <string name="diag_qpnp_input_overvoltage">Tulon ylijännite</string>
+    <string name="diag_qpnp_presence">Akun tunnistusongelma</string>
+    <string name="diag_qpnp_timeout">Lataus aikakatkaistiin</string>
+    <string name="diag_qpnp_battery_overvoltage">Akun ylijännite</string>
+    <string name="diag_qpnp_hot">Kuuma akku</string>
+    <string name="diag_qpnp_cold">Kylmä akku</string>
+    <string name="diag_qpnp_slightly_cold">Hieman kylmä akku</string>
+    <string name="diag_qpnp_warm">Lämmin akku</string>
+    <string name="diag_oem_field_accumulated_charge">Kertynyt varaus</string>
+    <string name="diag_oem_field_act_impedance">Aktivoinnin vertailuimpedanssi</string>
+    <string name="diag_oem_field_active_usb_port">Käytössä oleva USB-portti</string>
+    <string name="diag_oem_field_adapter_class">Sovittimen luokka</string>
+    <string name="diag_oem_field_asus_adapter_detected">ASUS-sovitin havaittu</string>
+    <string name="diag_oem_field_authenticate">Akun aitouden tarkistus</string>
+    <string name="diag_oem_field_average_battery_voltage">Akun keskijännite</string>
+    <string name="diag_oem_field_backup_cycle_count">Varmuuskopioitu lataussyklien määrä</string>
+    <string name="diag_oem_field_backup_full_charge">Varmuuskopioitu täyden akun kapasiteetti</string>
+    <string name="diag_oem_field_batt_wpc_temp">Langattoman latauksen lämpötila</string>
+    <string name="diag_oem_field_battery_aging_mode">Akun ikääntymistila</string>
+    <string name="diag_oem_field_battery_brand">Akun merkki</string>
+    <string name="diag_oem_field_battery_charge_current_limit">Akun latausvirran raja</string>
+    <string name="diag_oem_field_battery_chem_id">Akun kemiallisen koostumuksen tunnus</string>
+    <string name="diag_oem_field_battery_esr">Akun ekvivalenttinen sarjaresistanssi</string>
+    <string name="diag_oem_field_battery_first_usage_date">Akun käyttöönottopäivä</string>
+    <string name="diag_oem_field_battery_id_voltage">Akun tunnistusjännite</string>
+    <string name="diag_oem_field_battery_manu_date">Akun valmistuspäivä</string>
+    <string name="diag_oem_field_battery_notify_code">Akun ilmoituskoodi</string>
+    <string name="diag_oem_field_battery_type">Akun tyyppi</string>
+    <string name="diag_oem_field_battery_ui_cc">Näytetty lataussyklien määrä</string>
+    <string name="diag_oem_field_battery_ui_soh">Näytetty akun kunto</string>
+    <string name="diag_oem_field_battery_used_flag">Akun käytön tilalippu</string>
+    <string name="diag_oem_field_bcc_gauge_current">BCC-varausmittarin virta</string>
+    <string name="diag_oem_field_boot_open_circuit_voltage">Avoimen piirin jännite käynnistettäessä</string>
+    <string name="diag_oem_field_bypass_stop_charging">Keskeytä lataus ohitustilassa</string>
+    <string name="diag_oem_field_cable_e_marker">Kaapelin e-marker-tunniste</string>
+    <string name="diag_oem_field_capacity_retention">Kapasiteetin säilyminen</string>
+    <string name="diag_oem_field_cc_report">Ilmoitettu lataussyklien määrä</string>
+    <string name="diag_oem_field_cell_count">Kennojen määrä</string>
+    <string name="diag_oem_field_cell_voltage">Kennojännite</string>
+    <string name="diag_oem_field_charge_deadline">Aika mukautuvan latauksen määräaikaan</string>
+    <string name="diag_oem_field_charge_done">Lataus valmis</string>
+    <string name="diag_oem_field_charge_learning_state">Kapasiteetin oppimisen aikana mitattu varaus</string>
+    <string name="diag_oem_field_charge_limit">Akun latausraja</string>
+    <string name="diag_oem_field_charge_limit_enabled">Latausraja käytössä</string>
+    <string name="diag_oem_field_charge_stage">Mukautuvan latauksen vaihe</string>
+    <string name="diag_oem_field_charge_technology">Lataustekniikka</string>
+    <string name="diag_oem_field_charger_adc_battery_current">Laturin A/D-muuntimen mittaama akun virta</string>
+    <string name="diag_oem_field_charger_adc_input_voltage">Laturin A/D-muuntimen mittaama tulojännite</string>
+    <string name="diag_oem_field_charger_class">Laturin luokka</string>
+    <string name="diag_oem_field_charger_full_state">Laturin ilmoittama täyden latauksen tila</string>
+    <string name="diag_oem_field_charger_incompatible">Yhteensopimaton laturi</string>
+    <string name="diag_oem_field_charger_power_bucket_count">Tapahtumat laturin teholuokan mukaan</string>
+    <string name="diag_oem_field_charging_bypass">Latauksen ohitus</string>
+    <string name="diag_oem_field_charging_exposure">Lataukseen käytetty aika</string>
+    <string name="diag_oem_field_charging_lcd_state">Näytettävä lataustila</string>
+    <string name="diag_oem_field_charging_speed">Latausnopeusluokka</string>
+    <string name="diag_oem_field_charging_stage">Latausvaihe</string>
+    <string name="diag_oem_field_charging_suspended">Lataus keskeytetty</string>
+    <string name="diag_oem_field_chg_temp">Laturin lämpötila</string>
+    <string name="diag_oem_field_chip_ok">Varausmittaripiirin tila</string>
+    <string name="diag_oem_field_deep_discharge_count">Syväpurkausten määrä</string>
+    <string name="diag_oem_field_device_charge_power_limit">Laitteen lataustehon raja</string>
+    <string name="diag_oem_field_discharging_exposure">Purkautumiseen kulunut aika</string>
+    <string name="diag_oem_field_eis_charging_state">EIS-lataustila</string>
+    <string name="diag_oem_field_esr_actual">Todellinen ekvivalenttinen sarjaresistanssi</string>
+    <string name="diag_oem_field_esr_count">ESR-laskuri</string>
+    <string name="diag_oem_field_esr_nominal">Nimellinen ekvivalenttinen sarjaresistanssi</string>
+    <string name="diag_oem_field_fast_charge_current_limit">Pikalatausvirran raja</string>
+    <string name="diag_oem_field_fast_chg_type">Pikalatauksen tyyppi</string>
+    <string name="diag_oem_field_fcp_status">FCP-tila</string>
+    <string name="diag_oem_field_ffc_enable">Nopea täyteenlataustila käytössä</string>
+    <string name="diag_oem_field_filtered_soc">Suodatettu varaustaso</string>
+    <string name="diag_oem_field_float_voltage_limit">Ylläpitolatausjännitteen raja</string>
+    <string name="diag_oem_field_gauge_charge_error">Varausmittarin varausvirhe</string>
+    <string name="diag_oem_field_gauge_coulomb_counter">Varausmittarin coulombilaskuri</string>
+    <string name="diag_oem_field_gauge_current">Varausmittarin virta</string>
+    <string name="diag_oem_field_gauge_delta_charge">Varausmittarin varauksen korjaus</string>
+    <string name="diag_oem_field_gauge_full_charge">Varausmittarin täyden akun kapasiteetti</string>
+    <string name="diag_oem_field_gauge_full_charge_limit">Varausmittarin täyden latauksen raja</string>
+    <string name="diag_oem_field_gauge_pack_voltage_estimate">Akuston arvioitu jännite</string>
+    <string name="diag_oem_field_gauge_qmax">Varausmittarin Qmax</string>
+    <string name="diag_oem_field_gauge_qmax_candidate">Varausmittarin Qmax tai nimellisarvo</string>
+    <string name="diag_oem_field_gauge_raw_soc">Varausmittarin varaustaso raaka-arvona</string>
+    <string name="diag_oem_field_gauge_remaining_charge">Varausmittarin jäljellä oleva varaus</string>
+    <string name="diag_oem_field_gauge_reported_design_charge">Ilmoitettu akuston suunnittelukapasiteetti</string>
+    <string name="diag_oem_field_gauge_reported_full_charge">Ilmoitettu täyden akuston kapasiteetti</string>
+    <string name="diag_oem_field_gauge_soc">Varausmittarin ilmoittama varaustaso</string>
+    <string name="diag_oem_field_gauge_soh">Varausmittarin ilmoittama akun kunto</string>
+    <string name="diag_oem_field_gauge_temperature">Varausmittarin lämpötila</string>
+    <string name="diag_oem_field_gauge_type">Varausmittarin tyyppi</string>
+    <string name="diag_oem_field_gauge_unfiltered_soc">Varausmittarin suodattamaton varaustaso</string>
+    <string name="diag_oem_field_gauge_unusable_charge">Varausmittarin ilmoittama käyttökelvoton varaus</string>
+    <string name="diag_oem_field_gauge_voltage">Varausmittarin jännite</string>
+    <string name="diag_oem_field_health_get_cal_state">Akun uudelleenkalibroinnin tila</string>
+    <string name="diag_oem_field_health_indi_cap">Kuntoilmaisimen kapasiteettiraja</string>
+    <string name="diag_oem_field_health_safety_margin">Mukautuvan latauksen aikavara</string>
+    <string name="diag_oem_field_historic_soh_date">Aiemman kuntotiedon päivämäärä</string>
+    <string name="diag_oem_field_hv_charger_status">Pikalaturin luokka</string>
+    <string name="diag_oem_field_hv_wc_charger_status">Langattoman laturin luokka</string>
+    <string name="diag_oem_field_i2c_error_count">I²C-virheiden määrä</string>
+    <string name="diag_oem_field_isc_alert_level">Sisäisen oikosulun hälytystaso</string>
+    <string name="diag_oem_field_jeita_chg_index">JEITA-latausprofiilin indeksi</string>
+    <string name="diag_oem_field_lg_battery_condition">LG-akun kunto</string>
+    <string name="diag_oem_field_log_battery_voltage_limit">Akun jänniteraja</string>
+    <string name="diag_oem_field_log_reserve_soc">Varalle jätettävä varaustaso</string>
+    <string name="diag_oem_field_log_ui_soc">Näytetty varaustaso</string>
+    <string name="diag_oem_field_log_ui_ttf">Näytetty aika täyteen lataukseen</string>
+    <string name="diag_oem_field_lrc_enable">Sonyn akun käyttöiän suojaus käytössä</string>
+    <string name="diag_oem_field_lrc_socmax">Sonyn akun käyttöiän suojauksen yläraja</string>
+    <string name="diag_oem_field_lrc_socmin">Sonyn akun käyttöiän suojauksen alaraja</string>
+    <string name="diag_oem_field_minimum_gauge_voltage">Varausmittarin vähimmäisjännite</string>
+    <string name="diag_oem_field_modeled_battery_resistance">Mallinnettu akun resistanssi</string>
+    <string name="diag_oem_field_moisture_detection_status">USB-portin kosteustunnistuksen tila</string>
+    <string name="diag_oem_field_mt6375_coulomb_accumulator">Coulombilaskuri</string>
+    <string name="diag_oem_field_parallel_cells_available">Käytettävissä olevat rinnankytketyt kennot</string>
+    <string name="diag_oem_field_parallel_cells_total">Rinnankytkettyjä kennoja yhteensä</string>
+    <string name="diag_oem_field_pd_type">USB Power Delivery ‑tyyppi</string>
+    <string name="diag_oem_field_pmic_input_voltage">PMIC-tulojännite</string>
+    <string name="diag_oem_field_power_metrics_interval">Tehomittausten keskiarvon laskentajakso</string>
+    <string name="diag_oem_field_power_metrics_polling_rate">Tehomittausten näytteenottoväli</string>
+    <string name="diag_oem_field_power_role">USB-C-virransyötön rooli</string>
+    <string name="diag_oem_field_ppschg_ing">USB PPS ‑latauksen tila</string>
+    <string name="diag_oem_field_protocol_type">Latausprotokolla</string>
+    <string name="diag_oem_field_ptim_current">PTIM-virta</string>
+    <string name="diag_oem_field_pump_express">Pump Express ‑lataus</string>
+    <string name="diag_oem_field_quick_charge_type">Pikalatauksen tyyppi</string>
+    <string name="diag_oem_field_real_type">Havaittu laturin tyyppi</string>
+    <string name="diag_oem_field_resistance">Akun resistanssi</string>
+    <string name="diag_oem_field_resistance_avg">Akun keskimääräinen resistanssi</string>
+    <string name="diag_oem_field_resistance_id">Akun tunnistusvastus</string>
+    <string name="diag_oem_field_reverse_chg_type">Käänteisen latauksen tyyppi</string>
+    <string name="diag_oem_field_reverse_wireless_chg_state">Langattoman käänteisen latauksen tila</string>
+    <string name="diag_oem_field_samsung_battery_cycle">Akun lataussyklien määrä</string>
+    <string name="diag_oem_field_samsung_cisd_wire_count">Langallisten latauskertojen määrä</string>
+    <string name="diag_oem_field_samsung_fg_cycle">Varausmittarin lataussyklien määrä</string>
+    <string name="diag_oem_field_samsung_gauge_asoc">Varausmittarin ikääntymisarvio (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_asoc">Tallennettu ikääntymisarvio (ASOC)</string>
+    <string name="diag_oem_field_samsung_saved_bsoh">Tallennettu akun kunto (BSOH)</string>
+    <string name="diag_oem_field_scp_status">SCP-tila</string>
+    <string name="diag_oem_field_selected_cycle_bucket_count">Valitun sykliryhmän lukumäärä</string>
+    <string name="diag_oem_field_session_adapter_type">Latausjakson sovitintyyppi</string>
+    <string name="diag_oem_field_slave_chg_temp">Toissijaisen laturin lämpötila</string>
+    <string name="diag_oem_field_slow_chg_en">Hidas lataus käytössä</string>
+    <string name="diag_oem_field_smart_charging_activation">Älykäs lataus käytössä</string>
+    <string name="diag_oem_field_smart_charging_interruption">Älykkään latauksen keskeytys</string>
+    <string name="diag_oem_field_smart_charging_status">Älykkään latauksen tila</string>
+    <string name="diag_oem_field_smoothed_state_of_charge">Tasoitettu varaustaso</string>
+    <string name="diag_oem_field_soa_alert_level">Turvallisen toiminta-alueen hälytystaso</string>
+    <string name="diag_oem_field_soh_report">Ilmoitettu akun kunto</string>
+    <string name="diag_oem_field_thermal_throttle">Lämpötilasta johtuva suorituskyvyn rajoitus</string>
+    <string name="diag_oem_field_ti_battery_present">Varauspumppu tunnistaa akun</string>
+    <string name="diag_oem_field_ti_reg_status">Varauspumpun säädön tila</string>
+    <string name="diag_oem_field_ti_vbus_present">Varauspumppu tunnistaa väyläjännitteen</string>
+    <string name="diag_oem_field_time_to_empty">Aika akun tyhjenemiseen</string>
+    <string name="diag_oem_field_time_to_empty_avg">Keskimääräinen aika akun tyhjenemiseen</string>
+    <string name="diag_oem_field_time_to_full_avg">Keskimääräinen aika täyteen lataukseen</string>
+    <string name="diag_oem_field_typec_burn">USB-C-portin ylikuumenemissuoja</string>
+    <string name="diag_oem_field_typec_cc_orientation">USB-C-liittimen asento</string>
+    <string name="diag_oem_field_typec_mode">USB-C-tila</string>
+    <string name="diag_oem_field_unscaled_gauge_full_charge">Varausmittarin skaalaamaton täyden akun kapasiteetti</string>
+    <string name="diag_oem_field_usb_input_current_limit">USB-tulovirran raja</string>
+    <string name="diag_oem_field_usb_input_suspended">USB-virransyöttö keskeytetty</string>
+    <string name="diag_oem_field_usb_protocol">USB-latausprotokolla</string>
+    <string name="diag_oem_field_usb_real_type">Havaittu USB-lataustyyppi</string>
+    <string name="diag_oem_field_usb_status">USB-tila</string>
+    <string name="diag_oem_field_usb_temp">USB-liittimen lämpötila</string>
+    <string name="diag_oem_field_voocchg_ing">VOOC-latauksen tila</string>
+    <string name="diag_oem_field_warm_term">Latauksen lopetus akun lämmetessä</string>
+    <string name="diag_oem_field_wc_status">Langattoman latauksen tila</string>
+    <string name="diag_oem_field_wired_online">Langallinen virtalähde kytketty</string>
+    <string name="diag_oem_field_wireless_charging_type">Langattoman latauksen tyyppi</string>
+    <string name="diag_oem_field_wireless_input_current_limit">Langattoman latauksen tulovirtaraja</string>
+    <string name="diag_oem_field_wireless_pad_class_count">Tapahtumat langattoman latausalustan luokan mukaan</string>
+    <string name="diag_oem_field_wireless_status_keep">Langattoman latauksen odotustila</string>
+    <string name="diag_oem_field_wls_otg_status">Langattoman OTG:n tila</string>
+    <string name="diag_source_timestamp">Lähteen aika: %1$s</string>
+    <string name="diag_section_sysfs" formatted="false">Ytimen virransyöttötiedostot</string>
+    <string name="diag_help_sysfs" formatted="false">Näyttää hakemistosta /sys/class/power_supply luetut alkuperäiset nimet ja arvot, myös moniriviset arvot.</string>
+    <string name="diag_fuel_gauge">Akun varausmittari</string>
+    <string name="diag_mains_supply">Verkkovirtalähde</string>
+    <string name="diag_charging_source">Latauslähde</string>
+    <string name="diag_wireless_supply">Langaton virtalähde</string>
+    <string name="diag_usb_supply">USB-virtalähde</string>
+    <string name="diag_fast_charging">Pikalataus</string>
+    <string name="diag_fast_charging_unconfirmed">Ei vahvistettu (valmistajan tilalippu ei ole käytössä)</string>
+    <string name="diag_charger_limits_help">Android ilmoittaa yhteystyypin ja enimmäisarvot. Näistä ei voi päätellä laturin mallia, ominaisuuksia tai sovittuja latausrajoja. Akun teho lasketaan akusta mitatuista virrasta ja jännitteestä. Muita pikalataustapoja voi olla käytössä, vaikka valmistajan tilalippu ei olisi käytössä.</string>
+    <string name="diag_supply_health">Ilmoitettu kunto</string>
+    <string name="diag_battery_technology">Akkutekniikka</string>
+    <string name="diag_open_circuit_voltage">Avoimen piirin jännite</string>
+    <string name="diag_min_design_voltage">Suunniteltu vähimmäisjännite</string>
+    <string name="diag_max_design_voltage">Suunniteltu enimmäisjännite</string>
+    <string name="diag_charge_type">Lataustyyppi</string>
+    <string name="diag_charge_trickle">Ylläpitolataus</string>
+    <string name="diag_charge_fast">Nopea</string>
+    <string name="diag_charge_standard">Tavallinen</string>
+    <string name="diag_charge_long_life">Akun käyttöiän suojaus</string>
+    <string name="diag_charge_bypass">Lataus ohitettu</string>
+    <string name="diag_charging_input_enabled">Latausvirran syöttö käytössä</string>
+    <string name="diag_battery_charging_enabled">Akun lataus käytössä</string>
+    <string name="diag_power_supply_state">Virtalähteen tila</string>
+    <string name="diag_supply_offline">Irrotettu</string>
+    <string name="diag_supply_fixed">Kiinteä virtalähde</string>
+    <string name="diag_supply_programmable">Ohjelmoitava virtalähde</string>
+    <string name="diag_input_current">Tulovirta</string>
+    <string name="diag_input_current_limit">Tulovirran raja</string>
+    <string name="diag_settled_input_current">Vakiintunut tulovirta</string>
+    <string name="diag_input_voltage">Tulojännite</string>
+    <string name="diag_input_voltage_limit">Tulojännitteen raja</string>
+    <string name="diag_section_metadata" formatted="false">Metatiedot</string>
+    <string name="diag_help_metadata" formatted="false">Näyttää BatteryManager-ominaisuuksien alkuperäiset nimet ja arvot, mukaan lukien saatavilla olevat laskurit ja virtalukemat. Lisäominaisuudet, kuten valmistustiedot ja tieto akun vaihdosta, riippuvat Android-versiosta, laitteen tuesta ja käyttöoikeuksista.</string>
+    <string name="diag_raw">Raakatiedot</string>
+    <string name="diag_search_key">Hae avaimia</string>
+    <string name="diag_no_keys">Saatavilla olevista tiedoista ei löytynyt vastaavia avaimia</string>
+    <string name="diag_raw_values">Raaka-arvot</string>
+    <string name="diag_profile_raw_resource">Virtaprofiili – järjestelmäkehyksen resurssi</string>
+    <string name="diag_profile_raw_effective">Virtaprofiili – järjestelmäkehyksen arvot</string>
+    <string name="diag_profile_unconfirmed">Järjestelmäkehys palautti tämän arvon vahvistamatta avaimen olemassaoloa.</string>
+    <string name="diag_last_checked">Tarkistettu viimeksi: %1$s</string>
+    <string name="diag_privileged_stale">Näkyvissä ovat aiemmat laajennetuilla oikeuksilla saadut lukemat. Yritä uudelleen päivittämällä tiedot.</string>
+    <string name="diag_help_troubleshooting" formatted="false">Androidin tiedot kerätään automaattisesti Diagnostiikka-näkymässä. Saat lisälukemia ottamalla haluamasi käyttöoikeustavat käyttöön kohdassa ”Asetukset” → ”Lisäasetukset”. Pääkäyttäjän oikeuksilla tai Shizukun avulla voi lukea kenttiä, joihin pelkät ADB:n kautta myönnetyt oikeudet eivät riitä. Shizukun on oltava käynnissä ja käyttöoikeus on myönnettävä. Puuttuvat kentät eivät ole käytettävissä. Jos päivitys epäonnistuu, edellinen tilannekuva merkitään vanhentuneeksi.</string>
+    <string name="diag_help_raw_general" formatted="false">Näyttää saatavilla olevien lähteiden alkuperäiset avaimet ja arvot, myös Androidin tavallisilla käyttöoikeuksilla saatavat lukemat. Hae avaimella ja napauta riviä, niin voit nähdä ja kopioida koko arvon. Kerää uudet lukemat valitsemalla ”Päivitä”.</string>
+    <string name="diag_help_raw_predictor" formatted="false">Näyttää ennustetietojen alkuperäiset avaimet ja arvot, kun ne ovat saatavilla.</string>
+    <string name="diag_export_report_help" formatted="false">Luo raportti saatavilla olevista diagnostiikkalukemista ja ennustetiedoista. Tarkista esikatselu ja kopioi sitten raportti leikepöydälle tai tallenna se tekstitiedostona. Tarkista raportti huolellisesti ennen jakamista, etenkin jos se sisältää raaka-arvoja ja tunnisteita.</string>
+    <string name="diag_export_device_support_help" formatted="false">Jos jokin lukema puuttuu tai vaikuttaa virheelliseltä, voit auttaa parantamaan laitetukea liittämällä diagnostiikkaraportin GitHubin ongelmailmoitukseen tai keskusteluun. Sisällytä raaka-arvot tarvittaessa ja tarkista esikatselu ennen jakamista.</string>
+    <string name="diag_charging_source_disconnected">Irrotettu virtalähteestä</string>
+
+    <string name="diagnostics" formatted="false">Diagnostiikka</string>
+    <string name="diagnostics_summary" formatted="false">Tarkista käyttöoikeudet ja seurannan luotettavuus sekä luo raportti vianetsintää varten</string>
+    <string name="diag_overview">Sovelluksen toiminta</string>
+    <string name="diagnostics_help_overview" formatted="false">Tarkista käyttöoikeudet ja seurannan luotettavuus. Voit käynnistää tai pysäyttää seurannan, muuttaa vianetsintälokin asetuksia, avata akun käytön optimoinnin ja ilmoitusten asetukset tai luoda vianetsintäraportin. Puuttuva lukema ei aina tarkoita käyttöoikeusongelmaa. Kaikki laitteet eivät anna kaikkia lukemia.</string>
+    <string name="diagnostics_monitoring" formatted="false">Taustaseuranta</string>
+    <string name="diag_monitor_operation">Seurannan toiminta</string>
+    <string name="diag_heartbeat">Viimeisin elonmerkki</string>
+    <string name="diagnostics_heartbeat_help" formatted="false">Seurantapalvelun viimeisimmän vastauksen aika. Jos vastaus on vanha tai puuttuu, seuranta voi olla pysähtynyt tai jumissa.</string>
+    <string name="diag_start_monitor">Käynnistä seuranta</string>
+    <string name="diagnostics_start_help" formatted="false">Käynnistä akun seuranta ja automaattinen palautuminen taustalla. Käytettävissä, kun seuranta on pysäytetty. Tallennetut hälytykset ja historia-asetukset säilyvät.</string>
+    <string name="diag_stop_monitor">Pysäytä seuranta</string>
+    <string name="diag_stop_monitor_summary" formatted="false">Pysäytä akun seuranta, historian tallennus ja automaattinen palautuminen taustalla</string>
+    <string name="diag_stop_monitor_body">Akun seuranta, historian tallennus ja automaattinen palautuminen taustalla pysähtyvät. Voit käynnistää seurannan uudelleen tästä.</string>
+    <string name="diagnostics_not_running_tap_to_start" formatted="false">Ei äskettäistä vastausta. Pyydä uudelleenkäynnistystä napauttamalla</string>
+    <string name="diagnostics_service" formatted="false">Seurantapalvelu</string>
+    <string name="diagnostics_service_help" formatted="false">Näyttää, onko seuranta vastannut äskettäin. Pyydä vastausta napauttamalla. Jos vastausta ei tule, Battery Monitor yrittää käynnistää palvelun uudelleen kerran. Käytettävissä vain seurannan ollessa käytössä.</string>
+    <string name="diagnostics_service_responded" formatted="false">Seurantapalvelu vastasi</string>
+    <string name="diagnostics_service_restarting" formatted="false">Palvelu ei vastannut. Käynnistetään se uudelleen…</string>
+    <string name="diagnostics_service_restart_failed" formatted="false">Seurantapalvelu ei vastannut uudelleenkäynnistyksen jälkeen. Kokeile käynnistää sovellus uudelleen.</string>
+    <string name="diagnostics_database" formatted="false">Lokitietokanta</string>
+    <string name="diagnostics_database_help" formatted="false">Näyttää, onko historiatietokanta vastannut äskettäin. Napauta testataksesi lukemista ja kirjoittamista muuttamatta tallennettua historiaa. Käytettävissä vain historian tallennuksen ollessa käytössä.</string>
+    <string name="diagnostics_no_recent_database_access" formatted="false">Tietokannan käyttö ei ole viime aikoina onnistunut</string>
+    <string name="diagnostics_working_last_seen" formatted="true">Toimii · Viimeisin vastaus %1$s sitten</string>
+    <string name="diagnostics_database_check_succeeded" formatted="false">Tietokannan luku- ja kirjoitustarkistus onnistui</string>
+    <string name="diagnostics_database_failed" formatted="false">Tietokannan tarkistus epäonnistui. Käynnistä sovellus uudelleen ja yritä uudelleen.</string>
+    <string name="diagnostics_database_failed_storage" formatted="false">Tietokannan tarkistus epäonnistui. Vapauta laitteen tallennustilaa ja yritä uudelleen.</string>
+    <string name="diagnostics_permissions" formatted="false">Luvat ja käyttöoikeudet</string>
+    <string name="diagnostics_notifications" formatted="false">Ilmoitukset</string>
+    <string name="diagnostics_permission_missing_tap_to_fix" formatted="false">Lupa puuttuu. Avaa asetukset napauttamalla</string>
+    <string name="diagnostics_battery_optimization" formatted="false">Akun käytön optimointi</string>
+    <string name="diagnostics_battery_optimization_help" formatted="false">Jos käyttöä on rajoitettu, avaa Androidin akun käytön optimointiasetukset. Jos rajoituksia ei ole, napautus vahvistaa tilanteen.</string>
+    <string name="monitoring_battery_optimization_help" formatted="false">Jos käyttöä on rajoitettu, avaa Androidin akun käytön optimointiasetukset. Jos rajoituksia ei ole, napautus vahvistaa tilanteen.\n
+    Rajoittamaton taustatoiminta voi parantaa seurannan luotettavuutta. Androidin akun käytön optimointi saattaa viivästyttää päivityksiä ja hälytyksiä.\n
+    \n
+    Rajoittamattoman taustatoiminnan salliminen voi lisätä akun kulutusta taustalla. Voit muuttaa tätä myöhemmin Androidissa kohdassa ”Asetukset” → ”Sovellukset” → ”Battery Monitor” → ”Akku”. Valikoiden nimet vaihtelevat laitteittain.</string>
+    <string name="diagnostics_unrestricted" formatted="false">Rajoittamaton</string>
+    <string name="diagnostics_restricted_tap_to_fix" formatted="false">Rajoitettu. Salli luotettava taustaseuranta napauttamalla</string>
+    <string name="diagnostics_vendor_settings" formatted="false">Valmistajan asetukset</string>
+    <string name="diagnostics_vendor_settings_summary" formatted="false">Avaa laitteen taustatoiminnan tai automaattisen käynnistyksen lisäasetukset</string>
+    <string name="diagnostics_vendor_settings_help" formatted="false">Avaa taustatoiminnan tai automaattisen käynnistyksen lisäasetukset. Käytettävissä vain tuetuissa laitteissa.</string>
+    <string name="diagnostics_dont_kill_my_app" formatted="false">Taustatoiminnan ohje</string>
+    <string name="diagnostics_dont_kill_my_app_summary" formatted="false">Avaa laitekohtaiset ohjeet Don’t Kill My App ‑sivustolla</string>
+    <string name="diagnostics_dont_kill_my_app_help" formatted="false">Avaa laitekohtaiset ohjeet Don’t Kill My App ‑sivustolla.</string>
+    <string name="diagnostics_root" formatted="false">Pääkäyttäjän oikeudet</string>
+    <string name="diagnostics_adb">ADB:n kautta myönnetyt oikeudet</string>
+    <string name="diagnostics_adb_granted">%1$s: Myönnetty</string>
+    <string name="diagnostics_adb_not_granted">%1$s: Ei myönnetty</string>
+    <string name="diagnostics_root_help" formatted="false">Tarkista napauttamalla, voiko Battery Monitor saada pääkäyttäjän oikeudet. Oikeuksien hallintasovellus saattaa pyytää hyväksyntää. Tarkistus voi epäonnistua myös laitteessa, jossa on pääkäyttäjän oikeudet, jos käyttö on estetty, työkalu puuttuu tai tapahtuu muu virhe. Tarkistus ei avaa laitteen pääkäyttäjäoikeuksia eikä muuta ”Käytä pääkäyttäjän oikeuksia” ‑asetusta.</string>
+    <string name="diagnostics_root_unavailable" formatted="false">Ei saatavilla. Tarkista uudelleen napauttamalla</string>
+    <string name="diagnostics_shizuku" formatted="false">Shizukun käyttöoikeus</string>
+    <string name="diagnostics_shizuku_help" formatted="false">Jos Shizuku ei ole käynnissä, napautus avaa sen hallintasovelluksen tai asennusohjeet, jos sovellusta ei ole asennettu. Kun Shizuku on käynnissä mutta käyttöoikeus puuttuu, napautus pyytää oikeutta tai avaa hallintasovelluksen, jos pyyntö on jo aiemmin hylätty. Jos oikeus on jo myönnetty, napautus ei tee mitään. ”Käytä Shizukua” ‑asetus säilyy ennallaan.</string>
+    <string name="monitoring_privileged_access_help" formatted="false">Tarkistuksista näet käytettävissä olevat oikeudet. Valitse Battery Monitorin käyttämät menetelmät kohdasta ”Asetukset” → ”Lisäasetukset”.</string>
+    <string name="diagnostics_shizuku_permission_missing" formatted="false">Käyttöoikeus puuttuu. Pyydä sitä Shizukulta napauttamalla</string>
+    <string name="diagnostics_checking" formatted="false">Tarkistetaan…</string>
+    <string name="diagnostics_tap_to_check" formatted="false">Ei tarkistettu. Pyydä oikeutta tai tarkista se napauttamalla</string>
+    <string name="diag_timeout">Lukeminen aikakatkaistiin. Edellinen tilannekuva säilytetään. Yritä päivittää uudelleen.</string>
+    <string name="diag_no">Ei</string>
+    <string name="diag_additional_sources">Lisälähteet</string>
+    <string name="diag_missing_reading">Käytössä olevat lähteet eivät palauttaneet käyttökelpoista lukemaa.</string>
+    <string name="diag_missing_average">Keskivirta ja hetkellinen virta ovat erillisiä laitteen ilmoittamia lukemia. Battery Monitor ei laske keskiarvoa itse, jos laite ei ilmoita sitä.</string>
+    <string name="diag_missing_estimated_health">Arvioon tarvitaan saman akun vertailukelpoiset tiedot täyden akun kapasiteetista ja suunnittelukapasiteetista.</string>
+    <string name="diag_missing_charge_time">Tämä on laitteen ilmoittama latausaika-arvio. Nykytila-näkymä käyttää Battery Monitorissa määritettyä ennustemenetelmää ja voi näyttää arvion myös silloin, kun laitteen omaa arviota ei ole saatavilla.</string>
+    <string name="diagnostics_predictor_help" formatted="false">Tarkastele tallennettuja pitkän aikavälin keskiarvoja ja viimeisimpiä ennusteen lähtötietoja. Viimeaikaiset muutosnopeudet perustuvat akun varausprosentin muutoksiin. Näet yhteen prosenttiyksikköön kuluvan ajan, valitun menetelmän, käytössä olevan latauslähteen, havaitut prosenttiyksiköt ja kestot sekä sen, onko keskeneräinen aikaväli mukana. Viiden minuutin ja viiden prosenttiyksikön tarkastelujaksoissa puuttuvat havainnot korvataan käytössä olevalla pitkän aikavälin muutosnopeudella. Ohitetut tasot interpoloidaan. Viimeaikaiset tiedot säilyvät muistissa ja nollautuvat, kun seuranta käynnistyy uudelleen, lataus vaihtuu purkautumiseksi tai päinvastoin tai latauslähde vaihtuu. Tallennetut opitut keskiarvot säilyvät uudelleenkäynnistyksen jälkeen. Tiedot ovat riippumattomia historialokeista, joten lokien tyhjentäminen ei nollaa arvioita.</string>
+    <string name="diag_check_failed" formatted="false">Viimeisin lukuyritys epäonnistui</string>
+    <string name="diag_reading_retained" formatted="false">Näkyvissä on edellinen lukema</string>
+    <string name="diag_value_copied" formatted="false">Arvo kopioitu</string>
+    <string name="diag_predictor_read_failed" formatted="false">Tallennettuja ennustetietoja ei voitu lukea.</string>
+    <string name="diag_predictor_recent_title" formatted="false">Ennustetiedot – viimeaikaiset laskelmat</string>
+    <string name="diag_field_discharge_time_remaining" formatted="false">Aika akun tyhjenemiseen</string>
+    <string name="diag_predictor_stored_title" formatted="false">Ennustetiedot – tallennetut pitkän aikavälin keskiarvot</string>
+    <string name="diag_predictor_recent" formatted="false">Viimeaikaiset laskelmat</string>
+    <string name="diag_predictor_no_recent" formatted="false">Ei aktiivista arviota. Viimeaikaiset tiedot ovat saatavilla, kun seuranta saa lukeman akun latautuessa tai purkautuessa.</string>
+    <string name="diag_predictor_active_state" formatted="false">Akun nykyinen tila</string>
+    <string name="diag_predictor_effective_rate" formatted="false">Arviossa käytetty muutosnopeus</string>
+    <string name="diag_predictor_five_minute_rate" formatted="false">Viimeiset 5\u00A0minuuttia</string>
+    <string name="diag_predictor_five_point_rate" formatted="false">Viimeiset 5\u00A0prosenttiyksikköä</string>
+    <string name="diag_predictor_active_long_term_rate" formatted="false">Käytössä oleva pitkän aikavälin muutosnopeus</string>
+    <string name="diag_predictor_observed_points" formatted="false">Kokonaiset prosenttiyksiköt</string>
+    <string name="diag_predictor_observation_duration" formatted="false">Havaittu jakson kesto</string>
+    <string name="diag_predictor_current_level_duration" formatted="false">Aika nykyisellä varaustasolla</string>
+    <string name="diag_predictor_uses_partial" formatted="false">Keskeneräinen aikaväli mukana</string>
+    <string name="diag_predictor_ac">Lataus (verkkovirta)</string>
+    <string name="diag_predictor_wireless">Lataus (langaton)</string>
+    <string name="diag_predictor_usb">Lataus (USB)</string>
+    <string name="diag_predictor_version">Tietojen versio</string>
+    <string name="diag_predictor_not_saved">Ei tallennettu</string>
+    <string name="diag_predictor_default">Oletusarvo</string>
+    <string name="diag_predictor_invalid">Virheellinen tallennettu arvo</string>
+    <string name="diagnostics_device_and_logs" formatted="false">Laite- ja vianetsintäraportti</string>
+    <string name="diagnostics_debug_logs" formatted="false">Kerää vianetsintälokeja</string>
+    <string name="diagnostics_debug_logs_warning" formatted="false">Vianetsintälokit voivat sisältää henkilötietoja. Ota toiminto käyttöön vain ongelmaa selvittäessäsi, tarkista viety tiedosto ja harkitse sen julkista jakamista huolellisesti</string>
+    <string name="diagnostics_debug_logs_help" formatted="false">Vianetsintälokit voivat sisältää henkilötietoja. Ota toiminto käyttöön vain ongelmaa selvittäessäsi, tarkista viety tiedosto ja harkitse sen julkista jakamista huolellisesti.</string>
+    <string name="diagnostics_clear" formatted="false">Poista kerätyt vianetsintälokit</string>
+    <string name="diagnostics_clear_summary" formatted="false">Poista sovellukseen tallennetut vianetsintälokit</string>
+    <string name="diagnostics_clear_help" formatted="false">Poista sovellukseen tallennetut vianetsintälokit.</string>
+    <string name="diagnostics_logs_cleared" formatted="false">Vianetsintälokit poistettu</string>
+    <string name="diagnostics_logs_clear_failed" formatted="false">Vianetsintälokeja ei voitu poistaa</string>
+    <string name="diagnostics_export" formatted="false">Vie diagnostiikkaraportti</string>
+    <string name="diagnostics_export_summary" formatted="false">Tallenna laitteen, käyttöoikeuksien ja seurannan tiedot sekä saatavilla olevat vianetsintälokien tiedot tekstitiedostoon</string>
+    <string name="diagnostics_exported" formatted="false">Diagnostiikkaraportti viety</string>
+    <string name="diagnostics_export_failed" formatted="false">Diagnostiikkaraporttia ei voitu viedä</string>
+    <string name="diagnostics_help_report" formatted="false">Jos ilmoitat ongelmasta, diagnostiikkaraportti voi olla ratkaisevan tärkeä sen syyn selvittämisessä. Raportti sisältää laitteen ja sovelluksen tilatiedot sekä vianetsintälokit, jos olet ottanut ne käyttöön. Vianetsintälokit voivat sisältää henkilötietoja, joten tarkista tiedosto ja jaa se harkiten.</string>
+    <string name="diag_include_raw">Sisällytä raaka-arvot ja tunnisteet</string>
+    <string name="diag_include_debug">Sisällytä kerätyt vianetsintälokit</string>
+    <string name="diag_include_apps">Sisällytä järjestelmäsovellusten nimet</string>
+    <string name="diag_report_privacy">Jätetään oletuksena pois. Nämä tiedot voivat sisältää henkilötietoja. Tarkista esikatselu ennen kopiointia tai tallentamista.</string>
+
+    <string name="charging_diagnostics_title" formatted="false">Valmistajakohtaisen lataustavoitteen diagnostiikka</string>
+    <string name="charging_diagnostics_help_overview" formatted="false">Avaa tilannekuva- ja vertailutyökalut selvittääksesi, miten Battery Monitor tunnistaa laitteen lataustavoitteen. Valmisteluohjeet löytyvät valmistajakohtaisen diagnostiikkanäkymän omasta ohjeesta.</string>
+    <string name="charging_diagnostics_instructions_hint" formatted="false">Jotta raportista olisi hyötyä, avaa ”Ohje” ja tee valmistelut ohjeen mukaan ennen tilannekuvien ottamista.</string>
+    <string name="charging_diagnostics_privileged_hint" formatted="false">Saat tarkemman raportin valmistajakohtaisesta lataustavoitteesta myöntämällä Shizukun käyttöoikeuden tai pääkäyttäjän oikeudet ja ottamalla vastaavan asetuksen käyttöön kohdassa ”Asetukset” → ”Lisäasetukset”.</string>
+    <string name="charging_diagnostics_capture" formatted="false">Ota tilannekuva</string>
+    <string name="charging_diagnostics_capture_summary" formatted="false">Valitse lataustila laitteen asetuksista ja tallenna sitten sen tunnistustiedot</string>
+    <string name="charging_diagnostics_choose_state" formatted="false">Mikä laitteen asetus on käytössä?</string>
+    <string name="charging_diagnostics_condition_help" formatted="false">Valitse laitteeseen jo asetettu valmistajan lataustila. Jos tavoite on kiinteä, anna sen prosenttiarvo. Valinta merkitään tilannekuvaan, eikä se muuta laitteen lataussuojausta.</string>
+    <string name="charging_diagnostics_condition_off" formatted="false">Suojaus pois käytöstä / ei rajoitusta</string>
+    <string name="charging_diagnostics_condition_fixed" formatted="false">Kiinteä lataustavoite…</string>
+    <string name="charging_diagnostics_condition_adaptive" formatted="false">Mukautuva / älykäs lataus</string>
+    <string name="charging_diagnostics_condition_scheduled" formatted="false">Ajastettu lataus</string>
+    <string name="charging_diagnostics_condition_other" formatted="false">Muu valmistajan lataustila</string>
+    <string name="charging_diagnostics_capturing" formatted="false">Tallennetaan latauksen tunnistustietoja…</string>
+    <string name="charging_diagnostics_captured" formatted="false">Latauksen tilannekuva otettu</string>
+    <string name="charging_diagnostics_capture_failed" formatted="false">Latauksen tilannekuvaa ei voitu ottaa</string>
+    <plurals name="charging_diagnostics_snapshot_count">
+        <item quantity="one">%1$d tilannekuva otettu. Ota tilannekuva toisesta lataustilasta</item>
+        <item quantity="other">%1$d tilannekuvaa otettu. Tarkastele vertailua napauttamalla</item>
+    </plurals>
+    <string name="charging_diagnostics_need_two" formatted="false">Ota ensin tilannekuva vähintään kahdesta eri lataustilasta</string>
+    <string name="charging_diagnostics_report" formatted="false">Luo vertailuraportti</string>
+    <string name="charging_diagnostics_report_summary" formatted="false">Ota ensin tilannekuva vähintään kahdesta valmistajan eri lataustilasta</string>
+    <string name="charging_diagnostics_report_help" formatted="false">Ota ensin tilannekuva vähintään kahdesta valmistajan eri lataustilasta. Tarkista raportti, kopioi tai tallenna se ja lähetä se sähköpostitse osoitteeseen <a href="mailto:tomasz@swistak.codes">tomasz@swistak.codes</a>.</string>
+    <string name="charging_diagnostics_copy" formatted="false">Kopioi leikepöydälle</string>
+    <string name="charging_diagnostics_save" formatted="false">Tallenna</string>
+    <string name="charging_diagnostics_copied" formatted="false">Raportti kopioitu</string>
+    <string name="charging_diagnostics_clear" formatted="false">Tyhjennä latauksen tilannekuvat</string>
+    <string name="charging_diagnostics_clear_summary" formatted="false">Poista paikallisesti tallennetut valmistajakohtaiset latauksen tilannekuvat</string>
+    <string name="charging_diagnostics_clear_help" formatted="false">Poista paikallisesti tallennetut valmistajakohtaiset latauksen tilannekuvat.</string>
+    <string name="charging_diagnostics_cleared" formatted="false">Latauksen tilannekuvat poistettu</string>
+    <string name="charging_diagnostics_help_steps" formatted="false">1. Irrota laite virtalähteestä ja pidä se irrotettuna, kun otat asetusten tilannekuvia. Muuta tilannekuvien välillä vain valmistajan lataussuojausasetusta.\n
+    2. Poista lataussuojaus käytöstä, odota 2–5\u00A0sekuntia ja ota tilannekuva.\n
+    3. Valitse jokin kiinteä lataustavoite, odota 2–5\u00A0sekuntia ja ota uusi tilannekuva. Jos mahdollista, toista tämä vähintään yhdellä toisella kiinteällä lataustavoitteella.\n
+    4. Ota käyttöön mukautuva, älykäs tai ajastettu lataus, odota 2–5\u00A0sekuntia ja ota vielä yksi tilannekuva.\n
+    5. Jos asetusten vertailu ei anna selkeää tulosta, voit halutessasi toistaa vaiheet latauksen aikana, jotta saat talteen vain latauksen aikana näkyvät tilatiedot.\n
+    6. Luo vertailuraportti ja tarkista se. Raportin tiedot suodatetaan ja mahdollisesti arkaluonteiset arvot peitetään. Tarkista silti koko raportti ennen sen jakamista.</string>
+
+    <string name="pref_backup_restore" formatted="false">Varmuuskopiointi ja palautus</string>
+    <string name="backup_restore_settings_summary" formatted="false">Varmuuskopioi, palauta ja siirrä sovelluksen asetuksia ja akun tietoja</string>
+    <string name="backup_restore_help_overview" formatted="false">Tallenna ja palauta asetukset, hälytykset, lokit ja opitut ennustetiedot. ”Palauta oletusasetukset” palauttaa sovelluksen asetukset vahvistuksen jälkeen. Historia, hälytykset, opitut arviot ja seurannan käyntitila säilyvät.</string>
+    <string name="pref_general_backup" formatted="false">Sovelluksen yleinen varmuuskopio</string>
+    <string name="pref_export_general_backup" formatted="false">Vie yleinen varmuuskopio</string>
+    <string name="pref_export_general_backup_help" formatted="false">Tallenna asetukset, hälytykset ja laitekohtaiset tiedot samaan ZIP-varmuuskopioon valitsemaasi sijaintiin.</string>
+    <string name="pref_export_general_backup_summary" formatted="false">Tallenna asetukset, hälytykset ja laitekohtaiset tiedot ZIP-tiedostoon</string>
+    <string name="general_backup_exported" formatted="false">Yleinen varmuuskopio vietiin onnistuneesti.</string>
+    <string name="pref_import_general_backup" formatted="false">Tuo yleinen varmuuskopio</string>
+    <string name="pref_import_general_backup_help" formatted="false">Valitse yleisen varmuuskopion ZIP-tiedosto ja siitä palautettavat tietoryhmät. Uudemmilla sovellusversioilla tehdyt varmuuskopiot eivät välttämättä ole yhteensopivia. Lokien tai ennustetietojen palauttaminen toisesta laitteesta voi johtaa virheellisiin arvioihin. Jos palautus onnistuu vain osittain, tarkista ilmoitetut tietoryhmät ennen uutta yritystä. Valitut tietoryhmät palautetaan ja muut säilyvät ennallaan. Hälytysten palauttaminen korvaa nykyiset hälytykset. Lokien osalta voit valita, lisätäänkö ne nykyiseen historiaan vai korvataanko historia niillä.</string>
+    <string name="pref_import_general_backup_summary" formatted="false">Palauta valitut tiedot yleisen varmuuskopion ZIP-tiedostosta</string>
+    <string name="general_backup_restore_message" formatted="false">Valitse palautettavat tiedot.</string>
+    <string name="alarm_restore_channel_changes_warning">Hälytysten palauttaminen voi korvata tai poistaa niiden Android-ilmoituskanavia. Joitakin Androidin ilmoitusasetuksia voi joutua määrittämään uudelleen.</string>
+    <string name="general_backup_device_data_warning">Lokit ja ennustetiedot ovat laitekohtaisia. Niiden tuonti toiselle laitteelle voi johtaa virheellisiin ennusteisiin tai muuhun odottamattomaan toimintaan.</string>
+    <string name="general_backup_imported" formatted="false">Yleinen varmuuskopio tuotiin onnistuneesti.</string>
+    <string name="invalid_general_backup_file" formatted="false">Virheellinen tai yhteensopimaton yleisen varmuuskopion tiedosto.</string>
+    <string name="settings_restore_partial">Osaa tiedoista ei voitu palauttaa. Palautettu onnistuneesti: %1$s. Mahdollisesti vain osittain palautetut tiedot: %2$s. Tarkista nämä osiot ennen uutta yritystä.</string>
+    <string name="settings_restore_none">Ei mitään</string>
+    <string name="pref_export_settings" formatted="false">Vie asetukset</string>
+    <string name="pref_export_settings_help" formatted="false">Tallenna sovelluksen asetukset. Niistä luodaan varmuuskopio JSON-tiedostoon.</string>
+    <string name="pref_export_settings_summary" formatted="false">Tallenna nykyiset asetukset tiedostoon</string>
+    <string name="settings_exported" formatted="false">Asetukset vietiin onnistuneesti.</string>
+    <string name="pref_import_settings" formatted="false">Tuo asetukset</string>
+    <string name="pref_import_settings_help" formatted="false">Palauta tallennetut asetukset. Toiminto ei palauta historiaa eikä hälytyksiä.</string>
+    <string name="pref_import_settings_summary" formatted="false">Palauta asetukset tiedostosta</string>
+    <string name="settings_imported" formatted="false">Asetukset tuotiin onnistuneesti.</string>
+    <string name="invalid_settings_file" formatted="false">Virheellinen asetustiedosto.</string>
+    <string name="settings_file_version_warning" formatted="false">Tiedosto on luotu sovelluksen uudemmalla versiolla. Sen tuonti voi aiheuttaa odottamatonta toimintaa. Jatketaanko silti?</string>
+    <string name="pref_export_alarms" formatted="false">Vie hälytykset</string>
+    <string name="pref_export_alarms_help" formatted="false">Tallenna hälytykset. JSON-tiedosto sisältää hälytyssäännöt. Androidin hallinnoimat ilmoituskanava- ja ääniasetukset eivät sisälly siihen.</string>
+    <string name="pref_export_alarms_summary" formatted="false">Tallenna nykyiset hälytykset tiedostoon</string>
+    <string name="alarms_exported" formatted="false">Hälytykset vietiin onnistuneesti.</string>
+    <string name="pref_import_alarms" formatted="false">Tuo hälytykset</string>
+    <string name="pref_import_alarms_help" formatted="false">Korvaa kaikki nykyiset hälytykset varmuuskopion hälytyksillä. Valitse hälytysten JSON-varmuuskopiotiedosto.</string>
+    <string name="pref_import_alarms_summary" formatted="false">Korvaa nykyiset hälytykset tiedoston hälytyksillä</string>
+    <string name="alarms_imported" formatted="false">Hälytykset tuotiin onnistuneesti.</string>
+    <string name="invalid_alarms_file" formatted="false">Virheellinen hälytystiedosto.</string>
+    <string name="pref_backup_device_data" formatted="false">Varmuuskopioi laitekohtaiset tiedot</string>
+    <string name="device_data_logs" formatted="false">Lokit</string>
+    <string name="device_data_predictor" formatted="false">Ennustetiedot</string>
+    <string name="device_data_backup_warning" formatted="false">Nämä tiedot koskevat laitetta, jolla ne kerättiin. Niiden tuonti toiselle laitteelle voi johtaa virheellisiin ennusteisiin tai muuhun odottamattomaan toimintaan.</string>
+    <string name="pref_export_device_data" formatted="false">Vie laitekohtaiset tiedot</string>
+    <string name="pref_export_device_data_help" formatted="false">Valitse lokit, ennustetiedot tai molemmat ja tallenna ne laitekohtaiseen JSON-varmuuskopioon. Tiedot koskevat lähdelaitetta.</string>
+    <string name="pref_export_device_data_summary" formatted="false">Tallenna lokit ja ennustetiedot tiedostoon</string>
+    <string name="device_data_exported" formatted="false">Laitekohtaiset tiedot vietiin onnistuneesti.</string>
+    <string name="pref_import_device_data" formatted="false">Tuo laitekohtaiset tiedot</string>
+    <string name="pref_import_device_data_help" formatted="false">Valitse, palautetaanko laitekohtaisesta JSON-varmuuskopiosta lokit, ennustetiedot vai molemmat. Valitsemattomat tietoryhmät säilyvät ennallaan. Valitse lokeja tuodessasi, lisätäänkö ne nykyisiin lokeihin vai korvataanko nykyiset lokit niillä. Lokien tai ennustetietojen palauttaminen toisesta laitteesta voi johtaa virheellisiin arvioihin.</string>
+    <string name="pref_import_device_data_summary" formatted="false">Palauta lokit ja ennustetiedot tiedostosta</string>
+    <string name="device_data_imported" formatted="false">Laitekohtaiset tiedot tuotiin onnistuneesti</string>
+    <string name="device_data_imported_dialog" formatted="false">Laitekohtaiset tiedot tuotiin onnistuneesti.</string>
+    <string name="invalid_device_data_file" formatted="false">Virheellinen laitekohtaisten tietojen tiedosto.</string>
+    <string name="device_data_file_empty" formatted="false">Tiedosto ei sisällä tuettuja laitekohtaisia tietoja.</string>
+    <string name="pref_import_logs_csv" formatted="false">Tuo lokit CSV-tiedostosta</string>
+    <string name="pref_import_logs_csv_summary" formatted="false">Tuo lokit aiemmin viedystä CSV-tiedostosta</string>
+    <string name="csv_logs_import_help" formatted="false">Tuo lokit Battery Monitorilla viedystä CSV-tiedostosta ja valitse, lisätäänkö ne nykyisiin lokeihin vai korvataanko nykyiset lokit niillä. Vanhemmista vienneistä voivat puuttua virta ja jäljellä oleva varaus. Tällöin nämä mittaukset jäävät vanhoissa merkinnöissä tyhjiksi. Palautukseen kannattaa käyttää JSON-varmuuskopioita, sillä ne säilyttävät tietojen rakenteen.</string>
+    <string name="csv_logs_import_warning" formatted="false">CSV-muoto voi vaihdella sovellusversioittain, joten tuonti ei välttämättä aina toimi oikein.</string>
+    <string name="log_import_mode_title" formatted="false">Tuo lokit</string>
+    <string name="log_import_mode_message" formatted="false">Miten tuotavia lokeja käsitellään?</string>
+    <string name="log_import_add" formatted="false">Lisää nykyisiin lokeihin</string>
+    <string name="log_import_replace" formatted="false">Korvaa nykyiset lokit</string>
+    <string name="csv_logs_imported" formatted="false">CSV-lokit tuotiin onnistuneesti</string>
+    <string name="csv_logs_imported_dialog" formatted="false">CSV-lokit tuotiin onnistuneesti.</string>
+    <string name="invalid_csv_logs_file" formatted="false">Virheellinen tai yhteensopimaton CSV-lokitiedosto.</string>
+    <string name="settings_reset_title">Palauta oletusasetukset</string>
+    <string name="settings_reset_summary">Palauta sovelluksen oletusasetukset ja säilytä historia, hälytykset ja opitut arviot</string>
+    <string name="settings_reset_help" formatted="false">Palauta sovelluksen oletusasetukset vahvistuksen jälkeen. Historia, hälytykset, opitut arviot, widgetien asetukset ja taustaseurannan käyntitila säilyvät. Järjestelmän käyttöoikeuksia ja ilmoituskanavien asetuksia ei nollata.</string>
+    <string name="settings_reset_question">Palautetaanko kaikki sovelluksen asetukset oletusarvoihin? Historia, hälytykset ja opitut arviot säilyvät. Taustaseuranta pysyy nykytilansa mukaisesti käynnissä tai pysäytettynä.</string>
+    <string name="settings_reset_confirm">Palauta oletukset</string>
+    <string name="settings_reset_done">Oletusasetukset palautettiin.</string>
+    <string name="settings_reset_failed">Oletusasetusten palautusta ei voitu viimeistellä. Osa asetuksista on saattanut jo muuttua. Tarkista käytettävissä oleva tallennustila ja yritä uudelleen.</string>
+
+    <string name="help_cat_version" formatted="false">Versio</string>
+    <string name="help_cat_open_source" formatted="false">Avoin lähdekoodi</string>
+    <string name="help_open_source" formatted="false">Tämä on avoimen lähdekoodin projekti. Lähdekoodi on saatavilla osoitteessa <a href="https://github.com/tswistak/Battery-Monitor">https://github.com/tswistak/Battery-Monitor</a>.</string>
+    <string name="help_licenses_title">Avoimen lähdekoodin lisenssit</string>
+    <string name="help_licenses_summary">Sovelluksen, grafiikan ja kirjastojen lisenssit ja ilmoitukset</string>
+    <string name="help_licenses_application">Sovellus</string>
+    <string name="help_licenses_artwork">Grafiikka ja kuvakkeet</string>
+    <string name="help_licenses_libraries">Kirjastot</string>
+    <string name="help_licenses_loading">Ladataan lisenssejä…</string>
+    <string name="help_licenses_unavailable">Näitä lisenssitietoja ei voitu lukea. Palaa lisenssiluetteloon tai asenna sovellus uudelleen.</string>
+    <string name="help_cat_privacy" formatted="false">Tietosuoja</string>
+    <string name="help_privacy" formatted="false">Battery Monitor käsittelee akun ja laitteen tietoja paikallisesti. Näihin kuuluvat myös laitteen ilmoittamat tiedot, kuten akun sarjanumero. Sovellus ei lähetä näitä tietoja ulkoisille palvelimille eikä kerää niitä sinne.\n
+    \n
+    <a href="https://batterymonitor.swistak.codes/privacy/">Koko tietosuojakäytäntö</a></string>
+    <string name="help_cat_no_warranty" formatted="false">Ei takuuta</string>
+    <string name="help_no_warranty" formatted="false">Tätä ohjelmistoa jaetaan siinä toivossa, että siitä on hyötyä, mutta ILMAN MINKÄÄNLAISTA TAKUUTA. Edes oletettua takuuta KAUPALLISESTA HYÖDYNNETTÄVYYDESTÄ tai SOVELTUVUUDESTA TIETTYYN TARKOITUKSEEN ei anneta.\n
+    \n
+    Vaikka teen parhaani varmistaakseni, että ohjelmisto toimii hyvin eikä aiheuta ongelmia, en missään olosuhteissa vastaa sen mahdollisesti aiheuttamista vahingoista tai haitoista.</string>
+    <string name="help_cat_acknowledgments" formatted="false">Kiitokset</string>
+    <string name="help_acknowledgments" formatted="false">Battery Monitor on Darshan Computing, LLC:n Battery Indicator Pro / BatteryBot Pro ‑sovelluksesta haarautunut projekti. Kiitos alkuperäisille tekijöille ja muille osallistujille alkuperäisen projektin luomisesta ja ylläpidosta.</string>
+    <string name="help_cat_frequently_asked_questions" formatted="false">Usein kysytyt kysymykset</string>
+    <string name="help_frequently_asked_questions" formatted="false">Vastaukset yleisimpiin kysymyksiin löydät osoitteesta <a href="https://batterymonitor.swistak.codes/help/#faq">https://batterymonitor.swistak.codes/help/#faq</a>.</string>
+    <string name="help_cat_contact" formatted="false">Yhteydenotto ja palaute</string>
+    <string name="help_contact" formatted="false">Voit <a href="https://github.com/tswistak/Battery-Monitor/issues">ilmoittaa virheistä GitHubissa</a>. Kysymyksiä, ideoita ja palautetta varten voit osallistua <a href="https://github.com/tswistak/Battery-Monitor/discussions">GitHub-keskusteluihin</a>. Voit myös <a href="mailto:tomasz@swistak.codes">lähettää minulle sähköpostia</a>.</string>
+    <string name="changelog_title">Uutta Battery Monitorissa</string>
+    <string name="changelog_version">Versio %1$s</string>
+    <string name="changelog_got_it">Selvä</string>
+
+    <string name="percent_symbol" formatted="false">%</string>
+    <string name="degree_symbol" formatted="false">°</string>
+    <string name="celsius_symbol" formatted="false">C</string>
+    <string name="fahrenheit_symbol" formatted="false">F</string>
+    <string name="volt_symbol" formatted="false">V</string>
+    <string name="notification_status_since">%1$s, alkaen: %2$s</string>
+    <string name="notification_status_duration">%1$s, kesto: %2$s</string>
+    <plurals name="notification_status_duration_hours">
+        <item quantity="one">%2$s, kesto: %1$d\u00A0tunti</item>
+        <item quantity="other">%2$s, kesto: %1$d\u00A0tuntia</item>
+    </plurals>
+    <plurals name="n_days">
+        <item quantity="one">"%d\u00A0päivä, "</item>
+        <item quantity="other">"%d\u00A0päivää, "</item>
+    </plurals>
+    <plurals name="n_hours">
+        <item quantity="one">%d\u00A0tunti</item>
+        <item quantity="other">%d\u00A0tuntia</item>
+    </plurals>
+    <plurals name="n_hours_long">
+        <item quantity="one">"%d\u00A0tunti, "</item>
+        <item quantity="other">"%d\u00A0tuntia, "</item>
+    </plurals>
+    <plurals name="n_minutes_long">
+        <item quantity="one">%d\u00A0minuutti</item>
+        <item quantity="other">%d\u00A0minuuttia</item>
+    </plurals>
+    <plurals name="n_hours_medium">
+        <item quantity="one">"%d\u00A0t, "</item>
+        <item quantity="other">"%d\u00A0t, "</item>
+    </plurals>
+    <plurals name="n_minutes_medium">
+        <item quantity="one">%d\u00A0min</item>
+        <item quantity="other">%d\u00A0min</item>
+    </plurals>
+    <plurals name="n_hours_short">
+        <item quantity="one">"%dt "</item>
+        <item quantity="other">"%dt "</item>
+    </plurals>
+    <plurals name="n_minutes_short">
+        <item quantity="one">%dmin</item>
+        <item quantity="other">%dmin</item>
+    </plurals>
+    <string name="unit_days">%dpv</string>
+    <string name="unit_hours">%dt</string>
+    <string name="unit_minutes">%dmin</string>
+    <string name="unit_seconds" formatted="true">%ds</string>
+</resources>

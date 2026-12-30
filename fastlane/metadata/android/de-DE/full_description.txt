@@ -1,0 +1,50 @@
+Battery Monitor ist eine einfache, praktische Android-App, mit der Sie den Akku Ihres Geräts im Blick behalten.
+
+Sehen Sie die wichtigsten Akkuwerte auf einen Blick, richten Sie Alarme ein und verfolgen Sie, wie sich der Akku im Laufe der Zeit lädt und entlädt.
+
+<b>⭐ Die wichtigsten Funktionen</b>
+
+- Aktuelle Messwerte und geschätzte Lade- und Entladezeiten
+- Akkuverlauf mit interaktiven Diagrammen
+- Einstellbare Alarme für Akkustand, Temperatur und Akkuzustand
+- Dauerhafte Benachrichtigung sowie Live-Updates auf kompatiblen Geräten ab Android 16
+- Anpassbare Widgets für den Startbildschirm
+- Manueller oder automatischer Export des Verlaufs als CSV oder JSON sowie Sicherung und Wiederherstellung der Einstellungen
+- Optionale Diagnose mit über ADB erteilten Berechtigungen, Shizuku oder Root-Zugriff
+- Lokale Verarbeitung von Akku- und Gerätedaten
+
+<b>🔋 Aktuelle Akkuwerte</b>
+
+Prüfen Sie Akkustand, Ladestatus, Temperatur, Spannung, Stromstärke und weitere Messwerte, die Ihr Gerät bereitstellt. Die App schätzt, wie lange das Laden und Entladen dauert, auch bis zu einem von Ihnen gewählten Akkustand.
+
+<b>📲 Benachrichtigung zum Akkustatus</b>
+
+In einer dauerhaften Benachrichtigung bleiben die Akkuwerte sichtbar. Sie wählen, welche Details angezeigt werden. Auf kompatiblen Geräten mit Android 16 oder neuer können Sie auch Live-Updates nutzen.
+
+<b>🔔 Akkualarme</b>
+
+Lassen Sie sich benachrichtigen, wenn der Akku vollständig geladen ist, der Akkustand einen gewählten Wert über- oder unterschreitet oder der Akku zu heiß oder zu kalt wird. Auf Wunsch erhalten Sie auch einen Alarm, wenn Android ein Problem mit dem Akkuzustand meldet.
+
+<b>📊 Verlauf und Export</b>
+
+Verfolgen Sie Lade- und Entladevorgänge in interaktiven Diagrammen und filtern Sie die Ereignisse im Verlauf. Wählen Sie einen Zeitraum aus oder vergleichen Sie zwei Messwerte im Vollbilddiagramm. Für weitere Analysen können Sie den Verlauf als CSV oder JSON exportieren, auf Wunsch auch automatisch.
+
+<b>🧩 Widgets</b>
+
+Sehen Sie den Akkustatus, detaillierte Messwerte oder den jüngsten Verlauf direkt auf dem Startbildschirm, ohne die App zu öffnen. Passen Sie Inhalt und Aussehen der Widgets an Ihre Wünsche an.
+
+<b>💾 Sichern und Wiederherstellen</b>
+
+Sichern Sie Ihre Einstellungen, Alarme und den Akkuverlauf und stellen Sie sie bei Bedarf wieder her.
+
+<b>🎨 Darstellung und Kompatibilität</b>
+
+Wählen Sie ein helles oder dunkles Design oder echtes Schwarz. Auf unterstützten Geräten stehen auch dynamische Farben zur Verfügung. Battery Monitor erfordert Android 8.0 oder neuer. Mit über ADB erteilten Berechtigungen, Shizuku oder Root-Zugriff lassen sich auf unterstützten Geräten zusätzliche Messwerte abrufen. Für die tägliche Akkuüberwachung reichen die üblichen Android-Berechtigungen aus.
+
+<b>🔒 Datenschutz</b>
+
+Akku- und Gerätedaten werden lokal verarbeitet. Battery Monitor sendet keine Daten aus der Akkuüberwachung an externe Server. Dateien, die Sie exportieren oder teilen, können Angaben zu Ihrem Gerät enthalten.
+
+<b>📜 Projektgeschichte</b>
+
+Unter dem neuen Namen Battery Monitor wird die App Battery Indicator Pro / BatteryBot Pro für aktuelle Android-Versionen kontinuierlich weiterentwickelt.

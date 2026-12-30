@@ -1,0 +1,50 @@
+Battery Monitor je jednostavna i praktična aplikacija za Android koja vam omogućava da pratite stanje baterije svog uređaja.
+
+Brzo proverite podatke o bateriji, podesite korisne alarme i pratite kako se baterija puni i prazni tokom vremena.
+
+<b>⭐ Glavne funkcije:</b>
+
+- trenutni podaci o bateriji i procene vremena punjenja i pražnjenja
+- istorija baterije sa interaktivnim grafikonima
+- podesivi alarmi za nivo napunjenosti, temperaturu i zdravlje baterije
+- stalno obaveštenje, a na kompatibilnim uređajima sa Androidom 16 ili novijim i ažuriranja uživo
+- prilagodljivi vidžeti za početni ekran
+- ručni ili automatski izvoz istorije u formatu CSV ili JSON, pravljenje rezervne kopije podešavanja i njihovo vraćanje
+- opciona dijagnostika uz dozvole dodeljene preko ADB-a, uslugu Shizuku ili root pristup
+- lokalna obrada podataka o bateriji i uređaju
+
+<b>🔋 Trenutni podaci o bateriji</b>
+
+Proverite nivo napunjenosti, status punjenja, temperaturu, napon, jačinu struje i druge vrednosti dostupne na vašem uređaju. Pogledajte procenjeno vreme punjenja i pražnjenja, uključujući i vreme potrebno da baterija dostigne nivo napunjenosti koji izaberete.
+
+<b>📲 Obaveštenje o stanju baterije</b>
+
+Podaci o bateriji mogu vam uvek biti pri ruci u stalnom obaveštenju. Izaberite koje detalje želite da vidite. Na kompatibilnim uređajima sa Androidom 16 ili novijim možete da koristite i ažuriranja uživo.
+
+<b>🔔 Alarmi za bateriju</b>
+
+Aplikacija vas obaveštava kada se baterija potpuno napuni, kada nivo napunjenosti pređe izabranu granicu ili padne ispod nje, kao i kada temperatura baterije postane previsoka ili preniska. Možete da podesite i alarme za probleme sa zdravljem baterije koje prijavi Android.
+
+<b>📊 Istorija i izvoz</b>
+
+Pregledajte tok punjenja i pražnjenja na interaktivnim grafikonima i filtrirajte istoriju događaja. Izaberite vremenski period ili uporedite dva merenja na grafikonu preko celog ekrana. Za dalju analizu izvezite istoriju u formatu CSV ili JSON. Dostupan je i automatski izvoz.
+
+<b>🧩 Vidžeti</b>
+
+Na početnom ekranu pogledajte stanje baterije, detaljna očitavanja ili nedavne promene vrednosti bez otvaranja aplikacije. Prilagodite sadržaj i izgled vidžeta svojim potrebama.
+
+<b>💾 Pravljenje i vraćanje rezervne kopije</b>
+
+Napravite rezervnu kopiju podešavanja, alarma i istorije baterije i po potrebi ih vratite.
+
+<b>🎨 Izgled i kompatibilnost</b>
+
+Izaberite svetlu, tamnu ili potpuno crnu temu. Na podržanim uređajima dostupne su i dinamičke boje. Battery Monitor zahteva Android 8.0 ili noviju verziju. Dozvole dodeljene preko ADB-a, usluga Shizuku ili root pristup mogu da omoguće dodatna očitavanja na podržanim uređajima. Za svakodnevno praćenje baterije dovoljne su standardne dozvole Androida.
+
+<b>🔒 Privatnost</b>
+
+Podaci o bateriji i uređaju obrađuju se na samom uređaju. Battery Monitor ne šalje podatke o praćenju baterije na spoljne servere. Datoteke koje izvozite ili delite mogu da sadrže podatke o uređaju.
+
+<b>📜 O projektu</b>
+
+Battery Monitor je nastavak aplikacije Battery Indicator Pro / BatteryBot Pro pod novim imenom. Razvoj se nastavlja za savremene verzije Androida.

@@ -9,9 +9,4 @@
     <issue id="IconMissingDensityFolder">
         <ignore regexp="^src/main/res$" />
     </issue>
-    <!-- BCP 47 locale configuration uses he; Android's legacy resource qualifier is the equivalent iw. -->
-    <issue id="UnusedTranslation">
-        <ignore
-            regexp="^The language `iw \(Hebrew\)` is present in this project, but not declared in the `localeConfig` resource$" />
-    </issue>
 </lint>

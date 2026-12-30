@@ -1,0 +1,50 @@
+Battery Monitor is een eenvoudige, praktische Android-app waarmee je de batterij van je apparaat in de gaten houdt.
+
+Bekijk de batterijgegevens in één oogopslag, stel handige alarmen in en volg het verloop van het opladen en ontladen.
+
+<b>⭐ Belangrijkste functies</b>
+
+- Actuele meetwaarden en geschatte laad- en ontlaadtijden
+- Batterijgeschiedenis met interactieve grafieken
+- Instelbare alarmen voor het batterijniveau, de temperatuur en de gezondheid van de batterij
+- Een blijvende melding en live-updates op geschikte apparaten met Android 16 of hoger
+- Aanpasbare widgets voor je startscherm
+- Handmatige of automatische export van de geschiedenis als CSV of JSON, plus back-up en herstel van je instellingen
+- Optionele diagnostiek met via ADB verleende rechten, Shizuku of roottoegang
+- Lokale verwerking van batterij- en apparaatgegevens
+
+<b>🔋 Actuele batterijgegevens</b>
+
+Bekijk het batterijniveau, de laadstatus, de temperatuur, de spanning, de stroomsterkte en andere meetwaarden die je apparaat doorgeeft. De app schat hoe lang het opladen en ontladen duurt, ook tot een batterijniveau dat je zelf kiest.
+
+<b>📲 Melding over de batterijstatus</b>
+
+Houd de batterijgegevens in beeld met een blijvende melding. Je kiest zelf welke details je ziet. Op geschikte apparaten met Android 16 of hoger kun je ook live-updates gebruiken.
+
+<b>🔔 Batterijalarmen</b>
+
+Krijg een melding als de batterij helemaal is opgeladen, het batterijniveau boven of onder een ingestelde grens komt of de batterij te warm of te koud wordt. Je kunt ook een alarm laten afgaan als Android een probleem met de batterijgezondheid meldt.
+
+<b>📊 Geschiedenis en export</b>
+
+Volg het opladen en ontladen met interactieve grafieken en filter de gebeurtenissen in de geschiedenis. Kies een periode of vergelijk twee metingen in een schermvullende grafiek. Exporteer de geschiedenis als CSV of JSON voor verdere analyse. Dat kan ook automatisch.
+
+<b>🧩 Widgets</b>
+
+Bekijk de batterijstatus, gedetailleerde meetwaarden of een recente trend op je startscherm zonder de app te openen. Bepaal zelf wat de widgets tonen en hoe ze eruitzien.
+
+<b>💾 Back-up en herstel</b>
+
+Maak een back-up van je instellingen, alarmen en batterijgeschiedenis en herstel ze wanneer dat nodig is.
+
+<b>🎨 Uiterlijk en compatibiliteit</b>
+
+Kies een licht, donker of echt zwart thema. Op ondersteunde apparaten kun je ook dynamische kleuren gebruiken. Battery Monitor vereist Android 8.0 of hoger. Met Shizuku, roottoegang of via ADB verleende rechten kun je op ondersteunde apparaten extra meetwaarden bekijken. Om je batterij dagelijks te volgen volstaan de standaardrechten van Android.
+
+<b>🔒 Privacy</b>
+
+Batterij- en apparaatgegevens worden lokaal verwerkt. Battery Monitor stuurt geen gegevens uit de batterijmonitoring naar externe servers. Bestanden die je exporteert of deelt, kunnen gegevens over je apparaat bevatten.
+
+<b>📜 Achtergrond van het project</b>
+
+Onder de nieuwe naam Battery Monitor wordt de app Battery Indicator Pro / BatteryBot Pro doorlopend verder ontwikkeld voor moderne Android-versies.

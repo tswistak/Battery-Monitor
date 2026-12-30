@@ -1,0 +1,50 @@
+Battery Monitor adalah aplikasi Android yang sederhana dan praktis untuk memantau baterai perangkat Anda.
+
+Lihat informasi baterai dalam sekejap, terima peringatan yang berguna, dan pantau perubahan level baterai saat diisi maupun digunakan.
+
+<b>⭐ Fitur utama</b>
+
+- Pembacaan baterai terkini dan perkiraan waktu pengisian serta pengosongan
+- Riwayat baterai dengan grafik interaktif
+- Alarm yang dapat diatur menurut level, suhu, dan kesehatan baterai
+- Notifikasi tetap dan Update Langsung di perangkat kompatibel dengan Android 16 atau lebih baru
+- Widget layar utama yang bisa disesuaikan
+- Ekspor riwayat ke CSV atau JSON secara manual atau otomatis, serta pencadangan dan pemulihan setelan
+- Diagnostik opsional dengan izin yang diberikan melalui ADB, Shizuku, atau akses root
+- Pemrosesan data baterai dan perangkat secara lokal
+
+<b>🔋 Informasi baterai terkini</b>
+
+Periksa level baterai, status pengisian, suhu, tegangan, arus listrik, dan hasil pengukuran lain yang tersedia di perangkat Anda. Lihat perkiraan waktu hingga baterai penuh atau habis, termasuk waktu untuk mencapai level baterai pilihan Anda.
+
+<b>📲 Notifikasi status baterai</b>
+
+Pantau informasi baterai lewat notifikasi tetap dan pilih detail yang ingin Anda lihat. Di perangkat kompatibel dengan Android 16 atau lebih baru, Anda juga dapat menggunakan Update Langsung.
+
+<b>🔔 Alarm baterai</b>
+
+Terima notifikasi saat baterai terisi penuh, ketika level baterai naik melewati batas atau turun di bawah batas yang Anda tentukan, atau saat suhu baterai terlalu tinggi atau rendah. Anda juga dapat mengaktifkan alarm untuk masalah kesehatan baterai yang dilaporkan Android.
+
+<b>📊 Riwayat dan ekspor</b>
+
+Tinjau proses pengisian dan pengosongan baterai dari waktu ke waktu melalui grafik interaktif dan riwayat peristiwa yang dapat difilter. Pilih rentang waktu atau bandingkan dua hasil pengukuran pada grafik layar penuh. Ekspor riwayat dalam format CSV atau JSON untuk analisis lebih lanjut. Ekspor otomatis juga tersedia.
+
+<b>🧩 Widget</b>
+
+Lihat status baterai, detail pengukuran, atau tren terbaru di layar utama tanpa membuka aplikasi. Sesuaikan isi dan tampilan widget sesuai keinginan Anda.
+
+<b>💾 Pencadangan dan pemulihan</b>
+
+Cadangkan setelan, alarm, dan riwayat baterai Anda, lalu pulihkan jika diperlukan.
+
+<b>🎨 Tampilan dan kompatibilitas</b>
+
+Pilih tema terang, gelap, atau hitam pekat. Warna dinamis tersedia di perangkat yang mendukungnya. Battery Monitor memerlukan Android 8.0 atau lebih baru. Di perangkat yang didukung, Anda bisa mendapatkan hasil pengukuran tambahan melalui izin yang diberikan lewat ADB, Shizuku, atau akses root. Izin standar Android sudah cukup untuk pemantauan sehari-hari.
+
+<b>🔒 Privasi</b>
+
+Informasi baterai dan perangkat diproses di perangkat Anda. Battery Monitor tidak mengirim data pemantauan ke server eksternal. File yang Anda ekspor atau bagikan mungkin berisi informasi perangkat.
+
+<b>📜 Latar belakang proyek</b>
+
+Battery Monitor melanjutkan pengembangan Battery Indicator Pro / BatteryBot Pro dengan nama baru. Aplikasi ini terus dikembangkan untuk mendukung versi Android terkini.

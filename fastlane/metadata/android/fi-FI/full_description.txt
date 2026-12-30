@@ -1,0 +1,50 @@
+Battery Monitor on yksinkertainen ja käytännöllinen Android-sovellus laitteesi akun seurantaan.
+
+Näet akun tiedot yhdellä silmäyksellä, saat hyödyllisiä hälytyksiä ja voit seurata, miten akku latautuu ja purkautuu ajan mittaan.
+
+<b>⭐ Tärkeimmät ominaisuudet:</b>
+
+- ajantasaiset akkulukemat ja arviot lataus- ja purkautumisajasta
+- akun historia ja vuorovaikutteiset kaaviot
+- säädettävät hälytykset akun varaustasosta, lämpötilasta ja kunnosta
+- pysyvä ilmoitus sekä reaaliaikaiset päivitykset yhteensopivilla laitteilla, joissa on Android 16 tai uudempi
+- muokattavat aloitusnäytön widgetit
+- historian manuaalinen tai automaattinen vienti CSV- tai JSON-muodossa sekä asetusten varmuuskopiointi ja palautus
+- valinnainen diagnostiikka ADB:n kautta myönnetyillä oikeuksilla, Shizukun avulla tai pääkäyttäjän oikeuksilla
+- akun ja laitteen tietojen paikallinen käsittely
+
+<b>🔋 Akun nykytila</b>
+
+Tarkista akun varaustaso, lataustila, lämpötila, jännite, virta ja muut laitteesi tarjoamat lukemat. Näet arvion siitä, kuinka kauan akun latautuminen tai purkautuminen kestää. Voit myös tarkistaa, paljonko aikaa on jäljellä valitsemasi varaustason saavuttamiseen.
+
+<b>📲 Ilmoitus akun tilasta</b>
+
+Pidä akun tiedot näkyvissä pysyvässä ilmoituksessa ja valitse, mitä tietoja siinä näytetään. Yhteensopivilla laitteilla, joissa on Android 16 tai uudempi, voit käyttää myös reaaliaikaisia päivityksiä.
+
+<b>🔔 Akkuhälytykset</b>
+
+Saat ilmoituksen, kun akku latautuu täyteen, varaus nousee valitsemasi rajan yli tai laskee sen alle tai akun lämpötila nousee korkeaksi tai laskee matalaksi. Voit ottaa käyttöön hälytykset myös Androidin ilmoittamista akun kunto-ongelmista.
+
+<b>📊 Historia ja vienti</b>
+
+Tarkastele akun latautumista ja purkautumista vuorovaikutteisten kaavioiden ja suodatettavan tapahtumahistorian avulla. Valitse aikaväli tai vertaa kahta mittausta koko näytön kaaviossa. Vie historia CSV- tai JSON-muodossa tarkempaa analyysia varten. Voit myös ottaa käyttöön automaattisen viennin.
+
+<b>🧩 Widgetit</b>
+
+Näet akun tilan, tarkat mittaustulokset tai arvojen viimeaikaisen kehityksen suoraan aloitusnäytöltä avaamatta sovellusta. Muokkaa widgetien sisältöä ja ulkoasua mieleiseksesi.
+
+<b>💾 Varmuuskopiointi ja palautus</b>
+
+Varmuuskopioi asetukset, hälytykset ja akun historia ja palauta ne tarvittaessa.
+
+<b>🎨 Ulkoasu ja yhteensopivuus</b>
+
+Valitse vaalea, tumma tai täysin musta teema. Tuetuilla laitteilla voit käyttää myös dynaamisia värejä. Battery Monitor vaatii Android 8.0:n tai uudemman. Tuetuilla laitteilla saat lisälukemia ADB:n kautta myönnetyillä oikeuksilla, Shizukun avulla tai pääkäyttäjän oikeuksilla. Päivittäiseen seurantaan riittävät Androidin tavalliset käyttöoikeudet.
+
+<b>🔒 Tietosuoja</b>
+
+Akun ja laitteen tiedot käsitellään paikallisesti. Battery Monitor ei lähetä seurantatietoja ulkoisille palvelimille. Viemäsi tai jakamasi tiedostot voivat sisältää tietoja laitteestasi.
+
+<b>📜 Projektin tausta</b>
+
+Battery Monitor jatkaa Battery Indicator Pro / BatteryBot Pro ‑sovelluksen kehitystä uudella nimellä. Sovellusta kehitetään edelleen Androidin nykyversioille.
