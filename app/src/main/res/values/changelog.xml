@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="latest_release_changelog" translatable="false" formatted="false">New:\n\n- Added prompt for rating the app (only for Google Play installs).\n\nImproved:\n\n- Better detection of charging limits and battery protection on various devices. Thanks to everyone who shared diagnostic reports!\n- Charging diagnostics now identify adaptive charging.\n\nFixed:\n\n- Notifications, Live Updates and widgets now show when the charging target is reached, even if Android still reports charging.</string>
+    <string name="latest_release_changelog" translatable="false" formatted="false">Improved:\n\n- Edge-to-edge support.\n- Diagnostics distinguish reported charging limits from measured battery power.\n- CSV now exports the current source, the selected multiplier and corrected current.\n- Warning when remaining charge stays frozen.\n- Translations for new languages.\n\nFixed:\n\n- Detecting charging limit on plugged-in Pixels with GrapheneOS without root or Shizuku.\n- The charging status no longer flickers at the limit.\n- Faulty charge counter could show 0% and trigger alarm too early.</string>
 </resources>
