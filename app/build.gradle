@@ -192,6 +192,14 @@ android.sourceSets.named("main") {
     kotlin.directories.add("src/main/java")
 }
 
+android.buildTypes.configureEach { buildType ->
+    if (buildType.name != 'debug') {
+        android.sourceSets.named(buildType.name) {
+            kotlin.directories.add("src/nonDebug/kotlin")
+        }
+    }
+}
+
 dependencies {
     def composeBom = platform('androidx.compose:compose-bom:2026.12.00')
     implementation composeBom

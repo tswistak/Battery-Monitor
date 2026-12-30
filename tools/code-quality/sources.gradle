@@ -1,8 +1,8 @@
 ext.repositoryRoot = rootDir
 
 def sourceRoots = [
-        app            : ['app/src/main', 'app/src/debug', 'app/src/profile'],
-        test           : ['app/src/test'],
+        app            : ['app/src/main', 'app/src/debug', 'app/src/nonDebug', 'app/src/profile'],
+        test           : ['app/src/test', 'app/src/testDebug'],
         androidTest    : ['app/src/androidTest'],
         macrobenchmark : ['macrobenchmark/src'],
         e2eHelper      : ['e2e/helper/src'],

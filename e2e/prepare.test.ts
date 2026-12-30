@@ -34,6 +34,7 @@ import {
     verifyPinnedFile,
     verifyReleaseDex,
 } from './prepare.js';
+import { parseBatteryDump } from './support/battery-service-dump.js';
 import { resetBattery } from './support/device.js';
 import { checkSystemAppError, launchApplication } from './support/ui.js';
 
@@ -219,7 +220,60 @@ test('pre-compliance baseline requires a forward upgrade even when the version n
     validateUpgrade(older, { ...older, versionCode: 2002002 }, older.applicationId);
 });
 
-test('release preflight verifies all APK DEX files against optimized and obfuscated bundle metadata', () => {
+const app = 'codes.swistak.batterymonitor';
+const header = `SERVICE ${app}/.monitoring.BatteryInfoService 5c1f3a pid=76 user=0\n  Client:\n`;
+const ordinary = `${header}    nothing to dump\n`;
+const parse = (dump: string) => parseBatteryDump(dump, app, '76');
+const sample = (fields: string) =>
+    `${header}    BM_PROBE_V1 {"v":1,"seq":0,"elapsedMs":75,"ageMs":2,"fields":{${fields}}}\n`;
+
+test('only a complete ordinary client response proves that the probe is absent', () => {
+    assert.equal(parse(ordinary), null);
+    for (const invalid of [
+        '',
+        'No services match\n',
+        header,
+        ordinary.trimEnd(),
+        ordinary.replace('pid=76', 'pid=(not running)'),
+        ordinary.replace('pid=76', 'pid=75'),
+        ordinary.replace('BatteryInfoService', 'OtherService'),
+        ordinary.replace('nothing to dump', 'Timeout'),
+        `${ordinary}Error: timeout\n`,
+        ordinary + sample('"isCharging":true'),
+    ]) {
+        assert.throws(() => parse(invalid));
+    }
+});
+
+test('preserves exact signed integers and validates the debug envelope and telemetry', () => {
+    const result = parse(sample('"currentNowUa":-32,"energyCounterNwh":9223372036854775807,"isCharging":false'));
+    assert.equal(result?.fields.energyCounterNwh, 9223372036854775807n);
+    assert.equal(result.fields.isCharging, false);
+    const valid = sample('"currentSource":"root","thermalHeadroom":0.5');
+    assert(parse(valid));
+    for (const invalid of [
+        valid + valid,
+        valid.replace('V1 ', 'V1  '),
+        valid.replace('"v":1', '"v":1.0'),
+        valid.replace('"v":1', '"v":1,"v":1'),
+        valid.replace('"ageMs":2', '"ageMs":15001'),
+        valid.replace('"seq":0', '"seq":-1'),
+        sample(''),
+        sample('"oemSource":"private"'),
+        sample('"serial":123'),
+        sample('"thermalHeadroom":1e999'),
+        sample('"currentScale":null'),
+        sample('"currentScale":[]'),
+        sample('"currentNowUa":9223372036854775808'),
+        sample('"broadcastAgeMs":-1'),
+        sample('"isCharging":0'),
+        sample('"levelPct":1,"levelPct":2'),
+    ]) {
+        assert.throws(() => parse(invalid));
+    }
+});
+
+test('release preflight checks all APK and AAB DEX files and rejects leaked debug probes even after R8', () => {
     const root = mkdtempSync(join(tmpdir(), 'battery-monitor-dex-'));
     try {
         const bundle = join(root, 'app/build/outputs/bundle/release');
@@ -229,27 +283,91 @@ test('release preflight verifies all APK DEX files against optimized and obfusca
         const code = ['first', 'second'];
         const apk = new AdmZip();
         apk.addFile('classes.dex', Buffer.from(code[0]));
+        const manifest = Buffer.from('manifest');
+        apk.addFile('AndroidManifest.xml', manifest);
         apk.addFile('classes2.dex', Buffer.from(code[1]));
         apk.writeZip(path);
-        const options = { isObfuscationEnabled: true, isShrinkingEnabled: true, isOptimizationsEnabled: true };
-        const writeBundle = (flags: typeof options) => {
+        const options = {
+            isObfuscationEnabled: true,
+            isShrinkingEnabled: true,
+            isOptimizationsEnabled: true,
+            isDebugModeEnabled: false,
+        };
+        const serviceMapping = 'codes.swistak.batterymonitor.monitoring.BatteryInfoService -> a:\n';
+        const writeBundle = (flags: typeof options, secondary = code[1], mapping = serviceMapping, xml = manifest) => {
             const archive = new AdmZip();
+            archive.addFile('base/manifest/AndroidManifest.xml', xml);
             const dexFiles = code.map((bytes) => ({ checksum: createHash('sha256').update(bytes).digest('hex') }));
+            archive.addFile('base/dex/classes.dex', Buffer.from(code[0]));
+            archive.addFile('base/dex/classes2.dex', Buffer.from(secondary));
+            archive.addFile('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map', Buffer.from(mapping));
             archive.addFile(
                 'BUNDLE-METADATA/com.android.tools/r8.json',
                 Buffer.from(JSON.stringify({ options: flags, dexFiles })),
             );
             archive.writeZip(join(bundle, 'app-release.aab'));
         };
-        for (const key of Object.keys(options)) {
+        for (const key of ['isObfuscationEnabled', 'isShrinkingEnabled', 'isOptimizationsEnabled']) {
             writeBundle({ ...options, [key]: false });
             assert.throws(() => verifyReleaseDex(root, path), /disabled/);
         }
+        writeBundle({ ...options, isDebugModeEnabled: true });
+        assert.throws(() => verifyReleaseDex(root, path), /release mode/);
         writeBundle(options);
         verifyReleaseDex(root, path);
+        for (const token of [
+            'BM_PROBE_V1',
+            'bm-probe-v1',
+            'Lcodes/swistak/batterymonitor/monitoring/probe/DebugProbe;',
+            'BM_CTRL_V1',
+            '.wizard-access',
+            '.wizard-monitor',
+            'WizardAccessProvider',
+            'WizardMonitorProvider',
+        ]) {
+            const injected = `second\u0000${token}\u0000`;
+            writeBundle(options, injected);
+            assert.throws(
+                () => verifyReleaseDex(root, path),
+                /Debug probe token .* in release AAB: base\/dex\/classes2\.dex/,
+            );
+            writeBundle(options);
+            apk.updateFile('classes2.dex', Buffer.from(injected));
+            apk.writeZip(path);
+            assert.throws(() => verifyReleaseDex(root, path), /Debug probe token .* in release APK: classes2\.dex/);
+            apk.updateFile('classes2.dex', Buffer.from(code[1]));
+            apk.writeZip(path);
+        }
+        writeBundle(options, code[1], '');
+        assert.throws(() => verifyReleaseDex(root, path), /Missing release service mapping/);
+        writeBundle(
+            options,
+            code[1],
+            `${serviceMapping}    1:4:void codes.swistak.batterymonitor.monitoring.probe.DebugProbe.run():1:4 -> b`,
+        );
+        assert.throws(() => verifyReleaseDex(root, path), /Debug probe implementation in release R8 mapping/);
+        for (const provider of ['WizardAccessProvider', 'WizardMonitorProvider']) {
+            const name = `codes.swistak.batterymonitor.testsupport.${provider}`;
+            writeBundle(options, code[1], `${serviceMapping}${name} -> b:`);
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider .* in release R8 mapping/);
+        }
+        for (const suffix of ['.wizard-access', '.wizard-monitor']) {
+            const authority = `codes.swistak.batterymonitor${suffix}`;
+            writeBundle(options, code[1], serviceMapping, Buffer.from(authority));
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider token .* in release AAB/);
+            writeBundle(options);
+            apk.updateFile('AndroidManifest.xml', Buffer.from(authority, 'utf16le'));
+            apk.writeZip(path);
+            assert.throws(() => verifyReleaseDex(root, path), /Debug provider token .* in release APK/);
+            apk.updateFile('AndroidManifest.xml', manifest);
+            apk.writeZip(path);
+        }
+        writeBundle(options, 'changed');
+        assert.throws(() => verifyReleaseDex(root, path), /AAB code differs/);
+        writeBundle(options);
         apk.updateFile('classes2.dex', Buffer.from('changed'));
         apk.writeZip(path);
-        assert.throws(() => verifyReleaseDex(root, path), /differs/);
+        assert.throws(() => verifyReleaseDex(root, path), /APK code differs/);
     } finally {
         rmSync(root, { recursive: true, force: true });
     }

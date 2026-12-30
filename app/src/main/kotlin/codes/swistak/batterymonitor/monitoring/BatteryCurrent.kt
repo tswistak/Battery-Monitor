@@ -53,6 +53,7 @@ internal object BatteryCurrent {
 
     private var batteryManager: BatteryManager? = null
     private var multiplier = 1
+    internal val appliedMultiplier get() = multiplier
     private var currentNowFile: File? = null
     private var currentAverageFile: File? = null
 

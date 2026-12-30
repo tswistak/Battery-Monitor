@@ -506,6 +506,10 @@ jobs:
           echo "E2E tests: passed=${PASSED_TESTS:-0}, failed=${FAILED_TESTS:-0}"
           test "${PASSED_TESTS:-0}" -gt 0
           test "${FAILED_TESTS:-0}" -eq 0
+          grep -Eq '<property name="file" value="[^"]*/battery-service-dump\.e2e\.ts"' e2e/build/reports/junit/*.xml
+          if [ "$E2E_RELEASE" = true ]; then
+            test -s e2e/build/reports/r8.json
+          fi
 
       - name: Collect E2E reports, timings and failure diagnostics
         if: always()

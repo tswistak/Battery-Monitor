@@ -7,6 +7,8 @@ naming:
     ignoreAnnotated: [ 'Composable' ]
 
 style:
+  MagicNumber:
+    excludes: [ '**/test/**', '**/testDebug/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidHostTest/**', '**/jsTest/**', '**/webTest/**', '**/iosTest/**', '**/*.kts' ]
   MaxLineLength:
     active: false
   ModifierOrder:

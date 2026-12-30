@@ -55,12 +55,16 @@ public final class WidgetProbe extends Probe {
                         startActivitySync(
                                 new Intent(getTargetContext(), WidgetHostActivity.class)
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        if (bind) bind(activity);
-        // Verification never rebinds or requests a provider update: stale or broken upgrades must
-        // fail.
-        verify(activity, stopped);
-        screenshot(activity, phase);
-        runOnMainSync(activity::finish);
+        try {
+            if (bind) bind(activity);
+            verify(activity, stopped);
+            screenshot(activity, phase);
+        } finally {
+            runOnMainSync(() -> {
+                activity.host.stopListening();
+                activity.finish();
+            });
+        }
     }
 
     private void bind(WidgetHostActivity activity) throws Exception {

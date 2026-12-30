@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import AdmZip from 'adm-zip';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const legacyWidgets = ['BatteryInfoAppWidgetProvider', 'FullAppWidgetProvider'];
@@ -173,25 +174,79 @@ function resign(root: string, original: string, output: string): void {
     );
 }
 
+const probePackage = 'codes.swistak.batterymonitor.monitoring.probe.';
+const wizardProviders = ['WizardAccessProvider', 'WizardMonitorProvider'];
+const wizardTokens = ['BM_CTRL_V1', '.wizard-access', '.wizard-monitor', ...wizardProviders];
+
+function releaseDexChecksums(archive: AdmZip, kind: 'APK' | 'AAB'): string[] {
+    const dex = archive.getEntries().filter((entry) => /\.dex$/i.test(entry.entryName));
+    const primary = kind === 'APK' ? 'classes.dex' : 'base/dex/classes.dex';
+    assert(
+        dex.some((entry) => entry.entryName === primary),
+        `Release ${kind} lacks ${primary}`,
+    );
+    const forbidden = ['BM_PROBE_V1', 'bm-probe-v1', probePackage.replaceAll('.', '/'), ...wizardTokens];
+    const mainManifest = kind === 'APK' ? 'AndroidManifest.xml' : 'base/manifest/AndroidManifest.xml';
+    const manifests = archive.getEntries().filter((entry) => /(^|\/)AndroidManifest\.xml$/.test(entry.entryName));
+    assert(
+        manifests.some((entry) => entry.entryName === mainManifest),
+        `Release ${kind} lacks ${mainManifest}`,
+    );
+    for (const entry of manifests) {
+        const bytes = entry.getData();
+        assert(bytes.length > 0, `Empty manifest in release ${kind}: ${entry.entryName}`);
+        // Binary APK XML string pools may use UTF-16LE. Bundle protobuf strings are UTF-8.
+        for (const token of wizardTokens) {
+            assert(
+                !bytes.includes(token) && !bytes.includes(Buffer.from(token, 'utf16le')),
+                `Debug provider token ${token} in release ${kind}: ${entry.entryName}`,
+            );
+        }
+    }
+    return dex
+        .map((entry) => {
+            const bytes = entry.getData();
+            assert(bytes.length > 0, `Empty DEX in release ${kind}: ${entry.entryName}`);
+            for (const token of forbidden) {
+                assert(!bytes.includes(token), `Debug probe token ${token} in release ${kind}: ${entry.entryName}`);
+            }
+            return sha256(bytes);
+        })
+        .sort();
+}
+
 export function verifyReleaseDex(root: string, path: string) {
-    const bundle = join(root, 'app/build/outputs/bundle/release/app-release.aab');
-    const metadata = command(root, 'unzip', ['-p', bundle, 'BUNDLE-METADATA/com.android.tools/r8.json']);
+    const bundle = new AdmZip(join(root, 'app/build/outputs/bundle/release/app-release.aab'));
+    const metadata = bundle.readFile('BUNDLE-METADATA/com.android.tools/r8.json');
+    assert(metadata, 'Missing R8 bundle metadata');
     const { options, dexFiles } = JSON.parse(metadata.toString());
     assert.equal(options.isObfuscationEnabled, true, 'Release obfuscation is disabled');
     assert.equal(options.isShrinkingEnabled, true, 'Release shrinking is disabled');
     assert.equal(options.isOptimizationsEnabled, true, 'Release optimization is disabled');
-    const dex = command(root, 'unzip', ['-Z1', path])
-        .toString()
-        .split('\n')
-        .filter((name) => /^classes\d*\.dex$/.test(name));
-    assert(dex.length > 0, 'Release APK lacks DEX files');
+    assert.equal(options.isDebugModeEnabled, false, 'R8 must compile the release in release mode');
+    const expected = dexFiles.map((file: { checksum: string }) => file.checksum).sort();
     assert.deepEqual(
-        dex.map((name) => sha256(command(root, 'unzip', ['-p', path, name]))).sort(),
-        dexFiles.map((file: { checksum: string }) => file.checksum).sort(),
-        'Release APK code differs from the R8 bundle',
+        releaseDexChecksums(new AdmZip(path), 'APK'),
+        expected,
+        'Release APK code differs from R8 metadata',
     );
+    assert.deepEqual(releaseDexChecksums(bundle, 'AAB'), expected, 'Release AAB code differs from R8 metadata');
+
+    // R8 can rename classes or inline their methods into other classes. Check original names in the
+    // mapping packaged with these exact DEX files, including method references in inlined frames.
+    const mapping = bundle.readFile('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map');
+    assert(mapping, 'Missing R8 bundle mapping');
+    assert(
+        mapping.includes('codes.swistak.batterymonitor.monitoring.BatteryInfoService -> '),
+        'Missing release service mapping',
+    );
+    assert(!mapping.includes(probePackage), 'Debug probe implementation in release R8 mapping');
+    for (const provider of wizardProviders) {
+        assert(!mapping.includes(provider), `Debug provider ${provider} in release R8 mapping`);
+    }
     writeFileSync(join(root, 'e2e/build/reports/r8.json'), metadata);
 }
+
 export function verifyOfflinePermissions(path: string, manifest: string): void {
     // Keep each element with its own attributes, regardless of maxSdkVersion or attribute order.
     const elements = manifest.split(/^[ \t]*E:[ \t]+/m).slice(1);
