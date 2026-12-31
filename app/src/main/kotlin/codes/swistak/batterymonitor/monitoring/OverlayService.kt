@@ -45,24 +45,13 @@ private const val UNIMPORTANT_FOR_LOGGING = 0x40000000
  */
 class OverlayService : AccessibilityService() {
 
-    // magic default numbers (detekt doesn't like this)
-    private companion object {
-        const val DEFAULT_TEXT_COLOR: Int = -1 // 0xFFFFFFFF
-        const val DEFAULT_TEXT_SIZE_SP_INT = 32
-    }
-
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var wm: WindowManager
     private lateinit var dm: DisplayManager
     private lateinit var pm: PowerManager
 
     private var view: AodTextView? = null
-    private var enabled = false
-    private var textColor = DEFAULT_TEXT_COLOR
-    private var textSizeSp = DEFAULT_TEXT_SIZE_SP_INT.toFloat()
-    private var showTop = true
-    private var showChip = true
-
+    private var params = OverlayParams()
     private lateinit var prefs: SharedPreferences
 
     private var lastDisplayState: Int = Display.STATE_UNKNOWN
@@ -77,6 +66,8 @@ class OverlayService : AccessibilityService() {
 
     private lateinit var cpuWake: PowerManager.WakeLock
     private var drawWake: PowerManager.WakeLock? = null
+
+    private var burnIn: OverlayBurnInProtection? = null
 
     private fun pokePanel(ms: Long = 500) {
         Log.d(
@@ -127,7 +118,7 @@ class OverlayService : AccessibilityService() {
         Log.d("BatteryManagerAOD", "pref changed: key='$key'")
         if (key == null || key !in aodPrefKeys) return@OnSharedPreferenceChangeListener
         handler.post {
-            loadConfig()
+            params = OverlayParams.load(processSettings())
             updateView()
             evaluate()
         }
@@ -154,7 +145,7 @@ class OverlayService : AccessibilityService() {
                     topLine = data.getString("aod_top_line") ?: ""
                     bottomLine = data.getString("aod_bottom_line") ?: ""
                     chipText = data.getString("aod_chip_text") ?: ""
-                    loadConfig()
+                    params = OverlayParams.load(processSettings())
                     updateView()
                     evaluate()
                 }
@@ -210,7 +201,7 @@ class OverlayService : AccessibilityService() {
             null
         }
 
-        loadConfig()
+        params = OverlayParams.load(processSettings())
 
         dm.registerDisplayListener(displayListener, handler)
 
@@ -242,6 +233,8 @@ class OverlayService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        burnIn?.stop()
+        burnIn = null
         dm.unregisterDisplayListener(displayListener)
         runCatching { unregisterReceiver(screenReceiver) }
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -267,33 +260,14 @@ class OverlayService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
 
-    private fun loadConfig() {
-        val sp = processSettings()
-        enabled = sp.getBoolean(SettingsContract.KEY_AOD_TEXT_ENABLED, false)
-        textColor = colorFromName(sp.getString(SettingsContract.KEY_AOD_TEXT_COLOR, null))
-        textSizeSp = sp.getInt(SettingsContract.KEY_AOD_TEXT_SIZE_SP, DEFAULT_TEXT_SIZE_SP_INT).toFloat()
-        showTop = sp.getBoolean(SettingsContract.KEY_AOD_TEXT_SHOW_TOP, true)
-        showChip = sp.getBoolean(SettingsContract.KEY_AOD_TEXT_SHOW_CHIP, true)
-    }
-
-    private fun colorFromName(name: String?): Int = when (name) {
-        "amber" -> 0xFFFFC107.toInt()
-        "green" -> 0xFF4CAF50.toInt()
-        "cyan" -> 0xFF00BCD4.toInt()
-        "blue" -> 0xFF2196F3.toInt()
-        "magenta" -> 0xFFE91E63.toInt()
-        else -> DEFAULT_TEXT_COLOR // white
-    }
-
     private fun evaluate() {
         // show the overlay when the device is not interactive (i.e. it's dozing with AOD)
         // and the feature is enabled.
-        val interactive = pm.isInteractive || !enabled
-        val shouldShow = !interactive
 
+        val shouldShow = params.enabled && OverlayParams.isAodActive(dm, pm)
         Log.d(
             "BatteryManagerAOD",
-            "evaluate isInteractive=${pm.isInteractive} enabled=$enabled " +
+            "evaluate isInteractive=${pm.isInteractive} enabled=${params.enabled} " +
                 "shouldShow=$shouldShow view=${view != null} " +
                 "top='$topLine' bottom='$bottomLine' chip='$chipText'",
         )
@@ -304,6 +278,8 @@ class OverlayService : AccessibilityService() {
                     it.background = null
                     wm.addView(it, layoutParams())
                 }
+                lastRender = null
+                burnIn = OverlayBurnInProtection(view!!, handler).also { it.start() }
                 updateView()
             } catch (e: WindowManager.BadTokenException) {
                 Log.e("BatteryManagerAOD", "addView failed: invalid window token", e)
@@ -313,8 +289,11 @@ class OverlayService : AccessibilityService() {
                 Log.e("BatteryManagerAOD", "addView failed: invalid state", e)
             }
         } else if (!shouldShow) {
+            burnIn?.stop()
+            burnIn = null
             view?.let { runCatching { wm.removeView(it) } }
             view = null
+            lastRender = null
         }
     }
 
@@ -330,21 +309,36 @@ class OverlayService : AccessibilityService() {
 
     private fun updateView() {
         val v = view ?: return
-        val newTop = if (showTop) topLine else ""
-        val newBottom = bottomLine
-        val newChip = if (showChip) chipText else ""
 
-        // dont update if nothing changed
-        val snapshot = RenderSnapshot(newTop, newBottom, newChip, textColor, textSizeSp)
-        if (snapshot == lastRender) {
+        /*
+         *
+         * ColorOS, it appears briefly before being replaced by the system AOD content
+         * need more research
+         *
+         */
+        // OEM AOD has covered us, don't keep poking the panel
+        if (!v.isShown) {
             return
         }
-        lastRender = snapshot
 
-        v.textColor = textColor
-        v.textSizeSp = textSizeSp
-        pokePanel()
-        v.invalidate()
+        val newTop = if (params.showTop) topLine else ""
+        val newBottom = bottomLine
+        val newChip = if (params.showChip) chipText else ""
+
+        val snapshot = RenderSnapshot(newTop, newBottom, newChip, params.textColor, params.textSizeSp)
+
+        // dont update if nothing changed
+        if (snapshot != lastRender) {
+            lastRender = snapshot
+
+            v.topLine = newTop
+            v.bottomLine = newBottom
+            v.chipText = newChip
+            v.textColor = params.textColor
+            v.textSizeSp = params.textSizeSp
+            pokePanel()
+            v.invalidate()
+        }
     }
 
     private fun layoutParams(): WindowManager.LayoutParams {
