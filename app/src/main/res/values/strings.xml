@@ -1287,4 +1287,26 @@
     <string name="unit_hours">%dh</string>
     <string name="unit_minutes">%dm</string>
     <string name="unit_seconds" formatted="true">%ds</string>
+
+    <string name="aod_text_accessibility_description">Draws always-on display.</string>
+    <string name="settings_group_aod_text">AOD text</string>
+
+    <string name="pref_aod_text_enabled">Show AOD text</string>
+    <string name="pref_aod_text_enabled_summary">Mirror notification content on Always On Display</string>
+
+    <string name="pref_aod_text_show_top">Show top line</string>
+    <string name="pref_aod_text_show_top_summary">Show the notification\'s top line</string>
+
+    <string name="pref_aod_text_show_chip">Show chip text</string>
+    <string name="pref_aod_text_show_chip_summary">Show the chip content (percent, temperature, voltage, etc...)</string>
+
+    <string name="pref_aod_text_color">Text color</string>
+    <string name="pref_aod_text_color_summary">Color of the AOD text</string>
+
+    <string name="pref_aod_text_size">Text size</string>
+    <string name="pref_aod_text_size_format">%d sp</string>
+
+    <string name="pref_aod_text_accessibility_title">Enable accessibility service</string>
+    <string name="pref_aod_text_accessibility_description">Always-on-display text requires the Battery Monitor accessibility service. Open Accessibility settings?</string>
+    <string name="aod_accessibility_open">Open settings</string>
 </resources>

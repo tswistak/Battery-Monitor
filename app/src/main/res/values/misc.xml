@@ -367,4 +367,21 @@
     </string-array>
 
     <string name="default_temperature_unit" translatable="false">celsius</string>
+
+    <string-array name="aod_text_color_values">
+        <item>white</item>
+        <item>amber</item>
+        <item>green</item>
+        <item>cyan</item>
+        <item>blue</item>
+        <item>magenta</item>
+    </string-array>
+    <string-array name="aod_text_color_labels">
+        <item>White</item>
+        <item>Amber</item>
+        <item>Green</item>
+        <item>Cyan</item>
+        <item>Blue</item>
+        <item>Magenta</item>
+    </string-array>
 </resources>

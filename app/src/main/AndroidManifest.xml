@@ -127,6 +127,18 @@
                 android:value="Continuous battery monitoring and user-visible battery status information." />
         </service>
 
+        <service
+            android:name=".monitoring.OverlayService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
+
         <provider
             android:name=".monitoring.power.PowerMonitorProvider"
             android:authorities="${applicationId}.power-monitors"
