@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Protokolle im ausgewählten Zeitraum wirklich löschen?</string>
     <string name="history_delete_all">Alle Protokolle löschen</string>
     <string name="history_deleted">Protokolle gelöscht</string>
+    <string name="history_delete_entry">Eintrag löschen</string>
+    <string name="history_delete_entry_confirm">Möchten Sie diesen Eintrag wirklich aus dem Verlauf löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.</string>
+    <string name="history_entry_deleted">Eintrag gelöscht</string>
+    <string name="history_entry_delete_failed">Dieser Eintrag konnte nicht gelöscht werden. Versuchen Sie es erneut</string>
     <string name="history_load_failed">Verlauf konnte nicht gelesen werden</string>
     <string name="history_operation_failed">Vorgang fehlgeschlagen. Prüfen Sie den Dateizugriff und versuchen Sie es erneut.</string>
     <string name="history_open_fullscreen">Diagramm im Vollbild öffnen</string>

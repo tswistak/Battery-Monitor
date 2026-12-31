@@ -445,6 +445,10 @@
     <string name="history_delete_selected_confirm">Ar tikrai išvalyti pasirinkto intervalo žurnalus?</string>
     <string name="history_delete_all">Išvalyti visus žurnalus</string>
     <string name="history_deleted">Žurnalai išvalyti</string>
+    <string name="history_delete_entry">Ištrinti įrašą</string>
+    <string name="history_delete_entry_confirm">Ar tikrai norite ištrinti šį istorijos įrašą? Šio veiksmo anuliuoti negalima.</string>
+    <string name="history_entry_deleted">Įrašas ištrintas</string>
+    <string name="history_entry_delete_failed">Nepavyko ištrinti šio įrašo. Bandykite dar kartą</string>
     <string name="history_load_failed">Nepavyko perskaityti istorijos</string>
     <string name="history_operation_failed">Veiksmas nepavyko. Patikrinkite prieigą prie failo ir bandykite dar kartą.</string>
     <string name="history_open_fullscreen">Atverti grafiką visame ekrane</string>

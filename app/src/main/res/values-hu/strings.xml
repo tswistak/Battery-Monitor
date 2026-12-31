@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Biztosan törli a naplókat a kiválasztott tartományban?</string>
     <string name="history_delete_all">Összes napló törlése</string>
     <string name="history_deleted">Naplók törölve</string>
+    <string name="history_delete_entry">Bejegyzés törlése</string>
+    <string name="history_delete_entry_confirm">Biztosan törli ezt a bejegyzést az előzményekből? A művelet nem vonható vissza.</string>
+    <string name="history_entry_deleted">Bejegyzés törölve</string>
+    <string name="history_entry_delete_failed">Nem sikerült törölni ezt a bejegyzést. Próbálja újra</string>
     <string name="history_load_failed">Az előzmények nem olvashatók</string>
     <string name="history_operation_failed">A művelet sikertelen. Ellenőrizze a fájlhozzáférést, és próbálja újra.</string>
     <string name="history_open_fullscreen">Teljes képernyős grafikon megnyitása</string>

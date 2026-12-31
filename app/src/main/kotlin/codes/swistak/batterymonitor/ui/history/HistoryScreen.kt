@@ -104,6 +104,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import codes.swistak.batterymonitor.R
 import codes.swistak.batterymonitor.common.DisplayStrings
+import codes.swistak.batterymonitor.common.showToast
 import codes.swistak.batterymonitor.devicebackup.LogImportMode
 import codes.swistak.batterymonitor.logs.HistoryComponentSeries
 import codes.swistak.batterymonitor.logs.HistoryEvent
@@ -1317,7 +1318,35 @@ internal fun HistoryRoute(
                 emptyList()
             }
         }
-        if (dialogsAllowed) AlertDialog(
+        var confirmingDelete by rememberSaveable(detail.key) { mutableStateOf(false) }
+        val timestamp = timestampFormat.format(Instant.ofEpochMilli(detail.record.time))
+        if (dialogsAllowed && confirmingDelete) AlertDialog(
+            onDismissRequest = { confirmingDelete = false },
+            title = { Text(stringResource(R.string.history_delete_entry)) },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(stringResource(R.string.history_delete_entry_confirm))
+                    Text(status(detail.record))
+                    Text(timestamp)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !state.busy, onClick = {
+                    detailsId = null
+                    viewModel.deleteEntry(detail.key) { success ->
+                        appContext.showToast(
+                            if (success) R.string.history_entry_deleted else R.string.history_entry_delete_failed,
+                        )
+                    }
+                }) { Text(stringResource(R.string.history_delete_entry), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        ) else if (dialogsAllowed) AlertDialog(
             onDismissRequest = { detailsId = null },
             title = { Text(status(detail.record)) },
             text = {
@@ -1325,7 +1354,7 @@ internal fun HistoryRoute(
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(timestampFormat.format(Instant.ofEpochMilli(detail.record.time)))
+                    Text(timestamp)
                     HistoryMetric.entries.forEach { metric ->
                         if (metric == HistoryMetric.POWER && metric.value(detail.record) == null) return@forEach
                         Text(
@@ -1366,6 +1395,11 @@ internal fun HistoryRoute(
                 TextButton(onClick = {
                     detailsId = null
                 }) { Text(stringResource(R.string.okay)) }
+            },
+            dismissButton = {
+                TextButton(enabled = !state.busy, onClick = { confirmingDelete = true }) {
+                    Text(stringResource(R.string.history_delete_entry), color = MaterialTheme.colorScheme.error)
+                }
             },
         )
     }

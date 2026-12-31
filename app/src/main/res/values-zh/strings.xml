@@ -430,6 +430,10 @@
     <string name="history_delete_selected_confirm">確定要清除所選範圍內的記錄嗎？</string>
     <string name="history_delete_all">清除所有記錄</string>
     <string name="history_deleted">記錄已清除</string>
+    <string name="history_delete_entry">刪除記錄</string>
+    <string name="history_delete_entry_confirm">確定要刪除這筆歷史記錄嗎？這項操作無法復原。</string>
+    <string name="history_entry_deleted">已刪除記錄</string>
+    <string name="history_entry_delete_failed">無法刪除這筆記錄。請再試一次</string>
     <string name="history_load_failed">無法讀取歷史記錄</string>
     <string name="history_operation_failed">操作失敗。請檢查檔案存取權限後再試一次。</string>
     <string name="history_open_fullscreen">開啟全螢幕圖表</string>

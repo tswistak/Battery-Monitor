@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">Vraiment effacer les journaux de la période sélectionnée ?</string>
     <string name="history_delete_all">Effacer tous les journaux</string>
     <string name="history_deleted">Journaux effacés</string>
+    <string name="history_delete_entry">Supprimer l’entrée</string>
+    <string name="history_delete_entry_confirm">Voulez-vous vraiment supprimer cette entrée de l’historique ? Cette action est irréversible.</string>
+    <string name="history_entry_deleted">Entrée supprimée</string>
+    <string name="history_entry_delete_failed">Impossible de supprimer cette entrée. Réessayez</string>
     <string name="history_load_failed">Impossible de lire l’historique</string>
     <string name="history_operation_failed">Échec de l’opération. Vérifiez l’accès aux fichiers et réessayez.</string>
     <string name="history_open_fullscreen">Ouvrir le graphique en plein écran</string>

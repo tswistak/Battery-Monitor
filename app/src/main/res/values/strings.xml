@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Really clear logs in the selected range?</string>
     <string name="history_delete_all">Clear all logs</string>
     <string name="history_deleted">Logs cleared</string>
+    <string name="history_delete_entry">Delete entry</string>
+    <string name="history_delete_entry_confirm">Are you sure you want to delete this history entry? This cannot be undone.</string>
+    <string name="history_entry_deleted">Entry deleted</string>
+    <string name="history_entry_delete_failed">Could not delete this entry. Try again</string>
     <string name="history_load_failed">Could not read history</string>
     <string name="history_operation_failed">Operation failed. Check file access and try again.</string>
     <string name="history_open_fullscreen">Open full-screen chart</string>

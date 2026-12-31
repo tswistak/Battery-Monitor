@@ -430,6 +430,10 @@
     <string name="history_delete_selected_confirm">選択した期間のログを消去しますか？</string>
     <string name="history_delete_all">すべてのログを消去</string>
     <string name="history_deleted">ログを消去しました</string>
+    <string name="history_delete_entry">記録を削除</string>
+    <string name="history_delete_entry_confirm">この記録を履歴から削除してもよろしいですか？この操作は元に戻せません。</string>
+    <string name="history_entry_deleted">記録を削除しました</string>
+    <string name="history_entry_delete_failed">この記録を削除できませんでした。もう一度お試しください</string>
     <string name="history_load_failed">履歴を読み込めませんでした</string>
     <string name="history_operation_failed">操作に失敗しました。ファイルへのアクセスを確認して再試行してください。</string>
     <string name="history_open_fullscreen">全画面のグラフを開く</string>

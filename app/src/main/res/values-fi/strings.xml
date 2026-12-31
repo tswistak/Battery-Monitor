@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Haluatko varmasti tyhjentää valitun aikavälin lokit?</string>
     <string name="history_delete_all">Tyhjennä kaikki lokit</string>
     <string name="history_deleted">Lokit tyhjennetty</string>
+    <string name="history_delete_entry">Poista merkintä</string>
+    <string name="history_delete_entry_confirm">Haluatko varmasti poistaa tämän merkinnän historiasta? Toimintoa ei voi kumota.</string>
+    <string name="history_entry_deleted">Merkintä poistettu</string>
+    <string name="history_entry_delete_failed">Tätä merkintää ei voitu poistaa. Yritä uudelleen</string>
     <string name="history_load_failed">Historiaa ei voitu lukea</string>
     <string name="history_operation_failed">Toiminto epäonnistui. Tarkista tiedostojen käyttöoikeudet ja yritä uudelleen.</string>
     <string name="history_open_fullscreen">Avaa kaavio koko näyttöön</string>

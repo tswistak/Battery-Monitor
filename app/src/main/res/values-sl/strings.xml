@@ -445,6 +445,10 @@
     <string name="history_delete_selected_confirm">Res želite počistiti dnevnike v izbranem obsegu?</string>
     <string name="history_delete_all">Počisti vse dnevnike</string>
     <string name="history_deleted">Dnevniki počiščeni</string>
+    <string name="history_delete_entry">Izbriši zapis</string>
+    <string name="history_delete_entry_confirm">Ali res želite izbrisati ta zapis iz zgodovine? Tega dejanja ni mogoče razveljaviti.</string>
+    <string name="history_entry_deleted">Zapis je izbrisan</string>
+    <string name="history_entry_delete_failed">Tega zapisa ni bilo mogoče izbrisati. Poskusite znova</string>
     <string name="history_load_failed">Zgodovine ni bilo mogoče prebrati</string>
     <string name="history_operation_failed">Dejanje ni uspelo. Preverite dostop do datotek in poskusite znova.</string>
     <string name="history_open_fullscreen">Odpri celozaslonski graf</string>

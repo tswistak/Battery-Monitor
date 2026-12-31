@@ -445,6 +445,10 @@
     <string name="history_delete_selected_confirm">Naozaj vymazať záznamy vo vybranom rozsahu?</string>
     <string name="history_delete_all">Vymazať všetky záznamy</string>
     <string name="history_deleted">Záznamy vymazané</string>
+    <string name="history_delete_entry">Odstrániť záznam</string>
+    <string name="history_delete_entry_confirm">Naozaj chcete odstrániť tento záznam z histórie? Túto akciu nemožno vrátiť späť.</string>
+    <string name="history_entry_deleted">Záznam bol odstránený</string>
+    <string name="history_entry_delete_failed">Tento záznam sa nepodarilo odstrániť. Skúste to znova</string>
     <string name="history_load_failed">Históriu sa nepodarilo prečítať</string>
     <string name="history_operation_failed">Operácia zlyhala. Skontrolujte prístup k súborom a skúste to znova.</string>
     <string name="history_open_fullscreen">Otvoriť graf na celú obrazovku</string>

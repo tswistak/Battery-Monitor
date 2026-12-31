@@ -2012,6 +2012,61 @@ class FullscreenChartStateInstrumentedTest {
     }
 
     @Test
+    fun deleting_from_entry_details_requires_confirmation_and_preserves_a_sample_at_the_same_time() {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        org.junit.Assume.assumeFalse(codes.swistak.batterymonitor.logs.AutoLogExporter.isEnabled(target))
+        database.addLogs(listOf(observation))
+        database.logBoot(observation.time)
+        val history = main {
+            HistoryViewModel(application).also {
+                store.put("history-delete-entry", it)
+                it.range(range, "custom")
+                it.tab("logs")
+            }
+        }
+        fun matches(label: Int) = composeWindowNodes { it.hasWindowFocus() }.filter {
+            it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == target.getString(label) } == true
+        }
+        fun tap(label: Int) {
+            await({ "Expected an action for ${target.getString(label)}" }) {
+                main {
+                    matches(label).any { match ->
+                        var action: SemanticsNode? = match
+                        while (action != null &&
+                            !action.config.contains(SemanticsActions.OnClick)
+                        ) {
+                            action = action.parent
+                        }
+                        action?.config?.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true
+                    }
+                }
+            }
+        }
+        ActivityScenario.launch(ComposeTestActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    CompositionLocalProvider(
+                        LocalContext provides context,
+                        androidx.activity.compose.LocalActivityResultRegistryOwner provides activity,
+                    ) {
+                        AppBatteryTheme { HistoryRoute(history, null, {}, { _, _, _ -> }) }
+                    }
+                }
+            }
+            tap(R.string.status_boot_completed)
+            tap(R.string.history_delete_entry)
+            tap(R.string.cancel)
+            await { main { matches(R.string.okay).isNotEmpty() } }
+            assertEquals(2, history.state.value.page.size)
+            tap(R.string.history_delete_entry)
+            await { main { matches(R.string.history_delete_entry_confirm).isNotEmpty() } }
+            tap(R.string.history_delete_entry)
+            await { !history.state.value.loading && history.state.value.page.size == 1 }
+            assertEquals(observation, history.state.value.page.single().record)
+        }
+    }
+
+    @Test
     fun all_history_recalculates_after_restore_delete_and_prune_without_changing_selection_mode() {
         val now = System.currentTimeMillis()
         val old = now - 3 * 24 * 3_600_000L

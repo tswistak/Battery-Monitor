@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Logboeken in de geselecteerde periode echt wissen?</string>
     <string name="history_delete_all">Alle logboeken wissen</string>
     <string name="history_deleted">Logboeken gewist</string>
+    <string name="history_delete_entry">Vermelding verwijderen</string>
+    <string name="history_delete_entry_confirm">Weet je zeker dat je deze vermelding uit de geschiedenis wilt verwijderen? Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="history_entry_deleted">Vermelding verwijderd</string>
+    <string name="history_entry_delete_failed">Deze vermelding kon niet worden verwijderd. Probeer het opnieuw</string>
     <string name="history_load_failed">Geschiedenis kon niet worden gelezen</string>
     <string name="history_operation_failed">Bewerking mislukt. Controleer de bestandstoegang en probeer het opnieuw.</string>
     <string name="history_open_fullscreen">Grafiek op volledig scherm openen</string>

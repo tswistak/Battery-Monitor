@@ -26,7 +26,9 @@ class MonitoringDesiredStateTest {
                 0x42, 0x4d, 0x44, 0x53, 0, 0, 0, 2, if (desired) 1 else 0, 0, 0, 0, 12,
             )
             assertEquals(session, MonitoringDesiredState.decode(savedV2))
-            assertArrayEquals(savedV2, MonitoringDesiredState.encode(session))
+            val savedV3 = savedV2.copyOf().also { it[7] = 3 } + byteArrayOf(0, 0, 0, 12)
+            assertArrayEquals(savedV3, MonitoringDesiredState.encode(session))
+            assertEquals(session, MonitoringDesiredState.decode(savedV3))
         }
     }
 
@@ -38,7 +40,8 @@ class MonitoringDesiredStateTest {
         }
         assertNull(MonitoringDesiredState.decode(valid + byteArrayOf(0)))
         assertNull(MonitoringDesiredState.decode(valid.copyOf().also { it[0] = 0 }))
-        assertNull(MonitoringDesiredState.decode(valid.copyOf().also { it[7] = 3 }))
+        assertNull(MonitoringDesiredState.decode(valid.copyOf().also { it[7] = 2 }))
+        assertNull(MonitoringDesiredState.decode(valid.copyOf().also { it[7] = 4 }))
         assertNull(MonitoringDesiredState.decode(valid.copyOf().also { it[8] = 2 }))
     }
 

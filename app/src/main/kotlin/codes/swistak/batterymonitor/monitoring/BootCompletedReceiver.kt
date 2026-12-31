@@ -33,15 +33,15 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
         val settings = context.monitoringSettings()
         val shouldStart = MonitoringDesiredState.afterSystemEvent(context, action)
-        val logBoot = action == Intent.ACTION_BOOT_COMPLETED && settings.getBoolean(
-            SettingsContract.KEY_ENABLE_LOGGING,
-            true,
-        )
+        val loggingEnabled = settings.getBoolean(SettingsContract.KEY_ENABLE_LOGGING, true)
         val bootTime = System.currentTimeMillis()
         val pending = goAsync()
         BatteryInfoService.monitoringPersistence.execute {
             try {
-                if (logBoot) {
+                // Android 15+ also sends this after a force-stop. Consume the boot even if
+                // logging is disabled, so enabling it later cannot replay a past reboot.
+                val reboot = action == Intent.ACTION_BOOT_COMPLETED && MonitoringDesiredState.consumeReboot(context)
+                if (reboot && loggingEnabled) {
                     val database = LogDatabase(context)
                     try {
                         database.logBoot(bootTime)

@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Vil du virkelig rydde loggen for den valgte periode?</string>
     <string name="history_delete_all">Ryd alle logfiler</string>
     <string name="history_deleted">Logfiler ryddet</string>
+    <string name="history_delete_entry">Slet post</string>
+    <string name="history_delete_entry_confirm">Er du sikker på, at du vil slette denne post i historikken? Handlingen kan ikke fortrydes.</string>
+    <string name="history_entry_deleted">Posten er slettet</string>
+    <string name="history_entry_delete_failed">Kunne ikke slette denne post. Prøv igen</string>
     <string name="history_load_failed">Kunne ikke læse historikken</string>
     <string name="history_operation_failed">Handlingen mislykkedes. Tjek adgangen til filen, og prøv igen.</string>
     <string name="history_open_fullscreen">Åbn diagram i fuld skærm</string>

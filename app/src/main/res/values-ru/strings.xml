@@ -445,6 +445,10 @@
     <string name="history_delete_selected_confirm">Удалить журналы в выбранном диапазоне?</string>
     <string name="history_delete_all">Очистить все журналы</string>
     <string name="history_deleted">Журналы очищены</string>
+    <string name="history_delete_entry">Удалить запись</string>
+    <string name="history_delete_entry_confirm">Вы уверены, что хотите удалить эту запись из истории? Это действие нельзя отменить.</string>
+    <string name="history_entry_deleted">Запись удалена</string>
+    <string name="history_entry_delete_failed">Не удалось удалить эту запись. Повторите попытку</string>
     <string name="history_load_failed">Не удалось прочитать историю</string>
     <string name="history_operation_failed">Операция не выполнена. Проверьте доступ к файлу и повторите.</string>
     <string name="history_open_fullscreen">Открыть полноэкранный график</string>

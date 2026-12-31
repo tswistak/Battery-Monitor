@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">चुनी हुई अवधि के लॉग सचमुच साफ़ करें?</string>
     <string name="history_delete_all">सभी लॉग साफ़ करें</string>
     <string name="history_deleted">लॉग साफ़ किए गए</string>
+    <string name="history_delete_entry">प्रविष्टि मिटाएँ</string>
+    <string name="history_delete_entry_confirm">क्या आप वाकई इतिहास से यह प्रविष्टि मिटाना चाहते हैं? इस कार्रवाई को वापस नहीं लिया जा सकता।</string>
+    <string name="history_entry_deleted">प्रविष्टि मिटा दी गई</string>
+    <string name="history_entry_delete_failed">यह प्रविष्टि मिटाई नहीं जा सकी। फिर से कोशिश करें</string>
     <string name="history_load_failed">इतिहास नहीं पढ़ा जा सका</string>
     <string name="history_operation_failed">कार्रवाई विफल हुई। फ़ाइल तक पहुँच जाँचें और फिर कोशिश करें।</string>
     <string name="history_open_fullscreen">चार्ट को फ़ुल स्क्रीन में खोलें</string>

@@ -430,6 +430,10 @@
     <string name="history_delete_selected_confirm">Bạn có chắc muốn xóa nhật ký trong khoảng đã chọn không?</string>
     <string name="history_delete_all">Xóa toàn bộ nhật ký</string>
     <string name="history_deleted">Đã xóa nhật ký</string>
+    <string name="history_delete_entry">Xóa mục</string>
+    <string name="history_delete_entry_confirm">Bạn có chắc muốn xóa mục này khỏi lịch sử không? Bạn không thể hoàn tác thao tác này.</string>
+    <string name="history_entry_deleted">Đã xóa mục</string>
+    <string name="history_entry_delete_failed">Không thể xóa mục này. Hãy thử lại</string>
     <string name="history_load_failed">Không đọc được lịch sử</string>
     <string name="history_operation_failed">Thao tác không thành công. Hãy kiểm tra quyền truy cập tệp rồi thử lại.</string>
     <string name="history_open_fullscreen">Mở biểu đồ toàn màn hình</string>

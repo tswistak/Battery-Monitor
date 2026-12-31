@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">Sigur ștergi jurnalele din intervalul selectat?</string>
     <string name="history_delete_all">Șterge toate jurnalele</string>
     <string name="history_deleted">Jurnale șterse</string>
+    <string name="history_delete_entry">Șterge înregistrarea</string>
+    <string name="history_delete_entry_confirm">Sigur vrei să ștergi această înregistrare din istoric? Această acțiune nu poate fi anulată.</string>
+    <string name="history_entry_deleted">Înregistrarea a fost ștearsă</string>
+    <string name="history_entry_delete_failed">Această înregistrare nu a putut fi ștearsă. Încearcă din nou</string>
     <string name="history_load_failed">Istoricul nu a putut fi citit</string>
     <string name="history_operation_failed">Operația a eșuat. Verifică accesul la fișier și încearcă din nou.</string>
     <string name="history_open_fullscreen">Deschide graficul pe tot ecranul</string>

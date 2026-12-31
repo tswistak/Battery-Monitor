@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Unreleased
+
+### Improved
+
+- Deleting single history entries.
+
+### Fixed
+
+- History no longer shows a force-stop as a device reboot on Android 15+ (#239).
+
 ## 2.2.5
 
 Hotfix release.

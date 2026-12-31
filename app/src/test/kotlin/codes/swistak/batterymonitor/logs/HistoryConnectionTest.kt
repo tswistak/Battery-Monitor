@@ -19,13 +19,18 @@ import android.content.Intent
 import codes.swistak.batterymonitor.monitoring.BatteryInfo
 import codes.swistak.batterymonitor.monitoring.batteryHistoryObservation
 import codes.swistak.batterymonitor.monitoring.power.PowerMonitorChannel
+import codes.swistak.batterymonitor.monitoring.power.PowerMonitorObservation
+import codes.swistak.batterymonitor.settings.SettingsContract
 import codes.swistak.batterymonitor.widgets.WidgetSettingsReceiver
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -64,6 +69,60 @@ class HistoryConnectionTest {
     }
 
     private fun rows() = database.readExportRecords(null, null, null) { it.toList() }
+
+    @Test
+    fun deletingOneMeasurementRemovesOnlyItsComponentsAndRefreshesBothTimestamps() {
+        val channel = PowerMonitorChannel(PowerMonitorChannel.TYPE_MEASUREMENT, "CPU")
+        val component = PowerMonitorObservation(channel, "session", 500L, 1_000L, 9_000L)
+        val sample = LogRecord(200, 80, 10_000L, 298, 4_000, powerMonitors = listOf(component))
+        database.addLogs(sequenceOf(sample, sample.copy(charge = 79)))
+        database.logBoot(sample.time)
+        val (selected, other, boot) = rows()
+        val before = database.historyChanges(null, null).revision
+        val broadcasts = historyChanges
+        val widgets = widgetChanges
+        database.deleteEntry(selected.key)
+        assertEquals(listOf(other, boot), rows())
+        assertTrue(database.readPowerMonitorDetails(listOf(selected.id)).isEmpty())
+        assertEquals(before + 1, database.historyChanges(null, null).revision)
+        assertTrue(database.historyChanges(before, HistoryRangeState(9_000L, 9_001L)).affectsRange)
+        assertTrue(database.historyChanges(before, HistoryRangeState(10_000L, 10_001L)).affectsRange)
+        assertEquals(broadcasts + 1, historyChanges)
+        assertEquals(widgets + 1, widgetChanges)
+    }
+
+    @Test
+    fun staleEntryKeysLeaveHistoryAndRevisionUnchanged() {
+        database.logBoot(10_000L)
+        val original = rows()
+        val key = original.single().key
+        val revision = database.historyChanges(null, null).revision
+        val broadcasts = historyChanges
+        assertThrows(IllegalStateException::class.java) { database.deleteEntry(key.copy(time = 1L)) }
+        assertThrows(IllegalStateException::class.java) { database.deleteEntry(key.copy(id = Long.MAX_VALUE)) }
+        assertEquals(original, rows())
+        assertEquals(revision, database.historyChanges(null, null).revision)
+        assertEquals(broadcasts, historyChanges)
+    }
+
+    @Test
+    @Config(sdk = [26, 35])
+    fun singleEntryDeletionHonorsExportFailureAndCanRemoveOneOfTwoIdenticalReboots() {
+        Robolectric.setupContentProvider(AutoLogExportProvider::class.java, "${context.packageName}.log-export")
+        val settings = context.getSharedPreferences(SettingsContract.SETTINGS_FILE, 0)
+        val repository = LogsRepository(context)
+        database.logBoot(10_000L)
+        database.logBoot(10_000L)
+        val original = rows()
+        val selected = original.last().key
+        settings.edit().putString(SettingsContract.KEY_AUTO_LOG_EXPORT_FREQUENCY, "24")
+            .putString(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY, "content://missing/tree/root").commit()
+        assertThrows(IllegalStateException::class.java) { runBlocking { repository.deleteEntry(selected) } }
+        assertEquals(original, rows())
+        settings.edit().remove(SettingsContract.KEY_AUTO_LOG_EXPORT_DIRECTORY).commit()
+        runBlocking { repository.deleteEntry(selected) }
+        assertEquals(original.take(1), rows())
+    }
 
     @Test
     fun recoveryReadsTheUnplugTimeAndLevelAcrossSamplerRecreationWithoutChangingHistory() {
