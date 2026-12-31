@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">Zaista obrisati evidencije u izabranom opsegu?</string>
     <string name="history_delete_all">Obriši sve evidencije</string>
     <string name="history_deleted">Evidencije obrisane</string>
+    <string name="history_delete_entry">Obriši zapis</string>
+    <string name="history_delete_entry_confirm">Da li ste sigurni da želite da obrišete ovaj zapis iz istorije? Ova radnja se ne može opozvati.</string>
+    <string name="history_entry_deleted">Zapis je obrisan</string>
+    <string name="history_entry_delete_failed">Brisanje ovog zapisa nije uspelo. Pokušajte ponovo</string>
     <string name="history_load_failed">Istoriju nije moguće pročitati</string>
     <string name="history_operation_failed">Radnja nije uspela. Proverite pristup datotekama i pokušajte ponovo.</string>
     <string name="history_open_fullscreen">Отвори графикон преко целог екрана</string>

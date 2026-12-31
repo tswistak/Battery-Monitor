@@ -545,6 +545,10 @@ internal class HistoryViewModel(application: Application, private val now: () ->
         operation(onDone) { repository.delete(if (all) null else range) }
     }
 
+    fun deleteEntry(key: HistoryKey, onDone: (Boolean) -> Unit) {
+        operation(onDone) { repository.deleteEntry(key) }
+    }
+
     fun acknowledgeImportError() {
         mutable.value = mutable.value.copy(importError = null)
     }

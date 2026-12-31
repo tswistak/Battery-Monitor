@@ -445,6 +445,10 @@
     <string name="history_delete_selected_confirm">Справді очистити журнали за вибраний період?</string>
     <string name="history_delete_all">Очистити всі журнали</string>
     <string name="history_deleted">Журнали очищено</string>
+    <string name="history_delete_entry">Видалити запис</string>
+    <string name="history_delete_entry_confirm">Ви впевнені, що хочете видалити цей запис з історії? Цю дію не можна скасувати.</string>
+    <string name="history_entry_deleted">Запис видалено</string>
+    <string name="history_entry_delete_failed">Не вдалося видалити цей запис. Повторіть спробу</string>
     <string name="history_load_failed">Не вдалося прочитати історію</string>
     <string name="history_operation_failed">Не вдалося виконати операцію. Перевірте доступ до файлу й повторіть спробу.</string>
     <string name="history_open_fullscreen">Відкрити графік на весь екран</string>

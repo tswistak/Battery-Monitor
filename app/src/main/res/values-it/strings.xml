@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">Vuoi cancellare i registri nell’intervallo selezionato?</string>
     <string name="history_delete_all">Cancella tutti i registri</string>
     <string name="history_deleted">Registri cancellati</string>
+    <string name="history_delete_entry">Elimina voce</string>
+    <string name="history_delete_entry_confirm">Vuoi davvero eliminare questa voce della cronologia? Questa operazione è irreversibile.</string>
+    <string name="history_entry_deleted">Voce eliminata</string>
+    <string name="history_entry_delete_failed">Impossibile eliminare questa voce. Riprova</string>
     <string name="history_load_failed">Impossibile leggere la cronologia</string>
     <string name="history_operation_failed">Operazione non riuscita. Controlla l’accesso ai file e riprova.</string>
     <string name="history_open_fullscreen">Apri il grafico a schermo intero</string>

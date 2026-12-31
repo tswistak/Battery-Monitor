@@ -257,15 +257,15 @@ internal class LogsRepository(context: Context) {
         database { historyDuration(record) }
     }
 
-    suspend fun delete(range: HistoryRangeState?) = withContext(Dispatchers.IO) {
-        check(
-            AutoLogExporter.exportBeforeManualLogClearing(
-                appContext,
-            ),
-        ) {
+    suspend fun deleteEntry(key: HistoryKey) = afterExport { deleteEntry(key) }
+
+    suspend fun delete(range: HistoryRangeState?) = afterExport { deleteHistory(range) }
+
+    private suspend fun afterExport(remove: LogDatabase.() -> Unit) = withContext(Dispatchers.IO) {
+        check(AutoLogExporter.exportBeforeManualLogClearing(appContext)) {
             "Automatic export failed; history was retained"
         }
-        database { deleteHistory(range) }
+        database(remove)
     }
 
     private inline fun <T> database(block: LogDatabase.() -> T): T = LogDatabase(appContext).run {

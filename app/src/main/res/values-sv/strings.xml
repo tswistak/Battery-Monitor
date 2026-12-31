@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Vill du verkligen rensa loggarna för den valda perioden?</string>
     <string name="history_delete_all">Rensa alla loggar</string>
     <string name="history_deleted">Loggarna har rensats</string>
+    <string name="history_delete_entry">Ta bort post</string>
+    <string name="history_delete_entry_confirm">Är du säker på att du vill ta bort den här posten från historiken? Åtgärden kan inte ångras.</string>
+    <string name="history_entry_deleted">Posten har tagits bort</string>
+    <string name="history_entry_delete_failed">Det gick inte att ta bort den här posten. Försök igen</string>
     <string name="history_load_failed">Det gick inte att läsa historiken</string>
     <string name="history_operation_failed">Åtgärden misslyckades. Kontrollera filåtkomsten och försök igen.</string>
     <string name="history_open_fullscreen">Öppna diagram i helskärm</string>

@@ -455,6 +455,10 @@
     <string name="history_delete_selected_confirm">هل تريد حقًا مسح السجلات في النطاق المحدد؟</string>
     <string name="history_delete_all">مسح كل السجلات</string>
     <string name="history_deleted">تم مسح السجلات</string>
+    <string name="history_delete_entry">حذف الإدخال</string>
+    <string name="history_delete_entry_confirm">هل أنت متأكد من حذف هذا الإدخال من السجل؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="history_entry_deleted">تم حذف الإدخال</string>
+    <string name="history_entry_delete_failed">تعذّر حذف هذا الإدخال. أعد المحاولة</string>
     <string name="history_load_failed">تعذرت قراءة السجل</string>
     <string name="history_operation_failed">فشلت العملية. تحقق من الوصول إلى الملف وأعد المحاولة.</string>
     <string name="history_open_fullscreen">فتح الرسم البياني بملء الشاشة</string>

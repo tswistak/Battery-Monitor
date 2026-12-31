@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">Pretende limpar os registos do intervalo selecionado?</string>
     <string name="history_delete_all">Limpar todos os registos</string>
     <string name="history_deleted">Registos limpos</string>
+    <string name="history_delete_entry">Eliminar registo</string>
+    <string name="history_delete_entry_confirm">Tem a certeza de que pretende eliminar este registo do histórico? Não é possível anular esta ação.</string>
+    <string name="history_entry_deleted">Registo eliminado</string>
+    <string name="history_entry_delete_failed">Não foi possível eliminar este registo. Tente novamente</string>
     <string name="history_load_failed">Não foi possível ler o histórico</string>
     <string name="history_operation_failed">A operação falhou. Verifique o acesso ao ficheiro e tente novamente.</string>
     <string name="history_open_fullscreen">Abrir gráfico em ecrã inteiro</string>

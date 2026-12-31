@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">گزارش‌های بازه انتخاب‌شده پاک شوند؟</string>
     <string name="history_delete_all">پاک کردن همه گزارش‌ها</string>
     <string name="history_deleted">گزارش‌ها پاک شدند</string>
+    <string name="history_delete_entry">حذف مورد</string>
+    <string name="history_delete_entry_confirm">آیا مطمئنید که می‌خواهید این مورد را از تاریخچه حذف کنید؟ این کار برگشت‌پذیر نیست.</string>
+    <string name="history_entry_deleted">مورد حذف شد</string>
+    <string name="history_entry_delete_failed">حذف این مورد ممکن نشد. دوباره تلاش کنید</string>
     <string name="history_load_failed">خواندن تاریخچه ممکن نشد</string>
     <string name="history_operation_failed">عملیات ناموفق بود. دسترسی به پرونده را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="history_open_fullscreen">باز کردن نمودار تمام‌صفحه</string>

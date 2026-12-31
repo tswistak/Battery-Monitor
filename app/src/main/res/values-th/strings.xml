@@ -430,6 +430,10 @@
     <string name="history_delete_selected_confirm">ต้องการล้างบันทึกในช่วงที่เลือกจริงไหม</string>
     <string name="history_delete_all">ล้างบันทึกทั้งหมด</string>
     <string name="history_deleted">ล้างบันทึกแล้ว</string>
+    <string name="history_delete_entry">ลบรายการ</string>
+    <string name="history_delete_entry_confirm">แน่ใจไหมว่าต้องการลบรายการนี้ออกจากประวัติ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="history_entry_deleted">ลบรายการแล้ว</string>
+    <string name="history_entry_delete_failed">ลบรายการนี้ไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="history_load_failed">อ่านประวัติไม่ได้</string>
     <string name="history_operation_failed">ดำเนินการไม่สำเร็จ โปรดตรวจสอบสิทธิ์เข้าถึงไฟล์แล้วลองอีกครั้ง</string>
     <string name="history_open_fullscreen">เปิดแผนภูมิแบบเต็มหน้าจอ</string>

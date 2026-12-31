@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Vil du virkelig slette loggene for det valgte tidsrommet?</string>
     <string name="history_delete_all">Tøm alle logger</string>
     <string name="history_deleted">Loggene er tømt</string>
+    <string name="history_delete_entry">Slett oppføring</string>
+    <string name="history_delete_entry_confirm">Er du sikker på at du vil slette denne oppføringen fra historikken? Handlingen kan ikke angres.</string>
+    <string name="history_entry_deleted">Oppføringen er slettet</string>
+    <string name="history_entry_delete_failed">Kunne ikke slette denne oppføringen. Prøv igjen</string>
     <string name="history_load_failed">Kunne ikke lese historikken</string>
     <string name="history_operation_failed">Handlingen mislyktes. Sjekk filtilgangen og prøv igjen.</string>
     <string name="history_open_fullscreen">Åpne diagrammet i fullskjerm</string>

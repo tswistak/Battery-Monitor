@@ -430,6 +430,10 @@
     <string name="history_delete_selected_confirm">Yakin ingin menghapus log dalam rentang terpilih?</string>
     <string name="history_delete_all">Hapus semua log</string>
     <string name="history_deleted">Log dihapus</string>
+    <string name="history_delete_entry">Hapus entri</string>
+    <string name="history_delete_entry_confirm">Yakin ingin menghapus entri riwayat ini? Tindakan ini tidak dapat diurungkan.</string>
+    <string name="history_entry_deleted">Entri dihapus</string>
+    <string name="history_entry_delete_failed">Tidak dapat menghapus entri ini. Coba lagi</string>
     <string name="history_load_failed">Tidak dapat membaca riwayat</string>
     <string name="history_operation_failed">Operasi gagal. Periksa akses file dan coba lagi.</string>
     <string name="history_open_fullscreen">Buka grafik layar penuh</string>

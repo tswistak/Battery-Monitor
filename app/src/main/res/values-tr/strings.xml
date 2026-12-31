@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Seçili aralıktaki günlükler temizlensin mi?</string>
     <string name="history_delete_all">Tüm günlükleri temizle</string>
     <string name="history_deleted">Günlükler temizlendi</string>
+    <string name="history_delete_entry">Kaydı sil</string>
+    <string name="history_delete_entry_confirm">Bu kaydı geçmişten silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</string>
+    <string name="history_entry_deleted">Kayıt silindi</string>
+    <string name="history_entry_delete_failed">Bu kayıt silinemedi. Yeniden deneyin</string>
     <string name="history_load_failed">Geçmiş okunamadı</string>
     <string name="history_operation_failed">İşlem başarısız. Dosya erişimini kontrol edip yeniden deneyin.</string>
     <string name="history_open_fullscreen">Tam ekran grafiği aç</string>

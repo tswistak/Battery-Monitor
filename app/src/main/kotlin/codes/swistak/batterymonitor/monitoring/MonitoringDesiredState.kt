@@ -33,13 +33,28 @@ internal object MonitoringDesiredState {
     private const val LOG_TAG = "MonitoringDesiredState"
     private const val FILE_NAME = "monitoring_desired_state"
     private const val MAGIC = 0x424D4453
-    private const val VERSION = 2
-    private const val ENCODED_SIZE = 13
+
+    private const val VERSION = 3
+    private const val V2_SIZE = 13
+    private const val ENCODED_SIZE = V2_SIZE + Int.SIZE_BYTES
+
     const val ACTION_CHANGED = "codes.swistak.batterymonitor.MONITORING_DESIRED_CHANGED"
 
     const val EXTRA_STOPPED_AT = "stopped_at_elapsed"
 
-    internal data class Session(val desired: Boolean, val bootCount: Int)
+    internal data class Session(val desired: Boolean, val bootCount: Int, val historyBootCount: Int = bootCount)
+
+    private fun Session?.forBoot(desired: Boolean, bootCount: Int): Session {
+        val baseline = this?.historyBootCount?.takeIf { it >= 0 && (bootCount < 0 || it <= bootCount) }
+        return Session(desired, bootCount, baseline ?: bootCount)
+    }
+
+    fun consumeReboot(context: Context): Boolean = locked(context) { file ->
+        val session = readFile(file) ?: return@locked false
+        if (session.historyBootCount !in 0 until session.bootCount) return@locked false
+        store(file, session.copy(historyBootCount = session.bootCount))
+        true
+    }
 
     fun read(context: Context): Boolean = resolve(context)
 
@@ -72,7 +87,7 @@ internal object MonitoringDesiredState {
 
                     else -> return@locked autostart != "never" && wasDesired
                 }
-                store(file, Session(effective, bootCount))
+                store(file, previous.forBoot(effective, bootCount))
                 changed = true
                 effective
             }
@@ -121,7 +136,7 @@ internal object MonitoringDesiredState {
                     )
                 }
             } ?: (readAutostart(context) != "never")
-            val session = Session(value, bootCount)
+            val session = existing.forBoot(value, bootCount)
             if (existing != session) {
                 store(file, session)
                 changed = true
@@ -234,19 +249,26 @@ internal object MonitoringDesiredState {
             output.writeInt(VERSION)
             output.writeBoolean(session.desired)
             output.writeInt(session.bootCount)
+            output.writeInt(session.historyBootCount)
         }
     }.toByteArray()
 
     internal fun decode(bytes: ByteArray): Session? {
-        if (bytes.size != ENCODED_SIZE) return null
+        val version = when (bytes.size) {
+            V2_SIZE -> 2
+            ENCODED_SIZE -> VERSION
+            else -> return null
+        }
         return DataInputStream(ByteArrayInputStream(bytes)).use { input ->
-            if (input.readInt() != MAGIC || input.readInt() != VERSION) return null
+            if (input.readInt() != MAGIC || input.readInt() != version) return null
             val desired = when (input.readUnsignedByte()) {
                 0 -> false
                 1 -> true
                 else -> return null
             }
-            Session(desired, input.readInt())
+            val boot = input.readInt()
+            // Version 2 stored the last observed boot alongside the monitoring preference
+            Session(desired, boot, if (version == 2) boot else input.readInt())
         }
     }
 }

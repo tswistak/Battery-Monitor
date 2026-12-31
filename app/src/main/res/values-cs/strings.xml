@@ -446,6 +446,10 @@
     <string name="history_delete_selected_confirm">Opravdu vymazat záznamy ve vybraném rozsahu?</string>
     <string name="history_delete_all">Vymazat všechny záznamy</string>
     <string name="history_deleted">Záznamy vymazány</string>
+    <string name="history_delete_entry">Smazat záznam</string>
+    <string name="history_delete_entry_confirm">Opravdu chcete tento záznam z historie smazat? Tuto akci nelze vrátit zpět.</string>
+    <string name="history_entry_deleted">Záznam byl smazán</string>
+    <string name="history_entry_delete_failed">Tento záznam se nepodařilo smazat. Zkuste to znovu</string>
     <string name="history_load_failed">Historii se nepodařilo přečíst</string>
     <string name="history_operation_failed">Operace selhala. Zkontrolujte přístup k souborům a zkuste to znovu.</string>
     <string name="history_open_fullscreen">Otevřít graf na celou obrazovku</string>

@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">לנקות את היומנים בטווח הנבחר?</string>
     <string name="history_delete_all">ניקוי כל היומנים</string>
     <string name="history_deleted">היומנים נוקו</string>
+    <string name="history_delete_entry">מחיקת רשומה</string>
+    <string name="history_delete_entry_confirm">האם למחוק את הרשומה הזו מההיסטוריה? לא ניתן לבטל את הפעולה.</string>
+    <string name="history_entry_deleted">הרשומה נמחקה</string>
+    <string name="history_entry_delete_failed">לא ניתן למחוק את הרשומה הזו. יש לנסות שוב</string>
     <string name="history_load_failed">לא ניתן לקרוא את ההיסטוריה</string>
     <string name="history_operation_failed">הפעולה נכשלה. יש לבדוק את הגישה לקובץ ולנסות שוב.</string>
     <string name="history_open_fullscreen">פתיחת התרשים במסך מלא</string>

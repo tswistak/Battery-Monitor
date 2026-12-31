@@ -440,6 +440,10 @@
     <string name="history_delete_selected_confirm">¿Quieres borrar los registros del intervalo seleccionado?</string>
     <string name="history_delete_all">Borrar todos los registros</string>
     <string name="history_deleted">Registros borrados</string>
+    <string name="history_delete_entry">Borrar entrada</string>
+    <string name="history_delete_entry_confirm">¿Seguro que quieres borrar esta entrada del historial? Esta acción no se puede deshacer.</string>
+    <string name="history_entry_deleted">Entrada borrada</string>
+    <string name="history_entry_delete_failed">No se ha podido borrar esta entrada. Inténtalo de nuevo</string>
     <string name="history_load_failed">No se ha podido leer el historial</string>
     <string name="history_operation_failed">La operación ha fallado. Comprueba el acceso al archivo e inténtalo de nuevo.</string>
     <string name="history_open_fullscreen">Abrir gráfico a pantalla completa</string>

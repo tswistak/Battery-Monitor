@@ -435,6 +435,10 @@
     <string name="history_delete_selected_confirm">Να διαγραφούν οι καταγραφές στο επιλεγμένο εύρος;</string>
     <string name="history_delete_all">Εκκαθάριση όλων των καταγραφών</string>
     <string name="history_deleted">Οι καταγραφές διαγράφηκαν</string>
+    <string name="history_delete_entry">Διαγραφή καταχώρισης</string>
+    <string name="history_delete_entry_confirm">Θέλετε σίγουρα να διαγράψετε αυτή την καταχώριση από το ιστορικό; Η ενέργεια αυτή δεν μπορεί να αναιρεθεί.</string>
+    <string name="history_entry_deleted">Η καταχώριση διαγράφηκε</string>
+    <string name="history_entry_delete_failed">Δεν ήταν δυνατή η διαγραφή αυτής της καταχώρισης. Δοκιμάστε ξανά</string>
     <string name="history_load_failed">Δεν ήταν δυνατή η ανάγνωση του ιστορικού</string>
     <string name="history_operation_failed">Η ενέργεια απέτυχε. Ελέγξτε την πρόσβαση στο αρχείο και δοκιμάστε ξανά.</string>
     <string name="history_open_fullscreen">Άνοιγμα γραφήματος σε πλήρη οθόνη</string>

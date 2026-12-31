@@ -523,13 +523,22 @@ internal class LogDatabase(context: Context?) {
     }
 
     fun deleteHistory(range: HistoryRangeState?) {
+        val where = range?.let { "time >= ? AND time ${it.endOperator} ?" }
+        val args = range?.let { arrayOf(it.start.toString(), it.end.toString()) }
+        deleteHistoryRows(where, args)
+    }
+
+    fun deleteEntry(key: HistoryKey) {
+        val args = arrayOf(key.id.toString(), key.time.toString())
+        check(deleteHistoryRows("$KEY_ID = ? AND $KEY_TIME = ?", args) == 1) { "History entry no longer exists" }
+    }
+
+    private fun deleteHistoryRows(where: String?, args: Array<String>?): Int {
         openDBs()
         val database = checkNotNull(wdb) { "Log database is unavailable" }
         val deleted = database.transaction {
-            val where = range?.let { "time >= ? AND time ${it.endOperator} ?" } ?: "1"
-            val args = range?.let { arrayOf(it.start.toString(), it.end.toString()) }
-            val times = affectedTimes(where.takeIf { range != null }, args)
-            delete(LOG_TABLE_NAME, where, args).also { deleted ->
+            val times = affectedTimes(where, args)
+            delete(LOG_TABLE_NAME, where ?: "1", args).also { deleted ->
                 if (deleted > 0) recordHistoryChange(
                     times?.first ?: Long.MIN_VALUE,
                     times?.last ?: Long.MAX_VALUE,
@@ -537,6 +546,7 @@ internal class LogDatabase(context: Context?) {
             }
         }
         if (deleted > 0) historyChanged(explicit = true)
+        return deleted
     }
 
     // A first reading without a charger is also marked NEW. Require a continuous run back to
