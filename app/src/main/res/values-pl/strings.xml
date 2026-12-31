@@ -446,9 +446,9 @@
     <string name="history_delete_all">Wyczyść wszystkie logi</string>
     <string name="history_deleted">Usunięto logi</string>
     <string name="history_delete_entry">Usuń wpis</string>
-    <string name="history_delete_entry_confirm">Czy na pewno chcesz usunąć ten wpis z historii? Tej operacji nie można cofnąć.</string>
+    <string name="history_delete_entry_confirm">Czy na pewno chcesz usunąć ten wpis w historii? Tego nie można cofnąć.</string>
     <string name="history_entry_deleted">Usunięto wpis</string>
-    <string name="history_entry_delete_failed">Nie udało się usunąć wpisu. Spróbuj ponownie</string>
+    <string name="history_entry_delete_failed">Nie udało się usunąć tego wpisu. Spróbuj ponownie.</string>
     <string name="history_load_failed">Nie udało się odczytać historii</string>
     <string name="history_operation_failed">Operacja nieudana. Sprawdź dostęp do pliku i spróbuj ponownie.</string>
     <string name="history_open_fullscreen">Otwórz wykres na pełnym ekranie</string>
