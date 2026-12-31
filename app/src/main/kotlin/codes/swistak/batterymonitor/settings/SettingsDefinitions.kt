@@ -345,6 +345,49 @@ internal object SettingsDefinitions {
                     ),
                 ),
             ),
+            SettingsGroup(
+                title = R.string.settings_group_aod_text,
+                preferences = listOf(
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_AOD_TEXT_ENABLED,
+                        title = R.string.pref_aod_text_enabled,
+                        summary = R.string.pref_aod_text_enabled_summary,
+                        control = SettingsControl.Toggle(false),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_AOD_TEXT_SHOW_TOP,
+                        title = R.string.pref_aod_text_show_top,
+                        summary = R.string.pref_aod_text_show_top_summary,
+                        control = SettingsControl.Toggle(true),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_AOD_TEXT_SHOW_CHIP,
+                        title = R.string.pref_aod_text_show_chip,
+                        summary = R.string.pref_aod_text_show_chip_summary,
+                        control = SettingsControl.Toggle(true),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_AOD_TEXT_COLOR,
+                        title = R.string.pref_aod_text_color,
+                        summary = R.string.pref_aod_text_color_summary,
+                        control = SettingsControl.Choice(
+                            entries = R.array.aod_text_color_labels,
+                            entryValues = R.array.aod_text_color_values,
+                            defaultValue = SettingsTextDefault.Literal("white"),
+                        ),
+                    ),
+                    SettingsPreferenceDefinition(
+                        key = SettingsContract.KEY_AOD_TEXT_SIZE_SP,
+                        title = R.string.pref_aod_text_size,
+                        summary = R.string.pref_aod_text_size_format,
+                        control = SettingsControl.Number(
+                            defaultValue = 32,
+                            min = 12,
+                            max = 72,
+                        ),
+                    ),
+                ),
+            ),
         ),
         SettingsContract.KEY_ADVANCED_SETTINGS to listOf(
             SettingsGroup(

@@ -206,6 +206,12 @@ internal object SettingCatalog {
         SettingsContract.KEY_BOTTOM_LINE,
         SettingsContract.KEY_TIME_REMAINING_VERBOSITY,
         SettingsContract.KEY_VITAL_SIGNS_CONTENT,
+        // AOD text mirrors the notification content
+        SettingsContract.KEY_AOD_TEXT_ENABLED,
+        SettingsContract.KEY_AOD_TEXT_SHOW_TOP,
+        SettingsContract.KEY_AOD_TEXT_SHOW_CHIP,
+        SettingsContract.KEY_AOD_TEXT_COLOR,
+        SettingsContract.KEY_AOD_TEXT_SIZE_SP,
     )
 
     fun notificationDisabledReason(key: String, sdkInt: Int, availability: NotificationAvailability): Int? {
@@ -339,6 +345,14 @@ internal object SettingCatalog {
                                             2 ||
                                             liveDisplay == "never"
                                     }
+
+                            SettingsContract.KEY_AOD_TEXT_SHOW_TOP,
+                            SettingsContract.KEY_AOD_TEXT_SHOW_CHIP,
+                            SettingsContract.KEY_AOD_TEXT_COLOR,
+                            SettingsContract.KEY_AOD_TEXT_SIZE_SP,
+                            -> R.string.settings_dependency_disabled.takeUnless {
+                                values[SettingsContract.KEY_AOD_TEXT_ENABLED] as? Boolean == true
+                            }
 
                             else -> null
                         }

@@ -336,6 +336,33 @@ private val settingIcons = listOf(
         R.string.charging_diagnostics_clear,
         R.drawable.ui_delete,
     ),
+
+    // AOD text overlay
+    SettingIcon(
+        SettingsContract.KEY_AOD_TEXT_ENABLED,
+        R.string.pref_aod_text_enabled,
+        R.drawable.ui_visibility,
+    ),
+    SettingIcon(
+        SettingsContract.KEY_AOD_TEXT_SHOW_TOP,
+        R.string.pref_aod_text_show_top,
+        R.drawable.ui_text,
+    ),
+    SettingIcon(
+        SettingsContract.KEY_AOD_TEXT_SHOW_CHIP,
+        R.string.pref_aod_text_show_chip,
+        R.drawable.ui_heart,
+    ),
+    SettingIcon(
+        SettingsContract.KEY_AOD_TEXT_COLOR,
+        R.string.pref_aod_text_color,
+        R.drawable.ui_palette,
+    ),
+    SettingIcon(
+        SettingsContract.KEY_AOD_TEXT_SIZE_SP,
+        R.string.pref_aod_text_size,
+        R.drawable.ui_text,
+    ),
 )
 
 private val iconsByKey = settingIcons.associate { it.key to it.drawable }

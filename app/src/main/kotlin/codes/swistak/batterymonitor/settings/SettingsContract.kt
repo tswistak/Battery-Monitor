@@ -184,4 +184,11 @@ internal object SettingsContract {
     const val LEGACY_KEY_DISPLAY_CURRENT_IN_MAIN_WINDOW = "display_current_in_main_window"
     const val LEGACY_KEY_PREFER_CURRENT_AVG_IN_MAIN_WINDOW = "prefer_current_avg_in_main_window"
     const val LEGACY_KEY_AUTO_REFRESH_CURRENT_IN_MAIN_WINDOW = "auto_refresh_current_in_main_window"
+
+    // AOD stuff
+    const val KEY_AOD_TEXT_ENABLED = "aod_text_enabled"
+    const val KEY_AOD_TEXT_COLOR = "aod_text_color"
+    const val KEY_AOD_TEXT_SIZE_SP = "aod_text_size_sp"
+    const val KEY_AOD_TEXT_SHOW_TOP = "aod_text_show_top"
+    const val KEY_AOD_TEXT_SHOW_CHIP = "aod_text_show_chip"
 }

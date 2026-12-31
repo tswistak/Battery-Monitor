@@ -7,7 +7,10 @@
 */
 package codes.swistak.batterymonitor.ui.settings
 
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,15 +47,19 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -62,7 +69,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import codes.swistak.batterymonitor.R
+import codes.swistak.batterymonitor.monitoring.OverlayService
+import codes.swistak.batterymonitor.settings.SettingsContract.KEY_AOD_TEXT_ENABLED
 import codes.swistak.batterymonitor.settings.SettingsContract.KEY_BRIGHTNESS
 import codes.swistak.batterymonitor.settings.SettingsContract.KEY_COLOR_SOURCE
 import codes.swistak.batterymonitor.settings.SettingsControl
@@ -93,6 +104,7 @@ internal fun SettingsScreen(
     val states = rememberSaveableStateHolder()
     var numericKey by rememberSaveable { mutableStateOf<String?>(null) }
     var appearance by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAccessibilityDialog by rememberSaveable { mutableStateOf(false) }
 
     fun activate(descriptor: SettingDescriptor) {
         descriptor.diagnosticDetail?.let { route ->
@@ -259,6 +271,90 @@ internal fun SettingsScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.charging_diagnostics_title))
+                        }
+                    }
+
+                    if (category == SettingsCategory.Notification) item {
+                        val aodService = descriptors.first { it.key == KEY_AOD_TEXT_ENABLED }
+                        if (aodService.value == true) {
+                            val context = LocalContext.current
+                            val lifecycleOwner = LocalLifecycleOwner.current
+
+                            // check ACCESSIBILITY_SERVICES
+                            var serviceEnabled by remember {
+                                mutableStateOf(
+                                    Settings.Secure.getString(
+                                        context.contentResolver,
+                                        Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                                    )?.split(':')?.any {
+                                        ComponentName.unflattenFromString(it) ==
+                                            ComponentName(context, OverlayService::class.java)
+                                    } == true,
+                                )
+                            }
+
+                            // Re-check accessibility service state whenever the app resumes
+                            // handles cases where user enables the service in system settings
+                            DisposableEffect(lifecycleOwner) {
+                                val observer = LifecycleEventObserver { _, event ->
+                                    if (event == Lifecycle.Event.ON_RESUME) {
+                                        val list = Settings.Secure.getString(
+                                            context.contentResolver,
+                                            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                                        )
+                                        serviceEnabled = list?.split(':')?.any {
+                                            ComponentName.unflattenFromString(it) ==
+                                                ComponentName(context, OverlayService::class.java)
+                                        } == true
+                                    }
+                                }
+                                lifecycleOwner.lifecycle.addObserver(observer)
+                                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                            }
+
+                            if (!serviceEnabled) {
+                                // Ask the user before opening accessibility settings.
+                                if (applicationDialogsAllowed()) {
+                                    AlertDialog(
+                                        onDismissRequest = {
+                                            showAccessibilityDialog = false
+                                            onChange(KEY_AOD_TEXT_ENABLED, false)
+                                        },
+                                        title = {
+                                            Text(stringResource(R.string.pref_aod_text_accessibility_title))
+                                        },
+                                        text = {
+                                            Text(stringResource(R.string.pref_aod_text_accessibility_description))
+                                        },
+                                        confirmButton = {
+                                            TextButton(
+                                                onClick = {
+                                                    showAccessibilityDialog = false
+
+                                                    // Open acfessibility settings.
+                                                    context.startActivity(
+                                                        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                        },
+                                                    )
+                                                },
+                                            ) {
+                                                Text(stringResource(R.string.aod_accessibility_open))
+                                            }
+                                        },
+                                        dismissButton = {
+                                            TextButton(
+                                                onClick = {
+                                                    showAccessibilityDialog = false
+                                                    onChange(KEY_AOD_TEXT_ENABLED, false)
+                                                },
+                                            ) {
+                                                Text(stringResource(R.string.cancel))
+                                            }
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
                 }

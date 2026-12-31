@@ -70,6 +70,11 @@ class SettingsDefinitionsTest {
             SettingsContract.KEY_HISTORY_SAMPLING_MODE to "standard",
             SettingsContract.KEY_CHART_GAP_THRESHOLD_MINUTES to "20",
             SettingsContract.KEY_MAX_LOG_AGE to "672",
+            SettingsContract.KEY_AOD_TEXT_ENABLED to false,
+            SettingsContract.KEY_AOD_TEXT_SHOW_TOP to true,
+            SettingsContract.KEY_AOD_TEXT_SHOW_CHIP to true,
+            SettingsContract.KEY_AOD_TEXT_COLOR to "white",
+            SettingsContract.KEY_AOD_TEXT_SIZE_SP to 32,
         )
         assertEquals(expected, SettingsDefinitions.defaultValues(resourceDefaults::getValue))
     }
@@ -112,6 +117,7 @@ class SettingsDefinitionsTest {
             mapOf(
                 SettingsContract.KEY_CUSTOM_CHARGING_TARGET to SettingsControl.Number(80, 1, 100),
                 SettingsContract.KEY_DISCHARGING_TARGET to SettingsControl.Number(0, 0, 99),
+                SettingsContract.KEY_AOD_TEXT_SIZE_SP to SettingsControl.Number(32, 12, 72),
             ),
             numbers,
         )

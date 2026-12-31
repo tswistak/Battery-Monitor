@@ -399,6 +399,10 @@ class BatteryInfoService : Service() {
                 MonitoringSnapshot.recentPredictorBundle(state),
             )
         }
+
+        putString("aod_top_line", mainNotificationTopLine ?: "")
+        putString("aod_bottom_line", mainNotificationBottomLine ?: "")
+        putString("aod_chip_text", chipContentText())
     }
 
     private val voltageResolver = BatteryVoltageResolver()
