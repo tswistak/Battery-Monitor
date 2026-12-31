@@ -275,8 +275,8 @@ internal fun SettingsScreen(
                     }
 
                     if (category == SettingsCategory.Notification) item {
-                        val aod_service = descriptors.first { it.key == KEY_AOD_TEXT_ENABLED }
-                        if (aod_service.value == true) {
+                        val aodService = descriptors.first { it.key == KEY_AOD_TEXT_ENABLED }
+                        if (aodService.value == true) {
                             val context = LocalContext.current
                             val lifecycleOwner = LocalLifecycleOwner.current
 

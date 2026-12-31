@@ -37,8 +37,8 @@ class AodTextView(context: Context) : View(context) {
         super.onDraw(canvas)
         Log.d(
             "BatteryManagerAOD",
-            "onDraw w=${width} h=${height} top='$topLine' bottom='$bottomLine' chip='$chipText' " +
-                "color=${Integer.toHexString(textColor)} size=$textSizeSp"
+            "onDraw w=$width h=$height top='$topLine' bottom='$bottomLine' chip='$chipText' " +
+                "color=${Integer.toHexString(textColor)} size=$textSizeSp",
         )
 
         val density = resources.displayMetrics.scaledDensity

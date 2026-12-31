@@ -81,7 +81,7 @@ class OverlayService : AccessibilityService() {
     private fun pokePanel(ms: Long = 500) {
         Log.d(
             "BatteryManagerAOD",
-            "pokePanel cpuInit=${::cpuWake.isInitialized} draw=${drawWake != null}"
+            "pokePanel cpuInit=${::cpuWake.isInitialized} draw=${drawWake != null}",
         )
         cpuWake.acquire(ms)
         drawWake?.acquire(ms)
@@ -201,10 +201,11 @@ class OverlayService : AccessibilityService() {
 
         cpuWake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bis:aod:cpu")
             .apply { setReferenceCounted(false) }
+
         drawWake = try {
             pm.newWakeLock(DRAW_WAKE_LOCK or UNIMPORTANT_FOR_LOGGING, "bis:aod:draw")
                 .apply { setReferenceCounted(false) }
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             Log.w("BatteryManagerAOD", "DRAW_WAKE_LOCK unavailable", e)
             null
         }
@@ -231,7 +232,7 @@ class OverlayService : AccessibilityService() {
             "BatteryManagerAOD",
             "prefs class=${prefs.javaClass.name} " +
                 "instanceHash=${System.identityHashCode(prefs)} " +
-                "enabled=${prefs.getBoolean(SettingsContract.KEY_AOD_TEXT_ENABLED, false)}"
+                "enabled=${prefs.getBoolean(SettingsContract.KEY_AOD_TEXT_ENABLED, false)}",
         )
         Log.d("BatteryManagerAOD", "onServiceConnected, calling bind")
         bindBatteryInfoService()
@@ -304,8 +305,12 @@ class OverlayService : AccessibilityService() {
                     wm.addView(it, layoutParams())
                 }
                 updateView()
-            } catch (e: Exception) {
-                Log.e("BatteryManagerAOD", "addView failed", e)
+            } catch (e: WindowManager.BadTokenException) {
+                Log.e("BatteryManagerAOD", "addView failed: invalid window token", e)
+            } catch (e: WindowManager.InvalidDisplayException) {
+                Log.e("BatteryManagerAOD", "addView failed: invalid display", e)
+            } catch (e: IllegalStateException) {
+                Log.e("BatteryManagerAOD", "addView failed: invalid state", e)
             }
         } else if (!shouldShow) {
             view?.let { runCatching { wm.removeView(it) } }

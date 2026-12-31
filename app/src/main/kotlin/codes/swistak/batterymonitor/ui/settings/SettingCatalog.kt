@@ -334,7 +334,7 @@ internal object SettingCatalog {
 
                             SettingsContract.KEY_HISTORY_SAMPLING_MODE, SettingsContract.KEY_MAX_LOG_AGE,
                             SettingsContract.KEY_AUTO_LOG_EXPORT,
-                                -> R.string.settings_dependency_disabled.takeUnless {
+                            -> R.string.settings_dependency_disabled.takeUnless {
                                 logging
                             }
 
@@ -350,7 +350,7 @@ internal object SettingCatalog {
                             SettingsContract.KEY_AOD_TEXT_SHOW_CHIP,
                             SettingsContract.KEY_AOD_TEXT_COLOR,
                             SettingsContract.KEY_AOD_TEXT_SIZE_SP,
-                                -> R.string.settings_dependency_disabled.takeUnless {
+                            -> R.string.settings_dependency_disabled.takeUnless {
                                 values[SettingsContract.KEY_AOD_TEXT_ENABLED] as? Boolean == true
                             }
 
