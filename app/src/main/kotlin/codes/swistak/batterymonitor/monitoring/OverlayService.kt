@@ -318,11 +318,29 @@ class OverlayService : AccessibilityService() {
         }
     }
 
+    private data class RenderSnapshot(
+        val top: String,
+        val bottom: String,
+        val chip: String,
+        val color: Int,
+        val size: Float,
+    )
+
+    private var lastRender: RenderSnapshot? = null
+
     private fun updateView() {
         val v = view ?: return
-        v.topLine = if (showTop) topLine else ""
-        v.bottomLine = bottomLine
-        v.chipText = if (showChip) chipText else ""
+        val newTop = if (showTop) topLine else ""
+        val newBottom = bottomLine
+        val newChip = if (showChip) chipText else ""
+
+        // dont update if nothing changed
+        val snapshot = RenderSnapshot(newTop, newBottom, newChip, textColor, textSizeSp)
+        if (snapshot == lastRender) {
+            return
+        }
+        lastRender = snapshot
+
         v.textColor = textColor
         v.textSizeSp = textSizeSp
         pokePanel()
