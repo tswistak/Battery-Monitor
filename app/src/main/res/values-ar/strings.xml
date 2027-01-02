@@ -4,8 +4,8 @@
     <string name="yes" formatted="false">نعم</string>
     <string name="okay" formatted="false">موافق</string>
     <string name="cancel" formatted="false">لا</string>
-    <string name="currently_set_to" formatted="false">"حاليا ضبط الى: "</string>
-    <string name="currently_disabled" formatted="false">معطل حاليا</string>
+    <string name="currently_set_to" formatted="false">"حاليًا ضبط إلى: "</string>
+    <string name="currently_disabled" formatted="false">معطل حاليًا</string>
     <string name="settings_numeric_value">القيمة</string>
     <string name="settings_move_item_up">نقل %1$s لأعلى</string>
     <string name="settings_move_item_down">نقل %1$s لأسفل</string>
@@ -86,13 +86,13 @@
     <string name="health_failure" formatted="false">فاشل</string>
     <string name="health_cold" formatted="false">بارد</string>
     <string name="notification_battery_health">صحة البطارية</string>
-    <string name="notification_health_unknown">@string/health_unknown</string>
-    <string name="notification_health_good">@string/health_good</string>
-    <string name="notification_health_overheat">@string/health_overheat</string>
-    <string name="notification_health_dead">@string/health_dead</string>
-    <string name="notification_health_overvoltage">@string/health_overvoltage</string>
-    <string name="notification_health_failure">@string/health_failure</string>
-    <string name="notification_health_cold">@string/health_cold</string>
+    <string name="notification_health_unknown">غير معروف</string>
+    <string name="notification_health_good">حالة جيدة</string>
+    <string name="notification_health_overheat">ساخن</string>
+    <string name="notification_health_dead">حالة ميتة</string>
+    <string name="notification_health_overvoltage">جهد زائد</string>
+    <string name="notification_health_failure">فاشل</string>
+    <string name="notification_health_cold">بارد</string>
     <string name="current_unavailable">لا توجد قراءة</string>
     <string name="current_current_unavailable">لا تتوفر قراءة للتيار. قد يُظهر «التشخيص» مشكلة في الوصول أو مصدرًا غير مدعوم.</string>
     <string name="current_detail_unit">الوحدة: %1$s</string>
@@ -109,7 +109,7 @@
     <string name="pref_battery_current_multiplier" formatted="false">المُضاعِف</string>
     <string name="pref_battery_current_multiplier_help" formatted="false">تبلغ بعض الأجهزة عن وحدات أو إشارات غير متوقعة. اضرب القيمة المُبلّغ عنها هنا لتصحيح النتيجة المعروضة. استخدم «اكتشاف تلقائي» لمحاولة استنتاج مُضاعِف التيار من قراءة البطارية.\n
     \n
-    كمرجع تقريبي للأجهزة، تكون إشارة Android القياسية موجبة أثناء الشحن وسالبة أثناء التفريغ. يكون الشحن النشط غالبًا بين +500 و+5000\u00A0mA، بينما يكون التفريغ العادي غالبًا بين -100 و-3000\u00A0mA. قد تكون القيم القريبة من الصفر طبيعية عندما تكون البطارية شبه ممتلئة أو الجهاز في وضع الخمول. إذا بدت القيمة أصغر أو أكبر بنحو 1000 مرة، أو كانت الإشارة معكوسة، فاضبط المُضاعِف.</string>
+    كمرجع تقريبي للأجهزة، تكون إشارة Android القياسية موجبة أثناء الشحن وسالبة أثناء التفريغ. يكون الشحن النشط غالبًا بين +500 و+5000\u00A0mA، بينما يكون التفريغ العادي غالبًا بين -100 و-3000\u00A0mA. قد تكون القيم القريبة من الصفر طبيعية عندما تكون البطارية شبه ممتلئة أو الجهاز في وضع الخمول. إذا بدت القيمة أصغر أو أكبر بنحو ١٠٠٠ مرة، أو كانت الإشارة معكوسة، فاضبط المُضاعِف.</string>
     <string name="pref_battery_current_multiplier_detect_automatically" formatted="false">اكتشاف تلقائي</string>
     <string name="pref_battery_current_multiplier_detection_unavailable" formatted="false">لا يتوفر الاكتشاف التلقائي لحالة البطارية أو القراءة الحالية</string>
     <string name="pref_battery_current_multiplier_detection_result">تم ضبط المُضاعِف تلقائيًا على %1$d</string>
@@ -225,7 +225,7 @@
         <item quantity="many">%1$s حتى نفاد البطارية</item>
         <item quantity="other">%1$s حتى نفاد البطارية</item>
     </plurals>
-    <string name="pref_time_remaining_verbosity" formatted="false">الوقت المتبقي الاسهاب</string>
+    <string name="pref_time_remaining_verbosity" formatted="false">تفصيل الوقت المتبقي</string>
     <string name="pref_time_remaining_verbosity_help" formatted="false">الأجهزة تأتي في جميع الأشكال والأحجام، لذلك تحتاج معظم الترجمات لاستخدام الاختصارات لضمان أن تقدير الوقت المتبقي يلائم بشكل مريح في منطقة الاشعارات. إذا كان لا يزال لا يصلح، يمكنك اختيار شكل «موجز». إذا كان لديك الكثير من الغرف، قد تفضل إعداد «مسهب».</string>
     <string name="condensed" formatted="false">موجز</string>
     <string name="normal" formatted="false">عادي</string>
@@ -237,7 +237,7 @@
     <string name="pref_expanded_notification_summary" formatted="false">عرض التفاصيل مع تسميات عند توسيع الإشعار؟</string>
     <string name="pref_expanded_notification_help" formatted="false">عند تفعيل هذا الخيار، يعرض توسيع الإشعار الرئيسي «الوقت المتبقي» و«منذ وقت تغيير الحالة» وكل قيمة من «علامات حيوية» في سطر منفصل مع تسمية، بدلًا من الملخص ذي السطر الواحد.</string>
     <string name="pref_expanded_notification_format" formatted="true">%1$s: %2$s</string>
-    <string name="status_bar_icon_settings" formatted="false">ايقونة شريط الحالة</string>
+    <string name="status_bar_icon_settings" formatted="false">أيقونة شريط الحالة</string>
     <string name="status_bar_icon_availability_help" formatted="false">ابتداءً من Android 16، قد لا تعمل أيقونة شريط الحالة على جميع إصدارات نظام التشغيل.</string>
     <string name="pref_icon_content" formatted="false">محتوى الأيقونة</string>
     <string name="pref_icon_content_help" formatted="false">اختر ما إذا كانت أيقونة شريط الحالة تعرض نسبة البطارية أو درجة حرارتها. ستتبع الحرارة الوحدة التي اخترتها.</string>
@@ -246,8 +246,8 @@
     <string name="pref_show_icon_unit" formatted="false">إظهار رمز الوحدة</string>
     <string name="pref_show_icon_unit_summary" formatted="false">هل يُعرض رمز الوحدة بجانب القيمة في أيقونة شريط الحالة؟</string>
     <string name="pref_show_icon_unit_help" formatted="false">عند التفعيل، تعرض الأيقونة علامة النسبة المئوية لنسبة البطارية وعلامة الدرجة لدرجة حرارة البطارية. عطّل هذا الخيار لعرض الرقم فقط.</string>
-    <string name="pref_indicate_charging" formatted="false">اشارة الى الشحن</string>
-    <string name="pref_indicate_charging_summary" formatted="false">تغيير لايقونة للتنبيه عند الشحن؟</string>
+    <string name="pref_indicate_charging" formatted="false">إشارة إلى الشحن</string>
+    <string name="pref_indicate_charging_summary" formatted="false">تغيير الأيقونة للتنبيه عند الشحن؟</string>
     <string name="pref_indicate_charging_help" formatted="false">يمكن لأيقونة الشحن إظهار رمز برق أسفل الرقم. عطّل هذا الإعداد إذا كنت تفضّل نفس الأيقونة أثناء الشحن والتفريغ.</string>
     <string name="status_bar_chip_settings" formatted="false">شريحة شريط الحالة</string>
     <string name="status_bar_chip_availability_help" formatted="false">يعتمد توفرها أيضًا على الجهاز وإعدادات إشعارات النظام.</string>
@@ -282,8 +282,8 @@
     <string name="pref_chip_content_help" formatted="false">اختر القيم التي تتنقل بينها شريحة شريط الحالة ورتّبها. يجب أن تبقى قيمة واحدة على الأقل محددة.</string>
     <string name="pref_chip_switching_interval" formatted="false">فاصل التبديل</string>
     <string name="pref_chip_switching_interval_summary" formatted="false">اختر عدد مرات انتقال الشريحة إلى القيمة المحددة التالية</string>
-    <string name="pref_chip_switching_interval_help" formatted="false">اختر عدد مرات انتقال الشريحة إلى القيمة المحددة التالية. يتوفر هذا الإعداد عند تحديد أكثر من قيمة واحدة وعدم ضبط «عرض التحديث المباشر» على «ابدا».</string>
-    <string name="pref_chip_switching_interval_custom_message" formatted="false">أدخل فاصلاً بالثواني (1–3600).</string>
+    <string name="pref_chip_switching_interval_help" formatted="false">اختر عدد مرات انتقال الشريحة إلى القيمة المحددة التالية. يتوفر هذا الإعداد عند تحديد أكثر من قيمة واحدة وعدم ضبط «عرض التحديث المباشر» على «أبدًا».</string>
+    <string name="pref_chip_switching_interval_custom_message" formatted="false">أدخل فاصلاً زمنيًا بالثواني (1–3600).</string>
     <string name="pref_chip_switching_interval_error" formatted="false">أدخل قيمة من 1 إلى 3600.</string>
     <string name="chip_switching_interval_2_seconds" formatted="false">ثانيتان</string>
     <string name="chip_switching_interval_5_seconds" formatted="false">5\u00A0ثوانٍ</string>
@@ -295,9 +295,9 @@
     <string name="pref_chip_indicate_charging_summary" formatted="false">إظهار رمز البرق أثناء الشحن أو عند الامتلاء الكامل؟</string>
     <string name="pref_chip_indicate_charging_help" formatted="false">عند التمكين، ستعرض شريحة شريط الحالة رمز البرق بجانب القيمة أثناء الشحن أو عند اكتمال الشحن.</string>
 
-    <string name="alarm_settings_subtitle" formatted="false">اعدادات المنبه</string>
+    <string name="alarm_settings_subtitle" formatted="false">إعدادات المنبه</string>
     <string name="alarm_settings" formatted="false">المنبهات</string>
-    <string name="alarm_settings_help" formatted="false">يمكن للمؤشر بإعلامك عند مستوى البطارية تصل إلى نقطة معينة (على سبيل المثال، يصبح البطارية مشحونة بالكامل، وانخفاض مستوى البطارية أقل من 20٪)</string>
+    <string name="alarm_settings_help" formatted="false">يمكنك جعل تطبيق Battery Monitor يُعلمك عندما يصل مستوى البطارية إلى نقطة معينة (على سبيل المثال، عندما تصبح البطارية مشحونة بالكامل، وعندما ينخفض مستوى البطارية إلى أقل من ٢٠٪، وغيرها الكثير).</string>
     <string name="alarms_overview_channels_help" formatted="false">تتوفر أنواع المنبه الثمانية دائمًا. فعّل الأحداث مباشرةً، أو استخدم «إضافة عتبة» ضمن نوع شحنة أو حرارة. تبقى القيم المعطلة في القائمة. تستخدم العتبات إعدادات إشعارات نوع المنبه افتراضيًا. استخدم قائمة النقاط الثلاث بجانب العتبة لإنشاء إعدادات مخصصة وإدارة قناة إشعارات منفصلة في Android. تظهر السجلات المكررة الموجودة كمنبه منطقي واحد؛ ويؤثر التبديل على كل النسخ. تتبع منبهات الشحن والتفريغ أهداف التقدير ولا تتحكم في الشحن. حظر قناة أو إيقاف المراقبة لا يغير المفاتيح المحفوظة.\n
     افتح إعدادات إشعارات Android للسماح بالإشعارات أو حظرها وضبط الصوت والاهتزاز وطريقة التسليم للإشعار الرئيسي وكل قناة منبه. تفعيل قاعدة منبه لا يتجاوز حظر قناة الإشعارات.</string>
     <plurals name="alarms_active_count">
@@ -311,7 +311,7 @@
     <string name="channel_group_name_alarms" formatted="false">المنبهات</string>
     <string name="alarm_notification_title">منبه البطارية</string>
     <string name="alarm_type_fully_charged" formatted="false">تم الشحن بالكامل</string>
-    <string name="alarm_fully_charged" formatted="false">تم الشحن بالكالم</string>
+    <string name="alarm_fully_charged" formatted="false">تم الشحن بالكامل</string>
     <string name="alarms_targets_group">أهداف الشحن والتفريغ</string>
     <string name="alarms_charging_target">تم بلوغ هدف الشحن</string>
     <string name="alarm_type_charging_target_reached" formatted="false">تم بلوغ حد الشحن</string>
@@ -331,7 +331,7 @@
     <string name="alarms_android_problem_summary">مشكلة بطارية يبلغ عنها النظام، وليست نسبة صحة السعة</string>
     <string name="alarm_type_health_failure" formatted="false">حالة سيئة للغاية</string>
     <string name="alarm_health_failure" formatted="false">"حالة البطارية "</string>
-    <string name="pref_alarm_threshold" formatted="false">نسبة</string>
+    <string name="pref_alarm_threshold" formatted="false">حد نسبة</string>
     <string name="pref_alarm_threshold_help" formatted="false">لمنبهات الشحنة والحرارة، اضبط العتبة واحفظ القاعدة. تُفعّل العتبات الجديدة بعد الحفظ. يعمل المنبه عندما تبلغ القراءة العتبة أو تتجاوزها في الاتجاه المختار. لا تكرر القراءات المتتالية عند العتبة المنبه. بدء المراقبة أو استيراد قاعدة أو تفعيلها بعد تجاوز العتبة لا يطلق المنبه فورًا؛ يلزم عبور لاحق.</string>
     <string name="alarms_add_threshold">إضافة عتبة</string>
     <string name="alarms_edit_threshold">تعديل العتبة</string>
@@ -509,14 +509,14 @@
     <string name="menu_show_seconds" formatted="false">إظهار الثواني</string>
     <string name="menu_hide_seconds" formatted="false">إخفاء الثواني</string>
     <string name="menu_clear" formatted="false">مسح</string>
-    <string name="confirm_clear_logs" formatted="false">هل تريد مسح السجلات ؟</string>
+    <string name="confirm_clear_logs" formatted="false">هل تريد مسح السجلات؟</string>
     <string name="after_nh_mm_unplugged" formatted="true">بعد %1$dس %2$dد بدون توصيل</string>
     <string name="after_nh_mm_plugged_in" formatted="true">بعد %1$dس %2$dد أثناء التوصيل</string>
     <string name="after_nm_ms_unplugged" formatted="true">بعد %1$dد %2$dث بدون توصيل</string>
     <string name="after_nm_ms_plugged_in" formatted="true">بعد %1$dد %2$dث أثناء التوصيل</string>
     <string name="pref_cat_logging" formatted="false">تسجيل</string>
     <string name="pref_enable_logging" formatted="false">تمكين التسجيل</string>
-    <string name="pref_enable_logging_summary" formatted="false">تسجيل حالة تغيير البطارية ؟</string>
+    <string name="pref_enable_logging_summary" formatted="false">تسجيل حالة تغيير البطارية؟</string>
     <string name="pref_enable_logging_help" formatted="false">احفظ قراءات البطارية وتغييرات الحالة لـ «السجل». تشمل القياسات المتاحة المستوى والحرارة والجهد والتيار اللحظي الأصلي والشحنة المتبقية. تُحسب القدرة من الجهد والتيار عند العرض أو التصدير؛ ولا تُحفظ منفصلة. إيقاف التسجيل لا يمسح السجل الموجود ولا يوقف تقديرات الوقت.</string>
     <string name="pref_history_sampling_mode">القراءات أثناء السكون</string>
     <string name="pref_history_sampling_standard">قياسي</string>
@@ -527,20 +527,20 @@
     <string name="pref_chart_gap_never">عدم إظهار الفجوات مطلقًا</string>
     <string name="pref_chart_gap_custom_message">أدخل عددًا صحيحًا من الدقائق أكبر من ١.</string>
     <string name="pref_chart_gap_threshold_help">حدّد أطول فاصل زمني يمكن للمخططات أن تصل خلاله بين قراءتين. تظهر الفواصل الأطول كفجوات في علامة التبويب «السجل» وأداة «اتجاه البطارية». يصل خيار «عدم إظهار الفجوات مطلقًا» بين القراءات المحفوظة مهما طال الفاصل بينها.</string>
-    <string name="pref_max_log_age" formatted="false">الاحد الاقصى للسجلات</string>
+    <string name="pref_max_log_age" formatted="false">الحد الأقصى للسجلات</string>
     <string name="pref_max_log_age_help" formatted="false">عند تفعيل التسجيل، تُزال السجلات الأقدم من هذا الحد تلقائيًا أثناء صيانة السجل. يبقي خيار «بلا حد» السجلات حتى تمسحها يدويًا. إذا فُعّل التصدير التلقائي، يصدّر Battery Monitor السجلات المعلقة قبل حذف الإدخالات القديمة؛ وفشل التصدير يمنع هذا الحذف.</string>
     <string name="age_1_day" formatted="false">يوم واحد</string>
     <string name="age_2_days" formatted="false">يومان</string>
-    <string name="age_4_days" formatted="false">اربعة ايام</string>
-    <string name="age_1_week" formatted="false">اسبوع</string>
-    <string name="age_2_weeks" formatted="false">اسبوعين</string>
-    <string name="age_3_weeks" formatted="false">ثلاث اسابيع</string>
-    <string name="age_4_weeks" formatted="false">اربعة اسابيع</string>
+    <string name="age_4_days" formatted="false">أربعة أيام</string>
+    <string name="age_1_week" formatted="false">أسبوع</string>
+    <string name="age_2_weeks" formatted="false">أسبوعين</string>
+    <string name="age_3_weeks" formatted="false">ثلاثة أسابيع</string>
+    <string name="age_4_weeks" formatted="false">أربعة أسابيع</string>
     <string name="age_no_limit" formatted="false">بلا حد</string>
     <string name="log_export_mode_title" formatted="false">تصدير السجلات</string>
     <string name="log_export_append" formatted="false">إلحاق بملف موجود</string>
     <string name="log_export_append_description" formatted="false">يمكن الإضافة إلى ملفات CSV وJSON. اختر ملفًا موجودًا بالتنسيق المحدد؛ ستُضاف فقط السجلات منذ آخر تصدير يدوي.</string>
-    <string name="log_json_append_invalid" formatted="false">اختر ملف سجل JSON قابلًا للقراءة من Battery Monitor بإصدار مدعوم وحجم لا يتجاوز 16 ميغابايت.</string>
+    <string name="log_json_append_invalid" formatted="false">اختر ملف سجل JSON قابلًا للقراءة من Battery Monitor بإصدار مدعوم وحجم لا يتجاوز ١٦ ميغابايت.</string>
     <string name="log_export_recovery_required" formatted="true">أعد توصيل وحدة التخزين وحاول التصدير إلى هذا الملف مجددًا لاستعادته. يُحتفظ بالملف الأصلي في مساحة تخزين التطبيق (%1$s).</string>
     <string name="log_export_all_logs" formatted="false">كل شيء</string>
     <string name="log_export_from_last" formatted="false">منذ آخر تصدير</string>
@@ -565,15 +565,15 @@
     <string name="status" formatted="false">الحالة</string>
     <string name="charge" formatted="false">نسبة_الشحن</string>
     <string name="temperature" formatted="false">درجة_سيلزية</string>
-    <string name="temperature_f" formatted="false">درجة _فهرناهيتية</string>
+    <string name="temperature_f" formatted="false">درجة_فهرنهايتية</string>
     <string name="voltage" formatted="false">فولت</string>
-    <string name="file_written" formatted="false">تم كتابة الملف الى بطاقة اس دي</string>
+    <string name="file_written" formatted="false">تم كتابة الملف إلى الموقع المحدّد</string>
 
     <string name="widget_status">حالة البطارية</string>
     <string name="widget_measurements">قياسات البطارية</string>
     <string name="widget_trend">اتجاه البطارية</string>
-    <string name="circle_widget" formatted="false">دائرةالمؤشر (قديمة)</string>
-    <string name="full_widget" formatted="false">البطاية كاملة الشحن (قديمة)</string>
+    <string name="circle_widget" formatted="false">دائرة المؤشر (قديمة)</string>
+    <string name="full_widget" formatted="false">البطارية كاملة الشحن (قديمة)</string>
     <string name="widget_configure_title">تخصيص الأداة</string>
     <string name="widget_customize">تخصيص</string>
     <string name="widget_follow_app">اتباع إعدادات التطبيق</string>
@@ -581,7 +581,7 @@
     <string name="widget_metric_selection">القياسات وترتيبها</string>
     <string name="widget_metric_selection_hint">اختر قياسين إلى أربعة قياسات. استخدم الأسهم لتغيير ترتيبها.</string>
     <string name="widget_background_opacity">عتامة الخلفية</string>
-    <string name="widget_background_opacity_error">أدخل عددًا صحيحًا من 0 إلى 100.</string>
+    <string name="widget_background_opacity_error">أدخل عددًا صحيحًا من ٠ إلى ١٠٠.</string>
     <string name="widget_transparent_warning">مع الخلفية الشفافة، تعتمد سهولة القراءة على خلفية الشاشة.</string>
     <string name="widget_y_axis_labels">عرض قيم المحور Y</string>
     <string name="widget_tap_action">إجراء الضغط</string>
@@ -647,9 +647,9 @@
     <string name="pref_cat_autostart" formatted="false">تشغيل تلقائي</string>
     <string name="pref_autostart_at_boot" formatted="false">تشغيل تلقائي عند بدء الجهاز</string>
     <string name="pref_autostart_at_boot_summary" formatted="false">تشغيل التطبيق عند اقلاع الجهاز</string>
-    <string name="pref_autostart_at_boot_help" formatted="false">يبدأ خيار «دائما» المراقبة في الخلفية بعد إعادة تشغيل الجهاز. يتجاوز خيار «ابدا» البدء التلقائي عند الإقلاع. يتبع خيار «إذا كان يعمل عند الإيقاف» آخر بدء أو إيقاف للمراقبة في Battery Monitor. إغلاق التطبيق أو إنهاء عمليته لا يُعد إيقافًا للمراقبة. الأدوات لا تتجاوز هذا الخيار.</string>
-    <string name="boot_pref_always" formatted="false">دائما</string>
-    <string name="boot_pref_never" formatted="false">ابدا</string>
+    <string name="pref_autostart_at_boot_help" formatted="false">يبدأ خيار «دائمًا» المراقبة في الخلفية بعد إعادة تشغيل الجهاز. يتجاوز خيار «أبدًا» البدء التلقائي عند الإقلاع. يتبع خيار «إذا كان يعمل عند الإيقاف» آخر بدء أو إيقاف للمراقبة في Battery Monitor. إغلاق التطبيق أو إنهاء عمليته لا يُعد إيقافًا للمراقبة. الأدوات لا تتجاوز هذا الخيار.</string>
+    <string name="boot_pref_always" formatted="false">دائمًا</string>
+    <string name="boot_pref_never" formatted="false">أبدًا</string>
     <string name="boot_pref_if_running" formatted="false">إذا كان يعمل عند الإيقاف</string>
     <string name="settings_data_permissions">البيانات والأذونات</string>
     <string name="advanced_settings" formatted="false">متقدم</string>
@@ -1242,7 +1242,7 @@
     <string name="settings_reset_done">تمت استعادة الإعدادات الافتراضية.</string>
     <string name="settings_reset_failed">تعذر إكمال استعادة الإعدادات الافتراضية. ربما تغيرت بعض الإعدادات بالفعل. تحقق من مساحة التخزين المتاحة وأعد المحاولة.</string>
 
-    <string name="help_cat_version" formatted="false">الاصدار</string>
+    <string name="help_cat_version" formatted="false">الإصدار</string>
     <string name="help_cat_open_source" formatted="false">مفتوح المصدر</string>
     <string name="help_open_source" formatted="false">هذا المشروع مفتوح المصدر. يمكنك الوصول إلى الكود المصدري على <a href="https://github.com/tswistak/Battery-Monitor">https://github.com/tswistak/Battery-Monitor</a>.</string>
     <string name="help_licenses_title">تراخيص المصادر المفتوحة</string>
@@ -1261,7 +1261,7 @@
     \n
     بينما أنا أبذل قصارى جهدي للتأكد من أنه يعمل بشكل جيد ولا يسبب المشاكل، وأنا لست مسؤولا عن أي ضرر أو إزعاج قد يسببه تحت أي ظرف من الظروف</string>
     <string name="help_cat_acknowledgments" formatted="false">شكر وتقدير</string>
-    <string name="help_acknowledgments" formatted="false">مراقب البطارية عبارة عن شوكة لـ Battery Indicator Pro / BatteryBot Pro بواسطة دارشان للحوسبة، ذ.م.م. شكرا للمؤلفين والمساهمين الأصليين لإنشاء وصيانة المشروع المنبع.</string>
+    <string name="help_acknowledgments" formatted="false">مراقب البطارية عبارة عن نسخة مشتقّة من Battery Indicator Pro / BatteryBot Pro بواسطة دارشان للحوسبة، ذ.م.م. شكرا للمؤلفين والمساهمين الأصليين لإنشاء وصيانة المشروع المنبع.</string>
     <string name="help_cat_frequently_asked_questions" formatted="false">الأسئلة الشائعة</string>
     <string name="help_frequently_asked_questions" formatted="false">يمكنك العثور على إجابات للأسئلة الأكثر شيوعًا على <a href="https://batterymonitor.swistak.codes/help/#faq">https://batterymonitor.swistak.codes/help/#faq</a>.</string>
     <string name="help_cat_contact" formatted="false">التواصل والملاحظات</string>
@@ -1271,7 +1271,7 @@
     <string name="changelog_got_it">حسنًا</string>
 
     <string name="percent_symbol" formatted="false">%</string>
-    <string name="degree_symbol" formatted="false">درجة</string>
+    <string name="degree_symbol" formatted="false">°</string>
     <string name="celsius_symbol" formatted="false">س</string>
     <string name="fahrenheit_symbol" formatted="false">ف</string>
     <string name="volt_symbol" formatted="false">ف</string>
@@ -1353,4 +1353,26 @@
     <string name="unit_hours">%dس</string>
     <string name="unit_minutes">%dد</string>
     <string name="unit_seconds" formatted="true">%dث</string>
+
+    <string name="aod_text_accessibility_description">يظهر شاشة العرض الدائمة.</string>
+    <string name="settings_group_aod_text">نص شاشة العرض الدائمة</string>
+
+    <string name="pref_aod_text_enabled">إظهار نص الشاشة الدائمة</string>
+    <string name="pref_aod_text_enabled_summary">عرض محتوى الإشعارات على شاشة العرض الدائمة</string>
+
+    <string name="pref_aod_text_show_top">إظهار السطر العلوي</string>
+    <string name="pref_aod_text_show_top_summary">إظهار السطر العلوي للإشعار</string>
+
+    <string name="pref_aod_text_show_chip">إظهار نص الشريحة</string>
+    <string name="pref_aod_text_show_chip_summary">إظهار محتوى الشريحة (النسبة المئوية، درجة الحرارة، الجهد الكهربائي، إلخ...)</string>
+
+    <string name="pref_aod_text_color">لون النص</string>
+    <string name="pref_aod_text_color_summary">لون النص بشاشة العرض الدائمة</string>
+
+    <string name="pref_aod_text_size">حجم النص</string>
+    <string name="pref_aod_text_size_format">%d sp</string>
+
+    <string name="pref_aod_text_accessibility_title">تمكين خدمة إمكانية الوصول</string>
+    <string name="pref_aod_text_accessibility_description">نص شاشة العرض الدائمة يتطلب تشغيل خدمة إمكانية الوصول لـBattery Monitor. هل تريد فتح إعدادات إمكانية الوصول؟</string>
+    <string name="aod_accessibility_open">فتح الإعدادات</string>
 </resources>
